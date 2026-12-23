@@ -7,7 +7,6 @@ package engagementtrackingunchecked
 import (
 	"context"
 	"fmt"
-	"slices"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -42,13 +42,8 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 	if len(in.Destinations) == 0 {
 		return nil
 	}
-	held := in.Destinations
-	switch in.Channel {
-	case channels.SMS:
-		// A number's consent may stand by its hash already, kept from a Contact erased before.
-		held = append(slices.Clone(held), lo.Map(held, func(n string, _ int) string { return phone.Hash(n) })...)
-	case channels.Email, channels.Telegram: // Delete grants for the supplied destinations.
-	}
+	// An sms number's consent may stand by its hash already, kept from a Contact erased before.
+	held := lo.FlatMap(in.Destinations, func(d string, _ int) []string { return destkey.Keys(in.Channel, d) })
 	_, err := s.EngagementTrackingConsent().Delete().Where(
 		engagementtrackingconsent.ChannelEQ(in.Channel),
 		engagementtrackingconsent.DestinationIn(held...),

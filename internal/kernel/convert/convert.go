@@ -249,16 +249,6 @@ func OptNonZero[O any, T comparable, P setter[O, T]](v T) O {
 	return optOf[O, T, P](&v)
 }
 
-// OptID is the ogen Opt* value O of the id of key, absent when key is 0: a key a module leaves 0
-// when there is no row to name, such as the cursor after a feed's last page.
-func OptID[O any, T ~string, P setter[O, T]](key int64) O {
-	if key == 0 {
-		return optOf[O, T, P](nil)
-	}
-	id := ID[T](key)
-	return optOf[O, T, P](&id)
-}
-
 // NilNonZero is the ogen Nil* value N of v, null when v is its zero value: an empty text a
 // response says as null rather than "".
 func NilNonZero[N any, T comparable, P interface {
@@ -289,15 +279,6 @@ func Document[T any, PT interface {
 		return t, fmt.Errorf("a stored document does not read as %T: %w", t, err)
 	}
 	return t, nil
-}
-
-// OptObject is the ogen Opt* or OptNil* value O of an opaque object, absent when m is nil.
-func OptObject[O any, M ~map[string]jx.Raw, P setter[O, M]](m M) O {
-	if m == nil {
-		var o O
-		return o
-	}
-	return optOf[O, M, P](&m)
 }
 
 // NilObject is the ogen Nil* value N of an opaque object, null when m is nil.

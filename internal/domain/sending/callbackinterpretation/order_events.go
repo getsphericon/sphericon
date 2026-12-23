@@ -136,12 +136,7 @@ func (m *OrderHooks) EventHistory(ctx context.Context, s *ent.Scoped, connection
 	if err != nil {
 		return pagination.Page[*ent.StoreOrderEvent]{}, err
 	}
-	if rows == nil {
-		rows = []*ent.StoreOrderEvent{}
-	}
-	return pagination.Page[*ent.StoreOrderEvent]{
-		Items: rows, Page: p.Page, PageSize: p.PageSize, TotalItems: total, TotalPages: pagination.TotalPages(total, p.PageSize),
-	}, nil
+	return pagination.NewPage(rows, p, total), nil
 }
 
 // deliveryMetadata is what a delivery is read with: its metadata and operations, never the stored order.

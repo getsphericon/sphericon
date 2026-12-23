@@ -191,9 +191,10 @@ func renderChecked(subject, body string) (renderedSubject string, root *html.Nod
 }
 
 type linter struct {
-	// msg is the message linted; brand is its Brand kit normalized.
+	// msg is the message linted; brand is the colors its text is read in when it names none
+	// (Brand.normalized).
 	msg   Message
-	brand *Brand
+	brand Brand
 	found []Finding
 	seen  map[Finding]bool
 	// styles are the inline styles of the elements read so far, parsed (style): a check reads an
@@ -258,43 +259,36 @@ func (l *linter) add(f Finding) {
 	l.found = append(l.found, f)
 }
 
-func (l *linter) walk(n *html.Node) {
-	if n.Type == html.ElementNode {
-		l.element(n)
-	}
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
-		l.walk(c)
+// walk checks every element below root, in document order.
+func (l *linter) walk(root *html.Node) {
+	for n := range root.Descendants() {
+		if n.Type == html.ElementNode {
+			l.element(n)
+		}
 	}
 }
 
 func (l *linter) element(n *html.Node) {
-	el := describe(n)
 	if n.Data == "img" && !hasAttr(n, "alt") {
-		l.add(Finding{Code: CodeMissingAlt, Message: "this image has no alt attribute", Element: el})
+		l.add(Finding{Code: CodeMissingAlt, Message: "this image has no alt attribute", Element: describe(n)})
 	}
 	if hasOwnText(n) {
-		l.contrast(n, el)
+		l.contrast(n)
 	}
-	l.urlChecks(n, el)
+	l.urlChecks(n)
 }
 
-func (l *linter) contrast(n *html.Node, el string) {
+func (l *linter) contrast(n *html.Node) {
 	fg, fgOK := l.inherited(n, "color", func(m *html.Node) string { return attr(m, "color") })
 	bg, bgOK := l.inherited(n, "background-color", func(m *html.Node) string { return attr(m, "bgcolor") })
 	if bg == "" && bgOK {
 		bg, bgOK = l.inherited(n, "background", nil)
 	}
-	switch {
-	case fg == "" && l.brand != nil:
+	if fg == "" {
 		fg, fgOK = l.brand.TextColor, true
-	case fg == "":
-		fg, fgOK = "#000000", true
 	}
-	switch {
-	case bg == "" && l.brand != nil:
+	if bg == "" {
 		bg, bgOK = l.brand.BackgroundColor, true
-	case bg == "":
-		bg, bgOK = "#ffffff", true
 	}
 	if !fgOK || !bgOK {
 		return
@@ -310,7 +304,7 @@ func (l *linter) contrast(n *html.Node, el string) {
 	}
 	if ratio := contrastRatio(f, b); ratio < need {
 		l.add(Finding{
-			Code: CodeLowContrast, Message: "the text and its background are below the WCAG AA contrast ratio", Element: el,
+			Code: CodeLowContrast, Message: "the text and its background are below the WCAG AA contrast ratio", Element: describe(n),
 			Detail: fmt.Sprintf("%.1f:1, needs %s", ratio, label),
 		})
 	}
@@ -392,7 +386,7 @@ func pixels(v string) float64 {
 }
 
 func hasOwnText(n *html.Node) bool {
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
+	for c := range n.ChildNodes() {
 		if c.Type == html.TextNode && strings.TrimSpace(c.Data) != "" {
 			return true
 		}
@@ -479,12 +473,13 @@ func contrastRatio(a, b csscolorparser.Color) float64 {
 }
 
 // normalized returns a copy of the brand with its values in the form the message's values are
-// normalized to, or nil for no brand.
-func (b *Brand) normalized() *Brand {
+// normalized to, or black on white for no brand. A color that cannot be read becomes "", which
+// the contrast check skips.
+func (b *Brand) normalized() Brand {
 	if b == nil {
-		return nil
+		return Brand{TextColor: "#000000", BackgroundColor: "#ffffff"}
 	}
-	out := &Brand{}
+	out := Brand{}
 	out.TextColor, _ = normalizeColor(b.TextColor)
 	out.BackgroundColor, _ = normalizeColor(b.BackgroundColor)
 	return out

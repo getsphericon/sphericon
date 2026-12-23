@@ -1,6 +1,7 @@
 package emailrender
 
 import (
+	"slices"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -76,18 +77,17 @@ func footer(n *html.Node) bool {
 	return n.DataAtom == atom.P && holdsMark(n) && !holdsImage(n)
 }
 
-// holdsMark reports whether the footer mark is in the text or an attribute below n.
+// holdsMark reports whether the footer mark is in the text or an attribute of n or below it.
 func holdsMark(n *html.Node) bool {
-	if n.Type == html.TextNode && strings.Contains(n.Data, footerMark) {
+	marked := func(m *html.Node) bool {
+		return m.Type == html.TextNode && strings.Contains(m.Data, footerMark) ||
+			slices.ContainsFunc(m.Attr, func(a html.Attribute) bool { return strings.Contains(a.Val, footerMark) })
+	}
+	if marked(n) {
 		return true
 	}
-	for _, a := range n.Attr {
-		if strings.Contains(a.Val, footerMark) {
-			return true
-		}
-	}
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
-		if holdsMark(c) {
+	for m := range n.Descendants() {
+		if marked(m) {
 			return true
 		}
 	}
@@ -95,8 +95,8 @@ func holdsMark(n *html.Node) bool {
 }
 
 func holdsImage(n *html.Node) bool {
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
-		if c.Type == html.ElementNode && (c.DataAtom == atom.Img || holdsImage(c)) {
+	for m := range n.Descendants() {
+		if m.Type == html.ElementNode && m.DataAtom == atom.Img {
 			return true
 		}
 	}

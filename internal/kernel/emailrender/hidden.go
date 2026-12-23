@@ -21,7 +21,7 @@ var notRendered = map[atom.Atom]bool{
 // style that holds text, other than the preheader and a block a media query of the message shows,
 // and invisible characters in the subject and the visible text.
 func (l *linter) hiddenContent(subject string, root *html.Node, seen view) {
-	l.characters(subject, fmt.Sprintf("subject %q", clip(subject, 40)))
+	l.characters(subject, func() string { return fmt.Sprintf("subject %q", clip(subject, 40)) })
 	l.visibleTree(root, seen)
 }
 
@@ -44,7 +44,7 @@ func (l *linter) visibleTree(n *html.Node, seen view) {
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		switch {
 		case c.Type == html.TextNode && n.Type == html.ElementNode:
-			l.characters(c.Data, describe(n))
+			l.characters(c.Data, func() string { return describe(n) })
 		case seen.skipped(c):
 		case l.hiddenFromReader(c, seen.shown):
 			if text := textOf(c); text != "" {
@@ -76,8 +76,8 @@ func (l *linter) hiddenFromReader(n *html.Node, shown shownProperties) bool {
 }
 
 // characters warns when text holds an invisible character used to hide text (hiddenCharacters);
-// el names where the text is.
-func (l *linter) characters(text, el string) {
+// element names where the text is, and is called only for a finding.
+func (l *linter) characters(text string, element func() string) {
 	found := hiddenCharacters(text)
 	if len(found) == 0 {
 		return
@@ -88,7 +88,7 @@ func (l *linter) characters(text, el string) {
 	}
 	l.add(Finding{
 		Code: CodeHiddenCharacters, Message: "this text holds an invisible character, which filters read as hidden words",
-		Element: el, Detail: strings.Join(points, " "),
+		Element: element(), Detail: strings.Join(points, " "),
 	})
 }
 
@@ -231,7 +231,7 @@ func shownClasses(root *html.Node) shownProperties {
 
 func textOfStyle(n *html.Node) string {
 	var sb strings.Builder
-	for c := n.FirstChild; c != nil; c = c.NextSibling {
+	for c := range n.ChildNodes() {
 		if c.Type == html.TextNode {
 			sb.WriteString(c.Data)
 		}

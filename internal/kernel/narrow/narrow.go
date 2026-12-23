@@ -7,22 +7,10 @@ import "math"
 
 // Int32 is n as an int32, capped at math.MinInt32 and math.MaxInt32.
 func Int32[T ~int | ~int64](n T) int32 {
-	if n > math.MaxInt32 {
-		return math.MaxInt32
-	}
-	if n < math.MinInt32 {
-		return math.MinInt32
-	}
-	return int32(n)
+	return int32(max(min(n, math.MaxInt32), math.MinInt32))
 }
 
 // Uint32 is n as a uint32, capped at 0 and math.MaxUint32.
 func Uint32[T ~int | ~int64](n T) uint32 {
-	if n < 0 {
-		return 0
-	}
-	if int64(n) > math.MaxUint32 {
-		return math.MaxUint32
-	}
-	return uint32(n)
+	return uint32(min(max(int64(n), 0), math.MaxUint32))
 }
