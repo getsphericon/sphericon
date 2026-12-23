@@ -39,8 +39,7 @@ func (h *Handlers) IntegrationsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.IntegrationCreated(res)
-	return &created, nil
+	return new(mapper.IntegrationCreated(res)), nil
 }
 
 // IntegrationsGet returns one Integration with secrets redacted.
@@ -53,8 +52,7 @@ func (h *Handlers) IntegrationsGet(ctx context.Context, params externalapi.Integ
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(res)
-	return &read, nil
+	return new(mapper.IntegrationETagged(res)), nil
 }
 
 // IntegrationsUpdate edits an Integration. Omitting config keeps the stored one; a supplied
@@ -72,8 +70,7 @@ func (h *Handlers) IntegrationsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.IntegrationETagged(res)
-	return &read, nil
+	return new(mapper.IntegrationETagged(res)), nil
 }
 
 // IntegrationKeyRotationsCreate rotates the Integration's hook key (ADR 0344): the new key takes over

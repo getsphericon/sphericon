@@ -19,15 +19,10 @@ const signinFlowPath = paths.Site + "/sign-in-providers"
 // (not Strict like the Sign-up browser's): the provider sends the browser back with a
 // cross-site top-level redirect, which Strict would withhold the cookie from.
 func (s *Sessions) SigninFlow(value string, ttl time.Duration) *http.Cookie {
-	return &http.Cookie{
-		Name: SigninFlowCookie, Value: value, Path: signinFlowPath, MaxAge: int(ttl.Seconds()),
-		HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode,
-	}
+	return s.cookie(SigninFlowCookie, value, signinFlowPath, int(ttl.Seconds()), http.SameSiteLaxMode)
 }
 
 // ClearedSigninFlow is the cookie that removes the flow from the browser.
 func (s *Sessions) ClearedSigninFlow() *http.Cookie {
-	c := s.SigninFlow("", -1)
-	c.Expires = time.Unix(0, 0)
-	return c
+	return s.expired(SigninFlowCookie, signinFlowPath, 0, http.SameSiteLaxMode)
 }

@@ -16,6 +16,5 @@ func (h *Handlers) TelegramStartLinksIssue(ctx context.Context, req *externalapi
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.StartLinkToResource(link)
-	return &resource, nil
+	return new(mapper.StartLinkToResource(link)), nil
 }

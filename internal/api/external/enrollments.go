@@ -23,8 +23,7 @@ func (h *Handlers) EnrollmentsGet(ctx context.Context, params externalapi.Enroll
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EnrollmentToResource(r)
-	return &res, nil
+	return new(mapper.EnrollmentToResource(r)), nil
 }
 
 func (h *Handlers) SkippedEntriesList(ctx context.Context, params externalapi.SkippedEntriesListParams) (*externalapi.SkippedEntryPage, error) {

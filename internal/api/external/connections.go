@@ -50,8 +50,7 @@ func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.Connec
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionResource, error) {
@@ -59,8 +58,7 @@ func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) ConnectionsPause(ctx context.Context, params externalapi.ConnectionsPauseParams) (*externalapi.ConnectionResource, error) {
@@ -76,8 +74,7 @@ func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.Entit
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) ConnectionsDependencies(ctx context.Context, params externalapi.ConnectionsDependenciesParams) (*externalapi.ConnectionDependencies, error) {
@@ -98,8 +95,7 @@ func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalap
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OptionPageToResource(page)
-	return &resource, nil
+	return new(mapper.OptionPageToResource(page)), nil
 }
 
 func (h *Handlers) ConnectionsCreateCheck(ctx context.Context, params externalapi.ConnectionsCreateCheckParams) (*externalapi.ConnectionCheck, error) {

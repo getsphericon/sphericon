@@ -25,8 +25,7 @@ func (h *Handlers) CustomFieldsGet(ctx context.Context, params externalapi.Custo
 	if err != nil {
 		return nil, err
 	}
-	etagged := mapper.CustomFieldETagged(field)
-	return &etagged, nil
+	return new(mapper.CustomFieldETagged(field)), nil
 }
 
 // CustomFieldsUpdate renames a Custom field or changes its type through the Custom field retyping
@@ -40,8 +39,7 @@ func (h *Handlers) CustomFieldsUpdate(ctx context.Context, req *externalapi.Upda
 	if err != nil {
 		return nil, err
 	}
-	etagged := mapper.CustomFieldETagged(field)
-	return &etagged, nil
+	return new(mapper.CustomFieldETagged(field)), nil
 }
 
 // CustomFieldsUnreadCount counts the Contacts whose stored value for a Custom field a candidate type

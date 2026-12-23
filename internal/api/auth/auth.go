@@ -142,10 +142,7 @@ func (h *ExternalSecurityHandler) Authenticate(ctx context.Context, raw string) 
 
 // RequireTokenScopes checks the additional scopes a specific request body needs.
 func RequireTokenScopes(ctx context.Context, required ...apitokens.Scope) error {
-	return requireScopes(GetTokenAuth(ctx), required)
-}
-
-func requireScopes(auth *TokenAuth, required []apitokens.Scope) error {
+	auth := GetTokenAuth(ctx)
 	missing := lo.Reject(required, func(s apitokens.Scope, _ int) bool { return HasScope(auth, s) })
 	if len(missing) > 0 {
 		return ErrScopeRequired.With(strings.Join(lo.Map(missing, func(s apitokens.Scope, _ int) string { return string(s) }), ", "))
@@ -363,14 +360,8 @@ func (h *SiteSecurityHandler) Authenticate(ctx context.Context, raw string) (con
 	return WithSiteAuth(ctx, &SiteAuth{User: u, Session: claims.session(), Token: raw}), nil
 }
 
-// Verify checks a raw session token (signature, expiry, User id and epoch) and
-// returns the User it belongs to, or ErrUnauthorized.
-func (h *SiteSecurityHandler) Verify(ctx context.Context, raw string) (*ent.User, error) {
-	u, _, err := h.verify(ctx, raw)
-	return u, err
-}
-
-// verify is Verify that also returns the token's claims.
+// verify checks a raw session token (signature, expiry, User id and epoch) and
+// returns the User it belongs to and the token's claims, or ErrUnauthorized.
 func (h *SiteSecurityHandler) verify(ctx context.Context, raw string) (*ent.User, *SessionClaims, error) {
 	claims, err := h.parser.parse(raw)
 	if err != nil {

@@ -15,11 +15,7 @@ func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.Segments
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentPage(page)
-	if err != nil {
-		return nil, err
-	}
-	return res, nil
+	return mapper.SegmentPage(page)
 }
 
 func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSegmentInput, _ externalapi.SegmentsCreateParams) (*externalapi.SegmentResourceHeaders, error) {
@@ -93,8 +89,7 @@ func (h *Handlers) SegmentsPreview(ctx context.Context, req *externalapi.Preview
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.SegmentPreviewToResource(preview)
-	return &result, nil
+	return new(mapper.SegmentPreviewToResource(preview)), nil
 }
 
 // SegmentVersionsList lists a Segment's versions, newest first, by page number (ADR 0316, ADR 0342).

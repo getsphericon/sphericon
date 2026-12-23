@@ -18,8 +18,7 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.MessageToResource(msg)
-	return &resource, nil
+	return new(mapper.MessageToResource(msg)), nil
 }
 
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another
@@ -29,6 +28,5 @@ func (h *Handlers) MessagesGet(ctx context.Context, params externalapi.MessagesG
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.MessageToResource(msg)
-	return &resource, nil
+	return new(mapper.MessageToResource(msg)), nil
 }

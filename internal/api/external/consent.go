@@ -25,8 +25,7 @@ func (h *Handlers) SuppressionsCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.SuppressionCreated(row)
-	return &created, nil
+	return new(mapper.SuppressionCreated(row)), nil
 }
 
 // SuppressionsList lists the Suppressions that stand, a page at a time.
@@ -45,8 +44,7 @@ func (h *Handlers) SuppressionsGet(ctx context.Context, params externalapi.Suppr
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SuppressionToResource(row)
-	return &res, nil
+	return new(mapper.SuppressionToResource(row)), nil
 }
 
 func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.CreateUnsubscribeInput, _ externalapi.UnsubscribesCreateParams) (*externalapi.UnsubscribeResourceHeaders, error) {
@@ -60,8 +58,7 @@ func (h *Handlers) UnsubscribesCreate(ctx context.Context, req *externalapi.Crea
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.UnsubscribeCreated(u)
-	return &created, nil
+	return new(mapper.UnsubscribeCreated(u)), nil
 }
 
 // optOutVia is how an opt-out recorded through /api reached the Workspace (ADR 0270): `api` when an
@@ -89,8 +86,7 @@ func (h *Handlers) UnsubscribesGet(ctx context.Context, params externalapi.Unsub
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.UnsubscribeToResource(row)
-	return &res, nil
+	return new(mapper.UnsubscribeToResource(row)), nil
 }
 
 func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.CreateConfirmationInput, _ externalapi.ConfirmationsCreateParams) (*externalapi.ConfirmationResourceHeaders, error) {
@@ -98,8 +94,7 @@ func (h *Handlers) ConfirmationsCreate(ctx context.Context, req *externalapi.Cre
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.ConfirmationCreated(c)
-	return &created, nil
+	return new(mapper.ConfirmationCreated(c)), nil
 }
 
 // ConfirmationsList lists the Confirmations of the Workspace, a page at a time.
@@ -117,8 +112,7 @@ func (h *Handlers) ConfirmationsGet(ctx context.Context, params externalapi.Conf
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ConfirmationToResource(row)
-	return &res, nil
+	return new(mapper.ConfirmationToResource(row)), nil
 }
 
 // DestinationLookupsCreate answers the state of a Destination by its address, which travels in the body:
@@ -128,8 +122,7 @@ func (h *Handlers) DestinationLookupsCreate(ctx context.Context, req *externalap
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.DestinationStateToResource(read)
-	return &res, nil
+	return new(mapper.DestinationStateToResource(read)), nil
 }
 
 // UnsubscribeLiftsCreate lifts the email opt-out an API token recorded (ADR 0270). It is no MCP tool.
@@ -152,6 +145,5 @@ func (h *Handlers) PreferenceLinksCreate(ctx context.Context, req *externalapi.C
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.PreferenceLinkToResource(link)
-	return &resource, nil
+	return new(mapper.PreferenceLinkToResource(link)), nil
 }

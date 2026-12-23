@@ -21,8 +21,5 @@ const signUpBrowserCookiePath = paths.Site
 // SameSite=Strict, scoped to `/site`, living for ttl). The value itself never leaves
 // the browser; the verification token carries only its hash.
 func (s *Sessions) SignUpBrowser(value string, ttl time.Duration) *http.Cookie {
-	return &http.Cookie{
-		Name: SignUpBrowserCookie, Value: value, Path: signUpBrowserCookiePath, MaxAge: int(ttl.Seconds()),
-		HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteStrictMode,
-	}
+	return s.cookie(SignUpBrowserCookie, value, signUpBrowserCookiePath, int(ttl.Seconds()), http.SameSiteStrictMode)
 }

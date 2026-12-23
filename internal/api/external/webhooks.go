@@ -34,7 +34,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
 	in := inputs.WebhookCreate(req)
-	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	in.AuthorizeSuppressions = requireSuppressionSubscription(ctx)
 	e, err := h.WebhookEditing.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
@@ -43,8 +43,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.WebhookCreated(resource)
-	return &created, nil
+	return new(mapper.WebhookCreated(resource)), nil
 }
 
 func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksGetParams) (*externalapi.WebhooksGetOKHeaders, error) {
@@ -58,8 +57,7 @@ func (h *Handlers) WebhooksGet(ctx context.Context, params externalapi.WebhooksG
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WebhookETagged(resource)
-	return &read, nil
+	return new(mapper.WebhookETagged(resource)), nil
 }
 
 func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWebhookInput, params externalapi.WebhooksUpdateParams) (*externalapi.WebhooksGetOKHeaders, error) {
@@ -69,7 +67,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	in.AuthorizeSuppressions = requireSuppressionSubscription(ctx)
 	e, err := h.WebhookEditing.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -78,20 +76,17 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WebhookETagged(resource)
-	return &read, nil
+	return new(mapper.WebhookETagged(resource)), nil
 }
 
 func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.WebhooksDeleteParams) error {
 	id := resources.EntityKey(params.WebhookID)
 
-	err := h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 }
 
-func requireSuppressionSubscription(ctx context.Context) error {
-	return auth.RequireTokenScopes(ctx, apitokens.ScopeSuppressionsWrite)
+// requireSuppressionSubscription is the check a subscription to Suppression events makes of the
+// request's token.
+func requireSuppressionSubscription(ctx context.Context) func() error {
+	return func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSuppressionsWrite) }
 }

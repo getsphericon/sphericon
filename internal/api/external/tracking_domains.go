@@ -29,8 +29,7 @@ func (h *Handlers) TrackingDomainsCreate(ctx context.Context, req *externalapi.S
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.TrackingDomainCreated(mapper.TrackingDomainToResource(d))
-	return &created, nil
+	return new(mapper.TrackingDomainCreated(mapper.TrackingDomainToResource(d))), nil
 }
 
 // TrackingDomainsGet reads one Tracking domain of the Workspace with the records to publish.
@@ -39,8 +38,7 @@ func (h *Handlers) TrackingDomainsGet(ctx context.Context, params externalapi.Tr
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.TrackingDomainToResource(d)
-	return &res, nil
+	return new(mapper.TrackingDomainToResource(d)), nil
 }
 
 // TrackingDomainsVerify checks a Tracking domain now.
@@ -49,8 +47,7 @@ func (h *Handlers) TrackingDomainsVerify(ctx context.Context, params externalapi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.TrackingDomainToResource(d)
-	return &res, nil
+	return new(mapper.TrackingDomainToResource(d)), nil
 }
 
 // TrackingDomainsRemove removes a Tracking domain by its role.

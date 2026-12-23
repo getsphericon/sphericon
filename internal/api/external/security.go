@@ -29,12 +29,7 @@ var _ externalapi.SecurityHandler = Security{}
 // Role lacks the Permission with 403 permission_required; neither counts against the address's
 // failed-authentication budget.
 func (h Security) HandleBearerAuth(ctx context.Context, op externalapi.OperationName, t externalapi.BearerAuth) (context.Context, error) {
-	return h.Authorize(ctx, op, t.Token)
-}
-
-// Authorize authenticates a raw token and selects the requirements for op.
-func (h Security) Authorize(ctx context.Context, op externalapi.OperationName, raw string) (context.Context, error) {
-	authed, err := h.Tokens.Authenticate(ctx, raw)
+	authed, err := h.Tokens.Authenticate(ctx, t.Token)
 	if err != nil {
 		return ctx, err
 	}

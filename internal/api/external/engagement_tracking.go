@@ -31,8 +31,7 @@ func (h *Handlers) recordTracking(ctx context.Context, req *externalapi.RecordEn
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.EngagementTrackingCreated(recorded)
-	return &created, nil
+	return new(mapper.EngagementTrackingCreated(recorded)), nil
 }
 
 // EngagementTrackingList lists the Engagement tracking consents that are recorded, a page at a time.
@@ -50,6 +49,5 @@ func (h *Handlers) EngagementTrackingGet(ctx context.Context, params externalapi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.EngagementTrackingConsentRowToResource(row)
-	return &res, nil
+	return new(mapper.EngagementTrackingConsentRowToResource(row)), nil
 }

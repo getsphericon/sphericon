@@ -227,17 +227,17 @@ func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigu
 	const rotated = "the-new-secret-the-new-secret-0123"
 
 	during := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now, cfg.JWTSecret)
-	_, err = during.Verify(t.Context(), old)
+	_, err = during.Authenticate(t.Context(), old)
 	require.NoError(t, err)
 
 	after := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now)
-	_, err = after.Verify(t.Context(), old)
+	_, err = after.Authenticate(t.Context(), old)
 	require.ErrorIs(t, err, auth.ErrUnauthorized)
 
 	// New sessions are signed with the primary secret and verify without the secondary one.
 	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
-	_, err = after.Verify(t.Context(), cookie.Value)
+	_, err = after.Authenticate(t.Context(), cookie.Value)
 	require.NoError(t, err)
 }
 

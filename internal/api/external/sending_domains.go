@@ -33,8 +33,7 @@ func (h *Handlers) SendingDomainsCreate(ctx context.Context, req *externalapi.Cr
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.SendingDomainCreated(mapper.SendingDomainToResource(row))
-	return &created, nil
+	return new(mapper.SendingDomainCreated(mapper.SendingDomainToResource(row))), nil
 }
 
 // SendingDomainsGet returns one Sending domain.
@@ -45,8 +44,7 @@ func (h *Handlers) SendingDomainsGet(ctx context.Context, params externalapi.Sen
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(row)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(row)), nil
 }
 
 // SendingDomainsUpdate changes the DKIM selector, which unverifies the domain.
@@ -57,8 +55,7 @@ func (h *Handlers) SendingDomainsUpdate(ctx context.Context, req *externalapi.Up
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(row)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(row)), nil
 }
 
 // SendingDomainsDelete deletes a Sending domain for good (ADR 0049): it leaves the list. Live
@@ -76,6 +73,5 @@ func (h *Handlers) SendingDomainsVerify(ctx context.Context, params externalapi.
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.SendingDomainToResource(row)
-	return &res, nil
+	return new(mapper.SendingDomainToResource(row)), nil
 }
