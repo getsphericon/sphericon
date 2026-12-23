@@ -101,6 +101,7 @@ test('the lookup opens in a modal, and closing it drops the address and its resu
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await expect.element(screen.getByRole('button', { name: 'Look up an address' })).toBeVisible()
   await expect
     .element(screen.getByLabelText('Email address or phone number'))
     .not.toBeInTheDocument()

@@ -211,6 +211,7 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await expect.element(screen.getByRole('button', { name: 'Rule actions' })).toBeVisible()
   // Deactivate is in the menu, never in view (docs/standards/ui.md, "Page header").
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Rule actions' }).click()
@@ -243,6 +244,7 @@ test('Delete is in the rule actions menu, asks first and leaves the rule shown a
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
+  await expect.element(screen.getByRole('button', { name: 'Rule actions' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Rule actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()

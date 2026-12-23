@@ -32,6 +32,7 @@ import { expectAccessible } from '../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../test/leaveBeforeAnswer.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
@@ -216,6 +217,8 @@ async function renderInvitations(permissions: StaffPermission[], initialPath = L
 
 test('tells a Staff member who may not invite so at the address of a new invitation', async () => {
   const { screen } = await renderInvitations([StaffPermission.staff_invitationsread], NEW)
+  // Until the member's permissions are read, the dialog says so to anyone.
+  await idle()
 
   const dialog = screen.getByRole('dialog', { name: 'Invite Staff member' })
   await expect

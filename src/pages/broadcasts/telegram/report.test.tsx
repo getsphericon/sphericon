@@ -134,6 +134,7 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
 
   const { screen } = await renderWithRouter(<TelegramBroadcastReportPage />, REPORT_ROUTE)
 
+  await expect.element(screen.getByRole('button', { name: 'Preview' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Preview' }).click()
   await expect.element(screen.getByText('there', { exact: true })).toBeVisible()

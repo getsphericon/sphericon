@@ -160,6 +160,7 @@ test('lists a failing endpoint with its last error', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
+  await expect.element(screen.getByRole('button', { name: 'Failing' })).toBeVisible()
   await expect.element(screen.getByText(/HTTP 503: 7 deliveries failed/)).not.toBeInTheDocument()
   await expect.element(screen.getByText('Enabled', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Failing' }).click()
@@ -184,6 +185,7 @@ test('shows an endpoint turned off for failing with its last error', async () =>
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
+  await expect.element(screen.getByRole('button', { name: 'Disabled' })).toBeVisible()
   await expect.element(screen.getByText('Failing', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Disabled' }).click()
 

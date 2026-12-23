@@ -28,6 +28,7 @@ import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enter
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { page, staffLicense, testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
+import { idle } from '../test/queryClients.ts'
 import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
@@ -99,6 +100,8 @@ test('a Workspace viewer sees oversight metadata without privileged controls', a
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
 
   await expect.element(screen.getByRole('heading', { name: 'Hooli' })).toBeInTheDocument()
+  // Until the viewer's permissions are read, the page shows no control to anyone.
+  await idle()
   await expect.element(screen.getByRole('tab', { name: 'Audit log' })).not.toBeInTheDocument()
   await expect.element(screen.getByText('abuse report')).toBeInTheDocument()
   await expect

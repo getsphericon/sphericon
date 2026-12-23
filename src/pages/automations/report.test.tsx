@@ -519,6 +519,7 @@ test('the automation actions menu deactivates after a confirmation and archives 
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByRole('button', { name: 'Automation actions' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Automation actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
@@ -568,6 +569,7 @@ test('an archived automation offers Restore alone, in a menu that shows its labe
   )
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByRole('button', { name: 'Automation actions' })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Automation actions' }).click()

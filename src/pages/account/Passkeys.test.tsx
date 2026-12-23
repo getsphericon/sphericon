@@ -26,6 +26,7 @@ import {
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId } from '../../test/payloads.ts'
+import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -366,6 +367,7 @@ test('a refused removal is reported', async () => {
 test('an Instance without a host name shows no Passkeys', async () => {
   serve({ available: false })
   const { screen } = await renderWithRouter(<Passkeys />)
+  await idle()
 
   await expect.element(screen.getByText('Passkeys')).not.toBeInTheDocument()
 })

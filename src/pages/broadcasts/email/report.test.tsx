@@ -196,6 +196,7 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
+  await expect.element(screen.getByRole('button', { name: 'Preview' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Preview' }).click()
   const dialog = screen.getByRole('dialog', { name: 'What this broadcast sends' })

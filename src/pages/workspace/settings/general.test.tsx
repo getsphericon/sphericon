@@ -433,6 +433,7 @@ test('choosing a country determines the required postal address fields and avail
   worker.use(...workspaceHandlers(workspace))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
   const dialog = await openSetting(screen, 'Edit postal address')
+  await expect.element(dialog.getByRole('combobox', { name: /^Country/ })).toBeVisible()
   await expectAccessible()
   await expect.element(dialog.getByLabelText(/^Address line 1/)).not.toBeInTheDocument()
   await dialog.getByRole('combobox', { name: /^Country/ }).click()
