@@ -3,21 +3,15 @@
 package e2e
 
 import (
-	"context"
-	"errors"
-	"fmt"
 	"io"
-	"net"
 	"net/http"
+	"net/http/httptest"
 	"sync"
 	"testing"
-	"time"
 
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // hookSecret is the signing secret of a signed Hook (a Standard Webhooks whsec_ value).
@@ -34,31 +28,21 @@ type HookCall struct {
 // before Boot: the hardened client refuses loopback addresses otherwise), and keeps what
 // it got per path, so every test owns a path and never sees another's calls.
 type Hooks struct {
-	ln  net.Listener
-	srv *http.Server
+	srv *httptest.Server
 
 	mu    sync.Mutex
 	calls map[string][]HookCall
 }
 
 // StartHooks opens the receiver and returns it with its stop function.
-func StartHooks(ctx context.Context) (*Hooks, func(), error) {
-	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
-	if err != nil {
-		return nil, nil, fmt.Errorf("hooks: listen: %w", err)
-	}
-	h := &Hooks{ln: ln, calls: map[string][]HookCall{}}
-	h.srv = &http.Server{Handler: http.HandlerFunc(h.record), ReadHeaderTimeout: 10 * time.Second}
-	go func() {
-		if err := h.srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
-			cleanup.Report("serve the hooks", err)
-		}
-	}()
-	return h, func() { cleanup.Report("close the hooks server", h.srv.Close()) }, nil
+func StartHooks() (*Hooks, func()) {
+	h := &Hooks{calls: map[string][]HookCall{}}
+	h.srv = httptest.NewServer(http.HandlerFunc(h.record))
+	return h, h.srv.Close
 }
 
 // Addr is the receiver's host:port, the entry for SPHERICON_OUTBOUND_ALLOW.
-func (h *Hooks) Addr() string { return h.ln.Addr().String() }
+func (h *Hooks) Addr() string { return h.srv.Listener.Addr().String() }
 
 func (h *Hooks) record(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(r.Body)

@@ -5,9 +5,7 @@ package e2e
 import (
 	"encoding/json"
 	"testing"
-	"time"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -43,12 +41,13 @@ func (w *Workspace) SendBroadcast(b Broadcast) externalapi.EntityID {
 // observed in the Inbox before the Broadcast leaves the Sending state.
 func (w *Workspace) RequireBroadcastSent(id externalapi.EntityID) {
 	w.t.Helper()
-	require.EventuallyWithT(w.t, func(check *assert.CollectT) {
+	eventually(w.t, func() (bool, error) {
 		result, err := w.api.EmailBroadcastsGet(w.t.Context(), externalapi.EmailBroadcastsGetParams{BroadcastID: id})
-		if assert.NoError(check, err) {
-			assert.Equal(check, externalapi.BroadcastSendStateSent, result.Response.SendState)
+		if err != nil {
+			return false, err
 		}
-	}, 30*time.Second, 250*time.Millisecond)
+		return result.Response.SendState == externalapi.BroadcastSendStateSent, nil
+	}, "the Broadcast %s never read as sent", id)
 }
 
 // SendBroadcastTo is SendBroadcast to the Contacts of a Segment instead of all of them.

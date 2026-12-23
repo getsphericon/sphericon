@@ -160,10 +160,7 @@ func TestThePreferencePageOffersTheMessagesTopicFirst(t *testing.T) {
 
 	w.RecordEvent(address, "e2e.topic_first")
 	message := w.Inbox.Wait(Match{To: address, Subject: subject})
-	token := w.linkedPageToken(message, "/e/u/", "/preferences")
-	visitor := w.anonymousSite()
-	page, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(t, err)
+	_, _, page := w.preferencesFromFooter(message)
 	first, ok := page.FirstAction.Get()
 	require.True(t, ok, "the message's source is offered first")
 	require.Equal(t, siteapi.SendingSourceKindTopic, first.Kind)

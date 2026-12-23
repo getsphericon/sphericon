@@ -69,15 +69,20 @@ func (w *Workspace) SignUpColleague(domain string) *Colleague {
 	})
 	ok[siteapi.SiteVerificationRequestAcceptedHeaders](w.t, "sign up", signedUp, err)
 
-	// The link opens the verify page, which reads its token from its own address and sends it
-	// with the password it asks for.
+	return w.verifySignUp(anonymous, email)
+}
+
+// verifySignUp follows the verify mail of a Sign-up: its link opens the verify page, which reads
+// its token from its own address and sends it with the password it asks for.
+func (w *Workspace) verifySignUp(anonymous *siteapi.Client, email string) *Colleague {
+	w.t.Helper()
 	mail := w.Inbox.Wait(Match{To: email, Subject: "Verify your Sphericon email"})
 	link := mail.TextLink("/verify-email")
 	require.NotEmpty(w.t, link, "the verify mail carries a link: %q", mail.Text)
 	page, err := url.Parse(link)
 	require.NoError(w.t, err)
 	token := w.pageToken(page, "/verify-email")
-	verified, err := anonymous.SiteAuthEmailVerificationsCreate(ctx,
+	verified, err := anonymous.SiteAuthEmailVerificationsCreate(w.t.Context(),
 		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString(colleaguePassword)},
 		siteapi.SiteAuthEmailVerificationsCreateParams{})
 	landed := ok[siteapi.SiteVerifyEmailResultHeaders](w.t, "follow the verify link", verified, err)
@@ -104,13 +109,8 @@ func (w *Workspace) RequireJoinedByDomain(c *Colleague) {
 
 	members, err := w.site.SiteMembershipsList(ctx, siteapi.SiteMembershipsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
-	var joined *siteapi.SiteMembershipResource
-	for i := range members {
-		if string(members[i].Email) == c.Email {
-			joined = &members[i]
-		}
-	}
-	require.NotNil(w.t, joined, "%s is a member", c.Email)
+	joined, found := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == c.Email })
+	require.True(w.t, found, "%s is a member", c.Email)
 	require.Equal(w.t, siteapi.SiteMembershipRoleMember, joined.Role)
 	require.Equal(w.t, siteapi.SiteMembershipSourceDomain, joined.Source)
 }

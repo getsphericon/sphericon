@@ -3,8 +3,6 @@
 package e2e
 
 import (
-	"net/http"
-	"net/url"
 	"strings"
 
 	"github.com/samber/lo"
@@ -42,18 +40,7 @@ func (w *Workspace) SignUpFromJoinLink(token string) *Colleague {
 	})
 	ok[siteapi.SiteVerificationRequestAcceptedHeaders](w.t, "sign up from the join link", signedUp, err)
 
-	mail := w.Inbox.Wait(Match{To: email, Subject: "Verify your Sphericon email"})
-	link := mail.TextLink("/verify-email")
-	require.NotEmpty(w.t, link, "the verify mail carries a link: %q", mail.Text)
-	page, err := url.Parse(link)
-	require.NoError(w.t, err)
-	verified, err := anonymous.SiteAuthEmailVerificationsCreate(ctx,
-		&siteapi.SiteVerifyEmailInput{Token: w.pageToken(page, "/verify-email"), Password: siteapi.NewOptString(colleaguePassword)},
-		siteapi.SiteAuthEmailVerificationsCreateParams{})
-	landed := ok[siteapi.SiteVerifyEmailResultHeaders](w.t, "follow the verify link", verified, err)
-	cookie, err := http.ParseSetCookie(landed.SetCookie)
-	require.NoError(w.t, err)
-	return &Colleague{Email: email, Landing: landed.Response.LandingWorkspaceID, site: w.siteAs(cookie.Value)}
+	return w.verifySignUp(anonymous, email)
 }
 
 // RequireJoinedByLink asserts that the person landed in this Workspace with no Workspace of their

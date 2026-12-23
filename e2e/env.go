@@ -81,10 +81,7 @@ func Boot() (_ *Env, _ func(), err error) {
 
 	// The third-party receiver is up before the application is built: its address is the
 	// Instance's outbound allowlist, which the configuration reads once (ADR 0039).
-	hooks, stopHooks, err := StartHooks(ctx)
-	if err != nil {
-		return nil, nil, err
-	}
+	hooks, stopHooks := StartHooks()
 	stops = append(stops, stopHooks)
 
 	cdp, providerExecution, providerCache, stopCDP, err := startEventSourceExecutor()
