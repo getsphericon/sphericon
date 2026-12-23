@@ -14,7 +14,7 @@ import { ClicksByLinkPage } from './clicksByLink.tsx'
 
 // The test router does not run the section's search validation, so the window is spelled out.
 const base = routeMount(clicksByLinkRoute, { workspaceId: '101' })
-const mountFor = (range: string) => withSearch(base, { range })
+const mount = withSearch(base, { range: '30d' })
 
 const report: SiteAnalyticsClicksByLink = {
   links: [
@@ -32,7 +32,7 @@ const report: SiteAnalyticsClicksByLink = {
 test('lists each link with its clicks and the Broadcast or Automation that carried it, linked to its report', async () => {
   worker.use(getSiteAnalyticsClicksByLinkMockHandler(report))
 
-  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
+  const { screen } = await renderWithRouter(<ClicksByLinkPage />, mount)
 
   await expect.element(screen.getByText('https://shop.test/pricing')).toBeInTheDocument()
   await expectAccessible()
@@ -67,7 +67,7 @@ test.each(Object.values(BroadcastChannel))(
       }),
     )
 
-    const { screen, router } = await renderWithRouter(<ClicksByLinkPage />, mountFor('30d'))
+    const { screen, router } = await renderWithRouter(<ClicksByLinkPage />, mount)
 
     await expect
       .element(screen.getByText(`Broadcast on ${channelNames[channel]}: 2`, { exact: true }))

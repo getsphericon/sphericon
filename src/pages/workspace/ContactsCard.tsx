@@ -15,6 +15,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { useNewPeopleSeries } from './analytics/newPeopleSeries.ts'
+import { usePeriodComparison } from './analytics/periodChange.ts'
 
 // Figure is one labelled figure of the card, with what is under it.
 function Figure({
@@ -53,7 +54,8 @@ export function ContactsCard({
   overview: SiteAnalyticsOverview
 }) {
   const { t } = useTranslation()
-  const { formatChange, formatNumber, formatPercent } = useFormat()
+  const { formatNumber, formatPercent } = useFormat()
+  const { comparisonOf } = usePeriodComparison(range)
   const series = useNewPeopleSeries()
   const people = useSuspenseQuery(
     getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
@@ -62,7 +64,10 @@ export function ContactsCard({
   if (contacts.total === 0) {
     return null
   }
-  const change = formatChange(current.newContacts, previous.newContacts)
+  const { label, change } = comparisonOf({
+    current: current.newContacts,
+    previous: previous.newContacts,
+  })
   const bySource = series
     .map((s) => ({ ...s, count: sumBy(people.timeseries, (p) => p[s.name]) }))
     .filter((s) => s.count > 0)
@@ -85,7 +90,7 @@ export function ContactsCard({
         />
         <Figure label={t(($) => $.overview.contacts.new)} value={formatNumber(current.newContacts)}>
           <Text size="xs" c="dimmed">
-            {t(($) => $.overview.previous[range])}: {formatNumber(previous.newContacts)}
+            {label}: {formatNumber(previous.newContacts)}
             {change === null ? null : ` (${change})`}
           </Text>
         </Figure>

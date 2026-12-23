@@ -45,6 +45,15 @@ async function renderTokens(permissions: Permission[] = ['tokens:manage'], initi
   })
 }
 
+// Opens the dialog from the header's link and submits it with the name CI.
+async function createToken(screen: Awaited<ReturnType<typeof renderTokens>>['screen']) {
+  await screen.getByRole('link', { name: 'Add API token' }).first().click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByLabelText(/^Token name/).fill('CI')
+  await dialog.getByRole('button', { name: 'Create token' }).click()
+  return dialog
+}
+
 test('creates a token and reveals the one-time secret', async () => {
   const token = {
     id: testId(2),
@@ -102,10 +111,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Token name/).fill('CI')
-  await dialog.getByRole('button', { name: 'Create token' }).click()
+  await createToken(screen)
 
   await expect
     .element(screen.getByText('your role in this workspace does not allow managing API tokens'))
@@ -124,10 +130,7 @@ test('a refused scope shows its message under the scopes', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Token name/).fill('CI')
-  await dialog.getByRole('button', { name: 'Create token' }).click()
+  const dialog = await createToken(screen)
 
   await expect.element(dialog.getByText('unknown scope contacts:launch')).toBeVisible()
   await expect.element(screen.getByText('Failed to create token')).not.toBeInTheDocument()
@@ -146,12 +149,10 @@ const token: SiteApiTokenResource = {
   createdAt: '2026-06-01T00:00:00Z',
 }
 
-const listTokens = (items: SiteApiTokenResource[]) => getSiteTokensListMockHandler(items)
-
 test('revokes a token after confirmation', async () => {
   let revoked = false
   worker.use(
-    listTokens([token]),
+    getSiteTokensListMockHandler([token]),
     http.delete<{ workspaceId: string; tokenId: string }>(
       getSiteTokensDeleteUrl(':workspaceId', ':tokenId'),
       () => {
@@ -175,7 +176,7 @@ test('revokes a token after confirmation', async () => {
 })
 
 test('a revoked token is marked as revoked and offers no revoke button', async () => {
-  worker.use(listTokens([{ ...token, revokedAt: '2026-06-02T00:00:00Z' }]))
+  worker.use(getSiteTokensListMockHandler([{ ...token, revokedAt: '2026-06-02T00:00:00Z' }]))
   const { screen } = await renderTokens()
 
   await expect.element(screen.getByText('Revoked')).toBeInTheDocument()
@@ -184,7 +185,7 @@ test('a revoked token is marked as revoked and offers no revoke button', async (
 
 test('a failed revoke shows the error toast', async () => {
   worker.use(
-    listTokens([token]),
+    getSiteTokensListMockHandler([token]),
     http.delete<{ workspaceId: string; tokenId: string }>(
       getSiteTokensDeleteUrl(':workspaceId', ':tokenId'),
       () => siteRefusal(500, { fields: {}, form: 'boom' }),
@@ -202,7 +203,7 @@ test('a failed revoke shows the error toast', async () => {
 })
 
 test('tells a member without the permission so at the address of a new API token', async () => {
-  worker.use(listTokens([]))
+  worker.use(getSiteTokensListMockHandler([]))
   const { screen } = await renderTokens([], NEW)
 
   const dialog = screen.getByRole('dialog', { name: 'Create token' })
@@ -214,15 +215,12 @@ test('tells a member without the permission so at the address of a new API token
 
 test('keeps the secret out of the address and the history, and Back does not return to it', async () => {
   worker.use(
-    listTokens([]),
+    getSiteTokensListMockHandler([]),
     getSiteTokensCreateMockHandler({ token: 'omtk_secret_value', resource: token }),
   )
   const { screen, router } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Token name/).fill('CI')
-  await dialog.getByRole('button', { name: 'Create token' }).click()
+  const dialog = await createToken(screen)
   const secret = screen.getByRole('textbox', { name: /^Copy this token now/ })
   await expect.element(secret).toHaveValue('omtk_secret_value')
   expect(router.state.location.href).toBe(NEW)
@@ -237,7 +235,7 @@ test('keeps the secret out of the address and the history, and Back does not ret
 })
 
 test('the empty list offers no Add to who has none in the header', async () => {
-  worker.use(listTokens([]))
+  worker.use(getSiteTokensListMockHandler([]))
   const { screen } = await renderTokens([])
   await expect.element(screen.getByText('No API tokens yet')).toBeVisible()
 
@@ -245,7 +243,7 @@ test('the empty list offers no Add to who has none in the header', async () => {
 })
 
 test('the dialog stays open while the write is pending, so the secret is not lost', async () => {
-  worker.use(listTokens([]))
+  worker.use(getSiteTokensListMockHandler([]))
   const gate = requestGate()
   worker.use(
     http.post(getSiteTokensCreateUrl('101'), async () => {

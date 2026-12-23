@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { getSiteAnalyticsEventsMockHandler } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
@@ -14,7 +14,7 @@ const base = routeMount(eventsRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
 const feedPath = routeMount(activityRoute, { workspaceId: '101' }).initialPath
 
-test('lists each action with its counts and last occurrence', async () => {
+beforeEach(() => {
   worker.use(
     getSiteAnalyticsEventsMockHandler({
       actions: [
@@ -23,7 +23,9 @@ test('lists each action with its counts and last occurrence', async () => {
       ],
     }),
   )
+})
 
+test('lists each action with its counts and last occurrence', async () => {
   const { screen } = await renderWithRouter(<EventsReportPage />, mount)
 
   await expect.element(screen.getByText('purchase')).toBeInTheDocument()
@@ -34,15 +36,6 @@ test('lists each action with its counts and last occurrence', async () => {
 })
 
 test('an action opens the Activity feed filtered by it, a System event under its words', async () => {
-  worker.use(
-    getSiteAnalyticsEventsMockHandler({
-      actions: [
-        { action: 'purchase', count: 12, contacts: 7, lastAt: '2026-01-02T03:04:00Z' },
-        { action: 'email.opened', count: 3, contacts: 2, lastAt: '2026-01-01T00:00:00Z' },
-      ],
-    }),
-  )
-
   const { screen } = await renderWithRouter(<EventsReportPage />, mount)
 
   await expect.element(screen.getByText('email.opened')).toBeVisible()

@@ -21,7 +21,7 @@ import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.t
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
 import type { PeriodChange } from './analytics/periodChange.ts'
-import { clickRateChange, usePeriodComparison } from './analytics/periodChange.ts'
+import { clickRateChange, usePeriodChange } from './analytics/periodChange.ts'
 
 // creditedOf is what a period credited through the Channel, zero when its split names none.
 const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsChannel) =>
@@ -32,17 +32,16 @@ const creditedOf = (period: SiteAnalyticsRevenuePeriod, channel: SiteAnalyticsCh
 type Count = Exclude<keyof SiteAnalyticsChannelFigures, 'clickRate' | 'revenuePerRecipient'>
 
 // PeriodFigure is one figure of the table: its value in the range, and under it its value in the
-// period before with the change since, as a report's card shows it (usePeriodComparison), but
+// period before with the change since, as a report's card shows it (usePeriodChange), but
 // without the period's name: the table names it once, above it, rather than in every cell.
 // An amount of money comes with its own format.
 function PeriodFigure({
-  range,
   formatValue,
   ...figure
-}: PeriodChange & { range: SiteAnalyticsRange; formatValue?: (value: number) => string }) {
+}: PeriodChange & { formatValue?: (value: number) => string }) {
   const { formatNumber, formatPercent } = useFormat()
-  const { comparisonOf } = usePeriodComparison(range)
-  const comparison = comparisonOf(figure)
+  const changeOf = usePeriodChange()
+  const change = changeOf(figure)
   const format = formatValue ?? (figure.percent ? formatPercent : formatNumber)
   return (
     <Stack gap={0} align="flex-end">
@@ -51,7 +50,7 @@ function PeriodFigure({
       </Text>
       <Text size="xs" c="dimmed">
         {format(figure.previous)}
-        {comparison.change === null ? null : ` (${comparison.change})`}
+        {change === null ? null : ` (${change})`}
       </Text>
     </Stack>
   )
@@ -116,7 +115,6 @@ export function ChannelTable({
               <PeriodFigure
                 current={creditedOf(revenue.current, row.channel)}
                 previous={creditedOf(revenue.previous, row.channel)}
-                range={range}
                 formatValue={(amount) => formatMoney(amount, currency)}
               />
             ),
@@ -124,7 +122,6 @@ export function ChannelTable({
               <PeriodFigure
                 current={revenue.current.credited}
                 previous={revenue.previous.credited}
-                range={range}
                 formatValue={(amount) => formatMoney(amount, currency)}
               />
             ),
@@ -156,14 +153,10 @@ export function ChannelTable({
     header,
     meta: { align: 'end' },
     cell: ({ row: { original: row } }) => (
-      <PeriodFigure current={row.current[count]} previous={row.previous[count]} range={range} />
+      <PeriodFigure current={row.current[count]} previous={row.previous[count]} />
     ),
     footer: () => (
-      <PeriodFigure
-        current={totals.current[count]}
-        previous={totals.previous[count]}
-        range={range}
-      />
+      <PeriodFigure current={totals.current[count]} previous={totals.previous[count]} />
     ),
   })
 
@@ -198,7 +191,7 @@ export function ChannelTable({
             header: t(($) => $.analytics.report.clickRate),
             meta: { align: 'end' },
             cell: ({ row: { original: row } }) => (
-              <PeriodFigure {...clickRateChange(row.current, row.previous)} range={range} />
+              <PeriodFigure {...clickRateChange(row.current, row.previous)} />
             ),
           },
           countColumn(

@@ -18,10 +18,10 @@ const LIST_ROUTE = routeMount(transactionalEmailsRoute, { workspaceId: '101' })
 
 const SENT: SiteTransactionalEmailResource = {
   id: testId(1),
-  channel: 'email' as const,
+  channel: 'email',
   templateId: testId(1),
   destination: 'alice@example.com',
-  deliveryState: 'sent' as const,
+  deliveryState: 'sent',
   captured: false,
   contactId: testId(4),
   error: null,
@@ -29,10 +29,10 @@ const SENT: SiteTransactionalEmailResource = {
 }
 const FAILED: SiteTransactionalEmailResource = {
   id: testId(2),
-  channel: 'email' as const,
+  channel: 'email',
   templateId: testId(1),
   destination: 'bob@example.com',
-  deliveryState: 'failed' as const,
+  deliveryState: 'failed',
   captured: false,
   contactId: null,
   error: 'mailbox full',
