@@ -450,8 +450,8 @@ func bodyLimit(limits config.BodyLimits, files Uploads) func(http.Handler) http.
 				limit = upload.limit
 			case r.URL.Path == paths.Collect+"/events":
 				limit = limits.Collect // a batch
-			case isCollectPath(r.URL.Path), strings.HasPrefix(r.URL.Path, paths.Sources):
-				limit = limits.CollectEvent // one event, or one message of an Event source
+			case isCollectPath(r.URL.Path):
+				limit = limits.CollectEvent // one event
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, limit)
 			next.ServeHTTP(w, r)
