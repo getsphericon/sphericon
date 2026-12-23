@@ -87,17 +87,13 @@ func (e *MessageOutcome) WebhookShape() any {
 func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageOutcome{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, Channel: cmp.Or(s.Channel, channels.Email),
-		ContactID: events.SampleContactID, OutboundMessageID: sampleMessageID,
-		AutomationID: sampleAutomation, AutomationStep: s.Step, EnrollmentID: 43,
+		ContactID: events.SampleContactID, OutboundMessageID: events.SampleMessageID,
+		AutomationID: events.SampleAutomationID, AutomationStep: s.Step, EnrollmentID: 43,
 		Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,
 	}
-	switch e.Channel {
-	case channels.SMS:
-		e.Destination = events.SamplePhone
-	case channels.Telegram:
-		e.Destination = "123456789"
-	case channels.Email:
-		e.Email, e.Destination = events.SampleEmail, events.SampleEmail
+	e.Destination = events.SampleDestination(e.Channel)
+	if e.Channel == channels.Email {
+		e.Email = events.SampleEmail
 		e.SendingDomain = "mail.example.com"
 	}
 	switch s.Name {

@@ -47,7 +47,7 @@ func (e *EnrollmentChange) WebhookShape() any {
 func (*EnrollmentChange) WebhookSample(s events.Sample) events.DomainEvent {
 	sample := &EnrollmentChange{
 		Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		AutomationID: sampleAutomation, EnrollmentID: "43", AutomationVersion: 2,
+		AutomationID: events.SampleAutomationID, EnrollmentID: "43", AutomationVersion: 2,
 	}
 	switch s.Name {
 	case systemevent.AutomationExited:

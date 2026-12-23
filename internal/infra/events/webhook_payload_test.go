@@ -121,7 +121,7 @@ func TestEveryWebhookPayloadIsItsTypesSchema(t *testing.T) {
 	types := registry.WebhookTypes()
 	for _, eventType := range append(slices.Clone(types), "purchase") {
 		t.Run(eventType, func(t *testing.T) {
-			d, err := registry.SampleWebhook(7, "evt_1", eventType, at)
+			d, err := registry.SampleWebhook(7, "evt_1", eventType, "", at)
 			require.NoError(t, err)
 			require.Equal(t, eventType, d.Name)
 			body, err := d.Body(t.Context())
@@ -203,7 +203,7 @@ func TestMessageOutcomeWebhookSamplesUseTheSelectedChannel(t *testing.T) {
 	} {
 		t.Run(string(scenario.channel), func(t *testing.T) {
 			for _, action := range systemevent.MessageOutcomeActions {
-				d, err := registry.SampleWebhookFor(7, "evt_1", action, scenario.channel, at)
+				d, err := registry.SampleWebhook(7, "evt_1", action, scenario.channel, at)
 				require.NoError(t, err)
 				require.Equal(t, scenario.channel, d.Channel)
 				body, err := d.Body(t.Context())
@@ -275,7 +275,7 @@ func TestTelegramOptOutWebhookNamesTheScopeIndependentlyOfTheOrigin(t *testing.T
 // A delivery's payload carries its type, and the Workspace and Contact by their public ids.
 func TestWebhookPayloadNamesItsTypeAndIDs(t *testing.T) {
 	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	d, err := registry.SampleWebhook(7, "evt_1", "contact.created", at)
+	d, err := registry.SampleWebhook(7, "evt_1", "contact.created", "", at)
 	require.NoError(t, err)
 	body, err := d.Body(t.Context())
 	require.NoError(t, err)

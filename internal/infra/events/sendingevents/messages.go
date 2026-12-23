@@ -41,7 +41,7 @@ func (e *SmsReceived) WebhookShape() any {
 func (e *SmsReceived) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsReceived{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone,
-		IntegrationID: sampleIntegration, Text: "Hello",
+		IntegrationID: events.SampleIntegrationID, Text: "Hello",
 	}
 	return e
 }

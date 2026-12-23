@@ -238,7 +238,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if len(selection.Channels) == 1 {
 		channel = selection.Channels[0]
 	}
-	sample, err := m.bus.Registry().SampleWebhookFor(s.WorkspaceID(), deliveryID, selection.Action, channel, m.now().UTC())
+	sample, err := m.bus.Registry().SampleWebhook(s.WorkspaceID(), deliveryID, selection.Action, channel, m.now().UTC())
 	eventType = selection.Action
 	if err != nil {
 		return TestResult{}, err

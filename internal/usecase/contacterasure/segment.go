@@ -16,11 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 )
 
@@ -270,7 +270,7 @@ func (u *UseCase) processCandidate(ctx context.Context, s *ent.Scoped, args RunS
 			return u.segments.RecordErasureCandidate(ctx, ts, job.ID, false)
 		}
 		by := Requester{Kind: contactevents.RequestedByUser, ID: job.UserID}
-		if err := u.erase(ctx, ts, subject{ContactID: candidate.CandidateID}, by, intakemetrics.OriginManual); err != nil {
+		if err := u.erase(ctx, ts, subject{ContactID: candidate.CandidateID}, by, contactsource.Manual); err != nil {
 			return err
 		}
 		return u.segments.RecordErasureCandidate(ctx, ts, job.ID, true)

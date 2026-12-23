@@ -176,9 +176,9 @@ func (e *EmailEngagement) WebhookShape() any {
 func (e *EmailEngagement) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailEngagement{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		BroadcastID: sampleBroadcastID, URL: sampleURL, Machine: false, Surface: messagesurface.Broadcast,
-		SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: sampleAutomation,
-		OutboundMessageID: sampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: s.Step, Via: events.UnsubscribedByLink,
+		BroadcastID: events.SampleBroadcastID, URL: sampleURL, Machine: false, Surface: messagesurface.Broadcast,
+		SendingSource: sendingsource.KindBroadcasts, SendingDomain: "mail.example.com", AutomationID: events.SampleAutomationID,
+		OutboundMessageID: events.SampleMessageID, ProviderMessageID: "provider-message-1", AutomationStep: s.Step, Via: events.UnsubscribedByLink,
 	}
 	return e
 }
@@ -223,8 +223,8 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 		*e = MessageDelivery{
 			ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID,
 			ContactID: events.SampleContactID, Email: events.SampleEmail, Channel: channels.Email,
-			SendingDomain: "mail.example.com", OutboundMessageID: sampleMessageID,
-			Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
+			SendingDomain: "mail.example.com", OutboundMessageID: events.SampleMessageID,
+			Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: events.SampleBroadcastID,
 		}
 		sms := s.Name == systemevent.MessageUndelivered
 		switch s.Channel {
@@ -233,7 +233,7 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 		case channels.Email, channels.Telegram:
 		}
 		if sms {
-			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, sampleIntegration, ""
+			e.Channel, e.Destination, e.IntegrationID, e.SendingDomain = channels.SMS, events.SamplePhone, events.SampleIntegrationID, ""
 		}
 		if s.Name == systemevent.MessageUndelivered {
 			e.ErrorCode, e.Reason = "30003", "unknown"
@@ -243,9 +243,9 @@ func (e *MessageDelivery) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageDelivery{
 		ObservedAt: s.At, Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
 		StatusCode: "5.1.1", BounceKind: systemevent.BounceKindHard, Provider: "example-mail", SendingDomain: "mail.example.com",
-		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: sampleMessageID,
-		Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: sampleBroadcastID,
-		AutomationID: sampleAutomation,
+		Reason: "mailbox does not exist", ProviderMessageID: "provider-message-1", OutboundMessageID: events.SampleMessageID,
+		Surface: messagesurface.Broadcast, SendingSource: sendingsource.KindBroadcasts, BroadcastID: events.SampleBroadcastID,
+		AutomationID: events.SampleAutomationID,
 	}
 	return e
 }

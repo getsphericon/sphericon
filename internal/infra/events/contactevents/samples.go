@@ -3,6 +3,8 @@ package contactevents
 import (
 	"cmp"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -56,24 +58,24 @@ func (e *ContactFieldChanged) WebhookSample(s events.Sample) events.DomainEvent 
 }
 
 func (e *BindingChange) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = BindingChange{Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration}
+	*e = BindingChange{Action: s.Name, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: events.SampleIntegrationID}
 	return e
 }
 
 func (e *TelegramUnbound) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = TelegramUnbound{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration, Via: systemevent.TelegramUnboundGone}
+	*e = TelegramUnbound{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: events.SampleIntegrationID, Via: systemevent.TelegramUnboundGone}
 	return e
 }
 
 func (e *TelegramReceived) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = TelegramReceived{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: sampleIntegration, Text: "Hello"}
+	*e = TelegramReceived{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, IntegrationID: events.SampleIntegrationID, Text: "Hello"}
 	return e
 }
 
 func (e *TelegramUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramUnsubscribed{
-		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Destination: "123456789", IntegrationID: sampleIntegration,
-		Via: events.UnsubscribedByButton, BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation, Scope: sendingsource.Everything().String(),
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Destination: events.SampleDestination(channels.Telegram), IntegrationID: events.SampleIntegrationID,
+		Via: events.UnsubscribedByButton, BroadcastID: events.SampleBroadcastID, AutomationID: events.SampleAutomationID, Scope: sendingsource.Everything().String(),
 	}
 	return e
 }
@@ -81,7 +83,7 @@ func (e *TelegramUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent
 func (e *SmsUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsUnsubscribed{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone, Via: events.UnsubscribedByKeyword,
-		BroadcastID: sampleBroadcastID, AutomationID: sampleAutomation,
+		BroadcastID: events.SampleBroadcastID, AutomationID: events.SampleAutomationID,
 	}
 	return e
 }
@@ -89,8 +91,8 @@ func (e *SmsUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *EmailUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = EmailUnsubscribed{
 		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		BroadcastID: sampleBroadcastID, SendingSource: sendingsource.KindTopic, AutomationID: sampleAutomation, TopicID: sampleTopic,
-		OutboundMessageID: sampleMessageID, Via: events.UnsubscribedByLink,
+		BroadcastID: events.SampleBroadcastID, SendingSource: sendingsource.KindTopic, AutomationID: events.SampleAutomationID, TopicID: sampleTopic,
+		OutboundMessageID: events.SampleMessageID, Via: events.UnsubscribedByLink,
 	}
 	return e
 }
@@ -106,8 +108,8 @@ func (e *EmailResubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *TelegramResubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = TelegramResubscribed{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail,
-		Destination: "123456789", IntegrationID: sampleIntegration, Source: sendingsource.KindAutomation,
-		AutomationID: sampleAutomation, Via: events.ResubscribedViaPage, ObservedAt: s.At,
+		Destination: events.SampleDestination(channels.Telegram), IntegrationID: events.SampleIntegrationID, Source: sendingsource.KindAutomation,
+		AutomationID: events.SampleAutomationID, Via: events.ResubscribedViaPage, ObservedAt: s.At,
 	}
 	return e
 }
@@ -115,7 +117,7 @@ func (e *TelegramResubscribed) WebhookSample(s events.Sample) events.DomainEvent
 func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = ConsentSuperseded{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
-		Observation: events.ObservationStop, Via: events.UnsubscribedByLink, Provenance: "page", IntegrationID: sampleIntegration, ObservedAt: s.At,
+		Observation: events.ObservationStop, Via: events.UnsubscribedByLink, Provenance: "page", IntegrationID: events.SampleIntegrationID, ObservedAt: s.At,
 	}
 	channel, destination := sampleDestination(s.Channel)
 	return e.On(channel, destination)
@@ -126,7 +128,7 @@ func (e *ConsentSuperseded) WebhookSample(s events.Sample) events.DomainEvent {
 func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = OptOutsCarried{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
-		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: sampleAutomation}, {Kind: sendingsource.KindTopic, TopicID: sampleTopic}},
+		Sources: []CarriedSource{{Kind: sendingsource.KindBroadcasts}, {Kind: sendingsource.KindAutomation, AutomationID: events.SampleAutomationID}, {Kind: sendingsource.KindTopic, TopicID: sampleTopic}},
 		Via:     CarriedByAddressChange, ObservedAt: s.At,
 	}
 	channel, destination := sampleDestination(s.Channel)
@@ -135,15 +137,7 @@ func (e *OptOutsCarried) WebhookSample(s events.Sample) events.DomainEvent {
 
 func sampleDestination(selected channels.Channel) (channel channels.Channel, destination string) {
 	channel = cmp.Or(selected, channels.Email)
-	switch channel {
-	case channels.SMS:
-		destination = events.SamplePhone
-	case channels.Email:
-		destination = events.SampleEmail
-	case channels.Telegram:
-		destination = "123456789"
-	}
-	return channel, destination
+	return channel, events.SampleDestination(channel)
 }
 
 func (e *EngagementTrackingGranted) WebhookSample(s events.Sample) events.DomainEvent {
@@ -158,14 +152,12 @@ func (e *EngagementTrackingDenied) WebhookSample(s events.Sample) events.DomainE
 
 // sampleTracking is the consent of the Channel whose action in actions is the sample's name.
 func sampleTracking(s events.Sample, actions map[channels.Channel]string) EngagementTracking {
-	destinations := map[channels.Channel]string{channels.Email: events.SampleEmail, channels.SMS: events.SamplePhone, channels.Telegram: "123456789"}
-	for channel, action := range actions {
-		if action == s.Name {
-			return EngagementTracking{
-				WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: channel, Destination: destinations[channel],
-				Provenance: provenance.Page, OccurredAt: s.At,
-			}
-		}
+	channel, ok := lo.FindKey(actions, s.Name)
+	if !ok {
+		return EngagementTracking{WorkspaceID: s.WorkspaceID}
 	}
-	return EngagementTracking{WorkspaceID: s.WorkspaceID}
+	return EngagementTracking{
+		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Channel: channel, Destination: events.SampleDestination(channel),
+		Provenance: provenance.Page, OccurredAt: s.At,
+	}
 }

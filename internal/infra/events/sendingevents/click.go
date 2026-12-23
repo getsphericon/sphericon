@@ -87,16 +87,12 @@ func (e *MessageClick) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = MessageClick{
 		Channel:    cmp.Or(s.Channel, channels.Email),
 		ObservedAt: s.At, WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID,
-		URL: sampleURL, AutomationID: sampleAutomation, OutboundMessageID: sampleMessageID,
+		URL: sampleURL, AutomationID: events.SampleAutomationID, OutboundMessageID: events.SampleMessageID,
 		AutomationStep: s.Step, Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,
 	}
-	switch e.Channel {
-	case channels.SMS:
-		e.Destination = events.SamplePhone
-	case channels.Telegram:
-		e.Destination = "123456789"
-	case channels.Email:
-		e.Email, e.Destination = events.SampleEmail, events.SampleEmail
+	e.Destination = events.SampleDestination(e.Channel)
+	if e.Channel == channels.Email {
+		e.Email = events.SampleEmail
 	}
 	return e
 }

@@ -27,7 +27,8 @@ const (
 	DataSource Source = "data_source"
 )
 
-var order = closedset.Order[Source]{Manual: 0, API: 1, Tracker: 2, Import: 3, Instance: 4, EventSource: 5, OnsiteForm: 6, DataSource: 7}
+// Sources is every Source.
+var Sources = closedset.Order[Source]{Manual: 0, API: 1, Tracker: 2, Import: 3, Instance: 4, EventSource: 5, OnsiteForm: 6, DataSource: 7}
 
 // Values is every Source as a string, for the ent enum column typed with it.
-func (Source) Values() []string { return order.Values() }
+func (Source) Values() []string { return Sources.Values() }

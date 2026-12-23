@@ -44,7 +44,7 @@ func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	if err != nil {
 		return 0, err
 	}
-	intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakemetrics.OriginInstance)
+	intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, contactsource.Instance)
 	return c.ID, nil
 }
 
