@@ -481,7 +481,7 @@ func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]It
 			Kind: KindBroadcastHeld, Count: 1,
 			Subject: &Subject{Type: ObjectBroadcast, ID: b.ID, Name: b.Name, Channel: b.Channel}, HoldReason: b.HoldReason,
 		}
-		if b.HoldReason != nil && (*b.HoldReason == holdreason.HighBounces || *b.HoldReason == holdreason.ContentRefused) {
+		if b.HoldReason != nil && holdreason.IsReview(*b.HoldReason) {
 			stats, err := m.broadcasts.StatsOf(ctx, s, b.ID)
 			if err != nil {
 				return nil, err

@@ -236,7 +236,7 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if res.Outcome == outboundmessages.Held {
 		// Best effort: the hold is enforced by the send path and the caller retries on the
 		// HeldError either way, so a failed write only leaves the reason unrecorded.
-		if res.Hold != holdreason.ContentRefused && res.Hold != holdreason.HighBounces {
+		if !holdreason.IsReview(res.Hold) {
 			if herr := setHold(ctx, s, b.ID, res.Hold); herr != nil {
 				slog.WarnContext(ctx, "broadcast hold reason not recorded", "error", herr, "broadcast_id", b.ID)
 			}
@@ -351,7 +351,7 @@ func setHold(ctx context.Context, s *ent.Scoped, broadcastID int64, reason holdr
 
 // noReviewHold fences the automatic Hold writes off a Broadcast waiting for review.
 func noReviewHold() predicate.Broadcast {
-	return broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNotIn(holdreason.HighBounces, holdreason.ContentRefused))
+	return broadcast.Or(broadcast.HoldReasonIsNil(), broadcast.HoldReasonNotIn(holdreason.Review()...))
 }
 
 // clearHold records that a Broadcast is no longer held. It writes only a Broadcast that holds a

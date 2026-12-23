@@ -10,7 +10,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -150,11 +149,11 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 // and its lint is read.
 func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
 	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}}
-	named, err := v.m.segmentRefs(ctx, s, b)
+	segment, err := v.m.segmentRef(ctx, s, b)
 	if err != nil {
 		return View{}, err
 	}
-	view.Segment = named[lo.FromPtr(b.SegmentID)]
+	view.Segment = segment
 	view.Earned, err = v.earnedNothing(ctx, s, b.ID)
 	if err != nil {
 		return View{}, err
@@ -298,11 +297,11 @@ func (v *Views) figured(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (V
 	if err != nil {
 		return View{}, err
 	}
-	named, err := v.m.segmentRefs(ctx, s, b)
+	segment, err := v.m.segmentRef(ctx, s, b)
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: figures[b.ID], Segment: named[lo.FromPtr(b.SegmentID)]}, nil
+	return View{Broadcast: b, Stats: figures[b.ID], Segment: segment}, nil
 }
 
 // detailed builds the view of the one Broadcast b with its figures and, while it is sending, its
@@ -312,21 +311,20 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 	if err != nil {
 		return View{}, err
 	}
-	named, err := v.m.segmentRefs(ctx, s, b)
+	segment, err := v.m.segmentRef(ctx, s, b)
 	if err != nil {
 		return View{}, err
 	}
-	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due, Segment: named[lo.FromPtr(b.SegmentID)]}, nil
+	return View{Broadcast: b, Stats: d.Stats, Progress: d.Progress, Due: d.Due, Segment: segment}, nil
 }
 
-// linted adds to a Broadcast's view the lint warnings of its content as it goes out (Outbound
-// send's LintEmail). Only email is linted, its stored body: its document's rendered HTML.
+// linted adds to a Broadcast's view the lint warnings of its content as it goes out (lintEmail). Only
+// email is linted, its stored body: its document's rendered HTML.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, error) {
 	b := view.Broadcast
 	switch b.Channel {
 	case channels.Email:
-		content := outboundmessages.EmailContent{Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail)}
-		report, err := v.m.out.LintEmail(ctx, s, content, b.IntegrationID)
+		report, err := v.m.lintEmail(ctx, s, b)
 		if err != nil {
 			return View{}, err
 		}
@@ -347,6 +345,13 @@ func (m *Module) segmentRefs(ctx context.Context, s *ent.Scoped, bs ...*ent.Broa
 		return nil, err
 	}
 	return lo.MapValues(found, func(ref segments.Ref, _ int64) *segments.Ref { return &ref }), nil
+}
+
+// segmentRef names the Segment the Broadcast b goes to (segmentRefs), nil while its audience is not
+// chosen.
+func (m *Module) segmentRef(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*segments.Ref, error) {
+	named, err := m.segmentRefs(ctx, s, b)
+	return named[lo.FromPtr(b.SegmentID)], err
 }
 
 // Report is a Broadcast's delivery report: its status, why it is held and its Figures, the Stats

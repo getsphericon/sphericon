@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -85,15 +86,13 @@ func holdOnContentRefusal(ctx context.Context, s *ent.Scoped, id int64, at time.
 }
 
 // notHandedOver matches recipients that have no message in flight.
-func notHandedOver() func(*sql.Selector) {
-	return func(sel *sql.Selector) {
-		m := sql.Table(outboundmessage.Table).As("in_flight")
-		sel.Where(sql.NotExists(sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
-			sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
+func notHandedOver() predicate.BroadcastRecipient {
+	return withoutMessage("in_flight", func(m *sql.SelectTable) []*sql.Predicate {
+		return []*sql.Predicate{
 			sql.EQ(m.C(outboundmessage.FieldDeliveryState), deliverystate.Pending),
 			sql.NotNull(m.C(outboundmessage.FieldHandedOverAt)),
-		))))
-	}
+		}
+	})
 }
 
 // reviewHoldBeforeDecision locks against the Hold until the pending recipient is decided or handed over.

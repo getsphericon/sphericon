@@ -174,11 +174,8 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 			return err
 		}
 		n, err := m.AudienceSize(ctx, ts, b)
-		if errors.Is(err, ErrNoAudience) {
-			return ErrAudienceUncountable.With(err.Error())
-		}
 		recipients = n
-		return err
+		return uncountable(err)
 	}
 	if lo.IsNil(in.Schedule) {
 		return Scheduled{}, ErrScheduleRequired
@@ -375,10 +372,7 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 	unsubscribe := func() error { return m.requireSMSUnsubscribe(ctx, ts, b) }
 	content, err := contentOf(b)
 	if err != nil {
-		// Content that cannot be read is refused where its From and its written length are checked,
-		// after the Workspace's and the route's rules, not before them.
-		unreadable := func() error { return err }
-		return append(fromRefusals(m.out.ChannelArmingChecks(ctx, ts, outboundmessages.ChannelArmingChecksInput{Channel: b.Channel, IntegrationID: b.IntegrationID, Between: []func() error{topic}})), unreadable, unreadable, unsubscribe)
+		return []func() error{func() error { return err }}
 	}
 	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, outboundmessages.ArmingChecksInput{Content: content, IntegrationID: b.IntegrationID, Between: []func() error{topic}}))
 	return append(rules, func() error { return checkWritten(b) }, unsubscribe)
