@@ -18,14 +18,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 func TestChangeMembershipRoleInvariants(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
@@ -35,19 +33,19 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 	}
 
 	t.Run("an admin cannot grant the owner Role", func(t *testing.T) {
-		_, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}, memberships.ChangeRoleInput{ID: fixtures.InitechMemberMembershipID, Role: memberrole.Owner})
+		_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}, memberships.ChangeRoleInput{ID: fixtures.InitechMemberMembershipID, Role: memberrole.Owner})
 		require.ErrorIs(t, err, memberships.Require(memberrole.Admin, memberships.PermOwnersManage))
 		assert.Equal(t, memberrole.Member, roleOf(fixtures.InitechMemberMembershipID))
 	})
 
 	t.Run("an admin cannot alter an owner", func(t *testing.T) {
-		_, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Member})
+		_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Admin}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Member})
 		require.ErrorIs(t, err, memberships.Require(memberrole.Admin, memberships.PermOwnersManage))
 		assert.Equal(t, memberrole.Owner, roleOf(fixtures.InitechCoOwnerMembershipID))
 	})
 
 	t.Run("an owner grants the owner Role", func(t *testing.T) {
-		m, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechAdminMembershipID, Role: memberrole.Owner})
+		m, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechAdminMembershipID, Role: memberrole.Owner})
 		require.NoError(t, err)
 		assert.Equal(t, memberrole.Owner, m.Membership.Role)
 		require.NotNil(t, m.Membership.Edges.User, "the User edge comes loaded for the response")
@@ -55,22 +53,22 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 	})
 
 	t.Run("a co-owner can be demoted while another owner remains", func(t *testing.T) {
-		m, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
+		m, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
 		require.NoError(t, err)
 		assert.Equal(t, memberrole.Admin, m.Membership.Role)
 	})
 
 	t.Run("the last owner cannot be demoted", func(t *testing.T) {
 		// The admin promoted above and the owner Olga remain; demote the former, then Olga is last.
-		_, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechAdminMembershipID, Role: memberrole.Member})
+		_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechAdminMembershipID, Role: memberrole.Member})
 		require.NoError(t, err)
-		_, err = team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
+		_, err = changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
 		require.ErrorIs(t, err, memberships.ErrDemoteLastOwner)
 		assert.Equal(t, memberrole.Owner, roleOf(fixtures.InitechOwnerMembershipID))
 	})
 
 	t.Run("a Membership of another Workspace is not found", func(t *testing.T) {
-		_, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.GlobexOwnerMembershipID, Role: memberrole.Member})
+		_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.GlobexOwnerMembershipID, Role: memberrole.Member})
 		require.ErrorIs(t, err, memberships.ErrMemberNotFound)
 	})
 }
@@ -87,12 +85,11 @@ func initechMembershipUpdates(t *testing.T, env *testhelper.TestEnv) *ent.AuditE
 
 func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 
-	_, err := team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
+	_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
 	require.NoError(t, err)
 	committed, err := initechMembershipUpdates(t, env).
 		Where(auditentry.TargetID(testhelper.ID(fixtures.InitechCoOwnerMembershipID))).
@@ -103,7 +100,7 @@ func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	assert.Equal(t, map[string]any{membership.FieldRole: events.Change(string(memberrole.Owner), string(memberrole.Admin))}, committed.Diff)
 
 	// Olga is now the last owner: the refused change rolls back and records nothing.
-	_, err = team.ChangeRole(ctx, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
+	_, err = changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechOwnerMembershipID, Role: memberrole.Admin})
 	require.ErrorIs(t, err, memberships.ErrDemoteLastOwner)
 	entryIDs, err := initechMembershipUpdates(t, env).IDs(ctx)
 	require.NoError(t, err)
@@ -113,7 +110,6 @@ func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 func TestDeactivateMembershipInvariants(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := testhelper.Module[*memberships.Module](env)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
@@ -150,7 +146,7 @@ func TestDeactivateMembershipInvariants(t *testing.T) {
 	})
 
 	t.Run("a Deactivated member's Role cannot be changed, and they are deactivated once", func(t *testing.T) {
-		_, err := team.ChangeRole(ctx, s, owner, memberships.ChangeRoleInput{ID: fixtures.InitechMemberMembershipID, Role: memberrole.Admin})
+		_, err := changeRole(t, env, s, owner, memberships.ChangeRoleInput{ID: fixtures.InitechMemberMembershipID, Role: memberrole.Admin})
 		require.ErrorIs(t, err, memberships.ErrMemberDeactivated)
 		err = deactivate(t, env, ms, s, owner, fixtures.InitechMemberMembershipID)
 		require.ErrorIs(t, err, memberships.ErrMemberDeactivated)
@@ -166,7 +162,6 @@ func TestDeactivateMembershipInvariants(t *testing.T) {
 func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := testhelper.Module[*memberships.Module](env)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
@@ -176,7 +171,8 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	// An active member is neither reactivated nor deleted for good.
 	_, err := ms.Reactivate(ctx, s, admin, fixtures.InitechMemberMembershipID)
 	require.ErrorIs(t, err, memberships.ErrMemberNotDeactivated)
-	require.ErrorIs(t, team.DeleteForGood(ctx, s, admin, fixtures.InitechMemberMembershipID), memberships.ErrMemberNotDeactivated)
+	err = deleteForGood(t, env, s, admin, fixtures.InitechMemberMembershipID)
+	require.ErrorIs(t, err, memberships.ErrMemberNotDeactivated)
 
 	err = deactivate(t, env, ms, s, owner, fixtures.InitechCoOwnerMembershipID)
 	require.NoError(t, err)
@@ -186,7 +182,8 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	// A Deactivated owner's Reactivation and deletion need owners:manage, like their Deactivation.
 	_, err = ms.Reactivate(ctx, s, admin, fixtures.InitechCoOwnerMembershipID)
 	require.ErrorIs(t, err, memberships.Require(memberrole.Admin, memberships.PermOwnersManage))
-	require.ErrorIs(t, team.DeleteForGood(ctx, s, admin, fixtures.InitechCoOwnerMembershipID), memberships.Require(memberrole.Admin, memberships.PermOwnersManage))
+	err = deleteForGood(t, env, s, admin, fixtures.InitechCoOwnerMembershipID)
+	require.ErrorIs(t, err, memberships.Require(memberrole.Admin, memberships.PermOwnersManage))
 
 	back, err := ms.Reactivate(ctx, s, owner, fixtures.InitechCoOwnerMembershipID)
 	require.NoError(t, err)
@@ -196,7 +193,8 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.InitechOwnerMembershipID, fixtures.InitechCoOwnerMembershipID}, lo.Map(owners, func(m *ent.Membership, _ int) int64 { return m.ID }), "a reactivated owner counts as an Owner again")
 
-	require.NoError(t, team.DeleteForGood(ctx, s, admin, fixtures.InitechMemberMembershipID))
+	err = deleteForGood(t, env, s, admin, fixtures.InitechMemberMembershipID)
+	require.NoError(t, err)
 	gone, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.InitechMemberMembershipID)).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, gone)
@@ -204,7 +202,6 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 
 func TestLeaveRemovesTheCallersOwnMembershipWhateverTheRole(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 
@@ -214,24 +211,27 @@ func TestLeaveRemovesTheCallersOwnMembershipWhateverTheRole(t *testing.T) {
 		return ok
 	}
 
-	require.NoError(t, team.Leave(ctx, s, fixtures.InitechMemberMaxID))
+	err := leave(t, env, s, fixtures.InitechMemberMaxID)
+	require.NoError(t, err)
 	assert.False(t, exists(fixtures.InitechMemberMembershipID))
 
-	require.NoError(t, team.Leave(ctx, s, fixtures.InitechAdminAdaID))
+	err = leave(t, env, s, fixtures.InitechAdminAdaID)
+	require.NoError(t, err)
 	assert.False(t, exists(fixtures.InitechAdminMembershipID))
 
-	require.NoError(t, team.Leave(ctx, s, fixtures.InitechCoOwnerOwenID))
+	err = leave(t, env, s, fixtures.InitechCoOwnerOwenID)
+	require.NoError(t, err)
 	assert.False(t, exists(fixtures.InitechCoOwnerMembershipID))
 }
 
 func TestLeaveRefusesTheOnlyOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, team.Leave(ctx, s, fixtures.InitechCoOwnerOwenID))
-	err := team.Leave(ctx, s, fixtures.InitechOwnerOlgaID)
+	err := leave(t, env, s, fixtures.InitechCoOwnerOwenID)
+	require.NoError(t, err)
+	err = leave(t, env, s, fixtures.InitechOwnerOlgaID)
 	require.ErrorIs(t, err, memberships.ErrOnlyOwnerLeaves)
 
 	ok, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.InitechOwnerMembershipID)).Exist(ctx)
@@ -241,18 +241,17 @@ func TestLeaveRefusesTheOnlyOwner(t *testing.T) {
 
 func TestLeaveByAUserWithoutMembershipIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 
-	err := team.Leave(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.OwnerJohnID)
+	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.OwnerJohnID)
 	assert.True(t, ent.IsNotFound(err))
 }
 
 func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	env := testhelper.Setup(t)
-	team := testhelper.Module[*teammembers.UseCase](env)
 	ctx := t.Context()
 
-	require.NoError(t, team.Leave(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID))
+	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID)
+	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, testhelper.EditionJobs...)
 
 	entry, err := env.Unscoped.AuditEntry.Query().Where(auditentry.Action(events.ActionMembershipDelete)).Only(ctx)
@@ -267,14 +266,13 @@ func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 // which serializes statements, so this one runs on a committed env.
 func TestTwoCoOwnersLeavingAtOnceLeaveOneOwner(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	team := testhelper.Module[*teammembers.UseCase](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 
 	leaving := []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}
 	errs := make([]error, 2)
 	var wg sync.WaitGroup
 	for i, userID := range leaving {
-		wg.Go(func() { errs[i] = team.Leave(t.Context(), s, userID) })
+		wg.Go(func() { errs[i] = leave(t, env, s, userID) })
 	}
 	wg.Wait()
 

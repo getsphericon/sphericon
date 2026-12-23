@@ -471,13 +471,14 @@ func TestACodeOfADeactivatedMemberIsNotExchanged(t *testing.T) {
 	code := consentAs(t, env, fixtures.MemberMaryEmail, approval("contacts:read", false)).Query().Get("code")
 	require.NotEmpty(t, code)
 
-	// test writes: the Deactivation between the approval and the exchange, and the Reactivation, are the operations under test
+	// test writes: the Deactivation between the approval and the exchange is the operation under test
 	_, err := owner.SiteMembershipsDeactivate(t.Context(), mary)
 	require.NoError(t, err)
 	refused := exchange(t, env, tokenForm(code))
 	assert.Equal(t, http.StatusBadRequest, refused.Code)
 	assert.Contains(t, refused.Body.String(), "invalid_grant")
 
+	// test writes: the Reactivation must not bring the code back
 	_, err = owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(mary))
 	require.NoError(t, err)
 	refused = exchange(t, env, tokenForm(code))

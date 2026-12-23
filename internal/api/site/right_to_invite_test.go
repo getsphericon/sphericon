@@ -39,18 +39,22 @@ func lookUpJoinLink(t *testing.T, env *testhelper.TestEnv, token string) error {
 func TestAMemberWhoMayNoLongerInviteEndsTheInvitationsAndTheJoinLinkTheyMade(t *testing.T) {
 	for name, lose := range map[string]func(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client){
 		"deactivated": func(t *testing.T, _ *testhelper.TestEnv, owner *siteapi.Client) {
+			t.Helper()
 			deactivate(t, owner, membershipOf(t, owner, fixtures.AdminAliceEmail))
 		},
 		"made a member": func(t *testing.T, _ *testhelper.TestEnv, owner *siteapi.Client) {
+			t.Helper()
 			setRoleOf(t, owner, fixtures.AcmeAdminMembershipID, siteapi.SiteMembershipRoleMember)
 		},
 		"left": func(t *testing.T, env *testhelper.TestEnv, _ *siteapi.Client) {
+			t.Helper()
 			alice := env.SiteActor(t, fixtures.AdminAliceEmail)
 			// test writes: Leaving is the operation under test
 			err := alice.SiteWorkspacesDeleteMembership(t.Context(), siteapi.SiteWorkspacesDeleteMembershipParams{WorkspaceID: acmeID})
 			require.NoError(t, err)
 		},
 		"deleted their account": func(t *testing.T, env *testhelper.TestEnv, _ *siteapi.Client) {
+			t.Helper()
 			err := deleteUser(t, env, env.SiteActor(t, fixtures.AdminAliceEmail), &deleteUserInput{
 				Email: fixtures.AdminAliceEmail, CurrentPassword: siteapi.NewOptString(fixtures.AdminAlicePassword),
 			})

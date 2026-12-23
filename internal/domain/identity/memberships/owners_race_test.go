@@ -25,7 +25,7 @@ func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
 	demote := func(env *testhelper.TestEnv, _ *memberships.Module, s *ent.Scoped, id int64) func() error {
 		return func() error {
-			_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
+			_, err := changeRole(t, env, s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
 			return err
 		}
 	}
@@ -73,4 +73,25 @@ func deactivate(t *testing.T, env *testhelper.TestEnv, ms *memberships.Module, s
 		_, err := ms.DeactivateIn(t.Context(), ts, caller, id)
 		return err
 	})
+}
+
+// changeRole changes a Role through the use case, which opens the transaction of ChangeRoleIn.
+func changeRole(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, caller memberships.Caller, in memberships.ChangeRoleInput) (teammembers.Member, error) {
+	t.Helper()
+	// test writes: the Role change is the operation under test; each caller asserts its outcome
+	return testhelper.Module[*teammembers.UseCase](env).ChangeRole(t.Context(), s, caller, in)
+}
+
+// leave ends the User's own Membership of Workspace s.
+func leave(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, userID int64) error {
+	t.Helper()
+	// test writes: Leaving is the operation under test; each caller asserts its outcome
+	return testhelper.Module[*teammembers.UseCase](env).Leave(t.Context(), s, userID)
+}
+
+// deleteForGood deletes the Membership id of a Deactivated member of Workspace s.
+func deleteForGood(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, caller memberships.Caller, id int64) error {
+	t.Helper()
+	// test writes: the deletion is the operation under test; each caller asserts its outcome
+	return testhelper.Module[*teammembers.UseCase](env).DeleteForGood(t.Context(), s, caller, id)
 }
