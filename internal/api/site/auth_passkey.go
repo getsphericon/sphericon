@@ -40,5 +40,5 @@ func (h *Handlers) SiteAuthSessionPasskeyCreate(ctx context.Context, req *siteap
 	if err != nil {
 		return nil, err
 	}
-	return h.startSession(res.Principal, res.Session)
+	return sessionResult(h.Sessions.Issue(res.Principal, res.Session))
 }

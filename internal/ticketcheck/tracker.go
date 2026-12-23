@@ -166,7 +166,7 @@ type ghRefs struct {
 }
 
 func (r ghRefs) numbers() []int {
-	var numbers []int
+	numbers := make([]int, 0, len(r.Nodes))
 	for _, node := range r.Nodes {
 		numbers = append(numbers, node.Number)
 	}
