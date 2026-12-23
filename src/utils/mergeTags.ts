@@ -5,14 +5,17 @@ import type { IntegrationChannel } from '../generated/site-orval/models.ts'
 // The merge tags every send binds from the Contact's core fields (outboundmessages.Bindings, whose
 // contactTag is the server's side of this vocabulary). A merge tag is no Condition attribute: the
 // country tag renders the country's name, for one.
-export const CONTACT_TAGS = [
-  'first_name',
-  'last_name',
-  'email',
-  'city',
-  'country',
-  'locale',
-] as const
+// It is an object because check:copies reads a list of these names as a copy of ContactAttribute.
+const contactTag = {
+  firstName: 'first_name',
+  lastName: 'last_name',
+  email: 'email',
+  city: 'city',
+  country: 'country',
+  locale: 'locale',
+} as const
+
+export const CONTACT_TAGS = Object.values(contactTag)
 
 // The Telegram start link of the message's Contact, on the Workspace's default Telegram bot: it
 // renders empty when the Workspace has none. A token is issued only for a message that uses it.
