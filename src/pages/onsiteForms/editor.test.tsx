@@ -1,3 +1,4 @@
+import type { FormDocument } from '@sphericon/analytics/form-blocks'
 import type { FormStep } from '@sphericon/analytics/form-document'
 import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
@@ -14,7 +15,6 @@ import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-b
 import { getSiteOnsiteFormsGetMockHandler } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
 import {
   getSiteOnsiteFormsListUrl,
-  getSiteOnsiteFormsGetUrl,
   getSiteOnsiteFormsCreateUrl,
   getSiteOnsiteFormsUpdateUrl,
   getSiteOnsiteFormsPreviewUrl,
@@ -26,6 +26,7 @@ import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-
 import { inTurn, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -48,23 +49,32 @@ const detail = {
 } as const
 
 // A popup that asks for an email and thanks the visitor, in the Brand kit's colors.
-const popupContent = {
-  content: [],
-  root: {
-    props: {
-      theme: {
-        background: UNSAVED_BRAND_KIT.backgroundColor,
-        text: UNSAVED_BRAND_KIT.textColor,
-        accent: UNSAVED_BRAND_KIT.accentColor,
-        accentText: UNSAVED_BRAND_KIT.buttonTextColor,
+function popup({
+  heading,
+  thanks = 'Thank you',
+}: { heading?: string; thanks?: string } = {}): FormDocument {
+  const capture: FormDocument['root']['props']['capture'] = [
+    { type: 'Email', props: { id: 'email', label: 'Email' } },
+    { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
+  ]
+  if (heading !== undefined) {
+    capture.unshift({ type: 'Heading', props: { id: 'heading', text: heading } })
+  }
+  return {
+    content: [],
+    root: {
+      props: {
+        theme: {
+          background: UNSAVED_BRAND_KIT.backgroundColor,
+          text: UNSAVED_BRAND_KIT.textColor,
+          accent: UNSAVED_BRAND_KIT.accentColor,
+          accentText: UNSAVED_BRAND_KIT.buttonTextColor,
+        },
+        capture,
+        success: [{ type: 'Heading', props: { id: 'done', text: thanks } }],
       },
-      capture: [
-        { type: 'Email', props: { id: 'email', label: 'Email' } },
-        { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
-      ],
-      success: [{ type: 'Heading', props: { id: 'done', text: 'Thank you' } }],
     },
-  },
+  }
 }
 
 test('creates a popup from an empty list, updates its thank-you step and reopens the draft', async () => {
@@ -77,10 +87,7 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
     http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), () =>
       HttpResponse.json(page(listed)),
     ),
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(stored),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
     http.post<{ workspaceId: string }, SiteOnsiteFormCreateInput>(
       getSiteOnsiteFormsCreateUrl(':workspaceId'),
       async ({ request }) => {
@@ -239,33 +246,12 @@ test('adds an image and actions to both steps and reopens their saved fields', a
     definition: {
       segmentVersion: null,
       audience: 'everyone',
-      content: {
-        content: [],
-        root: {
-          props: {
-            theme: {
-              background: UNSAVED_BRAND_KIT.backgroundColor,
-              text: UNSAVED_BRAND_KIT.textColor,
-              accent: UNSAVED_BRAND_KIT.accentColor,
-              accentText: UNSAVED_BRAND_KIT.buttonTextColor,
-            },
-            capture: [
-              { type: 'Heading', props: { id: 'heading', text: 'Signup' } },
-              { type: 'Email', props: { id: 'email', label: 'Email' } },
-              { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
-            ],
-            success: [{ type: 'Heading', props: { id: 'done', text: 'Thank you' } }],
-          },
-        },
-      },
+      content: popup({ heading: 'Signup' }),
     },
   }
   worker.use(
     getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(stored),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
     http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
       getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
       async ({ request }) => {
@@ -338,25 +324,7 @@ test('opens and copies a saved draft preview after a temporary link request fail
   await browser.viewport(1280, 900)
   const definition = {
     audience: 'everyone' as const,
-    content: {
-      content: [],
-      root: {
-        props: {
-          theme: {
-            background: UNSAVED_BRAND_KIT.backgroundColor,
-            text: UNSAVED_BRAND_KIT.textColor,
-            accent: UNSAVED_BRAND_KIT.accentColor,
-            accentText: UNSAVED_BRAND_KIT.buttonTextColor,
-          },
-          capture: [
-            { type: 'Heading', props: { id: 'heading', text: 'A saved heading' } },
-            { type: 'Email', props: { id: 'email', label: 'Email' } },
-            { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Sign up' } },
-          ],
-          success: [{ type: 'Heading', props: { id: 'done', text: 'A saved thank-you' } }],
-        },
-      },
-    },
+    content: popup({ heading: 'A saved heading', thanks: 'A saved thank-you' }),
   }
   const revisions: number[] = []
   const reply = inTurn(revisionChanged, () => HttpResponse.json({ token: 'temporary-token' }))
@@ -416,7 +384,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
       segmentVersion: null,
       audience: 'inSegment',
       segmentId: '451',
-      content: popupContent,
+      content: popup(),
     },
   }
   const saves: SiteOnsiteFormInput[] = []
@@ -434,10 +402,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     () => saveDraft,
   )
   worker.use(
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(stored),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
     http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
       getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
       async ({ request }) => {
@@ -551,15 +516,12 @@ test('shows the Segment version the live version pinned beside a draft and marks
       segmentVersion: null,
       audience: 'inSegment',
       segmentId: '451',
-      content: popupContent,
+      content: popup(),
     },
   }
   const saves: SiteOnsiteFormInput[] = []
   worker.use(
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(stored),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
       () =>
@@ -573,10 +535,7 @@ test('shows the Segment version the live version pinned beside a draft and marks
     ),
     http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
       getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
-      async ({ request }) => {
-        saves.push(await request.json())
-        return HttpResponse.json(stored)
-      },
+      recording(saves, () => HttpResponse.json(stored)),
     ),
   )
   await renderWithRouter(
@@ -600,20 +559,14 @@ test('shows the Segment version the live version pinned beside a draft and marks
 test('a Display rule switched on without its value blocks the save with its message', async () => {
   const stored: SiteOnsiteFormDetail = {
     ...detail,
-    definition: { audience: 'everyone', content: popupContent, segmentVersion: null },
+    definition: { audience: 'everyone', content: popup(), segmentVersion: null },
   }
   const saves: SiteOnsiteFormInput[] = []
   worker.use(
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(stored),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => stored),
     http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
       getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
-      async ({ request }) => {
-        saves.push(await request.json())
-        return HttpResponse.json(stored)
-      },
+      recording(saves, () => HttpResponse.json(stored)),
     ),
   )
   await renderWithRouter(

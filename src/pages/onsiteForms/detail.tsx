@@ -7,16 +7,14 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { getSiteOnsiteFormsGetSuspenseQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
-import { Route as formsRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { FormLifecycleActions } from './actions.tsx'
 import { FormPublication } from './publication.tsx'
 import { OnsiteFormReport } from './report.tsx'
-import { FormFormat, FormStatus } from './state.tsx'
+import { FormFormat, FormStatus, FormsTrail } from './state.tsx'
 
 export function OnsiteFormDetailPage() {
   const { t } = useTranslation()
@@ -39,11 +37,7 @@ function OnsiteFormDetail() {
         title={form.name}
         rightSection={<FormStatus form={form} />}
         description="onsiteForms"
-        trail={
-          <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.nav.onsiteForms)}
-          </AnchorLink>
-        }
+        trail={<FormsTrail workspaceId={workspaceId} />}
       >
         <FormPublication form={form} workspaceId={workspaceId}>
           {form.archivedAt ? (

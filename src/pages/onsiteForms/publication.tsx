@@ -96,8 +96,7 @@ export function FormPublication({
   const reviewTitle = t(($) => $.onsiteForms.reviewPublication)
   const review = useReviewModal({
     title: reviewTitle,
-    review: (_request: undefined) =>
-      getSiteOnsiteFormsReviewQueryOptions(path.workspaceId, path.onsiteFormId),
+    review: (_request: undefined) => getSiteOnsiteFormsReviewQueryOptions(workspaceId, form.id),
     errorTitle: t(($) => $.review.readError),
     handleError: showBlockErrors,
     render: (_request, snapshot, close) => (
@@ -114,11 +113,7 @@ export function FormPublication({
         onCancel={close}
         onConfirm={() => {
           close()
-          publish.mutate({
-            workspaceId: path.workspaceId,
-            onsiteFormId: path.onsiteFormId,
-            data: { revision: snapshot.revision },
-          })
+          publish.mutate({ ...path, data: { revision: snapshot.revision } })
         }}
       >
         {!canPublish && <Text size="sm">{t(($) => $.onsiteForms.publishPermission)}</Text>}
@@ -148,13 +143,7 @@ export function FormPublication({
           setBlockErrors([])
           review.open(undefined)
         }}
-        onRevert={() =>
-          revert.mutate({
-            workspaceId: path.workspaceId,
-            onsiteFormId: path.onsiteFormId,
-            data: { revision: form.revision },
-          })
-        }
+        onRevert={() => revert.mutate({ ...path, data: { revision: form.revision } })}
       >
         {children}
       </DraftActions>

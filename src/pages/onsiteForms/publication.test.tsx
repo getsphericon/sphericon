@@ -8,7 +8,6 @@ import {
   getSiteOnsiteFormsGetMockHandler,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.msw.ts'
 import {
-  getSiteOnsiteFormsGetUrl,
   getSiteOnsiteFormsReviewUrl,
   getSiteOnsiteFormsPublishUrl,
   getSiteOnsiteFormsRevertUrl,
@@ -18,7 +17,9 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsit
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { revisioned } from '../../test/revisioned.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -40,26 +41,20 @@ test(
   'reviews Authors and hosts, then reads the new Revision after a stale Publish',
   { timeout: 30_000 },
   async () => {
-    let saved = form
-    const published: number[] = []
+    const record = revisioned(form)
+    const published: unknown[] = []
     const publishResult = inTurn(
       () => siteRefusal(409, { fields: {}, form: 'The form changed. Review it again.' }),
-      () => {
-        saved = { ...saved, draftVersion: null, liveVersion: 2, revision: 4 }
-        return HttpResponse.json(saved)
-      },
+      () => record.write(() => ({ draftVersion: null, liveVersion: 2 })),
     )
     worker.use(
       getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
-      http.get<{ workspaceId: string; onsiteFormId: string }>(
-        getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-        () => HttpResponse.json(saved),
-      ),
+      getSiteOnsiteFormsGetMockHandler(() => record.current),
       http.get<{ workspaceId: string; onsiteFormId: string }>(
         getSiteOnsiteFormsReviewUrl(':workspaceId', ':onsiteFormId'),
         () =>
           HttpResponse.json({
-            revision: saved.revision,
+            revision: record.current.revision,
             authors: [
               {
                 kind: 'user',
@@ -73,11 +68,7 @@ test(
       ),
       http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
         getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
-        async ({ request }) => {
-          const body = await request.json()
-          published.push(body.revision)
-          return publishResult()
-        },
+        recording(published, publishResult),
       ),
     )
     await renderWithRouter(
@@ -92,7 +83,7 @@ test(
     await expect.element(dialog.getByText('newsletter.example.com')).toBeVisible()
     await expect.element(dialog.getByText('New', { exact: true })).toBeVisible()
     await expectAccessible()
-    saved = { ...saved, revision: 3 }
+    record.changeElsewhere({})
     await dialog.getByRole('button', { name: 'Publish', exact: true }).click()
     await expect.element(page.getByText('The form changed. Review it again.')).toBeVisible()
     // The status still opens the unpublished changes as its details.
@@ -105,28 +96,20 @@ test(
     await dialog.getByRole('button', { name: 'Publish', exact: true }).click()
     await expect.element(page.getByRole('button', { name: 'Active' })).not.toBeInTheDocument()
     await expect.element(page.getByText('Active', { exact: true })).toBeVisible()
-    expect(published).toEqual([2, 3])
+    expect(published).toEqual([{ revision: 2 }, { revision: 3 }])
   },
 )
 
 test('an author can read the review and Revert without the Publish permission', async () => {
-  let saved = form
-  const reverted: number[] = []
+  const record = revisioned(form)
+  const reverted: unknown[] = []
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
-    http.get<{ workspaceId: string; onsiteFormId: string }>(
-      getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'),
-      () => HttpResponse.json(saved),
-    ),
+    getSiteOnsiteFormsGetMockHandler(() => record.current),
     getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
     http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
       getSiteOnsiteFormsRevertUrl(':workspaceId', ':onsiteFormId'),
-      async ({ request }) => {
-        const { revision } = await request.json()
-        reverted.push(revision)
-        saved = { ...saved, draftVersion: null, revision: 3 }
-        return HttpResponse.json(saved)
-      },
+      recording(reverted, () => record.write(() => ({ draftVersion: null }))),
     ),
   )
   await renderWithRouter(
@@ -147,7 +130,7 @@ test('an author can read the review and Revert without the Publish permission', 
   // The status has no unpublished changes left to open as its details.
   await expect.element(page.getByRole('button', { name: 'Active' })).not.toBeInTheDocument()
   await expect.element(page.getByText('Active', { exact: true })).toBeVisible()
-  expect(reverted).toEqual([2])
+  expect(reverted).toEqual([{ revision: 2 }])
 })
 
 test('a refused publication identifies the block to repair', async () => {

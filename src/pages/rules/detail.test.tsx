@@ -15,7 +15,6 @@ import {
 } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
 import {
   getSiteRuleFiringsListUrl,
-  getSiteRulesGetUrl,
   getSiteRulesPublishUrl,
   getSiteRulesDeactivateUrl,
   getSiteRulesDeleteUrl,
@@ -38,6 +37,7 @@ import {
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -52,6 +52,16 @@ const PUBLISH_DIALOG = 'Publish this rule?'
 // The revision the review of the draft was read on: newer than the page's read (1).
 const REVIEWED = 3
 
+// A version of the Rule that applies `tag` when a Contact signs up.
+function version(number: number, tag: string): NonNullable<SiteRuleResource['draft']> {
+  return {
+    number,
+    condition: EMPTY_CONDITION,
+    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+    actions: [ruleAction({ type: 'apply_tag', tag })],
+  }
+}
+
 const RULE: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
@@ -59,12 +69,7 @@ const RULE: SiteRuleResource = ruleRead({
   name: 'Tag signups',
   activityState: 'inactive',
   live: null,
-  draft: {
-    number: 1,
-    condition: EMPTY_CONDITION,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
-  },
+  draft: version(1, 'new'),
   revision: 1,
   ...TIMESTAMPS,
 })
@@ -73,18 +78,8 @@ const RULE: SiteRuleResource = ruleRead({
 const EDITED: SiteRuleResource = ruleRead({
   ...RULE,
   activityState: 'active',
-  live: {
-    number: 1,
-    condition: EMPTY_CONDITION,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
-  },
-  draft: {
-    number: 2,
-    condition: EMPTY_CONDITION,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    actions: [ruleAction({ type: 'apply_tag', tag: 'newer' })],
-  },
+  live: version(1, 'new'),
+  draft: version(2, 'newer'),
 })
 
 const RUNNING: RuleFiringResource = {
@@ -180,10 +175,7 @@ test('publishing the rule calls publish and shows it active', async () => {
   const published: string[] = []
   let current = RULE
   worker.use(
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
-      () => HttpResponse.json(current),
-    ),
+    getSiteRulesGetMockHandler(() => current),
     getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
@@ -238,10 +230,7 @@ test('Delete is in the rule actions menu, asks first and leaves the rule shown a
   const deleted: string[] = []
   let current = EDITED
   worker.use(
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
-      () => HttpResponse.json(current),
-    ),
+    getSiteRulesGetMockHandler(() => current),
     http.delete<{ workspaceId: string; ruleId: string }>(
       getSiteRulesDeleteUrl(':workspaceId', ':ruleId'),
       ({ params }) => {
@@ -276,10 +265,7 @@ test('Publish names the revision its review was read on, and a draft changed sin
     getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: REVIEWED }),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(409, { fields: {}, form: 'Changed' })
-      },
+      recording(bodies, () => siteRefusal(409, { fields: {}, form: 'Changed' })),
     ),
   )
 
@@ -299,10 +285,7 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
   let current = EDITED
   worker.use(
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
-      () => HttpResponse.json(current),
-    ),
+    getSiteRulesGetMockHandler(() => current),
     http.get<{ workspaceId: string; ruleId: string }>(
       getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
       ({ params }) => {
@@ -391,10 +374,7 @@ test('a live rule with a draft shows the live version and the pending changes, a
   const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
   let current = EDITED
   worker.use(
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
-      () => HttpResponse.json(current),
-    ),
+    getSiteRulesGetMockHandler(() => current),
     getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
@@ -446,10 +426,7 @@ test('reverting drops the draft', async () => {
   const afterRevert = ruleRead({ ...EDITED, draft: null })
   let current = EDITED
   worker.use(
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesGetUrl(':workspaceId', ':ruleId'),
-      () => HttpResponse.json(current),
-    ),
+    getSiteRulesGetMockHandler(() => current),
     http.post<{ workspaceId: string; ruleId: string }>(
       getSiteRulesRevertUrl(':workspaceId', ':ruleId'),
       ({ params }) => {

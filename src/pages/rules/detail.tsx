@@ -78,15 +78,16 @@ function RuleDetail() {
   ])
   const eventOptions = sortedEvents(eventNames)
 
+  const statusFailed = (error: unknown) =>
+    actionFeedback.error(
+      error,
+      t(($) => $.alerts.ruleStatusErrorTitle),
+    )
   const confirm = useConfirmation()
   const deactivate = useSiteRulesDeactivate({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleDeactivated)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.ruleStatusErrorTitle),
-        ),
+      onError: statusFailed,
     },
   })
   // A deleted Rule stays on this page, shown as deleted with its Firings (ADR 0098).
@@ -110,22 +111,13 @@ function RuleDetail() {
   const publishDraft = useSiteRulesPublish({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.notifications.rulePublished)),
-      onError: (error) => {
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.ruleStatusErrorTitle),
-        )
-      },
+      onError: statusFailed,
     },
   })
   const revertDraft = useSiteRulesRevert({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.notifications.ruleReverted)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.ruleStatusErrorTitle),
-        ),
+      onError: statusFailed,
     },
   })
 

@@ -1,5 +1,6 @@
 import { Card, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { dropWhile, takeWhile } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
@@ -103,9 +104,8 @@ function Preferences({ token }: { token: string }) {
       automations: topic.automations.filter(({ source }) => sourceKey(source) !== firstKey),
     }))
   // Topics stand between the Broadcasts and the Automations on their own and Everything, which stays last.
-  const everythingAt = others.findIndex(({ source }) => source.kind === 'everything')
-  const beforeTopics = everythingAt === -1 ? others : others.slice(0, everythingAt)
-  const afterTopics = everythingAt === -1 ? [] : others.slice(everythingAt)
+  const beforeTopics = takeWhile(others, beforeEverything)
+  const afterTopics = dropWhile(others, beforeEverything)
   const channelWideStop = display?.channelWideStop ?? false
   const choiceProps = { brand: page.brand, token, channelWideStop, widening: page.widening }
   return (
@@ -127,12 +127,7 @@ function Preferences({ token }: { token: string }) {
           {firstNested ? <SourceChoice {...choiceProps} choice={firstNested} /> : null}
           {firstTopic ? <TopicChoice {...choiceProps} topic={firstTopic} /> : null}
           <ChannelStop stop={page.channelStop} />
-          {page.wideningReason === 'cannot_deliver' ? (
-            <Text>{t(($) => $.preferences.cannotDeliver)}</Text>
-          ) : null}
-          {page.wideningReason === 'no_sender' ? (
-            <Text>{t(($) => $.preferences.noSender)}</Text>
-          ) : null}
+          <WideningReason reason={page.wideningReason} />
           {beforeTopics.map((choice) => (
             <SourceChoice key={sourceKey(choice.source)} {...choiceProps} choice={choice} />
           ))}
@@ -154,6 +149,21 @@ function Preferences({ token }: { token: string }) {
       )}
     </PublicBrand>
   )
+}
+
+function beforeEverything({ source }: SitePreferenceSource) {
+  return source.kind !== 'everything'
+}
+
+function WideningReason({ reason }: { reason: string | undefined }) {
+  const { t } = useTranslation()
+  if (reason === 'cannot_deliver') {
+    return <Text>{t(($) => $.preferences.cannotDeliver)}</Text>
+  }
+  if (reason === 'no_sender') {
+    return <Text>{t(($) => $.preferences.noSender)}</Text>
+  }
+  return null
 }
 
 function ChannelStop({ stop }: { stop: SitePreferenceChannelStop | undefined }) {
@@ -300,27 +310,26 @@ function TrackingChoice({
           {t(($) => $.preferenceTracking.refuse)}
         </PublicBrandButton>
       ) : null}
-      {canOfferGrant && tracking.grant === 'direct' ? (
-        <PublicBrandButton
-          brand={brand}
-          loading={pending}
-          onClick={() => {
-            refuse.reset()
-            grant.mutate({ token })
-          }}
-        >
-          {t(($) => $.preferenceTracking.grant)}
-        </PublicBrandButton>
-      ) : null}
-      {canOfferGrant && tracking.grant === 'fresh_link' ? (
-        <RequestFreshLinkButton brand={brand} token={token} />
-      ) : null}
-      {canOfferGrant && showGrantReason && tracking.grantReason === 'cannot_deliver' ? (
-        <Text>{t(($) => $.preferences.cannotDeliver)}</Text>
-      ) : null}
-      {canOfferGrant && showGrantReason && tracking.grantReason === 'no_sender' ? (
-        <Text>{t(($) => $.preferences.noSender)}</Text>
-      ) : null}
+      {canOfferGrant && (
+        <>
+          {tracking.grant === 'direct' ? (
+            <PublicBrandButton
+              brand={brand}
+              loading={pending}
+              onClick={() => {
+                refuse.reset()
+                grant.mutate({ token })
+              }}
+            >
+              {t(($) => $.preferenceTracking.grant)}
+            </PublicBrandButton>
+          ) : null}
+          {tracking.grant === 'fresh_link' ? (
+            <RequestFreshLinkButton brand={brand} token={token} />
+          ) : null}
+          {showGrantReason && <WideningReason reason={tracking.grantReason} />}
+        </>
+      )}
       {error ? <OptOutError error={error} /> : null}
     </Stack>
   )
@@ -331,26 +340,14 @@ function RequestFreshLinkButton({ brand, token }: { brand: SitePublicBrand; toke
   const request = useSitePublicPreferencesCreateFreshLink({
     mutation: { meta: { invalidates: false } },
   })
-  if (request.isSuccess) {
-    return (
-      <Text component="output">
-        {request.data.test
-          ? t(($) => $.preferences.testDone)
-          : t(($) => $.preferences.freshLinkRequested)}
-      </Text>
-    )
-  }
   return (
-    <>
-      <PublicBrandButton
-        brand={brand}
-        loading={request.isPending}
-        onClick={() => request.mutate({ token })}
-      >
-        {t(($) => $.preferences.requestFreshLink)}
-      </PublicBrandButton>
-      {request.isError ? <OptOutError error={request.error} /> : null}
-    </>
+    <LinkRequest
+      brand={brand}
+      request={request}
+      onRequest={() => request.mutate({ token })}
+      label={t(($) => $.preferences.requestFreshLink)}
+      done={t(($) => $.preferences.freshLinkRequested)}
+    />
   )
 }
 
@@ -359,23 +356,46 @@ function RequestConfirmationButton({ brand, token }: { brand: SitePublicBrand; t
   const request = useSitePublicPreferencesCreateConfirmationRequest({
     mutation: { meta: { invalidates: false } },
   })
-  if (request.isSuccess) {
+  return (
+    <LinkRequest
+      brand={brand}
+      request={request}
+      onRequest={() => request.mutate({ token })}
+      label={t(($) => $.preferences.requestConfirmation)}
+      done={t(($) => $.preferences.confirmationRequested)}
+    />
+  )
+}
+
+// A button that asks the sender to mail a link, and says so once it has.
+function LinkRequest({
+  brand,
+  request,
+  onRequest,
+  label,
+  done,
+}: {
+  brand: SitePublicBrand
+  request: {
+    data?: { test: boolean } | undefined
+    isPending: boolean
+    isError: boolean
+    error: unknown
+  }
+  onRequest: () => void
+  label: string
+  done: string
+}) {
+  const { t } = useTranslation()
+  if (request.data) {
     return (
-      <Text component="output">
-        {request.data.test
-          ? t(($) => $.preferences.testDone)
-          : t(($) => $.preferences.confirmationRequested)}
-      </Text>
+      <Text component="output">{request.data.test ? t(($) => $.preferences.testDone) : done}</Text>
     )
   }
   return (
     <>
-      <PublicBrandButton
-        brand={brand}
-        loading={request.isPending}
-        onClick={() => request.mutate({ token })}
-      >
-        {t(($) => $.preferences.requestConfirmation)}
+      <PublicBrandButton brand={brand} loading={request.isPending} onClick={onRequest}>
+        {label}
       </PublicBrandButton>
       {request.isError ? <OptOutError error={request.error} /> : null}
     </>

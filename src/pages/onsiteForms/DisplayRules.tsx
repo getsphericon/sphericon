@@ -1,5 +1,5 @@
 import { Checkbox, Fieldset, NativeSelect, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
-import { skipToken, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { pickBy } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -160,19 +160,13 @@ function PinnedSegmentVersion({
   live,
 }: {
   workspaceId: string
-  live: SiteOnsiteFormDetail['liveSegment']
+  live: NonNullable<SiteOnsiteFormDetail['liveSegment']>
 }) {
   const { t } = useTranslation()
-  const segmentOptions = getSiteSegmentsGetQueryOptions(workspaceId, live?.segmentId ?? '')
-  // Nothing is published: the placeholder id only keys the query, which skipToken never runs.
   const segment = useQuery({
-    ...segmentOptions,
-    ...(live === null && { queryFn: skipToken }),
+    ...getSiteSegmentsGetQueryOptions(workspaceId, live.segmentId),
     retry: false,
   })
-  if (live === null) {
-    return null
-  }
   const latest = segment.data?.version
   return (
     <Stack gap={0}>
@@ -234,10 +228,7 @@ export function DisplayRules({
   if (originalAudience === 'inSegment' || originalAudience === 'notInSegment') {
     audiences.push({
       value: originalAudience,
-      label:
-        originalAudience === 'inSegment'
-          ? t(($) => $.onsiteForms.display.inSegment)
-          : t(($) => $.onsiteForms.display.notInSegment),
+      label: t(($) => $.onsiteForms.display[originalAudience]),
     })
   }
 
@@ -369,7 +360,7 @@ export function DisplayRules({
                 })
               }
             />
-            <PinnedSegmentVersion workspaceId={workspaceId} live={liveSegment} />
+            {liveSegment && <PinnedSegmentVersion workspaceId={workspaceId} live={liveSegment} />}
           </Stack>
           <Stack>
             <RuleNumber
@@ -489,7 +480,7 @@ export function DisplayRules({
               error={errorAt('closeFrequencyDays')}
               value={definition.closeFrequencyDays}
               {...boundsOf(fields.closeFrequencyDays.unwrap())}
-              placeholder={String(7)}
+              placeholder="7"
               onChange={(closeFrequencyDays) => update({ closeFrequencyDays })}
             />
           )}
