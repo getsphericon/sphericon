@@ -8,8 +8,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -41,20 +42,18 @@ type shortLinks struct {
 	// keep is a URL that stays as it is: the message's own unsubscribe link, whose click must not
 	// count as engagement.
 	keep string
+	// tokens are the tokens of the message's links by URL, read on the first link.
+	tokens map[string]string
 }
 
-// shortLinksFor is the rewriter of the links of one tracked message, nil when there is no Tracker.
-// An SMS Test send (messageID 0) gets the same form as a real send: what the author tests is what
-// goes out.
-func (m *Links) shortLinksFor(ctx context.Context, s *ent.Scoped, messageID int64, keep string) (*shortLinks, error) {
-	if m.tracker == nil {
-		return nil, nil
+// shortLinksOn is the rewriter of the links of one tracked message on tr's host, nil when there is
+// no Tracker. An SMS Test send (messageID 0) gets the same form as a real send: what the author
+// tests is what goes out.
+func shortLinksOn(s *ent.Scoped, tr *messagetoken.Tracker, messageID int64, keep string) *shortLinks {
+	if tr == nil {
+		return nil
 	}
-	tr, err := m.trackerFor(ctx, s)
-	if err != nil {
-		return nil, err
-	}
-	return &shortLinks{s: s, tracker: tr, messageID: messageID, keep: keep}, nil
+	return &shortLinks{s: s, tracker: tr, messageID: messageID, keep: keep}
 }
 
 // SMSLengthLimit is the longest text an SMS goes out as: Twilio's, the one SMS provider. The SMS
@@ -72,7 +71,12 @@ func (m *Links) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error)
 	if err != nil {
 		return 0, err
 	}
-	return len(tr.ShortURL(strings.Repeat("x", ShortTokenLength))), nil
+	return shortLinkLength(tr), nil
+}
+
+// shortLinkLength is the length of a short link on tr's host.
+func shortLinkLength(tr *messagetoken.Tracker) int {
+	return len(tr.ShortURL(strings.Repeat("x", ShortTokenLength)))
 }
 
 // ShortLinkLengths is ShortLinkLength of each Workspace in workspaceIDs, by Workspace id, whose
@@ -91,7 +95,7 @@ func (m *Links) ShortLinkLengths(ctx context.Context, workspaceIDs []int64) (map
 		if host := hosts[id]; host != "" {
 			tr = tr.OnHost(host)
 		}
-		lengths[id] = len(tr.ShortURL(strings.Repeat("x", ShortTokenLength)))
+		lengths[id] = shortLinkLength(tr)
 	}
 	return lengths, nil
 }
@@ -126,28 +130,45 @@ func (l *shortLinks) short(ctx context.Context, url string) (string, error) {
 	if l == nil || url == l.keep || !messagetoken.Trackable(url) {
 		return url, nil
 	}
-	var token string
-	row, err := l.s.TrackedLink().Query().
-		Where(l.ofMessage(), trackedlink.URL(url)).
-		First(ctx)
-	switch {
-	case err == nil:
-		token = row.Token
-	case ent.IsNotFound(err):
-		token, err = l.create(ctx, url)
-	}
+	token, err := l.token(ctx, url)
 	if err != nil {
 		return "", fmt.Errorf("outbound: short link: %w", err)
 	}
 	return l.tracker.ShortURL(token), nil
 }
 
-// ofMessage narrows the links to this message's, or to the Test send links with none.
-func (l *shortLinks) ofMessage() predicate.TrackedLink {
+// token is the token of the short link of url: the one there is, else a new one.
+func (l *shortLinks) token(ctx context.Context, url string) (string, error) {
+	// The Test send links belong to no message and are as many as the URLs ever tested, so only the
+	// one of url is read.
 	if l.messageID == 0 {
-		return trackedlink.OutboundMessageIDIsNil()
+		row, err := l.s.TrackedLink().Query().
+			Where(trackedlink.OutboundMessageIDIsNil(), trackedlink.URL(url)).
+			First(ctx)
+		if ent.IsNotFound(err) {
+			return l.create(ctx, url)
+		}
+		if err != nil {
+			return "", err
+		}
+		return row.Token, nil
 	}
-	return trackedlink.OutboundMessageID(l.messageID)
+	if l.tokens == nil {
+		rows, err := l.s.TrackedLink().Query().Where(trackedlink.OutboundMessageID(l.messageID)).All(ctx)
+		if err != nil {
+			return "", err
+		}
+		l.tokens = lo.SliceToMap(rows, func(r *ent.TrackedLink) (string, string) { return r.URL, r.Token })
+	}
+	if token, ok := l.tokens[url]; ok {
+		return token, nil
+	}
+	token, err := l.create(ctx, url)
+	if err != nil {
+		return "", err
+	}
+	l.tokens[url] = token
+	return token, nil
 }
 
 // create stores a new short link of url and returns its token.

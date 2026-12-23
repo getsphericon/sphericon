@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -142,7 +143,11 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 		return nil, err
 	}
 	maps.Copy(vars, start)
-	if err := c.m.bindUnsubscribeURL(ctx, s, in, content.Text, vars); err != nil {
+	tr, err := c.m.linkTracker(ctx, s, in, content.Text, tracked)
+	if err != nil {
+		return nil, err
+	}
+	if err := bindUnsubscribeURL(in, tr, content.Text, vars); err != nil {
 		return nil, err
 	}
 	text, err := telegramrender.Render(content.Text, vars)
@@ -165,9 +170,7 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 	var links *shortLinks
 	if tracked {
 		unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
-		if links, err = c.m.shortLinksFor(ctx, s, messageID, unsub); err != nil {
-			return nil, err
-		}
+		links = shortLinksOn(s, tr, messageID, unsub)
 	}
 	if text, err = links.text(ctx, text); err != nil {
 		return nil, err
@@ -178,21 +181,29 @@ func (c telegramChannel) render(ctx context.Context, s *ent.Scoped, in rendering
 	return telegramMessage{text: text, imageURL: content.ImageURL, buttons: buttons, noLinkPreview: content.NoLinkPreview, unsubscribeButton: content.UnsubscribeButton}, nil
 }
 
+// linkTracker is the Tracker the links of one Telegram or SMS message are built on, resolved once
+// so that they all land on one host: nil when neither tracking nor the text's `unsubscribe_url`
+// needs one, or the Instance has none.
+func (m *Links) linkTracker(ctx context.Context, s *ent.Scoped, in rendering, text string, tracked bool) (*messagetoken.Tracker, error) {
+	unsubscribes := !in.req.source().IsZero() && emailrender.UsedFooterTags(text).Unsubscribe
+	if m.tracker == nil || !tracked && !unsubscribes {
+		return nil, nil
+	}
+	return m.trackerFor(ctx, s)
+}
+
 // bindUnsubscribeURL binds `unsubscribe_url` when the text uses it: a link that opts the message's
 // Destination (a Telegram user id, a phone number) out on the message's Channel only (ADR 0078): of
 // the message's source on Telegram, of everything on SMS, where every opt-out is Channel-wide (ADR
-// 0077). A send with no source has nothing to unsubscribe from, so the tag renders empty there.
-func (m *Module) bindUnsubscribeURL(ctx context.Context, s *ent.Scoped, in rendering, text string, vars map[string]any) error {
+// 0077). A send with no source has nothing to unsubscribe from, so the tag renders empty there, as
+// it does without a Tracker (tr nil).
+func bindUnsubscribeURL(in rendering, tr *messagetoken.Tracker, text string, vars map[string]any) error {
 	if !emailrender.UsedFooterTags(text).Unsubscribe {
 		return nil
 	}
 	vars[emailrender.UnsubscribeURLTag] = ""
-	if in.req.source().IsZero() || m.tracker == nil {
+	if in.req.source().IsZero() || tr == nil {
 		return nil
-	}
-	tr, err := m.trackerFor(ctx, s)
-	if err != nil {
-		return err
 	}
 	url, err := linksOf(in.req, in.messageID, in.dest, in.ws).unsubscribeURL(tr)
 	if err != nil {

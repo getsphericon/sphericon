@@ -35,18 +35,18 @@ type Tracker struct {
 	secret []byte
 	// now is the Instance clock a confirmation link expires by.
 	now func() time.Time
-	// verifyWith are the secondary secrets (a JWT secret rotation in progress): a token that
-	// does not verify under secret is checked against each, so links already mailed keep working.
-	verifyWith [][]byte
-	base       origin.Origin
+	// keys verify a signed token: secret, then the secondary secrets of a JWT secret rotation in
+	// progress, so links already mailed keep working.
+	keys jwt.VerificationKeySet
+	base origin.Origin
 }
 
 // New builds a Tracker. base is the public origin (e.g. https://sphericon.localhost). now is the
 // Instance clock a confirmation link expires by.
 func New(cipher *secrets.Cipher, secret string, base origin.Origin, now func() time.Time, verifyWith ...string) *Tracker {
 	t := &Tracker{cipher: cipher, secret: []byte(secret), now: now, base: base}
-	for _, v := range verifyWith {
-		t.verifyWith = append(t.verifyWith, []byte(v))
+	for _, s := range append([]string{secret}, verifyWith...) {
+		t.keys.Keys = append(t.keys.Keys, []byte(s))
 	}
 	return t
 }
@@ -64,11 +64,14 @@ func (t *Tracker) OnHost(host string) *Tracker {
 
 // The tokens' claims are typed: an id travels as its public form (publicid), since a token is
 // signed, not encrypted, and every recipient of a link can read it.
+// A click token binds one link of one Outbound message: the destination is signed, so a click URL
+// cannot be pointed anywhere the sender did not put it. An open token carries none.
 type messageClaims struct {
 	jwt.RegisteredClaims
 
-	WorkspaceID int64 `json:"ws,string"`
-	MessageID   int64 `json:"mid,string"`
+	WorkspaceID int64  `json:"ws,string"`
+	MessageID   int64  `json:"mid,string"`
+	Destination string `json:"dest,omitempty"`
 }
 
 // Message is the Outbound message an open or a click token names, with its Workspace: a Tracking
@@ -78,29 +81,27 @@ type Message struct {
 	WorkspaceID, ID int64
 }
 
-// clickClaims bind one link of one Outbound message: the destination is signed, so a click URL
-// cannot be pointed anywhere the sender did not put it.
-type clickClaims struct {
-	jwt.RegisteredClaims
-
-	WorkspaceID int64  `json:"ws,string"`
-	MessageID   int64  `json:"mid,string"`
-	Destination string `json:"dest"`
-}
-
 func (t *Tracker) sign(claims jwt.Claims) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(t.secret)
 }
 
 func (t *Tracker) parse(token string, claims jwt.Claims, opts ...jwt.ParserOption) error {
 	opts = append([]jwt.ParserOption{jwt.WithValidMethods([]string{"HS256"}), jwt.WithTimeFunc(t.now)}, opts...)
-	var err error
-	for _, secret := range append([][]byte{t.secret}, t.verifyWith...) {
-		if _, err = jwt.ParseWithClaims(token, claims, func(*jwt.Token) (any, error) { return secret, nil }, opts...); err == nil {
-			return nil
-		}
-	}
+	_, err := jwt.ParseWithClaims(token, claims, func(*jwt.Token) (any, error) { return t.keys, nil }, opts...)
 	return err
+}
+
+// parseMessage validates an open or a click token, which name an Outbound message and its
+// Workspace.
+func (t *Tracker) parseMessage(token string) (messageClaims, error) {
+	var c messageClaims
+	if err := t.parse(token, &c); err != nil {
+		return messageClaims{}, err
+	}
+	if c.MessageID == 0 || c.WorkspaceID == 0 {
+		return messageClaims{}, errors.New("tracking: missing mid or ws claim")
+	}
+	return c, nil
 }
 
 // Token mints a signed token naming an Outbound message (open pixel).
@@ -111,12 +112,9 @@ func (t *Tracker) Token(m Message) (string, error) {
 // Decode validates an open token and returns the Outbound message it names. A click token
 // carries a destination and is refused: each link kind has its own token.
 func (t *Tracker) Decode(token string) (Message, error) {
-	var c clickClaims
-	if err := t.parse(token, &c); err != nil {
+	c, err := t.parseMessage(token)
+	if err != nil {
 		return Message{}, err
-	}
-	if c.MessageID == 0 || c.WorkspaceID == 0 {
-		return Message{}, errors.New("tracking: missing mid or ws claim")
 	}
 	if c.Destination != "" {
 		return Message{}, errors.New("tracking: a click token is not an open token")
@@ -126,19 +124,16 @@ func (t *Tracker) Decode(token string) (Message, error) {
 
 // clickToken mints a signed token for one link of an Outbound message.
 func (t *Tracker) clickToken(m Message, dest string) (string, error) {
-	return t.sign(&clickClaims{WorkspaceID: m.WorkspaceID, MessageID: m.ID, Destination: dest})
+	return t.sign(&messageClaims{WorkspaceID: m.WorkspaceID, MessageID: m.ID, Destination: dest})
 }
 
 // DecodeClick validates a click token and returns the Outbound message it names and the
 // destination it carries. An open token (pixel) has no destination and is refused, as is any
 // destination that is not an absolute http(s) URL.
 func (t *Tracker) DecodeClick(token string) (Message, string, error) {
-	var c clickClaims
-	if err := t.parse(token, &c); err != nil {
+	c, err := t.parseMessage(token)
+	if err != nil {
 		return Message{}, "", err
-	}
-	if c.MessageID == 0 || c.WorkspaceID == 0 {
-		return Message{}, "", errors.New("tracking: missing mid or ws claim")
 	}
 	if !Trackable(c.Destination) {
 		return Message{}, "", errors.New("tracking: missing or invalid dest claim")

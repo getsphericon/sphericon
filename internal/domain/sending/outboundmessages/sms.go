@@ -119,6 +119,14 @@ func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integra
 	return nil
 }
 
+func smsContentOf(content Content) (SMSContent, error) {
+	c, ok := content.(SMSContent)
+	if !ok {
+		return SMSContent{}, fmt.Errorf("outbound: %T is no SMS content", content)
+	}
+	return c, nil
+}
+
 // tracks is the request's Track, unless the content keeps its links as written.
 func (smsChannel) tracks(req Request) bool {
 	content, ok := req.Content.(SMSContent)
@@ -133,12 +141,16 @@ func (smsChannel) tracks(req Request) bool {
 // attempt.
 func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
 	req, messageID := in.req, in.messageID
-	content, ok := req.Content.(SMSContent)
-	if !ok {
-		return nil, fmt.Errorf("outbound: %T is no SMS content", req.Content)
+	content, err := smsContentOf(req.Content)
+	if err != nil {
+		return nil, err
 	}
 	vars := Bindings(req.Contact, req.Variables)
-	if err := c.m.bindUnsubscribeURL(ctx, s, in, content.Text, vars); err != nil {
+	tr, err := c.m.linkTracker(ctx, s, in, content.Text, tracked)
+	if err != nil {
+		return nil, err
+	}
+	if err := bindUnsubscribeURL(in, tr, content.Text, vars); err != nil {
 		return nil, err
 	}
 	body, err := liquid.Render(content.Text, vars)
@@ -150,10 +162,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tra
 	}
 	unsub, _ := vars[emailrender.UnsubscribeURLTag].(string)
 	if tracked {
-		links, err := c.m.shortLinksFor(ctx, s, messageID, unsub)
-		if err != nil {
-			return nil, err
-		}
+		links := shortLinksOn(s, tr, messageID, unsub)
 		if body, err = messagelinks.Rewrite(body, func(url string) (string, error) { return links.short(ctx, url) }); err != nil {
 			return nil, err
 		}
@@ -195,8 +204,8 @@ type smsAdapter struct {
 func (smsAdapter) DeliversOutside() bool { return true }
 
 func (smsAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (sendAs, holdreason.Reason, error) {
-	if _, ok := content.(SMSContent); !ok {
-		return sendAs{}, "", fmt.Errorf("outbound: %T is no SMS content", content)
+	if _, err := smsContentOf(content); err != nil {
+		return sendAs{}, "", err
 	}
 	return sendAs{}, "", nil
 }

@@ -154,9 +154,9 @@ func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
 		{name: "sent", destination: fixtures.BrightpathContactAmaraEmail, received: true},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
-			sources, err := out.DestinationSources(t.Context(), scope, channels.Email, scenario.destination)
+			history, err := out.DestinationHistory(t.Context(), scope, channels.Email, scenario.destination)
 			require.NoError(t, err)
-			assert.Equal(t, scenario.received, lo.Contains(sources, welcome))
+			assert.Equal(t, scenario.received, lo.Contains(history.Sources, welcome))
 		})
 	}
 }

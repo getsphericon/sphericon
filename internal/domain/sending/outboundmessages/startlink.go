@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -24,10 +25,7 @@ const PreviewStartLink = "https://t.me/your_bot?start=preview"
 // issues nothing. Each call issues a fresh token, so a render retried after a failed attempt
 // leaves the earlier one to lapse. An error is the storage's, not the message's, and is retried.
 func (m *Module) startLinkBinding(ctx context.Context, s *ent.Scoped, req Request, messageID int64, texts ...string) (map[string]any, error) {
-	used := false
-	for _, t := range texts {
-		used = used || strings.Contains(t, StartLinkTag)
-	}
+	used := slices.ContainsFunc(texts, func(t string) bool { return strings.Contains(t, StartLinkTag) })
 	if !used {
 		return nil, nil
 	}
