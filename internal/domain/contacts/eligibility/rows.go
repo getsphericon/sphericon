@@ -190,17 +190,11 @@ func StampsBySource(stamps []*ent.ConsentStamp) (map[sendingsource.Source]*ent.C
 // OptedOutAt is when the opt-out of src recorded at recorded occurred (ADR 0154): its stamp's time,
 // which stamps keeps by source, else when it was recorded.
 func OptedOutAt(src sendingsource.Source, recorded time.Time, stamps map[sendingsource.Source]*ent.ConsentStamp) time.Time {
-	if st := stamps[src]; st != nil && st.OptOutOccurredAt != nil {
-		return st.OptOutOccurredAt.UTC()
-	}
-	return recorded.UTC()
+	return consentstamps.OccurredAt(stamps[src], consentstamps.OptOut, recorded).UTC()
 }
 
 // ConfirmedAt is when the Confirmation recorded at recorded was given (ADR 0154): the time the
 // stamp of `everything` keeps (consentstamps.Confirmation), else when it was recorded.
 func ConfirmedAt(recorded time.Time, stamps map[sendingsource.Source]*ent.ConsentStamp) time.Time {
-	if st := stamps[sendingsource.Everything()]; st != nil && st.ConfirmationOccurredAt != nil {
-		return st.ConfirmationOccurredAt.UTC()
-	}
-	return recorded.UTC()
+	return consentstamps.OccurredAt(stamps[sendingsource.Everything()], consentstamps.Confirmation, recorded).UTC()
 }

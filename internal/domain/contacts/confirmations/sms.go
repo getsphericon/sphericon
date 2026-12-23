@@ -10,11 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/confirmation"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -24,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
@@ -107,7 +102,7 @@ func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.
 	if err != nil {
 		return err
 	}
-	holder, err := holderOf(ctx, s, channel, destination)
+	holder, err := m.holderOf(ctx, s, channel, destination)
 	if err != nil {
 		return err
 	}
@@ -179,7 +174,7 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 	if err != nil || !lift.Admitted {
 		return false, err
 	}
-	holder, err := holderOf(ctx, s, channels.SMS, number)
+	holder, err := m.holderOf(ctx, s, channels.SMS, number)
 	if err != nil {
 		return false, err
 	}
@@ -195,27 +190,14 @@ func (m *Module) StartSMSIn(ctx context.Context, s *ent.Scoped, number string, a
 }
 
 // holderOf is the id of the Contact whose address (on email) or phone (on sms) destination is, 0
-// when no Contact has it. Telegram has no Confirmation: ErrConfirmationChannel.
-func holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
-	var holds predicate.Contact
-	switch channel {
-	case channels.Email:
-		address, err := emailaddress.Parse(destination)
-		if err != nil {
-			return 0, nil //nolint:nilerr // no Contact holds what is no address
-		}
-		holds = contact.Email(address)
-	case channels.SMS:
-		holds = contact.Phone(destination)
-	case channels.Telegram:
-		return 0, ErrConfirmationChannel
-	}
-	c, err := contactlock.New().Reference(ctx, s, holds)
-	if ent.IsNotFound(err) {
-		return 0, nil
-	}
+// when no Contact has it.
+func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
+	c, err := m.locks.Holder(ctx, s, channel, destination)
 	if err != nil {
 		return 0, fmt.Errorf("find the destination's contact: %w", err)
+	}
+	if c == nil {
+		return 0, nil
 	}
 	return c.ID, nil
 }
@@ -237,25 +219,19 @@ type SMSOptOut struct {
 
 // ReadContactSMS reads the SMS consent of a Contact's phone.
 func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID int64) (ContactSMS, error) {
-	c, err := s.Contact().Get(ctx, contactID)
-	if ent.IsNotFound(err) {
-		return ContactSMS{}, ErrContactNotFound
-	}
-	if err != nil {
-		return ContactSMS{}, fmt.Errorf("read contact: %w", err)
-	}
-	if c.Phone == nil {
+	number, err := m.ContactPhone(ctx, s, contactID)
+	if errors.Is(err, ErrNoPhone) {
 		return ContactSMS{}, nil
 	}
-	out := ContactSMS{Phone: c.Phone}
-	out.Confirmation, err = s.Confirmation().Query().Where(
-		confirmation.ChannelEQ(channels.SMS),
-		confirmation.DestinationEQ(*c.Phone),
-	).Only(ctx)
-	if err != nil && !ent.IsNotFound(err) {
-		return ContactSMS{}, fmt.Errorf("read confirmation: %w", err)
+	if err != nil {
+		return ContactSMS{}, err
 	}
-	stop, err := m.unsubs.SMSOptOut(ctx, s, *c.Phone)
+	out := ContactSMS{Phone: &number}
+	out.Confirmation, err = standingOf(ctx, s, channels.SMS, number)
+	if err != nil && !ent.IsNotFound(err) {
+		return ContactSMS{}, err
+	}
+	stop, err := m.unsubs.SMSOptOut(ctx, s, number)
 	if err != nil {
 		return ContactSMS{}, err
 	}
@@ -264,14 +240,11 @@ func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID in
 	}
 	// Every SMS opt-out is recorded with its way (unsubscribes' AddSMS), and when it occurred by
 	// its stamp (ADR 0154): an imported one at the time the import states, not when it was written.
-	stamped, err := m.stamps.Stamped(ctx, s, consentstamps.Everything(channels.SMS, *c.Phone), consentstamps.OptOut)
+	stamp, err := m.stamps.Stamp(ctx, s, consentstamps.Everything(channels.SMS, number))
 	if err != nil {
 		return ContactSMS{}, err
 	}
-	at := stop.CreatedAt
-	if stamped != nil {
-		at = stamped.At
-	}
+	at := consentstamps.OccurredAt(stamp, consentstamps.OptOut, stop.CreatedAt)
 	out.OptOut = &SMSOptOut{Via: lo.FromPtr(stop.Via), OptedOutAt: at}
 	return out, nil
 }

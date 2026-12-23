@@ -115,9 +115,8 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, k Key) (*Held, error) 
 	return &Held{row: row}, nil
 }
 
-// Stamped is the Occurrence that set fact of the key k, nil when nothing has: when a refusal or a
-// consent occurred, as the observation that set it stated (an imported opt-out's stated time).
-func (m *Module) Stamped(ctx context.Context, s *ent.Scoped, k Key, fact Fact) (*consentorder.Occurrence, error) {
+// Stamp is the stamp of the key k, nil when it has none: OccurredAt reads it.
+func (m *Module) Stamp(ctx context.Context, s *ent.Scoped, k Key) (*ent.ConsentStamp, error) {
 	row, err := s.ConsentStamp().Query().Where(of(Stored(k))...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -125,7 +124,19 @@ func (m *Module) Stamped(ctx context.Context, s *ent.Scoped, k Key, fact Fact) (
 	if err != nil {
 		return nil, fmt.Errorf("read the consent stamp: %w", err)
 	}
-	return stampOf(row, fact), nil
+	return row, nil
+}
+
+// OccurredAt is when the consent state fact occurred (ADR 0154): the time the stamp st keeps for
+// it, as the observation that set it stated (an imported opt-out's stated time), else recorded,
+// when its row was recorded. st is nil where the key has no stamp.
+func OccurredAt(st *ent.ConsentStamp, fact Fact, recorded time.Time) time.Time {
+	if st != nil {
+		if set := stampOf(st, fact); set != nil {
+			return set.At
+		}
+	}
+	return recorded
 }
 
 // Stored is the key k's stamp is stored by: on sms the number's hash (phone.Hash), never the

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
@@ -30,15 +31,22 @@ import (
 // HistoryKind is what a fact of a Destination's Consent history is.
 type HistoryKind string
 
-// The kinds of a Consent history's facts.
+// The kinds of a Consent history's facts. A consent Event says any of them but the two of a
+// Suppression, which is kept on its row alone.
 const (
-	HistoryConfirmed         HistoryKind = "confirmed"
-	HistoryOptedOut          HistoryKind = "opted_out"
+	// HistoryConfirmed is a Confirmation given: email.confirmed, sms.confirmed.
+	HistoryConfirmed HistoryKind = "confirmed"
+	// HistoryOptedOut is an opt-out of a Sending source: `<channel>.unsubscribed`, or a stop that
+	// changed nothing.
+	HistoryOptedOut HistoryKind = "opted_out"
+	// HistoryReturned is a return from an opt-out: `<channel>.resubscribed`, or a start that changed
+	// nothing.
 	HistoryReturned          HistoryKind = "returned"
 	HistorySuppressed        HistoryKind = "suppressed"
 	HistorySuppressionLifted HistoryKind = "suppression_lifted"
-	HistoryTrackingGranted   HistoryKind = "tracking_granted"
-	HistoryTrackingDenied    HistoryKind = "tracking_denied"
+	// HistoryTrackingGranted and HistoryTrackingDenied are an Engagement tracking consent decision.
+	HistoryTrackingGranted HistoryKind = "tracking_granted"
+	HistoryTrackingDenied  HistoryKind = "tracking_denied"
 )
 
 // DestinationHistory is the Consent history of one Destination of the Contact's on a Channel:
@@ -81,14 +89,13 @@ type held struct {
 type historyRead struct {
 	destinations map[channels.Channel][]held
 	// facts are the consent Events read back, by Channel and Destination, in the order they
-	// occurred; own the Contact's own among them.
-	facts         map[destKey][]factEvent
-	own           []factEvent
-	optOuts       map[destKey][]*ent.Unsubscribe
-	confirmations map[destKey][]*ent.Confirmation
-	suppressions  map[destKey][]*ent.Suppression
-	tracking      map[destKey][]*ent.EngagementTrackingConsent
-	stamps        map[destKey][]*ent.ConsentStamp
+	// occurred.
+	facts         map[eligibility.NamedDestination][]factEvent
+	optOuts       map[eligibility.NamedDestination][]*ent.Unsubscribe
+	confirmations map[eligibility.NamedDestination][]*ent.Confirmation
+	suppressions  map[eligibility.NamedDestination][]*ent.Suppression
+	tracking      map[eligibility.NamedDestination][]*ent.EngagementTrackingConsent
+	stamps        map[eligibility.NamedDestination][]*ent.ConsentStamp
 	// rows are the consent rows of every Destination above, read once.
 	rows eligibility.ConsentRows
 }
@@ -127,16 +134,11 @@ func (r *historyRead) histories() (map[channels.Channel][]DestinationHistory, er
 	return out, nil
 }
 
-// destKey names a Destination on a Channel.
-type destKey struct {
-	channel     channels.Channel
-	destination string
-}
-
-// factEvent is a consent Event with what it says.
+// factEvent is a consent Event with what it says; mine when it is the Contact's own.
 type factEvent struct {
 	event *ent.Event
 	fact  consentFact
+	mine  bool
 }
 
 // readHistory reads the Destinations of the Contact's on each Channel and their consent rows and
@@ -144,7 +146,7 @@ type factEvent struct {
 // of the Destinations held now, of the ones the Contact's own Events name, and of the ones its own
 // rows name, which eligibility.ConsentRows finds itself.
 func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, current map[channels.Channel][]string) (historyRead, error) {
-	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[destKey][]factEvent{}}
+	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[eligibility.NamedDestination][]factEvent{}}
 	for _, ch := range channels.All() {
 		for _, d := range current[ch] {
 			r.add(ch, d, true)
@@ -184,15 +186,11 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		if mine {
 			ownDestinations = append(ownDestinations, eligibility.NamedDestination{Channel: f.Channel, Destination: f.Destination})
 		}
-		fe := factEvent{event: e, fact: f}
-		read = append(read, fe)
-		if mine {
-			r.own = append(r.own, fe)
-		}
+		read = append(read, factEvent{event: e, fact: f, mine: mine})
 	}
 	// The rows of every Destination named so far, the Destinations the Contact's rows name too.
 	in := eligibility.RowsInput{Keys: map[channels.Channel][]string{}, Lifted: true, Tracking: true, ContactID: c.ID}
-	for _, d := range slices.Concat(r.pairs(), ownDestinations) {
+	for _, d := range lo.Uniq(slices.Concat(r.pairs(), ownDestinations)) {
 		in.Keys[d.Channel] = append(in.Keys[d.Channel], destkey.Keys(d.Channel, d.Destination)...)
 	}
 	if r.rows, err = m.states.ConsentRows(ctx, s, in); err != nil {
@@ -208,7 +206,7 @@ func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact,
 		r.add(d.Channel, d.Destination, false)
 	}
 	for i := range read {
-		if k := (destKey{read[i].fact.Channel, read[i].fact.Destination}); r.holds(k.channel, k.destination) {
+		if k := (eligibility.NamedDestination{Channel: read[i].fact.Channel, Destination: read[i].fact.Destination}); r.holds(k.Channel, k.Destination) {
 			r.facts[k] = append(r.facts[k], read[i])
 		}
 	}
@@ -251,31 +249,36 @@ func (r *historyRead) holds(ch channels.Channel, dest string) bool {
 // group groups the consent rows read by the Destination each is kept for: on sms by the number or
 // its hash (destkey).
 func (r *historyRead) group() {
-	keys := map[destKey]string{}
+	keys := map[eligibility.NamedDestination]string{}
 	for ch, hs := range r.destinations {
 		for _, h := range hs {
 			for _, k := range destkey.Keys(ch, h.destination) {
-				keys[destKey{ch, k}] = h.destination
+				keys[eligibility.NamedDestination{Channel: ch, Destination: k}] = h.destination
 			}
 		}
 	}
 	rows := r.rows
-	key := func(ch channels.Channel, stored string) destKey { return destKey{ch, keys[destKey{ch, stored}]} }
-	r.optOuts = lo.GroupBy(rows.OptOuts, func(optOut *ent.Unsubscribe) destKey { return key(optOut.Channel, optOut.Destination) })
-	r.confirmations = lo.GroupBy(rows.Confirmations, func(conf *ent.Confirmation) destKey { return key(conf.Channel, conf.Destination) })
-	r.suppressions = lo.GroupBy(rows.Suppressions, func(sup *ent.Suppression) destKey { return key(sup.Channel, sup.Destination) })
-	r.tracking = lo.GroupBy(rows.Tracking, func(consent *ent.EngagementTrackingConsent) destKey { return key(consent.Channel, consent.Destination) })
-	r.stamps = lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) destKey { return key(st.Channel, st.Destination) })
+	key := func(ch channels.Channel, stored string) eligibility.NamedDestination {
+		return eligibility.NamedDestination{Channel: ch, Destination: keys[eligibility.NamedDestination{Channel: ch, Destination: stored}]}
+	}
+	r.optOuts = lo.GroupBy(rows.OptOuts, func(optOut *ent.Unsubscribe) eligibility.NamedDestination {
+		return key(optOut.Channel, optOut.Destination)
+	})
+	r.confirmations = lo.GroupBy(rows.Confirmations, func(conf *ent.Confirmation) eligibility.NamedDestination { return key(conf.Channel, conf.Destination) })
+	r.suppressions = lo.GroupBy(rows.Suppressions, func(sup *ent.Suppression) eligibility.NamedDestination { return key(sup.Channel, sup.Destination) })
+	r.tracking = lo.GroupBy(rows.Tracking, func(consent *ent.EngagementTrackingConsent) eligibility.NamedDestination {
+		return key(consent.Channel, consent.Destination)
+	})
+	r.stamps = lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) eligibility.NamedDestination { return key(st.Channel, st.Destination) })
 }
 
 // optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;
 // nil when none is kept. An observation that changed nothing opted nothing out.
 func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
-	for i := range slices.Backward(r.own) {
-		f := r.own[i].fact
-		if f.Channel == ch && f.Kind == factOptedOut && !f.ChangedNothing && f.Destination == destination &&
-			f.SendingSource != nil && *f.SendingSource == src {
-			return r.own[i].event
+	for _, fe := range slices.Backward(r.facts[eligibility.NamedDestination{Channel: ch, Destination: destination}]) {
+		f := fe.fact
+		if fe.mine && f.Kind == HistoryOptedOut && !f.ChangedNothing && f.SendingSource != nil && *f.SendingSource == src {
+			return fe.event
 		}
 	}
 	return nil
@@ -285,7 +288,7 @@ func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src s
 // Events, and the rows no Event stands for. A row whose Sending source does not read is an error: the
 // database's check constraint keeps its kind and its Automation reference together.
 func (r *historyRead) entries(ch channels.Channel, destination string) ([]HistoryEntry, error) {
-	k := destKey{ch, destination}
+	k := eligibility.NamedDestination{Channel: ch, Destination: destination}
 	facts := r.facts[k]
 	out := make([]HistoryEntry, 0, len(facts))
 	for i := range facts {
@@ -331,10 +334,7 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 	if !decidedByEvent {
 		everything := stamps[sendingsource.Everything()]
 		for _, consent := range r.tracking[k] {
-			at := consent.UpdatedAt
-			if everything != nil && everything.EngagementTrackingOccurredAt != nil {
-				at = *everything.EngagementTrackingOccurredAt
-			}
+			at := consentstamps.OccurredAt(everything, consentstamps.EngagementTracking, consent.UpdatedAt)
 			kind := lo.Ternary(consent.State == trackingconsent.Granted, HistoryTrackingGranted, HistoryTrackingDenied)
 			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(consent.Provenance)})
 		}
@@ -351,61 +351,46 @@ func standsOnEvent(facts []factEvent, src sendingsource.Source) bool {
 			continue
 		}
 		switch f.Kind {
-		case factOptedOut:
+		case HistoryOptedOut:
 			return true
-		case factReturned:
+		case HistoryReturned:
 			return false
-		case factConfirmed, factTrackingGranted, factTrackingDenied:
+		case HistoryConfirmed, HistorySuppressed, HistorySuppressionLifted, HistoryTrackingGranted, HistoryTrackingDenied:
 		}
 	}
 	return false
 }
 
-// historyKindOf is the history kind of a consent fact's kind.
-func historyKindOf(k factKind) HistoryKind {
-	switch k {
-	case factConfirmed:
-		return HistoryConfirmed
-	case factOptedOut:
-		return HistoryOptedOut
-	case factReturned:
-		return HistoryReturned
-	case factTrackingGranted:
-		return HistoryTrackingGranted
-	case factTrackingDenied:
-		return HistoryTrackingDenied
-	}
-	panic("contactconsent: unknown fact kind " + string(k))
-}
-
 // kindOf matches a fact that changed the state and is of one of kinds.
 func kindOf(kinds ...HistoryKind) func(factEvent) bool {
 	return func(fe factEvent) bool {
-		return !fe.fact.ChangedNothing && slices.Contains(kinds, historyKindOf(fe.fact.Kind))
+		return !fe.fact.ChangedNothing && slices.Contains(kinds, fe.fact.Kind)
 	}
 }
 
 // entryOf is the Consent history entry of the consent Event e, whose fact f is.
 func entryOf(f consentFact, e *ent.Event) HistoryEntry {
-	out := HistoryEntry{Kind: historyKindOf(f.Kind), OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
+	out := HistoryEntry{Kind: f.Kind, OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
 	switch f.Kind {
-	case factConfirmed:
+	case HistoryConfirmed:
 		out.Provenance = known(f.Provenance, confirmation.ProvenanceValidator)
 		out.LiftedRefusal = f.LiftedRefusal
 		out.Wording, out.EvidenceSource, out.Brand = lo.EmptyableToPtr(f.Wording), lo.EmptyableToPtr(f.EvidenceSource), lo.EmptyableToPtr(f.Brand)
-	case factOptedOut:
+	case HistoryOptedOut:
 		out.SendingSource = f.SendingSource
 		out.Via = known(f.Via, unsubscribe.ViaValidator)
 		if !f.ChangedNothing {
 			out.Message = messageOf(f.Channel, e)
 		}
-	case factReturned:
+	case HistoryReturned:
 		out.SendingSource = f.SendingSource
 		out.ReturnVia = f.Via
 		// Also keep the shared API origin in the opt-out field for existing readers.
 		out.Via = known(f.Via, unsubscribe.ViaValidator)
-	case factTrackingGranted, factTrackingDenied:
+	case HistoryTrackingGranted, HistoryTrackingDenied:
 		out.TrackingProvenance = known(f.Provenance, engagementtrackingconsent.ProvenanceValidator)
+	case HistorySuppressed, HistorySuppressionLifted:
+		// No consent Event says these.
 	}
 	return out
 }

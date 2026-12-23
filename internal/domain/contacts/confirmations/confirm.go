@@ -136,12 +136,12 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 	if err != nil {
 		return false, err
 	}
-	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)
-	if err != nil {
-		return false, err
-	}
-	if ws.RequireConfirmedOptIn || optedOut {
+	if ws.RequireConfirmedOptIn {
 		return true, nil
+	}
+	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)
+	if err != nil || optedOut {
+		return optedOut, err
 	}
 	if target.FormEngagementConsentAt == 0 {
 		return false, nil
