@@ -930,11 +930,7 @@ func (s echoingSender) Send(ctx context.Context, msg messaging.EmailMessage) (me
 }
 
 func (s echoingSender) DefaultFrom() (address emailaddress.Address, name string) {
-	from, ok := s.EmailSender.(messaging.DefaultFromer)
-	if !ok {
-		return "", ""
-	}
-	return from.DefaultFrom()
+	return messaging.EffectiveFrom(s.EmailSender, "", "")
 }
 
 var _ messaging.DefaultFromer = echoingSender{}

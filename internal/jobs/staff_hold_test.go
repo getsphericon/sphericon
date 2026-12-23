@@ -33,7 +33,7 @@ func heldMod(env *testhelper.TestEnv, clock *testhelper.Clock, resolver outbound
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), time.Now),
 		outboundmessages.NewWorkspacePolicy(holds.New(env.Unscoped, func() bool { return true }, 0, clock.Now), testhelper.Module[*workspaces.Module](env), false, false),
 	)
 }

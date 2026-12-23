@@ -47,8 +47,6 @@ type Webhooks struct {
 	Inbound string
 	// Status is a Messaging Service's StatusCallback; a number has none for messages.
 	Status string
-	// UseInboundWebhookOnNumber is a Messaging Service's setting of that name.
-	UseInboundWebhookOnNumber string
 }
 
 // Message is a message the fake accepted: the account it was sent on, the SID it gave it, and the
@@ -75,16 +73,13 @@ type Server struct {
 	srv   *httptest.Server
 	start sync.Once
 
-	mu                     sync.Mutex
-	accounts               map[string]Account
-	keys                   map[string]struct{ account, secret string }
-	numbers                map[string]*sender // by SID
-	services               map[string]*sender // by SID
-	forbidden              map[string]bool    // sender SIDs the credentials may read but not change
-	messages               []Message
-	loseNumberReply        string
-	failNumberCallbackRead bool
-	failReadAfterUpdate    bool
+	mu        sync.Mutex
+	accounts  map[string]Account
+	keys      map[string]struct{ account, secret string }
+	numbers   map[string]*sender // by SID
+	services  map[string]*sender // by SID
+	forbidden map[string]bool    // sender SIDs the credentials may read but not change
+	messages  []Message
 	// refusal is what the next message create answers instead of accepting it, nil to accept;
 	// refuseOnce answers it once.
 	refusal    *Refusal
@@ -115,9 +110,6 @@ var (
 	NotMobile = Refusal{Status: http.StatusBadRequest, Code: 21614, Message: "'To' number is not a valid mobile number"}
 	// Unknown is a code no table names.
 	Unknown = Refusal{Status: http.StatusBadRequest, Code: 29999, Message: "Something Twilio does not explain"}
-	// FromNotCapable is a From that cannot send to the To: a number that is not message-capable,
-	// or an alphanumeric sender ID the To's country does not take.
-	FromNotCapable = Refusal{Status: http.StatusBadRequest, Code: 21606, Message: "The 'From' phone number provided is not a valid message-capable Twilio phone number for this destination"}
 )
 
 // New makes a fake API, closed when the test ends. It listens at once but serves from the first
@@ -265,35 +257,6 @@ func (s *Server) Forbid(senderSID string) {
 	s.forbidden[senderSID] = true
 }
 
-// LoseNumberUpdateReplyOnce applies the next update but returns an unavailable response.
-func (s *Server) LoseNumberUpdateReplyOnce(sid string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.loseNumberReply = sid
-}
-
-// FailReadAfterNextUpdate makes the first read after the next number or Messaging Service update
-// unavailable: the setup's own read of what it wrote.
-func (s *Server) FailReadAfterNextUpdate() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.failReadAfterUpdate = true
-}
-
-// FailNumberCallbackReadOnce makes the next number or Messaging Service read unavailable.
-func (s *Server) FailNumberCallbackReadOnce() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.failNumberCallbackRead = true
-}
-
-// SetNumberCallback places a callback directly as a separate Twilio administrator would.
-func (s *Server) SetNumberCallback(sid, callback string) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.numbers[sid].webhooks.Inbound = callback
-}
-
 // Webhooks is where Twilio posts for the number or Messaging Service of that SID.
 func (s *Server) Webhooks(senderSID string) Webhooks {
 	s.mu.Lock()
@@ -391,14 +354,6 @@ func (s *Server) updateNumber(w http.ResponseWriter, account, numberSID string, 
 	if v := form.Get("SmsUrl"); v != "" {
 		n.webhooks.Inbound = v
 	}
-	if s.failReadAfterUpdate {
-		s.failReadAfterUpdate, s.failNumberCallbackRead = false, true
-	}
-	if s.loseNumberReply == numberSID {
-		s.loseNumberReply = ""
-		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
-		return
-	}
 	answer(w, numberJSON(n))
 }
 
@@ -441,19 +396,6 @@ func (s *Server) service(w http.ResponseWriter, method, account, serviceSID stri
 		}
 		m.webhooks.Inbound = form.Get("InboundRequestUrl")
 		m.webhooks.Status = form.Get("StatusCallback")
-		m.webhooks.UseInboundWebhookOnNumber = form.Get("UseInboundWebhookOnNumber")
-		if s.failReadAfterUpdate {
-			s.failReadAfterUpdate, s.failNumberCallbackRead = false, true
-		}
-		if s.loseNumberReply == m.sid {
-			s.loseNumberReply = ""
-			fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
-			return
-		}
-	} else if s.failNumberCallbackRead {
-		s.failNumberCallbackRead = false
-		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
-		return
 	}
 	answer(w, serviceJSON(m))
 }
@@ -483,11 +425,6 @@ func (s *Server) authenticate(r *http.Request) (string, bool) {
 }
 
 func (s *Server) listNumbers(w http.ResponseWriter, account string, form url.Values) {
-	if s.failNumberCallbackRead {
-		s.failNumberCallbackRead = false
-		fail(w, http.StatusServiceUnavailable, 20500, "Service unavailable")
-		return
-	}
 	out := []map[string]any{}
 	for _, n := range s.numbers {
 		if n.account != account || (form.Get("PhoneNumber") != "" && form.Get("PhoneNumber") != n.number) {
@@ -530,12 +467,10 @@ func (s *Server) createMessage(w http.ResponseWriter, account string, form url.V
 		StatusCallback: form.Get("StatusCallback"),
 	}
 	s.messages = append(s.messages, msg)
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	cleanup.Report("write the fake Twilio's answer", json.NewEncoder(w).Encode(map[string]any{
+	write(w, http.StatusCreated, map[string]any{
 		"sid": msg.SID, "account_sid": account, "to": to, "from": from, "messaging_service_sid": service,
 		"body": body, "status": "queued", "num_segments": "1", "direction": "outbound-api",
-	}))
+	})
 }
 
 func numberJSON(n *sender) map[string]any {
@@ -545,16 +480,17 @@ func numberJSON(n *sender) map[string]any {
 	}
 }
 
-func answer(w http.ResponseWriter, body any) {
-	w.Header().Set("Content-Type", "application/json")
-	cleanup.Report("write the fake Twilio's answer", json.NewEncoder(w).Encode(body))
-}
+func answer(w http.ResponseWriter, body any) { write(w, http.StatusOK, body) }
 
 // fail answers as Twilio refuses a call.
 func fail(w http.ResponseWriter, status, code int, message string) {
+	write(w, status, map[string]any{
+		"code": code, "message": message, "more_info": "https://www.twilio.com/docs/errors/" + strconv.Itoa(code), "status": status,
+	})
+}
+
+func write(w http.ResponseWriter, status int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	cleanup.Report("write the fake Twilio's refusal", json.NewEncoder(w).Encode(map[string]any{
-		"code": code, "message": message, "more_info": "https://www.twilio.com/docs/errors/" + strconv.Itoa(code), "status": status,
-	}))
+	cleanup.Report("write the fake Twilio's answer", json.NewEncoder(w).Encode(body))
 }

@@ -23,6 +23,13 @@ const providerKey = "Provider"
 // callbackTimeout bounds the Provider call of one Callback setup write.
 const callbackTimeout = 30 * time.Second
 
+// errSMSUnauthorized means the provider does not accept the credentials: wrong, revoked, or of a
+// closed account.
+var errSMSUnauthorized = errors.New("sms: the provider does not accept the credentials")
+
+// errSMSSenderNotFound means the account has no such sender.
+var errSMSSenderNotFound = errors.New("sms: the account has no such sender")
+
 // errCallbackNotMoved is a registered sender the Provider would no longer let the app move.
 var errCallbackNotMoved = errors.New("the Provider did not move the sender's callbacks")
 
@@ -76,9 +83,9 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 	case v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
 		return messaging.CallbacksNone, nil
 	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
-		return "", messaging.ErrSMSUnauthorized
+		return "", errSMSUnauthorized
 	case v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED:
-		return "", messaging.ErrSMSSenderNotFound
+		return "", errSMSSenderNotFound
 	default:
 		if code := reply.GetErrorCode(); code != 0 {
 			return "", callbackRefusedError(code)
@@ -96,9 +103,9 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 func smsCallbackRefusal(err error, account connections.SMSAccount, values map[string]string) error {
 	provider := map[string]any{providerKey: account.Setup.DisplayName}
 	switch {
-	case errors.Is(err, messaging.ErrSMSUnauthorized):
+	case errors.Is(err, errSMSUnauthorized):
 		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationSmsCredentialsRefused, provider)
-	case errors.Is(err, messaging.ErrSMSSenderNotFound):
+	case errors.Is(err, errSMSSenderNotFound):
 		identity := account.Setup.SMS.AddressField(values)
 		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, identity)), i18n.ErrorsIntegrationSmsSenderNotFound, map[string]any{providerKey: account.Setup.DisplayName, "From": values[identity]})
 	case errors.Is(err, errCallbackRefused), errors.Is(err, errCallbackNotMoved):

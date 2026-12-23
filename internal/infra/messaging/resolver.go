@@ -6,12 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -88,9 +88,9 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 		return nil, ErrNoProvider
 	}
 
-	config, err := r.cipher.Decrypt(row.ConfigEncrypted)
+	config, err := r.decrypt(row.ID, row.ConfigEncrypted)
 	if err != nil {
-		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
+		return nil, err
 	}
 	deps := Deps{ProviderExecutor: r.providerExecutor, Channel: row.Channel}
 	if row.ConnectionID != nil {
@@ -120,6 +120,15 @@ func (r *Resolver) sender(ctx context.Context, s *ent.Scoped, row *ent.Integrati
 	return built, nil
 }
 
+// decrypt is the config of the Integration id, ErrUnusableConfig when sealed does not decrypt.
+func (r *Resolver) decrypt(id int64, sealed string) ([]byte, error) {
+	config, err := r.cipher.Decrypt(sealed)
+	if err != nil {
+		return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+	}
+	return config, nil
+}
+
 // inVersion is the config of the Integration id in the settings version of its account, which a
 // send carries with both (ADR 0349). The config and the account are read one after the other, so a
 // rewrite may commit between them: a config of another version is read once more, and one still
@@ -140,8 +149,8 @@ func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, confi
 		if err != nil {
 			return nil, fmt.Errorf("read integration %d again: %w", id, err)
 		}
-		if config, err = r.cipher.Decrypt(sealed); err != nil {
-			return nil, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, id, err)
+		if config, err = r.decrypt(id, sealed); err != nil {
+			return nil, err
 		}
 	}
 }
@@ -156,31 +165,6 @@ func (r *Resolver) echoOf(ctx context.Context, row *ent.Integration, provider pr
 		return EchoHeaders{}, fmt.Errorf("read the headers integration %d's messages echo: %w", row.ID, err)
 	}
 	return echo, nil
-}
-
-// Echo is what the Inbound adapter that reads row's delivery reports needs its messages to carry,
-// from the manifest of the Provider of row's account (ADR 0319): a Test send sets it on the message
-// itself, so the provider's report of it is recognised as one.
-func (r *Resolver) Echo(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EchoHeaders, error) {
-	if row.InboundAdapter == nil {
-		return EchoHeaders{}, nil
-	}
-	config, err := r.cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return EchoHeaders{}, fmt.Errorf("%w: decrypt integration %d config: %w", ErrUnusableConfig, row.ID, err)
-	}
-	provider, err := r.catalogProvider(ctx, row, config)
-	if err != nil {
-		return EchoHeaders{}, err
-	}
-	if row.ConnectionID != nil {
-		auth, err := r.accountAuthorization(ctx, s, *row.ConnectionID)
-		if err != nil {
-			return EchoHeaders{}, err
-		}
-		provider = cmp.Or(auth.Provider, provider)
-	}
-	return r.echoOf(ctx, row, provider)
 }
 
 // EmailSender is the sender of an email Integration, typed: the sender of an Integration of
@@ -225,14 +209,11 @@ func (r *Resolver) catalogProvider(ctx context.Context, row *ent.Integration, co
 	if err := json.Unmarshal(config, &stored); err != nil {
 		return "", fmt.Errorf("%w: read integration %d config: %w", ErrUnusableConfig, row.ID, err)
 	}
-	manifests, err := r.providerExecutor.ListProviders(ctx)
+	manifest, _, err := providerexecutor.Manifest(ctx, r.providerExecutor, string(stored.ProviderID))
 	if err != nil {
 		return "", fmt.Errorf("list the providers to know whether integration %d's is Built-in: %w", row.ID, err)
 	}
-	builtIn := slices.ContainsFunc(manifests, func(m *integrationv1.ProviderManifest) bool {
-		return m.GetProviderId() == string(stored.ProviderID) && m.GetBuiltIn()
-	})
-	if holdreason.HeldForNoConnection(false, builtIn) {
+	if holdreason.HeldForNoConnection(false, manifest.GetBuiltIn()) {
 		return "", fmt.Errorf("integration %d, provider %q: %w", row.ID, stored.ProviderID, ErrNoConnection)
 	}
 	return stored.ProviderID, nil
@@ -241,7 +222,7 @@ func (r *Resolver) catalogProvider(ctx context.Context, row *ent.Integration, co
 // echoHeaders are the headers the manifest of the Provider gives its Inbound adapter for a sender's
 // messages to carry; none when the Provider or the adapter is not listed.
 func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapter inboundadapter.Adapter) (EchoHeaders, error) {
-	manifests, err := r.providerExecutor.ListProviders(ctx)
+	manifest, _, err := providerexecutor.Manifest(ctx, r.providerExecutor, string(provider))
 	if err != nil {
 		return EchoHeaders{}, err
 	}
@@ -252,14 +233,9 @@ func (r *Resolver) echoHeaders(ctx context.Context, provider providers.ID, adapt
 		}
 		return out
 	}
-	for _, m := range manifests {
-		if m.GetProviderId() != string(provider) {
-			continue
-		}
-		for _, a := range m.GetInboundAdapters() {
-			if a.GetName() == string(adapter) {
-				return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}, nil
-			}
+	for _, a := range manifest.GetInboundAdapters() {
+		if a.GetName() == string(adapter) {
+			return EchoHeaders{MessageID: headers(a.GetMessageIdHeaders()), Origin: headers(a.GetOriginHeaders())}, nil
 		}
 	}
 	return EchoHeaders{}, nil

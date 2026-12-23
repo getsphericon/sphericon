@@ -42,7 +42,7 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 			outboundmessages.NewLinks(messagetoken.New(testhelper.Cipher(t), "test-secret", "http://local", time.Now), nil, nil),
 			outboundmessages.NewClaims(bus, nil, nil, outboundmessages.Config{}, time.Now),
 			outboundmessages.NewRecipients(nil, nil, nil),
-			outboundmessages.NewTestDelivery(nil, nil, nil, nil, time.Now),
+			outboundmessages.NewTestDelivery(nil, nil, nil, time.Now),
 			outboundmessages.NewWorkspacePolicy(nil, nil, false, false),
 		),
 		SystemSender: mail, Clock: time.Now,

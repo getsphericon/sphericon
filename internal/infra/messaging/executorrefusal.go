@@ -45,9 +45,18 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind) error {
 
 // Only contract enum names reach message failures and logs.
 func diagnosticError(cause error, diagnostic v1.Diagnostic) error {
-	name := v1.Diagnostic_name[int32(diagnostic)]
-	if name == "" || diagnostic == v1.Diagnostic_DIAGNOSTIC_UNSPECIFIED {
+	name := diagnosticName(diagnostic)
+	if name == "" {
 		return cause
 	}
-	return fmt.Errorf("%w (%s)", cause, strings.ToLower(strings.TrimPrefix(name, "DIAGNOSTIC_")))
+	return fmt.Errorf("%w (%s)", cause, name)
+}
+
+// diagnosticName is the proto member's name without its prefix, in lower case; "" for an unset
+// diagnostic and for one newer than this build.
+func diagnosticName(diagnostic v1.Diagnostic) string {
+	if diagnostic == v1.Diagnostic_DIAGNOSTIC_UNSPECIFIED {
+		return ""
+	}
+	return strings.ToLower(strings.TrimPrefix(v1.Diagnostic_name[int32(diagnostic)], "DIAGNOSTIC_"))
 }

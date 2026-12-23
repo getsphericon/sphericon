@@ -49,3 +49,11 @@ func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T
 	require.NoError(t, err)
 	assert.Less(t, xid, settled, "its row is settled once it commits")
 }
+
+// The key is the hash's 64 bits as Postgres's bigint takes them, so one over the int64 range is
+// negative: every process of the Instance takes the same key.
+func TestDestinationKeyIsTheSameBigintForEveryProcess(t *testing.T) {
+	key := postgres.DestinationKey("frequency-cap", 7, "email", "bob@example.com")
+
+	assert.Equal(t, int64(-1375614579525258447), key)
+}

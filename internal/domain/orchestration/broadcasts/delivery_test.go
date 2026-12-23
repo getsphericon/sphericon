@@ -160,7 +160,7 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}

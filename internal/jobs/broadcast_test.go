@@ -557,7 +557,7 @@ func emailOutbound(env *testhelper.TestEnv, sender outboundmessages.Senders, tra
 		outboundmessages.NewLinks(tracker, testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 }

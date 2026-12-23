@@ -144,7 +144,7 @@ func (m *Module) mailInvitation(ctx context.Context, recipient, link string) err
 		return nil
 	case errors.Is(err, messaging.ErrMessageRefused):
 		return fmt.Errorf("%w: %w", errInvitationUndeliverable, messaging.ErrMessageRefused)
-	case errors.Is(err, messaging.ErrRefused), errors.Is(err, messaging.ErrSenderConfiguration):
+	case messaging.AccountRefused(err):
 		return fmt.Errorf("%w: %w", errInvitationUndeliverable, messaging.ErrSenderConfiguration)
 	default:
 		return errors.New("staff invitation delivery failed at the System sender")

@@ -32,7 +32,7 @@ func globexTestSend(env *testhelper.TestEnv, via senders, to string, integration
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(env.SystemMail, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		outboundmessages.NewTestDelivery(env.SystemMail, nil, testhelper.Module[*users.Module](env), time.Now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 	// test writes: SendTest is the operation under test: the caller asserts where the test send goes
@@ -105,7 +105,7 @@ func TestTestSendFromTheSystemSenderPastItsCapIsRefusedWithAWait(t *testing.T) {
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(env.SystemMail, spentBudget{}, nil, testhelper.Module[*users.Module](env), time.Now),
+		outboundmessages.NewTestDelivery(env.SystemMail, spentBudget{}, testhelper.Module[*users.Module](env), time.Now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 
@@ -130,7 +130,7 @@ func TestTestSendOfATokenNeverGoesFromTheSystemSender(t *testing.T) {
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(env.SystemMail, nil, nil, testhelper.Module[*users.Module](env), time.Now),
+		outboundmessages.NewTestDelivery(env.SystemMail, nil, testhelper.Module[*users.Module](env), time.Now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 	token := env.Bus.Act(env.DB.Scoped(fixtures.GlobexID), events.Actor{Kind: events.ActorAPIToken, ID: "1"})

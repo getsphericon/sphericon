@@ -594,7 +594,7 @@ type takeoverSender struct {
 }
 
 func (s takeoverSender) DefaultFrom() (address emailaddress.Address, name string) {
-	return s.EmailSender.(messaging.DefaultFromer).DefaultFrom()
+	return messaging.EffectiveFrom(s.EmailSender, "", "")
 }
 
 var _ messaging.DefaultFromer = (*takeoverSender)(nil)

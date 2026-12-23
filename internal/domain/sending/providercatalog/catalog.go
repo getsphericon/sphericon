@@ -431,7 +431,7 @@ func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexec
 				return nil, err
 			}
 		}
-		return router.Observations(ctx)
+		return router.Observations(ctx), nil
 	}
 	// The router owns its discovery deadline so it can publish a cached
 	// snapshot after a timeout. Only standalone executors need a deadline here.

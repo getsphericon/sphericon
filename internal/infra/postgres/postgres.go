@@ -96,7 +96,7 @@ func LockHolders(ctx context.Context, q Queryer, key int64, exceptPID int) ([]Lo
 // *sql.Conn or a transaction.
 func BackendPID(ctx context.Context, q Queryer) (int, error) {
 	// raw sql: pg_backend_pid is a server function; ent has none.
-	return queryInt(ctx, q, "SELECT pg_backend_pid()", "the backend pid")
+	return queryOne[int](ctx, q, "SELECT pg_backend_pid()", "the backend pid")
 }
 
 // MinMajor is the oldest Postgres major the Instance runs on. The schema relies on 15 and later: a
@@ -122,12 +122,7 @@ func WorkspaceKey(kind string, workspaceID int64) int64 {
 func DestinationKey(kind string, workspaceID int64, channel, destination string) int64 {
 	h := fnv.New64a()
 	_, _ = fmt.Fprintf(h, "%s:%d:%s:%s", kind, workspaceID, channel, destination)
-	// The hash's 64 bits, as Postgres's bigint takes them.
-	var key int64
-	for _, b := range h.Sum(nil) {
-		key = key<<8 | int64(b)
-	}
-	return key
+	return int64(h.Sum64()) //nolint:gosec // the hash's 64 bits, as Postgres's bigint takes them
 }
 
 // safeHorizon is the lowest xid8 a transaction of this database may still write under, as a scalar
@@ -167,48 +162,40 @@ SELECT LEAST(s.xmax, (SELECT min(x) FROM a), (SELECT min(x) FROM c))::text FROM 
 // appear behind it (ADR 0251). It is an xid8, which never wraps.
 func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 	// raw sql: the horizon reads the server views pg_stat_activity and pg_snapshot_xip; ent has no entity for them.
-	rows, err := q.QueryContext(ctx, safeHorizon)
+	text, err := queryOne[string](ctx, q, safeHorizon, "the safe horizon")
 	if err != nil {
-		return 0, fmt.Errorf("read the safe horizon: %w", err)
-	}
-	defer func() { _ = rows.Close() }()
-	if !rows.Next() {
-		return 0, errors.Join(errors.New("read the safe horizon: no row"), rows.Err())
-	}
-	var text string
-	if err := rows.Scan(&text); err != nil {
-		return 0, fmt.Errorf("read the safe horizon: %w", err)
+		return 0, err
 	}
 	xid, err := strconv.ParseUint(text, 10, 64)
 	if err != nil {
 		return 0, fmt.Errorf("read the safe horizon %q: %w", text, err)
 	}
-	return xid, rows.Err()
+	return xid, nil
 }
 
 // ServerMajor is the major version of the Postgres server (server_version_num is
 // major*10000+minor from version 10 on).
 func ServerMajor(ctx context.Context, q Queryer) (int, error) {
 	// raw sql: SHOW is a server command; ent has no form for it.
-	num, err := queryInt(ctx, q, "SHOW server_version_num", "the Postgres version")
+	num, err := queryOne[int](ctx, q, "SHOW server_version_num", "the Postgres version")
 	return num / 10000, err
 }
 
-// queryInt reads the one integer query returns, naming what in its errors. Queryer has only
+// queryOne reads the one value query returns, naming what in its errors. Queryer has only
 // QueryContext, so the single row is read through it.
-func queryInt(ctx context.Context, q Queryer, query, what string) (int, error) {
+func queryOne[T any](ctx context.Context, q Queryer, query, what string) (T, error) {
+	var v T
 	// raw sql: runs the server statement its caller wrote, with the reason written beside it.
 	rows, err := q.QueryContext(ctx, query)
 	if err != nil {
-		return 0, fmt.Errorf("read %s: %w", what, err)
+		return v, fmt.Errorf("read %s: %w", what, err)
 	}
 	defer func() { _ = rows.Close() }()
 	if !rows.Next() {
-		return 0, errors.Join(fmt.Errorf("read %s: no row", what), rows.Err())
+		return v, errors.Join(fmt.Errorf("read %s: no row", what), rows.Err())
 	}
-	var n int
-	if err := rows.Scan(&n); err != nil {
-		return 0, fmt.Errorf("read %s: %w", what, err)
+	if err := rows.Scan(&v); err != nil {
+		return v, fmt.Errorf("read %s: %w", what, err)
 	}
-	return n, rows.Err()
+	return v, rows.Err()
 }

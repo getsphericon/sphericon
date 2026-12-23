@@ -2,7 +2,6 @@ package messaging
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/smsrefusal"
@@ -36,28 +35,16 @@ type SMSSent struct {
 	ID string
 }
 
-// ErrSMSUnauthorized means the provider does not accept the credentials: wrong, revoked, or of a
-// closed account.
-var ErrSMSUnauthorized = errors.New("sms: the provider does not accept the credentials")
-
-// ErrSMSSenderNotFound means the account has no such sender.
-var ErrSMSSenderNotFound = errors.New("sms: the account has no such sender")
-
-// SMSError is a refusal of the provider's API: the HTTP status, the provider's error code, its
+// SMSError is a refusal of the provider's API: the provider's error code, its
 // message in its own words, and whom the refusal concerns as the provider's adapter reads the code.
 type SMSError struct {
-	Status       int
-	Code         int
-	ProviderCode string
-	Message      string
-	Refusal      smsrefusal.Refusal
+	Code    int
+	Message string
+	Refusal smsrefusal.Refusal
 }
 
 // Reason is the refusal as a message records it: the provider's words and its code.
 func (e *SMSError) Reason() string {
-	if e.ProviderCode != "" {
-		return fmt.Sprintf("%s (error %s)", e.Message, e.ProviderCode)
-	}
 	if e.Code == 0 {
 		return e.Message
 	}
@@ -65,19 +52,5 @@ func (e *SMSError) Reason() string {
 }
 
 func (e *SMSError) Error() string {
-	if e.ProviderCode != "" {
-		return fmt.Sprintf("sms: %d (code %s) %s", e.Status, e.ProviderCode, e.Message)
-	}
-	return fmt.Sprintf("sms: %d (code %d) %s", e.Status, e.Code, e.Message)
-}
-
-// Is makes a 401 match ErrSMSUnauthorized and a 404 ErrSMSSenderNotFound.
-func (e *SMSError) Is(target error) bool {
-	switch target {
-	case ErrSMSUnauthorized:
-		return e.Status == 401
-	case ErrSMSSenderNotFound:
-		return e.Status == 404
-	}
-	return false
+	return fmt.Sprintf("sms: 0 (code %d) %s", e.Code, e.Message)
 }

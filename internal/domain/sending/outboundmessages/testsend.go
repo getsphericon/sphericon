@@ -230,13 +230,6 @@ func (m *Module) SendTest(ctx context.Context, s *ent.Scoped, req TestRequest) (
 	if err != nil {
 		return failedContent(err)
 	}
-	if m.echoes != nil {
-		// The header a Test send carries for its Provider to echo, so the report of it is told from a
-		// real send's (ADR 0254, ADR 0319).
-		if msg.Echo, err = m.echoes.Echo(ctx, s, route.Integration); err != nil {
-			return Result{}, err
-		}
-	}
 	res, err := m.sendTestMessage(ctx, s, route, g.as, msg, to)
 	res.Captured = res.Outcome == Sent && g.captured()
 	if res.Outcome == Sent {

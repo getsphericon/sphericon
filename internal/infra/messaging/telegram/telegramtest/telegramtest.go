@@ -152,7 +152,6 @@ type script struct {
 	chatID string // "" for any chat
 	once   bool
 	fail   Failure
-	apply  bool
 }
 
 // Server is the fake Bot API.
@@ -268,11 +267,6 @@ func (s *Server) FailChat(method string, chatID int64, f Failure) {
 	s.add(script{method: method, chatID: strconv.FormatInt(chatID, 10), fail: f})
 }
 
-// LoseWebhookReplyOnce applies the next registration before losing its reply.
-func (s *Server) LoseWebhookReplyOnce() {
-	s.add(script{method: SetWebhook, once: true, apply: true, fail: Failure{Code: http.StatusBadGateway}})
-}
-
 // Clear drops every scripted failure.
 func (s *Server) Clear() {
 	s.mu.Lock()
@@ -340,9 +334,6 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	s.calls = append(s.calls, call)
 	bot, known := s.bots[call.Token]
 	failure, failed := s.scripted(call)
-	if known && failure.apply {
-		s.webhooks[bot.ID] = call.String("url")
-	}
 	s.mu.Unlock()
 
 	switch {

@@ -94,7 +94,7 @@ func TestBroadcastThroughALimitedIntegrationLosesNoRecipient(t *testing.T) {
 			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
-			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
+			outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
 			testhelper.Module[*outboundmessages.WorkspacePolicy](e.TestEnv),
 		)
 		ids, err := planAudience(ctx, e.TestEnv, mod, fixtures.BroadcastPacedTwoID)
@@ -133,7 +133,7 @@ func TestBroadcastLargerThanTheSendCapStaysSendingAndFinishesAsTheWindowFreesUp(
 			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{SendCaps: true}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
-			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
+			outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
 			testhelper.Module[*outboundmessages.WorkspacePolicy](e.TestEnv),
 		)
 
@@ -328,7 +328,7 @@ func TestAutomationStepAndBroadcastRecipientShareTheLimit(t *testing.T) {
 			outboundmessages.NewLinks(e.Tracker, testhelper.Module[*trackingdomains.Module](e.TestEnv), testhelper.Module[*integrations.StartLinks](e.TestEnv)),
 			outboundmessages.NewClaims(e.Bus, testhelper.Module[*frequencycap.Module](e.TestEnv), testhelper.Module[*providerlimit.Module](e.TestEnv), outboundmessages.Config{}, time.Now),
 			testhelper.Module[*outboundmessages.Recipients](e.TestEnv),
-			outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
+			outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](e.TestEnv), time.Now),
 			testhelper.Module[*outboundmessages.WorkspacePolicy](e.TestEnv),
 		)
 		runID := standingOn(t, e.TestEnv, fixtures.AutomationCappedStepID, fixtures.ContactCappedDanID)

@@ -19,6 +19,12 @@ var ErrMessageRefused = errors.New("provider refuses the message")
 // ErrSenderConfiguration identifies a definite configuration failure.
 var ErrSenderConfiguration = errors.New("invalid sender configuration")
 
+// AccountRefused reports a send that every message of the account would meet until a person changes
+// it: ErrRefused or ErrSenderConfiguration.
+func AccountRefused(err error) bool {
+	return errors.Is(err, ErrRefused) || errors.Is(err, ErrSenderConfiguration)
+}
+
 // ErrRecipientRejected identifies a definite recipient or message rejection.
 var ErrRecipientRejected = errors.New("recipient or message rejected")
 

@@ -34,7 +34,7 @@ type Failure struct {
 
 // Judge decides what a failed send calls for.
 func Judge(err error, verification bool) Failure {
-	configuration := errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrSenderConfiguration)
+	configuration := messaging.AccountRefused(err)
 	return Failure{
 		AlertOperator: verification && configuration,
 		Cancel: errors.Is(err, messaging.ErrAmbiguous) || errors.Is(err, messaging.ErrRefused) || errors.Is(err, messaging.ErrMessageRefused) ||

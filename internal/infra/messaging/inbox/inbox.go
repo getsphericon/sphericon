@@ -115,25 +115,22 @@ func (s *sender) Send(ctx context.Context, msg messaging.EmailMessage) (messagin
 	if s.capturer == nil {
 		return messaging.Receipt{}, ErrNoCapturer
 	}
-	m, err := messaging.BuildMIME(msg)
+	unsigned := msg
+	unsigned.Unsigned = true
+	wire, err := messaging.BuildSignedMessage(unsigned)
 	if err != nil {
 		return messaging.Receipt{}, err
 	}
-	var wire bytes.Buffer
-	if _, err := m.WriteTo(&wire); err != nil {
-		return messaging.Receipt{}, fmt.Errorf("inbox: serialize message: %w", err)
-	}
-	id := m.GetMessageID()
 	captured := messaging.Captured{
 		Message:   msg,
-		MessageID: id,
-		Headers:   headersOf(wire.Bytes()),
+		MessageID: wire.MessageID,
+		Headers:   headersOf(wire.Bytes),
 		Links:     linksOf(msg.HTML),
 	}
 	if err := s.capturer.Capture(ctx, captured); err != nil {
 		return messaging.Receipt{}, fmt.Errorf("inbox: capture message: %w", messaging.Ambiguous(err))
 	}
-	return messaging.Receipt{MessageID: id, DeliveryConfirmed: true}, nil
+	return messaging.Receipt{MessageID: wire.MessageID, DeliveryConfirmed: true}, nil
 }
 
 // headersOf reads the header block of a serialized message, in order and with duplicates, folded
