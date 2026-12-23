@@ -830,11 +830,23 @@ type OnsiteFormObservationInput struct {
 	VersionID EntityID `json:"versionId"`
 	VisitorID string   `json:"visitorId"`
 	// Generate one ID per observation and reuse it on retries.
-	ClientEventID ClientEventID               `json:"clientEventId"`
-	Kind          OnsiteFormObservationKind   `json:"kind"`
-	Step          OnsiteFormObservationStep   `json:"step"`
-	Device        OnsiteFormObservationDevice `json:"device"`
-	Context       OptFormResponseContext      `json:"context"`
+	ClientEventID ClientEventID `json:"clientEventId"`
+	// `shown` and `closed` name the start step only; `clicked` and `reached` any step the version holds.
+	// `reached` is only counted by step: its `context` is not kept.
+	Kind OnsiteFormObservationKind `json:"kind"`
+	// The id of a Form step the version holds: `capture` or `success`.
+	Step    string                      `json:"step"`
+	Device  OnsiteFormObservationDevice `json:"device"`
+	Context OptFormResponseContext      `json:"context"`
+	// The code that sent the request, so that an Instance can tell an old caller from a new one.
+	Library OptNilCollectLibrary `json:"library"`
+	// The client's clock as this request is sent, set again on every attempt. The observation is counted
+	// at the server's time of receipt less its age, `sentAt` less `occurredAt`, so a clock that is wrong
+	// moves nothing and none is in the future.
+	SentAt Timestamp `json:"sentAt"`
+	// When it happened, by the client's clock; later than `sentAt`, it happened when it was received, and
+	// one older than the version's publication counts as of the publication.
+	OccurredAt Timestamp `json:"occurredAt"`
 }
 
 // GetFormID returns the value of FormID.
@@ -863,7 +875,7 @@ func (s *OnsiteFormObservationInput) GetKind() OnsiteFormObservationKind {
 }
 
 // GetStep returns the value of Step.
-func (s *OnsiteFormObservationInput) GetStep() OnsiteFormObservationStep {
+func (s *OnsiteFormObservationInput) GetStep() string {
 	return s.Step
 }
 
@@ -875,6 +887,21 @@ func (s *OnsiteFormObservationInput) GetDevice() OnsiteFormObservationDevice {
 // GetContext returns the value of Context.
 func (s *OnsiteFormObservationInput) GetContext() OptFormResponseContext {
 	return s.Context
+}
+
+// GetLibrary returns the value of Library.
+func (s *OnsiteFormObservationInput) GetLibrary() OptNilCollectLibrary {
+	return s.Library
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *OnsiteFormObservationInput) GetSentAt() Timestamp {
+	return s.SentAt
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *OnsiteFormObservationInput) GetOccurredAt() Timestamp {
+	return s.OccurredAt
 }
 
 // SetFormID sets the value of FormID.
@@ -903,7 +930,7 @@ func (s *OnsiteFormObservationInput) SetKind(val OnsiteFormObservationKind) {
 }
 
 // SetStep sets the value of Step.
-func (s *OnsiteFormObservationInput) SetStep(val OnsiteFormObservationStep) {
+func (s *OnsiteFormObservationInput) SetStep(val string) {
 	s.Step = val
 }
 
@@ -917,6 +944,21 @@ func (s *OnsiteFormObservationInput) SetContext(val OptFormResponseContext) {
 	s.Context = val
 }
 
+// SetLibrary sets the value of Library.
+func (s *OnsiteFormObservationInput) SetLibrary(val OptNilCollectLibrary) {
+	s.Library = val
+}
+
+// SetSentAt sets the value of SentAt.
+func (s *OnsiteFormObservationInput) SetSentAt(val Timestamp) {
+	s.SentAt = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *OnsiteFormObservationInput) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
 // Ref: #/components/schemas/OnsiteFormObservationKind
 type OnsiteFormObservationKind string
 
@@ -924,6 +966,7 @@ const (
 	OnsiteFormObservationKindShown   OnsiteFormObservationKind = "shown"
 	OnsiteFormObservationKindClosed  OnsiteFormObservationKind = "closed"
 	OnsiteFormObservationKindClicked OnsiteFormObservationKind = "clicked"
+	OnsiteFormObservationKindReached OnsiteFormObservationKind = "reached"
 )
 
 // AllValues returns all OnsiteFormObservationKind values.
@@ -932,6 +975,7 @@ func (OnsiteFormObservationKind) AllValues() []OnsiteFormObservationKind {
 		OnsiteFormObservationKindShown,
 		OnsiteFormObservationKindClosed,
 		OnsiteFormObservationKindClicked,
+		OnsiteFormObservationKindReached,
 	}
 }
 
@@ -943,6 +987,8 @@ func (s OnsiteFormObservationKind) MarshalText() ([]byte, error) {
 	case OnsiteFormObservationKindClosed:
 		return []byte(s), nil
 	case OnsiteFormObservationKindClicked:
+		return []byte(s), nil
+	case OnsiteFormObservationKindReached:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -961,47 +1007,8 @@ func (s *OnsiteFormObservationKind) UnmarshalText(data []byte) error {
 	case OnsiteFormObservationKindClicked:
 		*s = OnsiteFormObservationKindClicked
 		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Ref: #/components/schemas/OnsiteFormObservationStep
-type OnsiteFormObservationStep string
-
-const (
-	OnsiteFormObservationStepCapture OnsiteFormObservationStep = "capture"
-	OnsiteFormObservationStepSuccess OnsiteFormObservationStep = "success"
-)
-
-// AllValues returns all OnsiteFormObservationStep values.
-func (OnsiteFormObservationStep) AllValues() []OnsiteFormObservationStep {
-	return []OnsiteFormObservationStep{
-		OnsiteFormObservationStepCapture,
-		OnsiteFormObservationStepSuccess,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s OnsiteFormObservationStep) MarshalText() ([]byte, error) {
-	switch s {
-	case OnsiteFormObservationStepCapture:
-		return []byte(s), nil
-	case OnsiteFormObservationStepSuccess:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *OnsiteFormObservationStep) UnmarshalText(data []byte) error {
-	switch OnsiteFormObservationStep(data) {
-	case OnsiteFormObservationStepCapture:
-		*s = OnsiteFormObservationStepCapture
-		return nil
-	case OnsiteFormObservationStepSuccess:
-		*s = OnsiteFormObservationStepSuccess
+	case OnsiteFormObservationKindReached:
+		*s = OnsiteFormObservationKindReached
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

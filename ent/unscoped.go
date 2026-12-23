@@ -172,6 +172,8 @@ type Unscoped struct {
 	OnsiteFormAuthor *OnsiteFormAuthorClient
 	// OnsiteFormDailyFigures is the client for interacting with the OnsiteFormDailyFigures builders.
 	OnsiteFormDailyFigures *OnsiteFormDailyFiguresClient
+	// OnsiteFormDailyStepFigures is the client for interacting with the OnsiteFormDailyStepFigures builders.
+	OnsiteFormDailyStepFigures *OnsiteFormDailyStepFiguresClient
 	// OnsiteFormVersion is the client for interacting with the OnsiteFormVersion builders.
 	OnsiteFormVersion *OnsiteFormVersionClient
 	// Order is the client for interacting with the Order builders.
@@ -369,6 +371,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		OnsiteForm:                    c.OnsiteForm,
 		OnsiteFormAuthor:              c.OnsiteFormAuthor,
 		OnsiteFormDailyFigures:        c.OnsiteFormDailyFigures,
+		OnsiteFormDailyStepFigures:    c.OnsiteFormDailyStepFigures,
 		OnsiteFormVersion:             c.OnsiteFormVersion,
 		Order:                         c.Order,
 		OrderFact:                     c.OrderFact,

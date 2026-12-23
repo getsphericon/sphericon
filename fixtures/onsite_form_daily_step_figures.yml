@@ -1,0 +1,27 @@
+# Acme and Globex buckets for scoped-client isolation.
+- id: 985001
+  workspace_id: 1
+  onsite_form_id: 985001
+  version_id: 985001
+  day: '2026-01-01'
+  device: desktop
+  step: capture
+  reached: 0
+- id: 985002
+  workspace_id: 2
+  onsite_form_id: 985002
+  version_id: 985002
+  day: '2026-01-01'
+  device: desktop
+  step: capture
+  reached: 3
+
+# InRazedAll: the step rollup must go with its Workspace.
+- id: 985000
+  workspace_id: 985000
+  onsite_form_id: 985000
+  version_id: 985000
+  day: '2026-01-01'
+  device: mobile
+  step: capture
+  reached: 2

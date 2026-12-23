@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -19,7 +20,10 @@ import (
 
 const reportDays = 30
 
-var _ = db.Declare(db.Fault("onsite_form_daily_figures_bucket", "a repeat increment of this report bucket uses upsert"))
+var _ = db.Declare(
+	db.Fault("onsite_form_daily_figures_bucket", "a repeat increment of this report bucket uses upsert"),
+	db.Fault("onsite_form_daily_step_figures_bucket", "a repeat increment of this step bucket uses upsert"),
+)
 
 type Figures struct {
 	Views              int64
@@ -62,16 +66,12 @@ type figureBucket struct {
 
 // recordIn increments the non-personal bucket in the transaction of the accepted interaction.
 func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time, figures Figures) error {
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return err
-	}
-	loc, err := timezone.Location(ws.Timezone)
+	day, err := dayOf(ctx, s, at)
 	if err != nil {
 		return err
 	}
 	return s.OnsiteFormDailyFigures().Create().
-		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(at.In(loc).Format(reportday.Format)).
+		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(day).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
 		SetSubmits(figures.Submits).SetNewContacts(figures.NewContacts).SetEmailConfirmations(figures.EmailConfirmations).SetSpam(figures.Spam).
 		OnConflictColumns(onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID,
@@ -81,6 +81,35 @@ func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time,
 				AddSubmits(figures.Submits).AddNewContacts(figures.NewContacts).AddEmailConfirmations(figures.EmailConfirmations).
 				AddSpam(figures.Spam).UpdateUpdatedAt()
 		}).Exec(ctx)
+}
+
+// reachedIn counts a Form step reached in the step rollup beside the daily figures (ADR 0360).
+func (b figureBucket) reachedIn(ctx context.Context, s *ent.Scoped, at time.Time, step onsiteformdef.Step) error {
+	day, err := dayOf(ctx, s, at)
+	if err != nil {
+		return err
+	}
+	return s.OnsiteFormDailyStepFigures().Create().
+		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(day).SetStep(string(step)).SetReached(1).
+		OnConflictColumns(onsiteformdailystepfigures.FieldWorkspaceID, onsiteformdailystepfigures.FieldOnsiteFormID,
+			onsiteformdailystepfigures.FieldDay, onsiteformdailystepfigures.FieldVersionID, onsiteformdailystepfigures.FieldDevice,
+			onsiteformdailystepfigures.FieldStep).
+		Update(func(update *ent.OnsiteFormDailyStepFiguresScopedUpsert) {
+			update.AddReached(1).UpdateUpdatedAt()
+		}).Exec(ctx)
+}
+
+// dayOf is the calendar day of at in the Workspace's time zone.
+func dayOf(ctx context.Context, s *ent.Scoped, at time.Time) (string, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return "", err
+	}
+	loc, err := timezone.Location(ws.Timezone)
+	if err != nil {
+		return "", err
+	}
+	return at.In(loc).Format(reportday.Format), nil
 }
 
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report, error) {

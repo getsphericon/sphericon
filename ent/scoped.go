@@ -80,6 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -657,6 +658,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"onsite_form_daily_figures", "version_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"onsite_form_daily_figures", "version_id"}]["OnsiteFormDailyFigures"] = edgeRef{edge: "version", entity: "OnsiteFormVersion"}
+	if serves[column{"onsite_form_daily_step_figures", "onsite_form_id"}] == nil {
+		serves[column{"onsite_form_daily_step_figures", "onsite_form_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_daily_step_figures", "onsite_form_id"}]["OnsiteFormDailyStepFigures"] = edgeRef{edge: "onsite_form", entity: "OnsiteForm"}
+	if serves[column{"onsite_form_daily_step_figures", "version_id"}] == nil {
+		serves[column{"onsite_form_daily_step_figures", "version_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"onsite_form_daily_step_figures", "version_id"}]["OnsiteFormDailyStepFigures"] = edgeRef{edge: "version", entity: "OnsiteFormVersion"}
 	if serves[column{"onsite_form_versions", "onsite_form_id"}] == nil {
 		serves[column{"onsite_form_versions", "onsite_form_id"}] = map[string]edgeRef{}
 	}
@@ -71781,6 +71790,786 @@ const (
 	RoleOf_OnsiteFormDailyFiguresScopedUpdate_Modify = RoleStep
 	RoleOf_OnsiteFormDailyFiguresScopedUpdate_Save   = RoleStep
 	RoleOf_OnsiteFormDailyFiguresScopedUpdate_Exec   = RoleStep
+)
+
+// OnsiteFormDailyStepFiguresScoped reaches OnsiteFormDailyStepFigures entities of one Workspace.
+type OnsiteFormDailyStepFiguresScoped struct{ s *Scoped }
+
+// OnsiteFormDailyStepFigures returns the OnsiteFormDailyStepFigures entities of the Workspace.
+func (s *Scoped) OnsiteFormDailyStepFigures() *OnsiteFormDailyStepFiguresScoped {
+	return &OnsiteFormDailyStepFiguresScoped{s: s}
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScoped             = TypeWrapper
+	EntityOf_OnsiteFormDailyStepFiguresScoped           = "OnsiteFormDailyStepFigures"
+	RoleOf_Scoped_OnsiteFormDailyStepFigures            = RoleNone
+	RoleOf_OnsiteFormDailyStepFiguresScoped_Query       = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresScoped_Get         = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresScoped_DeleteOneID = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScoped_UpdateOneID = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScoped_Delete      = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScoped_Create      = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScoped_CreateBulk  = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScoped_Update      = RoleStart
+)
+
+// inOnsiteFormDailyStepFigures confines predicates of OnsiteFormDailyStepFigures rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inOnsiteFormDailyStepFigures(ps ...predicate.OnsiteFormDailyStepFigures) []predicate.OnsiteFormDailyStepFigures {
+	return append([]predicate.OnsiteFormDailyStepFigures{onsiteformdailystepfigures.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a OnsiteFormDailyStepFigures query already confined to the Workspace.
+func (t *OnsiteFormDailyStepFiguresScoped) Query() *OnsiteFormDailyStepFiguresQuery {
+	return t.s.c.OnsiteFormDailyStepFigures.Query().Where(t.s.inOnsiteFormDailyStepFigures()...)
+}
+
+// Get returns the OnsiteFormDailyStepFigures with the id; a row of another Workspace is not found.
+func (t *OnsiteFormDailyStepFiguresScoped) Get(ctx context.Context, id int64) (*OnsiteFormDailyStepFigures, error) {
+	return t.Query().Where(onsiteformdailystepfigures.ID(id)).Only(ctx)
+}
+
+// writeOnsiteFormDailyStepFigures runs a write of OnsiteFormDailyStepFigures rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeOnsiteFormDailyStepFigures(ctx context.Context, verb string, where []predicate.OnsiteFormDailyStepFigures, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error)) error {
+	return refusedReference(s.unrefusedWriteOnsiteFormDailyStepFigures(ctx, verb, where, unchanged, run), "OnsiteFormDailyStepFigures")
+}
+
+// refusedParentsOnsiteFormDailyStepFigures is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// OnsiteFormDailyStepFigures rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsOnsiteFormDailyStepFigures(ctx context.Context, err error, ms ...*OnsiteFormDailyStepFiguresMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteOnsiteFormDailyStepFigures is writeOnsiteFormDailyStepFigures before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteOnsiteFormDailyStepFigures(ctx context.Context, verb string, where []predicate.OnsiteFormDailyStepFigures, unchanged unchangedRows, run func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// OnsiteFormDailyStepFiguresScopedDeleteOne deletes one OnsiteFormDailyStepFigures: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type OnsiteFormDailyStepFiguresScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormDailyStepFigures
+}
+
+// DeleteOneID deletes the OnsiteFormDailyStepFigures with the id; a row of another Workspace is not found.
+func (t *OnsiteFormDailyStepFiguresScoped) DeleteOneID(id int64) *OnsiteFormDailyStepFiguresScopedDeleteOne {
+	return &OnsiteFormDailyStepFiguresScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormDailyStepFiguresScopedDeleteOne) Where(ps ...predicate.OnsiteFormDailyStepFigures) *OnsiteFormDailyStepFiguresScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedDeleteOne       = TypeScopedDelete
+	EntityOf_OnsiteFormDailyStepFiguresScopedDeleteOne     = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedDeleteOne_Where = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *OnsiteFormDailyStepFiguresScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inOnsiteFormDailyStepFigures(x.where...)
+	return x.s.writeOnsiteFormDailyStepFigures(ctx, "delete", append([]predicate.OnsiteFormDailyStepFigures{onsiteformdailystepfigures.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		return wrote[OnsiteFormDailyStepFigures]{gone: true}, s.c.OnsiteFormDailyStepFigures.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// OnsiteFormDailyStepFiguresScopedDelete deletes the OnsiteFormDailyStepFigures rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type OnsiteFormDailyStepFiguresScopedDelete struct {
+	s     *Scoped
+	where []predicate.OnsiteFormDailyStepFigures
+}
+
+// Delete deletes the OnsiteFormDailyStepFigures entities of the Workspace that match the predicates.
+func (t *OnsiteFormDailyStepFiguresScoped) Delete() *OnsiteFormDailyStepFiguresScopedDelete {
+	return &OnsiteFormDailyStepFiguresScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormDailyStepFiguresScopedDelete) Where(ps ...predicate.OnsiteFormDailyStepFigures) *OnsiteFormDailyStepFiguresScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedDelete       = TypeScopedDelete
+	EntityOf_OnsiteFormDailyStepFiguresScopedDelete     = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedDelete_Where = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *OnsiteFormDailyStepFiguresScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inOnsiteFormDailyStepFigures(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormDailyStepFigures(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		var err error
+		n, err = s.c.OnsiteFormDailyStepFigures.Delete().Where(where...).Exec(ctx)
+		return wrote[OnsiteFormDailyStepFigures]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// OnsiteFormDailyStepFiguresScopedCreate creates a OnsiteFormDailyStepFigures of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type OnsiteFormDailyStepFiguresScopedCreate struct {
+	s   *Scoped
+	set []func(*OnsiteFormDailyStepFiguresCreate)
+}
+
+// Create starts a OnsiteFormDailyStepFigures in the Workspace.
+func (t *OnsiteFormDailyStepFiguresScoped) Create() *OnsiteFormDailyStepFiguresScopedCreate {
+	return &OnsiteFormDailyStepFiguresScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) raw(s *Scoped) *OnsiteFormDailyStepFiguresCreate {
+	b := s.c.OnsiteFormDailyStepFigures.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) build(s *Scoped) *OnsiteFormDailyStepFiguresCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetCreatedAt(v time.Time) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetNillableCreatedAt(v *time.Time) *OnsiteFormDailyStepFiguresScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetUpdatedAt(v time.Time) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetNillableUpdatedAt(v *time.Time) *OnsiteFormDailyStepFiguresScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOnsiteFormID sets the "onsite_form_id" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetOnsiteFormID(v int64) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetOnsiteFormID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetOnsiteFormID = RoleStep
+
+// SetVersionID sets the "version_id" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetVersionID(v int64) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetVersionID(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetVersionID = RoleStep
+
+// SetDay sets the "day" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetDay(v string) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetDay(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetDay = RoleStep
+
+// SetDevice sets the "device" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetDevice(v onsiteformdef.FigureDevice) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetDevice(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetDevice = RoleStep
+
+// SetStep sets the "step" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetStep(v string) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetStep(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetStep = RoleStep
+
+// SetReached sets the "reached" field.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetReached(v int64) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetReached(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetReached = RoleStep
+
+// SetOnsiteForm sets the "onsite_form" edge to the OnsiteForm entity.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetOnsiteForm(v *OnsiteForm) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetOnsiteForm(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetOnsiteForm = RoleStep
+
+// SetVersion sets the "version" edge to the OnsiteFormVersion entity.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) SetVersion(v *OnsiteFormVersion) *OnsiteFormDailyStepFiguresScopedCreate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresCreate) { b.SetVersion(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedCreate_SetVersion = RoleStep
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedCreate                        = TypeScopedCreate
+	EntityOf_OnsiteFormDailyStepFiguresScopedCreate                      = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreate_Save                   = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreate_Exec                   = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the OnsiteFormDailyStepFigures.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) Save(ctx context.Context) (*OnsiteFormDailyStepFigures, error) {
+	var created *OnsiteFormDailyStepFigures
+	err := x.s.writeOnsiteFormDailyStepFigures(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormDailyStepFigures(ctx, err, b.Mutation())
+			return wrote[OnsiteFormDailyStepFigures]{}, err
+		}
+		return wrote[OnsiteFormDailyStepFigures]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// OnsiteFormDailyStepFiguresScopedCreateBulk creates several OnsiteFormDailyStepFigures entities of one Workspace at once.
+type OnsiteFormDailyStepFiguresScopedCreateBulk struct {
+	s  *Scoped
+	xs []*OnsiteFormDailyStepFiguresScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *OnsiteFormDailyStepFiguresScoped) CreateBulk(xs ...*OnsiteFormDailyStepFiguresScopedCreate) *OnsiteFormDailyStepFiguresScopedCreateBulk {
+	return &OnsiteFormDailyStepFiguresScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("OnsiteFormDailyStepFigures: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) build(s *Scoped) *OnsiteFormDailyStepFiguresCreateBulk {
+	builders := make([]*OnsiteFormDailyStepFiguresCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.OnsiteFormDailyStepFigures.CreateBulk(builders...)
+}
+
+// Save creates the OnsiteFormDailyStepFigures entities.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) Save(ctx context.Context) ([]*OnsiteFormDailyStepFigures, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*OnsiteFormDailyStepFigures
+	err := b.s.writeOnsiteFormDailyStepFigures(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormDailyStepFigures(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[OnsiteFormDailyStepFigures]{}, err
+		}
+		return wrote[OnsiteFormDailyStepFigures]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_OnsiteFormDailyStepFiguresScopedCreateBulk                 = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Save              = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Exec              = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// OnsiteFormDailyStepFiguresScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type OnsiteFormDailyStepFiguresScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedUpsert   = TypeScopedUpsert
+	EntityOf_OnsiteFormDailyStepFiguresScopedUpsert = "OnsiteFormDailyStepFigures"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OnsiteFormDailyStepFiguresScopedUpsert) SetUpdatedAt(v time.Time) *OnsiteFormDailyStepFiguresScopedUpsert {
+	u.u.Set(onsiteformdailystepfigures.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OnsiteFormDailyStepFiguresScopedUpsert) UpdateUpdatedAt() *OnsiteFormDailyStepFiguresScopedUpsert {
+	u.u.SetExcluded(onsiteformdailystepfigures.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetReached sets the "reached" field.
+func (u *OnsiteFormDailyStepFiguresScopedUpsert) SetReached(v int64) *OnsiteFormDailyStepFiguresScopedUpsert {
+	u.u.Set(onsiteformdailystepfigures.FieldReached, v)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpsert_SetReached = RoleStep
+
+// AddReached adds v to the "reached" field.
+func (u *OnsiteFormDailyStepFiguresScopedUpsert) AddReached(v int64) *OnsiteFormDailyStepFiguresScopedUpsert {
+	u.u.Add(onsiteformdailystepfigures.FieldReached, v)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpsert_AddReached = RoleStep
+
+// UpdateReached sets the "reached" field to the value that was provided on create.
+func (u *OnsiteFormDailyStepFiguresScopedUpsert) UpdateReached() *OnsiteFormDailyStepFiguresScopedUpsert {
+	u.u.SetExcluded(onsiteformdailystepfigures.FieldReached)
+	return u
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpsert_UpdateReached = RoleStep
+
+// OnsiteFormDailyStepFiguresScopedUpsertOne is the "upsert" of one OnsiteFormDailyStepFigures: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type OnsiteFormDailyStepFiguresScopedUpsertOne struct {
+	x        *OnsiteFormDailyStepFiguresScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*OnsiteFormDailyStepFiguresUpsertOne)
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_OnsiteFormDailyStepFiguresScopedUpsertOne               = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_Update          = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_Exec            = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) OnConflictColumns(columns ...string) *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *OnsiteFormDailyStepFiguresScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	return &OnsiteFormDailyStepFiguresScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) UpdateNewValues() *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) Ignore() *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) DoNothing() *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) Update(set func(*OnsiteFormDailyStepFiguresScopedUpsert)) *OnsiteFormDailyStepFiguresScopedUpsertOne {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertOne) {
+		r.Update(func(s *OnsiteFormDailyStepFiguresUpsert) {
+			set(&OnsiteFormDailyStepFiguresScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) build(s *Scoped) (*OnsiteFormDailyStepFiguresUpsertOne, *OnsiteFormDailyStepFiguresMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeOnsiteFormDailyStepFigures(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsOnsiteFormDailyStepFigures(ctx, err, m)
+			return wrote[OnsiteFormDailyStepFigures]{}, err
+		}
+		return wrote[OnsiteFormDailyStepFigures]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// OnsiteFormDailyStepFiguresScopedUpsertBulk is the "upsert" of several OnsiteFormDailyStepFigures entities.
+type OnsiteFormDailyStepFiguresScopedUpsertBulk struct {
+	b        *OnsiteFormDailyStepFiguresScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*OnsiteFormDailyStepFiguresUpsertBulk)
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_OnsiteFormDailyStepFiguresScopedUpsertBulk               = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertBulk_Update          = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) OnConflictColumns(columns ...string) *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	return &OnsiteFormDailyStepFiguresScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertBulk) UpdateNewValues() *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertBulk) Ignore() *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertBulk) DoNothing() *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertBulk) Update(set func(*OnsiteFormDailyStepFiguresScopedUpsert)) *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	u.set = append(u.set, func(r *OnsiteFormDailyStepFiguresUpsertBulk) {
+		r.Update(func(s *OnsiteFormDailyStepFiguresUpsert) {
+			set(&OnsiteFormDailyStepFiguresScopedUpsert{u: s.UpdateSet})
+		})
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *OnsiteFormDailyStepFiguresScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeOnsiteFormDailyStepFigures(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[OnsiteFormDailyStepFigures]{}, s.refusedParentsOnsiteFormDailyStepFigures(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// OnsiteFormDailyStepFiguresScopedUpdateOne updates one OnsiteFormDailyStepFigures. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type OnsiteFormDailyStepFiguresScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.OnsiteFormDailyStepFigures
+	set   []func(*OnsiteFormDailyStepFiguresUpdateOne)
+}
+
+// UpdateOneID updates the OnsiteFormDailyStepFigures with the id; a row of another Workspace is not found.
+func (t *OnsiteFormDailyStepFiguresScoped) UpdateOneID(id int64) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	return &OnsiteFormDailyStepFiguresScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) Where(ps ...predicate.OnsiteFormDailyStepFigures) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) SetUpdatedAt(v time.Time) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetReached sets the "reached" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) SetReached(v int64) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdateOne) { b.SetReached(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_SetReached = RoleStep
+
+// SetNillableReached sets the "reached" field if the given value is not nil.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) SetNillableReached(v *int64) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	if v != nil {
+		x.SetReached(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_SetNillableReached = RoleStep
+
+// AddReached adds value to the "reached" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) AddReached(v int64) *OnsiteFormDailyStepFiguresScopedUpdateOne {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdateOne) { b.AddReached(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_AddReached = RoleStep
+
+// Save updates the OnsiteFormDailyStepFigures.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) Save(ctx context.Context) (*OnsiteFormDailyStepFigures, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) build(s *Scoped) *OnsiteFormDailyStepFiguresUpdateOne {
+	b := s.c.OnsiteFormDailyStepFigures.UpdateOneID(x.id).Where(s.inOnsiteFormDailyStepFigures(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*OnsiteFormDailyStepFigures, error) {
+	where := x.s.inOnsiteFormDailyStepFigures(x.where...)
+	var updated *OnsiteFormDailyStepFigures
+	err := x.s.writeOnsiteFormDailyStepFigures(ctx, verb, append([]predicate.OnsiteFormDailyStepFigures{onsiteformdailystepfigures.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormDailyStepFigures(ctx, err, b.Mutation())
+		return wrote[OnsiteFormDailyStepFigures]{rows: []*OnsiteFormDailyStepFigures{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *OnsiteFormDailyStepFiguresScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_OnsiteFormDailyStepFiguresScopedUpdateOne     = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_Where = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_Save  = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdateOne_Exec  = RoleStep
+)
+
+// OnsiteFormDailyStepFiguresScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type OnsiteFormDailyStepFiguresScopedUpdate struct {
+	s     *Scoped
+	where []predicate.OnsiteFormDailyStepFigures
+	set   []func(*OnsiteFormDailyStepFiguresUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the OnsiteFormDailyStepFigures entities of the Workspace that match the predicates.
+func (t *OnsiteFormDailyStepFiguresScoped) Update() *OnsiteFormDailyStepFiguresScopedUpdate {
+	return &OnsiteFormDailyStepFiguresScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) Where(ps ...predicate.OnsiteFormDailyStepFigures) *OnsiteFormDailyStepFiguresScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *OnsiteFormDailyStepFiguresScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(onsiteformdailystepfigures.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) SetUpdatedAt(v time.Time) *OnsiteFormDailyStepFiguresScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetReached sets the "reached" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) SetReached(v int64) *OnsiteFormDailyStepFiguresScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdate) { b.SetReached(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_SetReached = RoleStep
+
+// SetNillableReached sets the "reached" field if the given value is not nil.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) SetNillableReached(v *int64) *OnsiteFormDailyStepFiguresScopedUpdate {
+	if v != nil {
+		x.SetReached(*v)
+	}
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_SetNillableReached = RoleStep
+
+// AddReached adds value to the "reached" field.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) AddReached(v int64) *OnsiteFormDailyStepFiguresScopedUpdate {
+	x.set = append(x.set, func(b *OnsiteFormDailyStepFiguresUpdate) { b.AddReached(v) })
+	return x
+}
+
+const RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_AddReached = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) build(s *Scoped) *OnsiteFormDailyStepFiguresUpdate {
+	b := s.c.OnsiteFormDailyStepFigures.Update().Where(s.inOnsiteFormDailyStepFigures(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inOnsiteFormDailyStepFigures(x.where...)
+	var n int
+	err := x.s.writeOnsiteFormDailyStepFigures(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[OnsiteFormDailyStepFigures], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsOnsiteFormDailyStepFigures(ctx, err, b.Mutation())
+		return wrote[OnsiteFormDailyStepFigures]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *OnsiteFormDailyStepFiguresScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_OnsiteFormDailyStepFiguresScopedUpdate        = TypeScopedUpdate
+	EntityOf_OnsiteFormDailyStepFiguresScopedUpdate      = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_Where  = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_Modify = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_Save   = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedUpdate_Exec   = RoleStep
 )
 
 // OnsiteFormVersionScoped reaches OnsiteFormVersion entities of one Workspace.

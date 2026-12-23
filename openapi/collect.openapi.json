@@ -739,7 +739,17 @@
       },
       "OnsiteFormObservationInput": {
         "type": "object",
-        "required": ["formId", "versionId", "visitorId", "clientEventId", "kind", "step", "device"],
+        "required": [
+          "formId",
+          "versionId",
+          "visitorId",
+          "clientEventId",
+          "kind",
+          "step",
+          "device",
+          "sentAt",
+          "occurredAt"
+        ],
         "properties": {
           "formId": {
             "$ref": "#/components/schemas/EntityId"
@@ -757,27 +767,46 @@
             "description": "Generate one ID per observation and reuse it on retries."
           },
           "kind": {
-            "$ref": "#/components/schemas/OnsiteFormObservationKind"
+            "$ref": "#/components/schemas/OnsiteFormObservationKind",
+            "description": "`shown` and `closed` name the start step only; `clicked` and `reached` any step the version\nholds. `reached` is only counted by step: its `context` is not kept"
           },
           "step": {
-            "$ref": "#/components/schemas/OnsiteFormObservationStep"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The id of a Form step the version holds: `capture` or `success`"
           },
           "device": {
             "$ref": "#/components/schemas/OnsiteFormObservationDevice"
           },
           "context": {
             "$ref": "#/components/schemas/FormResponseContext"
+          },
+          "library": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectLibrary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The code that sent the request, so that an Instance can tell an old caller from a new one"
+          },
+          "sentAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The client's clock as this request is sent, set again on every attempt. The observation is\ncounted at the server's time of receipt less its age, `sentAt` less `occurredAt`, so a clock\nthat is wrong moves nothing and none is in the future"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When it happened, by the client's clock; later than `sentAt`, it happened when it was received,\nand one older than the version's publication counts as of the publication"
           }
         },
         "description": "A live form interaction sent only with Tracker consent."
       },
       "OnsiteFormObservationKind": {
         "type": "string",
-        "enum": ["shown", "closed", "clicked"]
-      },
-      "OnsiteFormObservationStep": {
-        "type": "string",
-        "enum": ["capture", "success"]
+        "enum": ["shown", "closed", "clicked", "reached"]
       },
       "ProblemCode": {
         "type": "string",

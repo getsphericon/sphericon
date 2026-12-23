@@ -75,6 +75,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1815,6 +1816,21 @@ func (_c *WorkspaceCreate) AddOnsiteFormDailyFigures(v ...*OnsiteFormDailyFigure
 		ids[i] = v[i].ID
 	}
 	return _c.AddOnsiteFormDailyFigureIDs(ids...)
+}
+
+// AddOnsiteFormDailyStepFigureIDs adds the "onsite_form_daily_step_figures" edge to the OnsiteFormDailyStepFigures entity by IDs.
+func (_c *WorkspaceCreate) AddOnsiteFormDailyStepFigureIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddOnsiteFormDailyStepFigureIDs(ids...)
+	return _c
+}
+
+// AddOnsiteFormDailyStepFigures adds the "onsite_form_daily_step_figures" edges to the OnsiteFormDailyStepFigures entity.
+func (_c *WorkspaceCreate) AddOnsiteFormDailyStepFigures(v ...*OnsiteFormDailyStepFigures) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOnsiteFormDailyStepFigureIDs(ids...)
 }
 
 // AddRuleVersionTriggerIDs adds the "rule_version_triggers" edge to the RuleVersionTrigger entity by IDs.
@@ -3877,6 +3893,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailyfigures.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OnsiteFormDailyStepFiguresIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.OnsiteFormDailyStepFiguresTable,
+			Columns: []string{workspace.OnsiteFormDailyStepFiguresColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(onsiteformdailystepfigures.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

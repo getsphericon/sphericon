@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 var (
@@ -103,7 +104,8 @@ func (h *Handlers) CollectOnsiteFormObservationsCreate(ctx context.Context, req 
 	return h.forms.Observe(ctx, auth.CollectScoped(ctx), onsiteforms.Observation{
 		ID: convert.Key(req.FormID), Version: convert.Key(req.VersionID),
 		VisitorID: req.VisitorID, ClientEventID: string(req.ClientEventID),
-		Kind: converter.ObservationKind(req.Kind), Step: converter.ObservationStep(req.Step),
+		Kind: converter.ObservationKind(req.Kind), Step: onsiteformdef.Step(req.Step),
 		Device: converter.ObservationDevice(req.Device), Context: converter.ResponseContext(req.Context.Value),
+		SentAt: time.Time(req.SentAt), OccurredAt: time.Time(req.OccurredAt),
 	})
 }

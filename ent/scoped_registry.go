@@ -71,6 +71,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -5144,6 +5145,65 @@ func ScopedEntities() []*ScopedEntity {
 				case ReplantUpsert:
 					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
 					if err := b.OnConflictColumns(onsiteformdailyfigures.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["OnsiteFormDailyStepFigures"],
+			Name:           "OnsiteFormDailyStepFigures",
+			Wrapper:        reflect.TypeFor[*OnsiteFormDailyStepFiguresScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*OnsiteFormDailyStepFiguresUpdate](), reflect.TypeFor[*OnsiteFormDailyStepFiguresUpdateOne](), reflect.TypeFor[*OnsiteFormDailyStepFiguresScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.OnsiteFormDailyStepFigures.Query().Where(onsiteformdailystepfigures.WorkspaceID(ws)).Order(Asc(onsiteformdailystepfigures.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.OnsiteFormDailyStepFigures().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormDailyStepFigures().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormDailyStepFigures().Update().Where(onsiteformdailystepfigures.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.OnsiteFormDailyStepFigures().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.OnsiteFormDailyStepFigures().Delete().Where(onsiteformdailystepfigures.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.OnsiteFormDailyStepFigures.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.OnsiteFormDailyStepFigures().Create()
+				b.SetOnsiteFormID(remap("onsite_form", "OnsiteForm", src.OnsiteFormID))
+				b.SetVersionID(remap("version", "OnsiteFormVersion", src.VersionID))
+				b.SetDay(src.Day)
+				b.SetDevice(src.Device)
+				b.SetStep(src.Step)
+				b.SetReached(src.Reached)
+				switch via {
+				case ReplantBulk:
+					created, err := s.OnsiteFormDailyStepFigures().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(onsiteformdailystepfigures.FieldID).Ignore().Exec(ctx); err != nil {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil

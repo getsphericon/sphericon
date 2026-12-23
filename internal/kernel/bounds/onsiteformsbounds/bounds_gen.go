@@ -47,6 +47,13 @@ const (
 	CloseFrequencyDaysMin = 1
 )
 
+// FormStepID is the id of a Form step an observation names.
+// From collect OnsiteFormObservationInput.step.
+const (
+	FormStepIDMinLength = 1
+	FormStepIDMaxLength = 64
+)
+
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
@@ -59,4 +66,6 @@ var Owners = map[string][]string{
 	"ScrollPercentMax":               {"internal/domain/orchestration/onsiteforms"},
 	"MinPagesMin":                    {"internal/domain/orchestration/onsiteforms"},
 	"CloseFrequencyDaysMin":          {"internal/domain/orchestration/onsiteforms"},
+	"FormStepIDMinLength":            {"internal/domain/orchestration/onsiteforms"},
+	"FormStepIDMaxLength":            {"internal/domain/orchestration/onsiteforms"},
 }

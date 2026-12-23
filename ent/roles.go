@@ -4855,6 +4855,74 @@ const (
 	RoleOf_OnsiteFormDailyFiguresCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for OnsiteFormDailyStepFigures.
+const (
+	TypeOf_OnsiteFormDailyStepFigures             = TypeEntity
+	TypeOf_OnsiteFormDailyStepFiguresSlice        = TypeOther
+	TypeOf_OnsiteFormDailyStepFiguresEdges        = TypeOther
+	EntityOf_OnsiteFormDailyStepFiguresEdges      = "OnsiteFormDailyStepFigures"
+	TypeOf_OnsiteFormDailyStepFiguresMutation     = TypeOther
+	TypeOf_OnsiteFormDailyStepFiguresClient       = TypeClient
+	TypeOf_OnsiteFormDailyStepFiguresQuery        = TypeQuery
+	TypeOf_OnsiteFormDailyStepFiguresSelect       = TypeQuery
+	TypeOf_OnsiteFormDailyStepFiguresGroupBy      = TypeQuery
+	TypeOf_OnsiteFormDailyStepFiguresCreate       = TypeCreate
+	TypeOf_OnsiteFormDailyStepFiguresCreateBulk   = TypeCreate
+	TypeOf_OnsiteFormDailyStepFiguresUpdate       = TypeUpdate
+	TypeOf_OnsiteFormDailyStepFiguresUpdateOne    = TypeUpdate
+	TypeOf_OnsiteFormDailyStepFiguresDelete       = TypeDelete
+	TypeOf_OnsiteFormDailyStepFiguresDeleteOne    = TypeDelete
+	TypeOf_OnsiteFormDailyStepFiguresUpsert       = TypeUpsert
+	TypeOf_OnsiteFormDailyStepFiguresUpsertOne    = TypeUpsert
+	TypeOf_OnsiteFormDailyStepFiguresUpsertBulk   = TypeUpsert
+	EntityOf_OnsiteFormDailyStepFiguresSlice      = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFigures           = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresMutation   = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresClient     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresQuery      = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresSelect     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresGroupBy    = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresCreate     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresCreateBulk = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresUpdate     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresUpdateOne  = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresDelete     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresDeleteOne  = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresUpsert     = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresUpsertOne  = "OnsiteFormDailyStepFigures"
+	EntityOf_OnsiteFormDailyStepFiguresUpsertBulk = "OnsiteFormDailyStepFigures"
+)
+
+// The reads and the writes ent's methods for OnsiteFormDailyStepFigures start.
+const (
+	RoleOf_OnsiteFormDailyStepFiguresClient_Create                = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_CreateBulk            = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_MapCreateBulk         = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_Update                = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_UpdateOne             = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_Delete                = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_Query                 = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresClient_UpdateOneID           = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_DeleteOne             = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_DeleteOneID           = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresClient_Get                   = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresClient_GetX                  = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresClient_QueryWorkspace        = RoleRead
+	RoleOf_OnsiteFormDailyStepFigures_QueryWorkspace              = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresQuery_QueryWorkspace         = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresClient_QueryOnsiteForm       = RoleRead
+	RoleOf_OnsiteFormDailyStepFigures_QueryOnsiteForm             = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresQuery_QueryOnsiteForm        = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresClient_QueryVersion          = RoleRead
+	RoleOf_OnsiteFormDailyStepFigures_QueryVersion                = RoleRead
+	RoleOf_OnsiteFormDailyStepFiguresQuery_QueryVersion           = RoleRead
+	RoleOf_OnsiteFormDailyStepFigures_Update                      = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresCreate_OnConflict            = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresCreate_OnConflictColumns     = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresCreateBulk_OnConflict        = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for OnsiteFormVersion.
 const (
 	TypeOf_OnsiteFormVersion             = TypeEntity
@@ -8336,6 +8404,9 @@ const (
 	RoleOf_WorkspaceClient_QueryOnsiteFormDailyFigures         = RoleRead
 	RoleOf_Workspace_QueryOnsiteFormDailyFigures               = RoleRead
 	RoleOf_WorkspaceQuery_QueryOnsiteFormDailyFigures          = RoleRead
+	RoleOf_WorkspaceClient_QueryOnsiteFormDailyStepFigures     = RoleRead
+	RoleOf_Workspace_QueryOnsiteFormDailyStepFigures           = RoleRead
+	RoleOf_WorkspaceQuery_QueryOnsiteFormDailyStepFigures      = RoleRead
 	RoleOf_WorkspaceClient_QueryRuleVersionTriggers            = RoleRead
 	RoleOf_Workspace_QueryRuleVersionTriggers                  = RoleRead
 	RoleOf_WorkspaceQuery_QueryRuleVersionTriggers             = RoleRead

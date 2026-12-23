@@ -229,14 +229,22 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 	return nil
 }
 
-// happened is when an event the client dates at happened by the server's clock: the batch's receipt
-// less the event's age by the client's (ADR 0356). An event with no time, or one after it was sent,
-// happened as it was received.
+// happened is Happened for an event of the batch; one with no time happened as it was received.
 func (c *collection) happened(at *time.Time) time.Time {
-	if at == nil || at.After(c.in.SentAt) {
+	if at == nil {
 		return c.now
 	}
-	return c.now.Add(-c.in.SentAt.Sub(*at))
+	return Happened(c.now, c.in.SentAt, *at)
+}
+
+// Happened is when something the client dates occurredAt happened by the server's clock: the receipt
+// less its age by the client's, sentAt less occurredAt (ADR 0356). What the client dates after it was
+// sent happened as it was received.
+func Happened(receipt, sentAt, occurredAt time.Time) time.Time {
+	if occurredAt.After(sentAt) {
+		return receipt
+	}
+	return receipt.Add(-sentAt.Sub(occurredAt))
 }
 
 // Identity is the Contact a device resolves to at event-ingest time. A

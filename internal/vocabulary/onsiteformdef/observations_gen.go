@@ -2,14 +2,6 @@
 
 package onsiteformdef
 
-type Step string
-
-// The values of the contract's OnsiteFormObservationStep enum, in its order.
-const (
-	StepCapture Step = "capture"
-	StepSuccess Step = "success"
-)
-
 type ObservationKind string
 
 // The values of the contract's OnsiteFormObservationKind enum, in its order.
@@ -17,4 +9,5 @@ const (
 	ObservationShown   ObservationKind = "shown"
 	ObservationClosed  ObservationKind = "closed"
 	ObservationClicked ObservationKind = "clicked"
+	ObservationReached ObservationKind = "reached"
 )

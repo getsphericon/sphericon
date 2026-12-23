@@ -3999,6 +3999,62 @@ var (
 			},
 		},
 	}
+	// OnsiteFormDailyStepFiguresColumns holds the columns for the "onsite_form_daily_step_figures" table.
+	OnsiteFormDailyStepFiguresColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "day", Type: field.TypeString},
+		{Name: "device", Type: field.TypeEnum, Enums: []string{"desktop", "mobile", "unknown"}},
+		{Name: "step", Type: field.TypeString},
+		{Name: "reached", Type: field.TypeInt64},
+		{Name: "onsite_form_id", Type: field.TypeInt64},
+		{Name: "version_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// OnsiteFormDailyStepFiguresTable holds the schema information for the "onsite_form_daily_step_figures" table.
+	OnsiteFormDailyStepFiguresTable = &schema.Table{
+		Name:       "onsite_form_daily_step_figures",
+		Columns:    OnsiteFormDailyStepFiguresColumns,
+		PrimaryKey: []*schema.Column{OnsiteFormDailyStepFiguresColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "onsite_form_daily_step_figures_onsite_forms_onsite_form",
+				Columns:    []*schema.Column{OnsiteFormDailyStepFiguresColumns[7]},
+				RefColumns: []*schema.Column{OnsiteFormsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "onsite_form_daily_step_figures_onsite_form_versions_version",
+				Columns:    []*schema.Column{OnsiteFormDailyStepFiguresColumns[8]},
+				RefColumns: []*schema.Column{OnsiteFormVersionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "onsite_form_daily_step_figures_workspaces_onsite_form_daily_step_figures",
+				Columns:    []*schema.Column{OnsiteFormDailyStepFiguresColumns[9]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "onsite_form_daily_step_figures_bucket",
+				Unique:  true,
+				Columns: []*schema.Column{OnsiteFormDailyStepFiguresColumns[9], OnsiteFormDailyStepFiguresColumns[7], OnsiteFormDailyStepFiguresColumns[3], OnsiteFormDailyStepFiguresColumns[8], OnsiteFormDailyStepFiguresColumns[4], OnsiteFormDailyStepFiguresColumns[5]},
+			},
+			{
+				Name:    "onsiteformdailystepfigures_workspace_id_version_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormDailyStepFiguresColumns[9], OnsiteFormDailyStepFiguresColumns[8]},
+			},
+			{
+				Name:    "onsiteformdailystepfigures_workspace_id_onsite_form_id_version_id",
+				Unique:  false,
+				Columns: []*schema.Column{OnsiteFormDailyStepFiguresColumns[9], OnsiteFormDailyStepFiguresColumns[7], OnsiteFormDailyStepFiguresColumns[8]},
+			},
+		},
+	}
 	// OnsiteFormVersionsColumns holds the columns for the "onsite_form_versions" table.
 	OnsiteFormVersionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6686,6 +6742,7 @@ var (
 		OnsiteFormsTable,
 		OnsiteFormAuthorsTable,
 		OnsiteFormDailyFiguresTable,
+		OnsiteFormDailyStepFiguresTable,
 		OnsiteFormVersionsTable,
 		OrdersTable,
 		OrderFactsTable,
@@ -7123,6 +7180,12 @@ func init() {
 	OnsiteFormDailyFiguresTable.ForeignKeys[2].RefTable = WorkspacesTable
 	OnsiteFormDailyFiguresTable.Annotation = &entsql.Annotation{
 		Table: "onsite_form_daily_figures",
+	}
+	OnsiteFormDailyStepFiguresTable.ForeignKeys[0].RefTable = OnsiteFormsTable
+	OnsiteFormDailyStepFiguresTable.ForeignKeys[1].RefTable = OnsiteFormVersionsTable
+	OnsiteFormDailyStepFiguresTable.ForeignKeys[2].RefTable = WorkspacesTable
+	OnsiteFormDailyStepFiguresTable.Annotation = &entsql.Annotation{
+		Table: "onsite_form_daily_step_figures",
 	}
 	OnsiteFormVersionsTable.ForeignKeys[0].RefTable = OnsiteFormsTable
 	OnsiteFormVersionsTable.ForeignKeys[1].RefTable = SegmentsTable

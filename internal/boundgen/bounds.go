@@ -293,6 +293,7 @@ var Bounds = []Bound{
 	},
 	{Name: visitorIDBound, Spec: collect, Schema: "CollectIdentifyInput", Property: visitorIDProperty},
 	{Name: visitorIDBound, Spec: collect, Schema: "OnsiteFormObservationInput", Property: visitorIDProperty},
+	{Name: "FormStepID", Doc: "is the id of a Form step an observation names.", Spec: collect, Schema: "OnsiteFormObservationInput", Property: "step", Owners: []string{onsiteFormOwner}},
 	{Name: visitorIDBound, Spec: collect, Schema: "CollectTelegramStartLinkInput", Property: visitorIDProperty},
 	{Name: visitorIDBound, Spec: collect, Schema: "CollectLinkIdentityInput", Property: visitorIDProperty},
 	{

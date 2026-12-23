@@ -257,6 +257,8 @@ const (
 	EdgeOnsiteFormVersions = "onsite_form_versions"
 	// EdgeOnsiteFormDailyFigures holds the string denoting the onsite_form_daily_figures edge name in mutations.
 	EdgeOnsiteFormDailyFigures = "onsite_form_daily_figures"
+	// EdgeOnsiteFormDailyStepFigures holds the string denoting the onsite_form_daily_step_figures edge name in mutations.
+	EdgeOnsiteFormDailyStepFigures = "onsite_form_daily_step_figures"
 	// EdgeRuleVersionTriggers holds the string denoting the rule_version_triggers edge name in mutations.
 	EdgeRuleVersionTriggers = "rule_version_triggers"
 	// EdgeRuleFirings holds the string denoting the rule_firings edge name in mutations.
@@ -854,6 +856,13 @@ const (
 	OnsiteFormDailyFiguresInverseTable = "onsite_form_daily_figures"
 	// OnsiteFormDailyFiguresColumn is the table column denoting the onsite_form_daily_figures relation/edge.
 	OnsiteFormDailyFiguresColumn = "workspace_id"
+	// OnsiteFormDailyStepFiguresTable is the table that holds the onsite_form_daily_step_figures relation/edge.
+	OnsiteFormDailyStepFiguresTable = "onsite_form_daily_step_figures"
+	// OnsiteFormDailyStepFiguresInverseTable is the table name for the OnsiteFormDailyStepFigures entity.
+	// It exists in this package in order to avoid circular dependency with the "onsiteformdailystepfigures" package.
+	OnsiteFormDailyStepFiguresInverseTable = "onsite_form_daily_step_figures"
+	// OnsiteFormDailyStepFiguresColumn is the table column denoting the onsite_form_daily_step_figures relation/edge.
+	OnsiteFormDailyStepFiguresColumn = "workspace_id"
 	// RuleVersionTriggersTable is the table that holds the rule_version_triggers relation/edge.
 	RuleVersionTriggersTable = "rule_version_triggers"
 	// RuleVersionTriggersInverseTable is the table name for the RuleVersionTrigger entity.
@@ -2477,6 +2486,20 @@ func ByOnsiteFormDailyFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderO
 	}
 }
 
+// ByOnsiteFormDailyStepFiguresCount orders the results by onsite_form_daily_step_figures count.
+func ByOnsiteFormDailyStepFiguresCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOnsiteFormDailyStepFiguresStep(), opts...)
+	}
+}
+
+// ByOnsiteFormDailyStepFigures orders the results by onsite_form_daily_step_figures terms.
+func ByOnsiteFormDailyStepFigures(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOnsiteFormDailyStepFiguresStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByRuleVersionTriggersCount orders the results by rule_version_triggers count.
 func ByRuleVersionTriggersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3393,6 +3416,13 @@ func newOnsiteFormDailyFiguresStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormDailyFiguresTable, OnsiteFormDailyFiguresColumn),
 	)
 }
+func newOnsiteFormDailyStepFiguresStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OnsiteFormDailyStepFiguresInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormDailyStepFiguresTable, OnsiteFormDailyStepFiguresColumn),
+	)
+}
 func newRuleVersionTriggersStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3900,6 +3930,10 @@ const (
 	ReadsOf_HasOnsiteFormDailyFiguresWith         = "OnsiteFormDailyFigures"
 	ReadsOf_ByOnsiteFormDailyFiguresCount         = "OnsiteFormDailyFigures"
 	ReadsOf_ByOnsiteFormDailyFigures              = "OnsiteFormDailyFigures"
+	ReadsOf_HasOnsiteFormDailyStepFigures         = "OnsiteFormDailyStepFigures"
+	ReadsOf_HasOnsiteFormDailyStepFiguresWith     = "OnsiteFormDailyStepFigures"
+	ReadsOf_ByOnsiteFormDailyStepFiguresCount     = "OnsiteFormDailyStepFigures"
+	ReadsOf_ByOnsiteFormDailyStepFigures          = "OnsiteFormDailyStepFigures"
 	ReadsOf_HasRuleVersionTriggers                = "RuleVersionTrigger"
 	ReadsOf_HasRuleVersionTriggersWith            = "RuleVersionTrigger"
 	ReadsOf_ByRuleVersionTriggersCount            = "RuleVersionTrigger"
