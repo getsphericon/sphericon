@@ -68,6 +68,13 @@ var source = map[Reason]bool{
 	NoIntegration: true, NoConnection: true, UnverifiedDomain: true, SettingsUnusable: true, ProviderStopped: true, ProviderRefused: true, HighBounces: true, ContentRefused: true,
 }
 
+// review says of every reason whether it holds a Broadcast until a person reviews it, continuing or
+// cancelling it, rather than until a check passes again.
+var review = map[Reason]bool{
+	WorkspaceSuspended: false, WorkspacePendingDeletion: false, StaffHold: false,
+	NoIntegration: false, NoConnection: false, UnverifiedDomain: false, SettingsUnusable: false, ProviderStopped: false, ProviderRefused: false, HighBounces: true, ContentRefused: true,
+}
+
 // Values is every reason, as an ent enum column takes them.
 func (Reason) Values() []string { return order.Values() }
 
@@ -75,6 +82,14 @@ func (Reason) Values() []string { return order.Values() }
 func Source() []Reason {
 	return lo.Filter(order.Members(), func(r Reason, _ int) bool { return source[r] })
 }
+
+// Review is the reasons that ask for a review, in order.
+func Review() []Reason {
+	return lo.Filter(order.Members(), func(r Reason, _ int) bool { return review[r] })
+}
+
+// IsReview is whether a Broadcast held for r waits for a review.
+func IsReview(r Reason) bool { return review[r] }
 
 // HeldForNoConnection is whether a sender is held with NoConnection (ADR 0327): only a Built-in
 // provider's sender, whose manifest says it is the app's own, goes without a Connection. It is the one

@@ -193,14 +193,10 @@ func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped
 		return err
 	}
 	q.SetText(lo.FromPtr(c.Text))
-	if image := strings.TrimSpace(lo.FromPtr(c.ImageURL)); image != "" {
-		q.SetImageURL(image)
-	}
+	q.SetNillableImageURL(lo.EmptyableToPtr(strings.TrimSpace(lo.FromPtr(c.ImageURL))))
 	q.SetButtons(lo.FromPtr(c.Buttons))
 	q.SetLinkPreview(lo.FromPtrOr(c.LinkPreview, true))
-	if label := strings.TrimSpace(lo.FromPtr(c.UnsubscribeButton)); label != "" {
-		q.SetUnsubscribeButton(label)
-	}
+	q.SetNillableUnsubscribeButton(lo.EmptyableToPtr(strings.TrimSpace(lo.FromPtr(c.UnsubscribeButton))))
 	return nil
 }
 
@@ -230,10 +226,10 @@ func (c TelegramContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped
 		return err
 	}
 	c.Text.ApplySet(u.SetText)
-	blankToClear(c.ImageURL).Apply(func(v string) *ent.BroadcastScopedUpdateOne { return u.SetImageURL(strings.TrimSpace(v)) }, u.ClearImageURL)
+	blankToClear(c.ImageURL.Map(strings.TrimSpace)).Apply(u.SetImageURL, u.ClearImageURL)
 	c.Buttons.ApplySet(u.SetButtons)
 	c.LinkPreview.ApplySet(u.SetLinkPreview)
-	blankToClear(c.UnsubscribeButton).Apply(func(v string) *ent.BroadcastScopedUpdateOne { return u.SetUnsubscribeButton(strings.TrimSpace(v)) }, u.ClearUnsubscribeButton)
+	blankToClear(c.UnsubscribeButton.Map(strings.TrimSpace)).Apply(u.SetUnsubscribeButton, u.ClearUnsubscribeButton)
 	return nil
 }
 

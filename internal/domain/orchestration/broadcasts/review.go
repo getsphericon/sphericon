@@ -106,9 +106,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	}
 	if counted.SegmentVersion != nil {
 		n, err := m.AudienceSize(ctx, s, &counted)
-		if errors.Is(err, ErrNoAudience) {
-			err = ErrAudienceUncountable.With(err.Error())
-		}
+		err = uncountable(err)
 		if err := refuse(err); err != nil {
 			return nil, nil, err
 		}

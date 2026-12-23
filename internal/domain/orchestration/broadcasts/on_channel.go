@@ -11,23 +11,14 @@ import (
 // as one that does not exist (ADR 0210), then does what its flat counterpart does. A surface makes
 // one call (ADR 0111).
 
-// idOn is the id of the Broadcast on its Channel; ErrNotFound for another Channel's.
-func (m *Module) idOn(ctx context.Context, s *ent.Scoped, on OnChannel) (int64, error) {
-	b, err := m.GetOn(ctx, s, on)
-	if err != nil {
-		return 0, err
-	}
-	return b.ID, nil
-}
-
 // runOn runs op on the id of the Broadcast on its Channel; ErrNotFound for another Channel's.
 func runOn[T any](ctx context.Context, m *Module, s *ent.Scoped, on OnChannel, op func(id int64) (T, error)) (T, error) {
-	id, err := m.idOn(ctx, s, on)
+	b, err := m.GetOn(ctx, s, on)
 	if err != nil {
 		var none T
 		return none, err
 	}
-	return op(id)
+	return op(b.ID)
 }
 
 // ReviewOn is Review of the Broadcast on its Channel.

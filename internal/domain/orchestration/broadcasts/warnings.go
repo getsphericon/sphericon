@@ -8,7 +8,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -79,11 +78,15 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	return out, nil
 }
 
-// contentWarnings are the findings of the email lint over the Broadcast's stored content, as it
-// goes out (Outbound send's LintEmail).
+// lintEmail is the lint of the email Broadcast b's stored content, as it goes out (Outbound send's
+// LintEmail).
+func (m *Module) lintEmail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (emailrender.Report, error) {
+	return m.out.LintEmail(ctx, s, emailContentOf(b), b.IntegrationID)
+}
+
+// contentWarnings are the findings of the email lint over the Broadcast (lintEmail).
 func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Warning, error) {
-	content := outboundmessages.EmailContent{Subject: lo.FromPtr(b.Subject), Body: lo.FromPtr(b.Body), FromEmail: lo.FromPtr(b.FromEmail)}
-	report, err := m.out.LintEmail(ctx, s, content, b.IntegrationID)
+	report, err := m.lintEmail(ctx, s, b)
 	if err != nil {
 		return nil, err
 	}

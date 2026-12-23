@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/bouncestop"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -28,7 +29,7 @@ func heldForBounces(b *ent.Broadcast) bool {
 }
 
 func heldForReview(b *ent.Broadcast) bool {
-	return heldForBounces(b) || heldForContent(b)
+	return b.HoldReason != nil && holdreason.IsReview(*b.HoldReason)
 }
 
 // HoldOnBounces is the check a recorded hard bounce of Outbound message messageID asks of its
@@ -91,11 +92,8 @@ func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		b, err := ts.Broadcast().Query().Where(broadcast.ID(id)).
 			Select(broadcast.FieldID, broadcast.FieldHoldReason).Only(ctx)
-		if ent.IsNotFound(err) {
-			return ErrNotFound
-		}
 		if err != nil {
-			return err
+			return db.NotFoundAs(err, ErrNotFound)
 		}
 		// The acceptance is a latch (ADR 0109): it is written only while it is not set.
 		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {

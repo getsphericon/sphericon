@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -72,12 +74,12 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 		).
 		Order(ent.Asc(broadcast.FieldScheduledAt), ent.Asc(broadcast.FieldID)).
 		All(ctx)
-	if err != nil {
+	if err != nil || len(scheduled) == 0 {
 		return nil, err
 	}
 	// What the sending Broadcasts still have to send goes out of the bucket before any of these.
 	accumulated, err := m.pendingOfSending(ctx, s)
-	if err != nil || len(scheduled) == 0 {
+	if err != nil {
 		return nil, err
 	}
 	// The bucket is read once, and each Broadcast judged against it as it will be at its start.
@@ -96,10 +98,7 @@ func (m *Module) ScheduledOverSendCap(ctx context.Context, s *ent.Scoped, sendCa
 			return nil, err
 		}
 		accumulated += audience
-		start := *b.ScheduledAt
-		if start.Before(now) {
-			start = now
-		}
+		start := lo.Latest(*b.ScheduledAt, now)
 		wait := bucket.Drain(providerlimit.DrainInput{SendCap: sendCap, N: accumulated, At: start})
 		if wait == 0 {
 			continue

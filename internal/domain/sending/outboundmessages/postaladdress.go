@@ -66,14 +66,6 @@ type ArmingChecksInput struct {
 	Between       []func() error
 }
 
-// ChannelArmingChecksInput is what ChannelArmingChecks checks: the Channel, the Integration and the
-// caller's own checks, as ArmingChecksInput.
-type ChannelArmingChecksInput struct {
-	Channel       channels.Channel
-	IntegrationID *int64
-	Between       []func() error
-}
-
 // ArmingChecks are what refuses to arm marketing sends of content through the Integration
 // integrationID (nil: the Channel's default) that could not go out, in the order Armable meets
 // them: email while the Workspace has no postal address for its footer (RequirePostalAddress, ADR
@@ -85,26 +77,19 @@ type ChannelArmingChecksInput struct {
 // check (Content.CheckWritten). A caller whose own rule sits between the route and the From passes
 // it as in.Between, and it runs there.
 func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput) []func() error {
-	checks := m.ChannelArmingChecks(ctx, s, ChannelArmingChecksInput{Channel: in.Content.Channel(), IntegrationID: in.IntegrationID, Between: in.Between})
-	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, in.Content, in.IntegrationID) })
-}
-
-// ChannelArmingChecks are the checks of ArmingChecks that need the Channel and the Integration
-// alone, before the From's: for a caller whose content cannot be read, so that its refusal comes
-// where the From's check would have been.
-func (m *Module) ChannelArmingChecks(ctx context.Context, s *ent.Scoped, in ChannelArmingChecksInput) []func() error {
-	ch, integrationID := in.Channel, in.IntegrationID
-	checks := make([]func() error, 0, 3+len(in.Between))
+	ch := in.Content.Channel()
+	checks := make([]func() error, 0, 4+len(in.Between))
 	checks = append(checks,
 		func() error { return m.RequirePostalAddress(ctx, s, ch) },
 		func() error { return m.RequireConsentStatement(ctx, s, ch) },
 		func() error {
-			route, err := m.Route(ctx, s, ch, integrationID)
+			route, err := m.Route(ctx, s, ch, in.IntegrationID)
 			if err != nil {
 				return err
 			}
 			return route.Armable()
 		},
 	)
-	return append(checks, in.Between...)
+	checks = append(checks, in.Between...)
+	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, in.Content, in.IntegrationID) })
 }

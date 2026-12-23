@@ -344,6 +344,14 @@ func freezeSpan(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
 // a pinned version, or a pinned Condition that no longer compiles. Its plan fails it.
 var ErrNoAudience = errors.New("broadcasts: the audience of the broadcast cannot be resolved")
 
+// uncountable answers ErrNoAudience as ErrAudienceUncountable; every other answer is its own.
+func uncountable(err error) error {
+	if errors.Is(err, ErrNoAudience) {
+		return ErrAudienceUncountable.With(err.Error())
+	}
+	return err
+}
+
 // audiences resolves the audience of a Broadcast's plan: eligibility narrows it to the reachable
 // Contacts, and its Condition compiles over the Instance clock, which a relative date counts back
 // from.
@@ -444,22 +452,26 @@ func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their
 // order (outboundmessages.Module.CallsPerContact): the Provider limit counts calls, not messages.
 func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64) ([]int, error) {
-	// Read by the Broadcast, not by an IN list of the ids: one bind parameter per recipient would not
-	// fit a large audience in a statement.
-	rows, err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(b.ID)).
-		Select(broadcastrecipient.FieldContactID).
-		All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("broadcasts: recipients of broadcast %d: %w", b.ID, err)
-	}
-	contactOf := make(map[int64]int64, len(rows))
-	for _, r := range rows {
-		contactOf[r.ID] = r.ContactID
-	}
 	contactIDs := make([]int64, len(recipientIDs))
-	for i, id := range recipientIDs {
-		contactIDs[i] = contactOf[id]
+	switch b.Channel {
+	case channels.Telegram:
+		// Read by the Broadcast, not by an IN list of the ids: one bind parameter per recipient would
+		// not fit a large audience in a statement.
+		rows, err := s.BroadcastRecipient().Query().
+			Where(broadcastrecipient.BroadcastID(b.ID)).
+			Select(broadcastrecipient.FieldContactID).
+			All(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("broadcasts: recipients of broadcast %d: %w", b.ID, err)
+		}
+		contactOf := make(map[int64]int64, len(rows))
+		for _, r := range rows {
+			contactOf[r.ID] = r.ContactID
+		}
+		for i, id := range recipientIDs {
+			contactIDs[i] = contactOf[id]
+		}
+	case channels.Email, channels.SMS: // One call each, whoever the recipient is: their number is enough.
 	}
 	return d.out.CallsPerContact(ctx, s, outboundmessages.CallsPerContactInput{Channel: b.Channel, Route: route, ContactIDs: contactIDs})
 }
@@ -502,10 +514,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 		return nil, s.Broadcast().UpdateOneID(b.ID).ClearLastScheduledAt().Exec(ctx)
 	}
 	now := d.now()
-	start := now
-	if b.ScheduledAt != nil && b.ScheduledAt.After(start) {
-		start = *b.ScheduledAt
-	}
+	start := lo.Latest(now, lo.FromPtr(b.ScheduledAt))
 	earliest, err := earliestOf(ctx, s, b, recipientIDs, start, now)
 	if err != nil {
 		return nil, err
@@ -548,10 +557,7 @@ func earliestOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipientI
 		if !ok {
 			at = start
 		}
-		earliest[i] = at
-		if at.Before(now) {
-			earliest[i] = now
-		}
+		earliest[i] = lo.Latest(at, now)
 	}
 	return earliest, nil
 }

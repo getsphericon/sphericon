@@ -166,14 +166,18 @@ func (st Stats) FailureRate() float32 { return ratio.Of(st.Failed, st.Recipients
 
 // unclaimed matches the recipients no Outbound message was created for: nothing was claimed or
 // recorded for them. On a cancelled Broadcast they are the ones Cancel left unsent (ADR 0150).
-func unclaimed() predicate.BroadcastRecipient {
+func unclaimed() predicate.BroadcastRecipient { return withoutMessage("claimed", nil) }
+
+// withoutMessage matches the recipients that have no Outbound message meeting the predicates also
+// returns, or none at all when also is nil. alias names the messages in the statement.
+func withoutMessage(alias string, also func(m *sql.SelectTable) []*sql.Predicate) predicate.BroadcastRecipient {
 	return func(sel *sql.Selector) {
-		m := sql.Table(outboundmessage.Table).As("claimed")
-		sel.Where(sql.NotExists(
-			sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(
-				sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
-			),
-		))
+		m := sql.Table(outboundmessage.Table).As(alias)
+		where := []*sql.Predicate{sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID))}
+		if also != nil {
+			where = append(where, also(m)...)
+		}
+		sel.Where(sql.NotExists(sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(where...))))
 	}
 }
 
@@ -187,15 +191,9 @@ func leftUnsent() predicate.BroadcastRecipient {
 // Pending matches the recipients whose send has not ended: no Outbound message of theirs has
 // left pending. It is the one reading of "this recipient is still to be sent".
 func Pending() predicate.BroadcastRecipient {
-	return func(sel *sql.Selector) {
-		m := sql.Table(outboundmessage.Table).As("ended")
-		sel.Where(sql.NotExists(
-			sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
-				sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
-				sql.NEQ(m.C(outboundmessage.FieldDeliveryState), string(deliverystate.Pending)),
-			)),
-		))
-	}
+	return withoutMessage("ended", func(m *sql.SelectTable) []*sql.Predicate {
+		return []*sql.Predicate{sql.NEQ(m.C(outboundmessage.FieldDeliveryState), string(deliverystate.Pending))}
+	})
 }
 
 // pendingOfSending counts the recipients the Workspace's sending Broadcasts, held ones aside, still
@@ -285,6 +283,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	var messages []struct {
 		BroadcastID    int64               `json:"broadcast_id"`
 		DeliveryState  deliverystate.State `json:"delivery_state"`
+		SkippedReason  skipreason.Reason   `json:"skipped_reason"`
 		Count          int                 `json:"count"`
 		Delivered      int                 `json:"delivered"`
 		Undelivered    int                 `json:"undelivered"`
@@ -297,7 +296,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 	}
 	if err := s.OutboundMessage().Query().
 		Where(outboundmessage.BroadcastIDIn(ids...)).
-		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldDeliveryState).
+		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(
 			ent.As(ent.Count(), "count"),
 			aggregates.CountSet(outboundmessage.FieldDeliveredAt, "delivered"),
@@ -312,6 +311,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		Scan(ctx, &messages); err != nil {
 		return nil, err
 	}
+	// A state has a row per Skipped reason (ADR 0178), so each figure is a sum over its rows.
 	for _, row := range messages {
 		st := out[row.BroadcastID]
 		st.Delivered += row.Delivered
@@ -323,21 +323,23 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Captured += row.Captured
 		switch row.DeliveryState {
 		case deliverystate.Sent:
-			st.Sent, st.SingleZone = row.Count, row.SingleZone
+			st.Sent += row.Count
+			st.SingleZone += row.SingleZone
 		case deliverystate.Skipped:
-			st.Skipped = row.Count
+			st.Skipped += row.Count
+			if st.SkippedBy == nil {
+				st.SkippedBy = map[skipreason.Reason]int{}
+			}
+			st.SkippedBy[row.SkippedReason] += row.Count
 		case deliverystate.Failed:
-			st.Failed = row.Count
+			st.Failed += row.Count
 		case deliverystate.Unconfirmed:
-			st.Unconfirmed = row.Count
+			st.Unconfirmed += row.Count
 		case deliverystate.Pending:
 			// still claimed: not ended, so it stays in Pending
 		}
 	}
 	if err := engagementOf(ctx, s, ids, out); err != nil {
-		return nil, err
-	}
-	if err := skippedByReasonOf(ctx, s, ids, out); err != nil {
 		return nil, err
 	}
 	if err := waitingOf(ctx, s, ids, out); err != nil {
@@ -366,31 +368,6 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		st.Pending = max(0, st.Recipients-st.Sent-st.Skipped-st.Failed-st.Unconfirmed-st.Cancelled)
 	}
 	return lo.MapValues(out, func(st *Stats, _ int64) Stats { return *st }), nil
-}
-
-// skippedByReasonOf counts into out the given Broadcasts' Skipped messages by their Skipped reason
-// (ADR 0178).
-func skippedByReasonOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
-	var rows []struct {
-		BroadcastID int64             `json:"broadcast_id"`
-		Reason      skipreason.Reason `json:"skipped_reason"`
-		Count       int               `json:"count"`
-	}
-	if err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).
-		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldSkippedReason).
-		Aggregate(ent.As(ent.Count(), "count")).
-		Scan(ctx, &rows); err != nil {
-		return err
-	}
-	for _, row := range rows {
-		st := out[row.BroadcastID]
-		if st.SkippedBy == nil {
-			st.SkippedBy = map[skipreason.Reason]int{}
-		}
-		st.SkippedBy[row.Reason] = row.Count
-	}
-	return nil
 }
 
 // waitingOf counts into out the given Broadcasts' recipients that wait now, by the cause of their

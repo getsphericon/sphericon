@@ -24,12 +24,7 @@ func recipientKey(recipientID int64) string {
 func contentOf(b *ent.Broadcast) (outboundmessages.Content, error) {
 	switch b.Channel {
 	case channels.Email:
-		return outboundmessages.EmailContent{
-			Subject:   lo.FromPtr(b.Subject),
-			Body:      lo.FromPtr(b.Body),
-			FromEmail: lo.FromPtr(b.FromEmail),
-			FromName:  lo.FromPtr(b.FromName),
-		}, nil
+		return emailContentOf(b), nil
 	case channels.Telegram:
 		return outboundmessages.TelegramContent{
 			Text:              lo.FromPtr(b.Text),
@@ -42,6 +37,16 @@ func contentOf(b *ent.Broadcast) (outboundmessages.Content, error) {
 		return outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, nil
 	}
 	return nil, fmt.Errorf("broadcast %d is on channel %q, which has no content", b.ID, b.Channel)
+}
+
+// emailContentOf is the content of an email Broadcast (contentOf).
+func emailContentOf(b *ent.Broadcast) outboundmessages.EmailContent {
+	return outboundmessages.EmailContent{
+		Subject:   lo.FromPtr(b.Subject),
+		Body:      lo.FromPtr(b.Body),
+		FromEmail: lo.FromPtr(b.FromEmail),
+		FromName:  lo.FromPtr(b.FromName),
+	}
 }
 
 // broadcastTest is the Test send of Broadcast b: its content, through the Integration a real send of

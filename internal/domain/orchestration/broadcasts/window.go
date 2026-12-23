@@ -2,7 +2,6 @@ package broadcasts
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -78,11 +77,8 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 		return OutsideWindow{}, err
 	}
 	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, cond) // only an SMS has a window, which no Topic changes
-	if errors.Is(err, ErrNoAudience) {
-		return OutsideWindow{}, ErrAudienceUncountable.With(err.Error())
-	}
 	if err != nil {
-		return OutsideWindow{}, err
+		return OutsideWindow{}, uncountable(err)
 	}
 	rule, err := m.windows.Rule(ctx, s, in.Channel)
 	if err != nil {
