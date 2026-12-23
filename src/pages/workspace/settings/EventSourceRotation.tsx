@@ -64,12 +64,7 @@ export function EventSourceRotationActions({
             description: t(($) => $.settings.eventSources.retireConfirmDescription),
             confirmLabel: t(($) => $.settings.eventSources.retireKey),
             typedName: source.inputName,
-            onConfirm: () =>
-              retire.mutate({
-                workspaceId: { ...path, keyId: previousKey.id }.workspaceId,
-                inputId: { ...path, keyId: previousKey.id }.inputId,
-                keyId: previousKey.id,
-              }),
+            onConfirm: () => retire.mutate({ ...path, keyId: previousKey.id }),
           })
         }
       >
@@ -82,7 +77,7 @@ export function EventSourceRotationActions({
     <Menu.Item
       leftSection={<Icon icon={IconKey} />}
       disabled={rotate.isPending}
-      onClick={() => rotate.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
+      onClick={() => rotate.mutate(path)}
     >
       {t(($) => $.settings.eventSources.rotateKey)}
     </Menu.Item>

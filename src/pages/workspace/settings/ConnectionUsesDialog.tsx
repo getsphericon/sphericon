@@ -118,6 +118,7 @@ function ConnectionUses({
   const canRevoke =
     action === 'revoke' && connection.canChangeAuthorization && !data.topicSubscriptions
   const canSetPause = (action === 'pause' || action === 'resume') && connection.canSetPause
+  const write = { review: revoke, pause, resume, revoke }[action]
 
   return (
     <Stack>
@@ -130,8 +131,7 @@ function ConnectionUses({
           onClick={() =>
             confirm({
               description: t(($) => $.settings.connections.deleteDescription),
-              onConfirm: () =>
-                remove.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId }),
+              onConfirm: () => remove.mutate(path),
             })
           }
         >
@@ -145,16 +145,8 @@ function ConnectionUses({
           </Button>
           <Button
             disabled={isFetching || isRefetchError}
-            loading={pause.isPending || resume.isPending || revoke.isPending}
-            onClick={() => {
-              if (action === 'revoke') {
-                revoke.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
-              } else if (action === 'pause') {
-                pause.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
-              } else {
-                resume.mutate({ workspaceId: path.workspaceId, connectionId: path.connectionId })
-              }
-            }}
+            loading={write.isPending}
+            onClick={() => write.mutate(path)}
           >
             {label}
           </Button>

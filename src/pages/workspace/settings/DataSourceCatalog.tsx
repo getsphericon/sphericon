@@ -75,7 +75,14 @@ export function DataSourceCatalogModal() {
           to: contactImportRoute.to,
           name: t(($) => $.settings.dataSources.csvImport),
           description: t(($) => $.settings.dataSources.csvImportDescription),
-          disabled: !can(workspace, 'contacts:import'),
+          ...(!can(workspace, 'contacts:import') && {
+            disabled: true,
+            badge: (
+              <Badge color="gray" variant="light">
+                {t(($) => $.settings.dataSources.csvImportPermission)}
+              </Badge>
+            ),
+          }),
         },
       ],
     },
@@ -87,25 +94,14 @@ export function DataSourceCatalogModal() {
         <Stack>
           {builtInGroups.map(({ title, choices }) => (
             <SourceGroup key={title} title={title}>
-              {choices.map(({ source, ...choice }) => {
-                const disabled = 'disabled' in choice && choice.disabled
-                return (
-                  <ChoiceLink
-                    key={source}
-                    {...choice}
-                    params={params}
-                    disabled={disabled}
-                    logo={<OwnSourceLogo source={source} />}
-                    badge={
-                      disabled ? (
-                        <Badge color="gray" variant="light">
-                          {t(($) => $.settings.dataSources.csvImportPermission)}
-                        </Badge>
-                      ) : undefined
-                    }
-                  />
-                )
-              })}
+              {choices.map(({ source, ...choice }) => (
+                <ChoiceLink
+                  key={source}
+                  {...choice}
+                  params={params}
+                  logo={<OwnSourceLogo source={source} />}
+                />
+              ))}
             </SourceGroup>
           ))}
           <QueryBoundary
@@ -152,7 +148,7 @@ function ProviderSources({ workspaceId }: { workspaceId: string }) {
           <ChoiceLink
             key={entry.providerId}
             {...dataSourceLink(workspaceId, entry.providerId)}
-            logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} kind={kind} />}
+            logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} />}
             name={entry.displayName}
             description={
               entry.description ||

@@ -1,6 +1,7 @@
 import { Button, Group, Modal, Select, Stack, Table, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
+import { round } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -38,25 +39,31 @@ const shareBounds = boundsOf(zControlGroupShare)
 // The console advises a period of at least 30 days before the group is drawn again (ADR 0163).
 const advisedPeriodMinutes = 30 * 24 * 60
 
+// What a new period asks first; one before 30 days says the period is short.
+function useNewPeriodWarning(group: SiteControlGroupResource) {
+  const { t } = useTranslation()
+  const short = group.startedAt !== null && -minutesUntil(group.startedAt) < advisedPeriodMinutes
+  return short
+    ? t(($) => $.settings.controlGroup.newPeriodShort)
+    : t(($) => $.settings.controlGroup.newPeriod)
+}
+
 // The form of the share a period holds back, in a modal: the share to turn the group on with, or a
-// new share, which starts a new period (description says so). The contract's bounds judge it, with
+// new share, which starts a new period (the text above the input says so). The contract's bounds judge it, with
 // one message for each way a share can miss them, a blank input included.
 function ShareForm({
   workspaceId,
   group,
-  description,
-  submitLabel,
   onDone,
 }: {
   workspaceId: string
   group: SiteControlGroupResource
-  description: string
-  submitLabel: string
   onDone: () => void
 }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const newPeriod = useNewPeriodWarning(group)
   const boundsError = t(($) => $.settings.controlGroup.shareInvalid, shareBounds)
   const schema = z.object({
     share: z
@@ -99,7 +106,7 @@ function ShareForm({
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <Text variant="description" size="sm" c="dimmed">
-          {description}
+          {group.enabled ? newPeriod : t(($) => $.settings.controlGroup.turnOnDescription)}
         </Text>
         <form.AppField name="share">
           {(field) => (
@@ -117,7 +124,15 @@ function ShareForm({
             />
           )}
         </form.AppField>
-        <FormActions submitLabel={submitLabel} loading={mutation.isPending} onCancel={onDone} />
+        <FormActions
+          submitLabel={
+            group.enabled
+              ? t(($) => $.settings.controlGroup.changeShare)
+              : t(($) => $.settings.controlGroup.turnOn)
+          }
+          loading={mutation.isPending}
+          onCancel={onDone}
+        />
       </Stack>
     </SaveForm>
   )
@@ -141,7 +156,7 @@ function GroupStatus({ group }: { group: SiteControlGroupResource }) {
 
 // What an Owner or Admin does with the group: turn it on with a share, change the share, reset it or
 // turn it off. A new share and a reset start a new period, and turning it off ends the period, so
-// each asks first; one before 30 days says the period is short.
+// each asks first.
 function ControlGroupSettings({
   workspace,
   group,
@@ -166,10 +181,7 @@ function ControlGroupSettings({
   })
   const change = (body: SiteUpdateControlGroupInput) =>
     mutation.mutate({ workspaceId: workspace.id, data: body })
-  const short = group.startedAt !== null && -minutesUntil(group.startedAt) < advisedPeriodMinutes
-  const newPeriod = short
-    ? t(($) => $.settings.controlGroup.newPeriodShort)
-    : t(($) => $.settings.controlGroup.newPeriod)
+  const newPeriod = useNewPeriodWarning(group)
 
   return (
     <Stack gap="sm">
@@ -222,19 +234,7 @@ function ControlGroupSettings({
             : t(($) => $.settings.controlGroup.turnOnTitle)
         }
       >
-        <ShareForm
-          workspaceId={workspace.id}
-          group={group}
-          description={
-            group.enabled ? newPeriod : t(($) => $.settings.controlGroup.turnOnDescription)
-          }
-          submitLabel={
-            group.enabled
-              ? t(($) => $.settings.controlGroup.changeShare)
-              : t(($) => $.settings.controlGroup.turnOn)
-          }
-          onDone={close}
-        />
+        <ShareForm workspaceId={workspace.id} group={group} onDone={close} />
       </Modal>
     </Stack>
   )
@@ -276,7 +276,7 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
   const f = useFormat()
   const money = (n: number) =>
     period.reportingCurrency === null ? '-' : f.formatMoney(n, period.reportingCurrency)
-  const number = (n: number) => f.formatNumber(Math.round(n * 1000) / 1000)
+  const number = (n: number) => f.formatNumber(round(n, 3))
   const title =
     period.endedAt === null
       ? t(($) => $.settings.controlGroup.periodRunning, {
@@ -332,24 +332,14 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
 // The group's settings and its report: every member reads them, an Owner or Admin changes them.
 function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
-  const path = { workspaceId: workspace.id }
+  const reportOptions = getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(workspace.id)
   // The report does not depend on the group's settings, so both are read at once.
   const [{ data: group }, { data: report }] = useSuspenseQueries({
-    queries: [
-      getSiteWorkspacesGetControlGroupSuspenseQueryOptions(path.workspaceId),
-      getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(path.workspaceId),
-    ],
+    queries: [getSiteWorkspacesGetControlGroupSuspenseQueryOptions(workspace.id), reportOptions],
   })
   const [startedAt, setStartedAt] = useState<string | null>(null)
   const { formatDate } = useFormat()
   const periods = report.periods.filter((period) => !startedAt || period.startedAt === startedAt)
-  const refresh = (
-    <TableRefresh
-      queryKey={
-        getSiteWorkspacesGetControlGroupReportSuspenseQueryOptions(path.workspaceId).queryKey
-      }
-    />
-  )
   return (
     <Stack gap="lg">
       {can(workspace, 'revenue:configure') ? (
@@ -370,7 +360,7 @@ function ControlGroup({ workspace }: { workspace: SiteWorkspaceResource }) {
             label: formatDate(period.startedAt),
           }))}
         />
-        {refresh}
+        <TableRefresh queryKey={reportOptions.queryKey} />
       </Group>
       {periods.length === 0 ? (
         <Group>

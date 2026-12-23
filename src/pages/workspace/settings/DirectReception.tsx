@@ -1,8 +1,9 @@
-import { Alert, Button, DataList, Group, Select, Stack, Title } from '@mantine/core'
+import { Alert, DataList, Select, Stack, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy, refusalsAt, refusalsUnder } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -164,14 +165,7 @@ function ReceptionForm({
             })
           }}
         </form.AppField>
-        <Group justify="end">
-          <Button type="button" variant="default" onClick={close}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={save.isPending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Group>
+        <FormActions onCancel={close} loading={save.isPending} />
       </Stack>
     </SaveForm>
   )

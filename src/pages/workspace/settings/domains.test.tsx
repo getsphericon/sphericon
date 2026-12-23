@@ -46,6 +46,19 @@ function serveTrackingDomains(
   )
 }
 
+// recordRemovals takes every Tracking domain removal, keeping the removed ids in `removed`.
+function recordRemovals(removed: string[]) {
+  worker.use(
+    http.delete<{ workspaceId: string; trackingDomainId: string }>(
+      getSiteTrackingDomainsRemoveUrl(':workspaceId', ':trackingDomainId'),
+      ({ params }) => {
+        removed.push(params.trackingDomainId)
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
+  )
+}
+
 function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDomainResource {
   const host = over.host ?? 't.acme.test'
   return {
@@ -100,7 +113,7 @@ test('shows only the Sending domains when the Instance offers no Tracking domain
 test('sets the first Tracking domain in its modal', async () => {
   const bodies: unknown[] = []
   let domains: TrackingDomainResource[] = []
-  serveTrackingDomains(domains)
+  serveTrackingDomains([])
   worker.use(
     http.get<{ workspaceId: string }>(getSiteTrackingDomainsListUrl(':workspaceId'), () =>
       HttpResponse.json(domains),
@@ -247,15 +260,7 @@ test('removing a host that served retires it after saying sent links keep workin
   serveTrackingDomains([
     trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
   ])
-  worker.use(
-    http.delete<{ workspaceId: string; trackingDomainId: string }>(
-      getSiteTrackingDomainsRemoveUrl(':workspaceId', ':trackingDomainId'),
-      ({ params }) => {
-        removed.push(params.trackingDomainId)
-        return new HttpResponse(null, { status: 204 })
-      },
-    ),
-  )
+  recordRemovals(removed)
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
@@ -280,15 +285,7 @@ test('forgetting a retired host warns that its links stop working', async () => 
       servingState: 'serving',
     }),
   ])
-  worker.use(
-    http.delete<{ workspaceId: string; trackingDomainId: string }>(
-      getSiteTrackingDomainsRemoveUrl(':workspaceId', ':trackingDomainId'),
-      ({ params }) => {
-        removed.push(params.trackingDomainId)
-        return new HttpResponse(null, { status: 204 })
-      },
-    ),
-  )
+  recordRemovals(removed)
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 

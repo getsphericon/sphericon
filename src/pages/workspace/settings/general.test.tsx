@@ -156,14 +156,19 @@ const workspaceHandlers = (ws: SiteWorkspaceResource) => [
   getSiteWorkspacesGetMockHandler(ws),
 ]
 
+// The same two reads over a stored Workspace, which a test's write changes.
+const storedHandlers = (stored: ReturnType<typeof revisioned<SiteWorkspaceResource>>) => [
+  http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
+  http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
+    HttpResponse.json(stored.current),
+  ),
+]
+
 test('renames the workspace in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const puts: SiteUpdateWorkspaceInput[] = []
   worker.use(
-    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
-    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
-      HttpResponse.json(stored.current),
-    ),
+    ...storedHandlers(stored),
     http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
       getSiteWorkspacesUpdateUrl(':workspaceId'),
       async ({ request }) => {
@@ -219,10 +224,7 @@ test('workspace:timezone sets the time zone in its modal', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   const bodies: unknown[] = []
   worker.use(
-    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
-    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
-      HttpResponse.json(stored.current),
-    ),
+    ...storedHandlers(stored),
     http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
       getSiteWorkspacesUpdateUrl(':workspaceId'),
       async ({ request }) => {
@@ -273,14 +275,7 @@ test('Cancel drops the edit of a setting', async () => {
 
 test('without workspace:timezone the time zone shows as text', async () => {
   worker.use(
-    getSiteWorkspacesListMockHandler([
-      { ...workspace, role: 'member', permissions: ['workspace:update'] },
-    ]),
-    getSiteWorkspacesGetMockHandler({
-      ...workspace,
-      role: 'member',
-      permissions: ['workspace:update'],
-    }),
+    ...workspaceHandlers({ ...workspace, role: 'member', permissions: ['workspace:update'] }),
   )
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -338,14 +333,7 @@ test('workspace:delete deletes the workspace only after typing its name, which t
 
 test('without workspace:delete the workspace can be left but not deleted', async () => {
   worker.use(
-    getSiteWorkspacesListMockHandler([
-      { ...workspace, role: 'admin', permissions: ['workspace:update'] },
-    ]),
-    getSiteWorkspacesGetMockHandler({
-      ...workspace,
-      role: 'admin',
-      permissions: ['workspace:update'],
-    }),
+    ...workspaceHandlers({ ...workspace, role: 'admin', permissions: ['workspace:update'] }),
   )
 
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
@@ -404,10 +392,7 @@ test('keeps the workspace and says why when the only owner tries to leave', asyn
 test('two settings of one Workspace save in turn, and the last write wins', async () => {
   const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
   worker.use(
-    http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored.current])),
-    http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>
-      HttpResponse.json(stored.current),
-    ),
+    ...storedHandlers(stored),
     // The name and the time zone are fields of the one update, which sends the Workspace as read.
     http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
       getSiteWorkspacesUpdateUrl(':workspaceId'),

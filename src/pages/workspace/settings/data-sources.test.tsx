@@ -57,17 +57,17 @@ import { ApiKeysPage } from './api-keys.tsx'
 import { BackendSourcePage } from './backend-source.tsx'
 import { DataSourcesPage } from './data-sources.tsx'
 import { DataSourceCatalogModal } from './DataSourceCatalog.tsx'
+import { HttpApiSourcePage } from './http-api-source.tsx'
+import { MobileSourcePage } from './mobile-source.tsx'
 import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
+import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
+import { WebsiteSourcePage } from './website-source.tsx'
 
 const CATALOG = { route: newSourceRoute, ui: <DataSourceCatalogModal /> }
 const DATA_SOURCES = {
   ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
   destinations: [CATALOG],
 }
-import { HttpApiSourcePage } from './http-api-source.tsx'
-import { MobileSourcePage } from './mobile-source.tsx'
-import { PlatformInputPage, PlatformSourcePage } from './platform-source.tsx'
-import { WebsiteSourcePage } from './website-source.tsx'
 
 const segment: SiteProviderCatalogEntry = siteProvider({
   providerId: 'segment',
@@ -110,6 +110,25 @@ beforeEach(() => {
   worker.use(getSiteEventSourcesListMockHandler([]), getSiteDataSourcesListMockHandler([]))
 })
 
+function eventSource(overrides: Partial<SiteEventSourceResource> = {}): SiteEventSourceResource {
+  return {
+    id: testId(7),
+    platform: 'segment',
+    inputId: testId(70),
+    inputName: 'Default',
+    enabled: true,
+    archivedAt: null,
+    keyExpiresAt: null,
+    keyLastUsedAt: null,
+    keyPrefix: 'abcdefghij12',
+    keyIssuedAt: '2026-01-01T00:00:00Z',
+    serverOnly: false,
+    lastDeliveredAt: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    ...overrides,
+  }
+}
+
 function summary(overrides: Partial<SiteDataSourceSummary> = {}): SiteDataSourceSummary {
   return {
     providerId: 'segment',
@@ -132,7 +151,7 @@ test('a new Workspace can find Website and Mobile app setup before its first eve
     getSiteConnectionsCatalogMockHandler([]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [
       CATALOG,
       { route: websiteRoute, ui: <WebsiteSourcePage /> },
@@ -219,11 +238,10 @@ test('groups the available ways to add a data source', async () => {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
     getSiteLiveEventsListMockHandler(page([])),
     getSiteConnectionsListMockHandler([]),
-    getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsCatalogMockHandler([segment, SHOPIFY_SETUP_PROVIDER, workflow]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [
       CATALOG,
       { route: backendRoute, ui: <BackendSourcePage /> },
@@ -267,7 +285,7 @@ test('the HTTP API tile opens the curl sample without a list of SDKs', async () 
     getSiteConnectionsCatalogMockHandler([]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [CATALOG, { route: httpApiRoute, ui: <HttpApiSourcePage /> }],
   })
 
@@ -298,7 +316,7 @@ test('a Member can open the one platform guide from the catalog without granting
     getSiteConnectionsCatalogMockHandler([segment]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [CATALOG, { route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
@@ -328,23 +346,7 @@ test('a source with forwarded events and account operations shows both setup sec
         setupKind: 'oauth',
       },
     ]),
-    getSiteEventSourcesListMockHandler([
-      {
-        id: testId(7),
-        platform: 'segment',
-        inputId: testId(70),
-        inputName: 'Website feed',
-        enabled: true,
-        archivedAt: null,
-        keyExpiresAt: null,
-        keyLastUsedAt: null,
-        keyPrefix: 'abcdefghij12',
-        keyIssuedAt: '2026-01-01T00:00:00Z',
-        serverOnly: false,
-        lastDeliveredAt: null,
-        createdAt: '2026-01-01T00:00:00Z',
-      },
-    ]),
+    getSiteEventSourcesListMockHandler([eventSource({ inputName: 'Website feed' })]),
   )
   const requests: Request[] = []
   const recordRequest = ({ request }: { request: Request }) => {
@@ -355,7 +357,7 @@ test('a source with forwarded events and account operations shows both setup sec
     worker.events.removeListener('request:start', recordRequest)
   })
   const { screen, router } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [CATALOG, { route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
@@ -422,21 +424,13 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
         expect(params.platform).toBe(providerId)
         const { name, serverOnly = false } = await request.json()
         const prefix = name.toLowerCase() + '-key'
-        const resource: SiteEventSourceResource = {
-          id: testId(7),
+        const resource = eventSource({
           platform: providerId,
           inputId: testId(70 + inputs.length),
           inputName: name,
-          enabled: true,
-          archivedAt: null,
-          keyExpiresAt: null,
-          keyLastUsedAt: null,
           keyPrefix: prefix,
-          keyIssuedAt: '2026-01-01T00:00:00Z',
           serverOnly,
-          lastDeliveredAt: null,
-          createdAt: '2026-01-01T00:00:00Z',
-        }
+        })
         inputs.push(resource)
         return HttpResponse.json({ resource, key: 'omes_' + prefix + '_secret' }, { status: 201 })
       },
@@ -462,7 +456,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
     ),
   )
   const { screen, router } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [
       CATALOG,
       { route: platformRoute, ui: <PlatformSourcePage /> },
@@ -546,7 +540,7 @@ test('a Member can follow instructions for an unfamiliar workflow and open API a
     getSiteConnectionsCatalogMockHandler([{ ...workflow, setup: 'executorUnavailable' }]),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [
       CATALOG,
       { route: platformRoute, ui: <PlatformSourcePage /> },
@@ -583,21 +577,10 @@ test('a Member can follow instructions for an unfamiliar workflow and open API a
 })
 
 test('a quiet source keeps its delivery history and settings after reconnecting', async () => {
-  let listed: SiteEventSourceResource = {
-    id: testId(7),
-    platform: 'segment',
-    inputId: testId(70),
-    inputName: 'Default',
-    enabled: true,
-    archivedAt: null,
-    keyExpiresAt: null,
-    keyLastUsedAt: null,
-    keyPrefix: 'abcdefghij12',
-    keyIssuedAt: '2026-01-01T00:00:00Z',
+  let listed = eventSource({
     serverOnly: true,
     lastDeliveredAt: '2026-01-02T00:00:00Z',
-    createdAt: '2026-01-01T00:00:00Z',
-  }
+  })
   const disabledSibling: SiteEventSourceResource = {
     ...listed,
     inputId: testId(71),
@@ -659,7 +642,7 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
     ),
   )
   const { screen } = await renderWithRouter(<DataSourcesPage />, {
-    ...routeMount(dataSourcesRoute, { workspaceId: '101' }),
+    ...DATA_SOURCES,
     destinations: [CATALOG, { route: platformRoute, ui: <PlatformSourcePage /> }],
   })
 
