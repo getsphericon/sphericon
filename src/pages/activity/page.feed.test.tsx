@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type { SiteEventResource } from '../../generated/site-orval/models.ts'
 import {
@@ -218,7 +219,10 @@ test('live mode refetches the feed at its interval until it is switched off', as
     await vi.advanceTimersByTimeAsync(5000)
     await expect.element(screen.getByText('anon:2')).toBeVisible()
 
-    await screen.getByLabelText('Live').click()
+    const live = screen.getByRole('switch', { name: 'Live' })
+    live.element().focus()
+    await userEvent.keyboard(' ')
+    await expect.element(live).not.toBeChecked()
     const paused = [...reads]
     await vi.advanceTimersByTimeAsync(15_000)
     expect(reads).toEqual(paused)
