@@ -113,7 +113,7 @@ var TSTargets = []TSTarget{
 
 // Write reads the documents and writes the package of every owner of a Go bound and the file of
 // every TSTarget, from the repository root. A package a previous run wrote and this one does not
-// is removed, and so is the shared file the packages replaced.
+// is removed.
 func Write() error {
 	specs, err := ReadSpecs(".")
 	if err != nil {
@@ -143,9 +143,6 @@ func Write() error {
 func writePackages(pkgs map[string][]byte) error {
 	stale, err := filepath.Glob(filepath.Join(Dir, "*", file))
 	if err != nil {
-		return err
-	}
-	if err := os.Remove(filepath.Join(Dir, file)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	libFiles, err := filepath.Glob(filepath.Join("libs", "*", "*bounds", file))
@@ -205,7 +202,11 @@ func GenerateTS(specs map[string][]byte, bounds []Bound, owner string) ([]byte, 
 		fmt.Fprintf(&out, "\n// %s %s\n// From %s.\n", b.Name, b.Doc, b.where())
 		for _, k := range kinds {
 			if v, ok := values[k.keyword]; ok {
-				fmt.Fprintf(&out, "export const %s%s = %s\n", b.Name, k.suffix, tsLiteral(k.keyword, v))
+				literal, err := tsLiteral(k.keyword, v)
+				if err != nil {
+					return nil, fmt.Errorf("boundgen: %s: %w", b.Spec, err)
+				}
+				fmt.Fprintf(&out, "export const %s%s = %s\n", b.Name, k.suffix, literal)
 			}
 		}
 	}
@@ -213,14 +214,15 @@ func GenerateTS(specs map[string][]byte, bounds []Bound, owner string) ([]byte, 
 }
 
 // tsLiteral is a Go literal of literal as TypeScript: a pattern becomes a string.
-func tsLiteral(keyword, v string) string {
+func tsLiteral(keyword, v string) (string, error) {
 	if keyword != "pattern" {
-		return v
+		return v, nil
 	}
-	if s, err := strconv.Unquote(v); err == nil {
-		return strconv.Quote(s)
+	s, err := strconv.Unquote(v)
+	if err != nil {
+		return "", err
 	}
-	return strconv.Quote(strings.Trim(v, "`"))
+	return strconv.Quote(s), nil
 }
 
 // document is what boundgen reads of an OpenAPI document: its operations and its components.

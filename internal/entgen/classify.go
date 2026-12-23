@@ -44,7 +44,6 @@ func (s *Schema) OwnerKeys() []schema.OwnerKeyColumns { return s.owners }
 
 // entity is what the classification knows of one node.
 type entity struct {
-	node *gen.Type
 	kind schema.Kind
 	// workspace is the Workspace column of a Workspace-owned entity, revision the revision of one
 	// with a revision, timestamps the moments of TimeMixin.
@@ -75,6 +74,9 @@ type fieldAnnotations struct {
 	authored  bool
 	sensitive bool
 	derived   bool
+	// workspaceColumn, revisionColumn and timestamp say the field is its entity's workspace,
+	// revision or one of its timestamps.
+	workspaceColumn, revisionColumn, timestamp bool
 }
 
 // Classify classifies every entity of the graph and checks the graph against every rule of the
@@ -86,9 +88,13 @@ func Classify(g *gen.Graph) (*Schema, []Problem) {
 		fields:   map[*gen.Field]*fieldAnnotations{},
 	}}
 	for _, n := range g.Nodes {
-		c.s.entities[n] = c.classify(n)
+		e := c.classify(n)
+		c.s.entities[n] = e
 		for _, f := range n.Fields {
-			c.s.fields[f] = c.fieldAnnotations(n, f)
+			a := c.fieldAnnotations(n, f)
+			a.workspaceColumn, a.revisionColumn = f == e.workspace, f == e.revision
+			a.timestamp = slices.Contains(e.timestamps, f)
+			c.s.fields[f] = a
 		}
 	}
 	for _, n := range g.Nodes {
@@ -123,7 +129,7 @@ func (c *checker) add(p Problem) { c.problems = append(c.problems, p) }
 
 // classify reads the kind of n from its markers and its structure.
 func (c *checker) classify(n *gen.Type) *entity {
-	e := &entity{node: n}
+	e := &entity{}
 	e.kind.WorkspaceOwned = marked(n, schema.WorkspaceOwned{})
 	e.kind.Archivable = marked(n, schema.Archivable{})
 	e.kind.Discardable = marked(n, schema.Discardable{})

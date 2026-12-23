@@ -1,7 +1,6 @@
 package scopegen
 
 import (
-	"encoding/json"
 	"fmt"
 	"maps"
 	"slices"
@@ -51,18 +50,13 @@ func webhookDataTable(owner string, models, imports []string) Table {
 		Spec: externalSpec, Out: "internal/infra/events/" + owner + "/webhook_data_gen.go",
 		Package: owner, Imports: imports,
 		Decls: func(doc Document) (string, error) {
-			var input struct {
-				Components struct {
-					Schemas webhookSchemas `json:"schemas"`
-				} `json:"components"`
-			}
-			if err := json.Unmarshal(doc.Raw, &input); err != nil {
+			schemas, err := componentSchemas[webhookSchema](doc.Raw)
+			if err != nil {
 				return "", err
 			}
-			schemas := input.Components.Schemas
 			var out strings.Builder
 			for _, name := range models {
-				if err := schemas.render(&out, name); err != nil {
+				if err := webhookSchemas(schemas).render(&out, name); err != nil {
 					return "", err
 				}
 			}

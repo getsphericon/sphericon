@@ -38,7 +38,7 @@ func CheckSystemEventProjection(core, surface []byte) error {
 	}
 	reserved := domain["ReservedActionPrefix"].Enum
 	prefixes := published["ReservedActionPrefix"].Enum
-	if !slices.Equal(slices.Sorted(slices.Values(reserved)), slices.Sorted(slices.Values(prefixes))) {
+	if !sameElements(reserved, prefixes) {
 		return errors.New("ReservedActionPrefix must cover exactly the namespaces reserved by the core")
 	}
 	if _, err := published.rows(); err != nil {

@@ -79,10 +79,8 @@ func (w *walker) operation(path, method string, raw json.RawMessage, shared []js
 // parameter walks a parameter: a component one at its own place, an inline one at the operation's.
 func (w *walker) parameter(operationID string, raw json.RawMessage) error {
 	var param struct {
-		Ref     string                     `json:"$ref"`
-		Name    string                     `json:"name"`
-		Schema  json.RawMessage            `json:"schema"`
-		Content map[string]json.RawMessage `json:"content"`
+		Ref  string `json:"$ref"`
+		Name string `json:"name"`
 	}
 	if err := json.Unmarshal(raw, &param); err != nil {
 		return err

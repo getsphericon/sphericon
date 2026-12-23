@@ -57,9 +57,6 @@ func Serve(zones map[string]mockdns.Zone, log mockdns.Logger) (*mockdns.Server, 
 	return srv, nil
 }
 
-// typeTXT is the DNS record type number of TXT (RFC 1035).
-const typeTXT uint16 = 16
-
 // Zone is an in-process DNS server whose TXT records a test edits while it runs, so a
 // test publishes and withdraws a record (a Join domain's proof) between two calls of the
 // code under test. Each Zone is its own server, so tests never share records.
@@ -79,13 +76,13 @@ func NewZone(tb testing.TB) *Zone {
 // PublishTXT adds a TXT record with value at name (no trailing dot needed).
 func (z *Zone) PublishTXT(tb testing.TB, name, value string) {
 	tb.Helper()
-	if err := z.srv.AppendRR(name, typeTXT, value); err != nil {
+	if err := z.srv.AppendRR(name, dns.TypeTXT, value); err != nil {
 		tb.Fatalf("publish TXT %s: %v", name, err)
 	}
 }
 
 // WithdrawTXT removes every TXT record at name.
-func (z *Zone) WithdrawTXT(name string) { z.srv.RemoveRR(name, typeTXT) }
+func (z *Zone) WithdrawTXT(name string) { z.srv.RemoveRR(name, dns.TypeTXT) }
 
 // LookupTXT resolves through the zone's server; it satisfies domainname.TXTLookup.
 func (z *Zone) LookupTXT(ctx context.Context, name string) ([]string, error) {

@@ -128,16 +128,29 @@ func Run(ctx context.Context, in Input) Report {
 		func(s *Report) { checkDKIM(ctx, s, in) },
 		func(s *Report) { checkMailOrigin(ctx, s, in) },
 	}
-	parts := make([]Report, len(sections))
-	var wg sync.WaitGroup
-	for i, check := range sections {
-		wg.Go(func() { check(&parts[i]) })
+	r.gather(len(sections), len(sections), func(part *Report, i int) { sections[i](part) })
+	return r
+}
+
+// gather runs check for each of n parts, at most limit at once, each into a report of its own,
+// and appends their lines in the order of the parts.
+func (r *Report) gather(n, limit int, check func(part *Report, i int)) {
+	parts := make([]Report, n)
+	var (
+		wg   sync.WaitGroup
+		slot = make(chan struct{}, limit)
+	)
+	for i := range parts {
+		wg.Go(func() {
+			slot <- struct{}{}
+			defer func() { <-slot }()
+			check(&parts[i], i)
+		})
 	}
 	wg.Wait()
 	for _, p := range parts {
 		r.Checks = append(r.Checks, p.Checks...)
 	}
-	return r
 }
 
 // WriteText prints the report for a person: one line per check, the fix indented under it.

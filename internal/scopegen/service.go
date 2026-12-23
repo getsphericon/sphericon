@@ -20,13 +20,22 @@ var ServiceScopes = Table{
 	Var:  "ServiceOperationScopes",
 	Type: "map[serviceapi.OperationName][]serviceapi.ServiceScope",
 	Rows: PerOperation(func(op Operation) (string, error) {
-		scopes, declared, err := op.Strings(scopesExtension)
+		scopes, err := requiredScopes(op)
 		if err != nil {
 			return "", err
 		}
-		if !declared {
-			return "", fmt.Errorf("%s declares no %s: declare its scopes in TypeSpec, an empty list for none", op, scopesExtension)
-		}
 		return fmt.Sprintf("serviceapi.%sOperation: %s", op.Name(), names("serviceapi.ServiceScope", scopes)), nil
 	}),
+}
+
+// requiredScopes are the scopes the operation declares; an operation must declare them.
+func requiredScopes(op Operation) ([]string, error) {
+	scopes, declared, err := op.Strings(scopesExtension)
+	if err != nil {
+		return nil, err
+	}
+	if !declared {
+		return nil, fmt.Errorf("%s declares no %s: declare its scopes in TypeSpec, an empty list for none", op, scopesExtension)
+	}
+	return scopes, nil
 }

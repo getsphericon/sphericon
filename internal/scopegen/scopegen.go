@@ -215,25 +215,53 @@ var Tables = []Table{
 	sendingWebhookData, contactWebhookData, orchestrationWebhookData,
 }
 
-// Write reads the table's document and writes its Go file.
-func (t Table) Write() error {
-	spec, err := os.ReadFile(t.Spec)
-	if err != nil {
-		return err
+// WriteAll writes the Go file of every table of Tables, reading and parsing each document once.
+func WriteAll() error {
+	docs := map[string]Document{}
+	for i := range Tables {
+		t := &Tables[i]
+		doc, ok := docs[t.Spec]
+		if !ok {
+			spec, err := os.ReadFile(t.Spec)
+			if err != nil {
+				return err
+			}
+			if doc, err = t.parse(spec); err != nil {
+				return err
+			}
+			docs[t.Spec] = doc
+		}
+		src, err := t.render(doc)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(t.Out, src, 0o600); err != nil {
+			return err
+		}
 	}
-	src, err := t.Generate(spec)
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(t.Out, src, 0o600)
+	return nil
 }
 
 // Generate renders the table's Go source for an OpenAPI document.
 func (t Table) Generate(spec []byte) ([]byte, error) {
+	doc, err := t.parse(spec)
+	if err != nil {
+		return nil, err
+	}
+	return t.render(doc)
+}
+
+// parse reads the table's document.
+func (t Table) parse(spec []byte) (Document, error) {
 	doc, err := Parse(spec)
 	if err != nil {
-		return nil, fmt.Errorf("scopegen: %s: %w", t.Spec, err)
+		return Document{}, fmt.Errorf("scopegen: %s: %w", t.Spec, err)
 	}
+	return doc, nil
+}
+
+// render renders the table's Go source for its parsed document.
+func (t Table) render(doc Document) ([]byte, error) {
 	body, err := t.body(doc)
 	if err != nil {
 		return nil, fmt.Errorf("scopegen: %s: %w", t.Spec, err)
@@ -267,13 +295,19 @@ func (t Table) body(doc Document) (string, error) {
 	}
 	slices.Sort(rows)
 	var b strings.Builder
-	writeDoc(&b, t.Doc)
-	fmt.Fprintf(&b, "var %s = %s{\n", t.Var, t.Type)
-	for _, r := range rows {
-		fmt.Fprintf(&b, "\t%s,\n", r)
+	writeLiteral(&b, t.Doc, t.Var, t.Type, rows)
+	return b.String(), nil
+}
+
+// writeLiteral writes the declaration of the variable name as the composite literal of type typ
+// with the entries, under the comment doc.
+func writeLiteral(b *strings.Builder, doc []string, name, typ string, entries []string) {
+	writeDoc(b, doc)
+	fmt.Fprintf(b, "var %s = %s{\n", name, typ)
+	for _, e := range entries {
+		fmt.Fprintf(b, "\t%s,\n", e)
 	}
 	b.WriteString("}\n")
-	return b.String(), nil
 }
 
 // writeDoc writes the lines as a comment.
@@ -281,6 +315,19 @@ func writeDoc(b *strings.Builder, lines []string) {
 	for _, line := range lines {
 		fmt.Fprintf(b, "// %s\n", line)
 	}
+}
+
+// componentSchemas are the component schemas of an OpenAPI document by name, each decoded as S.
+func componentSchemas[S any](raw []byte) (map[string]S, error) {
+	var doc struct {
+		Components struct {
+			Schemas map[string]S `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	return doc.Components.Schemas, nil
 }
 
 // Parse reads the operations of an OpenAPI document.

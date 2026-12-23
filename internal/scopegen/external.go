@@ -1,8 +1,6 @@
 package scopegen
 
 import (
-	"encoding/json"
-	"errors"
 	"fmt"
 	"slices"
 )
@@ -30,21 +28,14 @@ var ExternalScopes = Table{
 
 // externalRows checks every scope an operation declares against the ApiTokenScope enum.
 func externalRows(doc Document) ([]string, error) {
-	schemas, err := enumSchemas(doc)
+	known, err := enumValues(doc, "ApiTokenScope")
 	if err != nil {
 		return nil, err
 	}
-	known := schemas["ApiTokenScope"].values()
-	if len(known) == 0 {
-		return nil, errors.New("the document has no ApiTokenScope enum")
-	}
 	return PerOperation(func(op Operation) (string, error) {
-		scopes, declared, err := op.Strings(scopesExtension)
+		scopes, err := requiredScopes(op)
 		if err != nil {
 			return "", err
-		}
-		if !declared {
-			return "", fmt.Errorf("%s declares no %s: declare its scopes in TypeSpec, an empty list for none", op, scopesExtension)
 		}
 		for _, s := range scopes {
 			if !slices.Contains(known, s) {
@@ -81,13 +72,9 @@ var ExternalPermissions = Table{
 
 // externalPermissionRows checks every Permission an operation declares against the Permission enum.
 func externalPermissionRows(doc Document) ([]string, error) {
-	schemas, err := enumSchemas(doc)
+	known, err := enumValues(doc, "Permission")
 	if err != nil {
 		return nil, err
-	}
-	known := schemas["Permission"].values()
-	if len(known) == 0 {
-		return nil, errors.New("the document has no Permission enum")
 	}
 	var rows []string
 	for _, op := range doc.Operations {
@@ -127,15 +114,20 @@ func (s enumSchema) values() []string {
 	return out
 }
 
-// enumSchemas are the component schemas of the document, by name.
-func enumSchemas(doc Document) (map[string]enumSchema, error) {
-	var raw struct {
-		Components struct {
-			Schemas map[string]enumSchema `json:"schemas"`
-		} `json:"components"`
-	}
-	if err := json.Unmarshal(doc.Raw, &raw); err != nil {
+// enumValues are the values of the enum name of the document, refused when there are none.
+func enumValues(doc Document, name string) ([]string, error) {
+	schemas, err := componentSchemas[enumSchema](doc.Raw)
+	if err != nil {
 		return nil, err
 	}
-	return raw.Components.Schemas, nil
+	return requiredValues(schemas, name)
+}
+
+// requiredValues are the values of the enum name among schemas, refused when there are none.
+func requiredValues(schemas map[string]enumSchema, name string) ([]string, error) {
+	values := schemas[name].values()
+	if len(values) == 0 {
+		return nil, fmt.Errorf("the document has no %s enum", name)
+	}
+	return values, nil
 }
