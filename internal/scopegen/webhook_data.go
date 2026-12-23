@@ -12,7 +12,7 @@ import (
 // packages. The surface's ogen client does not generate unreferenced schemas.
 var sendingWebhookData = webhookDataTable("sendingevents", []string{
 	"EmailDeliveryWebhookData", "EmailEngagementWebhookData", "MessageClickWebhookData", "MessageDeliveryWebhookData",
-	"MessageOutcomeWebhookData", "WebhookAutomationStep",
+	"MessageOutcomeWebhookData", "SmsReceivedWebhookData", "WebhookAutomationStep",
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,
@@ -21,8 +21,22 @@ var sendingWebhookData = webhookDataTable("sendingevents", []string{
 	`"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"`,
 })
 
-var contactWebhookData = webhookDataTable("contactevents", []string{"SuppressionWebhookData"}, []string{
+// ContactCreatedWebhookData stays by hand: it omits an empty source, which the contract requires.
+var contactWebhookData = webhookDataTable("contactevents", []string{
+	"CarriedSourceWebhookData", "ConsentSupersededWebhookData", "ContactErasedWebhookData", "ContactTagWebhookData",
+	"EmailConfirmedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",
+	"EngagementTrackingWebhookData", "OptOutsCarriedWebhookData", "SmsConfirmedWebhookData",
+	"SmsUnsubscribedWebhookData", "SuppressionWebhookData", "TelegramBindingWebhookData",
+	"TelegramOptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
+	"TelegramUnboundWebhookData", "TelegramUnsubscribedWebhookData", "WebhookAutomationStep",
+}, []string{
+	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/provenance"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"`,
 })
 
 var orchestrationWebhookData = webhookDataTable("orchestrationevents", []string{
@@ -63,6 +77,7 @@ type webhookSchema struct {
 	Type       string                   `json:"type"`
 	Format     string                   `json:"format"`
 	Ref        string                   `json:"$ref"`
+	Items      *webhookSchema           `json:"items"`
 	AnyOf      []webhookSchema          `json:"anyOf"`
 	Required   []string                 `json:"required"`
 	Properties map[string]webhookSchema `json:"properties"`
@@ -100,7 +115,7 @@ func (schemas webhookSchemas) wireType(field webhookSchema) (string, error) {
 	if field.Ref != "" {
 		name := strings.TrimPrefix(field.Ref, "#/components/schemas/")
 		switch name {
-		case "ChannelStateChannel", "MessageDeliveryChannel", "SuppressionChannel":
+		case "ChannelStateChannel", "EngagementTrackingChannel", "MessageDeliveryChannel", "SuppressionChannel":
 			return "channels.Channel", nil
 		case "SendingSourceKind":
 			return "sendingsource.Kind", nil
@@ -110,6 +125,18 @@ func (schemas webhookSchemas) wireType(field webhookSchema) (string, error) {
 			return "systemevent.BounceKind", nil
 		case "MessageSurface":
 			return "messagesurface.Surface", nil
+		case "ConfirmationProvenance":
+			return "provenance.Confirmation", nil
+		case "EngagementTrackingProvenance":
+			return "provenance.Tracking", nil
+		case "TelegramUnboundVia":
+			return "systemevent.TelegramUnboundVia", nil
+		case "ErasedVisitor":
+			return "visitornamespace.Visitor", nil
+		case "ErasureIdentifierKind":
+			return "IdentifierKind", nil
+		case "ErasureRequesterKind":
+			return "RequesterKind", nil
 		}
 		ref, ok := schemas[name]
 		if !ok {
@@ -128,6 +155,9 @@ func (schemas webhookSchemas) wireType(field webhookSchema) (string, error) {
 		}
 	}
 	switch field.Type {
+	case "array":
+		kind, err := schemas.wireType(*field.Items)
+		return "[]" + kind, err
 	case "boolean":
 		return "bool", nil
 	case "integer":

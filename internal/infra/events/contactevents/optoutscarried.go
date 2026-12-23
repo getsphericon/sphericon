@@ -55,7 +55,6 @@ func (e *OptOutsCarried) On(channel channels.Channel, destination string) *OptOu
 func (*OptOutsCarried) EventName() string  { return systemevent.ContactOptOutsCarried }
 func (*OptOutsCarried) EventVersion() int  { return 1 }
 func (e *OptOutsCarried) Workspace() int64 { return e.WorkspaceID }
-func (e *OptOutsCarried) EventID() string  { return "" }
 func (e *OptOutsCarried) Project() events.Projection {
 	sources := make([]any, len(e.Sources))
 	for i, src := range e.Sources {

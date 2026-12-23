@@ -8,7 +8,7 @@
 //	contacts.writes         {contact}  op, origin
 //
 // No label names a Workspace, an Event source or a Contact (ADR 0018): the labels are the closed
-// enums declared here, so the series stay bounded however many customers an Instance has. The
+// enums declared here and contactsource.Source (a Contact write's origin), so the series stay bounded however many customers an Instance has. The
 // entry an Event came through (channel and platform) travels in the context (WithEntry), set by the
 // module that owns the entry, so the code that stores an Event counts it without knowing the entry.
 // A repeat of a client event id is a no-op and counts neither as written nor as refused, nor
@@ -30,6 +30,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
 const otelScope = "github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -88,26 +89,6 @@ const (
 
 // Ops is every operation.
 var Ops = closedset.Order[Op]{OpCreated: 0, OpUpdated: 1, OpMerged: 2, OpErased: 3}
-
-// Origin is the door a Contact write came through: the Contact sources of the schema (ent's
-// contact.Source), which a test holds to this list.
-type Origin string
-
-const (
-	OriginManual      Origin = "manual"
-	OriginAPI         Origin = "api"
-	OriginTracker     Origin = "tracker"
-	OriginImport      Origin = "import"
-	OriginInstance    Origin = "instance"
-	OriginEventSource Origin = "event_source"
-	OriginDataSource  Origin = "data_source"
-	OriginOnsiteForm  Origin = "onsite_form"
-)
-
-// Origins is every origin.
-var Origins = closedset.Order[Origin]{
-	OriginManual: 0, OriginAPI: 1, OriginTracker: 2, OriginImport: 3, OriginInstance: 4, OriginEventSource: 5, OriginOnsiteForm: 6, OriginDataSource: 7,
-}
 
 // Entry is the channel an Event came in at and, for an Event source, the platform of the source.
 type Entry struct {
@@ -171,7 +152,7 @@ func refusalAttrs(e Entry, reason Reason) []attribute.KeyValue {
 	return append(e.attrs(), attribute.String("reason", string(reason)))
 }
 
-func writeAttrs(op Op, origin Origin) []attribute.KeyValue {
+func writeAttrs(op Op, origin contactsource.Source) []attribute.KeyValue {
 	return []attribute.KeyValue{attribute.String("op", string(op)), attribute.String("origin", string(origin))}
 }
 
@@ -199,12 +180,12 @@ func WrittenIn(ctx context.Context, in db.InTx) {
 
 // ContactWriteIn counts one operation on a Contact that came through origin, once the transaction
 // in is bound to has committed.
-func ContactWriteIn(ctx context.Context, in db.InTx, op Op, origin Origin) {
+func ContactWriteIn(ctx context.Context, in db.InTx, op Op, origin contactsource.Source) {
 	ContactWritesIn(ctx, in, 1, op, origin)
 }
 
 // ContactWritesIn counts n operations on Contacts, as ContactWriteIn counts one.
-func ContactWritesIn(ctx context.Context, in db.InTx, n int, op Op, origin Origin) {
+func ContactWritesIn(ctx context.Context, in db.InTx, n int, op Op, origin contactsource.Source) {
 	if n > 0 {
 		db.AfterCommit(in, func() { writes.add(ctx, int64(n), writeAttrs(op, origin)) })
 	}
@@ -222,7 +203,7 @@ func Register(ctx context.Context) {
 		}
 	}
 	for _, op := range Ops.Members() {
-		for _, origin := range Origins.Members() {
+		for _, origin := range contactsource.Sources.Members() {
 			writes.add(ctx, 0, writeAttrs(op, origin))
 		}
 	}

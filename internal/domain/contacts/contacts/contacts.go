@@ -584,29 +584,6 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	return Result{Contact: c, Created: true, Phone: in.Phone}, nil
 }
 
-// intakeOrigin is the origin label the write counts under: the door a Contact source names.
-func intakeOrigin(s contactsource.Source) intakemetrics.Origin {
-	switch s {
-	case contactsource.Manual:
-		return intakemetrics.OriginManual
-	case contactsource.API:
-		return intakemetrics.OriginAPI
-	case contactsource.Tracker:
-		return intakemetrics.OriginTracker
-	case contactsource.Import:
-		return intakemetrics.OriginImport
-	case contactsource.Instance:
-		return intakemetrics.OriginInstance
-	case contactsource.EventSource:
-		return intakemetrics.OriginEventSource
-	case contactsource.DataSource:
-		return intakemetrics.OriginDataSource
-	case contactsource.OnsiteForm:
-		return intakemetrics.OriginOnsiteForm
-	}
-	panic("contacts: unknown Contact source " + string(s))
-}
-
 // contactWrite holds the origin and event policy of a Contact write, including any retries.
 type contactWrite struct {
 	module *Module
@@ -633,13 +610,13 @@ func (w contactWrite) save(ctx context.Context, s *ent.Scoped, before *ent.Conta
 		if err := w.module.publishCreated(ctx, s, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, intakeOrigin(w.origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, w.origin)
 	} else {
 		fieldsBefore = before.CustomFields
 		if err := w.module.followDestinations(ctx, s, before, c); err != nil {
 			return nil, err
 		}
-		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, intakeOrigin(w.origin))
+		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, w.origin)
 	}
 	if !w.record {
 		return c, nil

@@ -106,6 +106,14 @@ type messageOutcomeWebhookData struct {
 	Surface           messagesurface.Surface `json:"surface"`
 }
 
+type smsReceivedWebhookData struct {
+	ContactID     string  `json:"contactId"`
+	Email         *string `json:"email"`
+	IntegrationID string  `json:"integrationId"`
+	Phone         string  `json:"phone"`
+	Text          string  `json:"text"`
+}
+
 type webhookAutomationStep struct {
 	StepID  string `json:"stepId"`
 	Version int32  `json:"version"`

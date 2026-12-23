@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -51,29 +50,9 @@ func (e *EmailUnsubscribed) Project() events.Projection {
 	}
 }
 
-// emailUnsubscribedData is the data of email.unsubscribed: the contract's EmailUnsubscribedWebhookData,
-// whose other keys an unsubscribe leaves null.
-type emailUnsubscribedData struct {
-	ObservedAt        *time.Time              `json:"observedAt"`
-	ContactID         *string                 `json:"contactId"`
-	Email             string                  `json:"email"`
-	BroadcastID       *string                 `json:"broadcastId"`
-	AutomationID      *string                 `json:"automationId"`
-	AutomationStep    *struct{}               `json:"automationStep"`
-	OutboundMessageID *string                 `json:"outboundMessageId"`
-	ProviderMessageID *string                 `json:"providerMessageId"`
-	URL               *string                 `json:"url"`
-	Machine           bool                    `json:"machine"`
-	Surface           *messagesurface.Surface `json:"surface"`
-	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
-	SendingDomain     *string                 `json:"sendingDomain"`
-	Captured          bool                    `json:"captured"`
-	Via               *string                 `json:"via"`
-	TopicID           *string                 `json:"topicId"`
-}
-
+// WebhookShape leaves null the keys of the contract's model that an unsubscribe says nothing about.
 func (e *EmailUnsubscribed) WebhookShape() any {
-	return emailUnsubscribedData{
+	return emailUnsubscribedWebhookData{
 		ObservedAt: events.TimeOrNull(e.ObservedAt), ContactID: events.PublicIDOrNull(e.ContactID), Email: e.Email,
 		BroadcastID: events.PublicIDOrNull(e.BroadcastID), AutomationID: events.PublicIDOrNull(e.AutomationID),
 		OutboundMessageID: events.PublicIDOrNull(e.OutboundMessageID), SendingSource: events.TextOrNull(e.SendingSource),

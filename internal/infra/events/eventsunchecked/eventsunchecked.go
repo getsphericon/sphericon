@@ -98,12 +98,15 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		return nil
 	}
 	match := event.Or(matches...)
-	rows, err := s.Event().Query().Where(match).Select(event.FieldID, event.FieldAction, event.FieldProperties).All(ctx)
+	keptActions := lo.Filter(m.registry.Names(), func(action string, _ int) bool { return m.registry.KeptOnErasure(action) })
+	if _, err := s.Event().Delete().Where(match, event.ActionNotIn(keptActions...)).Exec(ctx); err != nil {
+		return err
+	}
+	rows, err := s.Event().Query().Where(match, event.ActionIn(keptActions...)).Select(event.FieldID, event.FieldAction, event.FieldProperties).All(ctx)
 	if err != nil {
 		return err
 	}
 
-	var doomed []int64
 	// Anonymized Events grouped by the properties they keep, so each distinct property
 	// set is one bulk update.
 	type keptGroup struct {
@@ -112,10 +115,6 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 	}
 	kept := map[string]*keptGroup{}
 	for _, e := range rows {
-		if !m.registry.KeptOnErasure(e.Action) {
-			doomed = append(doomed, e.ID)
-			continue
-		}
 		capability, _ := systemevent.ForAction(e.Action)
 		props := lo.PickByKeys(e.Properties, capability.AnonymousProperties)
 		key, err := json.Marshal(props) // map keys marshal sorted: a stable group key
@@ -130,11 +129,6 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		g.ids = append(g.ids, e.ID)
 	}
 
-	for _, ids := range lo.Chunk(doomed, eraseChunk) {
-		if _, err := s.Event().Delete().Where(event.IDIn(ids...)).Exec(ctx); err != nil {
-			return err
-		}
-	}
 	for _, g := range kept {
 		for _, chunk := range lo.Chunk(g.ids, eraseChunk) {
 			if _, err := s.Event().Update().Where(event.IDIn(chunk...)).

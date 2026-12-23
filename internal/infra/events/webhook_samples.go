@@ -15,13 +15,9 @@ import (
 // SampleWebhook is the delivery of a sample event of the type eventType in the Workspace, a test
 // delivery a member sends to an endpoint: its payload has the shape a real event of that type has
 // (the contract's <Type>WebhookEvent), with placeholder values, under the delivery id given. A type
-// no System event, Audit entry or Needs attention change has is a customer's own action.
-func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, at time.Time) (WebhookDelivery, error) {
-	return r.SampleWebhookFor(workspaceID, id, eventType, "", at)
-}
-
-// SampleWebhookFor delivers a test sample with its selected Channel, if one was chosen.
-func (r *Registry) SampleWebhookFor(workspaceID int64, id, eventType string, channel channels.Channel, at time.Time) (WebhookDelivery, error) {
+// no System event, Audit entry or Needs attention change has is a customer's own action. channel is
+// the sample's Channel, "" when none was chosen.
+func (r *Registry) SampleWebhook(workspaceID int64, id, eventType string, channel channels.Channel, at time.Time) (WebhookDelivery, error) {
 	ev := r.SampleEvent(workspaceID, eventType, channel, at)
 	data, err := json.Marshal(ev)
 	if err != nil {
@@ -39,6 +35,27 @@ const (
 	SampleContactID = 1001
 	SampleEmail     = "person@example.com"
 	SamplePhone     = "+15555550100"
+)
+
+// SampleDestination is a sample event's destination on channel.
+func SampleDestination(channel channels.Channel) string {
+	switch channel {
+	case channels.Email:
+		return SampleEmail
+	case channels.SMS:
+		return SamplePhone
+	case channels.Telegram:
+		return "123456789"
+	}
+	return ""
+}
+
+// The placeholder ids that the sample events of several contexts share.
+const (
+	SampleBroadcastID   = 2001
+	SampleAutomationID  = 3001
+	SampleIntegrationID = 4001
+	SampleMessageID     = 5001
 )
 
 // Sample is what a type needs to build its sample event: the Workspace, the name the sample has

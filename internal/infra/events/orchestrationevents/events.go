@@ -100,15 +100,9 @@ func (e *EnrollmentChange) Project() events.Projection {
 	if e.StepID != nil {
 		properties["stepId"] = e.StepID.String()
 	}
-	if e.Reason != "" {
-		properties["reason"] = e.Reason
-	}
-	if e.DecidingAction != "" {
-		properties["decidingAction"] = e.DecidingAction
-	}
-	if e.FailureKind != "" {
-		properties["failureKind"] = e.FailureKind
-	}
+	events.SetNonZero(properties, "reason", e.Reason)
+	events.SetNonZero(properties, "decidingAction", e.DecidingAction)
+	events.SetNonZero(properties, "failureKind", e.FailureKind)
 	return events.Projection{
 		Subject: e.Email, Action: e.Action, Email: e.Email, ContactID: e.ContactID,
 		AutomationID: e.AutomationID, Properties: properties,

@@ -26,13 +26,9 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 		}
 	}
 	for _, op := range intakemetrics.Ops.Members() {
-		for _, origin := range intakemetrics.Origins.Members() {
+		for _, origin := range contactsource.Sources.Members() {
 			labels := map[string]string{"op": string(op), "origin": string(origin)}
 			assert.Zero(t, value("contacts_writes_total", labels), "contact writes %v", labels)
 		}
 	}
-}
-
-func TestContactOriginLabelsFollowTheSchema(t *testing.T) {
-	assert.ElementsMatch(t, contactsource.Source("").Values(), intakemetrics.Origins.Values())
 }

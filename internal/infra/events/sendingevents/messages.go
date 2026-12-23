@@ -31,16 +31,8 @@ func (e *SmsReceived) Project() events.Projection {
 	}
 }
 
-type smsReceivedData struct {
-	ContactID     string  `json:"contactId"`
-	Email         *string `json:"email"`
-	Phone         string  `json:"phone"`
-	IntegrationID string  `json:"integrationId"`
-	Text          string  `json:"text"`
-}
-
 func (e *SmsReceived) WebhookShape() any {
-	return smsReceivedData{
+	return smsReceivedWebhookData{
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), Phone: e.Phone,
 		IntegrationID: events.PublicID(e.IntegrationID), Text: e.Text,
 	}
@@ -49,7 +41,7 @@ func (e *SmsReceived) WebhookShape() any {
 func (e *SmsReceived) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = SmsReceived{
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone,
-		IntegrationID: sampleIntegration, Text: "Hello",
+		IntegrationID: events.SampleIntegrationID, Text: "Hello",
 	}
 	return e
 }

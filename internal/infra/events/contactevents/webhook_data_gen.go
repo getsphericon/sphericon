@@ -2,11 +2,183 @@
 
 package contactevents
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/channels"
+import (
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"time"
+)
+
+type carriedSourceWebhookData struct {
+	AutomationID *string            `json:"automationId"`
+	Kind         sendingsource.Kind `json:"kind"`
+	TopicID      *string            `json:"topicId"`
+}
+
+type consentSupersededWebhookData struct {
+	Channel       channels.Channel `json:"channel"`
+	ContactID     string           `json:"contactId"`
+	Email         *string          `json:"email"`
+	IntegrationID *string          `json:"integrationId"`
+	Observation   string           `json:"observation"`
+	ObservedAt    time.Time        `json:"observedAt"`
+	Phone         *string          `json:"phone"`
+	Provenance    *string          `json:"provenance"`
+	Via           *string          `json:"via"`
+}
+
+type contactErasedWebhookData struct {
+	ContactID      *string                    `json:"contactId"`
+	EmailHash      *string                    `json:"emailHash"`
+	IdentifierKind IdentifierKind             `json:"identifierKind"`
+	PhoneHash      *string                    `json:"phoneHash"`
+	RequesterID    string                     `json:"requesterId"`
+	RequesterKind  RequesterKind              `json:"requesterKind"`
+	SubjectID      string                     `json:"subjectId"`
+	Visitors       []visitornamespace.Visitor `json:"visitors"`
+}
+
+type contactTagWebhookData struct {
+	ContactID string  `json:"contactId"`
+	Email     *string `json:"email"`
+	Tag       string  `json:"tag"`
+}
+
+type emailConfirmedWebhookData struct {
+	Brand      *string                 `json:"brand"`
+	ContactID  *string                 `json:"contactId"`
+	Email      string                  `json:"email"`
+	IP         *string                 `json:"ip"`
+	Provenance provenance.Confirmation `json:"provenance"`
+	Source     *string                 `json:"source"`
+	Wording    *string                 `json:"wording"`
+}
+
+type emailResubscribedWebhookData struct {
+	AutomationID *string            `json:"automationId"`
+	ContactID    string             `json:"contactId"`
+	Email        string             `json:"email"`
+	ObservedAt   time.Time          `json:"observedAt"`
+	Source       sendingsource.Kind `json:"source"`
+	TopicID      *string            `json:"topicId"`
+	Via          string             `json:"via"`
+}
+
+type emailUnsubscribedWebhookData struct {
+	AutomationID      *string                 `json:"automationId"`
+	AutomationStep    *webhookAutomationStep  `json:"automationStep"`
+	BroadcastID       *string                 `json:"broadcastId"`
+	Captured          bool                    `json:"captured"`
+	ContactID         *string                 `json:"contactId"`
+	Email             string                  `json:"email"`
+	Machine           bool                    `json:"machine"`
+	ObservedAt        *time.Time              `json:"observedAt"`
+	OutboundMessageID *string                 `json:"outboundMessageId"`
+	ProviderMessageID *string                 `json:"providerMessageId"`
+	SendingDomain     *string                 `json:"sendingDomain"`
+	SendingSource     *sendingsource.Kind     `json:"sendingSource"`
+	Surface           *messagesurface.Surface `json:"surface"`
+	TopicID           *string                 `json:"topicId"`
+	URL               *string                 `json:"url"`
+	Via               *string                 `json:"via"`
+}
+
+type engagementTrackingWebhookData struct {
+	Channel     channels.Channel    `json:"channel"`
+	ContactID   *string             `json:"contactId"`
+	Destination string              `json:"destination"`
+	OccurredAt  time.Time           `json:"occurredAt"`
+	Provenance  provenance.Tracking `json:"provenance"`
+}
+
+type optOutsCarriedWebhookData struct {
+	Channel    channels.Channel           `json:"channel"`
+	ContactID  string                     `json:"contactId"`
+	Email      *string                    `json:"email"`
+	ObservedAt time.Time                  `json:"observedAt"`
+	Phone      *string                    `json:"phone"`
+	Sources    []carriedSourceWebhookData `json:"sources"`
+	Via        string                     `json:"via"`
+}
+
+type smsConfirmedWebhookData struct {
+	Brand         *string                 `json:"brand"`
+	ContactID     *string                 `json:"contactId"`
+	LiftedRefusal *bool                   `json:"liftedRefusal"`
+	Phone         string                  `json:"phone"`
+	Provenance    provenance.Confirmation `json:"provenance"`
+	Source        *string                 `json:"source"`
+	Wording       *string                 `json:"wording"`
+}
+
+type smsUnsubscribedWebhookData struct {
+	AutomationID *string `json:"automationId"`
+	BroadcastID  *string `json:"broadcastId"`
+	ContactID    string  `json:"contactId"`
+	Email        *string `json:"email"`
+	Phone        string  `json:"phone"`
+	Via          string  `json:"via"`
+}
 
 type suppressionWebhookData struct {
 	Channel       channels.Channel `json:"channel"`
 	Origin        string           `json:"origin"`
 	Reason        string           `json:"reason"`
 	SuppressionID string           `json:"suppressionId"`
+}
+
+type telegramBindingWebhookData struct {
+	ContactID     string  `json:"contactId"`
+	Email         *string `json:"email"`
+	IntegrationID string  `json:"integrationId"`
+}
+
+type telegramOptOutWebhookScope struct {
+	AutomationID *string            `json:"automationId"`
+	Kind         sendingsource.Kind `json:"kind"`
+	TopicID      *string            `json:"topicId"`
+}
+
+type telegramReceivedWebhookData struct {
+	ContactID     string  `json:"contactId"`
+	Email         *string `json:"email"`
+	IntegrationID string  `json:"integrationId"`
+	Text          string  `json:"text"`
+}
+
+type telegramResubscribedWebhookData struct {
+	AutomationID  *string            `json:"automationId"`
+	ContactID     string             `json:"contactId"`
+	Email         *string            `json:"email"`
+	IntegrationID *string            `json:"integrationId"`
+	ObservedAt    time.Time          `json:"observedAt"`
+	Source        sendingsource.Kind `json:"source"`
+	TopicID       *string            `json:"topicId"`
+	Via           *string            `json:"via,omitempty"`
+}
+
+type telegramUnboundWebhookData struct {
+	ContactID     string                         `json:"contactId"`
+	Email         *string                        `json:"email"`
+	IntegrationID string                         `json:"integrationId"`
+	Machine       bool                           `json:"machine"`
+	Via           systemevent.TelegramUnboundVia `json:"via"`
+}
+
+type telegramUnsubscribedWebhookData struct {
+	AutomationID  *string                    `json:"automationId"`
+	BroadcastID   *string                    `json:"broadcastId"`
+	ContactID     string                     `json:"contactId"`
+	Email         *string                    `json:"email"`
+	IntegrationID *string                    `json:"integrationId"`
+	Scope         telegramOptOutWebhookScope `json:"scope"`
+	Via           string                     `json:"via"`
+}
+
+type webhookAutomationStep struct {
+	StepID  string `json:"stepId"`
+	Version int32  `json:"version"`
 }
