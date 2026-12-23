@@ -172,7 +172,7 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 			}
 			var sealed *string
 			if kind.hooked != nil {
-				sealed, err = kind.hooked.repoint(ctx, m, ts, current, key)
+				err = kind.hooked.repoint(ctx, m, ts, current, key)
 			} else {
 				sealed, err = m.repointGeneric(ctx, ts, current, key)
 			}

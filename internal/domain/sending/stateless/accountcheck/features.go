@@ -56,8 +56,9 @@ func Features[C comparable](access CheckState, accountIssue CheckIssue, capabili
 			byCapability[feature.Capability] = feature
 		}
 	}
-	var result []Feature[C]
-	for _, capability := range lo.Uniq(lo.Compact(capabilities)) {
+	asked := lo.Uniq(lo.Compact(capabilities))
+	result := make([]Feature[C], 0, len(asked))
+	for _, capability := range asked {
 		status, present := byCapability[capability]
 		if !present {
 			status = Feature[C]{Capability: capability, Availability: CheckUnknown}

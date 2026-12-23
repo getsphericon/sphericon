@@ -208,7 +208,7 @@ func Default(ch channels.Channel) *Setting {
 
 // everyDay is the hours of a window open from opens to closes on every day of the week.
 func everyDay(opens, closes string) []window.OpenHours {
-	return lo.Map(localcalendar.Weekdays[:], func(day localcalendar.Weekday, _ int) window.OpenHours {
+	return lo.Map(localcalendar.Weekdays, func(day localcalendar.Weekday, _ int) window.OpenHours {
 		return lo.Must(window.ParseHours(day, opens, closes))
 	})
 }
