@@ -1,5 +1,5 @@
 import { omit } from 'es-toolkit'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
@@ -12,10 +12,7 @@ import {
   getSiteWorkspacesListMockHandler,
   getSiteWorkspacesGetRevenueSettingsMockHandler,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import {
-  getSiteWorkspacesGetRevenueSettingsUrl,
-  getSiteWorkspacesUpdateRevenueSettingsUrl,
-} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesUpdateRevenueSettingsUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
@@ -40,14 +37,13 @@ const unset: SiteRevenueSettingsResource = {
   revision: 1,
 }
 
-test('revenue:configure chooses the reporting currency in its modal', async () => {
+// A Workspace with no Reporting currency yet, for who configures revenue. Returns the sent updates.
+function serveRevenue(): unknown[] {
   const stored = revisioned<SiteRevenueSettingsResource>(unset)
   const bodies: unknown[] = []
   worker.use(
     getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
-    http.get<{ workspaceId: string }>(getSiteWorkspacesGetRevenueSettingsUrl(':workspaceId'), () =>
-      HttpResponse.json(stored.current),
-    ),
+    getSiteWorkspacesGetRevenueSettingsMockHandler(() => stored.current),
     http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>(
       getSiteWorkspacesUpdateRevenueSettingsUrl(':workspaceId'),
       async ({ request }) => {
@@ -58,6 +54,11 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
       },
     ),
   )
+  return bodies
+}
+
+test('revenue:configure chooses the reporting currency in its modal', async () => {
+  const bodies = serveRevenue()
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
@@ -82,23 +83,7 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
 
 // A read gives a currency not chosen yet as null, which the update takes and keeps (ADR 0206).
 test('revenue:configure saves the attribution window before a currency is chosen', async () => {
-  const stored = revisioned<SiteRevenueSettingsResource>(unset)
-  const bodies: unknown[] = []
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace(['revenue:configure'])]),
-    http.get<{ workspaceId: string }>(getSiteWorkspacesGetRevenueSettingsUrl(':workspaceId'), () =>
-      HttpResponse.json(stored.current),
-    ),
-    http.put<{ workspaceId: string }, SiteUpdateRevenueSettingsInput>(
-      getSiteWorkspacesUpdateRevenueSettingsUrl(':workspaceId'),
-      async ({ request }) => {
-        const body = await request.json()
-        bodies.push(body)
-        // The read revision is not a change: the store moves its own.
-        return stored.write(() => omit(body, ['revision']))
-      },
-    ),
-  )
+  const bodies = serveRevenue()
   const { screen } = await renderWithRouter(
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
