@@ -1,7 +1,6 @@
 import "../transport/pagination.tsp";
 
 using TypeSpec.Http;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 

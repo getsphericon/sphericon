@@ -3,7 +3,6 @@ import "../transport/onsite-form-display.tsp";
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 

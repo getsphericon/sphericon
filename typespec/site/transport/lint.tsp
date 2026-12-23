@@ -1,7 +1,5 @@
 import "@typespec/openapi";
 
-using TypeSpec.OpenAPI;
-
 namespace Sphericon;
 
 /** What a lint finding is about (ADR 0040) */

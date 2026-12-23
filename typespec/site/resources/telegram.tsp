@@ -1,6 +1,5 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
-using TypeSpec.OpenAPI;
 using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
@@ -16,7 +15,7 @@ model SiteBindingResource {
   /** The bot's name as the integration is named */
   integrationName: string;
 
-  /** The bot's `@username`, without the @-sign */
+  /** The bot's `@username`, without the `@` */
   botUsername: string | null;
 
   /** When the chat was bound to its current owner */

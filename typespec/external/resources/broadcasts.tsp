@@ -1,7 +1,6 @@
 import "../transport/mailbox-providers.tsp";
 
 using TypeSpec.Http;
-using TypeSpec.OpenAPI;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
 

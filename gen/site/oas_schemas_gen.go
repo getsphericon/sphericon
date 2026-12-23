@@ -72943,7 +72943,7 @@ type SiteBindingResource struct {
 	IntegrationID EntityID `json:"integrationId"`
 	// The bot's name as the integration is named.
 	IntegrationName string `json:"integrationName"`
-	// The bot's `@username`, without the.
+	// The bot's `@username`, without the `@`.
 	BotUsername NilString `json:"botUsername"`
 	// When the chat was bound to its current owner.
 	BoundAt Timestamp `json:"boundAt"`

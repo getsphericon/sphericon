@@ -3,7 +3,6 @@ import "../transport/mailbox-providers.tsp";
 import "../transport/abuse.tsp";
 
 using TypeSpec.Http;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 

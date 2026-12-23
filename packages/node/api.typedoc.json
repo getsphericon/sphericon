@@ -112605,7 +112605,95 @@
 					},
 					{
 						"kind": "text",
-						"text": ": an address of a\nfunction rather than a person, such as info"
+						"text": ": an address of a\nfunction rather than a person, such as "
+					},
+					{
+						"kind": "code",
+						"text": "`info@`"
+					},
+					{
+						"kind": "text",
+						"text": " or "
+					},
+					{
+						"kind": "code",
+						"text": "`sales@`"
+					},
+					{
+						"kind": "text",
+						"text": ". "
+					},
+					{
+						"kind": "code",
+						"text": "`consent_time_in_future`"
+					},
+					{
+						"kind": "text",
+						"text": ": a consent's\n"
+					},
+					{
+						"kind": "code",
+						"text": "`occurredAt`"
+					},
+					{
+						"kind": "text",
+						"text": " was in the future, so it was dropped and the consent recorded as given now.\n"
+					},
+					{
+						"kind": "code",
+						"text": "`keys_name_two_contacts`"
+					},
+					{
+						"kind": "text",
+						"text": ": the item's new "
+					},
+					{
+						"kind": "code",
+						"text": "`email`"
+					},
+					{
+						"kind": "text",
+						"text": " or "
+					},
+					{
+						"kind": "code",
+						"text": "`phone`"
+					},
+					{
+						"kind": "text",
+						"text": " is held by another contact, so it was\nleft out and the contact keeps its own. "
+					},
+					{
+						"kind": "code",
+						"text": "`phone_consent_not_carried`"
+					},
+					{
+						"kind": "text",
+						"text": ": the item replaced a "
+					},
+					{
+						"kind": "code",
+						"text": "`phone`"
+					},
+					{
+						"kind": "text",
+						"text": "\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send "
+					},
+					{
+						"kind": "code",
+						"text": "`smsConsent`"
+					},
+					{
+						"kind": "text",
+						"text": " with the new number, or ask the\nperson to confirm it. A changed "
+					},
+					{
+						"kind": "code",
+						"text": "`email`"
+					},
+					{
+						"kind": "text",
+						"text": " raises no such warning."
 					}
 				]
 			},
