@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"iter"
 	"slices"
 	"strconv"
 	"strings"
@@ -59,6 +60,27 @@ type sentByLeaf struct {
 func (filterGroup) isFilterNode() {}
 func (filterLeaf) isFilterNode()  {}
 func (sentByLeaf) isFilterNode()  {}
+
+// leaves yields every test of the group, at any depth and under a negation too, in the tree's order,
+// each with the path of its entry ("entry 0: entry 2: ") after prefix.
+func (g filterGroup) leaves(prefix string) iter.Seq2[string, filterNode] {
+	return func(yield func(string, filterNode) bool) {
+		for i, n := range g.entries {
+			at := fmt.Sprintf("%sentry %d: ", prefix, i)
+			if sub, ok := n.(filterGroup); ok {
+				for path, l := range sub.leaves(at) {
+					if !yield(path, l) {
+						return
+					}
+				}
+				continue
+			}
+			if !yield(at, n) {
+				return
+			}
+		}
+	}
+}
 
 // decodeFilter reads a stored filter into its typed tree, refusing what it cannot read with the
 // path of the entry ("entry 0: entry 2: …"), as decode does for the other places.
@@ -177,14 +199,9 @@ func checkSenders(action string, g filterGroup) error {
 	if slices.Contains(systemevent.MessageActions, action) {
 		return nil
 	}
-	for i, n := range g.entries {
-		switch n := n.(type) {
-		case filterGroup:
-			if err := checkSenders(action, n); err != nil {
-				return fmt.Errorf("entry %d: %w", i, err)
-			}
-		case sentByLeaf:
-			return fmt.Errorf("entry %d: %s is no message's Event, so no %s sent it", i, action, n.sender)
+	for at, n := range g.leaves("") {
+		if l, ok := n.(sentByLeaf); ok {
+			return fmt.Errorf("%s%s is no message's Event, so no %s sent it", at, action, l.sender)
 		}
 	}
 	return nil
@@ -192,18 +209,12 @@ func checkSenders(action string, g filterGroup) error {
 
 // checkLineKeys refuses a test of a key a line never keeps: it would save and match no Order.
 func checkLineKeys(g filterGroup) error {
-	for i, n := range g.entries {
-		switch n := n.(type) {
-		case filterGroup:
-			if err := checkLineKeys(n); err != nil {
-				return fmt.Errorf("entry %d: %w", i, err)
+	for at, n := range g.leaves("") {
+		// decodeFilterOf admits no sent-by test in a line filter.
+		if l, ok := n.(filterLeaf); ok {
+			if _, known := closedset.Parse(l.key, conditiontree.LineKeys); !known {
+				return fmt.Errorf("%s%q is no key of a line", at, l.key)
 			}
-		case filterLeaf:
-			if _, ok := closedset.Parse(n.key, conditiontree.LineKeys); !ok {
-				return fmt.Errorf("entry %d: %q is no key of a line", i, n.key)
-			}
-		case sentByLeaf:
-			// decodeFilterOf admits no sent-by test in a line filter.
 		}
 	}
 	return nil
@@ -524,41 +535,41 @@ type Definitions struct {
 // `tag` of contact.tagged and contact.untagged and the `customFieldKey` of contact.field_changed. A contains or
 // beginsWith test names a pattern, not a definition. A filter that does not read names nothing.
 func NamedDefinitions(action string, f conditiontree.EventFilter) Definitions {
+	tree, err := decodeFilter(f.Group)
+	if err != nil {
+		return Definitions{}
+	}
+	return definitionsOf(action, tree)
+}
+
+// definitionsOf is NamedDefinitions of a decoded filter.
+func definitionsOf(action string, tree filterGroup) Definitions {
 	var d Definitions
 	switch action {
 	case systemevent.ContactTagged, systemevent.ContactUntagged:
-		d.Tags = namesOf(f, "tag")
+		d.Tags = namesOf(tree, "tag")
 	case systemevent.ContactFieldChanged:
-		d.CustomFields = namesOf(f, "customFieldKey")
+		d.CustomFields = namesOf(tree, "customFieldKey")
 	case systemevent.OnsiteFormSubmitted:
-		d.Forms = namesOf(f, "formId")
+		d.Forms = namesOf(tree, "formId")
 	}
 	return d
 }
 
 // namesOf is the values the filter's eq and neq tests of the property key compare it with, each
 // once, in the order they first appear.
-func namesOf(f conditiontree.EventFilter, key string) []string {
-	tree, err := decodeFilter(f.Group)
-	if err != nil {
-		return nil
-	}
+func namesOf(tree filterGroup, key string) []string {
 	var names []string
-	var walk func(g filterGroup)
-	walk = func(g filterGroup) {
-		for _, n := range g.entries {
-			switch n := n.(type) {
-			case filterGroup:
-				walk(n)
-			case filterLeaf:
-				t, ok := n.test.(textTest)
-				if ok && n.key == key && (t.op == conditiontree.TextEq || t.op == conditiontree.TextNeq) && !slices.Contains(names, t.value) {
-					names = append(names, t.value)
-				}
-			}
+	for _, n := range tree.leaves("") {
+		l, ok := n.(filterLeaf)
+		if !ok || l.key != key {
+			continue
+		}
+		t, ok := l.test.(textTest)
+		if ok && (t.op == conditiontree.TextEq || t.op == conditiontree.TextNeq) && !slices.Contains(names, t.value) {
+			names = append(names, t.value)
 		}
 	}
-	walk(tree)
 	return names
 }
 
@@ -606,12 +617,8 @@ func namedSendersOf(g group, path string) []NamedSender {
 		case group:
 			named = append(named, namedSendersOf(n, at)...)
 		case eventCountLeaf:
-			if n.filter == nil {
-				continue
-			}
-			tree, err := decodeFilter(n.filter.Group)
-			if err == nil {
-				named = append(named, filterSendersOf(tree, at+"filter: ")...)
+			if n.path != nil {
+				named = append(named, filterSendersOf(n.path.tree, at+"filter: ")...)
 			}
 		}
 	}
@@ -620,13 +627,9 @@ func namedSendersOf(g group, path string) []NamedSender {
 
 func filterSendersOf(g filterGroup, path string) []NamedSender {
 	var named []NamedSender
-	for i, n := range g.entries {
-		at := fmt.Sprintf("%sentry %d: ", path, i)
-		switch n := n.(type) {
-		case filterGroup:
-			named = append(named, filterSendersOf(n, at)...)
-		case sentByLeaf:
-			named = append(named, NamedSender{Sender: n.sender, ID: n.id, Path: at})
+	for at, n := range g.leaves(path) {
+		if l, ok := n.(sentByLeaf); ok {
+			named = append(named, NamedSender{Sender: l.sender, ID: l.id, Path: at})
 		}
 	}
 	return named

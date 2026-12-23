@@ -104,7 +104,7 @@ func (m *Module) outcomes(ctx context.Context, s *ent.Scoped, in OutcomesInput) 
 		if preds[i].held, err = read.group(ctx, tree); err != nil {
 			return nil, fmt.Errorf("path %d: %w", i, err)
 		}
-		if CanBeUnknown(g.Group) {
+		if tree.canBeUnknown() {
 			if preds[i].asCounted, err = counted.group(ctx, tree); err != nil {
 				return nil, fmt.Errorf("path %d: %w", i, err)
 			}
