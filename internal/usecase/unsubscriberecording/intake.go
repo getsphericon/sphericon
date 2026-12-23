@@ -71,7 +71,7 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 	return u.unsubscribeAs(ctx, s, in.Destination, in.Source, cmp.Or(in.Via, events.UnsubscribedByManual))
 }
 
-// unsubscribeAs is OptOut on email, with the same effects as the unsubscribe link (RecordLink): the
+// unsubscribeAs is OptOut on email, with the same effects as the unsubscribe link (Link.record): the
 // Channel stops' email effects (which attribute the event to the Contact whose address it is),
 // atomically and idempotently. The address is checked first, then the source.
 func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {

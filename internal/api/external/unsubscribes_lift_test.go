@@ -204,14 +204,13 @@ func aliceOptsOutBy(t *testing.T, env *testhelper.TestEnv, via string) {
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail,
 		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 	}
-	u := testhelper.Module[*unsubscriberecording.Link](env)
 	switch via {
 	case events.UnsubscribedByLink:
 		// test writes: the opt-out by the person's link is the fact the lift is refused over
-		require.NoError(t, u.RecordLink(t.Context(), s, target))
+		env.OptOutByLink(t, target)
 	case events.UnsubscribedByOneClick:
 		// test writes: the opt-out by a mailbox provider's one-click request is the fact the lift is refused over
-		require.NoError(t, u.RecordOneClick(t.Context(), s, target))
+		env.OptOutByOneClick(t, target)
 	case events.UnsubscribedByManual:
 		hand := testhelper.Module[*unsubscriberecording.Hand](env)
 		// test writes: the opt-out a Member records by hand is the fact the lift is refused over
@@ -397,12 +396,11 @@ func TestATakeoverLeavesABroadcastsUnsubscribeCountUnchanged(t *testing.T) {
 	require.NoError(t, err)
 
 	// test writes: the link followed from the Broadcast's message is the takeover under test
-	err = testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.InitechID), linktarget.Unsubscribe{
+	env.OptOutByLink(t, linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBystanderEmail,
 		WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactBystanderID, BroadcastID: fixtures.BroadcastInitechID,
 		OutboundMessageID: fixtures.OutboundMessageBystanderID,
 	})
-	require.NoError(t, err)
 
 	row := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.DestinationEQ(fixtures.ContactBystanderEmail)).OnlyX(t.Context())
 	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(row.Via), "the link took the row over")

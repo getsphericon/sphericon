@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -31,9 +30,9 @@ func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t 
 		WorkspaceID: fixtures.JtTelegramID, ContactID: linked, BroadcastID: fixtures.BroadcastJtTelegramSentID,
 	}
 
-	err := testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), env.DB.Scoped(fixtures.JtTelegramID), link)
+	// test writes: the opt-out by the Telegram link is the operation under test.
+	env.OptOutByLink(t, link)
 
-	require.NoError(t, err)
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
 	assert.Equal(t, linked, lo.FromPtr(optOut.ContactID), "the opt-out holds the link's Contact, though the user was Bound as the other first")
 	unsubscribed := testhelper.Queued[*contactevents.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)

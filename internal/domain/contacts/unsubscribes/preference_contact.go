@@ -14,13 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// PreferenceHolders resolves the Contact to name for a Preference link.
+// PreferenceHolders resolves the Contact to name for a signed opt-out link.
 type PreferenceHolders struct{}
 
-// NewPreferenceHolders builds the holder reader for operations on a Preference link.
+// NewPreferenceHolders builds the holder reader for operations on a signed opt-out link.
 func NewPreferenceHolders() *PreferenceHolders { return &PreferenceHolders{} }
 
-// PreferenceContact resolves the current Contact for a verified Preference link.
+// PreferenceContact resolves the current Contact for a verified opt-out link.
 func (m *PreferenceHolders) PreferenceContact(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (int64, error) {
 	switch target.Channel {
 	case channels.SMS:

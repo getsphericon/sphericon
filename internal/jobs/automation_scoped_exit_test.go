@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -64,11 +63,11 @@ func TestScopedEmailExitMatchesTheSourceLeftDuringDelayedEntry(t *testing.T) {
 			// The ordinary exit matcher must check Events that arrived during delayed entry.
 			src := tc.source(id)
 			// test writes: record the opted-out source through the same path as an email link.
-			require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
+			env.OptOutByLink(t, linktarget.Unsubscribe{
 				Channel: channels.Email, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID,
 				Destination: fixtures.ContactAliceEmail, Source: src,
 				OutboundMessageID: fixtures.OutboundMessageAutomationTrackedID,
-			}))
+			})
 			env.QueuedOne(t, systemevent.EmailUnsubscribed, map[string]any{
 				"sendingSource": string(src.Kind()), "outboundMessageId": fixtures.OutboundMessageAutomationTrackedID,
 			})
@@ -118,10 +117,10 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, tc.action, now.Add(-time.Minute))
 
 			// test writes: record the Channel-wide refusal while the Enrollment has Steps queued.
-			require.NoError(t, testhelper.Module[*unsubscriberecording.Link](env).RecordLink(t.Context(), s, linktarget.Unsubscribe{
+			env.OptOutByLink(t, linktarget.Unsubscribe{
 				Channel: channels.Email, WorkspaceID: fixtures.JcSmsID, ContactID: fixtures.ContactJcSmsTessID,
 				Destination: fixtures.ContactJcSmsTessEmail, Source: sendingsource.Everything(),
-			}))
+			})
 			// The queued Steps can be worked before the asynchronous Event reactions.
 			runSteps(t, env)
 			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
