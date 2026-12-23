@@ -29,7 +29,6 @@ import { emptyGroup, toCondition } from './condition.ts'
 import type { ConditionDraft } from './condition.ts'
 import { ConditionBuilder } from './ConditionBuilder.tsx'
 
-// The Custom fields of each type, with what the server lists for the type.
 type Props = ComponentProps<typeof ConditionBuilder>
 
 // The builder in the place given, holding its value as a form's field does: each edit is the value
@@ -67,6 +66,7 @@ async function renderBuilder(
   return { screen, onChange }
 }
 
+// The Custom fields of each type, with what the server lists for the type.
 function serve() {
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['purchase'])),

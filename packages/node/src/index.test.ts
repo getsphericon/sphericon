@@ -1,7 +1,8 @@
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { ApiVersion, meGet, configure, contactsUpdate } from './index.ts'
 
+beforeEach(() => configure({ baseUrl: 'https://api.example.test', token: 'secret' }))
 afterEach(() => vi.unstubAllGlobals())
 
 test('every call names the configured token and the API version the SDK was generated against', async () => {
@@ -10,8 +11,6 @@ test('every call names the configured token and the API version the SDK was gene
     seen.push(new Request(input, init))
     return Promise.resolve(Response.json({}))
   })
-  configure({ baseUrl: 'https://api.example.test', token: 'secret' })
-
   await meGet()
 
   expect(
@@ -30,7 +29,6 @@ test('every call names the configured token and the API version the SDK was gene
 })
 
 test('conditional writes send If-Match and preserve the returned ETag', async () => {
-  configure({ baseUrl: 'https://api.example.test', token: 'secret' })
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init)
     expect(request.headers.get('If-Match')).toBe('"2"')
@@ -45,7 +43,6 @@ test('conditional writes send If-Match and preserve the returned ETag', async ()
 })
 
 test('HTTP refusals preserve Problem Details, the API version and the retry delay', async () => {
-  configure({ baseUrl: 'https://api.example.test', token: 'secret' })
   const problem = { status: 429, title: 'Too many requests' }
   vi.stubGlobal('fetch', async () =>
     Promise.resolve(

@@ -30,6 +30,10 @@ interface AppErrorPageProps {
   error: unknown
 }
 
+function reload() {
+  globalThis.location.reload()
+}
+
 // AppErrorPage is what the router renders for an error no route handled. A failed API call
 // carries a problem body: its detail is shown (a server that is not ready names what to run,
 // e.g. the migrate command), so the page never stops at a bare "something went wrong". The
@@ -40,7 +44,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
   const migrate = useSiteSchemaApplyMigrations({
     mutation: {
       onSuccess: () => {
-        globalThis.location.reload()
+        reload()
       },
     },
   })
@@ -94,9 +98,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
           variant={pending ? 'default' : 'filled'}
           leftSection={<Icon icon={IconRefresh} />}
           disabled={migrate.isPending}
-          onClick={() => {
-            globalThis.location.reload()
-          }}
+          onClick={reload}
         >
           {t(($) => $.appError.reload)}
         </Button>
