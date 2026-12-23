@@ -570,6 +570,14 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **A guard with real logic is tested as a pure type (rule 12).** When does a run of polls count as
   growth is a decision, tested on its inputs; the clock, the heap and the timer feeding it are not
   tested.
+- **A changed rule is mutation-tested.** `mise run test:mutation` changes the lines a branch touched in
+  the stateless packages, `eligibility` and `providerlimit` and runs each package's own tests on every
+  change; CI requires it to pass. A mutant that lives is answered with a test of the boundary or the
+  combination it moved; one that gives the same result for every input is marked on its line,
+  `//nomutant:<type> <why no input tells them apart>`. The `gremlins` skill does that loop; here it
+  runs gremlins only through the task, which waits for the heavy queue and prepares the test
+  database: `mise run test:mutation -o <report>` for the change, and `mise run test:mutation --mutant
+  <id> -o <report>` to prove one kill.
 
 ## Frontend
 

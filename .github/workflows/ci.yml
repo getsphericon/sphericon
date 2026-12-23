@@ -104,6 +104,7 @@ jobs:
             mutation:
               - 'internal/domain/contacts/eligibility/**'
               - 'internal/domain/sending/providerlimit/**'
+              - 'internal/domain/*/stateless/**'
 
       # A step of its own: the filter below needs every pattern to match, this one any.
       - name: Find a change to the server SDKs
@@ -685,8 +686,8 @@ jobs:
   # without touching the ruleset. `always()` makes it report a failure rather than be skipped. A job
   # the changed paths skip passes; the changes job itself must succeed, so that a filter that failed
   # never reads as "nothing to run" (its dependents are skipped then, not failed).
-  # Mutation testing of the logic that decides what is sent, on the lines the pull request changes
-  # (test:mutation): a surviving mutant is a change the tests do not notice.
+  # Mutation testing of the logic that decides what is sent and of the stateless packages (rule 23),
+  # on the lines the pull request changes (test:mutation): a surviving mutant is a change the tests do not notice.
   mutation:
     needs: changes
     if: needs.changes.outputs.mutation == 'true'
