@@ -23,8 +23,8 @@ func (StoreOrderEvent) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		field.String("delivery_key").Immutable().Sensitive(),
 		field.Bytes("normalized_delivery").Optional().Sensitive(),
-		// A delivery can carry orders for several customers. Erasure looks up each
-		// address independently until the delivery settles (ADR 0337).
+		// The digests of every subject_id, email and phone the delivery names a person by, one delivery
+		// naming several. Erasure looks each up until the delivery settles (ADR 0337).
 		field.Strings("customer_email_hashes").Optional().Sensitive(),
 		field.JSON("operations", []storeorderprocessing.Operation{}).Optional(),
 		// Only while processing; the next identity-free Track can refer to this Contact.
@@ -60,7 +60,7 @@ func (StoreOrderEvent) Indexes() []ent.Index {
 		index.Fields("workspace_id", "connection_id", "delivery_key").Unique(),
 		index.Fields("workspace_id", "connection_id", "id"),
 		index.Fields("workspace_id", "identified_contact"),
-		// The unsettled deliveries of a customer, which an Erasure and a Privacy request read (ADR 0337).
+		// The unsettled deliveries that name a person, which an Erasure and a Privacy request read (ADR 0337).
 		index.Fields("customer_email_hashes").
 			Annotations(entsql.IndexType("GIN"), entsql.IndexWhere("customer_email_hashes IS NOT NULL")),
 		// Backs the key to the User who acknowledged the Conflict.

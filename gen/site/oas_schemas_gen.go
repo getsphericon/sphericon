@@ -74834,8 +74834,8 @@ type SiteContactHoldings struct {
 	// Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone
 	// number.
 	CapturedMessages int32 `json:"capturedMessages"`
-	// Store order deliveries that wait or have failed with the address as their customer, a count, never
-	// their content; 0 on a phone number.
+	// Store order deliveries that wait or have failed and name the address, a count, never their content;
+	// 0 on a phone number.
 	UnsettledOrderDeliveries int32 `json:"unsettledOrderDeliveries"`
 	// The opt-outs that stand for the address or number, oldest first.
 	StandingOptOuts []SiteHeldOptOut `json:"standingOptOuts"`

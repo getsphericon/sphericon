@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
@@ -171,6 +172,8 @@ type Target struct {
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
 	// Empty for an address alone: the address is never echoed into the message.
 	SubjectID string
+	// InDeliveries is what a kept store order delivery may name the subject by (ADR 0337).
+	InDeliveries callbackinterpretationunchecked.Subject
 	// Internal is set for an Internal Contact (ADR 0231), which has no subject_id: what a
 	// subject_id names is the customer's own people, never this Contact.
 	Internal bool
@@ -334,6 +337,9 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 // transaction committed (ADR 0260); an Erasure that finds no Contact, an address or a visitor id
 // alone, counts none.
 func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin contactsource.Source) error {
+	if err := u.holdDeliveries(ctx, s, subj); err != nil {
+		return err
+	}
 	target, err := u.resolve(ctx, s, subj)
 	if err != nil {
 		return err
@@ -409,9 +415,9 @@ func (u *UseCase) steps() []step {
 		},
 		u.detachOptOuts,
 		u.anonymizeDelivery,
-		// The customer of the store order deliveries that wait or have failed for the subject's address
-		// (ADR 0337); each keeps its order without them and settles as any other.
-		u.eraseOrderCustomer,
+		// The subject in the store order deliveries that wait or have failed (ADR 0337), before the Contact
+		// row goes: what names another Contact stays that Contact's.
+		u.eraseFromDeliveries,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.captured.EraseTo(ctx, s, t.addresses())
@@ -447,6 +453,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	if c.Email != nil {
 		t.Email = c.Email.String()
 	}
+	t.InDeliveries = inDeliveries(c, id)
 	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its
 	// Event source.
 	bound, err := s.Visitor().Query().Where(visitor.ContactID(c.ID)).All(ctx)
@@ -473,10 +480,61 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	return t, nil
 }
 
+// holdDeliveries locks the store order deliveries that name the subject before the Erasure resolves and locks
+// its Contact (callbackinterpretationunchecked.Module.Hold). A Contact a delivery made or changed while the
+// Erasure waited for it has other names, so they are read again until they stay the same.
+func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject) error {
+	var held callbackinterpretationunchecked.Subject
+	for {
+		c, err := u.namedContact(ctx, s, id)
+		if err != nil {
+			return err
+		}
+		named := inDeliveries(c, id)
+		if named == held {
+			return nil
+		}
+		if err := u.deliveries.Hold(ctx, s, named); err != nil {
+			return err
+		}
+		held = named
+	}
+}
+
+// inDeliveries is what a kept delivery may name the subject by: the names of its Contact c, or the address
+// itself when no Contact holds it. An Internal Contact has no subject_id of a service.
+func inDeliveries(c *ent.Contact, id subject) callbackinterpretationunchecked.Subject {
+	if c == nil {
+		return callbackinterpretationunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String()}}
+	}
+	out := callbackinterpretationunchecked.Subject{
+		ContactID: c.ID, Person: deliveryperson.Person{Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone)},
+	}
+	if c.UserID == nil {
+		out.Person.SubjectID = lo.FromPtr(c.SubjectID)
+	}
+	return out
+}
+
 // findContact returns the Contact the identifier names, locked to the end of the transaction s is
-// bound to (contactlock), or nil when it names none (an address or Visitor without a Contact). A
-// contact id that resolves to nothing is ErrContactNotFound.
+// bound to (contactlock), or nil when it names none (namedContact).
 func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*ent.Contact, error) {
+	c, err := u.namedContact(ctx, s, id)
+	if err != nil || c == nil {
+		return nil, err
+	}
+	// Erasure deletes the Contact's Enrollments (with the Contact row), so it locks the Contact
+	// first, in the order every writer of both rows takes them (contactlock, #811).
+	locked, err := u.locks.Lock(ctx, s, c.ID)
+	if ent.IsNotFound(err) {
+		return u.findContact(ctx, s, id) // erased meanwhile: resolve what the identifier names now
+	}
+	return locked.Contact(), err
+}
+
+// namedContact reads the Contact the identifier names, or nil when it names none (an address or Visitor
+// without a Contact). A contact id that resolves to nothing is ErrContactNotFound.
+func (u *UseCase) namedContact(ctx context.Context, s *ent.Scoped, id subject) (*ent.Contact, error) {
 	var (
 		c   *ent.Contact
 		err error
@@ -508,16 +566,7 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
-	if err != nil || c == nil {
-		return nil, err
-	}
-	// Erasure deletes the Contact's Enrollments (with the Contact row), so it locks the Contact
-	// first, in the order every writer of both rows takes them (contactlock, #811).
-	locked, err := u.locks.Lock(ctx, s, c.ID)
-	if ent.IsNotFound(err) {
-		return u.findContact(ctx, s, id) // erased meanwhile: resolve what the identifier names now
-	}
-	return locked.Contact(), err
+	return c, err
 }
 
 // visitorRef is the Visitor the subject's visitor id names in its namespace: the tracker's, or the one
@@ -541,7 +590,7 @@ func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.Visi
 // Visitor, itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
 // A visitor id of a platform the Workspace has no Event source of names no Visitor, so its Target is empty.
 func contactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
-	t := &Target{Email: id.Email.String(), IdentifierKind: id.kind()}
+	t := &Target{Email: id.Email.String(), IdentifierKind: id.kind(), InDeliveries: inDeliveries(nil, id)}
 	if id.VisitorID == "" {
 		return t, nil
 	}

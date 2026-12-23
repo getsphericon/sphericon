@@ -306,7 +306,7 @@ a Contact _is_ — there is no softer delete that keeps personal data. The Conta
 Custom field values, Tags and Confirmation are removed, as are its customer-tracked Events and the Captured messages sent to its Destinations; the
 reserved `email.*` Events and delivery records stay as anonymous rows, so deliverability and
 metering counts do not change. Its Orders and their financial history stay as Orders of no known Contact (ADR 0064), so revenue
-does not change either, and a **Store order delivery** of its address not yet settled loses its customer but keeps its order (ADR 0337); they keep the shop's `order_id`, which a later refund matches. What survives
+does not change either, and a **Store order delivery** not yet settled that names it loses the person but keeps its order (ADR 0337); they keep the shop's `order_id`, which a later refund matches. What survives
 of the person is the minimum that keeps the refusal honored: the
 Unsubscribe rows, the active Suppression rows and the `denied` Engagement tracking consents for
 its Destinations (lifted ones refuse nothing and go); on SMS they keep only the phone number's hash, which still refuses the number, and

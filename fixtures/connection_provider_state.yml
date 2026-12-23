@@ -1484,3 +1484,10 @@
   provider_sandbox: false
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Unheld: its store.
+- id: 3374000
+  connection_id: 3374000
+  workspace_id: 3374000
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

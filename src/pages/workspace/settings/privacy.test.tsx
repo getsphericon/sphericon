@@ -309,9 +309,9 @@ test.each([
   ['delivery records', holdings({ deliveryRecords: 2 }), 'Delivery records: 2'],
   ['captured messages', holdings({ capturedMessages: 2 }), 'Captured messages: 2'],
   [
-    'unsettled store orders',
+    'unsettled deliveries',
     holdings({ unsettledOrderDeliveries: 1 }),
-    'Store orders waiting to be recorded: 1',
+    'Deliveries from connected services waiting to be recorded: 1',
   ],
   ['events', holdings({ events: 3 }), 'Events: 3'],
   ['opt-outs', holdings({ unsubscribes: 1, suppressions: 1 }), 'Unsubscribes: 1'],

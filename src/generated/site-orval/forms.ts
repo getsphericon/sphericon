@@ -8544,7 +8544,7 @@ export const SiteContactHoldings = zod.object({
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
-  "unsettledOrderDeliveries": zod.int().describe('Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number'),
+  "unsettledOrderDeliveries": zod.int().describe('Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number'),
   "standingOptOuts": zod.array(SiteHeldOptOut).describe('The opt-outs that stand for the address or number, oldest first'),
   "activeSuppressions": zod.array(SiteHeldSuppression).describe('The Suppressions that stand for the address or number (not lifted), oldest first'),
   "trackingRefusals": zod.array(SiteHeldTrackingRefusal).describe('The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded')

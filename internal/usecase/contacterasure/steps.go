@@ -228,17 +228,10 @@ func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Targe
 	return u.outbound.AnonymizeDestinations(ctx, s, t.destinations())
 }
 
-// eraseOrderCustomer removes the subject's address from the store order deliveries that wait or have
-// failed for it (ADR 0337); each keeps its order without them and settles as any other.
-func (u *UseCase) eraseOrderCustomer(ctx context.Context, s *ent.Scoped, t *Target) error {
-	if t.Email == "" {
-		return nil
-	}
-	address, err := emailaddress.Parse(t.Email)
-	if err != nil {
-		return err
-	}
-	return u.deliveries.EraseCustomer(ctx, s, address)
+// eraseFromDeliveries removes the subject from the store order deliveries that wait or have failed and name
+// it by its address, its number or its subject_id (ADR 0337); each settles as any other.
+func (u *UseCase) eraseFromDeliveries(ctx context.Context, s *ent.Scoped, t *Target) error {
+	return u.deliveries.ErasePerson(ctx, s, t.InDeliveries)
 }
 
 // publishErased emits the PII-free contact.erased Event in the erasure's transaction, which s is

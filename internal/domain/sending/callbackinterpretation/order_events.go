@@ -103,8 +103,8 @@ func (m *OrderHooks) accept(ctx context.Context, row *ent.Connection, delivery *
 		// A paused Connection acknowledges a verified delivery and keeps it waiting. Resuming queues it.
 		create := ts.StoreOrderEvent().Create().SetConnectionID(row.ID).SetDeliveryKey(key).
 			SetNormalizedDelivery(body).SetOperations(businessOperations(operations, allowOrder)).SetProcessingState(storeorderprocessing.Pending)
-		if customers := orderCustomerDigests(ts.WorkspaceID(), operations); len(customers) != 0 {
-			create.SetCustomerEmailHashes(customers)
+		if digests := personDigests(ts.WorkspaceID(), operations); len(digests) != 0 {
+			create.SetCustomerEmailHashes(digests)
 		}
 		id, err := create.OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 			DoNothing().ID(ctx)
@@ -250,9 +250,10 @@ func (m *OrderHooks) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eve
 	})
 }
 
-// settleable reads a delivery by its own id, with the Connection it belongs to.
+// settleable reads a delivery by its own id, with the Connection it belongs to, and holds it to the end of
+// the transaction: what an Erasure took from its operations meanwhile is not written back.
 func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.StoreOrderEvent, error) {
-	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
+	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil, errDeliveryNotFound
 	}
@@ -307,7 +308,7 @@ func (m *OrderHooks) processOperation(ctx context.Context, s *ent.Scoped, eventI
 	position = -1
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		event, err := pendingBusinessDelivery(ctx, ts, eventID)
+		event, err := holdPendingDelivery(ctx, ts, eventID)
 		if err != nil || event == nil {
 			return err
 		}
@@ -352,9 +353,20 @@ func (m *OrderHooks) processOperation(ctx context.Context, s *ent.Scoped, eventI
 	return more, position, err
 }
 
+// pendingBusinessDelivery reads a delivery that waits, nil when it waits no more.
 func pendingBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
-	event, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(id),
-		storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Only(ctx)
+	return onePending(ctx, s.StoreOrderEvent().Query(), id)
+}
+
+// holdPendingDelivery is pendingBusinessDelivery holding the delivery to the end of the transaction, for one
+// that changes it. The delivery is locked before any Contact, here as in an Erasure
+// (callbackinterpretationunchecked.Module.Hold), so the two take turns and never wait in a cycle.
+func holdPendingDelivery(ctx context.Context, ts *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
+	return onePending(ctx, ts.StoreOrderEvent().Query().ForUpdate(), id)
+}
+
+func onePending(ctx context.Context, query *ent.StoreOrderEventQuery, id int64) (*ent.StoreOrderEvent, error) {
+	event, err := query.Where(storeorderevent.ID(id), storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -364,7 +376,7 @@ func pendingBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (*ent
 func (m *OrderHooks) markBusinessDeliveryFailed(ctx context.Context, s *ent.Scoped, eventID int64, attemptedPosition int) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		event, err := pendingBusinessDelivery(ctx, ts, eventID)
+		event, err := holdPendingDelivery(ctx, ts, eventID)
 		if err != nil || event == nil {
 			return err
 		}

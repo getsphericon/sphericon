@@ -29,8 +29,8 @@
   processing_state: applied
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-# Initech's store holds unsettled deliveries, each with its order and the digest of its customer's email
-# (ordercustomer.Digest), for the Erasure tests (ADR 0337).
+# Initech's store holds unsettled deliveries, each with the digests of the names it gives a person
+# (deliveryperson.Person.Digests), for the Erasure tests (ADR 0337).
 # ContactErasable's order, waiting behind the paused store.
 - id: 985010 # fixture: StoreOrderEventErasableWaiting
   workspace_id: 3
@@ -75,6 +75,17 @@
   processing_state: pending
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# ContactErasable's Identify by its subject_id alone and a Track by its phone alone, neither with its email.
+- id: 985014 # fixture: StoreOrderEventErasableIdentify
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-identify
+  normalized_delivery: '\x0a2e12036d2d351a0d757365722d6572696e2d3330303a180a167b226c6173745f6e616d65223a2245727361747a227d0a4112036d2d365a0c2b3134313535353530333030322c0a0d5469636b657420436c6f736564121b7b226e6f7465223a2243616c6c6564204572696e206261636b227d1219666978747572652d6572617361626c652d6964656e74696679'
+  operations: '[{"Kind":"identify","Outcome":"pending"},{"Kind":"track","Outcome":"pending"}]'
+  customer_email_hashes: '["985ac22bff19ddb9d101e14aa0bed79e67d212caabd9d21520b72ecd072b7fab","b39ec1bebc98baa73e0ee42a2524eccc00361941cbe8ddf3885330b037d9720d"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
 # SxCursor's store holds three settled deliveries, read by number by numbered_pages_test.go; the newest is the highest id.
 - id: 944151 # fixture: SxCursorOrderEventA
   workspace_id: 944100
@@ -97,3 +108,26 @@
   processing_state: applied
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Unheld: a delivery that identifies the address no Contact holds, tracks that person without naming them again, and
+# tracks another person.
+- id: 3374000 # fixture: StoreOrderEventUnheldIdentify
+  workspace_id: 3374000
+  connection_id: 3374000
+  delivery_key: fixture-delivery-unheld-identify
+  normalized_delivery: '\x0a6212036d2d311a0767756573742d3752106c65667440756e68656c642e746573745a0c2b31343135353535333339393a320a307b22656d61696c223a226c65667440756e68656c642e74657374222c2266697273745f6e616d65223a224c656e61227d0a3312036d2d32322c0a0d5469636b657420436c6f736564121b7b226e6f7465223a2243616c6c6564204c656e61206261636b227d0a3e12036d2d3352116f7468657240756e68656c642e7465737432240a0d5469636b657420436c6f73656412137b226e6f7465223a22526566756e646564227d1217666978747572652d756e68656c642d6964656e74696679'
+  operations: '[{"Kind":"identify","Outcome":"pending"},{"Kind":"track","Outcome":"pending"},{"Kind":"track","Outcome":"pending"}]'
+  customer_email_hashes: '["7e0bcc5126973203e434b325c9f3fdc46cec9f9b0b69b82c46d3b6075a152599","3f009e05f5f483c7ada24f111bc8ab95186fc91bede2a8e42ee8755df4df60ec","993ddb74bf6e6012c1a283e59411f964153da9cca5e95b7b88f45739f0800327","6c3b7e6a5cf63b48cd709a455299dfc932ab51a6558b317b3a3e75d188c540cf"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Unheld: what Mona did when she had the address, named by her subject_id too.
+- id: 3374001 # fixture: StoreOrderEventUnheldMona
+  workspace_id: 3374000
+  connection_id: 3374000
+  delivery_key: fixture-delivery-unheld-mona
+  normalized_delivery: '\x0a5f12036d2d341a066d6f6e612d3152106c65667440756e68656c642e74657374323e0a0c506c616e204368616e676564122e7b22636f6e74616374223a226c65667440756e68656c642e74657374222c22706c616e223a2273696c766572227d1213666978747572652d756e68656c642d6d6f6e61'
+  operations: '[{"Kind":"track","Outcome":"pending"}]'
+  customer_email_hashes: '["097f2a2219e7e78104cf02964fdd31fec4c39a357f6e366e9649833edf8933da","3f009e05f5f483c7ada24f111bc8ab95186fc91bede2a8e42ee8755df4df60ec"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

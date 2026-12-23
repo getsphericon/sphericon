@@ -6979,6 +6979,7 @@
 - id: 3374000 # fixture: ContactUnheldMona
   source: manual
   revision: 1
+  subject_id: mona-1
   email: mona@unheld.test
   first_name: Mona
   workspace_id: 3374000
