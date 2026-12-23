@@ -94,7 +94,10 @@ func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answe
 		}
 	}
 
-	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Adapter: adapter, Provider: provider, Result: res}, receivedAt, 0); err != nil {
+	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Adapter: adapter, Provider: provider, Result: res, Body: in.Body}, receivedAt, 0); err != nil {
+		if errors.Is(err, inboundfacts.ErrUnauthentic) {
+			return Answer{}, m.refused(ctx, row, adapter, err)
+		}
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}

@@ -2,6 +2,7 @@ package hooks_test
 
 import (
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
@@ -35,7 +36,6 @@ const (
 	postmarkUser   = "postmark-user"
 	postmarkToken  = "postmark-test-token-" + "0123456789"
 	mailgunKey     = "mailgun-test-signing-key-" + "0123456789"
-	mailgunToken   = "0123456789abcdefghijklmnopqrstuvwxyz0123456789ab"
 	wrongCredValue = "not-the-" + "credential"
 )
 
@@ -52,10 +52,17 @@ func postmarkPost(t *testing.T, env *testhelper.TestEnv, key, user, password, bo
 // adapter bounds the signature's age by its own clock, not by the Instance's.
 func mailgunPost(t *testing.T, env *testhelper.TestEnv, key, signingKey, eventData string) *httptest.ResponseRecorder {
 	t.Helper()
+	return mailgunPostSigned(t, env, key, signingKey, rand.Text(), eventData)
+}
+
+// mailgunPostSigned is mailgunPost with the token the signature is made of, which Mailgun makes anew
+// for each callback.
+func mailgunPostSigned(t *testing.T, env *testhelper.TestEnv, key, signingKey, token, eventData string) *httptest.ResponseRecorder {
+	t.Helper()
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
 	mac := hmac.New(sha256.New, []byte(signingKey))
-	mac.Write([]byte(timestamp + mailgunToken))
-	body := `{"signature":{"token":"` + mailgunToken + `","timestamp":"` + timestamp + `","signature":"` + hex.EncodeToString(mac.Sum(nil)) + `"},"event-data":` + eventData + `}`
+	mac.Write([]byte(timestamp + token))
+	body := `{"signature":{"token":"` + token + `","timestamp":"` + timestamp + `","signature":"` + hex.EncodeToString(mac.Sum(nil)) + `"},"event-data":` + eventData + `}`
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
 	return env.Serve(req)
 }
@@ -247,6 +254,32 @@ func TestMailgunIntegrationRefusesAWrongSigningKeyAndChangesNothing(t *testing.T
 	assert.Empty(t, failures)
 	aliceSuppressed := suppressed(t, env, fixtures.ContactAliceEmail)
 	assert.False(t, aliceSuppressed)
+}
+
+// Mailgun signs a token and a time, not the body: a signature someone saw is good for the body it came
+// with, whose retry is taken again, and for no other, one seen on a callback that reports nothing included.
+func TestAMailgunSignatureIsGoodForOneBody(t *testing.T) {
+	env := setupHooks(t)
+	key := fixtures.IntegrationAcmeMailgunIngestKey
+	alice, bounced := fixtures.ContactAliceEmail, "bounced@example.com"
+	forged := mailgunEvent("failed", "evt-forged", "permanent", alice)
+
+	report := mailgunEvent("failed", "evt-report", "permanent", bounced)
+	reported := mailgunPostSigned(t, env, key, mailgunKey, "report-token", report)
+	retried := mailgunPostSigned(t, env, key, mailgunKey, "report-token", report)
+	onReport := mailgunPostSigned(t, env, key, mailgunKey, "report-token", forged)
+	opened := mailgunPostSigned(t, env, key, mailgunKey, "opened-token", mailgunEvent("opened", "evt-opened", "", bounced))
+	onOpened := mailgunPostSigned(t, env, key, mailgunKey, "opened-token", forged)
+
+	assert.Equal(t, http.StatusOK, reported.Code)
+	assert.Equal(t, http.StatusOK, retried.Code)
+	assert.Equal(t, http.StatusOK, opened.Code)
+	assert.Equal(t, http.StatusForbidden, onReport.Code)
+	assert.Equal(t, http.StatusForbidden, onOpened.Code)
+	recorded := deliveryActions(failuresFor(t, env, bounced))
+	assert.Equal(t, []string{"email.bounced"}, recorded, "the retry records nothing twice")
+	aliceSuppressed := suppressed(t, env, alice)
+	assert.False(t, aliceSuppressed, "a forged bounce suppresses no one")
 }
 
 // A request authentic for one Integration is refused at another's URL, whatever the adapter.

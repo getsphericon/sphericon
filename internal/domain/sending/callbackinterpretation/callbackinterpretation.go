@@ -12,6 +12,7 @@ package callbackinterpretation
 
 import (
 	"context"
+	"crypto/sha256"
 	"fmt"
 	"log/slog"
 	"time"
@@ -136,6 +137,8 @@ type InterpretInput struct {
 	// Provider is the Provider the Integration sends through.
 	Provider providers.ID
 	Result   inboundfacts.Result
+	// Body is the request as it came, which a Result with a SignedNonce is held to.
+	Body []byte
 }
 
 // interpreterFor is the Interpreter of a Channel. A new Channel value fails the exhaustive
@@ -164,7 +167,8 @@ func (m *Module) Interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 // interpret is Interpret for the facts read for the attempt-th time before (InterpretLate).
 func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput, now time.Time, attempt int) error {
 	row, adapter, res := in.Integration, in.Adapter, in.Result
-	if res.Empty() {
+	// A signature that came with nothing to record is used up as well.
+	if res.Empty() && res.SignedNonce == "" {
 		return nil
 	}
 	interp := m.interpreterFor(row.Channel)
@@ -204,6 +208,9 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 	}
 	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
+		if err := m.holdToBody(ctx, ts, in); err != nil {
+			return err
+		}
 		after = after[:0]
 		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
 		for i := range notices {
@@ -233,6 +240,28 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		answerCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerTimeout)
 		f(answerCtx)
 		cancel()
+	}
+	return nil
+}
+
+// holdToBody takes a signature that leaves the body out for the first body it came with. The same body
+// again is the provider's retry; another body is a forgery made with a signature someone saw, and is
+// not authentic. The receipts live and roll back with the facts, so a request that failed is not held.
+func (m *Module) holdToBody(ctx context.Context, s *ent.Scoped, in InterpretInput) error {
+	if in.Result.SignedNonce == "" {
+		return nil
+	}
+	signature := fmt.Sprintf("%d:%s", in.Integration.ID, in.Result.SignedNonce)
+	first, err := m.bus.ClaimReceiptIn(ctx, s, "callback.signature", signature)
+	if err != nil {
+		return err
+	}
+	unseen, err := m.bus.ClaimReceiptIn(ctx, s, "callback.signed_body", fmt.Sprintf("%s:%x", signature, sha256.Sum256(in.Body)))
+	if err != nil {
+		return err
+	}
+	if !first && unseen {
+		return inboundfacts.ErrUnauthentic
 	}
 	return nil
 }

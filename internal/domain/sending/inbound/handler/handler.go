@@ -54,7 +54,14 @@ func (h *Handler) Handle(ctx context.Context, in inbound.Request, from Source) (
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
-	switch from.Channel {
+	result, err := read(reply, from.Channel)
+	result.SignedNonce = reply.GetSignedNonce()
+	return result, err
+}
+
+// read turns a verified reply into the facts of the Channel.
+func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfacts.Result, error) {
+	switch channel {
 	case channels.Email:
 		// A confirmation the adapter asks for is the caller's action to perform.
 		if confirm, ok := reply.GetResult().(*v1.VerifyCallbackResponse_ConfirmationUrl); ok && reply.GetAcknowledgement() == nil {

@@ -2,6 +2,7 @@ package callbackinterpretation
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/samber/lo"
@@ -31,5 +32,11 @@ func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integra
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)
 	}
-	return lo.FromPtr(result.Answer), m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result}, receivedAt, 0)
+	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result, Body: in.Body}, receivedAt, 0); err != nil {
+		if errors.Is(err, inboundfacts.ErrUnauthentic) {
+			return Answer{}, m.refused(ctx, row, "", err)
+		}
+		return Answer{}, err
+	}
+	return lo.FromPtr(result.Answer), nil
 }

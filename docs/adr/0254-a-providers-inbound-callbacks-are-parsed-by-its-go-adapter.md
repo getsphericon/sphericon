@@ -56,7 +56,9 @@ SES transform.
   (Mailgun's fields, SNS) parses it under the body limit, verifies, and only then reads the rest. The
   request carries the full URL it was posted to, which Twilio's signature covers; a form-encoded
   body is read as well as JSON. An unknown event answers 2xx, a bad signature 4xx, a failure on our
-  side 5xx so the provider retries; the fact is stored before the 2xx. Redeliveries dedupe on the
+  side 5xx so the provider retries; the fact is stored before the 2xx. A signature that leaves the body
+  out (Mailgun signs a time and a token) is good for the first body it came with: the same body again
+  is a retry, and another is a bad signature, held by the receipts of ADR 0114. Redeliveries dedupe on the
   provider's event id plus the Destination. Limits on body size and event count hold, and Go
   validates every fact (a closed type, a parsed address, bounded strings).
 - **SES is one adapter, `ses`, with a form chosen on the Integration** (`sns` or `eventPublishing`; the contract's `inbound` is a union on the adapter and, for SES, a nested one on the form, each arm declaring only its own settings). SNS notifications: the signature and the one

@@ -113,6 +113,10 @@ func (m *Module) verifyBusinessEvents(ctx context.Context, row *ent.Connection, 
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
 		return inboundfacts.Answer{}, inboundfacts.ErrMalformed
 	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
+		// No service of a Connection signs without the body, and nothing here holds such a signature to one.
+		if reply.GetSignedNonce() != "" {
+			return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+		}
 		if challenge := reply.GetChallenge(); challenge != nil {
 			return businessCallbackAnswer(challenge)
 		}
