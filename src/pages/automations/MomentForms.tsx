@@ -16,11 +16,11 @@ import type {
   SiteCustomFieldResource,
   Weekday,
 } from '../../generated/site-orval/models.ts'
-import { getSiteWorkspacesListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { weekdayName } from '../../utils/datetime.ts'
 import { jsonText } from '../../utils/jsonText.ts'
-import type { DateDraft, OffsetSign, TimeOfDayDraft } from './definition.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
+import type { DateDraft, TimeOfDayDraft } from './definition.ts'
 import {
   offsetDaysBound,
   timeOfDaySchema,
@@ -42,9 +42,6 @@ export interface MomentFormProps<T> {
 // The days of the week in the contract's order, Monday first.
 const WEEKDAYS = zWeekday.options
 
-// The sides of the date an offset counts on: before it, then after it.
-const SIGNS: OffsetSign[] = [-1, 1]
-
 // A date field as the picker holds it: its reference as text, which keeps a Custom field's key
 // apart from the birthday whatever the key.
 function pickerValue(field: DateFieldInput): string {
@@ -59,19 +56,13 @@ function pickedField(value: string | null): DateFieldInput | null {
   return parsed.success ? parsed.data : null
 }
 
-// The Workspace time zone (ADR 0057), which a Contact without a valid time zone of its own is read
-// in; undefined until the Workspace is read.
-function useWorkspaceZone(): string | undefined {
-  const { workspaceId } = workspaceRoute.useParams()
-  const workspaces = useQuery(getSiteWorkspacesListQueryOptions())
-  return workspaces.data?.find((w) => w.id === workspaceId)?.timezone
-}
-
 // The note under a moment's local time, which is read in each Contact's time zone: the Workspace
-// time zone a Contact without one is read in, once the Workspace is read.
+// time zone (ADR 0057) a Contact without a valid one of its own is read in, once the Workspace is
+// read.
 function useLocalTimeHint(): string | undefined {
   const { t } = useTranslation()
-  const zone = useWorkspaceZone()
+  const { workspaceId } = workspaceRoute.useParams()
+  const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
   return zone === undefined ? undefined : t(($) => $.automations.localTimeHint, { zone })
 }
 
@@ -113,16 +104,12 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
     schema: useDateSchema(datetimeFields),
     onEdit: onChange,
   })
-  const birthday = useSelector(form.store, (state) => state.values.field?.kind === 'birthday')
   const current = useSelector(form.store, (state) => state.values.field)
+  const birthday = current?.kind === 'birthday'
   const localTimeHint = useLocalTimeHint()
   const recurrences: Record<DateRecurrence, string> = {
     yearly: t(($) => $.automations.date.recurrence.yearly),
     once: t(($) => $.automations.date.recurrence.once),
-  }
-  const sides = {
-    before: t(($) => $.automations.date.direction.before),
-    after: t(($) => $.automations.date.direction.after),
   }
 
   return (
@@ -182,10 +169,10 @@ export function DateOccurrenceForm({ value, onChange }: MomentFormProps<DateDraf
             <field.SelectOfField<number>
               label={t(($) => $.automations.date.directionLabel)}
               allowDeselect={false}
-              data={SIGNS.map((sign) => ({
-                value: String(sign),
-                label: sign < 0 ? sides.before : sides.after,
-              }))}
+              data={[
+                { value: '-1', label: t(($) => $.automations.date.direction.before) },
+                { value: '1', label: t(($) => $.automations.date.direction.after) },
+              ]}
               toOption={(sign) => String(sign)}
               fromOption={(picked) => (Number(picked) < 0 ? -1 : 1)}
             />

@@ -25,7 +25,6 @@ import type {
 import {
   getSiteAutomationReportsGetQueryOptions,
   useSiteAutomationsUpdate,
-  useSiteAutomationsPublish,
   useSiteAutomationsRevert,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
@@ -60,6 +59,7 @@ import {
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
 import { useNodeErrors } from './nodeErrors.ts'
 import { PathPreview } from './PathPreview.tsx'
+import { usePublishAutomation } from './publishAutomation.ts'
 import { atDraftRows, refusalFields, refusalMessage, refusedNodes } from './refusedNodes.ts'
 import { useStepInfo } from './stepKinds.ts'
 import { StepPanel } from './StepPanel.tsx'
@@ -74,7 +74,6 @@ import {
   isUnsaved,
   storedOf,
 } from './submission.ts'
-import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 import { useRefusedNodes } from './useRefusedNodes.ts'
 import { useUnknownPaths } from './useUnknownPaths.ts'
@@ -187,20 +186,7 @@ export function AutomationBuilder({
       },
     },
   })
-  const handlePublishRefusal = usePublishRefusal(workspaceId)
-  const publish = useSiteAutomationsPublish({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
-      onError: (error) => {
-        if (!handlePublishRefusal(error)) {
-          actionFeedback.error(
-            error,
-            t(($) => $.alerts.automationStatusErrorTitle),
-          )
-        }
-      },
-    },
-  })
+  const publish = usePublishAutomation(workspaceId)
   const revert = useSiteAutomationsRevert({
     mutation: {
       onSuccess: (data) => {

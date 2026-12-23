@@ -72,8 +72,8 @@ function refusal(errors: Record<string, string[]>) {
 }
 
 // Each node a refusal is placed on, with the message it shows of the node and under its fields.
-function placed(error: unknown) {
-  const nodes = refusedNodes(error, SENT)
+function placed(error: unknown, sent: unknown = SENT) {
+  const nodes = refusedNodes(error, sent)
   return nodes && [...nodes].map(([node, { message, fields }]) => [node, message, fields])
 }
 
@@ -109,7 +109,7 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
     ...SENT,
     trigger: { kind: 'event', selection: { kind: 'customer', action: 'paid' } },
   }
-  const nodes = refusedNodes(
+  const nodes = placed(
     refusal({
       'trigger.cooldownHours': ['too long'],
       'trigger.selection.action': ['the event is empty'],
@@ -119,9 +119,7 @@ test("a refusal of an Event Trigger's part, an exit or the goal lands under the 
     sent,
   )
 
-  const placedFields =
-    nodes && [...nodes].map(([node, { message, fields }]) => [node, message, fields])
-  expect(placedFields).toEqual([
+  expect(nodes).toEqual([
     [
       TRIGGER_NODE_ID,
       null,
@@ -155,7 +153,7 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
       ],
     },
   }
-  const nodes = refusedNodes(
+  const nodes = placed(
     refusal({
       'steps.steps[0].value.key': ['blank'],
       'steps.steps[0].field': ['unknown'],
@@ -165,10 +163,9 @@ test("a Wait for event's awaited part and a Set field's write are the form's own
     sent,
   )
 
-  const placedFields = nodes && [...nodes].map(([node, { fields }]) => [node, fields])
-  expect(placedFields).toEqual([
-    [stepId(2), { key: ['blank'], field: ['unknown'] }],
-    [stepId(3), { 'matchers[0].selection.action': ['blank'], timeoutSeconds: ['too short'] }],
+  expect(nodes).toEqual([
+    [stepId(2), null, { key: ['blank'], field: ['unknown'] }],
+    [stepId(3), null, { 'matchers[0].selection.action': ['blank'], timeoutSeconds: ['too short'] }],
   ])
 })
 

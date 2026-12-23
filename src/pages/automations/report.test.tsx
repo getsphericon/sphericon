@@ -45,6 +45,8 @@ import {
   TIMESTAMPS,
   workspace,
   DEFAULT_STYLE,
+  eventTrigger,
+  liveAutomation,
 } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
@@ -64,33 +66,7 @@ const WAIT_DUE = '2026-03-20T09:30:00Z'
 
 test('shows the automation and the contacts enrolled in it', async () => {
   worker.use(
-    getSiteAutomationsGetMockHandler({
-      archivedAt: null,
-      id: testId(1),
-      name: 'Welcome series',
-      publicName: 'Welcome messages',
-      counts: null,
-      holdReason: null,
-      activityState: 'active',
-      topicId: null,
-      live: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'system', action: 'contact.created' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: { id: stepId(1), steps: [] },
-      },
-      publicationDecision: 'nothingToPublish',
-      draft: null,
-      revision: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
       revenue: { reportingCurrency: 'USD', orders: 0, amount: 0 },
@@ -147,33 +123,7 @@ test('shows the automation and the contacts enrolled in it', async () => {
 
 test('shows the revenue, the opens, the clicks and the clicked links of the automation', async () => {
   worker.use(
-    getSiteAutomationsGetMockHandler({
-      archivedAt: null,
-      id: testId(1),
-      name: 'Welcome series',
-      publicName: 'Welcome messages',
-      counts: null,
-      holdReason: null,
-      activityState: 'active',
-      topicId: null,
-      live: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'system', action: 'contact.created' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: { id: stepId(1), steps: [] },
-      },
-      publicationDecision: 'nothingToPublish',
-      draft: null,
-      revision: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
     getSiteAutomationReportsGetMockHandler({
       channels: [
         {
@@ -284,33 +234,7 @@ const NO_CURRENCY = { reportingCurrency: null, orders: 0, amount: 0 }
 
 test('hides the revenue per recipient with the revenue until the reporting currency is set', async () => {
   worker.use(
-    getSiteAutomationsGetMockHandler({
-      archivedAt: null,
-      id: testId(1),
-      name: 'Welcome series',
-      publicName: 'Welcome messages',
-      counts: null,
-      holdReason: null,
-      activityState: 'active',
-      topicId: null,
-      live: {
-        number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'system', action: 'contact.created' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
-        exitEvents: [],
-        goalEvent: null,
-        steps: { id: stepId(1), steps: [] },
-      },
-      publicationDecision: 'nothingToPublish',
-      draft: null,
-      revision: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
       channels: [{ channel: 'telegram', clicks: 1, unsubscribed: 0 }],
@@ -349,13 +273,7 @@ const PENDING: SiteAutomationResource = {
   topicId: null,
   live: {
     number: 1,
-    trigger: {
-      kind: 'event' as const,
-      selection: { kind: 'customer' as const, action: 'signup' },
-      entryPolicy: 'once' as const,
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('signup'),
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
@@ -363,13 +281,7 @@ const PENDING: SiteAutomationResource = {
   publicationDecision: 'publish',
   draft: {
     number: 2,
-    trigger: {
-      kind: 'event' as const,
-      selection: { kind: 'customer' as const, action: 'signup' },
-      entryPolicy: 'once' as const,
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('signup'),
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [{ id: stepId(11), type: 'wait', seconds: 60 }] },
@@ -478,13 +390,7 @@ test('shows what the live version does, its exit and goal events included, not t
       ...PENDING,
       live: {
         number: 1,
-        trigger: {
-          kind: 'event' as const,
-          selection: { kind: 'customer' as const, action: 'signup' },
-          entryPolicy: 'once' as const,
-          cooldownHours: 1,
-          enrollmentKey: '',
-        },
+        trigger: eventTrigger('signup'),
         exitEvents: [{ selection: { kind: 'customer', action: 'account_closed' } }],
         goalEvent: { selection: { kind: 'customer', action: 'course_started' } },
         steps: {
@@ -890,13 +796,7 @@ test('the period picked shows the results of that period', async () => {
 test('shows what each send step sent, skipped by reason, has waiting by cause and earned per recipient, by its id across versions, named by the live version', async () => {
   const live = {
     number: 2,
-    trigger: {
-      kind: 'event' as const,
-      selection: { kind: 'customer' as const, action: 'signup' },
-      entryPolicy: 'once' as const,
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('signup'),
     exitEvents: [],
     goalEvent: null,
     steps: {
@@ -928,10 +828,8 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
   }
   worker.use(
     getSiteAutomationsGetMockHandler({
-      ...PENDING,
+      ...PUBLISHED,
       live,
-      publicationDecision: 'nothingToPublish',
-      draft: null,
     }),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
@@ -1065,13 +963,7 @@ test('shows what each send step sent, skipped by reason, has waiting by cause an
 test('shows what each Set field, Notify, Enroll and Record opt-out step did and skipped, every reason in words', async () => {
   const live = {
     number: 1,
-    trigger: {
-      kind: 'event' as const,
-      selection: { kind: 'customer' as const, action: 'signup' },
-      entryPolicy: 'once' as const,
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('signup'),
     exitEvents: [],
     goalEvent: null,
     steps: {
@@ -1096,10 +988,8 @@ test('shows what each Set field, Notify, Enroll and Record opt-out step did and 
   }
   worker.use(
     getSiteAutomationsGetMockHandler({
-      ...PENDING,
+      ...PUBLISHED,
       live,
-      publicationDecision: 'nothingToPublish',
-      draft: null,
     }),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
@@ -1215,10 +1105,8 @@ const NESTED_LIVE: AutomationVersion = {
 test('the live version lists its Steps inside forks, and the report names them', async () => {
   worker.use(
     getSiteAutomationsGetMockHandler({
-      ...PENDING,
+      ...PUBLISHED,
       live: NESTED_LIVE,
-      publicationDecision: 'nothingToPublish',
-      draft: null,
     }),
     getSiteAutomationReportsGetMockHandler({
       ...NO_AUTOMATION_REPORT,
@@ -1266,10 +1154,8 @@ test('the live version lists its Steps inside forks, and the report names them',
 test('an email Step inside a fork shows the missing postal address', async () => {
   worker.use(
     getSiteAutomationsGetMockHandler({
-      ...PENDING,
+      ...PUBLISHED,
       live: NESTED_LIVE,
-      publicationDecision: 'nothingToPublish',
-      draft: null,
     }),
     getSiteAutomationReportsGetMockHandler(NO_AUTOMATION_REPORT),
     getSiteEnrollmentsListMockHandler(page([])),

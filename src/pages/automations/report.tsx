@@ -13,7 +13,6 @@ import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import type { AutomationVersion } from '../../generated/site-orval/models.ts'
 import {
-  useSiteAutomationsPublish,
   useSiteAutomationsRevert,
   getSiteAutomationsGetSuspenseQueryOptions,
   getSiteEnrollmentsListSuspenseQueryOptions,
@@ -31,8 +30,8 @@ import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { storedSteps } from './definition.ts'
 import { EnrollmentStatus } from './EnrollmentStatus.tsx'
+import { usePublishAutomation } from './publishAutomation.ts'
 import { useStepLabel } from './stepLabel.ts'
-import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The Integration a send step sends through, by name (its id until the name loads), and said to
@@ -162,22 +161,8 @@ function AutomationReportContent() {
   // Publish asks first, with the review of the draft (ADR 0132) and the lint's warnings of the
   // armed version's email steps (ADR 0188).
   const publishReview = usePublishReview()
-  const publishRefusal = usePublishRefusal(workspaceId)
   const actionFeedback = useMutationFeedback()
-  const publishDraft = useSiteAutomationsPublish({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
-      onError: (error) => {
-        if (publishRefusal(error)) {
-          return
-        }
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.automationStatusErrorTitle),
-        )
-      },
-    },
-  })
+  const publishDraft = usePublishAutomation(workspaceId)
   const revertDraft = useSiteAutomationsRevert({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationReverted)),

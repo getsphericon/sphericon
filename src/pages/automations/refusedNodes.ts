@@ -1,4 +1,4 @@
-import { isPlainObject, mapKeys } from 'es-toolkit'
+import { isPlainObject, mapKeys, omitBy } from 'es-toolkit'
 import { toPath } from 'es-toolkit/compat'
 
 import { getSiteError } from '../../utils/apiErrors.ts'
@@ -104,7 +104,7 @@ export function atDraftRows(
 // The message a node's refusal says of the node on the canvas: its own, else the first of its
 // fields'; null for a node not refused.
 export function refusalMessage(refusal: NodeRefusal | undefined): string | null {
-  return refusal?.message ?? Object.values(refusal?.fields ?? {})[0]?.[0] ?? null
+  return refusal?.message ?? Object.values(refusalFields(refusal))[0]?.[0] ?? null
 }
 
 // The messages of a node's refusal about the fields of its panel's form.
@@ -123,9 +123,7 @@ export function withoutRefusedField(
   if (field === null) {
     return null
   }
-  const fields = Object.fromEntries(
-    Object.entries(refusal.fields).filter(([name]) => !overlap(name, field)),
-  )
+  const fields = omitBy(refusal.fields, (_, name) => overlap(name, field))
   return Object.keys(fields).length === 0 ? null : { ...refusal, message: null, fields }
 }
 
@@ -140,9 +138,7 @@ export function withUnplaced(
   return {
     ...refusal,
     message: refusal.message ?? first ?? null,
-    fields: Object.fromEntries(
-      Object.entries(refusal.fields).filter(([name]) => !Object.hasOwn(unplaced, name)),
-    ),
+    fields: omitBy(refusal.fields, (_, name) => Object.hasOwn(unplaced, name)),
   }
 }
 

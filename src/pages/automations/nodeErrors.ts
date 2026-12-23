@@ -126,11 +126,6 @@ export function useNodeErrors(flow: Flow): NodeError[] {
     }
   }
 
-  const momentError = <T extends DateDraft | TimeOfDayDraft>(
-    schema: z.ZodType<unknown, T>,
-    draft: T,
-  ): string | null => draftError(schema, draft, labels)
-
   const stepError = (root: FlowPath, step: FlowStep): string | null => {
     switch (step.kind) {
       case 'wait_for_event':
@@ -155,8 +150,8 @@ export function useNodeErrors(flow: Flow): NodeError[] {
       }
       case 'wait_until':
         return step.draft.form === 'date'
-          ? momentError(dateSchema, step.draft.date)
-          : momentError(timeOfDaySchema, step.draft.timeOfDay)
+          ? draftError(dateSchema, step.draft.date, labels)
+          : draftError(timeOfDaySchema, step.draft.timeOfDay, labels)
       // A send Step's panel has no rule of its own (StepForms.tsx); an End and a kept Step have no
       // panel to edit.
       case 'email':
@@ -172,7 +167,7 @@ export function useNodeErrors(flow: Flow): NodeError[] {
   // A filter of the Trigger, an exit or the goal still being typed is the Trigger node's: its
   // controls say which test lacks what (useFilterErrors).
   const triggerError =
-    (flow.trigger.kind === 'date' ? momentError(dateSchema, flow.trigger.date) : null) ??
+    (flow.trigger.kind === 'date' ? draftError(dateSchema, flow.trigger.date, labels) : null) ??
     (definitionOf(flow).filterIncomplete ? t(($) => $.automations.triggerFilterIncomplete) : null)
   return [
     ...(triggerError === null ? [] : [{ id: TRIGGER_NODE_ID, message: triggerError }]),
