@@ -101,23 +101,45 @@ model FormAudienceRefusalInput {
   visitorId: string;
 }
 
-model FormProof {
+/** The signed times of a challenge, in Unix milliseconds. */
+model FormChallengeData {
+  issuedAt: int64;
+  expiresAt: int64;
+}
+
+/** The parameters of an ALTCHA v2 challenge, as ALTCHA names them. */
+model FormChallengeParameters {
   algorithm: string;
+  nonce: string;
   salt: string;
-  challenge: string;
+  cost: integer;
+  keyLength: integer;
+  keyPrefix: string;
+  data: FormChallengeData;
+}
+
+/** An ALTCHA v2 challenge. */
+model FormSignedChallenge {
+  parameters: FormChallengeParameters;
   signature: string;
-  number: int64;
 }
 
 model FormChallenge {
-  algorithm: string;
-  salt: string;
-  challenge: string;
-  signature: string;
-  maxNumber: int64;
+  ...FormSignedChallenge;
 
   /** Seconds from its issue until the challenge expires. */
   expiresIn: int64;
+}
+
+model FormSolution {
+  counter: integer;
+  derivedKey: string;
+}
+
+/** A solved challenge: an ALTCHA v2 payload. */
+model FormProof {
+  challenge: FormSignedChallenge;
+  solution: FormSolution;
 }
 
 /**

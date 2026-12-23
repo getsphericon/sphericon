@@ -1,7 +1,7 @@
 # The Analytics store's image (ADR 0347, Enterprise: ee/LICENSE). DuckDB needs cgo, so the store is
 # built in its own module (ee/analyticsstore) on glibc, apart from the static main binary and its
 # image, which never link it.
-FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS build
+FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51c45b38844341e4e50 AS build
 
 WORKDIR /src
 COPY go.mod go.sum ./
@@ -12,7 +12,7 @@ RUN cd ee/analyticsstore && go mod download
 RUN cd ee/analyticsstore && CGO_ENABLED=1 go build -trimpath -ldflags "-s -w" -o /analytics-store ./cmd/analytics-store \
     && mkdir -p /data
 
-FROM gcr.io/distroless/cc-debian12@sha256:e5d81ddde149641e2a9ba55be4545bc125c67de07508b03ba4c22e6eb0ded5aa
+FROM gcr.io/distroless/cc-debian13@sha256:d3060f1f46d2e4b2e11b5dfc1244df4402ec9f3e3cc2ecca5eae6bd1ee76890a
 COPY LICENSE LICENSING.md /usr/share/licenses/sphericon/
 COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
 COPY --from=build /analytics-store /analytics-store

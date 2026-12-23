@@ -168,28 +168,15 @@ func (s *FormAudienceRefusalInput) SetVisitorID(val string) {
 
 // Ref: #/components/schemas/FormChallenge
 type FormChallenge struct {
-	Algorithm string `json:"algorithm"`
-	Salt      string `json:"salt"`
-	Challenge string `json:"challenge"`
-	Signature string `json:"signature"`
-	MaxNumber int64  `json:"maxNumber"`
+	Parameters FormChallengeParameters `json:"parameters"`
+	Signature  string                  `json:"signature"`
 	// Seconds from its issue until the challenge expires.
 	ExpiresIn int64 `json:"expiresIn"`
 }
 
-// GetAlgorithm returns the value of Algorithm.
-func (s *FormChallenge) GetAlgorithm() string {
-	return s.Algorithm
-}
-
-// GetSalt returns the value of Salt.
-func (s *FormChallenge) GetSalt() string {
-	return s.Salt
-}
-
-// GetChallenge returns the value of Challenge.
-func (s *FormChallenge) GetChallenge() string {
-	return s.Challenge
+// GetParameters returns the value of Parameters.
+func (s *FormChallenge) GetParameters() FormChallengeParameters {
+	return s.Parameters
 }
 
 // GetSignature returns the value of Signature.
@@ -197,29 +184,14 @@ func (s *FormChallenge) GetSignature() string {
 	return s.Signature
 }
 
-// GetMaxNumber returns the value of MaxNumber.
-func (s *FormChallenge) GetMaxNumber() int64 {
-	return s.MaxNumber
-}
-
 // GetExpiresIn returns the value of ExpiresIn.
 func (s *FormChallenge) GetExpiresIn() int64 {
 	return s.ExpiresIn
 }
 
-// SetAlgorithm sets the value of Algorithm.
-func (s *FormChallenge) SetAlgorithm(val string) {
-	s.Algorithm = val
-}
-
-// SetSalt sets the value of Salt.
-func (s *FormChallenge) SetSalt(val string) {
-	s.Salt = val
-}
-
-// SetChallenge sets the value of Challenge.
-func (s *FormChallenge) SetChallenge(val string) {
-	s.Challenge = val
+// SetParameters sets the value of Parameters.
+func (s *FormChallenge) SetParameters(val FormChallengeParameters) {
+	s.Parameters = val
 }
 
 // SetSignature sets the value of Signature.
@@ -227,14 +199,118 @@ func (s *FormChallenge) SetSignature(val string) {
 	s.Signature = val
 }
 
-// SetMaxNumber sets the value of MaxNumber.
-func (s *FormChallenge) SetMaxNumber(val int64) {
-	s.MaxNumber = val
-}
-
 // SetExpiresIn sets the value of ExpiresIn.
 func (s *FormChallenge) SetExpiresIn(val int64) {
 	s.ExpiresIn = val
+}
+
+// The signed times of a challenge, in Unix milliseconds.
+// Ref: #/components/schemas/FormChallengeData
+type FormChallengeData struct {
+	IssuedAt  int64 `json:"issuedAt"`
+	ExpiresAt int64 `json:"expiresAt"`
+}
+
+// GetIssuedAt returns the value of IssuedAt.
+func (s *FormChallengeData) GetIssuedAt() int64 {
+	return s.IssuedAt
+}
+
+// GetExpiresAt returns the value of ExpiresAt.
+func (s *FormChallengeData) GetExpiresAt() int64 {
+	return s.ExpiresAt
+}
+
+// SetIssuedAt sets the value of IssuedAt.
+func (s *FormChallengeData) SetIssuedAt(val int64) {
+	s.IssuedAt = val
+}
+
+// SetExpiresAt sets the value of ExpiresAt.
+func (s *FormChallengeData) SetExpiresAt(val int64) {
+	s.ExpiresAt = val
+}
+
+// The parameters of an ALTCHA v2 challenge, as ALTCHA names them.
+// Ref: #/components/schemas/FormChallengeParameters
+type FormChallengeParameters struct {
+	Algorithm string            `json:"algorithm"`
+	Nonce     string            `json:"nonce"`
+	Salt      string            `json:"salt"`
+	Cost      int               `json:"cost"`
+	KeyLength int               `json:"keyLength"`
+	KeyPrefix string            `json:"keyPrefix"`
+	Data      FormChallengeData `json:"data"`
+}
+
+// GetAlgorithm returns the value of Algorithm.
+func (s *FormChallengeParameters) GetAlgorithm() string {
+	return s.Algorithm
+}
+
+// GetNonce returns the value of Nonce.
+func (s *FormChallengeParameters) GetNonce() string {
+	return s.Nonce
+}
+
+// GetSalt returns the value of Salt.
+func (s *FormChallengeParameters) GetSalt() string {
+	return s.Salt
+}
+
+// GetCost returns the value of Cost.
+func (s *FormChallengeParameters) GetCost() int {
+	return s.Cost
+}
+
+// GetKeyLength returns the value of KeyLength.
+func (s *FormChallengeParameters) GetKeyLength() int {
+	return s.KeyLength
+}
+
+// GetKeyPrefix returns the value of KeyPrefix.
+func (s *FormChallengeParameters) GetKeyPrefix() string {
+	return s.KeyPrefix
+}
+
+// GetData returns the value of Data.
+func (s *FormChallengeParameters) GetData() FormChallengeData {
+	return s.Data
+}
+
+// SetAlgorithm sets the value of Algorithm.
+func (s *FormChallengeParameters) SetAlgorithm(val string) {
+	s.Algorithm = val
+}
+
+// SetNonce sets the value of Nonce.
+func (s *FormChallengeParameters) SetNonce(val string) {
+	s.Nonce = val
+}
+
+// SetSalt sets the value of Salt.
+func (s *FormChallengeParameters) SetSalt(val string) {
+	s.Salt = val
+}
+
+// SetCost sets the value of Cost.
+func (s *FormChallengeParameters) SetCost(val int) {
+	s.Cost = val
+}
+
+// SetKeyLength sets the value of KeyLength.
+func (s *FormChallengeParameters) SetKeyLength(val int) {
+	s.KeyLength = val
+}
+
+// SetKeyPrefix sets the value of KeyPrefix.
+func (s *FormChallengeParameters) SetKeyPrefix(val string) {
+	s.KeyPrefix = val
+}
+
+// SetData sets the value of Data.
+func (s *FormChallengeParameters) SetData(val FormChallengeData) {
+	s.Data = val
 }
 
 // Ref: #/components/schemas/FormConfig
@@ -705,63 +781,31 @@ func (s *FormPreviewInput) SetToken(val string) {
 	s.Token = val
 }
 
+// A solved challenge: an ALTCHA v2 payload.
 // Ref: #/components/schemas/FormProof
 type FormProof struct {
-	Algorithm string `json:"algorithm"`
-	Salt      string `json:"salt"`
-	Challenge string `json:"challenge"`
-	Signature string `json:"signature"`
-	Number    int64  `json:"number"`
-}
-
-// GetAlgorithm returns the value of Algorithm.
-func (s *FormProof) GetAlgorithm() string {
-	return s.Algorithm
-}
-
-// GetSalt returns the value of Salt.
-func (s *FormProof) GetSalt() string {
-	return s.Salt
+	Challenge FormSignedChallenge `json:"challenge"`
+	Solution  FormSolution        `json:"solution"`
 }
 
 // GetChallenge returns the value of Challenge.
-func (s *FormProof) GetChallenge() string {
+func (s *FormProof) GetChallenge() FormSignedChallenge {
 	return s.Challenge
 }
 
-// GetSignature returns the value of Signature.
-func (s *FormProof) GetSignature() string {
-	return s.Signature
-}
-
-// GetNumber returns the value of Number.
-func (s *FormProof) GetNumber() int64 {
-	return s.Number
-}
-
-// SetAlgorithm sets the value of Algorithm.
-func (s *FormProof) SetAlgorithm(val string) {
-	s.Algorithm = val
-}
-
-// SetSalt sets the value of Salt.
-func (s *FormProof) SetSalt(val string) {
-	s.Salt = val
+// GetSolution returns the value of Solution.
+func (s *FormProof) GetSolution() FormSolution {
+	return s.Solution
 }
 
 // SetChallenge sets the value of Challenge.
-func (s *FormProof) SetChallenge(val string) {
+func (s *FormProof) SetChallenge(val FormSignedChallenge) {
 	s.Challenge = val
 }
 
-// SetSignature sets the value of Signature.
-func (s *FormProof) SetSignature(val string) {
-	s.Signature = val
-}
-
-// SetNumber sets the value of Number.
-func (s *FormProof) SetNumber(val int64) {
-	s.Number = val
+// SetSolution sets the value of Solution.
+func (s *FormProof) SetSolution(val FormSolution) {
+	s.Solution = val
 }
 
 // Ref: #/components/schemas/FormPublicAudience
@@ -848,6 +892,59 @@ func (s *FormResponseContext) SetEntryReferrer(val OptString) {
 // SetEntryCampaign sets the value of EntryCampaign.
 func (s *FormResponseContext) SetEntryCampaign(val OptFormEntryCampaign) {
 	s.EntryCampaign = val
+}
+
+// An ALTCHA v2 challenge.
+// Ref: #/components/schemas/FormSignedChallenge
+type FormSignedChallenge struct {
+	Parameters FormChallengeParameters `json:"parameters"`
+	Signature  string                  `json:"signature"`
+}
+
+// GetParameters returns the value of Parameters.
+func (s *FormSignedChallenge) GetParameters() FormChallengeParameters {
+	return s.Parameters
+}
+
+// GetSignature returns the value of Signature.
+func (s *FormSignedChallenge) GetSignature() string {
+	return s.Signature
+}
+
+// SetParameters sets the value of Parameters.
+func (s *FormSignedChallenge) SetParameters(val FormChallengeParameters) {
+	s.Parameters = val
+}
+
+// SetSignature sets the value of Signature.
+func (s *FormSignedChallenge) SetSignature(val string) {
+	s.Signature = val
+}
+
+// Ref: #/components/schemas/FormSolution
+type FormSolution struct {
+	Counter    int    `json:"counter"`
+	DerivedKey string `json:"derivedKey"`
+}
+
+// GetCounter returns the value of Counter.
+func (s *FormSolution) GetCounter() int {
+	return s.Counter
+}
+
+// GetDerivedKey returns the value of DerivedKey.
+func (s *FormSolution) GetDerivedKey() string {
+	return s.DerivedKey
+}
+
+// SetCounter sets the value of Counter.
+func (s *FormSolution) SetCounter(val int) {
+	s.Counter = val
+}
+
+// SetDerivedKey sets the value of DerivedKey.
+func (s *FormSolution) SetDerivedKey(val string) {
+	s.DerivedKey = val
 }
 
 // Ref: #/components/schemas/FormSubmission

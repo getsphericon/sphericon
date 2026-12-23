@@ -153,8 +153,6 @@ minimumReleaseAgeExclude:
   - '@tanstack/table-core@9.3.3'
   - orval@8.55.0
   - shiki@4.7.0
-# Transitive dependencies of the build tooling that an advisory has fixed; pnpm picks the fixed
-# release whichever package asks for them.
 overrides:
   # BlockNote 0.58.0 declares Mantine ^8.3.11 || ^9.0.2 as its peer, and the app is on Mantine 10
   # (#2279): the Email blocks editor takes BlockNote's Mantine view on 10 all the same (`-0` takes
@@ -170,12 +168,6 @@ overrides:
   '@rjsf/mantine>@mantine/dates:peer': '^10.0.0-0'
   # TypeDoc uses the legacy compiler API internally. Project type checks run on TypeScript 7.
   'typedoc>typescript:peer': '-'
-  undici: '>=7.29.1'
-  js-yaml: '>=5.4.1'
-  esbuild: '>=0.28.1'
-  happy-dom: '>=21.0.4'
-  # The 11 line only: TypeDoc needs 10's API (matchOne), and osv-scanner.toml says why 10 stands.
-  'minimatch@^11': '^11.0.10'
 permissions:
   '@tanstack/react-router':
     skills: true
@@ -205,7 +197,7 @@ patchedDependencies:
   # circular references). Drop it once the bus serializes a cyclic event itself:
   # https://github.com/TanStack/devtools/pull/690
   '@tanstack/devtools-event-bus@0.4.3': patches/@tanstack__devtools-event-bus@0.4.3.patch
-  # Support js-yaml 5 and keep recursive Zod schemas typed across references.
+  # Keep recursive Zod schemas typed across references.
   orval@8.55.0: patches/orval@8.55.0.patch
   # A hidden Activity deleted while a child of it waits for data throws an unhandled rejection when the
   # data arrives (Mantine renders one for a closed `keepMounted` Popover or Transition); the patch is

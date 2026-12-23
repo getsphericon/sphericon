@@ -4,7 +4,7 @@ import { page } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
-import { formTestDocument, signupFields } from './formTestDocument.ts'
+import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormAudienceGrantInput } from './generated/forms/models.ts'
 import { getTrackerConsent, identify, initTracking, setTrackerConsent } from './index.ts'
 
@@ -52,15 +52,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
       'https://track.example/collect/identify',
       () => new HttpResponse(null, { status: 204 }),
     ),
-    http.get('/forms/challenge', () =>
-      HttpResponse.json({
-        algorithm: 'SHA-256',
-        salt: 'test',
-        challenge: '590c9f8430c7435807df8ba9a476e3f1295d46ef210f6efae2043a4c085a569e',
-        signature: 'test',
-        maxNumber: 0,
-      }),
-    ),
+    http.get('/forms/challenge', formChallenge),
     http.post<never, { version: string; visitorId: string }>(
       '/forms/submissions',
       async ({ request }) => {

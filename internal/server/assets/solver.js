@@ -19,31 +19,118 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTI
 USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v1/helpers.js
-var e = new TextEncoder();
-async function t(t, n) {
-	return crypto.subtle.digest(t.toUpperCase(), typeof n == "string" ? e.encode(n) : new Uint8Array(n));
+function e(e, t) {
+	if (t.length > e.length) return !1;
+	for (let n = 0; n < t.length; n++) if (e[n] !== t[n]) return !1;
+	return !0;
 }
-async function n(e, n) {
-	return function(e) {
-		return [...new Uint8Array(e)].map((e) => e.toString(16).padStart(2, "0")).join("");
-	}(await t(e, n));
+function t(e) {
+	return Array.from(new Uint8Array(e)).map((e) => e.toString(16).padStart(2, "0")).join("");
 }
-// ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v1/index.js
-function r(e, t, r = "SHA-256", i = 1e6, a = 0) {
-	let o = new AbortController(), s = Date.now();
+function n(e, t) {
+	let n = new Uint8Array(e.length + t.length);
+	return n.set(e, 0), n.set(t, e.length), n;
+}
+function r(e) {
+	if (e.length % 2 != 0) throw Error(`Hex string must have an even length. Got: ${e}`);
+	if (!/^[0-9a-fA-F]*$/.test(e)) throw Error("Hex string contains non-hex characters.");
+	let t = new Uint8Array(e.length / 2);
+	for (let n = 0; n < t.length; n++) t[n] = parseInt(e.substring(n * 2, n * 2 + 2), 16);
+	return t;
+}
+async function i(e) {
+	await new Promise((t) => setTimeout(t, e));
+}
+// ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v2/types.js
+var a;
+{
+	let e = a ||= {};
+	e.SHA_256 = "SHA-256", e.SHA_384 = "SHA-384", e.SHA_512 = "SHA-512";
+}
+var o;
+{
+	let e = o ||= {};
+	e.CODE = "code", e.ERROR = "error", e.VERIFIED = "verified", e.VERIFYING = "verifying", e.UNVERIFIED = "unverified", e.EXPIRED = "expired";
+}
+Object.values(a);
+var s = {
+	string: 2 ** 53 - 1,
+	uint32: 0xffffffff
+};
+function c(e, t) {
+	return Number.isInteger(e) && e >= 0 && e <= s[t];
+}
+var l = class {
+	nonce;
+	mode;
+	COUNTER_BYTES = 4;
+	buffer;
+	dataView;
+	encoder = new TextEncoder();
+	constructor(e, t = "uint32") {
+		this.nonce = e, this.mode = t, this.buffer = new Uint8Array(this.nonce.length + this.COUNTER_BYTES), this.buffer.set(this.nonce, 0), this.dataView = new DataView(this.buffer.buffer);
+	}
+	setCounter(e) {
+		if (!c(e, this.mode)) throw RangeError(`counter must be an integer from 0 to ${s[this.mode]}. Got: ${e}`);
+		return this.mode === "string" ? n(this.nonce, this.encoder.encode(e.toString())) : (this.dataView.setUint32(this.nonce.length, e, !1), this.buffer);
+	}
+};
+function u(e, t) {
+	if (typeof e != "string" || !/^[0-9a-fA-F]+$/.test(e)) throw Error("keyPrefix must be a non-empty hex string.");
+	if (e.length > t * 2) throw Error(`keyPrefix (${e.length} hex characters) must not be longer than the key (keyLength: ${t} bytes).`);
+}
+async function d(n) {
+	let { challenge: a, controller: o, counterMode: s = "uint32", counterStart: c = 0, counterStep: d = 1, deriveKey: f, timeout: p = 9e4 } = n, { nonce: m, keyLength: h = 32, keyPrefix: g, salt: _ } = a.parameters;
+	u(g, h);
+	let v = r(m), y = r(_), b = g.toLowerCase(), x = g.length % 2 == 0 ? r(g) : null, S = new l(v, s), C = performance.now(), w = c, T = 0, E = "", D = C;
+	for (;;) {
+		if (o?.signal.aborted || p && T % 10 == 0 && performance.now() - C > p) return null;
+		let { derivedKey: n } = await f(a.parameters, y, S.setCounter(w));
+		if (T % 10 == 0 && performance.now() - D > 200 && (await i(0), D = performance.now()), x ? e(n, x) : t(n).startsWith(b)) {
+			E = t(n);
+			break;
+		}
+		w += d, T += 1;
+	}
 	return {
-		promise: (async () => {
-			for (let c = a; c <= i; c += 1) {
-				if (o.signal.aborted) return null;
-				if (await n(r, t + c) === e) return {
-					number: c,
-					took: Date.now() - s
-				};
-			}
-			return null;
-		})(),
-		controller: o
+		counter: w,
+		derivedKey: E,
+		time: function(e) {
+			return Math.floor((performance.now() - e) * 10) / 10;
+		}(C)
 	};
 }
-export { r as solveChallenge };
+[...Object.values(a)];
+// ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v2/algorithms/web/sha.js
+async function f(e, t, r) {
+	let { algorithm: i, keyLength: a = 32 } = e;
+	{
+		let e = i, t = [
+			"SHA-256",
+			"SHA-384",
+			"SHA-512"
+		];
+		if (!t.includes(e)) throw Error(`Unsupported algorithm: ${String(e)}. Expected one of: ${t.join(", ")}.`);
+	}
+	let o = Math.max(1, e.cost), s = n(t, r);
+	for (let e = 0; e < o; e++) s = new Uint8Array(await crypto.subtle.digest(i, s));
+	return {
+		parameters: {},
+		derivedKey: s.slice(0, a)
+	};
+}
+// src/formSolver.ts
+async function p({ parameters: e, signature: t }) {
+	let n = { ...e.data };
+	return d({
+		challenge: {
+			signature: t,
+			parameters: {
+				...e,
+				data: n
+			}
+		},
+		deriveKey: f
+	});
+}
+export { p as solveChallenge };

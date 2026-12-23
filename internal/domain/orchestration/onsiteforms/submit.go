@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -52,7 +51,7 @@ func (*EmailTypoError) Error() string { return "onsiteforms: email address needs
 type Submission struct {
 	Filling
 
-	Proof         altcha.Payload
+	Proof         Proof
 	VisitorID     string
 	Email         string
 	ReviewedEmail string

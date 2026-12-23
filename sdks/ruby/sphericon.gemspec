@@ -10,6 +10,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   %w[abstractions faraday serialization_form serialization_json serialization_multipart serialization_text].each do |component|
-    spec.add_dependency "microsoft_kiota_#{component}", "~> 0.26.0"
+    spec.add_dependency "microsoft_kiota_#{component}", "~> 0.27.0"
   end
 end

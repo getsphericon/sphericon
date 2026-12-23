@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nyaruka/phonenumbers"
+	"github.com/nyaruka/phonenumbers/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -85,10 +85,18 @@ func exampleNumbers() []string {
 	var out []string
 	for region := range phonenumbers.GetSupportedRegions() {
 		for _, kind := range []phonenumbers.PhoneNumberType{phonenumbers.FIXED_LINE, phonenumbers.MOBILE} {
-			if n := phonenumbers.GetExampleNumberForType(region, kind); n != nil {
+			if n := phonenumbers.GetExampleNumberForTypeInRegion(region, kind); n != nil {
 				out = append(out, phonenumbers.Format(n, phonenumbers.E164))
 			}
 		}
 	}
 	return out
+}
+
+// Micronesia is one country with zones of its own at the calling code, and the library has no example
+// there of a number that belongs to no place: a number keeps the zone its prefix maps to.
+func TestAMicronesianNumberIsInTheZoneOfItsState(t *testing.T) {
+	assert.Equal(t, []string{"Pacific/Truk"}, phone.Zones("+6913501234"))
+	assert.Equal(t, []string{"Pacific/Ponape"}, phone.Zones("+6913201234"))
+	assert.Equal(t, []string{"Pacific/Kosrae"}, phone.Zones("+6913701234"))
 }

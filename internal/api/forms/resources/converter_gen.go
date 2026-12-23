@@ -5,7 +5,6 @@ package resources
 
 import (
 	"fmt"
-	altchalibgo "github.com/altcha-org/altcha-lib-go"
 	forms "github.com/getsphericon/sphericon/gen/forms"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	onsiteformdef "github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
@@ -29,13 +28,21 @@ func (c *ConverterImpl) Audience(source onsiteforms.PublicAudience) forms.FormPu
 }
 func (c *ConverterImpl) Challenge(source onsiteforms.Challenge) forms.FormChallenge {
 	var formsapiFormChallenge forms.FormChallenge
-	formsapiFormChallenge.Algorithm = source.Signed.Algorithm
-	formsapiFormChallenge.Salt = source.Signed.Salt
-	formsapiFormChallenge.Challenge = source.Signed.Challenge
-	formsapiFormChallenge.Signature = source.Signed.Signature
-	formsapiFormChallenge.MaxNumber = source.Signed.MaxNumber
+	formsapiFormChallenge.Parameters = c.ChallengeParameters(source.SignedChallenge)
+	formsapiFormChallenge.Signature = source.SignedChallenge.Signature
 	formsapiFormChallenge.ExpiresIn = source.ExpiresIn
 	return formsapiFormChallenge
+}
+func (c *ConverterImpl) ChallengeParameters(source onsiteforms.SignedChallenge) forms.FormChallengeParameters {
+	var formsapiFormChallengeParameters forms.FormChallengeParameters
+	formsapiFormChallengeParameters.Algorithm = source.Algorithm
+	formsapiFormChallengeParameters.Nonce = source.Nonce
+	formsapiFormChallengeParameters.Salt = source.Salt
+	formsapiFormChallengeParameters.Cost = source.Cost
+	formsapiFormChallengeParameters.KeyLength = source.KeyLength
+	formsapiFormChallengeParameters.KeyPrefix = source.KeyPrefix
+	formsapiFormChallengeParameters.Data = c.onsiteformsSignedChallengeToFormsapiFormChallengeData(source)
+	return formsapiFormChallengeParameters
 }
 func (c *ConverterImpl) Device(source forms.SiteOnsiteFormDevice) onsiteformdef.FigureDevice {
 	var onsiteformdefFigureDevice onsiteformdef.FigureDevice
@@ -100,14 +107,12 @@ func (c *ConverterImpl) PreviewContent(source onsiteforms.PreviewContent) forms.
 	formsapiFormPreviewContent.Content = formDocument(source.Content)
 	return formsapiFormPreviewContent
 }
-func (c *ConverterImpl) Proof(source forms.FormProof) altchalibgo.Payload {
-	var altchaPayload altchalibgo.Payload
-	altchaPayload.Algorithm = source.Algorithm
-	altchaPayload.Challenge = source.Challenge
-	altchaPayload.Number = source.Number
-	altchaPayload.Salt = source.Salt
-	altchaPayload.Signature = source.Signature
-	return altchaPayload
+func (c *ConverterImpl) Proof(source forms.FormProof) onsiteforms.Proof {
+	var onsiteformsProof onsiteforms.Proof
+	onsiteformsProof.SignedChallenge = c.SignedChallenge(source.Challenge)
+	onsiteformsProof.Counter = source.Solution.Counter
+	onsiteformsProof.DerivedKey = source.Solution.DerivedKey
+	return onsiteformsProof
 }
 func (c *ConverterImpl) PublishedContent(source onsiteforms.PublicContent) forms.PublishedFormContent {
 	var formsapiPublishedFormContent forms.PublishedFormContent
@@ -199,6 +204,19 @@ func (c *ConverterImpl) RuleVisit(source onsiteformdef.Visit) forms.FormVisitKin
 	}
 	return formsapiFormVisitKind
 }
+func (c *ConverterImpl) SignedChallenge(source forms.FormSignedChallenge) onsiteforms.SignedChallenge {
+	var onsiteformsSignedChallenge onsiteforms.SignedChallenge
+	onsiteformsSignedChallenge.Algorithm = source.Parameters.Algorithm
+	onsiteformsSignedChallenge.Nonce = source.Parameters.Nonce
+	onsiteformsSignedChallenge.Salt = source.Parameters.Salt
+	onsiteformsSignedChallenge.KeyPrefix = source.Parameters.KeyPrefix
+	onsiteformsSignedChallenge.Cost = source.Parameters.Cost
+	onsiteformsSignedChallenge.KeyLength = source.Parameters.KeyLength
+	onsiteformsSignedChallenge.IssuedAt = source.Parameters.Data.IssuedAt
+	onsiteformsSignedChallenge.ExpiresAt = source.Parameters.Data.ExpiresAt
+	onsiteformsSignedChallenge.Signature = source.Signature
+	return onsiteformsSignedChallenge
+}
 func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Submission {
 	var onsiteformsSubmission onsiteforms.Submission
 	onsiteformsSubmission.Filling = submittedFilling(source)
@@ -233,4 +251,10 @@ func (c *ConverterImpl) onsiteformsPublicFormToFormsapiPublishedForm(source onsi
 	formsapiPublishedForm.StartsAt = formOptTimestamp(source.StartsAt)
 	formsapiPublishedForm.EndsAt = formOptTimestamp(source.EndsAt)
 	return formsapiPublishedForm
+}
+func (c *ConverterImpl) onsiteformsSignedChallengeToFormsapiFormChallengeData(source onsiteforms.SignedChallenge) forms.FormChallengeData {
+	var formsapiFormChallengeData forms.FormChallengeData
+	formsapiFormChallengeData.IssuedAt = source.IssuedAt
+	formsapiFormChallengeData.ExpiresAt = source.ExpiresAt
+	return formsapiFormChallengeData
 }

@@ -3,9 +3,9 @@
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
 effectiveUntil = 2027-03-01
-reason = "minimatch 10 under TypeDoc (packages/analytics, generate:sdkdoc), which needs 10's API; no 10.x release is fixed. The flaw is in minimatch.escape(), which TypeDoc never calls. A documentation generator run by developers, never shipped. The 11 line is overridden to a fixed release in pnpm-workspace.yaml."
+reason = "minimatch 10 under TypeDoc (packages/analytics, generate:sdkdoc), which needs 10's API; no 10.x release is fixed. The flaw is in minimatch.escape(), which TypeDoc never calls. A documentation generator run by developers, never shipped."
 
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 effectiveUntil = 2027-03-01
-reason = "minimatch 10 under TypeDoc (packages/analytics, generate:sdkdoc), which needs 10's API; no 10.x release is fixed. The denial of service needs a crafted pattern, and TypeDoc's patterns are the repository's own typedoc.json. A documentation generator run by developers, never shipped. The 11 line is overridden to a fixed release in pnpm-workspace.yaml."
+reason = "minimatch 10 under TypeDoc (packages/analytics, generate:sdkdoc), which needs 10's API; no 10.x release is fixed. The denial of service needs a crafted pattern, and TypeDoc's patterns are the repository's own typedoc.json. A documentation generator run by developers, never shipped."

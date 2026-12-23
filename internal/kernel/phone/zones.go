@@ -4,11 +4,11 @@ import (
 	"bufio"
 	_ "embed"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
 
-	"github.com/nyaruka/phonenumbers"
+	"github.com/nyaruka/phonenumbers/v2"
+	"github.com/nyaruka/phonenumbers/v2/timezone"
 )
 
 // zoneTab is IANA's zone.tab (public domain), copied as it is from the time zone database 2026f:
@@ -50,11 +50,11 @@ func Zones(number string) []string {
 	if err != nil {
 		return nil
 	}
-	zones, err := phonenumbers.GetTimezonesForNumber(n)
+	zones, err := timezone.GetTimeZonesForGeographicalNumber(n)
 	if err != nil {
 		return nil
 	}
-	known := !slices.Equal(zones, []string{phonenumbers.UNKNOWN_TIMEZONE})
+	known := !slices.Equal(zones, []string{timezone.Unknown})
 	if known && !callingCodeOnly(zones, n.GetCountryCode()) {
 		return zones
 	}
@@ -68,8 +68,26 @@ func Zones(number string) []string {
 }
 
 // callingCodeOnly reports whether zones are those the library keeps for the calling code itself:
-// what it answers for a number none of whose longer prefixes it maps.
+// what it answers for a number none of whose longer prefixes it maps. The library gives that answer
+// by itself only for a non-geographical number (upstream's PhoneNumberToTimeZonesMapper), so it is
+// asked with an example of one from the code's main country. A code with no such example is one
+// country's alone, whose zones the library's answer already is.
 func callingCodeOnly(zones []string, code int32) bool {
-	byCode, err := phonenumbers.GetTimezonesForPrefix("+" + strconv.Itoa(int(code)))
-	return err == nil && slices.Equal(zones, byCode)
+	region := phonenumbers.GetRegionCodeForCountryCode(int(code))
+	for _, kind := range nonGeographicalTypes {
+		example := phonenumbers.GetExampleNumberForTypeInRegion(region, kind)
+		if example == nil || phonenumbers.IsNumberGeographical(example) {
+			continue
+		}
+		byCode, err := timezone.GetTimeZonesForNumber(example)
+		return err == nil && slices.Equal(zones, byCode)
+	}
+	return false
+}
+
+// nonGeographicalTypes are the number types that may belong to no place of their country; a mobile
+// number does in some countries only.
+var nonGeographicalTypes = []phonenumbers.PhoneNumberType{
+	phonenumbers.TOLL_FREE, phonenumbers.PREMIUM_RATE, phonenumbers.SHARED_COST, phonenumbers.UAN,
+	phonenumbers.PERSONAL_NUMBER, phonenumbers.VOIP, phonenumbers.PAGER, phonenumbers.MOBILE,
 }

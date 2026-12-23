@@ -3,7 +3,7 @@ package phone_test
 import (
 	"testing"
 
-	"github.com/nyaruka/phonenumbers"
+	"github.com/nyaruka/phonenumbers/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -85,7 +85,7 @@ func normalizedExamples() map[string]string {
 	out := map[string]string{}
 	for region := range phonenumbers.GetSupportedRegions() {
 		for _, kind := range []phonenumbers.PhoneNumberType{phonenumbers.MOBILE, phonenumbers.FIXED_LINE} {
-			n := phonenumbers.GetExampleNumberForType(region, kind)
+			n := phonenumbers.GetExampleNumberForTypeInRegion(region, kind)
 			if n == nil {
 				continue
 			}

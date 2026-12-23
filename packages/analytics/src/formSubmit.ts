@@ -63,15 +63,17 @@ async function solveFormChallenge(
     throw new Error('Form challenge refused')
   }
   const receivedAt = Date.now()
-  const { solveChallenge } = await import('altcha-lib/v1')
-  const { algorithm, salt, challenge, signature, maxNumber, expiresIn } = response.data
-  const solution = await solveChallenge(challenge, salt, algorithm, maxNumber).promise
+  const { solveChallenge } = await import('./formSolver.ts')
+  const { parameters, signature, expiresIn } = response.data
+  const challenge = { parameters, signature }
+  const solution = await solveChallenge(challenge)
   if (!solution) {
     throw new Error('Form challenge could not be solved')
   }
+  const { counter, derivedKey } = solution
   return {
     submissionId,
-    proof: { algorithm, salt, challenge, signature, number: solution.number },
+    proof: { challenge, solution: { counter, derivedKey } },
     receivedAt,
     // A minute early, for the submit to arrive in time.
     staleAt: receivedAt + expiresIn * 1000 - 60_000,

@@ -8,6 +8,7 @@ import formDisplay from '../../../../internal/server/assets/display.js?raw'
 import formSolver from '../../../../internal/server/assets/solver.js?raw'
 import browserSdk from '../../../../internal/server/assets/t.js?raw'
 import {
+  formChallenge,
   formTestDocument,
   signupFields,
 } from '../../../../packages/analytics/src/formTestDocument.ts'
@@ -231,11 +232,6 @@ test('submits a form from the installed snippet while the Tracking origin is blo
   const submissions: unknown[] = []
   const loadedSolvers: string[] = []
   const trackingAttempts: string[] = []
-  const salt = 'form-test-salt'
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '0'))
-  const challenge = Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(
-    '',
-  )
   const cors = { 'Access-Control-Allow-Origin': '*' }
   worker.use(
     http.get(
@@ -267,16 +263,7 @@ test('submits a form from the installed snippet while the Tracking origin is blo
         content: formTestDocument('Join our newsletter', signupFields),
       }),
     ),
-    http.get(`${formOrigin}/forms/challenge`, () =>
-      HttpResponse.json({
-        algorithm: 'SHA-256',
-        salt,
-        challenge,
-        signature: 'test',
-        maxNumber: 0,
-        expiresIn: 3600,
-      }),
-    ),
+    http.get(`${formOrigin}/forms/challenge`, formChallenge),
     http.post(`${formOrigin}/forms/submissions`, async ({ request }) => {
       submissions.push(await request.json())
       return HttpResponse.json({ outcome: 'accepted' })
