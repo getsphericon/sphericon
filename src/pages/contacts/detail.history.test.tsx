@@ -14,8 +14,7 @@ import {
   channelConsent,
   consentHistoryEntry,
   contactConsent,
-  testId,
-  TIMESTAMPS,
+  ACME_BOT_BINDING,
 } from '../../test/payloads.ts'
 import { worker } from '../../test/worker.ts'
 
@@ -149,15 +148,7 @@ test('the SMS section keeps the history of its number closed and opens it', asyn
 
 test('the Telegram section keeps the history of its user closed and opens it', async () => {
   worker.use(
-    getSiteTelegramListBindingsMockHandler([
-      {
-        id: testId(1),
-        integrationId: testId(9),
-        integrationName: 'Acme bot',
-        botUsername: 'acme_bot',
-        boundAt: TIMESTAMPS.createdAt,
-      },
-    ]),
+    getSiteTelegramListBindingsMockHandler([ACME_BOT_BINDING]),
     consentOf(
       channelConsent({
         channel: 'telegram',

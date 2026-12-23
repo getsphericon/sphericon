@@ -12,7 +12,12 @@ import {
 } from '@mantine/core'
 import type { ComboboxData } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useQuery, useSuspenseQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useQuery,
+  useQueryClient,
+  useSuspenseQueries,
+  useSuspenseQuery,
+} from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -35,12 +40,10 @@ import {
 } from '../../generated/site-orval/forms.ts'
 import type {
   ContactImportAttribute,
-  ContactImportDateFormat,
   ContactImportIssue,
   ContactImportKey,
   ContactImportMappingInput,
   ContactImportProgressState,
-  CustomFieldType,
   SiteContactImport,
   SiteContactImportPreview,
 } from '../../generated/site-orval/models.ts'
@@ -178,11 +181,6 @@ function useTargetLabels() {
   return { keys, attributes }
 }
 
-// The label of a date format: the format itself, a date and time named in words.
-function dateFormatLabel(format: ContactImportDateFormat, dateTime: string): string {
-  return format === 'rfc3339' ? dateTime : format
-}
-
 const columnProps: {
   // The column's place in the file, and the file's header.
   at: number
@@ -240,18 +238,10 @@ const ColumnFields = withForm({
       engagementTracking: mapped,
       time: mapped,
     }
-    const types: Record<CustomFieldType, string> = {
-      string: t(($) => $.customFields.types.string),
-      number: t(($) => $.customFields.types.number),
-      bool: t(($) => $.customFields.types.bool),
-      datetime: t(($) => $.customFields.types.datetime),
-    }
+    // The label of a date format is the format itself, a date and time named in words.
     const dateFormats = zContactImportDateFormat.options.map((format) => ({
       value: format,
-      label: dateFormatLabel(
-        format,
-        t(($) => $.contactImports.dateTime),
-      ),
+      label: format === 'rfc3339' ? t(($) => $.contactImports.dateTime) : format,
     }))
     return (
       <form.AppField name={`columns[${at}]`}>
@@ -313,7 +303,7 @@ const ColumnFields = withForm({
                             })}
                             data={zCustomFieldType.options.map((value) => ({
                               value,
-                              label: types[value],
+                              label: t(($) => $.customFields.types[value]),
                             }))}
                             allowDeselect={false}
                           />
@@ -373,17 +363,19 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
 
   const { t } = useTranslation()
   const labels = useTargetLabels()
-  const { data: catalogue } = useSuspenseQuery(
-    getSiteCustomFieldsListSuspenseQueryOptions(workspaceId),
-  )
-  const fields: FieldOption[] = catalogue.items.map((field) => ({
-    key: field.key,
-    type: field.type,
-  }))
+  // Read side by side: one after the other, the preview would wait for the Custom fields.
+  const [{ data: catalogue }, preview] = useSuspenseQueries({
+    queries: [
+      getSiteCustomFieldsListSuspenseQueryOptions(workspaceId),
+      getSiteContactImportsPreviewSuspenseQueryOptions(workspaceId, imp.id),
+    ],
+  })
+  const fields: FieldOption[] = catalogue.items
   // A column creates a Custom field only for a Member who manages them, as the API refuses
   // everyone else.
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const canCreateFields = can(workspace, 'custom_fields:manage')
+  const canSuppress = can(workspace, 'suppressions:manage')
   const path = { workspaceId, importId: imp.id }
   const mapping: MappingDraft = imp.mapping
   const form = useAppForm({
@@ -406,7 +398,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     },
   })
   async function saveMapping(value: ContactImportMappingInput) {
-    await save.mutateAsync({ workspaceId: path.workspaceId, importId: path.importId, data: value })
+    await save.mutateAsync({ ...path, data: value })
   }
   const run = useSiteContactImportsRun()
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
@@ -424,9 +416,6 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
       columns.map((column) => (column.kind === 'undecided' ? { kind: 'ignore' } : column)),
     )
   }
-  const preview = useSuspenseQuery({
-    ...getSiteContactImportsPreviewSuspenseQueryOptions(path.workspaceId, path.importId),
-  })
   const sample = imp.header.map(
     (_, at) => preview.data.rows.find((row) => row.cells[at]?.trim())?.cells[at] ?? '',
   )
@@ -513,7 +502,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
                   sample={sample}
                   fields={fields}
                   targetData={targetData}
-                  canSuppress={can(workspace, 'suppressions:manage')}
+                  canSuppress={canSuppress}
                   workspaceId={workspaceId}
                 />
               ))}
@@ -578,7 +567,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
           {canCreateFields ? null : (
             <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
           )}
-          {can(workspace, 'suppressions:manage') ? null : (
+          {canSuppress ? null : (
             <Text c="dimmed">{t(($) => $.contactImports.facts.suppressionNeedsPermission)}</Text>
           )}
           {run.isError ? (
@@ -589,11 +578,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
               {t(($) => $.contactImports.preview)}
             </Button>
             {/* The run reads the saved mapping: it waits for this one to be saved and previewed. */}
-            <Button
-              disabled={!ready}
-              loading={run.isPending}
-              onClick={() => run.mutate({ workspaceId: path.workspaceId, importId: path.importId })}
-            >
+            <Button disabled={!ready} loading={run.isPending} onClick={() => run.mutate(path)}>
               {t(($) => $.contactImports.run)}
             </Button>
           </Group>

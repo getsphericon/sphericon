@@ -3,20 +3,13 @@ import { expect, test } from 'vitest'
 
 import type { ContactImportMappingInput, Permission } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
-import {
-  getSiteContactImportsPreviewUrl,
-  getSiteContactImportsSaveMappingUrl,
-} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactImportsPreviewUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { importPreview, renderImportPage, serveMappingSave } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { contactImport, page, workspace } from '../../test/payloads.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 const UPLOADED = contactImport({
   header: ['email', 'Joined'],
@@ -31,35 +24,15 @@ async function renderImport(permissions: Permission[], sent: ContactImportMappin
     getSiteCustomFieldsListMockHandler(page([])),
     http.get<{ workspaceId: string; importId: string }>(
       getSiteContactImportsPreviewUrl(':workspaceId', ':importId'),
-      () =>
-        HttpResponse.json({
-          rows: [],
-          totalRows: 1,
-          rowsWithoutKey: 0,
-          malformedRows: 0,
-          distinctTags: 0,
-          newCustomFields: sent.length,
-          optOuts: 0,
-          suppressions: 0,
-        }),
+      () => HttpResponse.json(importPreview({ totalRows: 1, newCustomFields: sent.length })),
     ),
   )
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
+  return renderImportPage()
 }
 
 test('maps a column to a new datetime field, and its preview counts the new field', async () => {
   const sent: ContactImportMappingInput[] = []
-  worker.use(
-    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
-      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
-      recording(sent, () =>
-        HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: sent.at(-1) }),
-      ),
-    ),
-  )
+  worker.use(serveMappingSave(sent, UPLOADED))
   const { screen } = await renderImport(['contacts:import', 'custom_fields:manage'], sent)
 
   await screen.getByRole('combobox', { name: 'What Joined imports as' }).click()

@@ -197,17 +197,15 @@ function OptOutTable({
   if (optOuts.length === 0) {
     return null
   }
-  const records = optOuts.map((optOut) => ({
-    ...optOut,
-    id: `${optOut.sendingSource.kind}:${optOut.sendingSource.automationId ?? optOut.sendingSource.topicId ?? ''}`,
-  }))
   return (
     <Stack gap="xs">
       <DataTable
         rowClick="none"
         withTableBorder
-        data={records}
-        getRowId={(record) => record.id}
+        data={optOuts}
+        getRowId={({ sendingSource: source }) =>
+          `${source.kind}:${source.automationId ?? source.topicId ?? ''}`
+        }
         columns={[
           {
             id: 'sendingSource',

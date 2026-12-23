@@ -44,6 +44,7 @@ import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/con
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as eventsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/events.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
+import { ADA as SHARED_ADA } from '../../test/contactChannels.tsx'
 import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -54,7 +55,8 @@ import {
   page,
   testId,
   workspace as workspacePayload,
-  NO_CONTACT_FIELDS,
+  ACME_BOT_BINDING,
+  TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
@@ -77,19 +79,11 @@ const DETAIL_ROUTE = {
   ],
 }
 const EVENTS_ROUTE = routeMount(eventsRoute, { workspaceId: '101', contactId: testId(9) })
-const NOW = '2026-01-01T00:00:00Z'
+const NOW = TIMESTAMPS.createdAt
 
 const ADA: SiteContactResource = {
-  ...NO_CONTACT_FIELDS,
-  id: testId(9),
-  revision: 1,
-  email: 'ada@example.com',
-  firstName: 'Ada',
-  lastName: 'Lovelace',
+  ...SHARED_ADA,
   customFields: { plan: 'pro', seats: 3, flags: { beta: true }, nothing: null },
-  tags: [],
-  createdAt: NOW,
-  updatedAt: NOW,
 }
 
 // The page reads the signed-in User's Permissions on every render; tests that care override them.
@@ -104,6 +98,12 @@ beforeEach(() => {
 })
 
 const NO_EVENTS = getSiteEventsListMockHandler(page([]))
+
+async function openChannels() {
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('tab', { name: 'Channels' }).click()
+  return screen
+}
 
 test('shows the contact, its custom fields and its events', async () => {
   worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS)
@@ -458,23 +458,14 @@ test('lists the Telegram chats of the contact and copies a start link', async ()
     getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
     getSiteIntegrationsListMockHandler([BOT]),
-    getSiteTelegramListBindingsMockHandler([
-      {
-        id: testId(1),
-        integrationId: testId(9),
-        integrationName: 'Acme bot',
-        botUsername: 'acme_bot',
-        boundAt: NOW,
-      },
-    ]),
+    getSiteTelegramListBindingsMockHandler([ACME_BOT_BINDING]),
     http.post<{ workspaceId: string; contactId: string }, IssueTelegramStartLinkInput>(
       getSiteTelegramCreateStartLinkUrl(':workspaceId', ':contactId'),
       recording(bodies, { url: 'https://t.me/acme_bot?start=tok', expiresAt: NOW }),
     ),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Copy Telegram link' }).click()
 
@@ -487,15 +478,7 @@ test("records an opt-out of the contact's Telegram from its section, after confi
   worker.use(
     getSiteContactsGetMockHandler(ADA),
     NO_EVENTS,
-    getSiteTelegramListBindingsMockHandler([
-      {
-        id: testId(1),
-        integrationId: testId(9),
-        integrationName: 'Acme bot',
-        botUsername: 'acme_bot',
-        boundAt: NOW,
-      },
-    ]),
+    getSiteTelegramListBindingsMockHandler([ACME_BOT_BINDING]),
     getSiteContactConsentsGetMockHandler(
       contactConsent([channelConsent({ channel: 'telegram', destination: '70001' })]),
     ),
@@ -505,8 +488,7 @@ test("records an opt-out of the contact's Telegram from its section, after confi
     ),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await expect.element(screen.getByText('@acme_bot')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record opt-out' }).click()
   const dialog = screen.getByRole('dialog')
@@ -543,8 +525,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
     }),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
 
   await expect.element(screen.getByRole('heading', { name: 'SMS' })).toBeInTheDocument()
   await expect.element(screen.getByText('Recorded with evidence')).toBeInTheDocument()
@@ -565,8 +546,7 @@ test('an SMS opt-out recorded before the way was kept says nothing of how', asyn
     }),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
 
   await expect.element(screen.getByText(/^Opted out of SMS on/)).toBeInTheDocument()
   expect(screen.getByText(/^How they opted out/).query()).toBeNull()
@@ -589,8 +569,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
     ),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await expect.element(screen.getByText(/^No SMS consent recorded/)).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Record consent' }).click()
   await screen.getByLabelText(/^Consent wording/).fill('  Text me offers  ')
@@ -626,8 +605,7 @@ test('a consent texted with START carries no evidence, so it shows no evidence r
     }),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
 
   await expect.element(settingOf(screen, 'How')).toHaveTextContent('Texted START')
   expect(settingOf(screen, 'Consent wording').query()).toBeNull()
@@ -654,8 +632,7 @@ function tracking(consent: Partial<EngagementTrackingConsent>) {
 test('an address with no tracking consent shows the default and what it means now', async () => {
   worker.use(getSiteContactsGetMockHandler(ADA), NO_EVENTS, tracking({ effective: 'dont_track' }))
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
 
   await expect
     .element(screen.getByRole('heading', { name: 'Engagement tracking' }))
@@ -672,8 +649,7 @@ test('a granted address offers only the refusal', async () => {
     tracking({ state: 'granted', provenance: 'imported', effective: 'track', updatedAt: NOW }),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
 
   await expect.element(screen.getByText('Granted')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refuse tracking' })).toBeEnabled()
@@ -687,8 +663,7 @@ test('a refused address says who refused it and disables Grant with the reason',
     tracking({ state: 'denied', provenance: 'manual', effective: 'dont_track', updatedAt: NOW }),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await screen.getByRole('button', { name: 'Refused' }).click()
 
   await expect
@@ -719,8 +694,7 @@ test('records a refusal of tracking once the address is typed, saying what it de
     ),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await screen.getByRole('button', { name: 'Refuse tracking' }).click()
   const dialog = screen.getByRole('dialog')
   await expect
@@ -762,8 +736,7 @@ test('a grant the server refuses over a refusal recorded meanwhile says why and 
     ),
   )
 
-  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('tab', { name: 'Channels' }).click()
+  const screen = await openChannels()
   await screen.getByRole('button', { name: 'Grant tracking' }).click()
 
   await expect

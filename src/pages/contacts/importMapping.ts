@@ -54,6 +54,13 @@ export const blankMapping: MappingDraft = {
   asNewSignUps: false,
 }
 
+// The value a column of refusals starts with, and one added to it.
+export const blankRefusalValue: ContactImportRefusalValueInput = {
+  value: '',
+  refusal: 'unsubscribeEverything',
+  topicId: null,
+}
+
 // The new Custom field proposed for a column: its header as the label, the header in lower case
 // with every run of other characters than letters and digits an underscore as the key, and text.
 // An underscore is such a character too, so no two are left side by side to trim.
@@ -117,7 +124,7 @@ export function columnFor(target: Target, header: string, column: MappingColumn)
       return {
         kind: 'refusal',
         channel: 'email',
-        values: [{ value: '', refusal: 'unsubscribeEverything', topicId: null }],
+        values: [blankRefusalValue],
       }
     case consent:
       return {

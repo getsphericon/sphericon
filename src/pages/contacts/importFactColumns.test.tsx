@@ -10,14 +10,11 @@ import {
 import { getSiteContactImportsSaveMappingUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { importPreview, renderImportPage } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
+import { contactImport, page, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 // An uploaded file of a key, a consent, the time it was given, where it was given, tracking and a
 // column with no header.
@@ -47,21 +44,9 @@ async function renderImport(sent: ContactImportMappingInput[]) {
       getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
       recording(sent, UPLOADED),
     ),
-    getSiteContactImportsPreviewMockHandler({
-      rows: [],
-      totalRows: 1,
-      rowsWithoutKey: 0,
-      malformedRows: 0,
-      distinctTags: 0,
-      newCustomFields: 0,
-      optOuts: 0,
-      suppressions: 0,
-    }),
+    getSiteContactImportsPreviewMockHandler(importPreview({ totalRows: 1 })),
   )
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
+  return renderImportPage()
 }
 
 // A consent column on SMS with its wording and brand read from other columns (one with no header)

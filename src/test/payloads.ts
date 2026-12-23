@@ -9,6 +9,7 @@ import type {
   ConsentHistoryEntry,
   ContactConsent,
   SiteAutomationDraftReview,
+  SiteBindingResource,
   AutomationPeriodResults,
   ContactImportCounts,
   ContactImportMapping,
@@ -152,6 +153,15 @@ export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
 ]
 
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
+
+// A Telegram chat bound to a Contact on the Acme bot.
+export const ACME_BOT_BINDING: SiteBindingResource = {
+  id: '1',
+  integrationId: '9',
+  integrationName: 'Acme bot',
+  botUsername: 'acme_bot',
+  boundAt: TIMESTAMPS.createdAt,
+}
 
 // The properties of a Contact that may have no value, as /site returns them (ADR 0203): a text is
 // '', the rest null. A contact payload spreads it first and states the ones the test is about.

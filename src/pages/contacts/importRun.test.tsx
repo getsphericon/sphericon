@@ -4,14 +4,11 @@ import { expect, test } from 'vitest'
 import type { SiteContactImport } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
 import { getSiteContactImportsCreateReportLinkUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { renderImportPage } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { contactImport, TIMESTAMPS } from '../../test/payloads.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 // An import that ended: it wrote what its counts say, recorded refusals and reported a row.
 const ENDED = contactImport({
@@ -28,10 +25,7 @@ const ENDED = contactImport({
 
 async function renderImport(imp: SiteContactImport) {
   worker.use(getSiteContactImportsGetMockHandler(imp))
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
+  return renderImportPage()
 }
 
 // An ended import says what it wrote and recorded; a report whose link is refused says so.
