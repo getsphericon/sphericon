@@ -119,6 +119,8 @@ export const theme = createTheme({
     // even when an earlier column clips a contact address or a resource name.
     // The grid's text is the app's sm (14px), so a cell's plain text, its Text and its status are one
     // size: the grid's own (13px) is one no other text has.
+    // Its controls take the size the grid pairs with that text (its md), which makes the toolbar's
+    // search and buttons as high as its filter chips, never lower than 26px.
     // Rows a click opens have the pointer, as Mantine's own row-click demos set it: the grid
     // highlights such a row but leaves the cursor as it is. The details an expanded row shows are
     // not a target.
@@ -128,7 +130,12 @@ export const theme = createTheme({
         textOverflow: 'wrap',
         scrollAreaProps: { viewportProps: { tabIndex: 0 } },
       },
-      vars: () => ({ root: { '--dg-font-size': 'var(--mantine-font-size-sm)' } }),
+      vars: () => ({
+        root: {
+          '--dg-font-size': 'var(--mantine-font-size-sm)',
+          '--dg-control-size': 'var(--dg-control-size-md)',
+        },
+      }),
       styles: (_theme, props) =>
         props.onRowClick
           ? { tbody: { cursor: 'pointer' }, expandedRow: { cursor: 'default' } }

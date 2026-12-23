@@ -229,7 +229,14 @@ export function ContactsListPage() {
               )}
             </AddSplitButton>
           ),
-          search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />,
+          // Narrower than the grid's 15rem before it grows, so the search, the six chips and the
+          // table's actions fit one row of a 1280px screen.
+          search: (
+            <DataGrid.GlobalFilter
+              flex="1 1 12rem"
+              placeholder={t(($) => $.contacts.searchNameOrEmail)}
+            />
+          ),
           toolbar: (
             <>
               <TagsFilter workspaceId={workspaceId} picked={search.tags ?? []} />
