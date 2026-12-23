@@ -36,14 +36,14 @@ export function ResendVerificationButton({ email, variant }: ResendVerificationB
         const { nextRequestAt } = getSiteError(error) ?? {}
 
         botCheck.reset()
-        if (!nextRequestAt) {
-          return actionFeedback.error(
+        if (nextRequestAt) {
+          wait.remember(variables.data.email, nextRequestAt)
+        } else {
+          actionFeedback.error(
             error,
             t(($) => $.login.resendErrorTitle),
           )
         }
-        wait.remember(variables.data.email, nextRequestAt)
-        return
       },
     },
   })

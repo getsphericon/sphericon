@@ -3490,11 +3490,6 @@ export default interface Resources {
       "recordOptOut": {
         "automationLabel": "Automation",
         "channelLabel": "Channel",
-        "channels": {
-          "email": "Email",
-          "sms": "SMS",
-          "telegram": "Telegram"
-        },
         "sourceHint": "What the contact leaves. SMS and Telegram take everything only. Nothing a rule does lifts an opt-out: only the person does.",
         "sourceLabel": "Leaves",
         "sources": {

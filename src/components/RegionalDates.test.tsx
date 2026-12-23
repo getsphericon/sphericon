@@ -3,24 +3,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { SiteUserResource } from '../generated/site-orval/models.ts'
 import { getSiteUserGetMeQueryKey } from '../generated/site-orval/site-user/site-user.ts'
-import { testId } from '../test/payloads.ts'
+import { siteUser } from '../test/payloads.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { RegionalDates } from './RegionalDates.tsx'
 
 const LOAD = 'Load profile'
 
-const me: SiteUserResource = {
-  id: testId(1),
-  name: 'John',
-  email: 'info@getsphericon.com',
-  emailVerified: true,
-  timezone: null,
-  regionalFormat: 'de-DE',
-  signupSurveyDue: false,
-  createdAt: '2026-01-01T00:00:00Z',
-}
+const me = siteUser({ regionalFormat: 'de-DE' })
 
 function Harness({ onChange }: { onChange: (value: string | null) => void }) {
   const queryClient = useQueryClient()

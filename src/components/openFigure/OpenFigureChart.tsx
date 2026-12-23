@@ -2,7 +2,7 @@ import { AreaChart, MatrixChart } from '@mantine/charts'
 import type { MatrixChartCell } from '@mantine/charts'
 import { ScrollArea, Stack, Text } from '@mantine/core'
 import { IconChartBar } from '@tabler/icons-react'
-import { range } from 'es-toolkit'
+import { range, uniq } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { Weekday as zWeekday } from '../../generated/site-orval/forms.ts'
@@ -98,7 +98,7 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsEmailPoi
   const { t } = useTranslation()
   const { formatDay, formatNumber } = useFormat()
   const label = useOpenFigureConfidence()
-  const confidences = [...new Set(points.map(({ opened }) => opened.confidence))]
+  const confidences = uniq(points.map(({ opened }) => opened.confidence))
   const data = points.map(({ opened, ...point }) => ({
     ...point,
     [openedKey(opened.confidence)]: opened.value,

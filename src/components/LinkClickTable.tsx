@@ -1,4 +1,4 @@
-import { EmptyState, Stack, Text, Title } from '@mantine/core'
+import { EmptyState, Stack, Text } from '@mantine/core'
 import type { QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -8,19 +8,16 @@ import { DataTable } from './DataTable.tsx'
 
 /**
  * The clicked links of a Broadcast or an Automation, with how often each was. Renders nothing
- * while no click is recorded: the figures above stay the report. Without its title where a tab
- * already names it.
+ * while no click is recorded: the figures above stay the report. It has no title: a tab names it.
  */
 export function LinkClickTable({
   links,
-  withTitle = true,
   refreshQueryKey,
   emptyTitle,
 }: {
   links: LinkClicks[]
   refreshQueryKey?: QueryKey
   emptyTitle?: string
-  withTitle?: boolean
 }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
@@ -31,7 +28,6 @@ export function LinkClickTable({
 
   return (
     <Stack gap="xs">
-      {withTitle && <Title order={2}>{t(($) => $.linkClicks.title)}</Title>}
       {links.length > 0 && (
         <Text size="sm" c="dimmed">
           {t(($) => $.linkClicks.hint)}
