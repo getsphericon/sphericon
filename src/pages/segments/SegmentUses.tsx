@@ -1,6 +1,7 @@
 import { Alert, EmptyState, Group, Text } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
+import { countBy } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
@@ -103,14 +104,14 @@ export function SegmentSaveNotice({
   if (pinned.length === 0) {
     return null
   }
-  const count = (kind: SegmentUse['kind']) => pinned.filter((use) => use.kind === kind).length
+  const counts = countBy(pinned, (use) => use.kind)
   // Each kind that has uses on the version, as a count with its name; a kind with none is left out.
   const uses: string[] = []
-  if (count('broadcast') > 0) {
-    uses.push(t(($) => $.segments.uses.noticeBroadcasts, { count: count('broadcast') }))
+  if (counts.broadcast) {
+    uses.push(t(($) => $.segments.uses.noticeBroadcasts, { count: counts.broadcast }))
   }
-  if (count('onsiteForm') > 0) {
-    uses.push(t(($) => $.segments.uses.noticeForms, { count: count('onsiteForm') }))
+  if (counts.onsiteForm) {
+    uses.push(t(($) => $.segments.uses.noticeForms, { count: counts.onsiteForm }))
   }
   return (
     <Alert color="yellow" title={t(($) => $.segments.uses.noticeTitle, { next: version + 1 })}>

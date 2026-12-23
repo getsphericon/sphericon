@@ -7,7 +7,7 @@ import {
 } from '../../generated/site-orval/site-templates/site-templates.ts'
 import { Route as templatesRoute } from '../../routes/workspaces/$workspaceId/templates/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { DEFAULT_STYLE, page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { emailTemplate, page, testId } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -18,32 +18,15 @@ const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(templatesRoute, WORKSPACE_ID)
 const LIST_REQUEST = 'GET /site/workspaces/101/templates?page=1&pageSize=10'
 
-const WELCOME = {
-  id: testId(1),
-  name: 'Welcome',
-  purpose: 'marketing' as const,
-  subject: 'Hello there',
-  body: '',
-  authors: [],
-  revision: 1,
-  doc: null,
-  previewText: '',
-  style: DEFAULT_STYLE,
-  ...TIMESTAMPS,
-}
-const RECEIPT = {
+const WELCOME = emailTemplate({ id: testId(1), subject: 'Hello there', body: '', doc: null })
+const RECEIPT = emailTemplate({
   id: testId(2),
   name: 'Receipt',
-  purpose: 'transactional' as const,
+  purpose: 'transactional',
   subject: 'Your receipt',
   body: '',
-  authors: [],
-  revision: 1,
   doc: null,
-  previewText: '',
-  style: DEFAULT_STYLE,
-  ...TIMESTAMPS,
-}
+})
 
 test('deleting a template asks for confirmation, deletes it and refreshes the list', async () => {
   const deleted: string[] = []

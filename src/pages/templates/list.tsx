@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { TemplatePurpose as zTemplatePurpose } from '../../generated/site-orval/forms.ts'
@@ -81,9 +81,12 @@ export function TemplatesListPage() {
         empty={{
           title: t(($) => $.templates.noRecords),
           action: (
-            <ButtonLink variant="default" to={templatesCreateRoute.to} params={{ workspaceId }}>
-              {t(($) => $.templates.addTemplate)}
-            </ButtonLink>
+            <EmptyAddLink
+              label={t(($) => $.templates.addTemplate)}
+              to={templatesCreateRoute.to}
+              resetScroll
+              params={{ workspaceId }}
+            />
           ),
         }}
         rowClick={{ link: templateEditor }}
@@ -111,11 +114,7 @@ export function TemplatesListPage() {
             meta: { type: 'actions' },
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
-                <MenuItemLink
-                  leftSection={<Icon icon={IconPencil} />}
-                  to={templatesEditRoute.to}
-                  params={{ workspaceId, templateId: record.id }}
-                >
+                <MenuItemLink leftSection={<Icon icon={IconPencil} />} {...templateEditor(record)}>
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
                 <Menu.Item

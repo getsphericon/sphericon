@@ -29,6 +29,7 @@ import {
   useSiteSuppressionsCreate,
   getSiteSuppressionsListQueryOptions,
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
+import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
@@ -45,14 +46,6 @@ const REASON_COLORS: Record<SuppressionReason, string> = {
   soft_bounce_run: 'orange',
   complaint: 'red',
   manual: 'gray',
-}
-
-// Each Channel's name, shown in the list's column and the add form's select, in the order a
-// person reads them.
-const channelLabel: Record<SuppressionChannel, (t: TFunction) => string> = {
-  email: (t) => t(($) => $.suppressions.channelEmail),
-  telegram: (t) => t(($) => $.suppressions.channelTelegram),
-  sms: (t) => t(($) => $.suppressions.channelSms),
 }
 
 // What a destination is on each Channel, as the add form asks for it.
@@ -103,6 +96,7 @@ export function SuppressionsListPage() {
   const search = suppressionsRoute.useSearch()
   const navigate = suppressionsRoute.useNavigate()
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
+  const channelNames = useAnalyticsChannelNames()
   const canManage = can(workspace, 'suppressions:manage')
 
   const onLiftMutation = useSiteSuppressionsDelete({
@@ -175,7 +169,7 @@ export function SuppressionsListPage() {
           {
             accessorKey: 'channel',
             header: t(($) => $.suppressions.channelLabel),
-            cell: ({ row: { original: record } }) => channelLabel[record.channel](t),
+            cell: ({ row: { original: record } }) => channelNames[record.channel],
           },
           {
             accessorKey: 'reason',
@@ -271,6 +265,7 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const channelNames = useAnalyticsChannelNames()
   const form = useAppForm({
     defaultValues: blankSuppression,
     validators: {
@@ -310,10 +305,7 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
           {(field) => (
             <field.NativeSelectField
               label={t(($) => $.suppressions.channelLabel)}
-              data={Object.entries(channelLabel).map(([value, label]) => ({
-                value,
-                label: label(t),
-              }))}
+              data={Object.entries(channelNames).map(([value, label]) => ({ value, label }))}
             />
           )}
         </form.AppField>

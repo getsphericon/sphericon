@@ -89,12 +89,7 @@ export function TagsListPage() {
             meta: { type: 'actions' },
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
-                <MenuItemLink
-                  leftSection={<Icon icon={IconEye} />}
-                  to={contactsRoute.to}
-                  params={{ workspaceId }}
-                  search={{ tags: Array.of(record.name) }}
-                >
+                <MenuItemLink leftSection={<Icon icon={IconEye} />} {...taggedContacts(record)}>
                   {t(($) => $.tags.viewContacts)}
                 </MenuItemLink>
                 <Menu.Item
