@@ -13,21 +13,24 @@ import type { TitleOrder } from '@mantine/core'
 import { IconChevronDown, IconExternalLink } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { use } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { docsLink } from '../utils/docs.ts'
 import { Icon } from './Icon.tsx'
 import { conceptGuides } from './pageConcepts.ts'
 import type { PageConcept } from './pageConcepts.ts'
+import { PageTrailSlot } from './pageTrailSlot.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
 // The heading of a page (order 1) or of a section's collection (order 2): its name at the left and
 // its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
-// sides of the name, centered on its line, as Mantine's own sections do. `trail` is the links over
-// the name to the pages this one is under, its list first; the page itself is not in it, as its name
-// is right below. `description` is the concept the page is
+// sides of the name, centered on its line, as Mantine's own sections do. `trail` is the links to
+// the pages this one is under, its list first, shown in the shell's header (PageTrailSlot); the page
+// itself is not in it, as its name is the title. `description` is the concept the page is
 // about, said in one line under the name with a link to its guide.
 export function PageHeader({
   title,
@@ -48,14 +51,9 @@ export function PageHeader({
   description?: PageConcept | undefined
   children?: ReactNode
 }) {
-  const { t } = useTranslation()
   return (
     <Stack gap="xs" mb={order === 1 ? 'md' : 'sm'}>
-      {trail ? (
-        <Breadcrumbs fz="sm" aria-label={t(($) => $.nav.breadcrumbs)}>
-          {trail}
-        </Breadcrumbs>
-      ) : null}
+      {trail ? <Trail>{trail}</Trail> : null}
       <Group justify="space-between" align="center" wrap={trail ? 'wrap' : 'nowrap'}>
         <Group gap="sm" wrap="nowrap">
           {leftSection}
@@ -68,6 +66,30 @@ export function PageHeader({
       </Group>
       {description ? <Description concept={description} /> : null}
     </Stack>
+  )
+}
+
+// In the shell's header the path has one line: what does not fit goes into Mantine's menu.
+function Trail({ children }: { children: ReactElement | ReactElement[] }) {
+  const { t } = useTranslation()
+  const slot = use(PageTrailSlot)
+  const label = t(($) => $.nav.breadcrumbs)
+  return slot ? (
+    createPortal(
+      <Breadcrumbs
+        collapse
+        fz="sm"
+        aria-label={label}
+        overflowButtonProps={{ 'aria-label': t(($) => $.nav.breadcrumbsHidden) }}
+      >
+        {children}
+      </Breadcrumbs>,
+      slot,
+    )
+  ) : (
+    <Breadcrumbs fz="sm" aria-label={label}>
+      {children}
+    </Breadcrumbs>
   )
 }
 

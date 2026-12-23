@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
+import { PageTrailSlot } from '../components/pageTrailSlot.ts'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
@@ -62,8 +63,9 @@ function SidebarToggle({
 // (workspace-independent) and console layouts (ADR 0352). The sidebar is as high as the window and
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
-// menu). It is set apart by its surface, with no lines. The header, beside it, keeps only the
-// button that hides the sidebar and the color scheme. On a narrow viewport the sidebar covers the
+// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the
+// button that hides the sidebar, the path to the page (PageHeader's `trail`, ADR 0353) and the color
+// scheme. On a narrow viewport the sidebar covers the
 // page behind a burger, so it holds one of its own to close it (Mantine's alt layout); it also
 // closes whenever the route changes. On a wider one its edge drags to another width (Mantine's
 // resizable AppShell); the width and whether it is shown stay in the browser's storage from visit to
@@ -119,6 +121,7 @@ export function DashboardShell({
       removeNavbarSizes()
     }
   }, [widthReset, removeNavbarSizes])
+  const [trailSlot, setTrailSlot] = useState<HTMLElement | null>(null)
   const pathname = useLocation({ select: (location) => location.pathname })
 
   // Close the mobile drawer after navigating so the overlay never lingers
@@ -158,6 +161,7 @@ export function DashboardShell({
               attentionCount={attentionCount}
             />
           </Box>
+          <Box ref={setTrailSlot} flex={1} miw={0} />
           <ThemeToggle />
         </Group>
       </AppShell.Header>
@@ -198,7 +202,7 @@ export function DashboardShell({
           mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--app-shell-padding))"
         >
           {banner}
-          {content ?? <Outlet />}
+          <PageTrailSlot value={trailSlot}>{content ?? <Outlet />}</PageTrailSlot>
         </Stack>
       </AppShell.Main>
     </AppShell>

@@ -52,6 +52,8 @@ export function SkippedEntriesPage() {
               ? [
                   <AnchorLink
                     key="automation"
+                    truncate
+                    maw={{ base: 200, sm: 400 }}
                     to={reportRoute.to}
                     params={{ workspaceId, automationId }}
                   >

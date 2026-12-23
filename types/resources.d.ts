@@ -2884,6 +2884,7 @@ export default interface Resources {
       "automations": "Automations",
       "brandKit": "Brand kit",
       "breadcrumbs": "Breadcrumbs",
+      "breadcrumbsHidden": "Show the rest of the path",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
       "contacts": "Contacts",

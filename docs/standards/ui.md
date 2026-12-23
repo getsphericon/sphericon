@@ -148,11 +148,11 @@ tables and controls use the width their layout provides.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
   "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
 - **A page under a list** (a resource's page, its edit page and report, a create page, a page of
-  Settings under another) starts with a trail over its name: links to the pages it is under, the list
-  first (`PageHeader`'s `trail`, Mantine's `Breadcrumbs`), so the way back to the list is on the page
-  and the trail says what the resource is. A departure from Cloudscape, whose last breadcrumb is the
-  page itself: its name is the title right below, and the trail would say it twice. A list page has
-  no trail. A type with sub-kinds says the sub-kind on the status line (a Broadcast its Channel, a
+  Settings under another) gives its path, links to the pages it is under, the list first
+  (`PageHeader`'s `trail`), which the shell's header shows (ADR 0353), so the way back to the list is in
+  view and the path says what the resource is. The page itself is not in it: a departure from
+  Cloudscape, whose last breadcrumb is the page, as its name is the title right below. A list page
+  has no path. A type with sub-kinds says the sub-kind on the status line (a Broadcast its Channel, a
   sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page edit has it.
 - **The status line.** A resource with a status shows it on the line under the header of every
   page of it, its edit page and report included, not beside the name, and the line says what the
@@ -184,7 +184,7 @@ tables and controls use the width their layout provides.
 - A page has at most one filled button, the action of its state: Publish on a resource's page and
   on its edit page; at the end of an editor the operation that delivers the content, or Save when
   it has none; on a list page the collection's Add. Every other header control is `variant="default"`.
-- No Back button in a page header: the trail leads to the list, and the browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
+- No Back button in a page header: the path leads to the list, and the browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
 - A departure from Cloudscape, which shows a resource's actions as buttons up to four and Delete
   among them: a destructive action is always in the menu, and an export of one resource's data is

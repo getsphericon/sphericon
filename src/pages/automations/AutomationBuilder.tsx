@@ -8,6 +8,7 @@ import * as z from 'zod'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { MarketingEmailNotices } from '../../components/MarketingEmailNotices.tsx'
+import { PageTrailSlot } from '../../components/pageTrailSlot.ts'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -401,23 +402,26 @@ export function AutomationBuilder({
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
         <Box p="md">
-          <AutomationHeader automation={automation} editing>
-            <Group gap="xs">
-              <AutomationSettings
-                workspaceId={workspaceId}
-                automationId={automation.id}
-                publicName={automation.publicName}
-                disabled={held || publishReview.reading}
-              />
-              <PathPreview workspaceId={workspaceId} automation={saved} />
-              <ReportLink
-                target={{
-                  to: automationsReportRoute.to,
-                  params: { workspaceId, automationId: automation.id },
-                }}
-              />
-            </Group>
-          </AutomationHeader>
+          {/* The builder covers the shell's header, so the path stays over the title. */}
+          <PageTrailSlot value={null}>
+            <AutomationHeader automation={automation} editing>
+              <Group gap="xs">
+                <AutomationSettings
+                  workspaceId={workspaceId}
+                  automationId={automation.id}
+                  publicName={automation.publicName}
+                  disabled={held || publishReview.reading}
+                />
+                <PathPreview workspaceId={workspaceId} automation={saved} />
+                <ReportLink
+                  target={{
+                    to: automationsReportRoute.to,
+                    params: { workspaceId, automationId: automation.id },
+                  }}
+                />
+              </Group>
+            </AutomationHeader>
+          </PageTrailSlot>
         </Box>
         <Box pos="relative" flex={1} mih={0}>
           <FlowCanvas

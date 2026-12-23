@@ -49,7 +49,13 @@ function Enrollment() {
           <AnchorLink key="list" to={automationsRoute.to} params={{ workspaceId }}>
             {t(($) => $.nav.automations)}
           </AnchorLink>,
-          <AnchorLink key="automation" to={reportRoute.to} params={{ workspaceId, automationId }}>
+          <AnchorLink
+            key="automation"
+            truncate
+            maw={{ base: 200, sm: 400 }}
+            to={reportRoute.to}
+            params={{ workspaceId, automationId }}
+          >
             {automation.name}
           </AnchorLink>,
         ]}
