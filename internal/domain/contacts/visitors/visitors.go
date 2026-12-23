@@ -181,7 +181,7 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 	}
 	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its
 	// resolution stands for the batch's later Events of it.
-	resolved := map[string]*Identity{}
+	resolved := map[string]Identity{}
 	for i, ev := range collected {
 		itemCtx := trackingintake.At(ctx, i)
 		visitorID := ev.VisitorID
@@ -247,32 +247,28 @@ func (r Ref) checked() (Ref, error) {
 // transaction ts is bound to, and says which Contact it is, if any: an Event of an anonymousId an
 // identify has bound belongs to its Contact.
 func (m *Module) SeeIn(ctx context.Context, ts *ent.Scoped, ref Ref) (Identity, error) {
-	res, err := resolveIdentity(ctx, ts, ref, m.now())
+	return resolveIdentity(ctx, ts, ref, m.now())
+}
+
+func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (Identity, error) {
+	vis, err := findOrCreateVisitor(ctx, s, ref, now)
 	if err != nil {
 		return Identity{}, err
 	}
-	return *res, nil
-}
-
-func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (*Identity, error) {
-	vis, err := findOrCreateVisitor(ctx, s, ref, now)
-	if err != nil {
-		return nil, err
-	}
 	if vis.ContactID == nil {
-		return &Identity{}, nil // anonymous
+		return Identity{}, nil // anonymous
 	}
 	c, err := s.Contact().Query().
 		Where(contact.ID(*vis.ContactID)).
 		Select(contact.FieldID, contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return &Identity{}, nil // contact gone; treat as anonymous
+		return Identity{}, nil // contact gone; treat as anonymous
 	}
 	if err != nil {
-		return nil, err
+		return Identity{}, err
 	}
-	return &Identity{
+	return Identity{
 		ContactID: c.ID,
 		SubjectID: lo.FromPtr(c.SubjectID),
 		Email:     lo.FromPtr(c.Email).String(),

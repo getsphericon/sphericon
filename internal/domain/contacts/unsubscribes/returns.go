@@ -7,7 +7,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -19,20 +18,20 @@ import (
 
 // Returns lifts standing opt-outs and publishes their return in the same transaction.
 type Returns struct {
-	bus     *events.Bus
 	optOuts *Module
 	now     func() time.Time
 }
 
-// NewReturns builds the transactional operations for returning to a Sending source.
-func NewReturns(bus *events.Bus, optOuts *Module, now func() time.Time) *Returns {
-	return &Returns{bus: bus, optOuts: optOuts, now: now}
+// NewReturns builds the transactional operations for returning to a Sending source, over the bus of
+// optOuts.
+func NewReturns(optOuts *Module, now func() time.Time) *Returns {
+	return &Returns{optOuts: optOuts, now: now}
 }
 
 // LiftAPI lifts an API-recorded email opt-out and publishes the return and its audit entry.
 func (m *Returns) LiftAPI(ctx context.Context, s *ent.Scoped, in Key) (bool, error) {
 	var lifted bool
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+	err := m.optOuts.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		at := m.now()
 		result, err := m.optOuts.LiftRecorded(ctx, ts, LiftInput{
 			Channel: in.Channel, Destination: in.Destination, Source: in.Source, At: consentorder.At(at),
@@ -43,7 +42,7 @@ func (m *Returns) LiftAPI(ctx context.Context, s *ent.Scoped, in Key) (bool, err
 		lifted = true
 		// The Contact whose address it is, else the one the opt-out named; a Contact gone by now
 		// leaves the return with nobody to name.
-		holder, err := contactlock.New().Reference(ctx, ts, contact.EmailEQ(emailaddress.Address(result.Destination)))
+		holder, err := m.optOuts.locks.Reference(ctx, ts, contact.EmailEQ(emailaddress.Address(result.Destination)))
 		contactID := result.ContactID
 		switch {
 		case err == nil:
@@ -74,7 +73,7 @@ func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in Preferen
 		return ErrPreferenceSourceUnavailable
 	}
 	at := m.now()
-	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
+	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, _ events.Publisher) error {
 		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
 			return err
 		}
