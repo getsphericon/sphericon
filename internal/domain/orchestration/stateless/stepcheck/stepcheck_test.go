@@ -101,6 +101,7 @@ func TestEachTakesAStepInsideItsBounds(t *testing.T) {
 		"a custom date once":               until(datetrigger.CustomField, "renews_at", localcalendar.Once, 0, "10:00"),
 		"a time of every day":              automationstep.WaitUntil{Until: automationstep.TimeOfDay{LocalTime: "09:30"}},
 		"a tag":                            automationstep.ApplyTag{Tag: " vip "},
+		"a tag of one character":           automationstep.ApplyTag{Tag: " é "},
 		"an http step":                     automationstep.HTTP{Name: "shop_2"},
 		"an enroll step":                   automationstep.Enroll{AutomationID: 1},
 		"a property of the trigger":        copying(conditiontree.SourceTrigger, "", "plan"),
