@@ -173,6 +173,17 @@ every daemon's warnings and errors (`dev-panes.sh errors`). A second `dev` keeps
 all three when one was closed; `dev:down` and `worktrees:rm` close them. Anywhere else, CI
 included, nothing changes. `SPHERICON_DEV_PANES=0` turns it off inside Rex.
 
+**Who the stack is for.** The panes and the watch belong to a stack the user asked for:
+
+- **The user asks to start or restart dev**: run the task as it is, panes included. Then watch the
+  stack's logs without being asked, until the user ends the watch or the stack is stopped: a
+  Monitor on `sh mise/scripts/dev-panes.sh errors`, which prints the warnings and errors so far and
+  then each new one, armed again whenever it expires. Fix the cause of each error that shows up, the
+  way any change here is made and landed, and tell the user what it was.
+- **An agent needs a stack for its own work** (a live preview, a check of a change): run
+  `SPHERICON_DEV_PANES=0 mise run dev`, so the user's terminal stays as they left it, and
+  `mise run dev:down` once the work is done.
+
 **Reading the stack's errors.** `dev` empties the logs of a stack that is not running, so they hold
 the current run only. An agent reads the warnings and errors of every daemon with
 `sh mise/scripts/dev-panes.sh errors --once` (it prints and exits; the pane's own command follows

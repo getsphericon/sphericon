@@ -60,7 +60,7 @@ Pipeline diagram, goverter and what is generated: `docs/agents/codegen.md`.
 ```sh
 mise run setup          # deps, db:up, migrate, seed, worktrees:gc
 mise run db:up          # ensure the one shared Postgres runs and this checkout's databases exist
-mise run dev            # db:migrate (db:up first), then mise daemons start caddy — full dev stack (https://sphericon.localhost; a linked worktree has its own URL, see docs/agents/dev-environment.md); in Rex it also opens the log and daemon panes
+mise run dev            # db:migrate (db:up first), then mise daemons start caddy — full dev stack (https://sphericon.localhost; a linked worktree has its own URL, see docs/agents/dev-environment.md); in Rex it also opens the log and daemon panes, see below
 mise run dev:down       # stop this checkout's dev stack (never the shared Postgres)
 mise run dev:restart    # dev:down, then dev
 mise run test           # creates the test DB, then `go test ./...` (packages in parallel)
@@ -71,6 +71,11 @@ mise run check:vulns    # govulncheck (nightly in CI, not part of `check`)
 mise run fix            # i18n extract + oxlint --fix + tsp format + oxfmt + go fmt
 mise run generate       # typespec -> openapi -> backend -> configuration reference -> frontend -> i18n types -> format
 ```
+
+When the user asks to start or restart dev, run the task as it is, then watch the stack's logs and
+fix the errors that show up, without being asked. A stack you start for your own work runs without
+the panes: `SPHERICON_DEV_PANES=0 mise run dev` (`docs/agents/dev-environment.md`, "Who the stack is
+for").
 
 Run Go tests only through `mise run test`: it sets `SPHERICON_ENV=test` and the test DB, and a bare
 `go test` opens the dev database and fails.
@@ -230,8 +235,8 @@ Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/a
 ### Worktrees
 
 Make every change on its own branch in `.worktrees/<name>`. Keep the shared primary checkout on a
-clean `main`. For a live preview, run `mise run dev` in the worktree and give the user the URL of the
-changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
+clean `main`. For a live preview, run `SPHERICON_DEV_PANES=0 mise run dev` in the worktree and give
+the user the URL of the changed screen on that worktree's origin. See `docs/agents/worktrees.md`.
 
 ### Research notes
 
