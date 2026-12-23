@@ -21,15 +21,6 @@ const (
 	UseWebhook Use = "webhook"
 )
 
-// Identity is how a System action's Event is tied to a person, as its @systemEvent policy declares.
-type Identity string
-
-const (
-	IdentityLinked    Identity = "linked"
-	IdentityOptional  Identity = "optional"
-	IdentityAnonymous Identity = "anonymous"
-)
-
 // ErasurePolicy is what a Contact's Erasure does to a System action's Events, as its @systemEvent
 // policy declares.
 type ErasurePolicy string
@@ -42,8 +33,6 @@ const (
 
 // Capability records the declared applicability and data policy of one System action.
 type Capability struct {
-	Group               string
-	Identity            Identity
 	Erasure             ErasurePolicy
 	FilterKinds         map[string]string
 	FilterChannels      map[string][]channels.Channel
@@ -100,17 +89,6 @@ func (v Capability) Allows(use Use, selected []channels.Channel) bool {
 		}
 	}
 	return true
-}
-
-// SupportedActions lists all actions whose full applicable Channel set permits use.
-func SupportedActions(use Use) []string {
-	var supported []string
-	for _, action := range Actions {
-		if catalogue[action].Allows(use, nil) {
-			supported = append(supported, action)
-		}
-	}
-	return supported
 }
 
 // ApplicableChannels returns the Channels whose decisions a selection must cover.

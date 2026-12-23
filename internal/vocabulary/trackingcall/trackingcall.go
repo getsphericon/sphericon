@@ -21,8 +21,5 @@ const (
 // order is every member of Call, in the order they are listed.
 var order = closedset.Order[Call]{Event: 0, Identify: 1, Group: 2, Alias: 3}
 
-// All is every member of Call, in order.
-func All() []Call { return order.Members() }
-
 // Values is every member of Call, as an ent enum column takes them.
 func (Call) Values() []string { return order.Values() }

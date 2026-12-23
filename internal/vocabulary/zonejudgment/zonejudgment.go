@@ -25,8 +25,5 @@ const (
 // order is every member of Judgment, in the order they are listed.
 var order = closedset.Order[Judgment]{Unjudged: 0, NoZone: 1, OneZone: 2, SeveralZones: 3}
 
-// All is every member of Judgment, in order.
-func All() []Judgment { return order.Members() }
-
 // Values is every member of Judgment, as an ent enum column takes them.
 func (Judgment) Values() []string { return order.Values() }

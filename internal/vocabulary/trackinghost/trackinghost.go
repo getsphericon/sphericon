@@ -20,9 +20,6 @@ const (
 // rotationStateOrder is every member of RotationState, in the order they are listed.
 var rotationStateOrder = closedset.Order[RotationState]{Current: 0, Replacement: 1, Retired: 2}
 
-// AllRotationState is every member of RotationState, in order.
-func AllRotationState() []RotationState { return rotationStateOrder.Members() }
-
 // Values is every member of RotationState, as an ent enum column takes them.
 func (RotationState) Values() []string { return rotationStateOrder.Values() }
 
@@ -45,9 +42,6 @@ const (
 // servingStateOrder is every member of ServingState, in the order they are listed.
 var servingStateOrder = closedset.Order[ServingState]{Pending: 0, DNSVerified: 1, Serving: 2}
 
-// AllServingState is every member of ServingState, in order.
-func AllServingState() []ServingState { return servingStateOrder.Members() }
-
 // Values is every member of ServingState, as an ent enum column takes them.
 func (ServingState) Values() []string { return servingStateOrder.Values() }
 
@@ -65,9 +59,6 @@ const (
 
 // reasonOrder is every member of Reason, in the order they are listed.
 var reasonOrder = closedset.Order[Reason]{HostTaken: 0}
-
-// AllReason is every member of Reason, in order.
-func AllReason() []Reason { return reasonOrder.Members() }
 
 // Values is every member of Reason, as an ent enum column takes them.
 func (Reason) Values() []string { return reasonOrder.Values() }
@@ -90,9 +81,6 @@ const (
 
 // changeStateOrder is every member of ChangeState, in the order they are listed.
 var changeStateOrder = closedset.Order[ChangeState]{ChangedDNSVerified: 0, ChangedServing: 1, Removed: 2}
-
-// AllChangeState is every member of ChangeState, in order.
-func AllChangeState() []ChangeState { return changeStateOrder.Members() }
 
 // Values is every member of ChangeState, as an ent enum column takes them.
 func (ChangeState) Values() []string { return changeStateOrder.Values() }
