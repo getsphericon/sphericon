@@ -40,13 +40,14 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_SETUP_PROVIDER,
   siteProvider,
-  noProviderLimit,
-  standing,
+  page,
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { connection as connectionPayload } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -81,27 +82,14 @@ beforeEach(() => {
       totalItems: 0,
       totalPages: 0,
     }),
+    getSiteConnectionsCatalogMockHandler([vonage]),
+    getSiteIntegrationsListMockHandler([]),
   )
-  worker.use(getSiteConnectionsCatalogMockHandler([vonage]), getSiteIntegrationsListMockHandler([]))
 })
 
 test('keeps blank credentials on edit and requires new credentials on creation', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const account: ConnectionResource = {
-    id: testId(12),
-    name: 'Test account',
-    providerId: 'vonage',
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
-    canSetPause: true,
-    canDelete: true,
-  }
+  const account: ConnectionResource = connectionPayload(12, 'vonage', { name: 'Test account' })
   const records = [account]
   const updated: unknown[] = []
   worker.use(
@@ -162,21 +150,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
 
 test('pauses an account and shows senders that block deletion', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection: ConnectionResource = {
-    id: testId(12),
-    name: 'Shared account',
-    providerId: 'vonage',
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
-    canSetPause: true,
-    canDelete: true,
-  }
+  const connection: ConnectionResource = connectionPayload(12, 'vonage', { name: 'Shared account' })
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     http.get<{ workspaceId: string }>(getSiteConnectionsListUrl(':workspaceId'), () =>
@@ -216,20 +190,15 @@ test('pauses an account and shows senders that block deletion', async () => {
     .not.toBeInTheDocument()
 })
 
-const reviewedAccount: ConnectionResource = {
-  id: testId(12),
+const reviewedAccount: ConnectionResource = connectionPayload(12, 'vonage', {
   name: 'Shared account',
-  providerId: 'vonage',
-  settingsVersion: 1,
-  paused: false,
-  managed: false,
-  canChangeAuthorization: true,
+})
 
-  ...noProviderLimit(),
-  standing: standing(),
-  needsAttention: false,
-  canSetPause: true,
-  canDelete: true,
+// The connection's uses, opened from its menu.
+async function openReviewUses(screen: Screen) {
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  return screen.getByRole('dialog', { name: 'Review uses' })
 }
 
 test('refreshes affected uses when deletion is refused after a sender was attached', async () => {
@@ -256,9 +225,7 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
   )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  const review = await openReviewUses(screen)
   await review.getByRole('button', { name: 'Delete connection' }).click()
   uses = { topicSubscriptions: false, deleteBlockedBy: 'senders', senders: [sender] }
   await screen
@@ -288,9 +255,7 @@ test('shows a failed dependency read without offering removal', async () => {
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
   )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  const review = await openReviewUses(screen)
   await expect.element(review.getByText('Failed to load connection uses')).toBeVisible()
   await expect
     .element(review.getByRole('button', { name: 'Delete connection' }))
@@ -312,9 +277,7 @@ test('lets a read-only Member review a clear account without offering removal', 
   const { screen } = await renderApp(
     `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
   )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  const review = screen.getByRole('dialog', { name: 'Review uses' })
+  const review = await openReviewUses(screen)
   await expect.element(review.getByText(reviewedAccount.name)).toBeVisible()
   await expect
     .element(review.getByRole('button', { name: 'Delete connection' }))
@@ -325,23 +288,7 @@ test('shows account access separately from a feature that needs setup', async ()
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([
-      {
-        id: testId(12),
-        name: 'Shared account',
-        providerId: 'vonage',
-        settingsVersion: 1,
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-
-        ...noProviderLimit(),
-        standing: standing(),
-        needsAttention: false,
-        canSetPause: true,
-        canDelete: true,
-      },
-    ]),
+    getSiteConnectionsListMockHandler([reviewedAccount]),
     getSiteConnectionsCheckMockHandler({
       access: 'available',
       warnings: [],
@@ -374,25 +321,10 @@ test('shows account access separately from a feature that needs setup', async ()
 
 test('opens credential replacement when account access has been revoked', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection = {
-    id: testId(12),
-    name: 'Shared account',
-    providerId: 'vonage',
-    settingsVersion: 1,
-    paused: true,
-    managed: false,
-    canChangeAuthorization: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
-    canSetPause: true,
-    canDelete: true,
-  }
+  const connection = connectionPayload(12, 'vonage', { name: 'Shared account', paused: true })
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsCatalogMockHandler([vonage]),
     getSiteConnectionsCheckMockHandler({
       access: 'unavailable',
       issue: 'invalidCredentials',
@@ -416,25 +348,16 @@ test('opens credential replacement when account access has been revoked', async 
 
 test('shows operator management and only permits the controls granted to the workspace', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection: ConnectionResource = {
-    id: testId(12),
+  const connection: ConnectionResource = connectionPayload(12, 'vonage', {
     name: 'Approved sender account',
-    providerId: 'vonage',
-    settingsVersion: 1,
-    paused: false,
     managed: true,
     canChangeAuthorization: false,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
     canSetPause: false,
     canDelete: false,
-  }
+  })
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsCatalogMockHandler([vonage]),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: false,
       deleteBlockedBy: 'managed',
@@ -488,21 +411,7 @@ test('configures and runs an import-only Data source using its declared customer
       subscriptionTopics: [],
     },
   })
-  const store = {
-    id: testId(12),
-    name: 'Customer store',
-    providerId: provider.providerId,
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    canSetPause: true,
-    canDelete: true,
-    needsAttention: false,
-  }
+  const store = connectionPayload(12, provider.providerId, { name: 'Customer store' })
   let current: StreamImport = {
     state: 'idle',
     mode: 'disabled',
@@ -517,14 +426,8 @@ test('configures and runs an import-only Data source using its declared customer
     getSiteDataSourcesListMockHandler([]),
     getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([store]),
-    getSiteConnectionsGetMockHandler({ ...store, waitingOrderEvents: 0 }),
-    getSiteConnectionsListStoreOrderEventsMockHandler({
-      items: [],
-      page: 1,
-      pageSize: 25,
-      totalItems: 0,
-      totalPages: 0,
-    }),
+    getSiteConnectionsGetMockHandler(store),
+    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
     getSiteStreamImportsGetMockHandler(() => current),
     getSiteStreamImportsCreatePreviewMockHandler({
       fields: [
@@ -604,21 +507,7 @@ test('runs a declared historical Event stream without a subscription', async () 
       subscriptionTopics: [],
     },
   })
-  const connection = {
-    id: testId(12),
-    name: 'Support desk',
-    providerId: provider.providerId,
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    canSetPause: true,
-    canDelete: true,
-    needsAttention: false,
-  }
+  const connection = connectionPayload(12, provider.providerId, { name: 'Support desk' })
   let current: StreamImport = {
     state: 'idle',
     mode: 'all',
@@ -633,7 +522,7 @@ test('runs a declared historical Event stream without a subscription', async () 
     getSiteDataSourcesListMockHandler([]),
     getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsGetMockHandler({ ...connection, waitingOrderEvents: 0 }),
+    getSiteConnectionsGetMockHandler(connection),
     getSiteStreamImportsGetMockHandler(() => current),
     getSiteStreamImportsStartMockHandler(() => {
       current = {

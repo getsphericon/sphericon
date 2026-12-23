@@ -22,7 +22,6 @@ function useCheckWords(report: ConnectionCheck) {
     unavailable: t(($) => $.settings.connectionCheck.unavailable),
     unknown: t(($) => $.settings.connectionCheck.unknown),
   }
-  const state = (value: ConnectionCheckState) => states[value]
   const issues = useCheckIssueLabels()
   // Capabilities an account check reports have labels.
   const capabilities: Record<ProviderCapability, string | null> = {
@@ -46,7 +45,7 @@ function useCheckWords(report: ConnectionCheck) {
     name === ACCOUNT_BALANCE_READ_PERMISSION
       ? t(($) => $.settings.connectionCheck.balancePermission)
       : name
-  return { t, state, issues, capabilities, hooks, balance, permission }
+  return { t, states, issues, capabilities, hooks, balance, permission }
 }
 
 export function ConnectionCheckReport({
@@ -56,18 +55,36 @@ export function ConnectionCheckReport({
   report: ConnectionCheck
   source?: SiteDataSourceDefinition | undefined
 }) {
-  const { t, state, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  const { t, states, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  // A finding for each of the Data source's streams or topics the check reports on.
+  const sourceFindings = (
+    definitions: { id: string; displayName: string }[] | undefined,
+    found: ConnectionCheck['importStreams'],
+  ) =>
+    definitions?.map(({ id, displayName }) => {
+      const access = found?.find((entry) => entry.id === id)
+      return (
+        access && (
+          <Finding
+            key={id}
+            label={displayName}
+            value={states[access.availability]}
+            problem={access.issue ? issues[access.issue] : undefined}
+          />
+        )
+      )
+    })
   return (
     <Stack gap="sm" aria-live="polite">
       <Group justify="space-between">
         <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
-        <Text variant="strong">{state(report.access)}</Text>
+        <Text variant="strong">{states[report.access]}</Text>
       </Group>
       {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
       {report.permissions.map((entry) => (
         <Group key={entry.permission} justify="space-between">
           <Text>{permission(entry.permission)}</Text>
-          <Text variant="strong">{state(entry.availability)}</Text>
+          <Text variant="strong">{states[entry.availability]}</Text>
         </Group>
       ))}
       {balance && (
@@ -76,39 +93,15 @@ export function ConnectionCheckReport({
           <Text variant="strong">{balance}</Text>
         </Group>
       )}
-      {source?.importStreams.map((stream) => {
-        const access = report.importStreams?.find(({ id }) => id === stream.id)
-        return (
-          access && (
-            <Finding
-              key={stream.id}
-              label={stream.displayName}
-              value={state(access.availability)}
-              problem={access.issue ? issues[access.issue] : undefined}
-            />
-          )
-        )
-      })}
-      {source?.subscriptionTopics.map((topic) => {
-        const access = report.subscriptionTopics?.find(({ id }) => id === topic.id)
-        return (
-          access && (
-            <Finding
-              key={topic.id}
-              label={topic.displayName}
-              value={state(access.availability)}
-              problem={access.issue ? issues[access.issue] : undefined}
-            />
-          )
-        )
-      })}
+      {sourceFindings(source?.importStreams, report.importStreams)}
+      {sourceFindings(source?.subscriptionTopics, report.subscriptionTopics)}
       {report.features.map(
         (feature) =>
           capabilities[feature.capability] && (
             <Stack key={feature.capability} gap={4}>
               <Group justify="space-between">
                 <Text>{capabilities[feature.capability]}</Text>
-                <Text variant="strong">{state(feature.availability)}</Text>
+                <Text variant="strong">{states[feature.availability]}</Text>
               </Group>
               {feature.hookState && <Text size="sm">{hooks[feature.hookState]}</Text>}
               {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}
@@ -122,19 +115,19 @@ export function ConnectionCheckReport({
 // What the check found, as the rows of a section's DataList (docs/standards/ui.md, "Settings"): each
 // finding is a term with its state, and a problem is a line under that state.
 export function ConnectionCheckFindings({ report }: { report: ConnectionCheck }) {
-  const { t, state, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
+  const { t, states, issues, capabilities, hooks, balance, permission } = useCheckWords(report)
   return (
     <>
       <Finding
         label={t(($) => $.settings.connectionCheck.access)}
-        value={state(report.access)}
+        value={states[report.access]}
         problem={report.issue ? issues[report.issue] : undefined}
       />
       {report.permissions.map((entry) => (
         <Finding
           key={entry.permission}
           label={permission(entry.permission)}
-          value={state(entry.availability)}
+          value={states[entry.availability]}
         />
       ))}
       {balance && <Finding label={t(($) => $.settings.connectionCheck.balance)} value={balance} />}
@@ -144,7 +137,7 @@ export function ConnectionCheckFindings({ report }: { report: ConnectionCheck })
           <Finding
             key={feature.capability}
             label={label}
-            value={state(feature.availability)}
+            value={states[feature.availability]}
             problem={
               feature.issue ? issues[feature.issue] : feature.hookState && hooks[feature.hookState]
             }

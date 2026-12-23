@@ -45,13 +45,11 @@ import { sendingDomainsListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 
-// SendingDomainsTable lists the kept domains and opens the selected domain's detail.
+// SendingDomainsTable lists the kept domains.
 function SendingDomainsTable({
   workspaceId,
   canEdit,
-  selected,
   onShowRecords,
-  onCloseRecords,
   verifying,
   onVerify,
   onEditReplyTo,
@@ -59,9 +57,7 @@ function SendingDomainsTable({
 }: {
   workspaceId: string
   canEdit: boolean
-  selected: SendingDomainResource | null
   onShowRecords: (record: SendingDomainResource) => void
-  onCloseRecords: () => void
   verifying: boolean
   onVerify: (id: string) => void
   onEditReplyTo: (record: SendingDomainResource) => void
@@ -73,94 +69,82 @@ function SendingDomainsTable({
   const list = getSiteSendingDomainsListQueryOptions(workspaceId, sendingDomainsListParams(search))
 
   return (
-    <>
-      <PagedTable
-        onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
-        options={list}
-        search={search}
-        searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDomain)} />}
-        loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
-        collection={t(($) => $.settings.sendingDomains.title)}
-        showToolbarTitle={false}
-        empty={{
-          title: t(($) => $.settings.sendingDomains.empty),
-          action: canEdit && (
-            <EmptyAddLink
-              label={t(($) => $.settings.sendingDomains.create)}
-              to={newRoute.to}
-              params={{ workspaceId }}
-              search
-            />
+    <PagedTable
+      onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
+      options={list}
+      search={search}
+      searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.table.searchDomain)} />}
+      loadErrorTitle={t(($) => $.settings.sendingDomains.loadError)}
+      collection={t(($) => $.settings.sendingDomains.title)}
+      showToolbarTitle={false}
+      empty={{
+        title: t(($) => $.settings.sendingDomains.empty),
+        action: canEdit && (
+          <EmptyAddLink
+            label={t(($) => $.settings.sendingDomains.create)}
+            to={newRoute.to}
+            params={{ workspaceId }}
+            search
+          />
+        ),
+      }}
+      rowClick={{ open: (record) => onShowRecords(record) }}
+      columns={[
+        {
+          accessorKey: 'domain',
+          header: t(($) => $.settings.sendingDomains.domainLabel),
+          cell: ({ row: { original: record } }) => (
+            <RowButton onClick={() => onShowRecords(record)}>{record.domain}</RowButton>
           ),
-        }}
-        rowClick={{ open: (record) => onShowRecords(record) }}
-        columns={[
-          {
-            accessorKey: 'domain',
-            header: t(($) => $.settings.sendingDomains.domainLabel),
-            cell: ({ row: { original: record } }) => (
-              <RowButton onClick={() => onShowRecords(record)}>{record.domain}</RowButton>
-            ),
+        },
+        {
+          accessorKey: 'verified',
+          header: t(($) => $.settings.sendingDomains.statusColumn),
+          cell: ({ row: { original: record } }) => <SendingDomainStatus record={record} />,
+        },
+        {
+          accessorKey: 'defaultReplyTo',
+          header: t(($) => $.settings.sendingDomains.replyToColumn),
+          cell: ({ row: { original: record } }) => record.defaultReplyTo ?? '-',
+        },
+        {
+          id: 'actions',
+          header: '',
+          meta: { type: 'actions' },
+          cell: ({ row: { original: record } }) => {
+            if (!canEdit) {
+              return null
+            }
+            return (
+              <RowActionsMenu>
+                <Menu.Item
+                  leftSection={<Icon icon={IconListDetails} />}
+                  onClick={() => onShowRecords(record)}
+                >
+                  {t(($) => $.settings.sendingDomains.showRecords)}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<Icon icon={IconPencil} />}
+                  onClick={() => onEditReplyTo(record)}
+                >
+                  {t(($) => $.settings.sendingDomains.editReplyTo)}
+                </Menu.Item>
+                <Menu.Item
+                  leftSection={<Icon icon={IconRefresh} />}
+                  disabled={verifying}
+                  onClick={() => onVerify(record.id)}
+                >
+                  {t(($) => $.settings.sendingDomains.verify)}
+                </Menu.Item>
+                <Menu.Item leftSection={<Icon icon={IconTrash} />} onClick={() => onDelete(record)}>
+                  {t(($) => $.actions.delete)}
+                </Menu.Item>
+              </RowActionsMenu>
+            )
           },
-          {
-            accessorKey: 'verified',
-            header: t(($) => $.settings.sendingDomains.statusColumn),
-            cell: ({ row: { original: record } }) => <SendingDomainStatus record={record} />,
-          },
-          {
-            accessorKey: 'defaultReplyTo',
-            header: t(($) => $.settings.sendingDomains.replyToColumn),
-            cell: ({ row: { original: record } }) => record.defaultReplyTo ?? '-',
-          },
-          {
-            id: 'actions',
-            header: '',
-            meta: { type: 'actions' },
-            cell: ({ row: { original: record } }) => {
-              if (!canEdit) {
-                return null
-              }
-              return (
-                <RowActionsMenu>
-                  <Menu.Item
-                    leftSection={<Icon icon={IconListDetails} />}
-                    onClick={() => onShowRecords(record)}
-                  >
-                    {t(($) => $.settings.sendingDomains.showRecords)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<Icon icon={IconPencil} />}
-                    onClick={() => onEditReplyTo(record)}
-                  >
-                    {t(($) => $.settings.sendingDomains.editReplyTo)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<Icon icon={IconRefresh} />}
-                    disabled={verifying}
-                    onClick={() => onVerify(record.id)}
-                  >
-                    {t(($) => $.settings.sendingDomains.verify)}
-                  </Menu.Item>
-                  <Menu.Item
-                    leftSection={<Icon icon={IconTrash} />}
-                    onClick={() => onDelete(record)}
-                  >
-                    {t(($) => $.actions.delete)}
-                  </Menu.Item>
-                </RowActionsMenu>
-              )
-            },
-          },
-        ]}
-      />
-
-      <SendingDomainRecordsModal
-        workspaceId={workspaceId}
-        record={selected}
-        onClose={onCloseRecords}
-        canVerify={canEdit}
-      />
-    </>
+        },
+      ]}
+    />
   )
 }
 
@@ -243,13 +227,18 @@ export function SendingDomainsSection({
       <SendingDomainsTable
         workspaceId={workspaceId}
         canEdit={canEdit}
-        selected={selected}
         onShowRecords={setSelected}
-        onCloseRecords={() => setSelected(null)}
         verifying={verifyMutation.isPending}
         onVerify={(id) => verifyMutation.mutate({ workspaceId, sendingDomainId: id })}
         onEditReplyTo={setReplyToOf}
         onDelete={deleteDomain}
+      />
+
+      <SendingDomainRecordsModal
+        workspaceId={workspaceId}
+        record={selected}
+        onClose={() => setSelected(null)}
+        canVerify={canEdit}
       />
 
       <Modal

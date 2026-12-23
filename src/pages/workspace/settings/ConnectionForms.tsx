@@ -39,7 +39,7 @@ export function ConnectionCheckModal({
   failed: boolean
   onClose: () => void
   onRetry: () => void
-  onEdit: ((record: ConnectionResource) => void) | undefined
+  onEdit: () => void
   onReauthorize?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
@@ -49,8 +49,8 @@ export function ConnectionCheckModal({
   let repair: (() => void) | undefined
   if (onReauthorize && (permissionDenied || invalidCredentials)) {
     repair = onReauthorize
-  } else if (invalidCredentials && onEdit) {
-    repair = () => onEdit(record)
+  } else if (invalidCredentials) {
+    repair = onEdit
   }
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.connections.test)}>

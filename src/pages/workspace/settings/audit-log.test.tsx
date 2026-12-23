@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import type { AuditEntryResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteAuditListMockHandler,
   getSiteAuditFacetsMockHandler,
@@ -10,7 +11,7 @@ import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/si
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as auditLogRoute } from '../../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { page, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
@@ -23,28 +24,22 @@ const workspace = workspacePayload({
   mcpUrl: 'https://mcp.sphericon.test/',
 })
 
+const entry = {
+  requestId: null,
+  ip: null,
+  userAgent: null,
+  credential: null,
+  id: testId(2),
+  occurredAt: '2026-01-02T03:04:05Z',
+  actor: { kind: 'user', id: testId(1), name: 'John' },
+  action: 'membership.update',
+  target: { type: 'membership', id: testId(3), name: 'Mary' },
+  diff: { role: { from: 'member', to: 'admin' } },
+} satisfies AuditEntryResource
+
 function serveTheLog() {
   worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
-        {
-          requestId: null,
-          ip: null,
-          userAgent: null,
-          credential: null,
-          id: testId(2),
-          occurredAt: '2026-01-02T03:04:05Z',
-          actor: { kind: 'user', id: testId(1), name: 'John' },
-          action: 'membership.update',
-          target: { type: 'membership', id: testId(3), name: 'Mary' },
-          diff: { role: { from: 'member', to: 'admin' } },
-        },
-      ],
-    }),
+    getSiteAuditListMockHandler(page([entry])),
     getSiteAuditFacetsMockHandler({ actors: [], actions: [], targetTypes: [] }),
     getSiteAuditGetRetentionMockHandler({ retentionDays: 90, revision: 1 }),
   )
@@ -87,26 +82,7 @@ test("pages the log by the route's search, and a filter change returns to the fi
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), ({ request }) => {
       const query = new URL(request.url).searchParams
       asked.push([query.get('page'), query.get('pageSize'), query.get('action')])
-      return HttpResponse.json({
-        page: Number(query.get('page')),
-        pageSize: 25,
-        totalItems: 60,
-        totalPages: 3,
-        items: [
-          {
-            requestId: null,
-            ip: null,
-            userAgent: null,
-            credential: null,
-            id: testId(2),
-            occurredAt: '2026-01-02T03:04:05Z',
-            actor: { kind: 'user', id: testId(1), name: 'John' },
-            action: 'membership.update',
-            target: { type: 'membership', id: testId(3), name: 'Mary' },
-            diff: { role: { from: 'member', to: 'admin' } },
-          },
-        ],
-      })
+      return HttpResponse.json({ ...page([entry], 60), page: Number(query.get('page')) })
     }),
   )
 
