@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -327,23 +326,13 @@ func unreadCount(ctx context.Context, s *ent.Scoped, field *ent.CustomField, t c
 	typed := func(sel *entsql.Selector, b *entsql.Builder) {
 		b.WriteString("jsonb_typeof(").WriteString(sel.C(contact.FieldCustomFields)).WriteString(" -> ").Arg(field.Key).WriteString("::text)")
 	}
-	other := func(types ...string) predicate.Contact {
-		return func(sel *entsql.Selector) {
-			// raw sql: ent has no predicate for the JSON type of a key of a JSON column
-			sel.Where(entsql.P(func(b *entsql.Builder) {
-				typed(sel, b)
-				b.WriteString(" NOT IN (")
-				for i, typ := range types {
-					if i > 0 {
-						b.WriteString(", ")
-					}
-					b.Arg(typ)
-				}
-				b.WriteString(")")
-			}))
-		}
-	}
-	unread, err := s.Contact().Query().Where(other(read, "null")).Count(ctx)
+	unread, err := s.Contact().Query().Where(func(sel *entsql.Selector) {
+		// raw sql: ent has no predicate for the JSON type of a key of a JSON column
+		sel.Where(entsql.P(func(b *entsql.Builder) {
+			typed(sel, b)
+			b.WriteString(" NOT IN (").Args(read, "null").WriteString(")")
+		}))
+	}).Count(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("count values of %q that %s does not read: %w", field.Key, t, err)
 	}

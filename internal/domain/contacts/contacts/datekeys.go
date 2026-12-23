@@ -2,7 +2,6 @@ package contacts
 
 import (
 	"context"
-	"reflect"
 
 	"github.com/samber/lo"
 
@@ -88,13 +87,13 @@ func keyMap(keys []datetrigger.Keyed) map[datetrigger.Field]localcalendar.Date {
 }
 
 // sameValue reports whether the two holdings store the same value in the field: the same birthday,
-// or the same Custom field value as stored (storedValue).
+// or the same Custom field value as stored (sameStored).
 func sameValue(was, is datetrigger.Holder, f datetrigger.Field) bool {
 	switch f.Kind {
 	case datetrigger.Birthday:
 		return was.Birthday != nil && is.Birthday != nil && was.Birthday.Equal(*is.Birthday)
 	case datetrigger.CustomField:
-		return reflect.DeepEqual(storedValue(was.CustomFields[f.Key]), storedValue(is.CustomFields[f.Key]))
+		return sameStored(was.CustomFields[f.Key], is.CustomFields[f.Key])
 	}
 	return false
 }
