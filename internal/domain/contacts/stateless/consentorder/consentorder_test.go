@@ -38,6 +38,8 @@ func TestLater(t *testing.T) {
 			consentorder.Occurrence{At: t0.Add(time.Second), IntegrationID: botB, Sequence: 7}, false, true},
 		{"an unnumbered observation after a numbered one", consentorder.Occurrence{At: t0, IntegrationID: botA, Sequence: 101},
 			consentorder.At(t0.Add(-time.Second)), true, false},
+		{"the bot's observation without a number is ordered by time", consentorder.Occurrence{At: t0, IntegrationID: botA, Sequence: 101},
+			consentorder.Occurrence{At: t0.Add(time.Second), IntegrationID: botA}, false, true},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -108,7 +110,9 @@ func TestStrongerIsAStrictTotalOrder(t *testing.T) {
 		aOverB, bOverA := consentorder.Stronger(a, b), consentorder.Stronger(b, a)
 		chain := aOverB && consentorder.Stronger(b, c)
 		ac := consentorder.Stronger(a, c)
+		itself := consentorder.Stronger(a, a)
 
+		assert.False(t, itself, "%s is not stronger than itself", a)
 		assert.Equal(t, a != b, aOverB != bOverA, "of two different provenances exactly one is stronger, of one none")
 		assert.False(t, chain && !ac, "%s > %s > %s implies %s > %s", a, b, c, a, c)
 	})

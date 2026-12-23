@@ -65,7 +65,7 @@ func TestRefusalNamesOnlyADeadNumberAndRefusedContent(t *testing.T) {
 }
 
 func TestSafeCodeKeepsDigitsUpToTheLimitAndDropsAnythingElse(t *testing.T) {
-	assert.Equal(t, "30003", deliverynotice.SafeCode("30003"))
+	assert.Equal(t, "0123456789", deliverynotice.SafeCode("0123456789"))
 	assert.Equal(t, strings.Repeat("1", 32), deliverynotice.SafeCode(strings.Repeat("1", 32)))
 	assert.Empty(t, deliverynotice.SafeCode(strings.Repeat("1", 33)))
 	assert.Empty(t, deliverynotice.SafeCode("30003 <b>"))

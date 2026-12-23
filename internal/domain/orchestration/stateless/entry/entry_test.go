@@ -74,6 +74,8 @@ func TestEntryChecks(t *testing.T) {
 		{"once refuses any earlier Enrollment", once, entry.Attempt{At: later}, []entry.Run{ended(epoch, nil)}, automationstep.SkipOnce},
 		{"again admits one past the cooldown", again, entry.Attempt{At: later}, []entry.Run{ended(epoch, nil)}, ""},
 		{"again refuses one within the cooldown", again, entry.Attempt{At: epoch.Add(time.Hour)}, []entry.Run{ended(epoch, nil)}, automationstep.SkipCooldown},
+		{"again admits one exactly a cooldown after", again, entry.Attempt{At: epoch.Add(24 * time.Hour)}, []entry.Run{ended(epoch, nil)}, ""},
+		{"again admits one exactly a cooldown before", again, entry.Attempt{At: epoch.Add(-24 * time.Hour)}, []entry.Run{ended(epoch, nil)}, ""},
 		{"an active Enrollment refuses under every policy", again, entry.Attempt{At: later}, []entry.Run{{Progress: runstate.ProgressStateActive, BeganAt: week}}, automationstep.SkipActiveEnrollment},
 		{"a keyed version without the key's value", keyed(once), entry.Attempt{At: epoch}, nil, automationstep.SkipNoEnrollmentKey},
 		{"a keyed version judges each value apart", keyed(once), entry.Attempt{At: later, KeyValue: new("b")}, []entry.Run{ended(epoch, new("a"))}, ""},
