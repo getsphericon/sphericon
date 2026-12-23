@@ -30,7 +30,7 @@ func TestTheRouteOfTheDefaultCarriesItsIntegrationAndPace(t *testing.T) {
 	require.NotNil(t, route.Integration)
 	assert.Equal(t, int64(fixtures.IntegrationDomRouteID), route.Integration.ID)
 	assert.NotNil(t, route.Sender)
-	assert.True(t, route.DeliversOutside)
+	assert.True(t, route.DeliversOutside())
 	assert.Equal(t, 250*time.Millisecond, route.Interval())
 	assert.NoError(t, route.Armable())
 }

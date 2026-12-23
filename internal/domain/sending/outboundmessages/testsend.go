@@ -255,7 +255,7 @@ func (m *Module) systemStandsIn(ctx context.Context, s *ent.Scoped, route Route,
 	if route.Held() {
 		return integrationID == nil, nil
 	}
-	return route.DeliversOutside, nil
+	return route.DeliversOutside(), nil
 }
 
 // failedContent is a Test send whose render failed: a content error is the Failed result, any other
@@ -303,7 +303,7 @@ func (m *Module) RenderForShow(ctx context.Context, s *ent.Scoped, content Email
 // System sender is the Instance's and is returned as the error it is, and so is a cancelled request.
 func (m *TestDelivery) sendTestMessage(ctx context.Context, s *ent.Scoped, route Route, as sendAs, msg messaging.EmailMessage, to string) (Result, error) {
 	var pending *ent.TestSendReceipt
-	if route.DeliversOutside && route.Integration != nil {
+	if route.DeliversOutside() && route.Integration != nil {
 		row, err := s.TestSendReceipt().Create().SetIntegrationID(route.Integration.ID).
 			SetDestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), to)).SetCreatedAt(m.testNow()).Save(ctx)
 		if err != nil {

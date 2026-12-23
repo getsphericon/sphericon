@@ -2,12 +2,15 @@ package outboundmessages
 
 import (
 	"context"
+	"errors"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -62,15 +65,22 @@ func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, ac
 	return m.bus.PublishIn(ctx, s, outcome)
 }
 
+// outcomeTransition is the final state a claim moves to, and the Event that says so.
 type outcomeTransition struct {
 	state  deliverystate.State
 	action string
 	reason string
 }
 
-func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, outcome outcomeTransition, write func(*ent.Scoped, deliverystate.State) error) error {
+// moveToOutcome moves msg to outcome under fence, set writing the move's other columns, and
+// publishes the outcome's Event in the same transaction. A lost fence is ErrInProgress.
+func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, outcome outcomeTransition, fence []predicate.OutboundMessage, set func(*ent.OutboundMessageScopedUpdate)) error {
 	return m.withinOutcome(ctx, s, func(ts *ent.Scoped) error {
-		if err := write(ts, outcome.state); err != nil {
+		err := move(ctx, ts, msg, fence, outcome.state, set)
+		if errors.Is(err, lifecycle.ErrInvalidTransition) {
+			return ErrInProgress // the fence no longer holds: the claim moved under us
+		}
+		if err != nil {
 			return err
 		}
 		return m.publishOutcome(ctx, ts, msg.ID, outcome.action, outcome.reason, "")

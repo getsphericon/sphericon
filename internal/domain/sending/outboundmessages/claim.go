@@ -282,11 +282,17 @@ func (call *claimAttempt) skipUnclaimed(ctx context.Context, s *ent.Scoped, reas
 	if err != nil || replay != nil {
 		return lo.FromPtr(replay), err
 	}
-	res, err := call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
+	return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
 		return call.skip(ctx, ts, msg, reason)
 	})
+}
+
+// decideOrRelease is beforePendingOutcome for a claim this attempt holds: one the source holds or
+// has withdrawn is released.
+func (m *Module) decideOrRelease(ctx context.Context, s *ent.Scoped, req Request, msg *ent.OutboundMessage, decide func(*ent.Scoped) (Result, error)) (Result, error) {
+	res, err := m.beforePendingOutcome(ctx, s, req, decide)
 	if res.Outcome == Held || res.Outcome == Withdrawn {
-		call.m.release(ctx, s, msg)
+		m.release(ctx, s, msg)
 	}
 	return res, err
 }
@@ -411,11 +417,7 @@ func (call *claimAttempt) adopt(ctx context.Context, s *ent.Scoped, existing *en
 // It is final and sends nothing. Of several attempts that find the claim, one records it and the
 // others are told it is in progress, as a takeover's losers are.
 func (m *Module) takeUnconfirmed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) (Result, error) {
-	err := m.unconfirmLapsed(ctx, s, claim)
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return Result{}, ErrInProgress
-	}
-	if err != nil {
+	if err := m.unconfirmLapsed(ctx, s, claim); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Unconfirmed, MessageID: claim.ID}, nil
@@ -425,14 +427,12 @@ func (m *Module) takeUnconfirmed(ctx context.Context, s *ent.Scoped, claim *ent.
 // Unconfirmed, fenced by its attempt and its lapsed lease. The message counts from when it was handed
 // over.
 func (m *Module) unconfirmLapsed(ctx context.Context, s *ent.Scoped, claim *ent.OutboundMessage) error {
-	return m.moveToOutcome(ctx, s, claim, outcomeTransition{state: deliverystate.Unconfirmed, action: systemevent.MessageUnconfirmed, reason: outcomeLeaseExpired}, func(ts *ent.Scoped, state deliverystate.State) error {
-		return move(ctx, ts, claim, []predicate.OutboundMessage{
-			outboundmessage.Attempt(claim.Attempt),
-			outboundmessage.HandedOverAtNotNil(),
-			outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
-		}, state, func(u *ent.OutboundMessageScopedUpdate) {
-			u.SetSentAt(lo.FromPtr(claim.HandedOverAt))
-		})
+	return m.moveToOutcome(ctx, s, claim, outcomeTransition{state: deliverystate.Unconfirmed, action: systemevent.MessageUnconfirmed, reason: outcomeLeaseExpired}, []predicate.OutboundMessage{
+		outboundmessage.Attempt(claim.Attempt),
+		outboundmessage.HandedOverAtNotNil(),
+		m.lapsed(),
+	}, func(u *ent.OutboundMessageScopedUpdate) {
+		u.SetSentAt(lo.FromPtr(claim.HandedOverAt))
 	})
 }
 
@@ -516,9 +516,8 @@ func (m *Module) unmark(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMes
 // unconfirm records the claimed message Unconfirmed: the provider's answer never came, at, the time
 // it was handed over, is when it counts from.
 func (m *Module) unconfirm(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, at time.Time) (Result, error) {
-	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Unconfirmed, action: systemevent.MessageUnconfirmed, reason: outcomeAnswerUnknown}, func(ts *ent.Scoped, state deliverystate.State) error {
-		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) })
-	}); err != nil {
+	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Unconfirmed, action: systemevent.MessageUnconfirmed, reason: outcomeAnswerUnknown}, claimFence(msg),
+		func(u *ent.OutboundMessageScopedUpdate) { u.SetSentAt(at) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Unconfirmed, MessageID: msg.ID}, nil
@@ -542,7 +541,7 @@ func (m *Module) withdrawLeftBehind(ctx context.Context, s *ent.Scoped, stopped 
 	if at == nil || claim.ClaimedAt.Before(*at) {
 		return false, nil
 	}
-	n, err := s.OutboundMessage().Delete().Where(append(ownsClaim(claim), outboundmessage.HandedOverAtIsNil())...).Exec(ctx)
+	n, err := deleteUnhanded(ctx, s, ownsClaim(claim)...)
 	if err != nil {
 		return false, fmt.Errorf("outbound: withdraw message %d: %w", claim.ID, err)
 	}
@@ -566,7 +565,7 @@ func withdrawIfStopped(ctx context.Context, s *ent.Scoped, stopped SourceStop, i
 	if err == nil && at == nil {
 		return false, nil
 	}
-	if _, derr := s.OutboundMessage().Delete().Where(append(fence, outboundmessage.ID(id), outboundmessage.HandedOverAtIsNil())...).Exec(ctx); derr != nil {
+	if _, derr := deleteUnhanded(ctx, s, append(fence, outboundmessage.ID(id))...); derr != nil {
 		return false, errors.Join(err, fmt.Errorf("outbound: withdraw message %d: %w", id, derr))
 	}
 	if err != nil {
@@ -597,7 +596,7 @@ func (call *claimAttempt) takeOver(ctx context.Context, s *ent.Scoped, existing 
 	// its hand-over since, and a claim handed over is never taken over to be sent again.
 	fence := append(claimFence(existing),
 		outboundmessage.HandedOverAtIsNil(),
-		outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
+		m.lapsed(),
 	)
 	take := func(ts *ent.Scoped) error {
 		return move(ctx, ts, existing, fence, triggerTakeOver, func(u *ent.OutboundMessageScopedUpdate) {
@@ -653,6 +652,11 @@ func (m *Claims) claimTime() time.Time { return m.now().Truncate(time.Microsecon
 // leaseEnd is when a lease taken now ends (ADR 0245).
 func (m *Claims) leaseEnd() time.Time { return m.claimTime().Add(m.lease) }
 
+// lapsed is the fence of a claim no attempt holds: released, or with its lease run out.
+func (m *Claims) lapsed() predicate.OutboundMessage {
+	return outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now()))
+}
+
 // ownsClaim is the fence for every write an attempt makes to its own claim: the row must
 // still be pending AND still carry the attempt number the attempt holds. An
 // attempt that outlived its lease and was taken over matches nothing, so it can never
@@ -702,11 +706,17 @@ func (m *Module) releaseAfterProviderRefusal(ctx context.Context, s *ent.Scoped,
 	})
 }
 
-// dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean. It never
-// deletes a claim with the hand-over mark (ADR 0245).
+// deleteUnhanded deletes the messages fence matches, never one with the hand-over mark (ADR 0245),
+// and counts them.
+func deleteUnhanded(ctx context.Context, s *ent.Scoped, fence ...predicate.OutboundMessage) (int, error) {
+	return s.OutboundMessage().Delete().Where(append(fence, outboundmessage.HandedOverAtIsNil())...).Exec(ctx)
+}
+
+// dropClaim deletes the claimed message so the retry of a Held or Deferred send starts clean
+// (deleteUnhanded).
 // Best effort: if it fails, the claim's lease runs out and the retry takes over.
 func (call *send) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage) {
-	if _, err := s.OutboundMessage().Delete().Where(append(ownsClaim(msg), outboundmessage.HandedOverAtIsNil())...).Exec(ctx); err != nil {
+	if _, err := deleteUnhanded(ctx, s, ownsClaim(msg)...); err != nil {
 		slog.WarnContext(ctx, "outbound: drop claim failed", "message_id", msg.ID, "err", err)
 	}
 }
@@ -714,9 +724,8 @@ func (call *send) dropClaim(ctx context.Context, s *ent.Scoped, msg *ent.Outboun
 // skip records the claimed message Skipped with its reason.
 func (call *send) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, reason skipreason.Reason) (Result, error) {
 	// A lost fence means the claim was taken over while we worked.
-	if err := call.m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Skipped, action: systemevent.MessageSkipped, reason: string(reason)}, func(ts *ent.Scoped, state deliverystate.State) error {
-		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) })
-	}); err != nil {
+	if err := call.m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Skipped, action: systemevent.MessageSkipped, reason: string(reason)}, claimFence(msg),
+		func(u *ent.OutboundMessageScopedUpdate) { u.SetSkippedReason(reason) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Skipped, SkippedReason: reason, MessageID: msg.ID}, nil
@@ -724,9 +733,8 @@ func (call *send) skip(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMess
 
 // fail records the claimed message Failed with what it failed with.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure, kind string) (Result, error) {
-	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: kind}, func(ts *ent.Scoped, state deliverystate.State) error {
-		return moveOrStale(ctx, ts, msg, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
-	}); err != nil {
+	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: kind}, claimFence(msg),
+		func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil

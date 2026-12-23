@@ -34,10 +34,6 @@ type Route struct {
 	Integration *ent.Integration
 	// Sender is the Channel's provider adapter built for the Integration; nil when the route is held.
 	Sender Adapter
-	// DeliversOutside is the sender's own word that its messages leave sphericon (ADR 0058): on
-	// email a send through it needs a verified Sending domain. A sender that keeps its messages (a
-	// Test inbox) does not.
-	DeliversOutside bool
 	// Limits are the effective Provider limit of the Integration's Connection (ADR 0327), shared by
 	// every Integration through it: none without a Connection.
 	Limits providerlimit.Limits
@@ -45,6 +41,11 @@ type Route struct {
 	// when it can send.
 	Hold holdreason.Reason
 }
+
+// DeliversOutside is the sender's own word that its messages leave sphericon (ADR 0058): on email
+// a send through it needs a verified Sending domain. A sender that keeps its messages (a Test inbox)
+// does not, nor does a held route, which has no sender.
+func (r Route) DeliversOutside() bool { return r.Sender != nil && r.Sender.DeliversOutside() }
 
 // Held reports whether nothing can go through the route.
 func (r Route) Held() bool { return r.Hold != "" }
@@ -124,6 +125,6 @@ func (m *Routing) resolve(ctx context.Context, s *ent.Scoped, ch channels.Channe
 	if err != nil {
 		return Route{}, fmt.Errorf("outbound: resolve sender: %w", err)
 	}
-	r.Sender, r.DeliversOutside = adapter, adapter.DeliversOutside()
+	r.Sender = adapter
 	return r, nil
 }
