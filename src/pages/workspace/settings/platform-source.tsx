@@ -19,7 +19,6 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
@@ -69,7 +68,7 @@ import type { EventSourceInputPath } from './EventSourceLifecycleActions.tsx'
 import { EventSourceRotationActions, PreviousKeyMetadata } from './EventSourceRotation.tsx'
 import { EventSourceStatus } from './EventSourceStatus.tsx'
 import { PlatformInputNameAction } from './PlatformInputNameAction.tsx'
-import { PlatformSetup } from './PlatformSetup.tsx'
+import { PlatformSetup, PlatformTestEndpoints } from './PlatformSetup.tsx'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
 import { StoreConnections } from './StoreConnections.tsx'
 
@@ -140,19 +139,16 @@ function PlatformSource({ workspaceId, platform, inputId, connectionId }: Platfo
   })
   const entry = dataSourceEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
-  const props = {
-    workspaceId,
-    platform,
-    entry,
-    inputs,
-    canManage: can(workspace, 'event_sources:manage'),
-  }
   if (!workspace || (!entry && inputs.length === 0)) {
     return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
   }
   return (
     <PlatformOverview
-      {...props}
+      workspaceId={workspaceId}
+      platform={platform}
+      entry={entry}
+      inputs={inputs}
+      canManage={can(workspace, 'event_sources:manage')}
       workspace={workspace}
       inputId={inputId}
       connectionId={connectionId}
@@ -176,7 +172,6 @@ function PlatformOverview({
   const available = entry?.eventSourceSetup === 'eventSource'
   const reception = entry?.dataSource?.receiveEvents
   const forwarded = reception?.mode === 'forwarded' || inputs.length > 0
-  const guide = entry && dataSourceKind(entry) === 'guide'
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
   const selected = inputs.find((input) => input.inputId === inputId)
   const showInput = (input?: SiteEventSourceResource) =>
@@ -187,8 +182,6 @@ function PlatformOverview({
       replace: input === undefined,
       resetScroll: false,
     })
-  const openInput = (input: SiteEventSourceResource) => showInput(input)
-  const closeInput = () => showInput()
   const canAdd = canManage && entry?.canAddEventSourceInput === true
 
   return (
@@ -206,7 +199,7 @@ function PlatformOverview({
           canAdd={canAdd}
           canManage={canManage}
           available={available}
-          onOpen={openInput}
+          onOpen={showInput}
           onKeyChange={setIssuedKey}
         />
       )}
@@ -223,7 +216,6 @@ function PlatformOverview({
         workspaceId={workspaceId}
         forwarded={forwarded}
         available={available}
-        guide={guide}
       />
       <RotatedKeyModal
         inputs={inputs}
@@ -234,7 +226,7 @@ function PlatformOverview({
       <Modal
         opened={inputId !== undefined}
         title={selected?.inputName ?? t(($) => $.settings.eventSources.connectionSettings)}
-        onClose={closeInput}
+        onClose={() => showInput()}
       >
         {selected ? (
           <PlatformInput
@@ -440,10 +432,7 @@ function RotatedKeyModal({
   return (
     <Modal
       opened={
-        canManage &&
-        rotated !== undefined &&
-        issued !== null &&
-        rotated.keyPrefix === issued.resource.keyPrefix
+        canManage && rotated !== undefined && rotated.keyPrefix === issued?.resource.keyPrefix
       }
       onClose={onClose}
       title={rotated?.inputName}
@@ -458,13 +447,11 @@ function DataSourceInstructions({
   workspaceId,
   forwarded,
   available,
-  guide,
 }: {
   entry: SiteProviderCatalogEntry | undefined
   workspaceId: string
   forwarded: boolean
   available: boolean
-  guide: boolean | undefined
 }) {
   if (forwarded) {
     return (
@@ -478,7 +465,7 @@ function DataSourceInstructions({
   return (
     <>
       <ProviderGuide entry={entry} />
-      {guide && (
+      {entry && dataSourceKind(entry) === 'guide' && (
         <>
           <ApiEventAuthentication workspaceId={workspaceId} />
           <ApiEventSample format="http" />
@@ -594,16 +581,7 @@ function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths
       <Text size="sm">
         <Code>{'Authorization: Bearer <key>'}</Code>
       </Text>
-      <CopyField
-        label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
-        description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
-        value={new URL(paths.testAuth, window.location.origin).href}
-      />
-      <CopyField
-        label={t(($) => $.settings.eventSources.testDeliveryUrl)}
-        description={t(($) => $.settings.eventSources.testDeliveryDescription)}
-        value={new URL(paths.testDelivery, window.location.origin).href}
-      />
+      <PlatformTestEndpoints paths={paths} />
     </Stack>
   )
 }
@@ -640,12 +618,12 @@ function CurrentInputSecret({
   source,
   issued,
 }: {
-  source: SiteEventSourceResource | undefined
+  source: SiteEventSourceResource
   issued: SiteEventSourceKeyResponse | null
 }) {
   const { t } = useTranslation()
   if (
-    !source?.keyPrefix ||
+    !source.keyPrefix ||
     !issued ||
     source.inputId !== issued.resource.inputId ||
     source.keyPrefix !== issued.resource.keyPrefix

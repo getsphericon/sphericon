@@ -23,6 +23,7 @@ import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, addableChannels } from './accountSenders.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
+import { useChannelLabels } from './useChannelLabels.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
 // closing goes back to the account.
@@ -60,16 +61,13 @@ function NewSender({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const path = { workspaceId }
+  const labels = useChannelLabels()
   const [{ data: connection }, { data: catalog }, { data: senders }, { data: workspace }] =
     useSuspenseQueries({
       queries: [
-        getSiteConnectionsGetSuspenseQueryOptions(
-          { ...path, connectionId: accountId }.workspaceId,
-          accountId,
-        ),
-        getSiteConnectionsCatalogSuspenseQueryOptions(path.workspaceId),
-        getSiteIntegrationsListSuspenseQueryOptions(path.workspaceId),
+        getSiteConnectionsGetSuspenseQueryOptions(workspaceId, accountId),
+        getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+        getSiteIntegrationsListSuspenseQueryOptions(workspaceId),
         workspaceOptions(workspaceId),
       ],
     })
@@ -87,8 +85,7 @@ function NewSender({
   const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
   const channel = channels.find((item) => item === picked) ?? channels[0]
   const channelLabels: Record<IntegrationChannel, string> = {
-    email: t(($) => $.settings.integrations.channels.email),
-    sms: t(($) => $.settings.integrations.channels.sms),
+    ...labels,
     telegram: t(($) => $.settings.sendingProviders.messengers),
   }
   if (checking && !report) {

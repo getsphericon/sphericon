@@ -4,7 +4,6 @@ import { beforeEach, expect, test } from 'vitest'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { InboundForm } from '../../../components/sending-setup/InboundForm.tsx'
 import type {
-  ConnectionResource,
   HookOwnership,
   HookActionInput,
   Permission,
@@ -37,8 +36,6 @@ import {
   emailIntegration,
   page,
   siteProvider,
-  noProviderLimit,
-  standing,
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
@@ -46,6 +43,7 @@ import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { connection } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { SenderModal } from './sending-sender.tsx'
@@ -90,10 +88,10 @@ async function render(workspace = manager, kind: 'notices' | 'edit' = 'notices')
   return screen
 }
 
-const relayConnection = senderConnection(testId(44), 'smtp', 'Relay account')
-const sesConnection = senderConnection(testId(45), 'ses', 'Email account')
-const botConnection = senderConnection(testId(46), 'telegram', 'News bot account')
-const twilioConnection = senderConnection(testId(47), 'twilio', 'SMS account')
+const relayConnection = connection(44, 'smtp', { name: 'Relay account' })
+const sesConnection = connection(45, 'ses', { name: 'Email account' })
+const botConnection = connection(46, 'telegram', { name: 'News bot account' })
+const twilioConnection = connection(47, 'twilio', { name: 'SMS account' })
 
 // How the catalog describes the Provider of each Connection.
 const PROVIDER_SETUPS: Pick<
@@ -121,24 +119,6 @@ const PROVIDER_SETUPS: Pick<
     },
   },
 ]
-
-function senderConnection(id: string, providerId: string, name: string): ConnectionResource {
-  return {
-    id,
-    providerId,
-    name,
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
-  }
-}
 
 // The list, and each Integration on its own: what an Integration's edit window opens with.
 const list = (items: SiteIntegrationResource[]) => [
@@ -192,6 +172,17 @@ const withPostmark: SiteIntegrationResource = {
     secretsRetiring: ['password'],
   },
 }
+
+// The same provider once no old secret is left, under a user name.
+const settled = (user: string): SiteIntegrationResource => ({
+  ...smtp,
+  inbound: {
+    adapter: 'postmark',
+    values: { user },
+    secretsSet: ['password'],
+    secretsRetiring: [],
+  },
+})
 
 test.each([
   { receivedAt: null, text: 'No delivery notice has arrived yet' },
@@ -306,16 +297,7 @@ test('a refusal of the adapter as a whole shows on the adapter choice', async ()
 
 test('a saved adapter shows its values and keeps its stored secret when left blank', async () => {
   const bodies: unknown[] = []
-  const saved: SiteIntegrationResource = {
-    ...smtp,
-    inbound: {
-      adapter: 'postmark',
-      values: { user: 'pm-user' },
-      secretsSet: ['password'],
-      secretsRetiring: [],
-    },
-  }
-  worker.use(...list([saved]), updates(bodies))
+  worker.use(...list([settled('pm-user')]), updates(bodies))
   const screen = await render()
   await expect.element(screen.getByText('postmark')).toBeInTheDocument()
   await openAdapterDialog(screen)
@@ -332,17 +314,8 @@ test('a saved adapter shows its values and keeps its stored secret when left bla
 })
 
 test('a new value of a saved secret is sent to start a rotation', async () => {
-  const stored: SiteIntegrationResource = {
-    ...smtp,
-    inbound: {
-      adapter: 'postmark',
-      values: { user: 'hook' },
-      secretsSet: ['password'],
-      secretsRetiring: [],
-    },
-  }
   const bodies: unknown[] = []
-  worker.use(...list([stored]), updates(bodies))
+  worker.use(...list([settled('hook')]), updates(bodies))
   const screen = await render()
   await openAdapterDialog(screen)
 
@@ -357,16 +330,7 @@ test('a new value of a saved secret is sent to start a rotation', async () => {
 })
 
 test('changing the adapter starts the new one blank, with nothing carried over', async () => {
-  const saved: SiteIntegrationResource = {
-    ...smtp,
-    inbound: {
-      adapter: 'postmark',
-      values: { user: 'pm-user' },
-      secretsSet: ['password'],
-      secretsRetiring: [],
-    },
-  }
-  worker.use(...list([saved]))
+  worker.use(...list([settled('pm-user')]))
   const screen = await render()
   await openAdapterDialog(screen)
 
@@ -391,21 +355,7 @@ test('the adapter can be removed', async () => {
 
 test('retires the old secrets of a rotating adapter', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    ...list([withPostmark]),
-    http.put<{ workspaceId: string; integrationId: string }, SiteUpdateIntegrationInput>(
-      getSiteIntegrationsUpdateUrl(':workspaceId', ':integrationId'),
-      recording(bodies, {
-        ...withPostmark,
-        inbound: {
-          adapter: 'postmark',
-          values: { user: 'hook' },
-          secretsSet: ['password'],
-          secretsRetiring: [],
-        },
-      }),
-    ),
-  )
+  worker.use(...list([withPostmark]), updates(bodies, settled('hook')))
   const screen = await render()
 
   await screen.getByRole('button', { name: 'Retire old secrets' }).click()

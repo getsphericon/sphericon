@@ -7,13 +7,29 @@ import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/mod
 
 const absoluteURL = (path: string) => new URL(path, window.location.origin).href
 
-export function PlatformSetup({
-  entry,
-  keyPrefix = null,
+export function PlatformTestEndpoints({
+  paths,
 }: {
-  entry: SiteProviderCatalogEntry | undefined
-  keyPrefix?: string | null
+  paths: NonNullable<SiteProviderCatalogEntry['eventSourcePaths']>
 }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <CopyField
+        label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
+        description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
+        value={absoluteURL(paths.testAuth)}
+      />
+      <CopyField
+        label={t(($) => $.settings.eventSources.testDeliveryUrl)}
+        description={t(($) => $.settings.eventSources.testDeliveryDescription)}
+        value={absoluteURL(paths.testDelivery)}
+      />
+    </>
+  )
+}
+
+export function PlatformSetup({ entry }: { entry: SiteProviderCatalogEntry | undefined }) {
   const { t } = useTranslation()
   const paths = entry?.eventSourcePaths
   return (
@@ -23,11 +39,6 @@ export function PlatformSetup({
         {paths && (
           <CopyField
             label={t(($) => $.settings.eventSources.url)}
-            description={
-              keyPrefix === null
-                ? undefined
-                : t(($) => $.settings.eventSources.keyPrefix, { prefix: keyPrefix })
-            }
             value={absoluteURL(paths.delivery)}
           />
         )}
@@ -39,16 +50,7 @@ export function PlatformSetup({
       {paths && (
         <Stack gap="xs">
           <Title order={2}>{t(($) => $.settings.eventSources.testSetup)}</Title>
-          <CopyField
-            label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
-            description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
-            value={absoluteURL(paths.testAuth)}
-          />
-          <CopyField
-            label={t(($) => $.settings.eventSources.testDeliveryUrl)}
-            description={t(($) => $.settings.eventSources.testDeliveryDescription)}
-            value={absoluteURL(paths.testDelivery)}
-          />
+          <PlatformTestEndpoints paths={paths} />
           <Text variant="description">{t(($) => $.settings.eventSources.catalogTestDelivery)}</Text>
           <Text variant="description">{t(($) => $.settings.eventSources.sampleOnLiveUrl)}</Text>
           <Text variant="description">{t(($) => $.settings.eventSources.switchGuide)}</Text>

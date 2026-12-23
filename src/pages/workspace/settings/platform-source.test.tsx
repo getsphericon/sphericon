@@ -12,7 +12,6 @@ import { getSiteAttentionGetMockHandler } from '../../../generated/site-orval/si
 import { getSiteConnectionsCatalogMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import {
-  getSiteEventSourcesListUrl,
   getSiteEventSourcesAddInputUrl,
   getSiteEventSourcesRevokeKeysUrl,
   getSiteEventSourcesUpdateUrl,
@@ -36,6 +35,7 @@ import {
   workspace,
   siteProvider,
 } from '../../../test/payloads.ts'
+import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -69,6 +69,19 @@ function sourceEntry(
   })
 }
 
+const segmentEntry = (changed: Partial<SiteProviderCatalogEntry> = {}) => ({
+  ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
+  ...changed,
+})
+
+// Types the input's name into a confirmation and confirms it, checking the dialog on the way.
+async function confirmTyped(screen: Screen, title: string, confirm: string) {
+  const dialog = screen.getByRole('dialog', { name: title })
+  await dialog.getByRole('textbox', { name: /Type Default/ }).fill('Default')
+  await expectAccessible()
+  await dialog.getByRole('button', { name: confirm }).click()
+}
+
 const renderPlatform = async (platform: string, inputId?: string) => {
   const overview = { route: Route, ui: <PlatformSourcePage /> }
   const input = { route: inputRoute, ui: <PlatformInputPage /> }
@@ -84,7 +97,7 @@ beforeEach(() => {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['event_sources:manage'] })]),
     getSiteAttentionGetMockHandler({ items: [] }),
     getSiteConnectionsCatalogMockHandler([
-      sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
+      segmentEntry(),
       sourceEntry(
         'rudderstack',
         'RudderStack',
@@ -116,9 +129,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
   let listed: SiteEventSourceResource[] = []
   const writes: unknown[] = []
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json(listed),
-    ),
+    getSiteEventSourcesListMockHandler(() => listed),
     http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
       getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
       async ({ request }) => {
@@ -195,9 +206,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
   }
   let revoked = false
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json([listed]),
-    ),
+    getSiteEventSourcesListMockHandler(() => [listed]),
     http.delete<{ workspaceId: string; inputId: string }>(
       getSiteEventSourcesRevokeKeysUrl(':workspaceId', ':inputId'),
       () => {
@@ -212,15 +221,7 @@ test('revoking access during overlap keeps the Event source and its declaration'
 
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
-    .getByRole('textbox', { name: /Type Default/ })
-    .fill('Default')
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
-    .getByRole('button', { name: 'Revoke access' })
-    .click()
+  await confirmTyped(screen, 'Revoke access to this input?', 'Revoke access')
 
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeInTheDocument()
   expect(revoked).toBe(true)
@@ -236,9 +237,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
   let sent: unknown
   let listed = segment
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json([listed]),
-    ),
+    getSiteEventSourcesListMockHandler(() => [listed]),
     http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>(
       getSiteEventSourcesUpdateUrl(':workspaceId', ':inputId'),
       async ({ request }) => {
@@ -261,15 +260,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
     )
     .toBeInTheDocument()
   await toggle.click()
-  await screen
-    .getByRole('dialog', { name: 'Declare this input server-only?' })
-    .getByRole('textbox', { name: /Type Default/ })
-    .fill('Default')
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Declare this input server-only?' })
-    .getByRole('button', { name: 'Declare server-only' })
-    .click()
+  await confirmTyped(screen, 'Declare this input server-only?', 'Declare server-only')
   await expect
     .element(screen.getByRole('textbox', { name: /^Copy this Key now/ }))
     .toHaveValue('omes_klmnopqrst34_fresh')
@@ -282,12 +273,7 @@ test('confirms elevation and shows its replacement Key once', async () => {
 test('a Member can inspect Default and activity without access to controls', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
-        canAddEventSourceInput: false,
-      },
-    ]),
+    getSiteConnectionsCatalogMockHandler([segmentEntry({ canAddEventSourceInput: false })]),
     getSiteEventSourcesListMockHandler([segment]),
   )
 
@@ -320,12 +306,7 @@ test('a Member can inspect Default and activity without access to controls', asy
 test('a Member opening a manual-only platform directly can read how to authorize a sender', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
-        canAddEventSourceInput: false,
-      },
-    ]),
+    getSiteConnectionsCatalogMockHandler([segmentEntry({ canAddEventSourceInput: false })]),
     getSiteEventSourcesListMockHandler([]),
   )
 
@@ -374,12 +355,11 @@ test('an unavailable executor preserves a connected Event source and its control
       { ...segment, serverOnly: true, lastDeliveredAt: TIMESTAMPS.createdAt },
     ]),
     getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('segment', 'Segment', 'https://getsphericon.com/docs/integrations/segment'),
+      segmentEntry({
         setup: 'executorUnavailable',
         eventSourceSetup: 'executorUnavailable',
         canAddEventSourceInput: false,
-      },
+      }),
     ]),
   )
 
@@ -414,9 +394,7 @@ test('adds and renames inputs on one platform page', async () => {
   }
   let listed = [segment]
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json(listed),
-    ),
+    getSiteEventSourcesListMockHandler(() => listed),
     http.put<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>(
       getSiteEventSourcesUpdateUrl(':workspaceId', ':inputId'),
       async ({ request }) => {
@@ -494,9 +472,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   }
   let listed = segment
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json([archivedSibling, listed]),
-    ),
+    getSiteEventSourcesListMockHandler(() => [archivedSibling, listed]),
     http.post<{ workspaceId: string; inputId: string }>(
       getSiteEventSourcesCreateKeyRotationUrl(':workspaceId', ':inputId'),
       () => {
@@ -573,15 +549,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Rotate Key' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Retire previous Key' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Retire the previous Key?' })
-    .getByRole('textbox', { name: /Type Default/ })
-    .fill('Default')
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Retire the previous Key?' })
-    .getByRole('button', { name: 'Retire previous Key' })
-    .click()
+  await confirmTyped(screen, 'Retire the previous Key?', 'Retire previous Key')
   await expect
     .element(screen.getByText('Previous Key starting omes_abcdefghij12'))
     .not.toBeInTheDocument()
@@ -589,15 +557,7 @@ test('rotates a Key, shows its secret once, retires its predecessor and can revo
 
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
-    .getByRole('textbox', { name: /Type Default/ })
-    .fill('Default')
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
-    .getByRole('button', { name: 'Revoke access' })
-    .click()
+  await confirmTyped(screen, 'Revoke access to this input?', 'Revoke access')
   await expect.element(screen.getByRole('button', { name: 'Issue a Key' })).toBeVisible()
 })
 
@@ -606,9 +566,7 @@ test('disables and enables one connection from its row and preserves its Key', a
   let listed = backend
   let disabledInput: string | undefined
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json([segment, listed]),
-    ),
+    getSiteEventSourcesListMockHandler(() => [segment, listed]),
     http.post<{ workspaceId: string; inputId: string }>(
       getSiteEventSourcesDisableUrl(':workspaceId', ':inputId'),
       ({ params }) => {
@@ -664,9 +622,7 @@ test('disables and enables one connection from its row and preserves its Key', a
 test('archives and restores the same input and then issues a fresh Key', async () => {
   let listed = { ...segment, lastDeliveredAt: TIMESTAMPS.createdAt }
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json([listed]),
-    ),
+    getSiteEventSourcesListMockHandler(() => [listed]),
     http.post<{ workspaceId: string; inputId: string }>(
       getSiteEventSourcesArchiveUrl(':workspaceId', ':inputId'),
       () => {
@@ -697,15 +653,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
   const row = screen.getByRole('row', { name: /Default/ })
   await row.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive input' }).click()
-  await screen
-    .getByRole('dialog', { name: 'Archive this input?' })
-    .getByRole('textbox', { name: /Type Default/ })
-    .fill('Default')
-  await expectAccessible()
-  await screen
-    .getByRole('dialog', { name: 'Archive this input?' })
-    .getByRole('button', { name: 'Archive input' })
-    .click()
+  await confirmTyped(screen, 'Archive this input?', 'Archive input')
 
   await expect.element(row).not.toBeInTheDocument()
   await screen.getByRole('switch', { name: 'Archived inputs' }).click()
@@ -837,9 +785,7 @@ const renderNewInput = async () =>
 test('Back after the new Key is closed does not return to the sent form', async () => {
   let listed: SiteEventSourceResource[] = []
   worker.use(
-    http.get<{ workspaceId: string }>(getSiteEventSourcesListUrl(':workspaceId'), () =>
-      HttpResponse.json(listed),
-    ),
+    getSiteEventSourcesListMockHandler(() => listed),
     http.post<{ workspaceId: string; platform: string }, SiteCreateEventSourceInput>(
       getSiteEventSourcesAddInputUrl(':workspaceId', ':platform'),
       () => {
@@ -915,11 +861,7 @@ test('a platform that takes no input says so in the dialog', async () => {
   worker.use(
     getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsCatalogMockHandler([
-      {
-        ...sourceEntry('segment', 'Segment', 'https://example.com/segment'),
-        canAddEventSourceInput: false,
-        eventSourceSetup: 'guideOnly',
-      },
+      segmentEntry({ canAddEventSourceInput: false, eventSourceSetup: 'guideOnly' }),
     ]),
   )
   const { screen } = await renderNewInput()

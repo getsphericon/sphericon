@@ -2,7 +2,6 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import type {
-  ConnectionResource,
   SiteCreateConnectionInput,
   PreviewSenderOptionsInput,
 } from '../../../generated/site-orval/models.ts'
@@ -18,42 +17,21 @@ import {
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
-import { answerOf } from '../../../test/answers.ts'
+import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import {
-  siteProvider,
-  noProviderLimit,
-  standing,
-  testId,
-  workspace as workspacePayload,
-} from '../../../test/payloads.ts'
+import { siteProvider, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
+import { connection, object } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { docsLink } from '../../../utils/docs.ts'
 import { NewSendingAccountPage } from './new-sending-account.tsx'
 
-const object = (required: string[], properties: Record<string, unknown>) =>
-  JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
-
 const workspace = workspacePayload({ permissions: ['integrations:manage'] })
 
-const created: ConnectionResource = {
-  id: testId(12),
-  name: 'Fixture Sender',
-  providerId: 'fixture-sender',
-  settingsVersion: 1,
-  paused: false,
-  managed: false,
-  canChangeAuthorization: true,
-
-  ...noProviderLimit(),
-  standing: standing(),
-  needsAttention: false,
-  canSetPause: true,
-  canDelete: true,
-}
+const created = connection(12, 'fixture-sender', { name: 'Fixture Sender' })
 
 // A made-up Provider the console has never heard of: its account schema and its use schema are all
 // it is described by (ADR 0319).
@@ -88,17 +66,16 @@ async function render(providerId: string) {
 
 test('walks the two steps of an account of any Provider, goes back to the access when it is refused and lands on the account', async () => {
   const bodies: unknown[] = []
-  const refusals = [
-    siteRefusal(400, { fields: { 'authorization.apiKey': 'The key is not accepted' } }),
-    HttpResponse.json(created, { status: 201 }),
-  ]
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
       getSiteConnectionsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return refusals[bodies.length - 1]
-      },
+      recording(
+        bodies,
+        inTurn(
+          () => siteRefusal(400, { fields: { 'authorization.apiKey': 'The key is not accepted' } }),
+          () => HttpResponse.json(created, { status: 201 }),
+        ),
+      ),
     ),
   )
   const { screen, router } = await render('fixture-sender')
@@ -259,10 +236,7 @@ test('recovers from an unavailable directory and selects from the current sender
     ),
     http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
       getSiteConnectionsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        saved.push(await request.json())
-        return HttpResponse.json(created, { status: 201 })
-      },
+      recording(saved, created, 201),
     ),
   )
   const { screen } = await render(madeUp.providerId)

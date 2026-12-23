@@ -29,12 +29,8 @@ export function PlatformInputNameAction({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const [opened, { open, close: hide }] = useDisclosure(false)
+  const [opened, { open, close }] = useDisclosure(false)
   const label = t(($) => $.settings.eventSources.renameInput)
-
-  function close() {
-    hide()
-  }
 
   const form = useAppForm({
     defaultValues: { name: source.inputName },

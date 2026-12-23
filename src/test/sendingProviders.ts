@@ -7,7 +7,7 @@ import type {
 } from '../generated/site-orval/models.ts'
 import { emailIntegration, siteProvider, noProviderLimit, standing, testId } from './payloads.ts'
 
-const object = (required: string[], properties: Record<string, unknown>) =>
+export const object = (required: string[], properties: Record<string, unknown>) =>
   JSON.stringify({ type: 'object', required, properties, additionalProperties: false })
 
 // Providers no part of the app has heard of, described by their manifests alone (ADR 0319).
