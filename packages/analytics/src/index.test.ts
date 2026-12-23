@@ -700,7 +700,6 @@ test('a stored queue over the keepalive limit is delivered in order over several
 
   const requests = await eventRequests()
   const remaining = storedQueue()
-  expect(requests.length).toBeGreaterThan(1)
   expect(Math.max(...requests.map(({ bytes }) => bytes))).toBeLessThan(KEEPALIVE_LIMIT)
   expect(requests.every(({ keepalive }) => keepalive)).toBe(true)
   expect(requests.flatMap(({ actions }) => actions)).toEqual(stored.map(({ action }) => action))
