@@ -7,6 +7,19 @@ import { docsLink } from '../utils/docs.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
 import { Icon } from './Icon.tsx'
 
+// The product's mark beside its name, at the size of the heading it stands for.
+function Brand({ size, heading }: { size: number; heading: 'h2' | 'h3' }) {
+  const { t } = useTranslation()
+  return (
+    <Group gap="sm" wrap="nowrap">
+      <Image src="/favicon.svg" alt="" w={size} h={size} />
+      <Text fz={heading} lh={heading} fw="bold">
+        {t(($) => $.authLayout.name)}
+      </Text>
+    </Group>
+  )
+}
+
 // AuthLayout frames a sign-in style page (sign in, sign up, password recovery) with what the
 // product is: a brand panel beside the form from the `md` breakpoint up, a compact brand header
 // above it on a phone. Without it a visitor lands on a bare form and cannot tell which product it
@@ -31,12 +44,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
         gap="lg"
         bg="var(--mantine-primary-color-light)"
       >
-        <Group gap="sm" wrap="nowrap">
-          <Image src="/favicon.svg" alt="" w={40} h={40} />
-          <Text fz="h2" lh="h2" fw="bold">
-            {t(($) => $.authLayout.name)}
-          </Text>
-        </Group>
+        <Brand size={40} heading="h2" />
         <Text fz="h3" lh="h3" variant="strong">
           {t(($) => $.authLayout.tagline)}
         </Text>
@@ -59,12 +67,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
       <Box component="main" id="main-content" tabIndex={-1} flex={1}>
         <CenteredLayout maw={maw}>
           <Stack component="header" hiddenFrom="md" gap="xs">
-            <Group gap="sm" wrap="nowrap">
-              <Image src="/favicon.svg" alt="" w={32} h={32} />
-              <Text fz="h3" lh="h3" fw="bold">
-                {t(($) => $.authLayout.name)}
-              </Text>
-            </Group>
+            <Brand size={32} heading="h3" />
             <Text c="dimmed" size="sm">
               {t(($) => $.authLayout.tagline)}
             </Text>

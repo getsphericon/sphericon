@@ -153,8 +153,8 @@ function flushSoon(): void {
 function onFlushWindowEnd(): void {
   flushTimer = undefined
   if (flushPending) {
-    flushSoon()
     flushPending = false
+    flushTimer = window.setTimeout(onFlushWindowEnd, FLUSH_DELAY_MS)
     requestFlush()
   }
 }

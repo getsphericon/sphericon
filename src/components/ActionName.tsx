@@ -5,20 +5,12 @@ import type { ReactNode } from 'react'
 // its code on hover, the name the API, the filters and the exports know it by. An action without
 // words (its label is the code itself) is shown as the code.
 export function ActionName({ action, label }: { action: string; label: string }) {
-  if (label === action) {
-    return (
-      <Text span inherit>
-        {action}
-      </Text>
-    )
-  }
-  return (
-    <Tooltip label={action}>
-      <Text span inherit>
-        {label}
-      </Text>
-    </Tooltip>
+  const words = (
+    <Text span inherit>
+      {label}
+    </Text>
   )
+  return label === action ? words : <Tooltip label={action}>{words}</Tooltip>
 }
 
 // ActionTitle is an action's first line in a table's cell: its words, or its code as tracked when it

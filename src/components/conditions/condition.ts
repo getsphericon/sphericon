@@ -524,8 +524,6 @@ function testRule(test: AnyTest | TestDraft): Pick<RuleType, 'operator' | 'value
   let rule: Pick<RuleType, 'operator' | 'value'>
   switch (test.kind) {
     case 'text':
-      rule = { operator: test.operator, value: test.value }
-      break
     case 'number':
       rule = { operator: test.operator, value: test.value }
       break
@@ -827,6 +825,10 @@ function toEventLeaf(action: string, rule: RuleType): NodeDraft[] {
   return [{ kind: 'event', selection, ...bound, ...span, ...filtered }]
 }
 
+// lineOf is an order test's line filter, left out while its value holds none.
+const lineOf = (filter: ConditionDraft | undefined) =>
+  filter === undefined ? {} : { line: filter }
+
 // toOrderLeaf reads a builder rule on an order field as the order leaf its operator names.
 function toOrderLeaf(rule: RuleType): NodeDraft[] {
   const operator = eventOperatorByName.get(rule.operator)
@@ -839,8 +841,12 @@ function toOrderLeaf(rule: RuleType): NodeDraft[] {
       }
       const times = count.times === undefined ? {} : { times: count.times }
       const span = count.withinDays === undefined ? {} : { withinDays: count.withinDays }
-      const line = count.filter === undefined ? {} : { line: count.filter }
-      leaf = [{ kind: 'order', test: { measure: 'count', operator, ...times, ...span, ...line } }]
+      leaf = [
+        {
+          kind: 'order',
+          test: { measure: 'count', operator, ...times, ...span, ...lineOf(count.filter) },
+        },
+      ]
       break
     }
     case 'revenue': {
@@ -851,11 +857,17 @@ function toOrderLeaf(rule: RuleType): NodeDraft[] {
       const amount = revenue.amount === undefined ? {} : { amount: revenue.amount }
       const currency = revenue.currency === undefined ? {} : { currency: revenue.currency }
       const span = revenue.withinDays === undefined ? {} : { withinDays: revenue.withinDays }
-      const line = revenue.filter === undefined ? {} : { line: revenue.filter }
       leaf = [
         {
           kind: 'order',
-          test: { measure: 'revenue', operator, ...amount, ...currency, ...span, ...line },
+          test: {
+            measure: 'revenue',
+            operator,
+            ...amount,
+            ...currency,
+            ...span,
+            ...lineOf(revenue.filter),
+          },
         },
       ]
       break
@@ -863,9 +875,8 @@ function toOrderLeaf(rule: RuleType): NodeDraft[] {
     case 'last': {
       const last = orderLast(rule.value)
       const when = takes(leafTests.orderLast, toTest(rule.operator, last.when))
-      const line = last.filter === undefined ? {} : { line: last.filter }
       if (when?.kind === 'moment' || when?.kind === 'withinLast') {
-        leaf = [{ kind: 'order', test: { measure: 'last', when, ...line } }]
+        leaf = [{ kind: 'order', test: { measure: 'last', when, ...lineOf(last.filter) } }]
       }
       break
     }
@@ -1070,7 +1081,10 @@ export function ruleAt(
   if (step === null) {
     return undefined
   }
-  const node = query.rules.filter((held) => toNodes(held).length > 0)[Number(step[1])]
+  // A group is a node whatever it holds; only a rule has to be read to tell whether it is one.
+  const node = query.rules.filter(
+    (held) => typeof held !== 'string' && (isRuleGroupType(held) || toLeaf(held).length > 0),
+  )[Number(step[1])]
   const below = path.slice(step[0].length)
   if (node === undefined || typeof node === 'string') {
     return undefined

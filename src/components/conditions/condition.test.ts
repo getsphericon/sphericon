@@ -11,6 +11,7 @@ import type {
   SegmentCondition,
   SegmentConditionInput,
 } from '../../generated/site-orval/models.ts'
+import { and } from '../../test/payloads.ts'
 import {
   emptyGroup,
   eventCount,
@@ -333,16 +334,12 @@ test("a number typed into a number Custom field's text test is its text", () => 
   ])
 })
 
-const one = (leaf: EventLeaf): SegmentCondition => ({
-  kind: 'group',
+const alone = (field: string, operator: string, value: unknown): RuleGroupType => ({
   combinator: 'and',
-  entries: [leaf],
+  rules: [{ field, operator, value }],
 })
 
-const eventRule = (operator: string, value: unknown): RuleGroupType => ({
-  combinator: 'and',
-  rules: [{ field: 'event:purchase', operator, value }],
-})
+const one = (leaf: EventLeaf): SegmentCondition => and(leaf)
 
 test('at least once and at most zero times show as the presets and come back as counts', () => {
   const performed = one({
@@ -378,9 +375,9 @@ test('at least once and at most zero times show as the presets and come back as 
 })
 
 test('a count operator picked without a count keeps it blank, and the draft is no Condition yet', () => {
-  const atLeast = toDraft(eventRule('atLeast', { withinDays: 7 }))
-  const atMost = toDraft(eventRule('atMost', ''))
-  const typed = toDraft(eventRule('atLeast', { times: 1 }))
+  const atLeast = toDraft(alone('event:purchase', 'atLeast', { withinDays: 7 }))
+  const atMost = toDraft(alone('event:purchase', 'atMost', ''))
+  const typed = toDraft(alone('event:purchase', 'atLeast', { times: 1 }))
 
   expect(atLeast.entries).toEqual([
     {
@@ -406,8 +403,8 @@ test('a count operator picked without a count keeps it blank, and the draft is n
 })
 
 test('an event rule with a text operator is dropped, and a value out of range is blank', () => {
-  const textOperator = toDraft(eventRule('eq', { times: 2 }))
-  const negative = toDraft(eventRule('atMost', { times: -1 }))
+  const textOperator = toDraft(alone('event:purchase', 'eq', { times: 2 }))
+  const negative = toDraft(alone('event:purchase', 'atMost', { times: -1 }))
 
   expect(textOperator.entries).toEqual([])
   expect(negative.entries).toEqual([
@@ -416,14 +413,9 @@ test('an event rule with a text operator is dropped, and a value out of range is
   expect(eventCount({ times: 2, withinDays: 0 })).toEqual({})
 })
 
-const compared = (operator: string, value: unknown): RuleGroupType => ({
-  combinator: 'and',
-  rules: [{ field: 'customField:seats', operator, value }],
-})
-
 test('a number typed as text counts, and a blank one keeps the draft from being a Condition', () => {
-  const typed = toDraft(compared('lt', '2.5'))
-  const blank = toDraft(compared('lt', ''))
+  const typed = toDraft(alone('customField:seats', 'lt', '2.5'))
+  const blank = toDraft(alone('customField:seats', 'lt', ''))
 
   expect(typed.entries).toEqual([
     { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'lt', value: 2.5 } },
@@ -435,8 +427,8 @@ test('a number typed as text counts, and a blank one keeps the draft from being 
 })
 
 test('a value that is no finite number leaves a number test blank', () => {
-  const infinite = toDraft(compared('lt', Number.POSITIVE_INFINITY))
-  const words = toDraft(compared('lt', 'a few'))
+  const infinite = toDraft(alone('customField:seats', 'lt', Number.POSITIVE_INFINITY))
+  const words = toDraft(alone('customField:seats', 'lt', 'a few'))
 
   expect(infinite.entries).toEqual([
     { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'lt' } },
@@ -444,21 +436,16 @@ test('a value that is no finite number leaves a number test blank', () => {
   expect(toCondition(words, 'segment')).toBeUndefined()
 })
 
-const dated = (operator: MomentOperator, day: string): SegmentCondition => ({
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator, day } }],
-})
-
-const picked = (operator: string, day: string): RuleGroupType => ({
-  combinator: 'and',
-  rules: [{ field: 'customField:renews_at', operator, value: day }],
-})
+const dated = (operator: MomentOperator, day: string): SegmentCondition =>
+  and({ kind: 'customField', key: 'renews_at', test: { kind: 'moment', operator, day } })
 
 test.each(Object.values(MomentOperator))(
   'the day picked for %s is the day of the Condition, and loads as it is',
   (operator) => {
-    const condition = toCondition(toDraft(picked(operator, '2026-03-01')), 'segment')
+    const condition = toCondition(
+      toDraft(alone('customField:renews_at', operator, '2026-03-01')),
+      'segment',
+    )
     const loaded = toQuery(dated(operator, '2026-03-01'))
 
     expect(condition).toEqual(dated(operator, '2026-03-01'))
@@ -469,7 +456,7 @@ test.each(Object.values(MomentOperator))(
 )
 
 test('a value kept from another operator that is no day leaves the day blank', () => {
-  const draft = toDraft(picked('before', '7'))
+  const draft = toDraft(alone('customField:renews_at', 'before', '7'))
   const condition = toCondition(draft, 'segment')
 
   expect(draft.entries).toEqual([
@@ -515,11 +502,6 @@ test('a combinator kept between the rules of the query builder is not a rule', (
   expect(toDraft(independent).entries).toEqual([
     { kind: 'customField', key: 'seats', test: { kind: 'number', operator: 'gte', value: 1 } },
   ])
-})
-
-const alone = (field: string, operator: string, value: unknown): RuleGroupType => ({
-  combinator: 'and',
-  rules: [{ field, operator, value }],
 })
 
 test('a rule on a field that names no subject is dropped', () => {
@@ -681,13 +663,8 @@ test.each([
   },
 )
 
-const orderQuery = (field: string, operator: string, value: unknown): RuleGroupType => ({
-  combinator: 'and',
-  rules: [{ field, operator, value }],
-})
-
 test('the last Order placed before a day is tested by that day', () => {
-  const draft = toDraft(orderQuery('order:last', 'before', '2026-03-01'))
+  const draft = toDraft(alone('order:last', 'before', '2026-03-01'))
   const condition = toCondition(draft, 'segment')
   const loaded = toQuery(condition ?? emptyGroup)
 
@@ -706,8 +683,8 @@ test('the last Order placed before a day is tested by that day', () => {
 })
 
 test('an order count with no bound typed keeps the draft from being a Condition, and a text operator on the last Order is dropped', () => {
-  const unbound = toDraft(orderQuery('order:count', 'atLeast', {}))
-  const textOnLast = toDraft(orderQuery('order:last', 'contains', 'x'))
+  const unbound = toDraft(alone('order:count', 'atLeast', {}))
+  const textOnLast = toDraft(alone('order:last', 'contains', 'x'))
 
   expect(unbound.entries).toEqual([
     { kind: 'order', test: { measure: 'count', operator: 'atLeast' } },

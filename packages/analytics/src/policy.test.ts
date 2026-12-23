@@ -47,23 +47,20 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
     referrerPolicy: 'no-referrer',
     signal: expect.any(AbortSignal),
   }
-  expect(fetchPolicy.mock.calls).toEqual([[url, { ...request, cache: 'default' }]])
+  const first = [url, { ...request, cache: 'default' }]
+  expect(fetchPolicy.mock.calls).toEqual([first])
   expect(changes).toEqual(['granted'])
 
   await vi.advanceTimersByTimeAsync(1)
   const revalidate = [url, { ...request, cache: 'no-cache' }]
-  expect(fetchPolicy.mock.calls).toEqual([[url, { ...request, cache: 'default' }], revalidate])
+  expect(fetchPolicy.mock.calls).toEqual([first, revalidate])
   expect(changes).toEqual(['granted', 'pending'])
 
   setTrackerConsent('granted')
   await vi.advanceTimersByTimeAsync(60_000)
   track('while-policy-expired')
   await vi.advanceTimersByTimeAsync(200)
-  expect(fetchPolicy.mock.calls).toEqual([
-    [url, { ...request, cache: 'default' }],
-    revalidate,
-    revalidate,
-  ])
+  expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate])
   unchanged.resolve(policy(true))
   await vi.advanceTimersByTimeAsync(0)
   expect(changes).toEqual(['granted', 'pending', 'granted'])
@@ -71,11 +68,7 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
   visibility.mockReturnValue('hidden')
   document.dispatchEvent(new Event('visibilitychange'))
   await vi.advanceTimersByTimeAsync(120_000)
-  expect(fetchPolicy.mock.calls).toEqual([
-    [url, { ...request, cache: 'default' }],
-    revalidate,
-    revalidate,
-  ])
+  expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate])
 
   visibility.mockReturnValue('visible')
   document.dispatchEvent(new Event('visibilitychange'))
@@ -84,24 +77,13 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
   const cookie = document.cookie
   expect(cookie).toContain('om_vid_ck_refresh=')
   await vi.advanceTimersByTimeAsync(999)
-  expect(fetchPolicy.mock.calls).toEqual([
-    [url, { ...request, cache: 'default' }],
-    revalidate,
-    revalidate,
-    revalidate,
-  ])
+  expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate, revalidate])
 
   await vi.advanceTimersByTimeAsync(1)
   setTrackerConsent('pending')
   restored.resolve(policy(false))
   await vi.advanceTimersByTimeAsync(0)
-  expect(fetchPolicy.mock.calls).toEqual([
-    [url, { ...request, cache: 'default' }],
-    revalidate,
-    revalidate,
-    revalidate,
-    revalidate,
-  ])
+  expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate, revalidate, revalidate])
   expect(getTrackerConsent()).toBe('pending')
   setTrackerConsent('granted')
   expect(changes).toEqual(['granted', 'pending', 'granted', 'pending', 'granted'])
