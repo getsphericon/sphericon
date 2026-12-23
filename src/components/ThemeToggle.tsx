@@ -17,6 +17,7 @@ export function ThemeToggle() {
     <ActionIcon
       variant="subtle"
       color="gray"
+      c="dimmed"
       aria-label={label}
       title={label}
       onClick={() => setColorScheme(computed === 'dark' ? 'light' : 'dark')}

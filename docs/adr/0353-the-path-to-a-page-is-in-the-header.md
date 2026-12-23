@@ -18,6 +18,8 @@ of the header, which left its middle empty.
 - **The header shows the path to the page**: links to the pages it is under, the list first
   ("Automations / Welcome series" on its skipped entries), between the button that hides the sidebar
   and the color scheme. It is Mantine's `Breadcrumbs`, whose own menu takes what does not fit.
+- **A line parts the header from the page**, Mantine's default, as the header now has content of its own.
+  The sidebar still has none.
 - **The page itself is not in the path.** Its name is the title right below. A departure from Cloudscape,
   whose last breadcrumb is the page.
 - **A list has no path**: the sidebar shows where it is.
