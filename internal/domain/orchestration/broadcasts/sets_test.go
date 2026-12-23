@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 )
@@ -47,7 +48,7 @@ func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 	src := &plantedSets{ids: []int64{fixtures.ContactAliceID}}
 	conditions := condition.NewReadingSets(time.Now, src)
 	module := d.broadcastsOver(conditions)
-	del := broadcasts.NewDelivery(d.env.Bus, d.out, d.sched, conditions, time.Now)
+	del := broadcasts.NewDelivery(d.env.Bus, d.out, d.sched, conditions, segments.New(d.env.Bus, conditions, time.Now), time.Now)
 	draft := d.env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
 	version := int64(1)
 	draft.SegmentVersion = &version

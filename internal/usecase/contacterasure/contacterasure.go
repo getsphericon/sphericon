@@ -243,6 +243,7 @@ type ErasureOwners struct {
 	Automations        *automations.Module
 	Segments           *segments.Module
 	Topics             *topics.Module
+	Analytics          *analyticsstore.Module
 }
 
 // New builds the Contact erasure use case over the bus whose transaction every erasure runs in,
@@ -274,7 +275,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
-		analytics:     analyticsstore.New(bus, now),
+		analytics:     owners.Analytics,
 		reachBack:     reachbackunchecked.New(bus.Registry(), owners.OutboundMessages, owners.Automations, owners.Orders, now),
 	}
 }

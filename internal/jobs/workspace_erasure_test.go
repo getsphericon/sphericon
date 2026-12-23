@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,7 +21,7 @@ func TestErasureJobTriggersTheModuleAtItsClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.AfterDeletion(t, fixtures.RazedID, testhelper.DeletionWindow+time.Hour)
 	clock := func() time.Time { return now }
-	deletion := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
+	deletion := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), analyticsstore.New(env.Bus, clock), clock)
 	w := jobs.NewPeriodicWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Deletion: deletion})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.EraseWorkspacesArgs{})))

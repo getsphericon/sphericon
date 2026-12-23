@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
@@ -21,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -47,7 +49,7 @@ func erasedAgo(t *testing.T, env *testhelper.TestEnv, ago time.Duration) time.Ti
 func runErase(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
 	clock := func() time.Time { return at }
-	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
+	m := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), analyticsstore.New(env.Bus, clock), clock)
 	// test writes: EraseDue is the operation under test: every caller asserts what it erases and keeps
 	_, err := m.EraseDue(t.Context())
 	require.NoError(t, err)
@@ -255,7 +257,7 @@ func TestASecondEraseRunChangesNothing(t *testing.T) {
 func feedTail(t *testing.T, env *testhelper.TestEnv, cursor string) (entries []workspaceoversight.FeedEntry, next string) {
 	t.Helper()
 	for {
-		page, err := testhelper.Module[*workspaceoversight.Module](env).WorkspaceFeed(t.Context(), cursor, 200)
+		page, err := testhelper.Module[*ee.Edition](env).Staff.WorkspaceFeed(t.Context(), cursor, 200)
 		require.NoError(t, err)
 		entries, cursor = append(entries, page.Items...), page.NextCursor
 		if !page.HasMore {
@@ -348,7 +350,7 @@ func eraseWith(t *testing.T, env *testhelper.TestEnv, imgs *images.Module, at ti
 	t.Helper()
 	clock := func() time.Time { return at }
 	// test writes: EraseDue is the operation under test: the caller asserts the refusal when storage is down
-	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, clock).EraseDue(t.Context())
+	_, err := workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), imgs, analyticsstore.New(env.Bus, clock), clock).EraseDue(t.Context())
 	return err
 }
 

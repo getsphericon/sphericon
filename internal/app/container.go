@@ -708,11 +708,7 @@ var editionPackage = do.Package(
 			SendCaps:      do.MustInvoke[providerlimit.SendCaps](i),
 		})
 	}),
-	// The Staff console's Enterprise sections and the service endpoints' Service credentials (ADR
-	// 0026), each of which refuses every call unlicensed.
-	do.Lazy(func(i do.Injector) (*workspaceoversight.Module, error) {
-		return do.MustInvoke[*ee.Edition](i).Staff, nil
-	}),
+	// The service endpoints' Service credentials (ADR 0026), which refuse every call unlicensed.
 	do.Lazy(func(i do.Injector) (*servicecredentials.Module, error) {
 		return do.MustInvoke[*ee.Edition](i).ServiceCredentials, nil
 	}),
@@ -1001,9 +997,13 @@ var contactsPackage = do.Package(
 		return contactimports.NewReports(do.MustInvoke[*contactimports.Module](i), do.MustInvoke[*downloadlinks.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*contactimports.Module, error) {
-		return contactimports.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Intake](i),
-			do.MustInvoke[*memberships.Module](i),
-			do.MustInvoke[*channelstop.Module](i), do.MustInvoke[*topics.Module](i), do.MustInvoke[Clock](i)), nil
+		return contactimports.New(do.MustInvoke[*events.Bus](i), contactimports.ImportOwners{
+			Contacts:     do.MustInvoke[*contacts.Intake](i),
+			Members:      do.MustInvoke[*memberships.Module](i),
+			Stops:        do.MustInvoke[*channelstop.Module](i),
+			Topics:       do.MustInvoke[*topics.Module](i),
+			Suppressions: do.MustInvoke[*suppressions.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The storage of the image library (SPHERICON_BLOB_URL), a seam of the tests.
 	do.Lazy(func(i do.Injector) (Storage, error) {
@@ -1162,13 +1162,6 @@ var sendingPackage = do.Package(
 	// at the Instance clock.
 	do.Lazy(func(i do.Injector) (*providerlimit.Module, error) {
 		return providerlimit.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
-	}),
-	// The Analytics store's removals and their pruning (ADR 0347).
-	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
-		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
-		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Frequency cap (ADR 0137, ADR 0178): the lock and the count every marketing claim is written
 	// under.
@@ -1421,7 +1414,7 @@ var orchestrationPackage = do.Package(
 	// Schedule and the progress estimate ask the Send route of Outbound send.
 	do.Lazy(func(i do.Injector) (*broadcasts.Module, error) {
 		return broadcasts.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*condition.Module](i),
-			broadcasts.ArmingOwners{Limits: do.MustInvoke[*providerlimit.Module](i), Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i)}, do.MustInvoke[Clock](i)), nil
+			broadcasts.ArmingOwners{Limits: do.MustInvoke[*providerlimit.Module](i), Hosts: do.MustInvoke[*knownhosts.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Segments: do.MustInvoke[*segments.Module](i)}, do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with a Broadcast's figures, Progress and lint, for the surfaces whose contract
 	// shows them.
@@ -1431,7 +1424,7 @@ var orchestrationPackage = do.Package(
 	// The delivery plans, paces and sends a Broadcast through Outbound send; it hands the sends to the
 	// job queue, one recipient job each.
 	do.Lazy(func(i do.Injector) (*broadcasts.Delivery, error) {
-		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[Clock](i)), nil
+		return broadcasts.NewDelivery(do.MustInvoke[*events.Bus](i), do.MustInvoke[*outboundmessages.Module](i), jobs.RecipientJobs{}, do.MustInvoke[*condition.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 
@@ -1444,6 +1437,13 @@ var insightsPackage = do.Package(
 	// unlicensed when the License lacks it.
 	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
 		return auditlog.New(do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
+	}),
+	// The Analytics store's removals and their pruning (ADR 0347).
+	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
+		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
+		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 )
 
@@ -1513,7 +1513,7 @@ var usecasePackage = do.Package(
 	// (ADR 0110), and the image library's stored files.
 	do.Lazy(func(i do.Injector) (*workspacedeletion.UseCase, error) {
 		return workspacedeletion.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i),
-			do.MustInvoke[*images.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*images.Module](i), do.MustInvoke[*analyticsstore.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// User deletion (a use case, ADR 0050, ADR 0111): the proof feeds the Users' Login throttle.
 	do.Lazy(func(i do.Injector) (*userdeletion.UseCase, error) {
@@ -1543,6 +1543,7 @@ var usecasePackage = do.Package(
 			Automations:        do.MustInvoke[*automations.Module](i),
 			Segments:           do.MustInvoke[*segments.Module](i),
 			Topics:             do.MustInvoke[*topics.Module](i),
+			Analytics:          do.MustInvoke[*analyticsstore.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {

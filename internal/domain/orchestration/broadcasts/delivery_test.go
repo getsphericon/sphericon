@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -164,9 +165,10 @@ func newDeliveryWith(t *testing.T, now func() time.Time, workspaceID, broadcastI
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 	sched := jobs.RecipientQueue{Client: testhelper.RiverClientOn(t, env.SQLDB)}
+	conditions := condition.New(now)
 	return &delivery{
 		now: now, t: t, env: env, box: box, res: res,
-		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, condition.New(now), now),
+		out: out, sched: sched, del: broadcasts.NewDelivery(env.Bus, out, sched, conditions, segments.New(env.Bus, conditions, now), now),
 		s: env.DB.Scoped(workspaceID), broadcastID: broadcastID,
 	}
 }
@@ -187,7 +189,7 @@ func (d *delivery) broadcasts() *broadcasts.Module {
 
 // broadcastsOver is broadcasts compiling its audiences with conditions.
 func (d *delivery) broadcastsOver(conditions *condition.Module) *broadcasts.Module {
-	return broadcasts.New(d.env.Bus, d.out, conditions, broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](d.env), Hosts: testhelper.Module[*knownhosts.Module](d.env), Rates: testhelper.Module[*reputation.Module](d.env)}, d.now)
+	return broadcasts.New(d.env.Bus, d.out, conditions, broadcasts.ArmingOwners{Limits: testhelper.Module[*providerlimit.Module](d.env), Hosts: testhelper.Module[*knownhosts.Module](d.env), Rates: testhelper.Module[*reputation.Module](d.env), Segments: segments.New(d.env.Bus, conditions, d.now)}, d.now)
 }
 
 // detail is the sending Broadcast's figures and progress at now on the clock of the delivery's
