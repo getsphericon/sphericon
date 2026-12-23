@@ -3,8 +3,8 @@ import { v4 as uuid } from 'uuid'
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
 import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
-import { formClient, readFormContent } from './formClient.ts'
-import { isFormDocument } from './formDocument.ts'
+import { formClient } from './formClient.ts'
+import { loadFormContent } from './formContent.ts'
 import { createFormHistory } from './formHistory.ts'
 import type { Visit } from './formHistory.ts'
 import { renderForm } from './formPopup.ts'
@@ -157,6 +157,10 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   let generation = 0
   let timer: number | undefined
   const loading = new Set<FormSlot>()
+  // The versions whose content did not load: until the next configuration, or for as long as the
+  // document lives when asking again would get the same answer.
+  const failed = new Set<string>()
+  const refused = new Set<string>()
   let exited = false
   let scrolled = scrollPercent()
   const clicks = new Set<string>()
@@ -182,19 +186,27 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     )
   }
 
+  // Whether the visitor or the site's code asks for the form at a moment: a click, a call or an exit.
+  function asked({ rules, version, id }: PublicForm): boolean {
+    return rules.manual || rules.clickSelector
+      ? requests.has(id) || clicks.has(version)
+      : rules.exitIntent === true && desktop.matches && exited
+  }
+
   // When the first trigger of the Display rules fires: 0 when one has, or the form has none.
-  function triggeredAt({ format, rules, version, id }: PublicForm): number {
+  function triggeredAt(form: PublicForm): number {
+    const { format, rules } = form
     if (format === 'embedded') {
       return 0
     }
     if (rules.manual || rules.clickSelector) {
-      return requests.has(id) || clicks.has(version) ? 0 : Infinity
+      return asked(form) ? 0 : Infinity
     }
     const { delaySeconds, scrollPercent: depth, exitIntent, event } = rules
     if (
       (!delaySeconds && !depth && !exitIntent && !event) ||
       (depth && scrolled >= depth) ||
-      (exitIntent && desktop.matches && exited) ||
+      asked(form) ||
       (event && context.granted() && page.events.has(event))
     ) {
       return 0
@@ -204,6 +216,15 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
 
   function readyAt(form: PublicForm): number {
     return Math.max(triggeredAt(form), form.startsAt ? Date.parse(form.startsAt) : 0)
+  }
+
+  // Whether a form whose content failed still waits for the next configuration.
+  function waits(form: PublicForm): boolean {
+    return failed.has(form.version) && !asked(form)
+  }
+
+  function isTaken(slot: FormSlot): boolean {
+    return shown.has(slot) || loading.has(slot)
   }
 
   function evaluate(): void {
@@ -221,7 +242,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       }
       const preview = form.id === previewID
       const slot = preview ? 'overlay' : displaySlot(form)
-      if (slot === null || shown.has(slot) || loading.has(slot)) {
+      if (slot === null || isTaken(slot) || refused.has(form.version)) {
         continue
       }
       if (!preview && (formEnded(form, now) || !qualifies(form))) {
@@ -238,29 +259,55 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       }
     }
     for (const [slot, selected] of ready) {
-      void show(selected, slot, selected.id === previewID)
+      // A form whose content failed keeps its slot from the forms below it while it waits.
+      if (!waits(selected)) {
+        void show(selected, slot, selected.id === previewID)
+      }
     }
     if (next < expiresAt) {
       timer = window.setTimeout(evaluate, next - Date.now())
     }
   }
 
+  // A click, a call or an exit is over once the content failed to load: the next one asks again, and
+  // no form opens long after the moment it was asked for.
+  function postpone({ id, version, rules }: PublicForm): void {
+    failed.add(version)
+    clicks.delete(version)
+    requests.delete(id)
+    if (rules.exitIntent) {
+      exited = false
+    }
+  }
+
   async function show(selected: PublicForm, slot: FormSlot, preview: boolean): Promise<void> {
     const current = generation
+    const wanted = () =>
+      current === generation &&
+      Date.now() < expiresAt &&
+      !document.hidden &&
+      stillEligible(selected, slot, preview)
     loading.add(slot)
     try {
-      const content = await readFormContent(client, {
-        key,
-        id: selected.id,
-        version: selected.version,
-      })
-      if (
-        current !== generation ||
-        Date.now() >= expiresAt ||
-        document.hidden ||
-        !stillEligible(selected, slot, preview) ||
-        !isFormDocument(content)
-      ) {
+      const content = await loadFormContent(
+        client,
+        { key, id: selected.id, version: selected.version },
+        wanted,
+      )
+      if (current !== generation) {
+        return
+      }
+      if (typeof content === 'string') {
+        if (content === 'refused') {
+          refused.add(selected.version)
+        } else {
+          postpone(selected)
+        }
+        loading.delete(slot)
+        evaluate()
+        return
+      }
+      if (!wanted()) {
         return
       }
       let submitted = false
@@ -362,7 +409,8 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
       )
       shown.add(slot)
     } catch {
-      // Leave the page intact. A later configuration refresh can retry loading content.
+      // Leave the page intact: content that cannot be rendered would fail again.
+      refused.add(selected.version)
     } finally {
       if (current === generation) {
         loading.delete(slot)
@@ -453,6 +501,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         attributes: true,
         attributeFilter: ['data-sphericon-placement'],
       })
+    }
+    if (validUntil > expiresAt) {
+      failed.clear()
     }
     expiresAt = validUntil
     if (Date.now() < expiresAt && !forcedLiveFormID()) {

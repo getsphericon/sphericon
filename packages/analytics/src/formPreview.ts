@@ -30,7 +30,11 @@ async function readLive(
   if (!form) {
     return undefined
   }
-  const content = await readFormContent(client, { key, id, version: form.version }, previewRequest)
+  const { content } = await readFormContent(
+    client,
+    { key, id, version: form.version },
+    previewRequest,
+  )
   return content === undefined ? undefined : { content, format: form.format }
 }
 

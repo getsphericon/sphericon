@@ -10,16 +10,14 @@ export function formClient(origin: string) {
   )
 }
 
-// The content of one published version; nothing when the host refuses it or answers with another.
+// The content of one published version with the HTTP status; no content when the host refuses it or
+// answers with another version.
 export async function readFormContent(
   client: ReturnType<typeof formClient>,
   form: { key: string; id: string; version: string },
   init?: RequestInit,
 ) {
-  const response = await client.formContentRead(form, init)
-  if (response.status !== 200) {
-    return undefined
-  }
-  const { id, version, content } = response.data
-  return id === form.id && version === form.version ? content : undefined
+  const { status, data } = await client.formContentRead(form, init)
+  const matches = status === 200 && data.id === form.id && data.version === form.version
+  return { status, content: matches ? data.content : undefined }
 }
