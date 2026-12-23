@@ -1,0 +1,221 @@
+// Package businesseventintake receives the Business events of a Connection (ADR 0324, ADR 0336): it verifies a
+// callback at the Connection's address with the service's adapter, keeps the delivery
+// (businesseventdeliveries, which owns it) before it answers, and records its operations one by one, each in the
+// transaction that stores its progress. It is a domain module of the sending context without a table (ADR 0112).
+package businesseventintake
+
+import (
+	"context"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+
+	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/protobuf/proto"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+)
+
+// Module receives the Business events of Connections and records them.
+type Module struct {
+	client      *ent.Unscoped
+	bus         *events.Bus
+	deliveries  *businesseventdeliveries.Module
+	connections *connections.Module
+	recording   *eventrecording.Module
+	callbacks   providerexec.CallbackExecutor
+}
+
+// New builds the intake over the access across Workspaces a callback is found with, before its Workspace is known.
+func New(client *ent.Unscoped, bus *events.Bus, deliveries *businesseventdeliveries.Module, accounts *connections.Module, recording *eventrecording.Module, callbacks providerexec.CallbackExecutor) *Module {
+	return &Module{client: client, bus: bus, deliveries: deliveries, connections: accounts, recording: recording, callbacks: callbacks}
+}
+
+// ReceiveDirect verifies a callback bound to an app-issued address and its saved settings.
+func (m *Module) ReceiveDirect(ctx context.Context, rawID string, in inboundfacts.Callback) (inboundfacts.Answer, error) {
+	id, err := strconv.ParseInt(rawID, 10, 64)
+	if err != nil || id < 1 || in.Key == "" {
+		return inboundfacts.Answer{}, inboundfacts.ErrNoHook
+	}
+	row, err := m.client.Connection.Query().Where(connection.ID(id),
+		connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
+	if ent.IsNotFound(err) {
+		return inboundfacts.Answer{}, inboundfacts.ErrNoHook
+	}
+	if err != nil {
+		return inboundfacts.Answer{}, err
+	}
+	address := in.URL
+	if row.ReceptionKey != in.Key {
+		address, err = m.connections.TopicCallbackAddress(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
+		if err != nil {
+			return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
+		}
+		if address == "" {
+			return inboundfacts.Answer{}, inboundfacts.ErrNoHook
+		}
+	}
+	verification, err := m.connections.ReceptionVerification(ctx, row)
+	if err != nil || m.callbacks == nil {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
+	}
+	oauth, err := m.connections.TopicOAuthCallback(ctx, row, address)
+	if err != nil {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
+	}
+	req := &v1.VerifyCallbackRequest{
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: in.URL, Body: in.Body,
+		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
+	}
+	return m.verifyBusinessEvents(ctx, row, req, in.Key)
+}
+
+func callbackHeaders(original http.Header, names []string) []*v1.CallbackHeader {
+	result := make([]*v1.CallbackHeader, 0, len(names))
+	for _, name := range names {
+		header := &v1.CallbackHeader{Name: name}
+		for _, value := range original.Values(name) {
+			header.Values = append(header.Values, []byte(value))
+		}
+		result = append(result, header)
+	}
+	return result
+}
+
+func (m *Module) verifyBusinessEvents(ctx context.Context, row *ent.Connection, req *v1.VerifyCallbackRequest, receivingKey string) (inboundfacts.Answer, error) {
+	// The app's account binding grants authority for typed Orders.
+	allowOrder := connections.StableAccountID(row) != ""
+	reply, err := m.callbacks.VerifyCallback(ctx, req)
+	if err != nil {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
+	}
+	switch reply.GetOutcome() {
+	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
+		return inboundfacts.Answer{}, inboundfacts.ErrUnauthentic
+	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
+		return inboundfacts.Answer{}, inboundfacts.ErrMalformed
+	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
+		if challenge := reply.GetChallenge(); challenge != nil {
+			return businessCallbackAnswer(challenge)
+		}
+		answer, err := businessCallbackAnswer(reply.GetAcknowledgement())
+		if err != nil {
+			return inboundfacts.Answer{}, err
+		}
+		delivery := reply.GetBusinessEvents()
+		if delivery == nil {
+			return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+		}
+		return answer, m.accept(ctx, row, delivery, receivingKey, allowOrder)
+	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED:
+		return inboundfacts.Answer{}, nil
+	default:
+		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
+	}
+}
+
+// The adapter can request a small data response. Keep active content off the app origin.
+func businessCallbackAnswer(reply *v1.CallbackChallenge) (inboundfacts.Answer, error) {
+	code := reply.GetStatusCode()
+	body := reply.GetBody()
+	if (code != 0 && (code < 200 || code > 299)) || len(body) > 4096 ||
+		((code == http.StatusNoContent || code == http.StatusResetContent) && len(body) != 0) {
+		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+	}
+	contentType := reply.GetContentType()
+	switch contentType {
+	case "":
+		if len(body) > 0 {
+			contentType = "text/plain"
+		}
+	case "text/plain", "application/json":
+	default:
+		return inboundfacts.Answer{}, inboundfacts.ErrUnreadable
+	}
+	return inboundfacts.Answer{StatusCode: int(code), ContentType: contentType, Body: body}, nil
+}
+
+func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.BusinessEvents, receivingKey string, allowOrder bool) error {
+	operations := delivery.GetOperations()
+	reference := delivery.GetNotificationReference()
+	if len(operations) > providerexec.MaxEventSourceOperations || len(delivery.GetDeliveryId()) > 512 ||
+		(reference == nil && len(operations) == 0) || (reference != nil && len(operations) != 0) {
+		return inboundfacts.ErrUnreadable
+	}
+	if reference != nil {
+		if err := m.checkNotificationReference(ctx, row, reference); err != nil {
+			return err
+		}
+	}
+	hasOrder := allowOrder && slices.ContainsFunc(operations, func(op *v1.EventSourceResult) bool { return op.GetOrder() != nil })
+	if strings.TrimSpace(delivery.GetDeliveryId()) == "" && !hasOrder {
+		return inboundfacts.ErrUnreadable
+	}
+	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(delivery)
+	if err != nil || len(body) > inboundfacts.MaxBodyBytes {
+		return inboundfacts.ErrUnreadable
+	}
+	key := businesseventdeliveries.Key(receivingKey, delivery, body, hasOrder, allowOrder)
+	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
+	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+		ts := l.Scope()
+		query := ts.Connection().Query().Where(connection.ID(row.ID), connection.HasWorkspaceWith(workspaces.Live()))
+		if row.ReceptionVerificationEncrypted == "" {
+			query.Where(connection.ReceptionVerificationEncryptedIsNil())
+		} else {
+			query.Where(connection.ReceptionVerificationEncryptedEQ(row.ReceptionVerificationEncrypted))
+		}
+		if row.ExternalAccount != nil {
+			query.Where(connection.ExternalAccountEQ(*row.ExternalAccount))
+		} else if row.ProviderAccountID != "" {
+			query.Where(connection.ProviderAccountIDEQ(row.ProviderAccountID))
+		}
+		if receivingKey == row.ReceptionKey {
+			query.Where(connection.ReceptionKeyEQ(row.ReceptionKey))
+		}
+		current, err := query.Only(ctx)
+		if ent.IsNotFound(err) {
+			return inboundfacts.ErrNoHook
+		}
+		if err != nil {
+			return err
+		}
+		if receivingKey != row.ReceptionKey {
+			address, err := m.connections.TopicCallbackAddress(ctx, ts, current, receivingKey)
+			if err != nil {
+				return err
+			}
+			if address == "" {
+				return inboundfacts.ErrNoHook
+			}
+		}
+		// A paused Connection acknowledges a verified delivery and keeps it waiting. Resuming queues it.
+		return businesseventdeliveries.KeepIn(ctx, l, q, businesseventdeliveries.Arrival{
+			ConnectionID: row.ID, Key: key, Body: body, Named: operations, Operations: businessOperations(operations, allowOrder),
+		}, current.Paused)
+	})
+}
+
+func (m *Module) checkNotificationReference(ctx context.Context, row *ent.Connection, reference *v1.NotificationReference) error {
+	if !providerexec.ValidNotificationReference(reference) {
+		return inboundfacts.ErrUnreadable
+	}
+	declared, err := m.connections.ReceivesNotificationReferences(ctx, row.ProviderID)
+	if err != nil {
+		return inboundfacts.ErrUnavailable
+	}
+	if !declared {
+		return inboundfacts.ErrUnreadable
+	}
+	return nil
+}

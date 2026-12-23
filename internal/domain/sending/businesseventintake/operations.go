@@ -1,4 +1,4 @@
-package callbackinterpretation
+package businesseventintake
 
 import (
 	"context"
@@ -31,7 +31,7 @@ func businessOperations(operations []*v1.EventSourceResult, allowOrder bool) []s
 	return results
 }
 
-func (m *OrderHooks) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.StoreOrderEvent, position int, operations []*v1.EventSourceResult) (storeorderprocessing.OperationOutcome, int64, error) {
+func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.StoreOrderEvent, position int, operations []*v1.EventSourceResult) (storeorderprocessing.OperationOutcome, int64, error) {
 	operation := operations[position]
 	identified := delivery.IdentifiedContact
 	var subject string

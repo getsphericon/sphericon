@@ -1,37 +1,29 @@
-package callbackinterpretation
+package businesseventintake
 
 import (
 	"bytes"
 	"context"
 	"errors"
-	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-const (
-	notificationKey      = "reference:"
-	orderNotificationKey = "reference:paid:"
-	unresolvedPosition   = -2
-)
-
 var errUnresolvedNotification = errors.New("notification needs an account read")
-
-func isNotification(key string) bool { return strings.HasPrefix(key, notificationKey) }
 
 // resolveBusinessDelivery runs the provider read outside the Workspace lock. The winning read
 // stores its whole ordered result before any operation is attempted. Later retries continue from
 // those exact facts even if the provider object has since changed.
-func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
-	event, err := pendingBusinessDelivery(ctx, s, id)
+func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	event, err := businesseventdeliveries.Pending(ctx, s, id)
 	if err != nil || event == nil {
 		return false, err
 	}
@@ -78,13 +70,13 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 	ready := false
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		current, err := holdPendingDelivery(ctx, ts, id)
+		current, err := businesseventdeliveries.HoldPending(ctx, ts, id)
 		if err != nil || current == nil {
 			return err
 		}
 		row, err := m.connections.BusinessEventConnection(ctx, ts, current.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return m.moveOrderEvent(ctx, ts, id, current.ProcessingState, storeorderprocessing.Invalid)
+			return m.deliveries.Move(ctx, ts, current, storeorderprocessing.Invalid)
 		}
 		if err != nil || row.Paused {
 			return err
@@ -93,24 +85,18 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 		if !bytes.Equal(current.NormalizedDelivery, event.NormalizedDelivery) {
 			return nil
 		}
-		update := ts.StoreOrderEvent().UpdateOneID(id).SetOperations(operations)
-		if body != nil {
-			if digests := personDigests(ts.WorkspaceID(), items); len(digests) != 0 {
-				update.SetCustomerEmailHashes(digests)
-			}
-			return update.SetNormalizedDelivery(body).Exec(ctx)
-		}
-		if err := update.Exec(ctx); err != nil {
+		resolution := businesseventdeliveries.Resolution{Body: body, Named: items, Operations: operations}
+		if err := businesseventdeliveries.SaveResolutionIn(ctx, ts, current, resolution); err != nil || body != nil {
 			return err
 		}
 		ready = false
-		return m.moveOrderEvent(ctx, ts, id, current.ProcessingState, storeorderprocessing.Ignored)
+		return m.deliveries.Move(ctx, ts, current, storeorderprocessing.Ignored)
 	})
 	return ready, err
 }
 
 func notificationOperations(items []*v1.EventSourceResult, key string) ([]storeorderprocessing.Operation, error) {
-	operations := businessOperations(items, strings.HasPrefix(key, orderNotificationKey))
+	operations := businessOperations(items, businesseventdeliveries.ResolvesOrders(key))
 	for position, item := range items {
 		asOf := item.GetPropertiesAsOf()
 		if item.GetOperation() == nil ||

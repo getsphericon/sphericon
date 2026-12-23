@@ -109,6 +109,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -579,7 +581,8 @@ var infraPackage = do.Package(
 			Notices:               do.MustInvoke[*noticedelivery.Module](i),
 			Staff:                 do.MustInvoke[*staffmembers.Module](i),
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
-			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
+			BusinessEvents:        do.MustInvoke[*businesseventintake.Module](i),
+			EventDeliveries:       do.MustInvoke[*businesseventdeliveries.Module](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
@@ -1300,13 +1303,18 @@ var sendingPackage = do.Package(
 		return callbackinterpretation.NewReceiver(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*integrations.Ingest](i),
 			do.MustInvoke[*callbackinterpretation.Module](i), do.MustInvoke[Clock](i), callbacks), nil
 	}),
-	do.Lazy(func(i do.Injector) (*callbackinterpretation.OrderHooks, error) {
+	do.Lazy(func(i do.Injector) (*businesseventdeliveries.Module, error) {
+		return businesseventdeliveries.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The intake of Business events finds the Connection a callback names before any scope exists, so it
+	// holds the raw client as well.
+	do.Lazy(func(i do.Injector) (*businesseventintake.Module, error) {
 		callbacks, err := executorAs[providerexec.CallbackExecutor](i)
 		if err != nil {
 			return nil, err
 		}
-		return callbackinterpretation.NewOrderHooks(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i),
-			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks, do.MustInvoke[Clock](i)), nil
+		return businesseventintake.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*businesseventdeliveries.Module](i),
+			do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i), callbacks), nil
 	}),
 	// The opens and clicks of the Outbound messages (ADR 0053): a token names a message before any
 	// scope exists, so it holds the Unscoped.
@@ -1768,7 +1776,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),
 				Links:      linksSurface(i),
-				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*callbackinterpretation.OrderHooks](i), cfg.AppURL),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
 				External:   do.MustInvoke[*externalAPI](i).Handler,
@@ -1852,7 +1860,7 @@ func eventSourcesSurface(i do.Injector) http.Handler {
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
-		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
+		EventDeliveries:      do.MustInvoke[*businesseventdeliveries.Module](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,

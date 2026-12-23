@@ -9,6 +9,7 @@ package inboundfacts
 
 import (
 	"errors"
+	"net/http"
 	"time"
 
 	kernelchannels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -39,7 +40,22 @@ var (
 	// signing certificate could not be fetched). It says nothing about the request, so a caller
 	// answers 5xx and the provider retries.
 	ErrUnavailable = errors.New("inbound: verification is unavailable")
+	// ErrNoHook: nothing of a live Workspace receives callbacks at this address. A Workspace in its
+	// deletion window takes no new data (ADR 0043).
+	ErrNoHook = errors.New("inbound: no hook at this key")
 )
+
+// Callback is one request to an Ingest hook (ADR 0037), `/hooks/{key}` of an Integration or `/hooks/events/…` of a
+// Connection.
+type Callback struct {
+	// Key is the secret of the hook's address: it belongs to one Integration or Connection.
+	Key string
+	// URL carries the public origin and the original escaped path and query.
+	URL    string
+	Method string
+	Header http.Header
+	Body   []byte
+}
 
 // Kind of a Delivery notice.
 type Kind string

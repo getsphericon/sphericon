@@ -33,7 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -2933,7 +2933,7 @@ func connectionAccountBalance(balance *connections.AccountBalance) externalapi.O
 }
 
 func storeOrderEventKind(event *ent.StoreOrderEvent) string {
-	return callbackinterpretation.DeliveryKind(event)
+	return businesseventdeliveries.DeliveryKind(event)
 }
 
 func connectionLocation(id externalapi.EntityID) string {

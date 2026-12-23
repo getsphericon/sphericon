@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -223,7 +224,7 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	}
 	var waiting int
 	if row.Paused {
-		if waiting, err = waitingOrderEvents(ctx, s, id); err != nil {
+		if waiting, err = businesseventdeliveries.CountWaiting(ctx, s, id); err != nil {
 			return Details{}, err
 		}
 	}
@@ -510,7 +511,7 @@ func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 			return err
 		}
 		if !paused {
-			if err := queueWaitingOrderEvents(ctx, l.Scope(), q, id); err != nil {
+			if err := businesseventdeliveries.QueueWaitingIn(ctx, l.Scope(), q, id); err != nil {
 				return err
 			}
 		}

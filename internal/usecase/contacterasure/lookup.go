@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -128,7 +128,7 @@ func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emaila
 	if err != nil {
 		return h, err
 	}
-	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), deliveryperson.Person{Email: address.String()})).Count(ctx)
+	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), deliveryperson.Person{Email: address.String()})).Count(ctx)
 	if err != nil {
 		return h, err
 	}

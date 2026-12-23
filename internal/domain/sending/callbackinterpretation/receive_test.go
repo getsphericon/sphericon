@@ -34,12 +34,12 @@ func receiver(env *testhelper.TestEnv) *callbackinterpretation.Receiver {
 	return callbackinterpretation.NewReceiver(env.Unscoped, ingest, interpretation, clock, nil)
 }
 
-func bounce(t *testing.T, key, secret, dest string) callbackinterpretation.Callback {
+func bounce(t *testing.T, key, secret, dest string) inboundfacts.Callback {
 	t.Helper()
 	body := []byte(`{"id":"evt_1","source":"aws.ses","detail":{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev","messageId":"m-1"},"bounce":{"bounceType":"Permanent","bouncedRecipients":[{"emailAddress":` + strconv.Quote(dest) + `}]}}}`)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, nil)
 	req.SetBasicAuth("hook", secret)
-	return callbackinterpretation.Callback{Key: key, Method: http.MethodPost, Header: req.Header, Body: body}
+	return inboundfacts.Callback{Key: key, Method: http.MethodPost, Header: req.Header, Body: body}
 }
 
 func TestACallbackIsInterpretedInTheWorkspaceItsIngestKeyNames(t *testing.T) {
@@ -58,7 +58,7 @@ func TestACallbackToAnUnknownKeyHasNoHook(t *testing.T) {
 
 	_, err := receiver(env).Receive(t.Context(), bounce(t, "omik_does_not_exist", secretGenericA, fixtures.ContactAliceEmail))
 
-	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
+	require.ErrorIs(t, err, inboundfacts.ErrNoHook)
 }
 
 // A Workspace in its deletion window takes no new data (ADR 0043).
@@ -67,7 +67,7 @@ func TestACallbackToADeletedWorkspacesKeyHasNoHook(t *testing.T) {
 
 	_, err := receiver(env).Receive(t.Context(), bounce(t, fixtures.IntegrationDoomedGenericIngestKey, secretGenericA, fixtures.ContactDoomedEmail))
 
-	require.ErrorIs(t, err, callbackinterpretation.ErrNoHook)
+	require.ErrorIs(t, err, inboundfacts.ErrNoHook)
 	bounces := env.QueuedEnvelopes(t, systemevent.EmailBounced)
 	assert.Empty(t, bounces)
 }

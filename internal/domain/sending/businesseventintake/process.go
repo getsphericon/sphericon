@@ -1,0 +1,122 @@
+package businesseventintake
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"github.com/riverqueue/river"
+	"google.golang.org/protobuf/proto"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+)
+
+var errStoreOrderPending = errors.New("store order processing could not finish")
+
+// ProcessEvent commits each operation and its progress together. After a temporary failure
+// the next worker resumes the incomplete suffix, including any accepted Identify context.
+func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64, exhausted bool) error {
+	for {
+		more, position, err := m.processOperation(ctx, s, eventID)
+		if errors.Is(err, errUnresolvedNotification) {
+			position = businesseventdeliveries.UnresolvedPosition
+			more, err = m.resolveBusinessDelivery(ctx, s, eventID)
+		}
+		if wait, held := providerexecutor.Postponed(err); held {
+			// The account was not read for now: no attempt is spent, and none is the last (ADR 0351).
+			return river.JobSnooze(wait)
+		}
+		if err != nil {
+			if exhausted {
+				recovery, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+				markErr := m.deliveries.MarkFailed(recovery, s, eventID, position)
+				cancel()
+				if markErr != nil {
+					// Keep the job until it can record an outcome the Member can recover.
+					return river.JobSnooze(time.Minute)
+				}
+			}
+			// River retains worker errors. Only the stable message belongs in that history.
+			return errStoreOrderPending
+		}
+		if !more {
+			return nil
+		}
+	}
+}
+
+func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID int64) (more bool, position int, err error) {
+	position = -1
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
+		ts := l.Scope()
+		event, err := businesseventdeliveries.HoldPending(ctx, ts, eventID)
+		if err != nil || event == nil {
+			return err
+		}
+		row, err := m.connections.BusinessEventConnection(ctx, ts, event.ConnectionID)
+		if errors.Is(err, connections.ErrNotFound) {
+			return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Invalid)
+		}
+		if err != nil || row.Paused {
+			// A paused delivery stays waiting: resuming the Connection queues it again.
+			return err
+		}
+		var delivery v1.BusinessEvents
+		if proto.Unmarshal(event.NormalizedDelivery, &delivery) != nil || len(delivery.GetOperations()) != len(event.Operations) {
+			return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Invalid)
+		}
+		if delivery.GetNotificationReference() != nil {
+			return errUnresolvedNotification
+		}
+		position = storeorderprocessing.Next(event.Operations)
+		if position >= 0 {
+			outcome, identified, err := m.recordBusinessOperation(ctx, ts, row, event, position, delivery.GetOperations())
+			if err != nil {
+				return err
+			}
+			event.Operations[position].Outcome = outcome
+			if err := businesseventdeliveries.SaveProgressIn(ctx, ts, event, identified); err != nil {
+				return err
+			}
+			more = storeorderprocessing.Next(event.Operations) >= 0
+		}
+		if more {
+			return nil
+		}
+		return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Outcome(event.Operations))
+	})
+	return more, position, err
+}
+
+func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (storeorderprocessing.OperationOutcome, error) {
+	account := connections.StableAccountID(row)
+	if account == "" {
+		return storeorderprocessing.OperationRefused, nil
+	}
+	worked, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
+		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: account}, Order: in.Operation.GetOrder(), Delivery: in,
+	})
+	switch {
+	case err == nil && !worked:
+		return storeorderprocessing.OperationIgnored, nil
+	case err == nil:
+		return storeorderprocessing.OperationAccepted, nil
+	case errors.Is(err, orders.ErrConflictingFact):
+		return storeorderprocessing.OperationConflict, nil
+	case errors.Is(err, events.ErrRejected), validation.IsRefusal(err):
+		return storeorderprocessing.OperationRefused, nil
+	default:
+		return "", err
+	}
+}

@@ -151,6 +151,8 @@ forbid_symbol:
       - internal/domain/identity/signup/*.go
       - internal/domain/identity/users/*.go
       - internal/domain/identity/workspacefeed/*.go
+      - internal/domain/sending/businesseventdeliveries/*.go
+      - internal/domain/sending/businesseventintake/*.go
       - internal/domain/sending/callbackinterpretation/*.go
       - internal/domain/sending/capturedmessages/*.go
       - internal/domain/sending/connections/quota_due.go # the Connections the hourly tick reads the quota of, across Workspaces
@@ -560,8 +562,9 @@ components:
   # Integrations and the Inbound adapters that read their callbacks, the Sending domains with their DKIM and
   # DMARC primitives, the Tracking domains and their host changes, the Bindings of Telegram
   # chats, the Message tokens (messagetoken), the Link clicks (linkclick), reputation, the Private
-  # relay ranges of Machine engagement, the Captured messages and the Callback interpretation
-  # (callbackinterpretation, ADR 0112), which has no table.
+  # relay ranges of Machine engagement, the Captured messages, the kept deliveries of Business
+  # events (businesseventdeliveries), their intake (businesseventintake) and the Callback interpretation
+  # (callbackinterpretation, ADR 0112), which have no table.
   domain-sending: { in: 'internal/domain/sending/**' }
 
   # Orchestration, above sending: what targets Contacts and sends through the contexts below, the

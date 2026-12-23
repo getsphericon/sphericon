@@ -1,7 +1,6 @@
 package callbackinterpretation_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -12,18 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// verifiedAs is a provider registry whose verified callback carries the response the test sets, as
-// an executor that returns a kind of result the SMS hook does not accept.
-type verifiedAs struct {
-	*providerexec.Registry
-
-	response *integrationv1.VerifyCallbackResponse
-}
-
-func (v verifiedAs) VerifyCallback(context.Context, *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	return v.response, nil
-}
 
 func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 	challenge := &integrationv1.CallbackChallenge{Body: []byte("ok"), ContentType: "text/plain"}
@@ -38,7 +25,7 @@ func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
 			registry := providerexec.NewRegistry()
 			require.NoError(t, registry.Register(twilio.New(nil, "")))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(verifiedAs{Registry: registry, response: response}))
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}))
 			sms := env.AcmeTwilio(t)
 
 			posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,

@@ -9,6 +9,6 @@ type PruneStoreOrderEventsArgs struct{}
 func (PruneStoreOrderEventsArgs) Kind() string { return "store_order_events_prune" }
 
 func (PruneStoreOrderEventsArgs) run(ctx context.Context, d Deps) error {
-	deleted, err := d.OrderHooks.PruneSettledOrderEvents(ctx)
+	deleted, err := d.EventDeliveries.PruneSettledOrderEvents(ctx)
 	return logPruned(ctx, "settled store order deliveries pruned", deleted, err)
 }

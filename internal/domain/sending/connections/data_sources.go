@@ -12,11 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
 type ConnectionActivity struct {
@@ -57,19 +56,11 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		return nil, err
 	}
 	connectionIDs := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
-	deliveries, err := lastStoreDeliveries(ctx, s, connectionIDs)
+	deliveries, err := businesseventdeliveries.LastReceived(ctx, s, connectionIDs)
 	if err != nil {
 		return nil, err
 	}
-
-	var unsettled []int64
-	err = s.StoreOrderEvent().Query().Where(
-		storeorderevent.ConnectionIDIn(connectionIDs...),
-		storeorderevent.Or(
-			storeorderevent.ProcessingStateEQ(storeorderprocessing.Failed),
-			storeorderevent.And(storeorderevent.ProcessingStateEQ(storeorderprocessing.Conflict), storeorderevent.ConflictAcknowledgedAtIsNil()),
-		),
-	).GroupBy(storeorderevent.FieldConnectionID).Scan(ctx, &unsettled)
+	unsettled, err := businesseventdeliveries.Unsettled(ctx, s, connectionIDs)
 	if err != nil {
 		return nil, err
 	}
@@ -102,22 +93,4 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		})
 	}
 	return result, nil
-}
-
-// lastStoreDeliveries reads each store's newest delivery by the index over its keys, never aggregating the
-// store's history (ADR 0324): a store has few Connections, and each costs one row.
-func lastStoreDeliveries(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
-	latest := make(map[int64]*time.Time, len(ids))
-	for _, id := range ids {
-		row, err := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(id)).
-			Order(ent.Desc(storeorderevent.FieldID)).Select(storeorderevent.FieldCreatedAt).First(ctx)
-		if ent.IsNotFound(err) {
-			continue
-		}
-		if err != nil {
-			return nil, err
-		}
-		latest[id] = &row.CreatedAt
-	}
-	return latest, nil
 }
