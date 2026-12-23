@@ -59,14 +59,16 @@ services:
   # SPHERICON_ANALYTICS_STORE_URL=http://analytics-store:8090 and the same
   # SPHERICON_ANALYTICS_STORE_TOKEN, and SPHERICON_LICENSE_KEY to both. It loads the Workspaces'
   # Events by itself and needs no backup: a lost volume is loaded again from Postgres.
+  # The token and the key are not required with `:?` here: Compose would ask every installation for
+  # them, the profile on or off. The store itself refuses to start without them.
   analytics-store:
     image: ghcr.io/getsphericon/sphericon-analytics-store:${SPHERICON_VERSION:-latest}
     profiles: [analytics-store]
     restart: unless-stopped
     environment:
       SPHERICON_DATABASE_URL: postgres://sphericon:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/sphericon?sslmode=disable
-      SPHERICON_LICENSE_KEY: ${SPHERICON_LICENSE_KEY:?set SPHERICON_LICENSE_KEY in .env}
-      SPHERICON_ANALYTICS_STORE_TOKEN: ${SPHERICON_ANALYTICS_STORE_TOKEN:?set SPHERICON_ANALYTICS_STORE_TOKEN in .env}
+      SPHERICON_LICENSE_KEY: ${SPHERICON_LICENSE_KEY:-}
+      SPHERICON_ANALYTICS_STORE_TOKEN: ${SPHERICON_ANALYTICS_STORE_TOKEN:-}
       SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT: ${SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT:-2GB}
       # Threads (0 is DuckDB's default) and how many Workspaces' files stay open at once.
       SPHERICON_ANALYTICS_STORE_THREADS: ${SPHERICON_ANALYTICS_STORE_THREADS:-0}
