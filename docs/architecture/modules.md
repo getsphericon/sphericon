@@ -318,6 +318,11 @@ moments and lock. A use case composes reads across domain contexts. An HTTP hand
 or use case for its reads.
 Workspace erase may name either edition's Workspace-owned tables to delete their rows.
 
+**A read within a context can close a cycle no import shows.** ADR 0194 leaves reads within a
+context free, so a module can read the table of a module that imports it. `mise run coupling --
+-context <context>` lists these hidden cycles with the lines that read, and the modules that
+change in the same commits. It is a report, not a check: a cycle it lists can be right as it is.
+
 ## Shapes under the call contract
 
 A domain operation keeps the call contract (ADR 0167, analyzer `callshape`). What follows says
