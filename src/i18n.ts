@@ -2,6 +2,7 @@ import { createInstance } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import * as z from 'zod'
 
+import docs from '../internal/kernel/docslinks/links.json' with { type: 'json' }
 import en from '../locales/en/translation.json' with { type: 'json' }
 import { numberFormat } from './utils/intlFormats.ts'
 
@@ -35,8 +36,11 @@ document.documentElement.lang = resolveLocale()
 void i18n.use(initReactI18next).init({
   lng: resolveLocale(),
   fallbackLng: 'en',
+  // `docs` is the paths of the Docs links (src/utils/docs.ts). English is the registry itself, which
+  // the Go side and the documentation site read too (ADR 0259). A locale with translated pages adds
+  // its own `docs`, of those pages alone: the others fall back to the English ones.
   resources: {
-    en: { translation: en },
+    en: { translation: en, docs },
   },
   interpolation: {
     escapeValue: false,

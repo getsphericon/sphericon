@@ -1,4 +1,4 @@
-import { Button, Modal, Stack } from '@mantine/core'
+import { Button, Modal, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -121,6 +121,11 @@ export function TopicModal({
       >
         <SaveForm form={form} pending={pending}>
           <Stack>
+            {topic === null ? (
+              <Text variant="description" size="sm" c="dimmed">
+                {t(($) => $.topics.createDescription)}
+              </Text>
+            ) : null}
             <form.AppField name="name">
               {(field) => (
                 <field.TextField

@@ -1,6 +1,7 @@
 import { Chip, Group, Input, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../../forms/useBoundField.ts'
@@ -78,7 +79,7 @@ function useLocalTimeHint(): string | undefined {
 // fields. A field the version names that the catalogue no longer holds as a datetime one is listed
 // by its key, so its error shows beside it.
 function fieldOptions(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: TFunction,
   datetimeFields: SiteCustomFieldResource[] | undefined,
   current: DateFieldInput | null,
 ) {

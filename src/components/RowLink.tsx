@@ -31,10 +31,12 @@ export function RowLink({
 }
 
 // RowButton is the name of a row whose click opens a modal (`rowClick.open`), as a button that
-// opens the same: the row reachable by keyboard, and read as the row's text as a RowLink is.
+// opens the same: the row reachable by keyboard, and read as the row's text as a RowLink is. A
+// browser centers a button's text, which a name of several lines shows: it starts at the left as
+// the row's other text does.
 export function RowButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <Anchor component="button" type="button" onClick={onClick} {...rowName}>
+    <Anchor component="button" type="button" ta="start" onClick={onClick} {...rowName}>
       {children}
     </Anchor>
   )

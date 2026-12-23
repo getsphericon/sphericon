@@ -74,9 +74,16 @@ tables and controls use the width their layout provides.
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
   domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
-  `sm`. No line under the name says what the page or section is for, except on API access: its API
-  tokens and Personal tokens each say under their header whose a token is and when it ends
-  (ADR 0220), as the two are easy to mistake for each other.
+  `sm`.
+- A page whose name does not say what it holds, because the concept is ours (Topics), says it in one
+  line under the name: what the thing is, with an example, about 80 characters, then a link to the
+  documentation that says more, which opens in a new tab (`PageHeader`'s `description`). It stays
+  when the list has records, which the empty state does not. A page whose name says it (Contacts,
+  Broadcasts) has no such line: read every day, it is noise. The line is Cloudscape's header
+  description, and the link its fallback for a console without a help panel, which this one is
+  ([help system](https://cloudscape.design/patterns/general/help-system/)). A section has none,
+  except on API access: its API tokens and Personal tokens each say under their header whose a token
+  is and when it ends (ADR 0220), as the two are easy to mistake for each other.
 - A page that opens with a collection (a Channel's providers, Webhooks, Sending domains) puts that collection's Add
   in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws no section header
   under it, so a second title never sits right under the page's with the Add beside it instead of
@@ -512,7 +519,8 @@ unpublished changes above a live version are a detail of that status, not a seco
   state of both, while its search or a filter is on ("No matching records", and "Clear filter" takes both out of the route).
 - A heading that names the state ("No contacts", "No matches"), bold, no end punctuation. A
   description only when it says why it is empty or what to do, below a heading, punctuated as
-  "Writing" says, never repeating the heading or the button.
+  "Writing" says, never repeating the heading or the button. What the resource is goes under the
+  page's name ("Page header"), never here alone: the empty state is gone with the first record.
 - One action, a default-variant button: for empty, the accessible name of the list's add control
   ("Add automation"); for zero results, "Clear filter".
 - In Mantine: `EmptyState` (`@mantine/core`) with its `title` and `description`, and the action as
