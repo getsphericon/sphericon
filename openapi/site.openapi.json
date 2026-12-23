@@ -48178,7 +48178,7 @@
           "unsettledOrderDeliveries": {
             "type": "integer",
             "format": "int32",
-            "description": "Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number"
+            "description": "Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number"
           },
           "standingOptOuts": {
             "type": "array",

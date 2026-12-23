@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -57,8 +58,8 @@ type Holdings struct {
 	Suppressions    int
 	// CapturedMessages are the Captured messages (Test inbox) sent to the address.
 	CapturedMessages int
-	// UnsettledOrderDeliveries are the store order deliveries that wait or have failed with the
-	// address as their customer, a count, never their content (ADR 0337).
+	// UnsettledOrderDeliveries are the store order deliveries that wait or have failed and name the
+	// address, a count, never their content (ADR 0337).
 	UnsettledOrderDeliveries int
 	// OptOuts are the opt-outs that stand, oldest first, each with its Automation or its Topic
 	// loaded when it is of one, archived or not.
@@ -127,7 +128,7 @@ func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emaila
 	if err != nil {
 		return h, err
 	}
-	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), address)).Count(ctx)
+	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), deliveryperson.Person{Email: address.String()})).Count(ctx)
 	if err != nil {
 		return h, err
 	}

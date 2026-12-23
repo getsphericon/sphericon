@@ -4460,7 +4460,7 @@ export default interface Resources {
         "suppressions": "Suppressions: {{n, number}}",
         "title": "Privacy requests",
         "trackingRefused": "Refused engagement tracking",
-        "unsettledOrderDeliveries": "Store orders waiting to be recorded: {{n, number}}",
+        "unsettledOrderDeliveries": "Deliveries from connected services waiting to be recorded: {{n, number}}",
         "unsubscribes": "Unsubscribes: {{n, number}}"
       },
       "providerCatalog": {

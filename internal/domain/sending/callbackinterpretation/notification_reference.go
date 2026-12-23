@@ -78,7 +78,7 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 	ready := false
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		current, err := pendingBusinessDelivery(ctx, ts, id)
+		current, err := holdPendingDelivery(ctx, ts, id)
 		if err != nil || current == nil {
 			return err
 		}
@@ -95,8 +95,8 @@ func (m *OrderHooks) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped,
 		}
 		update := ts.StoreOrderEvent().UpdateOneID(id).SetOperations(operations)
 		if body != nil {
-			if customers := orderCustomerDigests(ts.WorkspaceID(), items); len(customers) != 0 {
-				update.SetCustomerEmailHashes(customers)
+			if digests := personDigests(ts.WorkspaceID(), items); len(digests) != 0 {
+				update.SetCustomerEmailHashes(digests)
 			}
 			return update.SetNormalizedDelivery(body).Exec(ctx)
 		}

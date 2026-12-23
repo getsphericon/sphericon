@@ -5561,6 +5561,10 @@ const (
 	ConnectionStrainedSesID = 31000037
 	// ConnectionStrainedSesName is from fixtures/connections.
 	ConnectionStrainedSesName = "ses fixture account"
+	// ConnectionUnheldStoreID is from fixtures/connections.
+	ConnectionUnheldStoreID = 3374000
+	// ConnectionUnheldStoreName is from fixtures/connections.
+	ConnectionUnheldStoreName = "Unheld store"
 	// ContactActivityOrdinaryEmail is from fixtures/contacts.
 	ContactActivityOrdinaryEmail = "ordinary@activitydestination.test"
 	// ContactActivityOrdinaryID is from fixtures/contacts.
@@ -17001,8 +17005,14 @@ const (
 	StoreOrderEventBystanderWaitingID = 985013
 	// StoreOrderEventErasableFailedID is from fixtures/store_order_events.
 	StoreOrderEventErasableFailedID = 985011
+	// StoreOrderEventErasableIdentifyID is from fixtures/store_order_events.
+	StoreOrderEventErasableIdentifyID = 985014
 	// StoreOrderEventErasableWaitingID is from fixtures/store_order_events.
 	StoreOrderEventErasableWaitingID = 985010
+	// StoreOrderEventUnheldIdentifyID is from fixtures/store_order_events.
+	StoreOrderEventUnheldIdentifyID = 3374000
+	// StoreOrderEventUnheldMonaID is from fixtures/store_order_events.
+	StoreOrderEventUnheldMonaID = 3374001
 	// StrainedCollectKey is from fixtures/workspaces.
 	StrainedCollectKey = "omck_test_strained_collect_key"
 	// StrainedID is from fixtures/workspaces.

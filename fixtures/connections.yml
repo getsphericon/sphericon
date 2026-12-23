@@ -3047,3 +3047,18 @@
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-sxcursor-access\",\"RefreshToken\":\"fixture-sxcursor-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Unheld: a paused store, so the deliveries it holds stay waiting.
+- id: 3374000 # fixture: ConnectionUnheldStore
+  workspace_id: 3374000
+  name: Unheld store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: shopify
+  external_account: unheld.myshopify.com
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-unheld-access\",\"RefreshToken\":\"fixture-unheld-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

@@ -35,3 +35,31 @@ to act on a customer's redaction within 30 days).
   the tombstone ADR 0021 refuses.
 - **The Privacy request lookup counts unsettled deliveries** of the address beside the other counts,
   never their content (ADR 0141).
+
+## Amendment: every name of the person, and every operation
+
+The decisions above were written for orders. A delivery also carries what identifies and tracks a person
+([[0336-data-sources-receive-events-independently-of-imports]]), with their address, phone and traits, and
+may name them by the service's own id alone. Found by an order's email only, such a delivery kept the
+person after their Erasure and, once processed, made them a Contact again.
+
+- **A delivery is found by the digest of every name it gives a person**: the subject_id, the email and the
+  phone of each operation, an Identify's traits included. An Erasure of a Contact looks for all three of
+  the Contact's; an Erasure by address looks for the address. The digests go when the delivery settles, as before.
+- **Whose an operation is follows the order it would be recorded by**: its subject_id, then its email, then
+  its phone, and the Identify before it when it names nobody. The first of them that names the person or a
+  Contact that stays decides. What an operation of the person names besides them is theirs in the whole
+  delivery, unless a Contact that stays holds it: the service's id an Identify ties to the address names the
+  person in an Order without an address too.
+- **An Identify and a Track of the person go**, content and all, as the Contact's own Events do (ADR 0021).
+  Their place in the delivery stays as an ignored operation with the reason `erased`. An Order stays without
+  its customer, and is never taken for the person of the Identify before it.
+- **What names a Contact that stays loses only the erased name.** An address a Contact had before may still
+  stand in a delivery beside that Contact's subject_id; the operation is that Contact's, and loses the address
+  and the properties that repeat it, as an Event does.
+- **An Erasure locks the deliveries before the Contact, as their processing does.** It waits for the operation
+  being recorded, then resolves whom it erases, so a Contact that operation made is erased with the rest, and
+  the two never wait for each other in a cycle. The Workspace lock would order them as well, and would hold
+  every delivery of the Workspace for as long as the Erasure runs.
+- **A Notification reference holds no person**, so an Erasure leaves it. What the service answers when it is
+  resolved later is new input, as any later Identify is: ADR 0021 blocks no return.

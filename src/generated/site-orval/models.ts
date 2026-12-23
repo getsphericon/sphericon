@@ -14121,7 +14121,7 @@ export interface SiteContactHoldings {
   suppressions: number;
   /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
   capturedMessages: number;
-  /** Store order deliveries that wait or have failed with the address as their customer, a count, never their content; 0 on a phone number */
+  /** Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number */
   unsettledOrderDeliveries: number;
   /** The opt-outs that stand for the address or number, oldest first */
   standingOptOuts: SiteHeldOptOut[];
