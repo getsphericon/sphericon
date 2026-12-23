@@ -24,6 +24,7 @@ import (
 	"time"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 	"golang.org/x/text/language"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -106,8 +107,7 @@ func RequireVerified(u *ent.User) error {
 func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent.User, error) {
 	// Take the Owner Membership's User key lock before Workspace creation takes the feed lock.
 	// User deletion locks the User before it moves the feed.
-	u, err := tx.User.Query().Where(user.ID(id)).
-		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
+	u, err := keyShareIn(ctx, tx, id)
 	if err != nil {
 		return nil, err
 	}
@@ -115,6 +115,12 @@ func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent
 		return nil, ErrEmailNotVerified
 	}
 	return u, nil
+}
+
+// keyShareIn reads the User id on tx with a key share held until the transaction ends.
+func keyShareIn(ctx context.Context, tx *ent.Client, id int64) (*ent.User, error) {
+	return tx.User.Query().Where(user.ID(id)).
+		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
 }
 
 // User loads a User by id.
@@ -132,11 +138,7 @@ func (a *Module) EmailsOf(ctx context.Context, ids []int64) (map[int64]emailaddr
 	if err != nil {
 		return nil, err
 	}
-	emails := make(map[int64]emailaddress.Address, len(found))
-	for _, u := range found {
-		emails[u.ID] = u.Email
-	}
-	return emails, nil
+	return lo.SliceToMap(found, func(u *ent.User) (int64, emailaddress.Address) { return u.ID, u.Email }), nil
 }
 
 // UserByEmail loads the User that holds the login email (an ent NotFound error when none). What
@@ -150,6 +152,20 @@ func (a *Module) UserByEmail(ctx context.Context, email emailaddress.Address) (*
 // email at the command line (the Second factor reset).
 func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email emailaddress.Address) (*ent.User, error) {
 	return tx.User.Query().Where(user.Email(email)).Only(ctx)
+}
+
+// UserByTypedEmail is the User that holds the address as typed; found is false when none does, as
+// for text that is no address.
+func (a *Module) UserByTypedEmail(ctx context.Context, typed string) (u *ent.User, found bool, err error) {
+	address, err := emailaddress.Parse(typed)
+	if err != nil {
+		return nil, false, nil //nolint:nilerr // what is no address holds no User
+	}
+	u, err = a.UserByEmail(ctx, address)
+	if ent.IsNotFound(err) {
+		return nil, false, nil
+	}
+	return u, err == nil, err
 }
 
 // EmailTaken reports whether an account already uses the login email, whatever its case.
@@ -303,13 +319,17 @@ func (a *Module) CreateUser(ctx context.Context, in CreateUserInput) (*ent.User,
 }
 
 // MarkVerifiedInput is the completion of an Unverified User's row: the User, the password hash to
-// set (nil keeps the stored one), the name (empty keeps it), and whether the step proved the
-// address.
+// set (nil keeps the stored one) or ClearPassword to leave none, the name (empty keeps it), the
+// pending Join link (nil keeps the stored one), and whether the step proved the address.
 type MarkVerifiedInput struct {
 	UserID       int64
 	Name         string
 	PasswordHash *string
-	Proven       bool
+	// ClearPassword removes the stored password hash.
+	ClearPassword bool
+	// JoinLinkID is the Join link the User joins by once verified.
+	JoinLinkID *int64
+	Proven     bool
 }
 
 // MarkVerifiedIn completes an Unverified User's row on the transaction tx, at the module's clock:
@@ -334,8 +354,14 @@ func markVerifiedIn(ctx context.Context, tx *ent.Client, in MarkVerifiedInput, a
 		if passwordHash != nil {
 			upd = upd.SetPasswordHash(*passwordHash)
 		}
+		if in.ClearPassword {
+			upd = upd.ClearPasswordHash()
+		}
 		if name != "" {
 			upd = upd.SetName(name)
+		}
+		if in.JoinLinkID != nil {
+			upd = upd.SetPendingJoinLinkID(*in.JoinLinkID)
 		}
 		n, err := upd.Save(ctx)
 		return n > 0, err
@@ -438,17 +464,10 @@ type profileWrite struct {
 	ClearTimezone, ClearRegionalFormat           bool
 }
 
-// updateProfile writes w to the User and returns the stored User. A password change bumps the
-// session epoch, ending every session issued before it (ADR 0020), and is recorded as an Audit
-// entry in every Workspace the User belongs to, in the same transaction.
+// updateProfile writes w, its name checked by the caller, to the User and returns the stored User.
+// A password change bumps the session epoch, ending every session issued before it (ADR 0020), and
+// is recorded as an Audit entry in every Workspace the User belongs to, in the same transaction.
 func (a *Module) updateProfile(ctx context.Context, before *ent.User, w profileWrite) (*ent.User, error) {
-	if w.Name != nil {
-		name, err := validation.UserName(*w.Name)
-		if err != nil {
-			return nil, err
-		}
-		w.Name = &name
-	}
 	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		var err error
@@ -680,12 +699,14 @@ func (a *Module) ChangeEmail(ctx context.Context, before *ent.User, typed string
 		}
 		// The confirmed change proves the new address. Both moments are latches (ADR 0109): a User
 		// verified and proven before keeps the first moments, and the address stays verified and proven.
-		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-			n, err := tx.User.Update().Where(user.ID(id), user.EmailVerifiedAtIsNil()).SetEmailVerifiedAt(now).Save(ctx)
-			return n > 0, err
-		})
-		if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
-			return err
+		if held.EmailVerifiedAt == nil {
+			err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+				n, err := tx.User.Update().Where(user.ID(id), user.EmailVerifiedAtIsNil()).SetEmailVerifiedAt(now).Save(ctx)
+				return n > 0, err
+			})
+			if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
+				return err
+			}
 		}
 		if _, err := proveEmailIn(ctx, tx, id, now); err != nil {
 			return err

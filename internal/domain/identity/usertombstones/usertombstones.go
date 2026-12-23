@@ -119,35 +119,15 @@ func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation
 		return v, err
 	case m.Op().Is(ent.OpDelete | ent.OpDeleteOne):
 		// The row is gone afterwards: its id is read first and kept on the tombstone.
-		ids, err := m.IDs(ctx)
-		if err != nil {
-			return nil, err
-		}
-		v, err := next.Mutate(ctx, m)
-		if err != nil || len(ids) == 0 {
-			return v, err
-		}
-		return v, bury(ctx, c, ids)
-	case changesUser(m):
-		ids, err := m.IDs(ctx)
-		if err != nil {
-			return nil, err
-		}
-		v, err := next.Mutate(ctx, m)
-		if err != nil || len(ids) == 0 {
-			return v, err
-		}
-		return v, touch(ctx, c, user.IDIn(ids...))
+		return db.MutateByIDs(ctx, next, m, func(ids []int64) error { return bury(ctx, c, ids) })
+	default: // An update of what the feed reports (changesUser).
+		return db.MutateByIDs(ctx, next, m, func(ids []int64) error { return touch(ctx, c, user.IDIn(ids...)) })
 	}
-	return next.Mutate(ctx, m)
 }
 
 // mutateConsent puts the User back in the feed when the new record is a decision on the item
 // that stands for consent to the operator's mailings.
 func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRecordMutation) (ent.Value, error) {
-	if !m.Op().Is(ent.OpCreate) {
-		return next.Mutate(ctx, m)
-	}
 	v, err := next.Mutate(ctx, m)
 	if err != nil {
 		return v, err
@@ -166,19 +146,10 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 // mutateMark puts back in the feed every User who answered an item whose mailings consent mark is
 // set or cleared: what the feed reports as their consent is now another item's answer, or none.
 func mutateMark(ctx context.Context, next ent.Mutator, m *entclient.SignupItemMutation) (ent.Value, error) {
-	if !changesMark(m) {
-		return next.Mutate(ctx, m)
-	}
-	ids, err := m.IDs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	v, err := next.Mutate(ctx, m)
-	if err != nil || len(ids) == 0 {
-		return v, err
-	}
-	answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(legaldocumentversion.ItemIDIn(ids...)))
-	return v, touch(ctx, m.Client(), answered)
+	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
+		answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(legaldocumentversion.ItemIDIn(ids...)))
+		return touch(ctx, m.Client(), answered)
+	})
 }
 
 // touch gives each User that which selects the next position, all of them the same one.
