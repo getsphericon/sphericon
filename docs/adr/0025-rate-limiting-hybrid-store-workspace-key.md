@@ -8,6 +8,9 @@ status: accepted
 > carry the IETF `RateLimit` and `RateLimit-Policy` headers (one item per policy that counted the
 > request) and no `X-RateLimit-*`; the store and the keys stay.
 
+> **Amended by [[0356-a-collect-batch-answers-each-event-and-reads-its-time-as-an-age]]:** an Event
+> over the per-event cap of `/collect/events` is refused alone, after the decoder, and the batch is not.
+
 > **Amended by [[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]:**
 > Sign-up has a per-IP limit of its own, 5 an hour, in place of the human-endpoint limit; the
 > password reset and the Invitation lookup move under the human-endpoint limit.

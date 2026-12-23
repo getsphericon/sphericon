@@ -9,7 +9,7 @@ import {
 // Config from the script tag itself, e.g.
 //   <script async src="https://host/t.js" data-collect-key="..." data-collect-url="https://host"></script>
 // When loaded via the async stub instead, document.currentScript is the injected tag and
-// configuration arrives through the _omq `init` command, resolved inside initTracking().
+// configuration arrives through the _spq `init` command, resolved inside initTracking().
 function configFromScript(script: HTMLScriptElement | null): TrackerConfig | undefined {
   const collectKey = script?.dataset.collectKey
 

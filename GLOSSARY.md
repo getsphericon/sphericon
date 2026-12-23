@@ -144,8 +144,9 @@ _Avoid_: Storage consent, cookie consent, tracking consent (it does not say whic
 **Identify** (identity resolution):
 The act of binding a Visitor to a Contact and asserting that Contact's alias keys
 (subject_id / email / phone) and its core attributes. It stitches the Visitor's earlier anonymous
-Events onto the Contact, so pre-identify behavior becomes visible to segmentation, and gives the
-Contact the Orders those Events recorded with no Contact, their revenue and credit unchanged. Through the
+Events onto the Contact, so pre-identify behavior becomes visible to segmentation. The Orders that
+the Events of an Event source's Visitor recorded with no Contact become the Contact's, their revenue
+and credit unchanged. Through the
 public collect key it is a **claim**: it finds or creates the Contact, gives one that exists only
 what it lacks and no alias key, binds only a Visitor that is anonymous or already that Contact's,
 and hands over no Binding. It is **proven** when its sender is: when it carries an **Identity
@@ -458,8 +459,8 @@ and leaves this figure.
 _Avoid_: Revenue per email, revenue per person, revenue per send, RPE
 
 **Reporting currency**:
-The one currency in which a Workspace's revenue is summed: the currency of the first Order Completed
-the Workspace sends, unless the Owner or an Admin chooses another. An Order in another currency is kept
+The one currency in which a Workspace's revenue is summed: the currency of the first Order
+the Workspace records, unless the Owner or an Admin chooses another. An Order in another currency is kept
 but counted in no sum.
 _Avoid_: Base currency, default currency
 

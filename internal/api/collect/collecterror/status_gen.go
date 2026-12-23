@@ -7,11 +7,9 @@ import collectapi "github.com/getsphericon/sphericon/gen/collect"
 var statusCodes = map[int]collectapi.ProblemCode{
 	400: collectapi.ProblemCodeInvalidRequest,
 	401: collectapi.ProblemCodeUnauthorized,
-	402: collectapi.ProblemCodeLicenseRequired,
 	403: collectapi.ProblemCodeForbidden,
 	404: collectapi.ProblemCodeNotFound,
 	409: collectapi.ProblemCodeInvalidState,
-	410: collectapi.ProblemCodeGone,
 	413: collectapi.ProblemCodePayloadTooLarge,
 	429: collectapi.ProblemCodeRateLimited,
 	500: collectapi.ProblemCodeInternalError,

@@ -237,7 +237,6 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		Timeouts(routes.files, routes.now),
 		bodyLimit(cfg.BodyLimits, routes.files),
 		failures.noNUL(routes.files),
-		collectEventLimit(cfg.BodyLimits.CollectEvent),
 		guard,
 	}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, routes.mux, routes.links)), nil
@@ -559,6 +558,11 @@ func corsMiddleware(origins []string) func(http.Handler) http.Handler {
 		AllowedMethods:  []string{http.MethodGet, http.MethodPost, http.MethodOptions},
 		AllowedHeaders:  anyHeaders,
 		AllowOriginFunc: func(string) bool { return true },
+		// The tracker waits as long as a 429 or a 503 says, which a page reads only when it is exposed.
+		ExposedHeaders: []string{"Retry-After"},
+		// The collect key is a header, so every call has a preflight: a browser keeps its answer this
+		// long, and Chromium no longer than two hours.
+		MaxAge: int((2 * time.Hour).Seconds()),
 	})
 	var cookie *cors.Cors
 	if len(origins) > 0 {

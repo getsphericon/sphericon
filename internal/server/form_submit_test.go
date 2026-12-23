@@ -281,14 +281,14 @@ func TestFormHostAcceptsTheDisplayedVersionOnce(t *testing.T) {
 
 	knownDevice := "form-known-device"
 	// test writes: the test exercises a browser that submits after it already identified a different contact.
-	_, err = env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err = env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: knownDevice, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, post(fixtures.AcmeCollectKey, "filling-known-visitor", knownDevice, "second@example.com", false).Code)
 	require.Equal(t, http.StatusOK, post(fixtures.AcmeCollectKey, "filling-anonymous-visitor", "form-anonymous-device", "third@example.com", false).Code)
 	// test writes: the later event reveals which contact the visitor remains bound to after the form submission.
-	err = env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	err = testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: knownDevice, Action: "after_form"}},
 	})
 	require.NoError(t, err)

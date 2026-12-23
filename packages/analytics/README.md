@@ -24,19 +24,19 @@ tokens, link identity tokens and the `/collect` API in full.
 ## The script
 
 The snippet on **Settings → Tracking** already carries your collect key and the host to send to. It
-starts a command queue on `window._omq`, so commands work before `t.js` has loaded:
+starts a command queue on `window._spq`, so commands work before `t.js` has loaded:
 
 ```js
-window._omq = window._omq || []
+window._spq = window._spq || []
 
 // Record something the visitor did
-_omq.push(['track', 'viewed_pricing', { plan: 'team' }])
+_spq.push(['track', 'viewed_pricing', { plan: 'team' }])
 
 // Tell Sphericon who the visitor is
-_omq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
+_spq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
 
 // The person signed out: start a new visitor
-_omq.push(['reset'])
+_spq.push(['reset'])
 ```
 
 The Tracking page supplies one snippet with the Workspace's collect key and tracking endpoint.
@@ -61,7 +61,7 @@ A plain tag can supply the same settings through its attributes:
 ```
 
 To report consent before the script loads, queue the site's decision with
-`window._omq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
+`window._spq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
 `window.sphericon.getTrackerConsent()` reads the effective choice and
 `window.sphericon.onTrackerConsentChange(callback)` subscribes to changes. The
 subscription returns an unsubscribe function. You can continue to queue decisions
@@ -112,6 +112,9 @@ await identify({ email: 'ada@example.com', subjectId: 'user_42', traits: { first
 | `reset()`                                                           | Call on sign-out: forgets the identity token and starts a new visitor id.                                                       |
 | `telegramStartLink()`                                               | A Telegram start link for the current visitor, or `null` when the workspace has no default Telegram bot.                        |
 
+An order event such as `Order Completed` sent from the browser is an ordinary event: it can start an
+automation, but orders and revenue are read only from what your server reports.
+
 To change the address of a person whose `subjectId` the token signs, sign the new `email` (or `phone`)
 in the `identityToken`: the contact takes it and its opt-outs follow it. Without a token an identify
 never replaces an address.
@@ -120,13 +123,17 @@ Every function, its parameters and the fields of its types are in the
 [browser SDK reference](https://getsphericon.com/docs/sdk/analytics/), generated from this
 package's doc comments.
 
-The SDK is safe to import during server-side rendering. Browser calls made before
-`initTracking` can use the same `_omq` queue as the script.
+Browser calls made before `initTracking` can use the same `_spq` queue as the script.
+
+### Server-side rendering
+
+The SDK is safe to import during server-side rendering: on the server every call does nothing. Start
+it in the browser, from an effect or a client entry.
 
 ## Tracker consent
 
 Report the choice from your consent manager on every page. To wait for a decision, queue
-`_omq.push(['setTrackerConsent', 'pending'])` before the script initializes. Module users can
+`_spq.push(['setTrackerConsent', 'pending'])` before the script initializes. Module users can
 call `setTrackerConsent('pending')` before `initTracking`.
 
 - `granted` permits tracking, Identify and Telegram linking.
@@ -140,10 +147,13 @@ permission with `getTrackerConsent()` and subscribe to changes with
 
 ## What it stores and sends after consent
 
-- A first-party `om_vid_<collect key>` cookie with the Visitor id, kept for a year.
-- Events it could not send yet in `localStorage` (`om_q_<collect key>`), at most 100, the oldest dropped first.
+- A first-party `sph_vid_<collect key>` cookie with the Visitor id, kept for a year.
+- Events it could not send yet in `localStorage` (`sph_q_<collect key>`), at most 100, the oldest dropped first.
   They are retried with backoff, honouring `Retry-After`, and sent on the next page load.
 - Each event carries a `clientEventId`, so a retried batch counts once.
+- Each batch carries the time it was sent, which corrects a browser clock that is wrong, and the name
+  and version of this library.
+- `identify` is retried for about half a minute while the instance cannot take it.
 - `identify` also sends the browser's time zone and language, which fill a contact that has none.
 
 ## Working on the package

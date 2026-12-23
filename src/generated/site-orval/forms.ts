@@ -7752,7 +7752,7 @@ export const SiteAnalyticsRevenue = zod.object({
   "current": SiteAnalyticsRevenuePeriod.describe('The range ending today'),
   "previous": SiteAnalyticsRevenuePeriod.describe('As many Report days just before it'),
   "series": zod.array(SiteRevenuePoint).describe('One point per Report day of the current period, oldest first, zero-filled')
-}).describe('The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order Completed sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero.');
+}).describe('The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero.');
 
 export type SiteAnalyticsRevenue = zod.input<typeof SiteAnalyticsRevenue>;
 export type SiteAnalyticsRevenueOutput = zod.output<typeof SiteAnalyticsRevenue>;
@@ -10895,7 +10895,7 @@ export type SiteResetPasswordInputOutput = zod.output<typeof SiteResetPasswordIn
 export const siteRevenueSettingsResourceAttributionWindowDaysDefault = 5;
 
 export const SiteRevenueSettingsResource = zod.object({
-  "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency; the currency of the first Order Completed unless an Owner or Admin\nchooses one, and null with no figure shown before either'),
+  "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency; the currency of the first Order unless an Owner or Admin\nchooses one, and null with no figure shown before either'),
   "attributionWindowDays": AttributionWindowDays.default(siteRevenueSettingsResourceAttributionWindowDaysDefault).describe('The Attribution window in whole days; its default is a new Workspace\'s, until set. A change\naffects only Orders that arrive afterwards.'),
   "authoritativeOrderFeeds": zod.array(SiteOrderFeedRule).describe('The authoritative feeds for new order facts. An empty list lets both feeds submit facts.'),
   "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)')

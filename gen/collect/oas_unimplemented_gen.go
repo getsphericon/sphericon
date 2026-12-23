@@ -15,16 +15,22 @@ var _ Handler = UnimplementedHandler{}
 
 // CollectEventsCreate implements CollectEvents_create operation.
 //
+// Records up to 100 Events. The answer is `200` with a result per Event, in request order: an Event
+// that is refused (its action, or its size) does not affect the others. A request refused as a whole
+// records nothing: `400` for a body that is not of this shape, `413` for one over the batch's size. On
+// `429` and `5xx` send the same Events again with the same `clientEventId`s, after the `Retry-After`
+// when there is one: what was recorded before the failure is not recorded twice.
+//
 // POST /events
-func (UnimplementedHandler) CollectEventsCreate(ctx context.Context, req *CollectEventsInput) error {
-	return ht.ErrNotImplemented
+func (UnimplementedHandler) CollectEventsCreate(ctx context.Context, req *CollectEventsInput) (r *CollectEventsResult, _ error) {
+	return r, ht.ErrNotImplemented
 }
 
 // CollectIdentifyCreate implements CollectIdentify_create operation.
 //
 // POST /identify
-func (UnimplementedHandler) CollectIdentifyCreate(ctx context.Context, req *CollectIdentifyInput) (r *CollectOkResponse, _ error) {
-	return r, ht.ErrNotImplemented
+func (UnimplementedHandler) CollectIdentifyCreate(ctx context.Context, req *CollectIdentifyInput) error {
+	return ht.ErrNotImplemented
 }
 
 // CollectLinkIdentitiesCreate implements CollectLinkIdentities_create operation.

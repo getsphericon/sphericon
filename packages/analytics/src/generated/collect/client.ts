@@ -7,9 +7,9 @@
  */
 import type {
   CollectEventsInput,
+  CollectEventsResult,
   CollectIdentifyInput,
   CollectLinkIdentityInput,
-  CollectOkResponse,
   CollectTelegramStartLink,
   CollectTelegramStartLinkInput,
   OnsiteFormObservationInput,
@@ -58,6 +58,14 @@ const getCollectEventsCreateUrl = () => {
   return `/collect/events`
 }
 
+/**
+ * Records up to 100 Events. The answer is `200` with a result per Event, in request order: an
+ * Event that is refused (its action, or its size) does not affect the others. A request refused as
+ * a whole records nothing: `400` for a body that is not of this shape, `413` for one over the
+ * batch's size. On `429` and `5xx` send the same Events again with the same `clientEventId`s,
+ * after the `Retry-After` when there is one: what was recorded before the failure is not recorded
+ * twice.
+ */
 const collectEventsCreate = async (collectEventsInput: CollectEventsInput, options?: RequestInit): Promise<collectEventsCreateResponseSuccess> => {
 
   const res = await fetchFn(getCollectEventsCreateUrl(),
@@ -80,7 +88,7 @@ const collectEventsCreate = async (collectEventsInput: CollectEventsInput, optio
     }
     throw err;
   }
-  const data: collectEventsCreateResponseSuccess['data'] = body ? JSON.parse(body) : undefined
+  const data: collectEventsCreateResponseSuccess['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as collectEventsCreateResponseSuccess
 }
 
@@ -116,7 +124,7 @@ const collectIdentifyCreate = async (collectIdentifyInput: CollectIdentifyInput,
     }
     throw err;
   }
-  const data: collectIdentifyCreateResponseSuccess['data'] = body ? JSON.parse(body) : {}
+  const data: collectIdentifyCreateResponseSuccess['data'] = body ? JSON.parse(body) : undefined
   return { data, status: res.status, headers: res.headers } as collectIdentifyCreateResponseSuccess
 }
 
@@ -243,17 +251,17 @@ const collectTelegramStartLinksCreate = async (collectTelegramStartLinkInput: Co
 return { collectEventsCreate, getCollectEventsCreateUrl, collectIdentifyCreate, getCollectIdentifyCreateUrl, collectLinkIdentitiesCreate, getCollectLinkIdentitiesCreateUrl, collectOnsiteFormObservationsCreate, getCollectOnsiteFormObservationsCreateUrl, collectTelegramStartLinksCreate, getCollectTelegramStartLinksCreateUrl };
 };
 
-export type collectEventsCreateResponse204 = {
-  data: void
-  status: 204
+export type collectEventsCreateResponse200 = {
+  data: CollectEventsResult
+  status: 200
 }
 
 export type collectEventsCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 204>
+  status: Exclude<HTTPStatusCodes, 200>
 }
 
-export type collectEventsCreateResponseSuccess = (collectEventsCreateResponse204) & {
+export type collectEventsCreateResponseSuccess = (collectEventsCreateResponse200) & {
   headers: Headers;
 };
 export type collectEventsCreateResponseError = (collectEventsCreateResponseDefault) & {
@@ -261,17 +269,17 @@ export type collectEventsCreateResponseError = (collectEventsCreateResponseDefau
 };
 
 
-export type collectIdentifyCreateResponse200 = {
-  data: CollectOkResponse
-  status: 200
+export type collectIdentifyCreateResponse204 = {
+  data: void
+  status: 204
 }
 
 export type collectIdentifyCreateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200>
+  status: Exclude<HTTPStatusCodes, 204>
 }
 
-export type collectIdentifyCreateResponseSuccess = (collectIdentifyCreateResponse200) & {
+export type collectIdentifyCreateResponseSuccess = (collectIdentifyCreateResponse204) & {
   headers: Headers;
 };
 export type collectIdentifyCreateResponseError = (collectIdentifyCreateResponseDefault) & {

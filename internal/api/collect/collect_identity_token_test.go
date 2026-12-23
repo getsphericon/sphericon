@@ -33,7 +33,7 @@ func signed(t *testing.T, secret string, claims jwt.MapClaims) string {
 func identifyProven(t *testing.T, env *testhelper.TestEnv, in collectapi.CollectIdentifyInput) error {
 	t.Helper()
 	// test writes: the Identify with an Identity token is the operation under test of every caller: they assert the Contact keys and Visitor move it makes, or its refusal of a token that does not verify
-	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &in)
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &in)
 	return err
 }
 
@@ -101,7 +101,7 @@ func TestAnIdentityTokenThatDoesNotVerifyRefusesTheIdentify(t *testing.T) {
 	bob := jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": hour}
 
 	// Kramerica has no Identity secret: no token can verify against one.
-	_, err := env.CollectWithKey(t, fixtures.KramericaCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err := env.CollectWithKey(t, fixtures.KramericaCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: "dev-x", IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(signed(t, "idsec_never-generated", bob))),
 	})
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest, "a Workspace with no Identity secret")

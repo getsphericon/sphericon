@@ -101,12 +101,12 @@ test('the installed tracker previews drafts and live forms without affecting the
   const previousCookies = document.cookie
   async function tryPreview(link: string, heading: string, remaining: string) {
     history.replaceState(history.state, '', link)
-    window._omq = [
+    window._spq = [
       ['setTrackerConsent', 'granted'],
       ['track', 'previewed', undefined],
     ]
     await installTracker()
-    window._omq.push(['identify', { email: 'reviewer@example.com' }])
+    window._spq.push(['identify', { email: 'reviewer@example.com' }])
     const dialog = page.getByRole('dialog', { name: heading })
     await expect.element(dialog).toBeVisible()
     expect(location.search + location.hash).toBe(remaining)
@@ -140,13 +140,13 @@ test('the installed tracker previews drafts and live forms without affecting the
       rules: { showPopupDirectly: true, closeFrequency: 'never' },
     }
     history.replaceState(history.state, '', previousURL)
-    window._omq = []
+    window._spq = []
     await installTracker()
     const ordinary = page.getByRole('dialog', { name: 'Live version' })
     await expect.element(ordinary).toBeVisible()
     await ordinary.getByRole('button', { name: 'Close' }).click()
   } finally {
     history.replaceState(history.state, '', previousURL)
-    sessionStorage.removeItem('om_f_ck_preview')
+    sessionStorage.removeItem('sph_f_ck_preview')
   }
 })

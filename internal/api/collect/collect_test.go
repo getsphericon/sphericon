@@ -23,10 +23,10 @@ func TestCollectKeyAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := env.CollectAnonymous(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	err := testhelper.CollectEvents(ctx, env.CollectAnonymous(t), &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
-	err = env.CollectWithKey(t, "wrong-key").CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	err = testhelper.CollectEvents(ctx, env.CollectWithKey(t, "wrong-key"), &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 }
 
@@ -35,11 +35,11 @@ func TestCollectKeyOfADeletedWorkspaceIsRefused(t *testing.T) {
 	ctx := t.Context()
 	doomed := env.CollectWithKey(t, fixtures.DoomedCollectKey)
 
-	err := doomed.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	err := testhelper.CollectEvents(ctx, doomed, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
 	env.RestoreDoomed(t) // test writes: the restore is what lifts the refusal, and that is what the test checks
-	err = doomed.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{})
+	err = testhelper.CollectEvents(ctx, doomed, &collectapi.CollectEventsInput{})
 	require.NoError(t, err, "restored, the key works again")
 }
 
@@ -49,7 +49,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	ctx := t.Context()
 
 	// Identify with typed traits — exercises map[string]jx.Raw -> map[string]any.
-	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "v1",
 		Email:     collectapi.NewOptNilEmailAddress("trav@example.com"),
 		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
@@ -77,7 +77,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	assert.False(t, visitsDefined)
 
 	// Events with properties — same conversion path.
-	err = c.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
+	err = testhelper.CollectEvents(ctx, c, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID: "v1",
 			Action:    "page_view",
@@ -122,7 +122,7 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 	const device = fixtures.EventAnonymousFirstVisitorID
 
 	// Identify the device → binds it to a Contact and backfills its anonymous events.
-	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: device,
 		Email:     collectapi.NewOptNilEmailAddress("stitch@example.com"),
 	})
@@ -156,7 +156,7 @@ func TestCollectSkipsAFieldItDoesNotKnow(t *testing.T) {
 		body["events"].([]any)[0].(map[string]any)["futureField"] = true
 	})))
 
-	err := c.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	err := testhelper.CollectEvents(t.Context(), c, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v1", Action: "page_view"}},
 	})
 

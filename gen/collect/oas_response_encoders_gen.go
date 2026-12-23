@@ -14,13 +14,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-func encodeCollectEventsCreateResponse(response *CollectEventsCreateNoContent, w http.ResponseWriter, span trace.Span) error {
-	w.WriteHeader(204)
-
-	return nil
-}
-
-func encodeCollectIdentifyCreateResponse(response *CollectOkResponse, w http.ResponseWriter, span trace.Span) error {
+func encodeCollectEventsCreateResponse(response *CollectEventsResult, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -37,6 +31,12 @@ func encodeCollectIdentifyCreateResponse(response *CollectOkResponse, w http.Res
 	if _, err := e.WriteTo(w); err != nil {
 		return errors.Wrap(err, "write")
 	}
+
+	return nil
+}
+
+func encodeCollectIdentifyCreateResponse(response *CollectIdentifyCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
 
 	return nil
 }

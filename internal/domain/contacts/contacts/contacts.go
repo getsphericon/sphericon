@@ -191,6 +191,11 @@ type UpsertInput struct {
 	// key clears nothing, and the SubjectID is never replaced. Off, as for a claim, a form
 	// submit, a CSV import and every other caller, an alias key fills only.
 	VouchedKeys bool
+
+	// LeavesOutBadPhone writes the rest of an assertion whose phone cannot be read when another alias
+	// key names the Contact: the tracker's Identify, whose phone is what a visitor typed (ADR 0356).
+	// The Result's Phone is then nil. A phone that is the only key is refused as it is elsewhere.
+	LeavesOutBadPhone bool
 }
 
 // Proven sets how the write stands: a proven one is vouched for by the customer's server (a proven
@@ -517,7 +522,8 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 	phone, err := upsertedPhone(ctx, s, in)
-	if err != nil {
+	leftOut := in.LeavesOutBadPhone && validation.IsRefusal(err) && (lo.FromPtr(in.SubjectID) != "" || in.Email != nil)
+	if err != nil && !leftOut {
 		return Result{}, err
 	}
 	in.Phone = phone

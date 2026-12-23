@@ -106,7 +106,7 @@ test('shows the tracking snippet and the test command with the collect key', asy
   await expectAccessible()
   // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
   await expect
-    .element(screen.getByText(/_omq\.push\(\['init', \{ collectKey: "omck_test_key"/))
+    .element(screen.getByText(/_spq\.push\(\['init', \{ collectKey: "omck_test_key"/))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeInTheDocument()
@@ -196,13 +196,13 @@ test.each([
   )
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-  const line = screen.getByText(/_omq\.push\(\['init'/)
+  const line = screen.getByText(/_spq\.push\(\['init'/)
   await expect.element(line).toBeInTheDocument()
   const snippet = line.element().closest('pre')?.textContent
   expect(snippet).toContain('</script>')
 
   const customer = document.createElement('iframe')
-  customer.srcdoc = `${snippet}<script>window._omq.push(['track', 'site.opened'])</script>`
+  customer.srcdoc = `${snippet}<script>window._spq.push(['track', 'site.opened'])</script>`
   document.body.append(customer)
   try {
     await expect
@@ -275,11 +275,11 @@ test('submits a form from the installed snippet while the Tracking origin is blo
   )
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-  const line = screen.getByText(/_omq\.push\(\['init'/)
+  const line = screen.getByText(/_spq\.push\(\['init'/)
   await expect.element(line).toBeInTheDocument()
   const snippet = line.element().closest('pre')?.textContent
   const customer = document.createElement('iframe')
-  customer.srcdoc = `<style>dialog,button { display: none !important }</style>${snippet}<script>window._omq.push(['track', 'site.opened'])</script>`
+  customer.srcdoc = `<style>dialog,button { display: none !important }</style>${snippet}<script>window._spq.push(['track', 'site.opened'])</script>`
   document.body.append(customer)
   try {
     await expect.poll(() => trackingAttempts).toEqual([`${trackerUrl}/collect/events`])

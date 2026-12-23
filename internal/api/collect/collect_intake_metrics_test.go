@@ -20,8 +20,8 @@ func TestTrackerEventsAreCountedReceivedAndWritten(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 
-	repeated := collectapi.CollectEventInput{VisitorID: "v-1", Action: "page_view", ClientEventID: collectapi.NewOptNilClientEventID("evt-1")}
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	repeated := collectapi.CollectEventInput{VisitorID: "v-1", Action: "page_view", ClientEventID: "evt-1"}
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, repeated, repeated},
 	})
 	require.NoError(t, err)
@@ -32,22 +32,22 @@ func TestTrackerEventsAreCountedReceivedAndWritten(t *testing.T) {
 	assert.Zero(t, value("ingest_events_written_total", map[string]string{"channel": "api", "platform": "none"}))
 }
 
-// A batch that claims a reserved action is refused whole: every Event of it is received and
-// refused with the reason, none is written.
-func TestARefusedTrackerBatchIsCountedWithItsReason(t *testing.T) {
+// An Event that claims a reserved action is refused alone: it counts as refused with the reason, and the
+// other Event of the batch as written.
+func TestARefusedTrackerEventIsCountedWithItsReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, {VisitorID: "v-1", Action: systemevent.EmailOpened}},
 	})
 	require.Error(t, err)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.InDelta(t, 2, value("ingest_events_received_total", trackerDoor), 0)
-	assert.Zero(t, value("ingest_events_written_total", trackerDoor))
+	assert.InDelta(t, 1, value("ingest_events_written_total", trackerDoor), 0)
 	reserved := map[string]string{"channel": "tracker", "platform": "none", "reason": "reserved_action"}
-	assert.InDelta(t, 2, value("ingest_refusals_total", reserved), 0)
+	assert.InDelta(t, 1, value("ingest_refusals_total", reserved), 0)
 }
 
 // An Identify is an event of the tracker too: stored, it is written and counts the Contact it
@@ -57,11 +57,11 @@ func TestTrackerIdentifyIsCountedWrittenRefusedAndAsAContactWrite(t *testing.T) 
 	metricstest.StartMetrics(t)
 	c := env.CollectAcme(t)
 
-	_, err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: "dev-1", Email: collectapi.NewOptNilEmailAddress("new-visitor@example.com"),
 	})
 	require.NoError(t, err)
-	_, err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorID: "dev-2"})
+	err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorID: "dev-2"})
 	require.Error(t, err)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)

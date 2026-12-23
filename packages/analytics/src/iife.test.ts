@@ -52,7 +52,7 @@ test('defaults the base url to empty when only the key is given', async () => {
   expect(initTracking).toHaveBeenCalledWith({ collectKey: 'ck_1', baseUrl: '' }, undefined)
 })
 
-test('leaves config to the _omq queue when the script has no key', async () => {
+test('leaves config to the _spq queue when the script has no key', async () => {
   await runIife(document.createElement('script'))
   await runIife(null)
 

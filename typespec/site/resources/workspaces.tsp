@@ -481,7 +481,7 @@ model SiteOrderFeedRuleInput {
 /** The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is
  * in, and the Attribution window an Order may follow a click by. Every member reads them. */
 model SiteRevenueSettingsResource {
-  /** The Reporting currency; the currency of the first Order Completed unless an Owner or Admin
+  /** The Reporting currency; the currency of the first Order unless an Owner or Admin
    * chooses one, and null with no figure shown before either */
   reportingCurrency: CurrencyCode | null;
 

@@ -38,26 +38,177 @@ export interface CollectEventInput {
      */
   visitorId: string;
   /**
-     * The customer's own action; one in the namespace of a System event is
+     * The customer's own action, 1 to 255 characters; one in the namespace of a System event is
      * refused. An order event (`Order Completed` and the rest) is an ordinary Event here: the
      * collect key is public, so Orders and revenue are read only from what the shop's server
-     * reports over the external API or an Event source
-     * @minLength 1
-     * @maxLength 255
+     * reports over the external API, an Event source or a Connection
      */
   action: string;
   /**
-     * Generate one ID per Event and reuse it on retries to this intake in the same Workspace: a
-     * repeat is not recorded again. Events without an ID are recorded individually
+     * Generate one ID per Event and reuse it whenever the Event is sent again: a repeat in the same
+     * Workspace is accepted and not recorded again
      */
-  clientEventId?: ClientEventId | null;
+  clientEventId: ClientEventId;
+  /** Any JSON object, kept as sent */
   properties?: JsonObject | null;
+  /**
+     * When the Event happened, by the client's clock. The server reads it as an age against
+     * `sentAt`; left out, or later than `sentAt`, the Event happened when it was received
+     */
   occurredAt?: Timestamp | null;
 }
 
+/**
+ * Outcome of one Event of a batch
+ */
+export type CollectEventStatus = typeof CollectEventStatus[keyof typeof CollectEventStatus];
+
+
+export const CollectEventStatus = {
+  accepted: 'accepted',
+  failed: 'failed',
+} as const;
+
+/**
+ * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
+ * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
+ * API version the catalog only grows: a client treats a value it does not know as the generic code
+ * of the problem's status.
+ */
+export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
+
+
+export const ProblemCode = {
+  invalid_request: 'invalid_request',
+  invalid_reference: 'invalid_reference',
+  unauthorized: 'unauthorized',
+  forbidden: 'forbidden',
+  not_found: 'not_found',
+  invalid_state: 'invalid_state',
+  payload_too_large: 'payload_too_large',
+  rate_limited: 'rate_limited',
+  internal_error: 'internal_error',
+  unavailable: 'unavailable',
+  required: 'required',
+  invalid_type: 'invalid_type',
+  invalid_value: 'invalid_value',
+} as const;
+
+/**
+ * One field of the request a problem is about (ADR 0222)
+ */
+export interface FieldProblem {
+  /**
+     * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
+     * an empty string is the body itself
+     */
+  pointer: string;
+  /** Why the field is refused: one value of the error catalog */
+  code: ProblemCode;
+  /** A human-readable explanation of this field's refusal */
+  detail: string;
+}
+
+/**
+ * What a development server adds to a 500 so the page can show the fault; a production
+ * Instance never sends it
+ */
+export interface ProblemDebug {
+  /** The error that failed the request, or the panic value */
+  error: string;
+  /** The goroutine stack of a panic; absent for an error a handler returned */
+  stack?: string;
+  /** The request id the server log carries for this request */
+  requestId?: string;
+  /** The HTTP method of the failed request */
+  method: string;
+  /** The path of the failed request */
+  path: string;
+}
+
+/**
+ * RFC 9457 Problem Details
+ */
+export interface ProblemDetails {
+  /** Why the request was refused: one value of the error catalog, on every problem */
+  code: ProblemCode;
+  /** A URI reference that identifies the problem type */
+  type?: string;
+  /** A short, human-readable summary of the problem type */
+  title?: string;
+  /** HTTP status code */
+  status?: number;
+  /** A human-readable explanation specific to this occurrence */
+  detail?: string;
+  /** A URI reference that identifies the specific occurrence */
+  instance?: string;
+  /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
+  errors?: FieldProblem[];
+  /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
+  retryAfter?: number;
+  /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
+  debug?: ProblemDebug;
+}
+
+/**
+ * What became of one Event of the batch
+ */
+export interface CollectEventResult {
+  /** Zero-based position of the Event in the request */
+  index: number;
+  /**
+     * `accepted` when the Event is recorded or repeats a recorded one; `failed` when it is refused
+     * for good, and sending it again is refused again
+     */
+  status: CollectEventStatus;
+  /**
+     * Why a `failed` Event was refused, shaped like the problem the Event alone would have been
+     * answered with; its pointers are into the request (`/events/1/action`). Null when accepted
+     */
+  error: ProblemDetails | null;
+}
+
+/**
+ * The code that sent a batch, so that an Instance can tell an old caller from a new one
+ */
+export interface CollectLibrary {
+  /**
+     * @minLength 1
+     * @maxLength 64
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 32
+     */
+  version: string;
+}
+
+/**
+ * What is true of every Event of a batch
+ */
+export interface CollectEventsContext {
+  library?: CollectLibrary | null;
+}
+
 export interface CollectEventsInput {
+  /**
+     * The client's clock as this request is sent, set again on every attempt. An Event is recorded at
+     * the server's time of receipt less its age, `sentAt` less `occurredAt`, so a clock that is wrong
+     * moves no Event and none is in the future
+     */
+  sentAt: Timestamp;
+  context?: CollectEventsContext | null;
   /** @maxItems 100 */
   events: CollectEventInput[];
+}
+
+/**
+ * What became of every Event of the batch
+ */
+export interface CollectEventsResult {
+  /** One result per Event, in request order */
+  results: CollectEventResult[];
 }
 
 /**
@@ -75,9 +226,6 @@ export interface CollectIdentifyContext {
  */
 export type EmailAddress = string;
 
-/**
- * @maxLength 32
- */
 export type IdentifyPhone = string;
 
 /**
@@ -109,8 +257,8 @@ export interface CollectIdentifyInput {
   email?: EmailAddress | null;
   /**
      * Phone number — an alias key, stored in E.164. A number without a country code is read with
-     * the `country` trait or the country of the contact the other keys find; one that does not
-     * parse is refused
+     * the `country` trait or the country of the contact the other keys find. One that does not
+     * parse is left out when the call names another key, and refused when it is the only one
      */
   phone?: IdentifyPhone | null;
   subjectId?: IdentifySubjectId | null;
@@ -157,10 +305,6 @@ export interface CollectLinkIdentityInput {
   token: string;
 }
 
-export interface CollectOkResponse {
-  ok: true;
-}
-
 /**
  * A Telegram start link for a visitor: pressing Start in the bot binds the chat to the visitor, which reaches no contact until a proven identify hands it over, or to the contact an identity token proves. The link works once.
  */
@@ -195,50 +339,6 @@ export interface CollectTelegramStartLinkInput {
  * @pattern ^[1-9][0-9]{0,17}$
  */
 export type EntityId = string;
-
-/**
- * The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the
- * HTTP status. Every problem carries one `code`, and so does each of its field errors. Within an
- * API version the catalog only grows: a client treats a value it does not know as the generic code
- * of the problem's status.
- */
-export type ProblemCode = typeof ProblemCode[keyof typeof ProblemCode];
-
-
-export const ProblemCode = {
-  invalid_request: 'invalid_request',
-  invalid_reference: 'invalid_reference',
-  unauthorized: 'unauthorized',
-  license_required: 'license_required',
-  forbidden: 'forbidden',
-  not_found: 'not_found',
-  invalid_state: 'invalid_state',
-  gone: 'gone',
-  payload_too_large: 'payload_too_large',
-  rate_limited: 'rate_limited',
-  internal_error: 'internal_error',
-  unavailable: 'unavailable',
-  required: 'required',
-  invalid_type: 'invalid_type',
-  invalid_value: 'invalid_value',
-  unknown_property: 'unknown_property',
-  migrations_pending: 'migrations_pending',
-} as const;
-
-/**
- * One field of the request a problem is about (ADR 0222)
- */
-export interface FieldProblem {
-  /**
-     * A JSON Pointer (RFC 6901) to the field in the request body: `/name`, `/content/subject`, `/entries/1/name`;
-     * an empty string is the body itself
-     */
-  pointer: string;
-  /** Why the field is refused: one value of the error catalog */
-  code: ProblemCode;
-  /** A human-readable explanation of this field's refusal */
-  detail: string;
-}
 
 /**
  * UTM values from the start of the visit. Configured values must all match.
@@ -302,47 +402,6 @@ export interface OnsiteFormObservationInput {
   step: OnsiteFormObservationStep;
   device: OnsiteFormObservationDevice;
   context?: FormResponseContext;
-}
-
-/**
- * What a development server adds to a 500 so the page can show the fault; a production
- * Instance never sends it
- */
-export interface ProblemDebug {
-  /** The error that failed the request, or the panic value */
-  error: string;
-  /** The goroutine stack of a panic; absent for an error a handler returned */
-  stack?: string;
-  /** The request id the server log carries for this request */
-  requestId?: string;
-  /** The HTTP method of the failed request */
-  method: string;
-  /** The path of the failed request */
-  path: string;
-}
-
-/**
- * RFC 9457 Problem Details
- */
-export interface ProblemDetails {
-  /** Why the request was refused: one value of the error catalog, on every problem */
-  code: ProblemCode;
-  /** A URI reference that identifies the problem type */
-  type?: string;
-  /** A short, human-readable summary of the problem type */
-  title?: string;
-  /** HTTP status code */
-  status?: number;
-  /** A human-readable explanation specific to this occurrence */
-  detail?: string;
-  /** A URI reference that identifies the specific occurrence */
-  instance?: string;
-  /** Each field of the request body the problem is about, with why; empty or absent when the problem is about no field */
-  errors?: FieldProblem[];
-  /** Seconds to wait before retrying; set on a 429 so a client that only sees the body can show the wait */
-  retryAfter?: number;
-  /** Why a 500 happened, sent only by a development server (`SPHERICON_ENV=development`) */
-  debug?: ProblemDebug;
 }
 
 /**

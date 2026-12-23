@@ -130,7 +130,7 @@ func TestTrackingHostScopesCollectToItsWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	collect := func(host, key string) int {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(`{"events":[{"visitorId":"v1","action":"test.event"}]}`))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(`{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"v1","clientEventId":"id-v1","action":"test.event"}]}`))
 		req.Host = host
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("X-Collect-Key", key)
@@ -149,7 +149,7 @@ func TestTrackingHostScopesCollectToItsWorkspace(t *testing.T) {
 	} {
 		script := hostReq(env, http.MethodGet, host, "/t.js")
 		assert.Equalf(t, http.StatusNotFound, script.Code, "script on %s", host)
-		assert.Equalf(t, http.StatusNoContent, collect(host, key), "the host's own key on %s", host)
+		assert.Equalf(t, http.StatusOK, collect(host, key), "the host's own key on %s", host)
 		assert.Equalf(t, http.StatusUnauthorized, collect(host, fixtures.AcmeCollectKey), "another Workspace's key on %s is refused like a wrong one", host)
 	}
 }
@@ -182,7 +182,7 @@ func TestTrackingHostFromTheEdgeServesTheTrackerForItsWorkspaceOnly(t *testing.T
 	host := fixtures.TrackingDomainServingHost
 
 	collect := func(key string) int {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(`{"events":[{"visitorId":"v1","action":"test.event"}]}`))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(`{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"v1","clientEventId":"id-v1","action":"test.event"}]}`))
 		req.RemoteAddr = "127.0.0.1:4444"
 		req.Header.Set(edgeHeader, host)
 		req.Header.Set("Content-Type", "application/json")
@@ -190,7 +190,7 @@ func TestTrackingHostFromTheEdgeServesTheTrackerForItsWorkspaceOnly(t *testing.T
 		w := env.Serve(req)
 		return w.Code
 	}
-	assert.Equal(t, http.StatusNoContent, collect(fixtures.UmbrellaCollectKey))
+	assert.Equal(t, http.StatusOK, collect(fixtures.UmbrellaCollectKey))
 	assert.Equal(t, http.StatusUnauthorized, collect(fixtures.AcmeCollectKey))
 }
 

@@ -75,7 +75,7 @@ test('refreshes empty Workspace configuration by cache age and recovers on a vis
   await vi.advanceTimersByTimeAsync(0)
   expect(getTrackerConsent()).toBe('pending')
   const cookie = document.cookie
-  expect(cookie).toContain('om_vid_ck_refresh=')
+  expect(cookie).toContain('sph_vid_ck_refresh=')
   await vi.advanceTimersByTimeAsync(999)
   expect(fetchPolicy.mock.calls).toEqual([first, revalidate, revalidate, revalidate])
 

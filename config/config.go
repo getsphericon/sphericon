@@ -371,8 +371,8 @@ type BodyLimits struct {
 	Default int64 `env:"SPHERICON_MAX_BODY_BYTES" envDefault:"1048576"`
 	// The largest `/collect` batch (`POST /collect/events`), in bytes; a larger one is answered `413`.
 	Collect int64 `env:"SPHERICON_COLLECT_MAX_BODY_BYTES" envDefault:"512000"`
-	// The largest single `/collect` event, in bytes: an identify body, or each event of a batch; a
-	// larger one is answered `413`.
+	// The largest single `/collect` event, in bytes: an identify body, or each event of a batch. A
+	// larger identify is answered `413`; a larger event is refused alone, in its result of the batch.
 	CollectEvent int64 `env:"SPHERICON_COLLECT_MAX_EVENT_BYTES" envDefault:"32768"`
 	// The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 	// larger one is answered `413` with the limit. Raise it for a large migration.

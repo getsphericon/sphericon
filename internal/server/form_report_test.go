@@ -106,7 +106,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 
 	for _, action := range []string{systemevent.OnsiteFormSubmitted, systemevent.OnsiteFormShown, systemevent.OnsiteFormClosed, systemevent.OnsiteFormClicked} {
 		// test writes: a custom Event claiming the reserved action must be rejected.
-		err = env.CollectWithKey(t, fixtures.SqConfirmerCollectKey).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+		err = testhelper.CollectEvents(t.Context(), env.CollectWithKey(t, fixtures.SqConfirmerCollectKey), &collectapi.CollectEventsInput{
 			Events: []collectapi.CollectEventInput{{VisitorID: "popup-custom-visitor", Action: action}},
 		})
 		testhelper.CollectRefusal(t, err, http.StatusBadRequest)

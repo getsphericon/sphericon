@@ -63,7 +63,8 @@ func entryCanSkipLaterOrder(entry entrySettings) bool {
 		(entry.policy == entrypolicy.Again && entry.cooldown > 0)
 }
 
-// coversCompletedOrder uses the required text properties of an accepted Order Completed Event (orders.Parse).
+// coversCompletedOrder uses the required text properties of a reported Order Completed Event (orders.Parse); the
+// tracker's, which reports no Order (ADR 0355), may lack them.
 // A filter on a property whose value can vary does not establish that every completed Order matches.
 func coversCompletedOrder(m eventmatcher.Matcher) bool {
 	return m.Action == orders.ActionCompleted &&

@@ -28,6 +28,16 @@ func NewError(ctx context.Context, err error) *collectapi.ProblemDetailsStatusCo
 	return &collectapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: f.Status, Response: render(f)}
 }
 
+// Item is the problem of the item of a batch refused with err, its field pointers under at, the
+// item's own pointer into the request.
+func Item(ctx context.Context, err error, at string) collectapi.ProblemDetails {
+	p := render(response.Of(ctx, err))
+	for i := range p.Errors {
+		p.Errors[i].Pointer = at + p.Errors[i].Pointer
+	}
+	return p
+}
+
 // ErrorHandler renders errors raised by the generated Collect server.
 func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, err error) {
 	Write(ctx, w, response.Of(ctx, err))

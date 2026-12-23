@@ -25,11 +25,11 @@ func TestCollectEventsBatchIsCappedAt100(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := env.CollectAcme(t).CollectEventsCreate(ctx, eventBatch(100))
+	err := testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(100))
 	require.NoError(t, err)
 
 	// ogen validates the decoded body and answers the contract's 400 before a handler runs.
-	err = env.CollectAcme(t).CollectEventsCreate(ctx, eventBatch(101))
+	err = testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(101))
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -39,7 +39,7 @@ func TestCollectEventFieldsAreBoundedInLength(t *testing.T) {
 	c := env.CollectAcme(t)
 
 	send := func(visitorID, action string) error {
-		return c.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
+		return testhelper.CollectEvents(ctx, c, &collectapi.CollectEventsInput{
 			Events: []collectapi.CollectEventInput{{VisitorID: visitorID, Action: action}},
 		})
 	}
@@ -58,7 +58,7 @@ func TestCollectIdentifyFieldsAreBoundedInLength(t *testing.T) {
 	c := env.CollectAcme(t)
 
 	identify := func(in collectapi.CollectIdentifyInput) error {
-		_, err := c.CollectIdentifyCreate(ctx, &in)
+		err := c.CollectIdentifyCreate(ctx, &in)
 		return err
 	}
 	rejected := func(err error) { t.Helper(); testhelper.CollectRefusal(t, err, http.StatusBadRequest) }

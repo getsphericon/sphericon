@@ -136,7 +136,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
     }),
     http.post('https://track.example/collect/*', () => HttpResponse.error()),
   )
-  window._omq = [['setTrackerConsent', 'denied']]
+  window._spq = [['setTrackerConsent', 'denied']]
   initTracking({
     collectKey: key,
     baseUrl: 'https://track.example',
@@ -156,7 +156,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
   await dialog.getByRole('textbox', { name: 'What should we call you?' }).fill('Alex')
   const popupRequests = [`config:default:${key}`, 'display', `content:${key}:51:82`]
   expect(requests).toEqual(popupRequests)
-  expect(document.cookie).not.toContain('om_vid_ck_public_form=')
+  expect(document.cookie).not.toContain('sph_vid_ck_public_form=')
   await dialog.getByLabelText('Your address').fill('visitor@example.com')
   publishedVersion = '83'
   await vi.waitFor(() => expect(requests).toEqual([...popupRequests, `config:no-cache:${key}`]), {

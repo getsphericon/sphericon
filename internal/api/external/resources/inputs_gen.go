@@ -408,6 +408,7 @@ func (c *InputsImpl) ContactUpsert(source external.UpsertContactInput) contacts.
 	// contactsUpsertInput.ServerOnly: ignore
 	// contactsUpsertInput.Claimed: ignore
 	contactsUpsertInput.VouchedKeys = theAPIVouches(source)
+	// contactsUpsertInput.LeavesOutBadPhone: ignore
 	return contactsUpsertInput
 }
 func (c *InputsImpl) CustomFieldType(source external.CustomFieldType) customfieldtype.Type {

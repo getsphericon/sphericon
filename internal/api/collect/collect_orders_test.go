@@ -29,7 +29,7 @@ func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// The last one is no order Event of the spec: the tracker's properties are kept as sent, unread.
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
 		browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)}),
 		browserOrder("Order Refunded", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99")}),
 		browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw("17"), "total": jx.Raw(`"a lot"`)}),
@@ -39,15 +39,19 @@ func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 	recorded := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
 	assert.Equal(t, []string{"Order Completed", "Order Refunded", "Order Completed"},
 		lo.Map(recorded, func(e *events.CollectedEvent, _ int) string { return e.Action }))
+	assert.Equal(t, map[string]any{"order_id": float64(17), "total": "a lot"}, recorded[2].Properties)
 	orderJobs := env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())
 	assert.Empty(t, orderJobs)
+	reported, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("T-1")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, reported)
 }
 
 // The shop's server reports an Order in its own amount, whatever the browser said of it before.
 func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	browser := browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)})
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{browser}})
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{browser}})
 	require.NoError(t, err)
 
 	// test writes: the server's report of the order is the operation asserted to be accepted

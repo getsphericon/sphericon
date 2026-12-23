@@ -2,6 +2,7 @@ package collect_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/go-faster/jx"
@@ -23,7 +24,7 @@ func TestCollectIdentifyWithALocalPhoneResolvesTheContactStoredInE164(t *testing
 	ctx := t.Context()
 	identify := func(in collectapi.CollectIdentifyInput) {
 		t.Helper()
-		_, err := c.CollectIdentifyCreate(ctx, &in)
+		err := c.CollectIdentifyCreate(ctx, &in)
 		require.NoError(t, err)
 	}
 	// ContactTexter's phone, +14155550810, written as a US local number.
@@ -49,7 +50,7 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	c := env.CollectAcme(t)
 	ctx := t.Context()
 
-	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "dev-noah",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactNoahEmail),
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("030 1234567")),
@@ -61,11 +62,33 @@ func TestCollectIdentifyReadsALocalPhoneWithTheCountryOfTheContactItFindsAndGive
 	assert.Nil(t, noah.Phone, "a claim fills no alias key of a Contact that exists")
 }
 
+// A phone that is no number is what a visitor typed into a form: it does not cost the Contact the email
+// beside it (ADR 0356).
+func TestCollectIdentifyLeavesOutAPhoneThatIsNoNumberBesideAnotherKey(t *testing.T) {
+	for name, phone := range map[string]string{"not a number": "call me", "no country": "415 555 0107", "too long": strings.Repeat("1", 300)} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			ctx := t.Context()
+
+			err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+				VisitorID: "dev-typo",
+				Email:     collectapi.NewOptNilEmailAddress("typo@example.com"),
+				Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone(phone)),
+			})
+
+			require.NoError(t, err)
+			created, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("typo@example.com")).Only(ctx)
+			require.NoError(t, err)
+			assert.Nil(t, created.Phone)
+		})
+	}
+}
+
 func TestCollectIdentifyRefusesALocalPhoneWithoutACountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "dev-local",
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("415 555 0107")),
 	})

@@ -1,6 +1,7 @@
 package visitors_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/samber/lo"
@@ -8,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -87,15 +89,36 @@ func TestAClaimOfAnotherContactsVisitorMovesNoOrder(t *testing.T) {
 func TestABindOfATrackerVisitorGivesNoOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	// test writes: the browser's Event that names the guest's order_id is the one asserted to give nothing
-	err := testhelper.Module[*visitors.Module](env).Collect(ctx, env.DB.Scoped(fixtures.GuestOrdersID), []visitors.CollectEventInput{{
+	collect(t, env, fixtures.GuestOrdersID, visitors.CollectEventInput{
 		VisitorID: "vis-browser", Action: orders.ActionCompleted, Properties: map[string]any{"order_id": "guest-order-1"},
-	}})
-	require.NoError(t, err)
+	})
 
 	bind(t, env, visitors.Ref{VisitorID: "vis-browser"}, true)
 
 	guest, err := env.Unscoped.Order.Get(ctx, fixtures.OrderGuestOrdersGuestID)
 	require.NoError(t, err)
 	assert.Nil(t, guest.ContactID, "the guest's Order stays of no Contact")
+}
+
+// Another forwarded Visitor that repeats the guest's Order Completed is not the one that reported the
+// Order, so an Identify of it is given nothing.
+func TestAnotherForwardedVisitorRepeatingTheGuestsOrderIsNotGivenIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	scope := env.DB.Scoped(fixtures.GuestOrdersID)
+	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceInputGuestOrdersSegmentID)
+	require.NoError(t, err)
+	// test writes: the repeat of the guest's order from another Visitor is the one asserted to give nothing
+	err = testhelper.Module[*eventrecording.Module](env).RecordAnonymous(t.Context(), scope,
+		eventrecording.SourceDelivery{Input: input, Platform: "segment", Admit: func(context.Context, *ent.Scoped) error { return nil }},
+		eventrecording.AnonymousInput{
+			VisitorID: "vis-repeater", Action: orders.ActionCompleted, ClientEventID: "repeat-1",
+			Properties: map[string]any{"order_id": "guest-order-1", "total": "25.00", "currency": "USD"},
+		})
+	require.NoError(t, err)
+
+	bind(t, env, forwarded("vis-repeater"), true)
+
+	guest, err := env.Unscoped.Order.Get(t.Context(), fixtures.OrderGuestOrdersGuestID)
+	require.NoError(t, err)
+	assert.Nil(t, guest.ContactID)
 }

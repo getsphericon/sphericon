@@ -32,7 +32,7 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 	}
 
 	// test writes: record a tracker action under the Workspace's collect key.
-	err = env.CollectAcme(t).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
+	err = testhelper.CollectEvents(ctx, env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "built-in-visitor", Action: "pricing.viewed"}},
 	})
 	require.NoError(t, err)

@@ -34,7 +34,7 @@ func (env *TestEnv) ListContactsWith(t *testing.T, bearer string) error {
 func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 	t.Helper()
 	// test writes: the helper is the claimed (public key) Identify, whose result for the Visitor's chat, binding or stitched activity every caller asserts
-	_, err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: visitorID, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(t, err)

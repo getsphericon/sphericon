@@ -35,6 +35,12 @@ func (c *codeRecorder) Unwrap() http.ResponseWriter {
 
 // handleCollectEventsCreateRequest handles CollectEvents_create operation.
 //
+// Records up to 100 Events. The answer is `200` with a result per Event, in request order: an Event
+// that is refused (its action, or its size) does not affect the others. A request refused as a whole
+// records nothing: `400` for a body that is not of this shape, `413` for one over the batch's size. On
+// `429` and `5xx` send the same Events again with the same `clientEventId`s, after the `Retry-After`
+// when there is one: what was recorded before the failure is not recorded twice.
+//
 // POST /events
 func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
@@ -175,7 +181,7 @@ func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bo
 		}
 	}()
 
-	var response *CollectEventsCreateNoContent
+	var response *CollectEventsResult
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -192,7 +198,7 @@ func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bo
 		type (
 			Request  = *CollectEventsInput
 			Params   = struct{}
-			Response = *CollectEventsCreateNoContent
+			Response = *CollectEventsResult
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -203,12 +209,12 @@ func (s *Server) handleCollectEventsCreateRequest(args [0]string, argsEscaped bo
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.CollectEventsCreate(ctx, request)
+				response, err = s.h.CollectEventsCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.CollectEventsCreate(ctx, request)
+		response, err = s.h.CollectEventsCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {
@@ -378,7 +384,7 @@ func (s *Server) handleCollectIdentifyCreateRequest(args [0]string, argsEscaped 
 		}
 	}()
 
-	var response *CollectOkResponse
+	var response *CollectIdentifyCreateNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -395,7 +401,7 @@ func (s *Server) handleCollectIdentifyCreateRequest(args [0]string, argsEscaped 
 		type (
 			Request  = *CollectIdentifyInput
 			Params   = struct{}
-			Response = *CollectOkResponse
+			Response = *CollectIdentifyCreateNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -406,12 +412,12 @@ func (s *Server) handleCollectIdentifyCreateRequest(args [0]string, argsEscaped 
 			mreq,
 			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.CollectIdentifyCreate(ctx, request)
+				err = s.h.CollectIdentifyCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.CollectIdentifyCreate(ctx, request)
+		err = s.h.CollectIdentifyCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {

@@ -28,7 +28,7 @@ import (
 func TestCollectedEventPropertiesKeepTheirJSONValues(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID: "dev-props",
 			Action:    "viewed",
@@ -53,7 +53,7 @@ func TestCollectIdentifyAssertsPhoneAndSubjectID(t *testing.T) {
 	c := env.CollectAcme(t)
 	ctx := t.Context()
 
-	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "dev-phone",
 		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+14155550117")),
 		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID("crm-77")),
@@ -77,7 +77,7 @@ func TestCollectIdentifyIsScopedToTheKeysWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "shared-device",
 		Email:     collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
@@ -95,14 +95,14 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorID: "dev-anon-only"})
+	err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorID: "dev-anon-only"})
 	require.Error(t, err, "nothing to identify the visitor by")
 
 	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
 	require.NoError(t, err)
 	assert.Empty(t, devices, "a refused identify leaves no device behind")
 
-	_, err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
 	})
 	require.Error(t, err, "a blank visitor id")
@@ -116,7 +116,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 	ctx := t.Context()
 	at := time.Date(2026, 4, 2, 10, 30, 0, 0, time.UTC)
 
-	err := env.CollectWithKey(t, fixtures.GlobexCollectKey).CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
+	err := testhelper.CollectEvents(ctx, env.CollectWithKey(t, fixtures.GlobexCollectKey), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID:  "dev-ev",
 			Action:     "checkout",
@@ -133,7 +133,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 
 	assert.EqualValues(t, fixtures.GlobexID, got.WorkspaceID)
 	assert.Equal(t, "checkout", got.Action)
-	assert.True(t, got.OccurredAt.Equal(at))
+	assert.WithinDuration(t, at, got.OccurredAt, time.Minute, "its age by a clock that is right")
 	assert.InDelta(t, 12.5, got.Properties["total"], 0.001)
 	assert.Zero(t, got.ContactID, "an unidentified device is anonymous")
 }
@@ -143,11 +143,11 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	sqlDB := testhelper.ClosedDB(t)
 	bus := events.New(entclient.Core.New(sqlDB), time.Now, app.EventRegistry())
-	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil, nil, nil, nil)
+	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil, nil, nil, nil, 32<<10)
 
-	err := h.CollectEventsCreate(
+	_, err := h.CollectEventsCreate(
 		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),
-		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "dev", Action: "x"}}},
+		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "dev", ClientEventID: "evt-1", Action: "x"}}},
 	)
 	require.Error(t, err)
 }

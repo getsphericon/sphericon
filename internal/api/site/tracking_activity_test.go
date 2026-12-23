@@ -160,6 +160,20 @@ func TestLiveEventsKeepAPartialBatchFailurePerItem(t *testing.T) {
 	assert.Equal(t, rows.Items[0].RequestID, rows.Items[1].RequestID)
 }
 
+func TestLiveEventsKeepTheRefusalOfOneTrackerEventOfABatch(t *testing.T) {
+	env := testhelper.Setup(t)
+	// test writes: the batch with a refused event is the operation under test: only that event is rejected
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
+		{VisitorID: "partly", Action: "message.sent"}, {VisitorID: "partly", Action: "page.view"},
+	}})
+	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+
+	rows, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteLiveEventsList(t.Context(), siteapi.SiteLiveEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	require.NoError(t, err)
+	attempts := lo.Map(rows.Items, func(r siteapi.SiteTrackingAttempt, _ int) string { return r.Action + " " + string(r.Outcome) })
+	assert.ElementsMatch(t, []string{"message.sent rejected", "page.view accepted"}, attempts)
+}
+
 func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -171,7 +185,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 	visitor := "after-local-midnight"
 	browser := env.CollectWithKey(t, fixtures.SqShopfrontTokyoCollectKey)
 	// test writes: the browser event is the anonymous activity at a chosen instant that the identify is asserted to stitch to the Contact on the right local day
-	err := browser.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: visitor, Action: "page.view", OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))}}})
+	err := testhelper.CollectEvents(ctx, browser, &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: visitor, Action: "page.view", OccurredAt: collectapi.NewOptNilTimestamp(collectapi.Timestamp(at))}}})
 	require.NoError(t, err)
 	read := func() []siteapi.SiteRecentActivityItem {
 		t.Helper()
@@ -183,14 +197,14 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 		assert.False(t, at.Equal(time.Time(r.OccurredAt)))
 	}
 	// test writes: the identify of the visitor is the step that stitches the visitor's activity to the Contact
-	_, err = browser.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err = browser.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: visitor, Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(fixtures.ContactSqShopfrontTokyoAliceEmail)),
 	})
 	require.NoError(t, err)
 	stitched := activityOfContact(read(), fixtures.ContactSqShopfrontTokyoAliceID)
 	stitchedActions := activityActions(stitched)
 	require.Equal(t, []string{"page.view"}, stitchedActions)
-	assert.True(t, at.Equal(time.Time(stitched[0].OccurredAt)))
+	assert.WithinDuration(t, at, time.Time(stitched[0].OccurredAt), time.Minute)
 	shop := newShopOf(t, env, fixtures.SqShopfrontTokyoID)
 	shop.at(at.Add(time.Hour), "Order Completed", orderProps("local-day", "10.00"))
 	shop.at(at.Add(2*time.Hour), "Order Updated", orderProps("local-day", "20.00"))
@@ -205,7 +219,7 @@ func TestRecentActivityStitchesTheOriginalLocalDayAndKeepsTheLastQualifyingActio
 
 func TestLiveEventsKeepEveryRejectedItemWhenJSONFailsSchemaValidation(t *testing.T) {
 	env := testhelper.Setup(t)
-	raw := `{"events":[{"visitorId":"schema-one","action":"page.view"},{"visitorId":"schema-two","action":17}]}`
+	raw := `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"schema-one","clientEventId":"id-schema-one","action":"page.view"},{"visitorId":"schema-two","clientEventId":"id-schema-two","action":17}]}`
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/events", strings.NewReader(raw))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)

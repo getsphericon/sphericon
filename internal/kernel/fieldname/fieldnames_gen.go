@@ -232,6 +232,7 @@ const (
 	LastName                                      = "lastName"
 	LastUsedAt                                    = "lastUsedAt"
 	LeftTopic                                     = "leftTopic"
+	Library                                       = "library"
 	LifetimeDays                                  = "lifetimeDays"
 	Lifted                                        = "lifted"
 	Limit                                         = "limit"

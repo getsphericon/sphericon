@@ -1,11 +1,18 @@
 import ky, { HTTPError } from 'ky'
 
 import { getSphericonCollectAPI } from './generated/collect/client.ts'
-import type { CollectEventInput } from './generated/collect/models.ts'
+import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
 import type { TrackerConfig } from './index.ts'
+
+/** What sent the batch, for the Instance. Raise the version with any change to what the tracker sends. */
+const LIBRARY = { name: '@sphericon/analytics', version: '1' }
 
 const RETRY_BASE_MS = 1000
 const RETRY_MAX_MS = 60_000
+// About half a minute: a page waits for its Identify, and one that never lands is dropped.
+const IDENTIFY_RETRIES = 5
+// The refusals one Event can bring on its whole batch: a body the contract does not take, or one too large.
+const SPLIT_STATUSES = new Set([400, 413])
 // Fetch fails a keepalive request that takes the page's keepalive bodies in flight over 64 KiB, and
 // it looks like a network failure, which is retried. The batch leaves room for the other requests.
 const KEEPALIVE_BATCH_BYTES = 48 * 1024
@@ -29,9 +36,16 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
     },
   })
   const once = deliver.extend({ retry: 0 })
-  const { collectEventsCreate, collectOnsiteFormObservationsCreate } =
-    getSphericonCollectAPI(retrying)
-  const { collectIdentifyCreate, collectLinkIdentitiesCreate, collectTelegramStartLinksCreate } =
+  const { collectEventsCreate } = getSphericonCollectAPI(
+    retrying.extend({
+      hooks: { beforeRetry: [({ request, options }) => sentNow(request, options.body)] },
+    }),
+  )
+  const { collectOnsiteFormObservationsCreate } = getSphericonCollectAPI(retrying)
+  const { collectIdentifyCreate } = getSphericonCollectAPI(
+    retrying.extend({ retry: { limit: IDENTIFY_RETRIES } }),
+  )
+  const { collectLinkIdentitiesCreate, collectTelegramStartLinksCreate } =
     getSphericonCollectAPI(once)
   return {
     collectEventsCreate,
@@ -40,6 +54,16 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
     collectLinkIdentitiesCreate,
     collectTelegramStartLinksCreate,
   }
+}
+
+// The server reads the age of an Event against sentAt, so an attempt that waited says when it left.
+// The generated client sends its body as JSON text.
+function sentNow(request: Request, body: unknown): Request {
+  const batch: CollectEventsInput = JSON.parse(String(body))
+  return new Request(request, {
+    method: 'POST',
+    body: JSON.stringify({ ...batch, sentAt: new Date().toISOString() }),
+  })
 }
 
 export type CollectClient = ReturnType<typeof collectClient>
@@ -71,13 +95,29 @@ export async function submitEvents(
   queued: CollectEventInput[],
   signal: AbortSignal,
 ): Promise<CollectEventInput[]> {
-  let batch: CollectEventInput[] = []
+  const { batch, keepalive } = nextBatch(queued)
+  return submitBatch(client, batch, { signal, keepalive })
+}
+
+// A batch refused as a whole is halved until the Event at fault is alone, so it costs no other.
+async function submitBatch(
+  client: CollectClient,
+  batch: CollectEventInput[],
+  init: { signal: AbortSignal; keepalive: boolean },
+): Promise<CollectEventInput[]> {
   try {
-    const next = nextBatch(queued)
-    batch = next.batch
-    await client.collectEventsCreate({ events: batch }, { signal, keepalive: next.keepalive })
+    await client.collectEventsCreate(
+      { sentAt: new Date().toISOString(), context: { library: LIBRARY }, events: batch },
+      init,
+    )
     return batch
   } catch (error) {
-    return error instanceof HTTPError ? batch : []
+    if (!(error instanceof HTTPError)) {
+      return []
+    }
+    if (batch.length > 1 && SPLIT_STATUSES.has(error.response.status)) {
+      return submitBatch(client, batch.slice(0, Math.ceil(batch.length / 2)), init)
+    }
+    return batch
   }
 }

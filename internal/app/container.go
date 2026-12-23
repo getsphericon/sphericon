@@ -1744,7 +1744,8 @@ var surfacesPackage = do.Package(
 	// The handlers of the Collect API, over the Visitor identification use case (ADR 0111).
 	do.Lazy(func(i do.Injector) (*apicollect.Handlers, error) {
 		return apicollect.NewHandlers(do.MustInvoke[*visitors.Module](i), do.MustInvoke[*visitoridentification.UseCase](i),
-			do.MustInvoke[*visitoridentification.LinkIdentity](i), do.MustInvoke[*visitoridentification.StartLinks](i), do.MustInvoke[*onsiteforms.Submissions](i)), nil
+			do.MustInvoke[*visitoridentification.LinkIdentity](i), do.MustInvoke[*visitoridentification.StartLinks](i), do.MustInvoke[*onsiteforms.Submissions](i),
+			do.MustInvoke[*config.Config](i).BodyLimits.CollectEvent), nil
 	}),
 	// The handler of the internal listener (ADR 0026): the service endpoints of the
 	// Staff surface (with the `staff` license) and the edge's TLS ask (always).
