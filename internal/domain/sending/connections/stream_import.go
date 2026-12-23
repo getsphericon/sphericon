@@ -132,8 +132,8 @@ func (m *Module) allow(ctx context.Context, s *ent.Scoped, command StreamImportC
 	if err != nil {
 		return err
 	}
-	source, err := m.catalog.DataSource(ctx, row.ProviderID)
-	if err != nil && !errors.Is(err, providercatalog.ErrSetupUnsupported) {
+	source, _, err := m.declaredSource(ctx, row.ProviderID)
+	if err != nil {
 		return err
 	}
 	stream, err := providercatalog.ImportStream(source, command.Target.StreamID)
@@ -173,7 +173,7 @@ func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command St
 	if err != nil {
 		return StreamImport{}, err
 	}
-	if _, err := m.saveImportSettings(ctx, s, target.ConnectionID, access.account, target.StreamID, next); err != nil {
+	if err := m.saveImportSettings(ctx, s, target.ConnectionID, access.account, target.StreamID, next); err != nil {
 		return StreamImport{}, err
 	}
 	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})

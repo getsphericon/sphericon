@@ -6,6 +6,7 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -55,6 +56,15 @@ func streamState(row *ent.ConnectionImportStream) importstream.State {
 		state.Settings.Mode = customerimportmode.Disabled
 	}
 	return state
+}
+
+// reconciliationOf is the window a stream's row holds; reconciled is false of one with none, and of a
+// stream with no row.
+func reconciliationOf(row *ent.ConnectionImportStream) (window importstream.Reconciliation, reconciled bool) {
+	if row == nil || row.Reconciliation == nil {
+		return window, false
+	}
+	return *row.Reconciliation, true
 }
 
 // writeStreamState saves the settings and position of a stream and leaves its reconciliation window.
@@ -122,9 +132,7 @@ func reconciliations(ctx context.Context, s *ent.Scoped, connectionID int64) (ma
 	if err != nil {
 		return nil, err
 	}
-	windows := make(map[string]importstream.Reconciliation, len(rows))
-	for _, row := range rows {
-		windows[row.StreamID] = *row.Reconciliation
-	}
-	return windows, nil
+	return lo.SliceToMap(rows, func(row *ent.ConnectionImportStream) (string, importstream.Reconciliation) {
+		return row.StreamID, *row.Reconciliation
+	}), nil
 }

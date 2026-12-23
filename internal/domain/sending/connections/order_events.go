@@ -29,9 +29,7 @@ func (ProcessStoreOrderArgs) InsertOpts() river.InsertOpts {
 
 // queueWaitingOrderEvents queues the deliveries a paused Connection kept, in order of receipt.
 func queueWaitingOrderEvents(ctx context.Context, s *ent.Scoped, q events.Enqueuer, id int64) error {
-	ids, err := s.StoreOrderEvent().Query().
-		Where(storeorderevent.ConnectionID(id), storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).
-		Order(ent.Asc(storeorderevent.FieldID)).IDs(ctx)
+	ids, err := waitingOrders(s, id).Order(ent.Asc(storeorderevent.FieldID)).IDs(ctx)
 	if err != nil {
 		return err
 	}
@@ -45,6 +43,11 @@ func queueWaitingOrderEvents(ctx context.Context, s *ent.Scoped, q events.Enqueu
 
 // waitingOrderEvents counts the deliveries a paused Connection keeps for its resume.
 func waitingOrderEvents(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
+	return waitingOrders(s, id).Count(ctx)
+}
+
+// waitingOrders are the Connection's deliveries not processed yet.
+func waitingOrders(s *ent.Scoped, id int64) *ent.StoreOrderEventQuery {
 	return s.StoreOrderEvent().Query().
-		Where(storeorderevent.ConnectionID(id), storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending)).Count(ctx)
+		Where(storeorderevent.ConnectionID(id), storeorderevent.ProcessingStateEQ(storeorderprocessing.Pending))
 }

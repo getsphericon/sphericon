@@ -452,6 +452,21 @@ func (m *Module) observations(ctx context.Context, refresh bool) ([]providerexec
 	return observations, nil
 }
 
+// observationOf is what the executor shows of one Provider, so that a lookup of it reads no other's
+// manifest.
+func (m *Module) observationOf(ctx context.Context, provider providers.ID) (providerexecutor.Observation, error) {
+	observations, err := m.observations(ctx, false)
+	if err != nil {
+		return providerexecutor.Observation{}, errCatalogUnavailable
+	}
+	for _, observation := range observations {
+		if ManifestID(observation.Manifest) == provider {
+			return observation, nil
+		}
+	}
+	return providerexecutor.Observation{}, ErrSetupUnsupported
+}
+
 // RequireEventSource checks that the selected adapter supports Event source setup.
 func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) error {
 	entries, err := m.entries(ctx, false)
@@ -505,20 +520,18 @@ func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup
 }
 
 func (m *Module) accountSetup(ctx context.Context, provider providers.ID, supported ...SetupStatus) (Setup, error) {
-	entries, err := m.entries(ctx, false)
+	observation, err := m.observationOf(ctx, provider)
 	if err != nil {
 		return Setup{}, err
 	}
-	for i := range entries {
-		entry := &entries[i]
-		if entry.ProviderID == provider && entry.Setup == SetupExecutorUnavailable {
-			return Setup{}, errCatalogUnavailable
-		}
-		if entry.ProviderID == provider && slices.Contains(supported, entry.Setup) {
-			return *entry.settings, nil
-		}
+	entry := m.entry(ctx, observation, false, nil)
+	if entry.Setup == SetupExecutorUnavailable {
+		return Setup{}, errCatalogUnavailable
 	}
-	return Setup{}, ErrSetupUnsupported
+	if !slices.Contains(supported, entry.Setup) {
+		return Setup{}, ErrSetupUnsupported
+	}
+	return *entry.settings, nil
 }
 
 // Maturity is how far an adapter is along, as the catalog names it.

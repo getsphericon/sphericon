@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -60,11 +62,9 @@ func dueStreams(ctx context.Context, u *ent.Unscoped, where ...predicate.Connect
 	if err != nil {
 		return nil, err
 	}
-	due := make([]DueStream, len(rows))
-	for i, row := range rows {
-		due[i] = DueStream{WorkspaceID: row.WorkspaceID, ConnectionID: row.ConnectionID, StreamID: row.StreamID}
-	}
-	return due, nil
+	return lo.Map(rows, func(row *ent.ConnectionImportStream, _ int) DueStream {
+		return DueStream{WorkspaceID: row.WorkspaceID, ConnectionID: row.ConnectionID, StreamID: row.StreamID}
+	}), nil
 }
 
 // PruneSyncRuns deletes, across Workspaces and in bounded batches, the runs that finished more than

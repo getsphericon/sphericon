@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
-	"strconv"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -19,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -260,7 +258,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		if state == nil {
 			key := credentials.GenerateIngestKey()
 			sealed, sealErr := secrets.SealJSON(m.cipher, topicCallback{
-				Key: key, URL: paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), key).On(change.Origin),
+				Key: key, URL: hookAddress(id, key, change.Origin),
 			})
 			if sealErr != nil {
 				return sealErr

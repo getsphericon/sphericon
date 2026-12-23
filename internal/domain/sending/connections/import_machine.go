@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/qmuntal/stateless"
 
@@ -32,7 +31,6 @@ func moveImport(ctx context.Context, s *ent.Scoped, row *ent.ConnectionImportStr
 	fields func(*ent.ConnectionImportStreamScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[importstream.Phase]{
-		Read: func(context.Context) (importstream.Phase, error) { return row.ImportState, nil },
 		Write: func(ctx context.Context, from, to importstream.Phase) (bool, error) {
 			update := s.ConnectionImportStream().Update()
 			fields(update)
@@ -41,16 +39,10 @@ func moveImport(ctx context.Context, s *ent.Scoped, row *ent.ConnectionImportStr
 			return n == 1, err
 		},
 	}
-	m := lifecycle.New(storage)
+	m, rewrite := lifecycle.Loaded(row.ImportState, storage.Write)
 	configureImport(m)
 	if to == row.ImportState {
-		m.Configure(to).InternalTransition(importTriggers[to], func(ctx context.Context, _ ...any) error {
-			written, err := storage.Write(ctx, to, to)
-			if err == nil && !written {
-				return fmt.Errorf("%w: the import is no longer %s", lifecycle.ErrInvalidTransition, to)
-			}
-			return err
-		})
+		m.Configure(to).InternalTransition(importTriggers[to], rewrite)
 	}
 	return m.FireCtx(ctx, importTriggers[to])
 }

@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"maps"
 	"math"
 	"net/url"
 	"regexp"
@@ -108,10 +109,9 @@ func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, targe
 	if !page.GetComplete() {
 		preview.NextPageToken = base64.RawURLEncoding.EncodeToString(page.GetCheckpoint())
 	}
-	for key, value := range examples {
-		preview.Fields = append(preview.Fields, CustomerPreviewField{Key: key, Example: value})
+	for _, key := range slices.Sorted(maps.Keys(examples)) {
+		preview.Fields = append(preview.Fields, CustomerPreviewField{Key: key, Example: examples[key]})
 	}
-	slices.SortFunc(preview.Fields, func(a, b CustomerPreviewField) int { return strings.Compare(a.Key, b.Key) })
 	return preview, nil
 }
 
@@ -235,11 +235,10 @@ func (s storeIdentity) values(customer *v1.Customer) map[string]any {
 func (s storeIdentity) intake(customer *v1.Customer, settings importstream.Settings) contacts.IntakeInput {
 	values := s.values(customer)
 	if settings.Mode == customerimportmode.Manual {
-		for key := range values {
-			if _, selected := slices.BinarySearch(settings.Fields, key); !selected {
-				delete(values, key)
-			}
-		}
+		maps.DeleteFunc(values, func(key string, _ any) bool {
+			_, selected := slices.BinarySearch(settings.Fields, key)
+			return !selected
+		})
 	}
 	subject := s.subject(customer.GetExternalId())
 	in := contacts.UpsertInput{SubjectID: &subject}
@@ -258,11 +257,7 @@ func (s storeIdentity) intake(customer *v1.Customer, settings importstream.Setti
 	if locale, ok := values["locale"].(string); ok {
 		in.Locale = patch.Set(locale)
 	}
-	for key := range values {
-		if !strings.HasPrefix(key, s.prefix()) {
-			delete(values, key)
-		}
-	}
+	maps.DeleteFunc(values, func(key string, _ any) bool { return !strings.HasPrefix(key, s.prefix()) })
 	in.CustomFields = values
 	result := contacts.IntakeInput{UpsertInput: in}
 	subscription := customer.GetEmailSubscription()

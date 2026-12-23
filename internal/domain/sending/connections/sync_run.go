@@ -153,6 +153,16 @@ func stopRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncr
 	return moveRun(ctx, s, run, syncrun.Stopped, func(u *ent.ConnectionSyncRunScopedUpdate) { u.SetFinishedAt(at).ClearErrorCode() })
 }
 
+// importRun is the import's latest run, or a new one begun at started when it has none: the sweep
+// removed that of an import that waited longer than a run is kept.
+func importRun(ctx context.Context, s *ent.Scoped, target ImportTarget, started *time.Time) (*ent.ConnectionSyncRun, error) {
+	run, err := latestRun(ctx, s, target, syncrun.Import)
+	if err != nil || run != nil {
+		return run, err
+	}
+	return createRun(ctx, s, target, syncrun.Import, *started)
+}
+
 // runImport puts the import into a run: a new one from the beginning, and otherwise the one that was
 // paused or failed, or a new one holding the counts so far when the sweep removed that.
 func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarget, progress importstream.Progress, fromBeginning bool) error {
@@ -163,14 +173,9 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 		_, err := createRun(ctx, s, target, syncrun.Import, *progress.StartedAt)
 		return err
 	}
-	run, err := latestRun(ctx, s, target, syncrun.Import)
+	run, err := importRun(ctx, s, target, progress.StartedAt)
 	if err != nil {
 		return err
-	}
-	if run == nil {
-		if run, err = createRun(ctx, s, target, syncrun.Import, *progress.StartedAt); err != nil {
-			return err
-		}
 	}
 	return moveRun(ctx, s, run, syncrun.Running, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearFinishedAt().ClearErrorCode().
@@ -180,15 +185,9 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 
 // recordImportPage records the import's counts after a committed page, and its end.
 func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, applied appliedPage, complete bool) error {
-	run, err := latestRun(ctx, s, target, syncrun.Import)
+	run, err := importRun(ctx, s, target, applied.StartedAt)
 	if err != nil {
 		return err
-	}
-	// The sweep removed the run of an import that waited longer than a run is kept.
-	if run == nil {
-		if run, err = createRun(ctx, s, target, syncrun.Import, *applied.StartedAt); err != nil {
-			return err
-		}
 	}
 	// A run ended because its stream was not offered goes on with the import.
 	to := syncrun.Running

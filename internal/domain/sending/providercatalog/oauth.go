@@ -35,25 +35,19 @@ type OAuthSettings struct {
 }
 
 func (m *Module) OAuthSetup(ctx context.Context, provider providers.ID) (OAuthSettings, error) {
-	observations, err := m.observations(ctx, false)
+	observation, err := m.observationOf(ctx, provider)
 	if err != nil {
+		return OAuthSettings{}, err
+	}
+	if observation.Status != "" {
 		return OAuthSettings{}, errCatalogUnavailable
 	}
 	app := m.oauthApps[provider]
-	for _, observation := range observations {
-		manifest := observation.Manifest
-		if ManifestID(manifest) != provider {
-			continue
-		}
-		if observation.Status != "" {
-			return OAuthSettings{}, errCatalogUnavailable
-		}
-		reading := readManifest(manifest)
-		if reading.status == SetupOAuth && app.ready() {
-			return OAuthSettings{Manifest: manifest, App: app, account: reading.settings.Account}, nil
-		}
+	reading := readManifest(observation.Manifest)
+	if reading.status != SetupOAuth || !app.ready() {
+		return OAuthSettings{}, ErrSetupUnsupported
 	}
-	return OAuthSettings{}, ErrSetupUnsupported
+	return OAuthSettings{Manifest: observation.Manifest, App: app, account: reading.settings.Account}, nil
 }
 
 // ValidateAccount checks the identifier and the other settings under their request fields.

@@ -33,6 +33,11 @@ type AccountBinding struct {
 	sealed      string
 }
 
+// heldBy says whether the Connection's row still holds the account the binding was opened from.
+func (b AccountBinding) heldBy(row *ent.Connection) bool {
+	return row.AuthorizationEncrypted == b.sealed && row.ProviderID == b.ProviderID && int64(row.SettingsVersion) == int64(b.Version)
+}
+
 // StableAccountID is the provider account common to imports and direct Order deliveries.
 func StableAccountID(row *ent.Connection) string {
 	if row.ExternalAccount != nil {
