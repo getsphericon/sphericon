@@ -9,7 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -26,7 +26,14 @@ var errPreferenceHolderMissing = fmt.Errorf("%w: destination has no contact", li
 // ErrPreferenceSourceUnavailable refuses a source the Preference page did not offer for return.
 var ErrPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
-// preferenceReturn is a checked Destination's return to one source, in the page's transaction.
+// SupportsSourceReturn reports whether a person can return to one source of the Channel: email and
+// Telegram can, and an SMS opt-out is lifted only as a whole (LiftSMS).
+func SupportsSourceReturn(channel channels.Channel) bool {
+	return channel == channels.Email || channel == channels.Telegram
+}
+
+// preferenceReturn is a checked Destination's return to one source, in the page's transaction: its
+// Channel supports one, its source is not zero and ContactID is the holder (LiftPreference).
 // Offered contains sources the person may return to without first returning to a wider source.
 type preferenceReturn struct {
 	Key       Key
@@ -37,21 +44,27 @@ type preferenceReturn struct {
 	At                 time.Time
 }
 
-// liftFromPreference lifts one offered source opt-out and records its return in the same transaction.
+// liftFromPreference lifts one offered source opt-out, using fresh Destination proof, and records its
+// return when a row is deleted. It joins the caller's transaction.
 func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in preferenceReturn, proof destinationproof.Proof) error {
 	if err := proof.Require(s.WorkspaceID(), in.Key.Channel, in.Key.Destination); err != nil {
 		return err
 	}
-	if !SupportsSourceReturn(in.Key.Channel) || in.Key.Source.IsZero() ||
-		in.Key.Source == sendingsource.Everything() || !slices.Contains(in.Offered, in.Key.Source) {
+	if in.Key.Source == sendingsource.Everything() || !slices.Contains(in.Offered, in.Key.Source) {
 		return ErrPreferenceSourceUnavailable
 	}
-	if in.ContactID == 0 {
-		return errPreferenceHolderMissing
-	}
-	lifted, err := m.liftSource(ctx, s, liftSourceInput{Key: in.Key, At: consentorder.At(in.At)}, proof)
-	if err != nil || !lifted {
+	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
+		Key: consentstamps.Key(in.Key), Fact: consentstamps.OptOut, Occurred: consentorder.At(in.At),
+	})
+	if err != nil || !admitted {
 		return err
+	}
+	deleted, err := s.Unsubscribe().Delete().Where(in.Key.match()...).Exec(ctx)
+	if err != nil {
+		return fmt.Errorf("lift source opt-out: %w", err)
+	}
+	if deleted == 0 {
+		return nil
 	}
 	switch in.Key.Channel {
 	case channels.Email:
@@ -66,7 +79,7 @@ func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in prefe
 }
 
 func (m *Module) publishTelegramPreferenceReturn(ctx context.Context, s *ent.Scoped, in preferenceReturn) error {
-	locked, err := contactlock.New().Lock(ctx, s, in.ContactID)
+	locked, err := m.locks.Lock(ctx, s, in.ContactID)
 	if err != nil {
 		return fmt.Errorf("lock the preference return's Telegram contact: %w", err)
 	}

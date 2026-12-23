@@ -1030,7 +1030,7 @@ var contactsPackage = do.Package(
 		return do.MustInvoke[*consentBus](i).unsubscribes, nil
 	}),
 	do.Lazy(func(i do.Injector) (*unsubscribes.Returns, error) {
-		return unsubscribes.NewReturns(do.MustInvoke[*events.Bus](i), do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
+		return unsubscribes.NewReturns(do.MustInvoke[*unsubscribes.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*suppressions.Module, error) {
 		return suppressions.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil

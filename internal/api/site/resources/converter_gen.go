@@ -1453,7 +1453,7 @@ func (c *ConverterImpl) BrandKitToResource(source brandkits.Kit) site.BrandKitRe
 	siteapiBrandKitResource.ButtonTextColor = source.ButtonTextColor
 	siteapiBrandKitResource.ButtonRadius = count(source.ButtonRadius)
 	siteapiBrandKitResource.Footer = brandKitFooter(source)
-	siteapiBrandKitResource.FooterWarnings = c.LintFindingsToResource(source.FooterWarnings)
+	siteapiBrandKitResource.FooterWarnings = c.LintFindingsToResource(source.FooterWarnings())
 	siteapiBrandKitResource.DefaultFooter = brandKitDefaultFooter(source)
 	siteapiBrandKitResource.UpdatedAt = brandKitUpdatedAt(source)
 	siteapiBrandKitResource.Revision = revision(source.Revision)

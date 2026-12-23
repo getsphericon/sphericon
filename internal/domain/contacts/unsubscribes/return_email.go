@@ -36,9 +36,7 @@ func (m *Module) PublishEmailReturn(ctx context.Context, s *ent.Scoped, r EmailR
 	topicID, _ := r.Source.TopicID()
 	if r.LiftedID != 0 {
 		diff := map[string]any{"channel": string(channels.Email), "sendingSource": string(r.Source.Kind())}
-		if automationID != 0 {
-			diff["automationId"] = automationID
-		}
+		events.SetNonZero(diff, "automationId", automationID)
 		events.SetNonZero(diff, events.TopicIDProperty, topicID)
 		if err := m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 			WorkspaceID: s.WorkspaceID(),

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -25,17 +26,13 @@ func New() *Module { return &Module{} }
 // to the Contact and the subject's own Visitors (each by its id and its Event source), and their Telegram Bindings and Start
 // tokens go with them by their cascading foreign keys. contactID is 0 for an anonymous Visitor
 // without a Contact. Run it inside the Erasure's transaction, after the Visitors' Events are gone.
-func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, contactID int64, visitors []events.VisitorRef) error {
+func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, contactID int64, refs []events.VisitorRef) error {
 	var matches []predicate.Visitor
 	if contactID != 0 {
 		matches = append(matches, visitor.ContactID(contactID))
 	}
-	for _, v := range visitors {
-		if v.EventSourceID == nil {
-			matches = append(matches, visitor.And(visitor.VisitorID(v.VisitorID), visitor.EventSourceIDIsNil()))
-		} else {
-			matches = append(matches, visitor.And(visitor.VisitorID(v.VisitorID), visitor.EventSourceID(*v.EventSourceID)))
-		}
+	for _, v := range refs {
+		matches = append(matches, visitor.And(visitors.Ref{EventSourceID: v.EventSourceID, VisitorID: v.VisitorID}.Match()...))
 	}
 	if len(matches) == 0 {
 		return nil
