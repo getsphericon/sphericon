@@ -113,9 +113,9 @@ func (OutboundMessage) Fields() []ent.Field {
 			GoType(skipreason.Reason("")).
 			Optional().
 			Nillable(),
-		// What a failed message failed with, in the provider's or the renderer's words; set on no
-		// message but a failed one. An Erasure blanks the
-		// number it quotes (ADR 0021).
+		// What a failed message failed with, by the provider's diagnostic or the renderer's words; set
+		// on no message but a failed one. They never name the Destination or a merge value, so an
+		// Erasure has nothing to clear here (ADR 0021).
 		field.String("failure").
 			Optional().
 			Nillable(),

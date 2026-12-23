@@ -16,7 +16,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/samber/lo"
@@ -94,13 +93,9 @@ func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, desti
 	return err
 }
 
-// erasedNumber stands for the number where a provider's words on an erased Contact's text quote it.
-const erasedNumber = "[erased]"
-
 // forgetTexts drops what an SMS Outbound message of the subject holds besides its destination: the
 // provider's reference (Twilio's SID), which names the message, its number and its text in the
-// provider's log, and the number where the provider's words on a refused text quote it (Twilio's
-// 21211 does). A delivery report that arrives later finds no message and records nothing. It runs
+// provider's log. A delivery report that arrives later finds no message and records nothing. It runs
 // before the rows lose the Contact and the number they are found by.
 func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
 	if contactID == 0 {
@@ -111,24 +106,8 @@ func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone stri
 		texts = append(texts, outboundmessage.Destination(phone))
 	}
 	which := outboundmessage.And(outboundmessage.ChannelEQ(channels.SMS), outboundmessage.Or(texts...))
-	if _, err := s.OutboundMessage().Update().Where(which).ClearProviderMessageID().Save(ctx); err != nil {
-		return err
-	}
-	if phone == "" {
-		return nil
-	}
-	digits := strings.TrimPrefix(phone, "+")
-	quoting, err := s.OutboundMessage().Query().Where(which, outboundmessage.FailureContains(digits)).All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, m := range quoting {
-		failure := strings.ReplaceAll(strings.ReplaceAll(lo.FromPtr(m.Failure), phone, erasedNumber), digits, erasedNumber)
-		if err := s.OutboundMessage().UpdateOneID(m.ID).SetFailure(failure).Exec(ctx); err != nil {
-			return err
-		}
-	}
-	return nil
+	_, err := s.OutboundMessage().Update().Where(which).ClearProviderMessageID().Save(ctx)
+	return err
 }
 
 // WithdrawalBatch is one batch of a withdrawal: the messages of the Workspace it reaches, the

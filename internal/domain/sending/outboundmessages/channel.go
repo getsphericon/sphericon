@@ -201,12 +201,11 @@ func (e contentError) Unwrap() error { return e.err }
 // providerError is a provider's refusal of a message's first target that nothing else names (a
 // relay that answered 4xx, or dropped the connection; a reply no adapter classifies): nothing left,
 // so the claim is released and the caller may send again (ADR 0023).
-type providerError struct {
-	dest string
-	err  error
-}
+type providerError struct{ err error }
 
-func (e providerError) Error() string { return fmt.Sprintf("outbound: send to %s: %v", e.dest, e.err) }
+// Error does not name the Destination: a message given up keeps the text as its failure, and a job as
+// its error, past the Erasure of the Contact (ADR 0021).
+func (e providerError) Error() string { return fmt.Sprintf("outbound: send: %v", e.err) }
 func (e providerError) Unwrap() error { return e.err }
 
 func isContentError(err error) bool {
