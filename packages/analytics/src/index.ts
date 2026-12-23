@@ -15,6 +15,7 @@ import type {
   JsonObject,
 } from './generated/collect/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
+import { read, write } from './storage.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
@@ -134,21 +135,9 @@ function getOrCreateVisitorId(collectKey: string): string {
 
 // Unsent events live in localStorage so a restart of the instance, or a page load, never loses them.
 function readQueue(queueKey: string): CollectEventInput[] {
-  try {
-    const stored: CollectEventInput[] | null = JSON.parse(localStorage.getItem(queueKey) ?? '[]')
+  const stored = read<CollectEventInput[]>(() => localStorage, queueKey, [])
 
-    return Array.isArray(stored) ? stored.slice(-QUEUE_LIMIT) : []
-  } catch {
-    return []
-  }
-}
-
-function saveQueue(queueKey: string, events: CollectEventInput[]): void {
-  try {
-    localStorage.setItem(queueKey, JSON.stringify(events))
-  } catch {
-    // storage is full or blocked: the in-memory queue still retries
-  }
+  return Array.isArray(stored) ? stored.slice(-QUEUE_LIMIT) : []
 }
 
 // The tracker only needs one trailing flush per interval. A browser timer avoids shipping a
@@ -280,7 +269,8 @@ const deliveryMachine = createMachine({
     releaseBatch: assign({ batch: () => [] }),
     persistQueue: ({ context }) => {
       if (context.runtime) {
-        saveQueue(context.runtime.queueKey, context.pendingEvents)
+        // When storage is full or blocked, the in-memory queue still retries.
+        write(() => localStorage, context.runtime.queueKey, context.pendingEvents)
       }
     },
     scheduleFlush: flushSoon,

@@ -9,8 +9,8 @@ const RETRY_MAX_MS = 60_000
 // A batch the instance cannot take now is resent by ky: after the wait a Retry-After names,
 // or a doubling backoff. A final HTTP refusal still settles the batch.
 export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
-  const origin = baseUrl || window.location.origin
   const deliver = ky.create({
+    baseUrl: baseUrl || window.location.origin,
     keepalive: true,
     headers: { 'X-Collect-Key': collectKey },
   })
@@ -25,13 +25,10 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
     },
   })
   const once = deliver.extend({ retry: 0 })
-  const withOrigin = (send: typeof deliver) =>
-    getSphericonCollectAPI(async (input, init) =>
-      send(typeof input === 'string' ? new URL(input, origin) : input, init),
-    )
-  const { collectEventsCreate, collectOnsiteFormObservationsCreate } = withOrigin(retrying)
+  const { collectEventsCreate, collectOnsiteFormObservationsCreate } =
+    getSphericonCollectAPI(retrying)
   const { collectIdentifyCreate, collectLinkIdentitiesCreate, collectTelegramStartLinksCreate } =
-    withOrigin(once)
+    getSphericonCollectAPI(once)
   return {
     collectEventsCreate,
     collectOnsiteFormObservationsCreate,

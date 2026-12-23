@@ -3,13 +3,13 @@ import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormAudienceGrantInput } from './generated/forms/models.ts'
 import { getTrackerConsent, identify, initTracking, setTrackerConsent } from './index.ts'
 
 test('checks personalized forms after grants, Identify, replacement and a successful submit', async () => {
-  const runtime = new URL('./formDisplay.ts', import.meta.url)
   const calls: FormAudienceGrantInput[] = []
   const key = 'ck_form_audience'
   const audience = { key }
@@ -36,13 +36,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
         { headers: { Age: age } },
       ),
     ),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.post<never, FormAudienceGrantInput>('/forms/audience-grants', async ({ request }) => {
       const body = await request.json()
       calls.push(body)

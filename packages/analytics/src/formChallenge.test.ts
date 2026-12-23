@@ -3,6 +3,7 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
+import { testMount } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { renderForm } from './formPopup.ts'
 import { formTestDocument, issuedChallenge, signupFields } from './formTestDocument.ts'
@@ -66,9 +67,7 @@ function inTime<T>(read: () => T) {
 }
 
 function showForm({ teaser = false } = {}) {
-  const mount = document.createElement('div')
-  document.body.append(mount)
-  onTestFinished(() => mount.remove())
+  const mount = testMount()
   renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount, teaser, canOpen: () => true },

@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { assert, expect, onTestFinished, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
@@ -21,7 +22,6 @@ test('tracks keyboard and pointer activation of URL buttons on both steps withou
     type: 'UrlButton',
     props: { id: 'next', url: new URL('#popup-next', original).href, label: 'Next offer' },
   })
-  const runtime = new URL('./formDisplay.ts', import.meta.url)
   const observations: OnsiteFormObservationInput[] = []
   worker.use(
     http.get('/forms/config', () =>
@@ -38,13 +38,7 @@ test('tracks keyboard and pointer activation of URL buttons on both steps withou
         ],
       }),
     ),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', () =>
       HttpResponse.json({ id: '51', version: '82', content: document }),
     ),

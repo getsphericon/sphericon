@@ -36,7 +36,7 @@ function sheetFor(doc: Document): CSSStyleSheet {
 export function renderForm(
   content: FormDocument,
   {
-    format,
+    format: requested,
     mount,
     teaser,
     canOpen,
@@ -50,6 +50,8 @@ export function renderForm(
   },
   submission: FormSubmission,
 ): HTMLDialogElement {
+  // A preview has no placement on the page, so it shows an embedded form as a popup.
+  const format = submission.preview && requested === 'embedded' ? 'popup' : requested
   const doc = mount.ownerDocument
   const host = doc.createElement('div')
   const shadow = host.attachShadow({ mode: 'open' })

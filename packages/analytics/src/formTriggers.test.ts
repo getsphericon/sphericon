@@ -2,12 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler, stubPointer } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking, setTrackerConsent, track } from './index.ts'
-
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 
 // Each form belongs to the pages whose URL names it, so every navigation tries one set of rules.
 function formOn(name: string, rules: PublicForm['rules']): PublicForm {
@@ -59,9 +58,7 @@ async function expectShownThenClose(name: string): Promise<void> {
 
 test('shows a form on the first of its triggers that fires, and only while its conditions hold', async () => {
   vi.useFakeTimers()
-  const pointer = matchMedia('(hover: hover) and (pointer: fine)')
-  const fine = vi.spyOn(pointer, 'matches', 'get').mockReturnValue(false)
-  const media = vi.spyOn(window, 'matchMedia').mockReturnValue(pointer)
+  const fine = stubPointer(false)
   const initialURL = location.href
   const tall = document.createElement('div')
   tall.style.height = '5000px'
@@ -69,8 +66,6 @@ test('shows a form on the first of its triggers that fires, and only while its c
   onTestFinished(() => {
     tall.remove()
     history.replaceState(history.state, '', initialURL)
-    media.mockRestore()
-    fine.mockRestore()
     vi.useRealTimers()
   })
 
@@ -97,13 +92,7 @@ test('shows a form on the first of its triggers that fires, and only while its c
   const requested: string[] = []
   worker.use(
     http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: true, forms })),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams
       const id = query.get('id') ?? ''
@@ -114,7 +103,6 @@ test('shows a form on the first of its triggers that fires, and only while its c
         content: formTestDocument(id),
       })
     }),
-    http.post('/forms/audience', () => HttpResponse.json([])),
     http.post('*/collect/*', () => HttpResponse.error()),
   )
   initTracking({ collectKey: 'ck_form_triggers', baseUrl: '', formUrl: location.origin })

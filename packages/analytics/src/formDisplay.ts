@@ -3,7 +3,7 @@ import { v4 as uuid } from 'uuid'
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
 import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
-import { formClient } from './formClient.ts'
+import { formClient, readFormContent } from './formClient.ts'
 import { isFormDocument } from './formDocument.ts'
 import { createFormHistory } from './formHistory.ts'
 import type { Visit } from './formHistory.ts'
@@ -16,6 +16,8 @@ import type {
   PublishedForm,
   SiteOnsiteFormURLRule,
 } from './generated/forms/models.ts'
+
+export { showFormPreview } from './formPreview.ts'
 
 export type PublicForm = PublishedForm
 
@@ -110,8 +112,6 @@ function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
   )
 }
 
-export { showFormPreview } from './formPreview.ts'
-
 function formEnded(form: PublicForm, now: number): boolean {
   return form.endsAt !== undefined && now >= Date.parse(form.endsAt)
 }
@@ -169,12 +169,14 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     evaluate,
   )
 
+  const visitStartedAt = () => page.visit?.[0] ?? 0
+
   // The conditions of the Display rules: all of them hold.
   function qualifies(form: PublicForm): boolean {
     const { rules } = form
     return (
       audience.allows(form) &&
-      !history.suppressed(form, page.visit?.[0] ?? 0) &&
+      !history.suppressed(form, visitStartedAt()) &&
       matchesPageRules(rules, desktop.matches) &&
       (!context.granted() || matchesVisit(rules, page.visit))
     )
@@ -247,23 +249,17 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     const current = generation
     loading.add(slot)
     try {
-      const response = await client.formContentRead({
+      const content = await readFormContent(client, {
         key,
         id: selected.id,
         version: selected.version,
       })
-      if (response.status !== 200) {
-        return
-      }
-      const published = response.data
       if (
         current !== generation ||
         Date.now() >= expiresAt ||
         document.hidden ||
         !stillEligible(selected, slot, preview) ||
-        published.id !== selected.id ||
-        published.version !== selected.version ||
-        !isFormDocument(published.content)
+        !isFormDocument(content)
       ) {
         return
       }
@@ -301,8 +297,8 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         void tracker.client
           .collectOnsiteFormObservationsCreate(
             {
-              formId: published.id,
-              versionId: published.version,
+              formId: selected.id,
+              versionId: selected.version,
               kind,
               step,
               device,
@@ -315,9 +311,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           .catch(() => undefined)
       }
       const dialog = renderForm(
-        published.content,
+        content,
         {
-          format: preview && selected.format === 'embedded' ? 'popup' : selected.format,
+          format: selected.format,
           mount: slot instanceof HTMLElement ? slot : document.body,
           teaser:
             !preview &&
@@ -335,15 +331,15 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           : {
               origin,
               key,
-              id: published.id,
-              version: published.version,
+              id: selected.id,
+              version: selected.version,
               device,
               getVisitorId,
               getResponseContext,
               onClick: (step) => observe('clicked', step),
               onComplete: () => {
                 submitted = true
-                history.record(selected.id, true, page.visit?.[0] ?? 0)
+                history.record(selected.id, true, visitStartedAt())
                 audience.invalidate()
                 if (Date.now() < expiresAt) {
                   audience.update(forms)
@@ -357,7 +353,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         () => {
           open.delete(slot)
           if (!preview && !submitted && dialog.dataset.presented) {
-            history.record(selected.id, false, page.visit?.[0] ?? 0)
+            history.record(selected.id, false, visitStartedAt())
             observe('closed')
           }
           evaluate()
