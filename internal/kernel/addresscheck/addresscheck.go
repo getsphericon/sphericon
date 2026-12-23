@@ -133,7 +133,7 @@ func Domains(ctx context.Context, r Resolver, domains []string) map[string]Verdi
 			return nil
 		})
 	}
-	_ = g.Wait() // no lookup fails: an unread domain is Unknown
+	_ = g.Wait() //nolint:errcheck // no lookup fails: an unread domain is Unknown
 	return out
 }
 
