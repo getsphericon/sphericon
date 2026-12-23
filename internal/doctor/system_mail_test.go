@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"strconv"
 	"testing"
+	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
@@ -71,7 +72,7 @@ func diagnoseAvailableSystemMail(t *testing.T) {
 
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	sender, err := app.NewSystemSender(t.Context(), cfg)
+	sender, err := app.NewSystemSender(t.Context(), cfg, time.Now)
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, sender.Shutdown()) })
 	_, err = sender.Send(t.Context(), messaging.EmailMessage{To: "reader@example.test", Text: "System sender test"})

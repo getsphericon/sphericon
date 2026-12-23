@@ -31,6 +31,13 @@ of a remote executor however many copies run.
   change the share. The limit per account stays.
 - **Calls are spread over the copies of a remote executor.** The client uses gRPC's `round_robin` and
   its standard health check, which the executor already serves. Automatic retries stay off.
+- **The client pings every copy** every 10 seconds, so that one whose machine is lost without closing
+  its connections gets no more calls after 15. The executor allows such pings.
+- **The Instance's own mail has the breaker too**, in a state of its own: the operator
+  names its executor outside the routes. It has one account, which may take every worker while its
+  service answers.
+- **The reads of Import streams have a queue of their own.** Several slow Providers can still take all of
+  its workers between them, and then hold up each other's imports but no Automation.
 - **One executor serves a Provider for the whole Instance**, as in ADR 0293. A new adapter version is
   not rolled out to some Workspaces first: ADR 0349 already limits a fault to one Connection and keeps
   the way back open.

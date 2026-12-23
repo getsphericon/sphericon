@@ -3,7 +3,11 @@ package app_test
 import (
 	"context"
 	"encoding/json"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -33,7 +37,7 @@ func TestSystemSenderRejectsInvalidCredentialsWithoutEchoingValues(t *testing.T)
 
 func TestSystemSenderRejectsNonEmailProvider(t *testing.T) {
 	cfg := &config.Config{SystemEmailProvider: "telegram", SystemEmailFrom: "notice@example.test"}
-	_, err := app.NewSystemSender(t.Context(), cfg)
+	_, err := app.NewSystemSender(t.Context(), cfg, time.Now)
 	require.ErrorIs(t, err, messaging.ErrSenderConfiguration)
 	assert.Contains(t, err.Error(), "telegram")
 }
@@ -72,12 +76,63 @@ func TestSystemSenderUsesOnlyItsExplicitRemoteExecutor(t *testing.T) {
 	assert.Equal(t, [][]string{{"user@example.test"}}, recipients)
 
 	stop()
-	_, err = sender.Send(t.Context(), msg)
-	require.Error(t, err)
+	// No copy of the executor took the message, so it waits and is not lost as an unconfirmed one.
+	require.EventuallyWithT(t, func(collect *assert.CollectT) {
+		_, err := sender.Send(t.Context(), msg)
+		assert.ErrorIs(collect, err, messaging.ErrBusy)
+	}, 5*time.Second, 10*time.Millisecond)
 	assert.Empty(t, embedded.Messages())
 
-	_, err = app.NewSystemSender(t.Context(), cfg)
+	_, err = app.NewSystemSender(t.Context(), cfg, time.Now)
 	require.ErrorContains(t, err, `cannot discover Provider "example-courier" at executor "notices"`)
+}
+
+// hangingMail never answers a send. The time of the test is its own (testing/synctest).
+type hangingMail struct {
+	testhelper.SystemMailFixture
+
+	asked atomic.Int64
+}
+
+func (h *hangingMail) SendEmail(ctx context.Context, _ *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
+	h.asked.Add(1)
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestSystemMailPausesWhileItsProviderHangs(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		cfg := new(config.Config)
+		testhelper.ConfigureSystemMailFixture(cfg)
+		fixture := new(hangingMail)
+		injector := systemSenderContainer(t, cfg, fixture)
+		do.OverrideValue(injector, app.Clock(time.Now))
+		sender, err := do.Invoke[app.SystemSender](injector)
+		require.NoError(t, err)
+
+		msg := messaging.EmailMessage{To: "user@example.test", Text: "Notice"}
+		// A burst of Notices goes out at once: the operator's one account has no smaller limit.
+		started := time.Now()
+		var burst sync.WaitGroup
+		for range 5 {
+			burst.Go(func() {
+				_, err := sender.Send(t.Context(), msg)
+				assert.ErrorIs(t, err, messaging.ErrAmbiguous)
+			})
+		}
+		burst.Wait()
+		assert.Equal(t, 15*time.Second, time.Since(started))
+		assert.EqualValues(t, 5, fixture.asked.Load())
+
+		_, err = sender.Send(t.Context(), msg)
+		require.ErrorIs(t, err, messaging.ErrBusy)
+		assert.EqualValues(t, 5, fixture.asked.Load())
+
+		synctest.Sleep(30 * time.Second)
+		_, err = sender.Send(t.Context(), msg)
+		require.ErrorIs(t, err, messaging.ErrAmbiguous)
+		assert.EqualValues(t, 6, fixture.asked.Load())
+	})
 }
 
 func TestSystemSenderRejectsIncompatibleRemoteProtocol(t *testing.T) {

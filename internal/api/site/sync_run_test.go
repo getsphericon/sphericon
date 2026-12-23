@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -176,6 +177,47 @@ func TestSiteSyncRunsKeepAFailedAndResumedImportAsOneRun(t *testing.T) {
 		assert.Equal(t, failed[0].StartedAt, done[0].StartedAt)
 		assert.NotContains(t, logs.String(), "provider-secret")
 	})
+}
+
+// requireNothingTold says that neither the runs of the stream nor the log carry the Provider's text.
+func requireNothingTold(t *testing.T, client *siteapi.Client, at streamImportAt, logs *logBuffer) {
+	t.Helper()
+	runs := syncRuns(t, client, at)
+	answer, err := json.Marshal(runs)
+	require.NoError(t, err)
+	require.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{}).
+		because(siteapi.SyncRunErrorCodeServiceUnavailable, siteapi.SyncRunActionWait)}, ranOf(runs))
+	assert.NotContains(t, string(answer), "provider-secret")
+	assert.NotContains(t, logs.String(), "provider-secret")
+}
+
+func TestSiteSyncRunsKeepNoTextOfAFailedCheck(t *testing.T) {
+	inBothModes(t, func(t *testing.T, d *deskImport) {
+		t.Helper()
+		logs := captureLogs(t)
+		_, err := d.start(t.Context(), d.owner)
+		require.NoError(t, err)
+		d.desk.broken.Store(true)
+		d.work(t)
+		requireNothingTold(t, d.owner, d.stream(), logs)
+	})
+}
+
+func TestSiteSyncRunsKeepNoTextOfAFailedRefresh(t *testing.T) {
+	logs := captureLogs(t)
+	d := newGrantDesk(t, (&storeOAuthFixture{}).reply)
+	d.connect()
+	customers := streamImportAt{WorkspaceID: acme(), ConnectionID: d.account, StreamID: "customers"}
+	saveStreamImport(t, d.owner, customers, &siteapi.SetStreamImportInput{
+		SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}, Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll),
+	})
+	// test writes: the run that will need a new access token.
+	_, err := d.owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(customers))
+	require.NoError(t, err)
+	d.clock.Advance(time.Hour)
+	d.store.broken.Store(true)
+	d.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
+	requireNothingTold(t, d.owner, customers, logs)
 }
 
 // refusingDesk makes the desk answer every read with issue.

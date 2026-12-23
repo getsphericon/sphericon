@@ -40,7 +40,8 @@ seconds. This has three faults:
   a stored row and for opening an edit form.
 - **Reading a version comes a Major before writing it.** The manifest names the versions the adapter
   reads and the one version the app writes. A release adds the new version to those it reads; the next
-  Major makes it the one written, and a background job then rewrites the rows one by one. A new
+  Major makes it the one written, and a background job then rewrites the rows one by one. The job runs
+  every hour, and as soon as a replica finds that an executor runs a new manifest. A new
   optional field raises no version.
 - **An adapter reads the versions of its current and previous Major.** An older account is asked to
   authorize again. The contract tests keep an example of each supported version, and read it embedded

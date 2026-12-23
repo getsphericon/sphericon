@@ -124,3 +124,25 @@ func TestAnImportOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
 	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
 	d.assertRecordedOnce(t)
 }
+
+func TestAReconciliationOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
+	f := setupFeed(t, "embedded", time.Hour)
+	people := f.stream(integrationstest.ChangingFeedPeople)
+	f.importAll(t, integrationstest.ChangingFeedPeople)
+	f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, -50*time.Minute)
+	before := syncRuns(t, f.owner, people)
+
+	free := f.env.OccupyProvider(t, integrationstest.ChangingFeedID, connections.StreamReadArgs{})
+	for range 3 {
+		f.later(t, time.Hour)
+	}
+	waiting := syncRuns(t, f.owner, people)
+	assert.Equal(t, before, waiting)
+
+	free()
+	// The window stayed due, so the next sweep reads it: no pause of a failure is waited out.
+	f.later(t, time.Second)
+	_ = f.contact(t, feedCustomer)
+	read := syncRuns(t, f.owner, people)
+	assert.Equal(t, reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1}), ranOf(read)[0])
+}

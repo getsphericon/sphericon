@@ -55,7 +55,7 @@ func (StreamReadArgs) Kind() string { return "connection_stream_read" }
 
 // InsertOpts gives a stream one job at a time (jobkind.QueuedOnce).
 func (StreamReadArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueHTTPCalls}
+	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueStreamReads}
 }
 
 // StreamImport is the saved configuration of a stream's import and where its run stands.

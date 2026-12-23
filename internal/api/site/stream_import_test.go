@@ -34,7 +34,9 @@ type hookedDesk struct {
 	down atomic.Bool
 	// throttled answers every account check as a throttle.
 	throttled atomic.Bool
-	checks    atomic.Int32
+	// broken fails every account check with a text only the Provider knows.
+	broken atomic.Bool
+	checks atomic.Int32
 }
 
 // errThrottledPage makes betweenPages answer the read as a throttle of the service.
@@ -42,6 +44,9 @@ var errThrottledPage = errors.New("the desk throttles the read")
 
 func (d *hookedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	d.checks.Add(1)
+	if d.broken.Load() {
+		return nil, errors.New(providerText)
+	}
 	if d.down.Load() {
 		return &v1.CheckConnectionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}, nil
 	}

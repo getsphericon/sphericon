@@ -44,7 +44,7 @@ type Seams struct {
 func DefaultSeams() Seams {
 	return Seams{
 		Now:             time.Now,
-		ProbeSystemMail: probeSystemMail,
+		ProbeSystemMail: probeSystemMail(time.Now),
 		HTTP:            httptelemetry.New(httptelemetry.WithTimeout(httpTimeout)),
 		LookupTXT:       net.DefaultResolver.LookupTXT,
 	}
@@ -109,10 +109,12 @@ func openProbe(ctx context.Context, url string) (*sql.DB, error) {
 	return db, nil
 }
 
-func probeSystemMail(ctx context.Context, cfg *config.Config) error {
-	sender, err := app.NewSystemSender(ctx, cfg)
-	if err != nil {
-		return err
+func probeSystemMail(now func() time.Time) func(ctx context.Context, cfg *config.Config) error {
+	return func(ctx context.Context, cfg *config.Config) error {
+		sender, err := app.NewSystemSender(ctx, cfg, now)
+		if err != nil {
+			return err
+		}
+		return errors.Join(sender.Probe(ctx), sender.Shutdown())
 	}
-	return errors.Join(sender.Probe(ctx), sender.Shutdown())
 }
