@@ -75,7 +75,7 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 
 	assert.ElementsMatch(t, []formsapi.EntityID{excluded, anonymous}, eligible(key))
 	// test writes: Identify changes the same Visitor's eligibility
-	_, err := env.CollectWithKey(t, key).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err := env.CollectWithKey(t, key).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactSqConfirmerAliceEmail),
 	})
 	require.NoError(t, err)

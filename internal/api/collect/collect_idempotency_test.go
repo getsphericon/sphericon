@@ -18,7 +18,7 @@ func clientEvent(id, action string) collectapi.CollectEventInput {
 	return collectapi.CollectEventInput{
 		VisitorID:     "v-idem",
 		Action:        action,
-		ClientEventID: collectapi.NewOptNilClientEventID(collectapi.ClientEventID(id)),
+		ClientEventID: collectapi.ClientEventID(id),
 	}
 }
 
@@ -36,11 +36,11 @@ func TestARetriedEventIsCountedOnce(t *testing.T) {
 	ctx := t.Context()
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-1", "idem_after_delivery")}}
 
-	err := c.CollectEventsCreate(ctx, batch)
+	err := testhelper.CollectEvents(ctx, c, batch)
 	require.NoError(t, err)
 
 	// The client never saw the answer and sends the batch again.
-	err = c.CollectEventsCreate(ctx, batch)
+	err = testhelper.CollectEvents(ctx, c, batch)
 	require.NoError(t, err, "a repeat is accepted")
 
 	workspaces := actionWorkspaces(t, env, "idem_after_delivery")
@@ -56,7 +56,7 @@ func TestARepeatSentBeforeDeliveryIsStillCountedOnce(t *testing.T) {
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("evt-2", "idem_before_delivery")}}
 
 	for range 2 {
-		err := c.CollectEventsCreate(t.Context(), batch)
+		err := testhelper.CollectEvents(t.Context(), c, batch)
 		require.NoError(t, err)
 	}
 
@@ -69,24 +69,10 @@ func TestClientEventIdsAreUniquePerWorkspace(t *testing.T) {
 	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{clientEvent("shared-id", "idem_two_workspaces")}}
 
 	for _, key := range []string{fixtures.AcmeCollectKey, fixtures.GlobexCollectKey} {
-		err := env.CollectWithKey(t, key).CollectEventsCreate(t.Context(), batch)
+		err := testhelper.CollectEvents(t.Context(), env.CollectWithKey(t, key), batch)
 		require.NoError(t, err)
 	}
 
 	workspaces := actionWorkspaces(t, env, "idem_two_workspaces")
 	assert.Equal(t, []int{fixtures.AcmeID, fixtures.GlobexID}, workspaces)
-}
-
-func TestEventsWithoutAClientEventIdAreNotDeduplicated(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	batch := &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "v-idem", Action: "idem_no_id"}}}
-
-	for range 2 {
-		err := c.CollectEventsCreate(t.Context(), batch)
-		require.NoError(t, err)
-	}
-
-	workspaces := actionWorkspaces(t, env, "idem_no_id")
-	assert.Equal(t, []int{fixtures.AcmeID, fixtures.AcmeID}, workspaces)
 }

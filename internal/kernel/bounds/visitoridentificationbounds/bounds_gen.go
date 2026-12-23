@@ -3,12 +3,6 @@
 // Package visitoridentificationbounds is the bounds of the contract that its owner checks (ADR 0264).
 package visitoridentificationbounds
 
-// IdentifyPhone is the phone an Identify of the tracker names its Contact by.
-// From collect IdentifyPhone.
-const (
-	IdentifyPhoneMaxLength = 32
-)
-
 // IdentifySubjectID is the subject id an Identify of the tracker names its Contact by.
 // From collect IdentifySubjectId.
 const (
@@ -30,7 +24,6 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"IdentifyPhoneMaxLength":     {"internal/usecase/visitoridentification"},
 	"IdentifySubjectIDMaxLength": {"internal/usecase/visitoridentification"},
 	"IdentifyTimeZoneMaxLength":  {"internal/usecase/visitoridentification"},
 	"IdentifyLocaleMaxLength":    {"internal/usecase/visitoridentification"},

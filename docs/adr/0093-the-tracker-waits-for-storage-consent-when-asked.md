@@ -17,7 +17,7 @@ terms: [Tracker consent]
 > first called Storage consent is Tracker consent, apart from a message's Engagement tracking
 > consent.
 
-The tracker writes its Visitor cookie (`om_vid`, 365 days) and a localStorage queue on `init()`, with
+The tracker writes its Visitor cookie (`sph_vid_<collect key>`, 365 days) and a localStorage queue on `init()`, with
 no way for a site's consent banner to hold it back. ePrivacy art. 5(3) makes any storing in, or
 reading back from, the visitor's device need consent unless it is strictly necessary for a service
 the visitor asked for, whether or not it is personal data (Planet49; EDPB Guidelines 2/2023). WP29

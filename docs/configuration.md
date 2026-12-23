@@ -262,8 +262,8 @@ the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has
    - `SPHERICON_MAX_BODY_BYTES` (default: `1048576`) - The largest request body, in bytes, accepted on every surface but `/collect`; a larger one is
 answered `413`.
    - `SPHERICON_COLLECT_MAX_BODY_BYTES` (default: `512000`) - The largest `/collect` batch (`POST /collect/events`), in bytes; a larger one is answered `413`.
-   - `SPHERICON_COLLECT_MAX_EVENT_BYTES` (default: `32768`) - The largest single `/collect` event, in bytes: an identify body, or each event of a batch; a
-larger one is answered `413`.
+   - `SPHERICON_COLLECT_MAX_EVENT_BYTES` (default: `32768`) - The largest single `/collect` event, in bytes: an identify body, or each event of a batch. A
+larger identify is answered `413`; a larger event is refused alone, in its result of the batch.
    - `SPHERICON_CSV_IMPORT_MAX_BYTES` (default: `52428800`) - The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
 larger one is answered `413` with the limit. Raise it for a large migration.
    - `SPHERICON_IMAGE_MAX_BYTES` (default: `5242880`) - The largest picture a Member uploads to a Workspace's image library, in bytes (5 MiB by

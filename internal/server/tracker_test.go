@@ -63,6 +63,7 @@ func TestCollectCORSAllowsArbitraryOrigin(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, rec.Code)
 	assert.Equal(t, "https://customer.example", rec.Header().Get("Access-Control-Allow-Origin"))
 	assert.Contains(t, strings.ToLower(rec.Header().Get("Access-Control-Allow-Headers")), "x-collect-key")
+	assert.Equal(t, "7200", rec.Header().Get("Access-Control-Max-Age"))
 	// Public key ⇒ no credentialed CORS (lets us echo any origin safely).
 	assert.Empty(t, rec.Header().Get("Access-Control-Allow-Credentials"))
 }

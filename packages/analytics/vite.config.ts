@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       lib: {
         entry: display ? 'src/formDisplay.ts' : 'src/iife.ts',
         formats: [display ? 'es' : 'iife'],
-        name: '__omAnalytics',
+        name: '__sphericonAnalytics',
         fileName: () => (display ? 'display.js' : 't.js'),
       },
     },

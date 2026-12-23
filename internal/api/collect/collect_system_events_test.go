@@ -24,7 +24,7 @@ func TestIdentifyRecordsCustomFieldChanges(t *testing.T) {
 	c := env.CollectAcme(t)
 	identify := func(plan string) {
 		t.Helper()
-		_, err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 			VisitorID: "dev-plan",
 			Email:     collectapi.NewOptNilEmailAddress("planner@example.com"),
 			Traits:    collectapi.NewOptNilJSONObject(collectapi.JSONObject{"plan": jx.Raw(plan), "undefined_trait": jx.Raw(`"x"`)}),
@@ -49,7 +49,7 @@ func TestIdentifyRecordsCustomFieldChanges(t *testing.T) {
 func TestCollectRefusesAutomationActions(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: systemevent.AutomationCompleted}},
 	})
 	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)

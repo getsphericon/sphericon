@@ -9331,6 +9331,10 @@ const (
 	EventSourceHushedSegmentServerID = 904702
 	// EventSourceHushedSegmentServerName is from fixtures/event_source_inputs.
 	EventSourceHushedSegmentServerName = "Server"
+	// EventSourceInputGuestOrdersSegmentID is from fixtures/event_source_inputs.
+	EventSourceInputGuestOrdersSegmentID = 1120010
+	// EventSourceInputGuestOrdersSegmentName is from fixtures/event_source_inputs.
+	EventSourceInputGuestOrdersSegmentName = "Default"
 	// EventSourceSqConfirmerRudderStackDefaultID is from fixtures/event_source_inputs.
 	EventSourceSqConfirmerRudderStackDefaultID = 974030
 	// EventSourceSqConfirmerRudderStackDefaultName is from fixtures/event_source_inputs.

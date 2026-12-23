@@ -192,7 +192,7 @@ func TestAProvenTrackerIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *t
 			require.NoError(t, err)
 
 			// test writes: the proven Identify is the operation under test
-			_, err = env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+			err = env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 				VisitorID: "dev-phone-" + tc.subject, IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
 			})
 			require.NoError(t, err)

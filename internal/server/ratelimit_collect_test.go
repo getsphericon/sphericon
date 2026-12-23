@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -20,7 +21,7 @@ const (
 	collectEvents   = "/collect/events"
 	collectIdentify = "/collect/identify"
 	pageOrigin      = "https://shop.example.com"
-	tinyEvent       = `{"events":[{"visitorId":"v1","action":"viewed"}]}`
+	tinyEvent       = `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"v1","clientEventId":"id-v1","action":"viewed"}]}`
 )
 
 type collectReq struct {
@@ -54,7 +55,7 @@ func TestCollectAnswers429OverTheWorkspaceLimitAndAnotherWorkspaceIsUnaffected(t
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{Collect: limit}))
 	for i := range limit {
 		rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
-		require.Equal(t, http.StatusNoContent, rec.Code, "request %d", i+1)
+		require.Equal(t, http.StatusOK, rec.Code, "request %d", i+1)
 	}
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
@@ -67,7 +68,7 @@ func TestCollectAnswers429OverTheWorkspaceLimitAndAnotherWorkspaceIsUnaffected(t
 	testhelper.AssertNoLegacyRateLimitHeaders(t, rec.Header())
 
 	globex := postCollect(t, env, collectReq{key: fixtures.GlobexCollectKey})
-	assert.Equal(t, http.StatusNoContent, globex.Code)
+	assert.Equal(t, http.StatusOK, globex.Code)
 }
 
 func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T) {
@@ -75,7 +76,7 @@ func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T)
 	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{CollectIP: limit}))
 	for range limit {
 		served := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"})
-		require.Equal(t, http.StatusNoContent, served.Code)
+		require.Equal(t, http.StatusOK, served.Code)
 	}
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.60"})
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
@@ -85,7 +86,7 @@ func TestCollectAnswers429ForOneIPOverItsLimitWhileOthersAreServed(t *testing.T)
 	assert.JSONEq(t, `{"code":"rate_limited","title":"Too Many Requests","status":429,"detail":"rate limit exceeded, retry later","retryAfter":`+retryAfter+`}`, rec.Body.String())
 
 	other := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.61"})
-	assert.Equal(t, http.StatusNoContent, other.Code)
+	assert.Equal(t, http.StatusOK, other.Code)
 }
 
 func TestRepeatedWrongCollectKeysFromOneIPAreRefused(t *testing.T) {
@@ -104,7 +105,7 @@ func TestRepeatedWrongCollectKeysFromOneIPAreRefused(t *testing.T) {
 	assert.Equal(t, http.StatusTooManyRequests, right.Code)
 	for range limit + 2 {
 		elsewhere := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: "203.0.113.62"})
-		require.Equal(t, http.StatusNoContent, elsewhere.Code)
+		require.Equal(t, http.StatusOK, elsewhere.Code)
 	}
 }
 
@@ -114,11 +115,12 @@ func TestCrossOrigin429And413CarryCORSHeaders(t *testing.T) {
 		testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = 64 }),
 	)
 	first := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin})
-	require.Equal(t, http.StatusNoContent, first.Code)
+	require.Equal(t, http.StatusOK, first.Code)
 
 	limited := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin})
 	require.Equal(t, http.StatusTooManyRequests, limited.Code)
 	assert.Equal(t, pageOrigin, limited.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, "Retry-After", limited.Header().Get("Access-Control-Expose-Headers"))
 
 	big := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.GlobexCollectKey, origin: pageOrigin,
 		body: `{"visitorId":"` + strings.Repeat("x", 100) + `"}`})
@@ -126,26 +128,18 @@ func TestCrossOrigin429And413CarryCORSHeaders(t *testing.T) {
 	assert.Equal(t, pageOrigin, big.Header().Get("Access-Control-Allow-Origin"))
 }
 
-func TestPayloadsOverTheEventAndBatchCapsGet413(t *testing.T) {
+func TestABatchOrAnIdentifyOverItsCapGets413(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
 		c.BodyLimits.CollectEvent = 200
 		c.BodyLimits.Collect = 600
 	}))
-	event := func(pad int) string {
-		return `{"visitorId":"v1","action":"viewed","properties":{"p":"` + strings.Repeat("x", pad) + `"}}`
-	}
-	post := func(body string) *httptest.ResponseRecorder {
-		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body})
-	}
+	pad := `"` + strings.Repeat("x", 600) + `"`
 
-	accepted := post(`{"events":[` + event(50) + `]}`)
-	assert.Equal(t, http.StatusNoContent, accepted.Code)
-	largeEvent := post(`{"events":[` + event(50) + `,` + event(300) + `]}`)
-	largeBatch := post(`{"events":[` + strings.Repeat(event(50)+",", 7) + event(50) + `]}`)
+	batch := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: `{"sentAt":"2026-01-01T00:00:00Z","events":[],"pad":` + pad + `}`})
 	// A single identify body is one event-sized payload.
-	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey,
-		body: `{"visitorId":"v1","traits":{"p":"` + strings.Repeat("x", 300) + `"}}`})
-	for _, refused := range []*httptest.ResponseRecorder{largeEvent, largeBatch, identify} {
+	identify := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.AcmeCollectKey, body: `{"visitorId":"v1","traits":{"p":` + pad + `}}`})
+
+	for _, refused := range []*httptest.ResponseRecorder{batch, identify} {
 		require.Equal(t, http.StatusRequestEntityTooLarge, refused.Code)
 		require.Equal(t, "application/problem+json", refused.Header().Get("Content-Type"))
 		var problem collectapi.ProblemDetails
@@ -155,32 +149,31 @@ func TestPayloadsOverTheEventAndBatchCapsGet413(t *testing.T) {
 	}
 }
 
-// The per-event cap counts the event's serialized bytes as sent: one at the cap is
-// accepted, one over is refused, however the bytes split between keys, values and
-// whitespace.
-func TestPerEventCapInABatchIsExactInSerializedBytes(t *testing.T) {
+// The per-event cap counts the bytes of the event as JSON, its properties as sent: one at the cap is
+// accepted, and one over it is refused alone (ADR 0356).
+func TestAnEventOverItsCapIsRefusedAloneInItsBatch(t *testing.T) {
 	const eventCap = 200
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
-		c.BodyLimits.CollectEvent = eventCap
-		c.BodyLimits.Collect = 1000
-	}))
-	post := func(body string) int {
-		return postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: body}).Code
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = eventCap }))
+	event := func(id string, size int) string {
+		head := `{"visitorId":"v1","action":"viewed","clientEventId":"` + id + `","properties":{"p":""}}`
+		return strings.Replace(head, `"p":"`, `"p":"`+strings.Repeat("x", size-len(head)), 1)
 	}
-	const head = `{"visitorId":"v1","action":"viewed","properties":{"p":"x"}}`
-	// eventCap bytes by construction: the head with whitespace before its closing brace.
-	atCap := head[:len(head)-1] + strings.Repeat(" ", eventCap-len(head)) + "}"
-	require.JSONEq(t, head, atCap)
 
-	assert.Equal(t, http.StatusNoContent, post(`{"events":[`+atCap+`]}`))
-	assert.Equal(t, http.StatusRequestEntityTooLarge, post(`{"events":[`+atCap[:len(atCap)-1]+` }]}`))
+	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: `{"sentAt":"2026-01-01T00:00:00Z","events":[` +
+		event("a", eventCap) + `,` + event("b", eventCap+1) + `,` + event("c", eventCap) + `]}`})
+
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var answer collectapi.CollectEventsResult
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &answer))
+	codes := lo.Map(answer.Results, func(r collectapi.CollectEventResult, _ int) collectapi.ProblemCode { return r.Error.Value.Code })
+	assert.Equal(t, []collectapi.ProblemCode{"", collectapi.ProblemCodePayloadTooLarge, ""}, codes)
 }
 
 func TestAZeroCollectLimitNeverThrottles(t *testing.T) {
 	env := testhelper.Setup(t)
 	for range 30 {
 		rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey})
-		require.Equal(t, http.StatusNoContent, rec.Code)
+		require.Equal(t, http.StatusOK, rec.Code)
 	}
 }
 
@@ -191,10 +184,10 @@ func TestTheGeneratedCollectClientTypesTheRateLimitResponse(t *testing.T) {
 	client := env.CollectAcme(t)
 
 	// test writes: the collect calls are the requests the rate limit counts and refuses
-	err := client.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	err := testhelper.CollectEvents(t.Context(), client, &collectapi.CollectEventsInput{})
 	require.NoError(t, err)
 	// test writes: the collect calls are the requests the rate limit counts and refuses
-	err = client.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	err = testhelper.CollectEvents(t.Context(), client, &collectapi.CollectEventsInput{})
 
 	limited := testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
 	assert.Equal(t, collectapi.ProblemCodeRateLimited, limited.Code)
@@ -210,16 +203,16 @@ func TestActorsAtDifferentAddressesHaveSeparatePerIPBuckets(t *testing.T) {
 	second, behindTheProxy := env.CollectAcmeFrom(t, "203.0.113.71"), env.CollectAcme(t)
 
 	// test writes: the collect calls are the requests the per-IP limit counts and refuses
-	require.NoError(t, first.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	require.NoError(t, testhelper.CollectEvents(t.Context(), first, &collectapi.CollectEventsInput{}))
 	// test writes: the collect calls are the requests the per-IP limit counts and refuses
-	err := sameAsFirst.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	err := testhelper.CollectEvents(t.Context(), sameAsFirst, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
 
 	// test writes: the collect calls are the requests the per-IP limit counts and refuses
-	require.NoError(t, second.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	require.NoError(t, testhelper.CollectEvents(t.Context(), second, &collectapi.CollectEventsInput{}))
 	// test writes: the collect calls are the requests the per-IP limit counts and refuses
-	require.NoError(t, behindTheProxy.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{}))
+	require.NoError(t, testhelper.CollectEvents(t.Context(), behindTheProxy, &collectapi.CollectEventsInput{}))
 	// test writes: the collect calls are the requests the per-IP limit counts and refuses
-	err = behindTheProxy.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	err = testhelper.CollectEvents(t.Context(), behindTheProxy, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusTooManyRequests)
 }

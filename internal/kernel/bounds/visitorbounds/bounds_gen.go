@@ -10,13 +10,6 @@ const (
 	IDMaxLength = 255
 )
 
-// CollectEventAction is the action of an Event the tracker collects.
-// From collect CollectEventInput.action.
-const (
-	CollectEventActionMinLength = 1
-	CollectEventActionMaxLength = 255
-)
-
 // ClientEventID is a client's own id of an Event, which makes a retry of it a no-op.
 // From collect ClientEventId.
 const (
@@ -27,10 +20,8 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
-	"IDMinLength":                 {"Visitor"},
-	"IDMaxLength":                 {"Visitor"},
-	"CollectEventActionMinLength": {"Visitor"},
-	"CollectEventActionMaxLength": {"Visitor"},
-	"ClientEventIDMinLength":      {"Visitor", "internal/domain/contacts/eventrecording"},
-	"ClientEventIDMaxLength":      {"Visitor", "internal/domain/contacts/eventrecording"},
+	"IDMinLength":            {"Visitor"},
+	"IDMaxLength":            {"Visitor"},
+	"ClientEventIDMinLength": {"Visitor", "internal/domain/contacts/eventrecording"},
+	"ClientEventIDMaxLength": {"Visitor", "internal/domain/contacts/eventrecording"},
 }

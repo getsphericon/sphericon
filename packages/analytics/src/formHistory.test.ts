@@ -71,7 +71,7 @@ test('picks the highest-priority overlay and breaks ties by latest publication',
     await expect.element(next).toBeVisible()
     await next.getByRole('button', { name: 'Close' }).click()
     expect(requested).toEqual(['4:14', '3:131'])
-    expect(document.cookie).not.toContain('om_vid_ck_form_history=')
+    expect(document.cookie).not.toContain('sph_vid_ck_form_history=')
   } finally {
     vi.useRealTimers()
     history.replaceState(history.state, '', initialURL)

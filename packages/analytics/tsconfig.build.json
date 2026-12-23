@@ -1,0 +1,14 @@
+{
+  // The module npm serves: Node runs no TypeScript from node_modules, so the package ships JavaScript.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowJs": false,
+    "rootDir": "src",
+    "outDir": "dist/module",
+    "rewriteRelativeImportExtensions": true,
+    "sourceMap": false,
+    "declarationMap": false
+  },
+  "include": ["src/index.ts"]
+}

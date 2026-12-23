@@ -56,7 +56,7 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 
 	const device = "form-pinned-device"
 	// test writes: Identify binds the Visitor to a Contact the Segment's first version admits.
-	_, err = env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+	err = env.CollectAcme(t).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
 		VisitorID: device, Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
 	})
 	require.NoError(t, err)

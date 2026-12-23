@@ -28,11 +28,6 @@ enum ProblemCode {
   @generic
   unauthorized: "unauthorized",
 
-  /** The Instance's License does not include the capability */
-  @status(402)
-  @generic
-  licenseRequired: "license_required",
-
   /** The credential cannot perform this operation. */
   @status(403)
   @generic
@@ -48,11 +43,6 @@ enum ProblemCode {
   @status(409)
   @generic
   invalidState: "invalid_state",
-
-  /** The answer's resource is gone for good (an expired confirmation or email verification link) */
-  @status(410)
-  @generic
-  gone: "gone",
 
   /** The request body is larger than the limit */
   @status(413)
@@ -86,14 +76,6 @@ enum ProblemCode {
   /** The field's value is outside what the field takes: not in its enum, out of its range or
    * length, not in its pattern, or a value a rule of the Workspace refuses */
   invalidValue: "invalid_value",
-
-  /** The contract does not declare the property: a request body is a closed object (ADR 0148) */
-  unknownProperty: "unknown_property",
-
-  /** A development server's database has not run the migrations this build needs
-   * (ADR 0033); `POST /site/schema/migrations` runs them. A production Instance never
-   * sends it: its start guard refuses to start instead */
-  migrationsPending: "migrations_pending",
 }
 
 /** What a development server adds to a 500 so the page can show the fault; a production

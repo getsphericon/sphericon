@@ -174,7 +174,7 @@ func TestSuspendingFreezesSendsThroughOutboundAndNothingElse(t *testing.T) {
 	assert.Empty(t, h.env.CustomerMail.Messages())
 
 	// test writes: the event collection is the operation under test: a suspension must not stop it
-	err = h.env.CollectWithKey(t, fixtures.FrozenStaffCollectKey).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{})
+	err = testhelper.CollectEvents(t.Context(), h.env.CollectWithKey(t, fixtures.FrozenStaffCollectKey), &collectapi.CollectEventsInput{})
 	require.NoError(t, err, "/collect keeps working")
 	reader := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.FrozenStaffID, apitokens.ScopeContactsRead))
 	_, err = reader.ContactsList(t.Context(), externalapi.ContactsListParams{})

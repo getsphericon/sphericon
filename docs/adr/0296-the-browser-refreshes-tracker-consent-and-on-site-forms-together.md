@@ -42,7 +42,7 @@ guide. Apply changes to installed SDKs on refresh.
   state from the site takes precedence, including a command queued before the SDK loads.
   A late configuration response cannot override it.
 - Expose `setTrackerConsent(state)`, `getTrackerConsent()` and `onTrackerConsentChange(callback)`.
-  Accept `_omq.push(['setTrackerConsent', 'granted'])` and the other two states. No second
+  Accept `_spq.push(['setTrackerConsent', 'granted'])` and the other two states. No second
   default in `init`. Report effective state changes, including a changed Workspace default.
 - During initial configuration loading only, hold calls in page memory until the policy is
   known. Replay in order only those allowed at call time under that policy. Drop them on

@@ -10,12 +10,19 @@ import (
 type Handler interface {
 	// CollectEventsCreate implements CollectEvents_create operation.
 	//
+	// Records up to 100 Events. The answer is `200` with a result per Event, in request order: an Event
+	// that is refused (its action, or its size) does not affect the others. A request refused as a whole
+	// records nothing: `400` for a body that is not of this shape or holds a NUL character anywhere, `413`
+	// for one over the batch's size. On `429` and `5xx` send the same Events again with the same
+	// `clientEventId`s, after the `Retry-After` when there is one: what was recorded before the failure is
+	// not recorded twice.
+	//
 	// POST /events
-	CollectEventsCreate(ctx context.Context, req *CollectEventsInput) error
+	CollectEventsCreate(ctx context.Context, req *CollectEventsInput) (*CollectEventsResult, error)
 	// CollectIdentifyCreate implements CollectIdentify_create operation.
 	//
 	// POST /identify
-	CollectIdentifyCreate(ctx context.Context, req *CollectIdentifyInput) (*CollectOkResponse, error)
+	CollectIdentifyCreate(ctx context.Context, req *CollectIdentifyInput) error
 	// CollectLinkIdentitiesCreate implements CollectLinkIdentities_create operation.
 	//
 	// Binds the visitor to the contact a Link identity token names, as a claim binds: only while the

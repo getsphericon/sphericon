@@ -5,6 +5,7 @@ package e2e
 import (
 	"encoding/json"
 	"strings"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -140,16 +141,20 @@ func (w *Workspace) visit(email, action string, properties collectapi.OptNilJSON
 	w.t.Helper()
 	ctx := w.t.Context()
 	visitor := "visitor-" + uniq()
-	_, err := w.collect.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := w.collect.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: visitor,
 		Email:     collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})
 	require.NoError(w.t, err, "identify visitor")
 
-	err = w.collect.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{{VisitorID: visitor, Action: action, Properties: properties}},
+	recorded, err := w.collect.CollectEventsCreate(ctx, &collectapi.CollectEventsInput{
+		SentAt: collectapi.Timestamp(time.Now()),
+		Events: []collectapi.CollectEventInput{{VisitorID: visitor, ClientEventID: collectapi.ClientEventID(uniq()), Action: action, Properties: properties}},
 	})
 	require.NoError(w.t, err, "collect event")
+	for _, result := range recorded.Results {
+		require.Equal(w.t, collectapi.CollectEventStatusAccepted, result.Status, "collect event: %s", result.Error.Value.Detail.Or(""))
+	}
 }
 
 // RequireTagged polls, through the Contact's data export, until the Contact with this email has

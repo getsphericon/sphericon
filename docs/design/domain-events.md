@@ -114,7 +114,7 @@ record the Suppression synchronously.
 
 | Consumer    | Job kind                      | Wants                                                                                       | Does                                                                                             |
 | ----------- | ----------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| orders      | `event_order`                 | a collected order Event, loaded history included                                            | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
+| orders      | `event_order`                 | a collected order Event but the tracker's (ADR 0355), loaded history included               | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
 | automations | `automation_evaluate_trigger` | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)  | evaluates the Event against the Automations                                                      |
 | rules       | `rule_evaluate_event`         | what automations wants, except an event a Rule's Action published (`CausedBy`)              | evaluates the Event against the Rules; a Firing is unique on the source id                       |
 | webhooks    | `event_webhook`               | every live Event and every Audit entry                                                      | queues one delivery per enabled endpoint whose filter matches (ADR 0039)                         |

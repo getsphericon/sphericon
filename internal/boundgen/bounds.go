@@ -304,10 +304,6 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteSetLinkIdentityInput", Property: "linkIdentityHosts", Owners: []string{workspaceOwner},
 	},
 	{
-		Name: "CollectEventAction", Doc: "is the action of an Event the tracker collects.",
-		Spec: collect, Schema: "CollectEventInput", Property: "action", Owners: []string{"Visitor"},
-	},
-	{
 		Name: "ClientEventID", Doc: "is a client's own id of an Event, which makes a retry of it a no-op.",
 		Spec: collect, Schema: "ClientEventId",
 		Owners: []string{"Visitor", "internal/domain/contacts/eventrecording"},
@@ -357,11 +353,6 @@ var Bounds = []Bound{
 	{
 		Name: "ContactImportEvidenceBrand", Doc: "is the consent brand a consent column of a CSV import gives once.",
 		Spec: site, Schema: "ContactImportConsentEvidenceInput", Property: "brand", Owners: []string{contactImportOwner},
-	},
-	{
-		Name: "IdentifyPhone", Doc: "is the phone an Identify of the tracker names its Contact by.",
-		Spec: collect, Schema: "IdentifyPhone",
-		Owners: []string{"internal/usecase/visitoridentification"},
 	},
 	{
 		Name: "IdentifySubjectID", Doc: "is the subject id an Identify of the tracker names its Contact by.",
@@ -514,6 +505,8 @@ var Bounds = []Bound{
 var TransportOnly = slices.Concat(transportReads, pageNumberReads)
 
 var transportReads = []TransportBound{
+	{Spec: collect, Schema: "CollectLibrary", Property: "name", Doc: "limits the name of the code that sent a batch, which no write keeps."},
+	{Spec: collect, Schema: "CollectLibrary", Property: "version", Doc: "limits the version of the code that sent a batch, which no write keeps."},
 	{
 		Spec: site, Schema: "EventSourceInputLabel",
 		Doc: "rejects a blank input in the console form; the domain trims and checks the submitted Name.",

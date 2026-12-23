@@ -38,12 +38,12 @@ func TestCallsRefusedBeforeTheHandlerAreCountedAsInvalid(t *testing.T) {
 		wantEvents          float64
 	}{
 		"a batch over maxItems on the API":      {"/api/events", batch(eventrecordingbounds.EventBatchMaxItems + 1), "api", eventrecordingbounds.EventBatchMaxItems + 1},
-		"an action over 255 characters":         {"/collect/events", `{"events":[{"visitorId":"v","action":"` + strings.Repeat("a", 256) + `"}]}`, "tracker", 1},
 		"a body that is no JSON on the API":     {"/api/events", `{"events":`, "api", 1},
 		"a bad email on the tracker":            {"/collect/identify", `{"visitorId":"v-1","email":"not-an-email"}`, "tracker", 1},
 		"a body that is no JSON on the tracker": {"/collect/events", `{"events":`, "tracker", 1},
-		"a NUL in a tracker batch":              {"/collect/events", `{"events":[{"visitorId":"v","action":"a\u0000"},{"visitorId":"v","action":"b"}]}`, "tracker", 2},
-		"an event over its cap in a batch":      {"/collect/events", `{"events":[{"visitorId":"v","action":"a","properties":{"pad":"` + strings.Repeat("a", 33<<10) + `"}},{"visitorId":"v","action":"b"}]}`, "tracker", 2},
+		"a tracker batch with no sentAt":        {"/collect/events", `{"events":[{"visitorId":"v","clientEventId":"id-v","action":"a"}]}`, "tracker", 1},
+		"a tracker event with no id":            {"/collect/events", `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"v","action":"a"}]}`, "tracker", 1},
+		"a NUL in a tracker batch":              {"/collect/events", `{"sentAt":"2026-01-01T00:00:00Z","events":[{"visitorId":"v","clientEventId":"id-v","action":"a\u0000"},{"visitorId":"v","clientEventId":"id-w","action":"b"}]}`, "tracker", 2},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

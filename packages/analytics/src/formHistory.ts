@@ -20,11 +20,11 @@ interface FormInteraction {
 }
 
 function historyKey(key: string): string {
-  return `om_f_${key}`
+  return `sph_f_${key}`
 }
 
 function visitKey(key: string): string {
-  return `om_v_${key}`
+  return `sph_v_${key}`
 }
 
 export function clearGrantedFormHistory(key: string): void {

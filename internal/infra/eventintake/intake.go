@@ -6,6 +6,7 @@ package eventintake
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -14,14 +15,16 @@ import (
 
 // IntakeReason is the reason an intake counts a refusal of err under (ADR 0260): the system's
 // reserved actions, the platform's own refusals of an Event (events.ErrRejected), any other refusal of
-// the call or its fields, and, for an error that is no refusal, the Instance's own failure.
+// the call or its fields, an Event over its size among them, and, for an error that is no refusal, the
+// Instance's own failure.
 func IntakeReason(err error) intakemetrics.Reason {
+	_, tooLarge := errors.AsType[*http.MaxBytesError](err)
 	switch {
 	case errors.Is(err, events.ErrReservedAction):
 		return intakemetrics.ReasonReservedAction
 	case errors.Is(err, events.ErrRejected):
 		return intakemetrics.ReasonRejected
-	case validation.IsRefusal(err):
+	case tooLarge, validation.IsRefusal(err):
 		return intakemetrics.ReasonInvalid
 	}
 	return intakemetrics.ReasonFailed

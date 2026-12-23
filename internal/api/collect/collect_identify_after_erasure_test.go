@@ -30,7 +30,7 @@ func identifyAfterErasure(t *testing.T, env *testhelper.TestEnv, erasedContactID
 	ctx := t.Context()
 
 	// test writes: the Identify is the operation under test: it creates the Contact for the returning address
-	_, err := env.CollectWithKey(t, fixtures.ErasedReturnCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := env.CollectWithKey(t, fixtures.ErasedReturnCollectKey).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "returning-visitor",
 		Email:     collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(email)),
 	})

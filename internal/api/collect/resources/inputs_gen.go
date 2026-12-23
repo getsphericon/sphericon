@@ -17,7 +17,8 @@ func (c *InputsImpl) Event(source collect.CollectEventInput) visitors.CollectEve
 	visitorsCollectEventInput.Action = source.Action
 	visitorsCollectEventInput.Properties = propertiesIn(source.Properties)
 	visitorsCollectEventInput.OccurredAt = timestampPtrIn(source.OccurredAt)
-	visitorsCollectEventInput.ClientEventID = clientEventIDIn(source.ClientEventID)
+	visitorsCollectEventInput.ClientEventID = string(source.ClientEventID)
+	visitorsCollectEventInput.Bytes = bytesIn(source)
 	return visitorsCollectEventInput
 }
 func (c *InputsImpl) Events(source []collect.CollectEventInput) []visitors.CollectEventInput {

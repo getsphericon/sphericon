@@ -1,11 +1,16 @@
 import ky, { HTTPError } from 'ky'
 
 import { getSphericonCollectAPI } from './generated/collect/client.ts'
-import type { CollectEventInput } from './generated/collect/models.ts'
+import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
 import type { TrackerConfig } from './index.ts'
+
+/** What sent the request, for the Instance. Raise the version with any change to what the tracker sends. */
+export const LIBRARY = { name: '@sphericon/analytics', version: '1' }
 
 const RETRY_BASE_MS = 1000
 const RETRY_MAX_MS = 60_000
+// The refusals one Event can bring on its whole batch: a body the contract does not take, or one too large.
+const SPLIT_STATUSES = new Set([400, 413])
 // Fetch fails a keepalive request that takes the page's keepalive bodies in flight over 64 KiB, and
 // it looks like a network failure, which is retried. The batch leaves room for the other requests.
 const KEEPALIVE_BATCH_BYTES = 48 * 1024
@@ -29,17 +34,36 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
     },
   })
   const once = deliver.extend({ retry: 0 })
-  const { collectEventsCreate, collectOnsiteFormObservationsCreate } =
+  const { collectEventsCreate } = getSphericonCollectAPI(
+    retrying.extend({
+      hooks: { beforeRetry: [({ request, options }) => sentNow(request, options.body)] },
+    }),
+  )
+  const { collectOnsiteFormObservationsCreate, collectIdentifyCreate } =
     getSphericonCollectAPI(retrying)
-  const { collectIdentifyCreate, collectLinkIdentitiesCreate, collectTelegramStartLinksCreate } =
-    getSphericonCollectAPI(once)
+  const {
+    collectIdentifyCreate: collectIdentifyOnce,
+    collectLinkIdentitiesCreate,
+    collectTelegramStartLinksCreate,
+  } = getSphericonCollectAPI(once)
   return {
     collectEventsCreate,
     collectOnsiteFormObservationsCreate,
     collectIdentifyCreate,
+    collectIdentifyOnce,
     collectLinkIdentitiesCreate,
     collectTelegramStartLinksCreate,
   }
+}
+
+// The server reads the age of an Event against sentAt, so an attempt that waited says when it left.
+// The generated client sends its body as JSON text.
+function sentNow(request: Request, body: unknown): Request {
+  const batch: CollectEventsInput = JSON.parse(String(body))
+  return new Request(request, {
+    method: 'POST',
+    body: JSON.stringify({ ...batch, sentAt: new Date().toISOString() }),
+  })
 }
 
 export type CollectClient = ReturnType<typeof collectClient>
@@ -71,13 +95,35 @@ export async function submitEvents(
   queued: CollectEventInput[],
   signal: AbortSignal,
 ): Promise<CollectEventInput[]> {
-  let batch: CollectEventInput[] = []
+  const { batch, keepalive } = nextBatch(queued)
+  return submitBatch(client, batch, { signal, keepalive })
+}
+
+// A batch refused as a whole is halved until the Event at fault is alone, so it costs no other. A half
+// that got no answer ends the pass: the Events of the other wait in the queue with it.
+async function submitBatch(
+  client: CollectClient,
+  batch: CollectEventInput[],
+  init: { signal: AbortSignal; keepalive: boolean },
+): Promise<CollectEventInput[]> {
   try {
-    const next = nextBatch(queued)
-    batch = next.batch
-    await client.collectEventsCreate({ events: batch }, { signal, keepalive: next.keepalive })
+    await client.collectEventsCreate(
+      { sentAt: new Date().toISOString(), context: { library: LIBRARY }, events: batch },
+      init,
+    )
     return batch
   } catch (error) {
-    return error instanceof HTTPError ? batch : []
+    if (!(error instanceof HTTPError)) {
+      return []
+    }
+    if (batch.length > 1 && SPLIT_STATUSES.has(error.response.status)) {
+      const middle = Math.ceil(batch.length / 2)
+      const first = await submitBatch(client, batch.slice(0, middle), init)
+      if (first.length < middle) {
+        return first
+      }
+      return [...first, ...(await submitBatch(client, batch.slice(middle), init))]
+    }
+    return batch
   }
 }

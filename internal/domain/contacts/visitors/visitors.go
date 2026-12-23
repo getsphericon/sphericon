@@ -7,6 +7,7 @@ package visitors
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"strings"
 	"time"
 
@@ -21,12 +22,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/visitorbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -49,10 +50,24 @@ type CollectEventInput struct {
 	Action     string
 	Properties map[string]any
 	OccurredAt *time.Time
-	// ClientEventID is the client's own id for the event ("" = none). A repeat of an id
-	// in a Workspace is a no-op when any financial input agrees with the accepted fact.
+	// ClientEventID is the client's own id for the event: a repeat of an id in a Workspace is a no-op.
 	ClientEventID string
+	// Bytes is the size of the event as JSON.
+	Bytes int
 }
+
+// CollectInput is one batch of a tracker.
+type CollectInput struct {
+	Events []CollectEventInput
+	// SentAt is the client's clock as it sent the batch, against which an event's OccurredAt is an age.
+	SentAt time.Time
+	// MaxEventBytes is the most one event may measure.
+	MaxEventBytes int64
+}
+
+// maxActionLength is the most characters the action of a collected event has, as the contract says in
+// words: a bound there would refuse the whole batch for it.
+const maxActionLength = 255
 
 // ErrVisitorIDRequired refuses a Visitor id that is blank: there is no device to bind or collect
 // for.
@@ -141,70 +156,87 @@ var _ = db.Declare(
 	db.Fault(visitornamespace.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
 )
 
-// Collect refuses the whole batch when an event is outside the contract's bounds (its visitor id,
-// action or client event id), and with events.ErrRejected when one claims a reserved action:
-// delivery, consent and Contact lifecycle facts are the system's alone. Every Visitor of the batch
-// is marked seen at the one time the batch arrived.
-func (m *Module) Collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
+// Collect records each event of the batch on its own (ADR 0356) and says what became of each, in order.
+// An event is refused, and the others are not, when it is outside the contract's bounds (its visitor
+// id, action, client event id or size) and with events.ErrRejected when it claims a reserved action:
+// delivery, consent and Contact lifecycle facts are the system's alone. Any other error ends the batch
+// and is returned: the client sends all of it again, and the events recorded before are not repeated.
+// Every Visitor of the batch is marked seen at the one time the batch arrived.
+func (m *Module) Collect(ctx context.Context, s *ent.Scoped, in CollectInput) (batch.Result[struct{}], error) {
+	result := batch.Result[struct{}]{Items: make([]batch.Item[struct{}], len(in.Events))}
 	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
 	// Event after the one that failed is not stored either, so it counts as refused too.
-	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, len(evts), func(ctx context.Context) error {
-		return m.collect(ctx, s, evts)
+	err := eventintake.Intake(ctx, intakemetrics.TrackerEntry, len(in.Events), func(ctx context.Context) error {
+		c := collection{module: m, scoped: s, now: m.now(), in: in, resolved: map[string]Identity{}}
+		for i, evt := range in.Events {
+			err := c.record(trackingintake.At(ctx, i), evt)
+			switch {
+			case err == nil:
+			case eventintake.IntakeReason(err) == intakemetrics.ReasonFailed:
+				return &eventintake.PartialError{Done: i, Err: err}
+			default:
+				result.Items[i].Err = err
+				eventintake.RefuseEach(ctx, err)
+			}
+		}
+		return nil
 	})
+	return result, err
 }
 
-// collect is Collect without the counting. An error after some Events were taken in is a
-// eventintake.PartialError.
-func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEventInput) error {
-	now := m.now()
-	for _, evt := range evts {
-		if err := checkEvent(evt); err != nil {
-			return err
-		}
-		if systemevent.ReservedAction(evt.Action) {
-			return eventintake.CheckAction(evt.Action)
-		}
+// collection is one batch as it is recorded.
+type collection struct {
+	module *Module
+	scoped *ent.Scoped
+	now    time.Time
+	in     CollectInput
+	// resolved is the identified Visitors of the batch: it is mostly one device's, so the Contact found
+	// for one of its Events stands for the later ones.
+	resolved map[string]Identity
+}
+
+// record records evt in a transaction of its own.
+func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
+	if err := checkEvent(evt, c.in.MaxEventBytes); err != nil {
+		return err
 	}
-	collected := make([]*events.CollectedEvent, 0, len(evts))
-	for _, evt := range evts {
-		ev := &events.CollectedEvent{
-			WorkspaceID: s.WorkspaceID(), VisitorID: strings.TrimSpace(evt.VisitorID), Action: evt.Action,
-			Properties: evt.Properties, OccurredAt: lo.FromPtr(evt.OccurredAt),
-		}
-		if evt.ClientEventID != "" {
-			ev.DedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
-		}
-		collected = append(collected, ev)
+	ev := &events.CollectedEvent{
+		WorkspaceID: c.scoped.WorkspaceID(), VisitorID: strings.TrimSpace(evt.VisitorID), Action: evt.Action,
+		Properties: evt.Properties, OccurredAt: c.happened(evt.OccurredAt),
+		DedupID: events.DedupKey(events.SourceCollect, c.scoped.WorkspaceID(), evt.ClientEventID),
 	}
-	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its
-	// resolution stands for the batch's later Events of it.
-	resolved := map[string]Identity{}
-	for i, ev := range collected {
-		itemCtx := trackingintake.At(ctx, i)
-		visitorID := ev.VisitorID
-		if err := m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
-			return m.orders.AcceptIn(itemCtx, ts, ev, func(context.Context) error {
-				res, ok := resolved[visitorID]
-				if !ok {
-					var err error
-					if res, err = resolveIdentity(ctx, ts, Ref{VisitorID: visitorID}, now); err != nil {
-						return err
-					}
-					resolved[visitorID] = res
+	who, known := c.resolved[ev.VisitorID]
+	if err := c.module.bus.WithinCollectionTx(ctx, c.scoped, func(ts *ent.Scoped) error {
+		return c.module.orders.AcceptIn(ctx, ts, ev, func(context.Context) error {
+			if !known {
+				var err error
+				if who, err = resolveIdentity(ctx, ts, Ref{VisitorID: ev.VisitorID}, c.now); err != nil {
+					return err
 				}
-				ev.ContactID = res.ContactID
-				ev.SubjectID = res.SubjectID
-				ev.Email = res.Email
-				ev.Phone = res.Phone
-				trackingintake.Attribute(itemCtx, res.ContactID)
-				return nil
-			})
-		}); err != nil {
-			return &eventintake.PartialError{Done: i, Err: err}
-		}
-		trackingintake.Committed(itemCtx)
+			}
+			ev.ContactID, ev.SubjectID, ev.Email, ev.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
+			trackingintake.Attribute(ctx, who.ContactID)
+			return nil
+		})
+	}); err != nil {
+		return err
 	}
+	// Only a Contact is remembered: an Identify may bind an anonymous Visitor while its batch is recorded.
+	if who.ContactID != 0 {
+		c.resolved[ev.VisitorID] = who
+	}
+	trackingintake.Committed(ctx)
 	return nil
+}
+
+// happened is when an event the client dates at happened by the server's clock: the batch's receipt
+// less the event's age by the client's (ADR 0356). An event with no time, or one after it was sent,
+// happened as it was received.
+func (c *collection) happened(at *time.Time) time.Time {
+	if at == nil || at.After(c.in.SentAt) {
+		return c.now
+	}
+	return c.now.Add(-c.in.SentAt.Sub(*at))
 }
 
 // Identity is the Contact a device resolves to at event-ingest time. A
@@ -273,23 +305,27 @@ func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time)
 	}, nil
 }
 
-// checkEvent refuses a collected event outside the contract's bounds: its visitor id (VisitorID), its action
-// (visitorbounds.CollectEventAction) and its client event id when it has one (visitorbounds.ClientEventID).
-func checkEvent(evt CollectEventInput) error {
+// checkEvent refuses a collected event outside the contract's bounds: its size, its visitor id
+// (VisitorID), its action and its client event id (visitorbounds.ClientEventID). An action of the
+// system's is refused too.
+func checkEvent(evt CollectEventInput, maxBytes int64) error {
+	if int64(evt.Bytes) > maxBytes {
+		return &http.MaxBytesError{Limit: maxBytes}
+	}
 	if _, err := VisitorID(evt.VisitorID); err != nil {
 		return err
 	}
-	if err := validation.Length(fieldname.Action, evt.Action, visitorbounds.CollectEventActionMinLength, visitorbounds.CollectEventActionMaxLength); err != nil {
+	if err := validation.Length(fieldname.Action, evt.Action, 1, maxActionLength); err != nil {
 		return err
 	}
-	if evt.ClientEventID == "" {
-		return nil
+	if err := CheckClientEventID(evt.ClientEventID); err != nil {
+		return err
 	}
-	return CheckClientEventID(evt.ClientEventID)
+	return eventintake.CheckAction(evt.Action)
 }
 
-// CheckClientEventID validates a required client event id. Callers accepting events without
-// an id skip this check when the id is absent.
+// CheckClientEventID validates a required client event id. A caller accepting events without
+// an id skips this check when the id is absent.
 func CheckClientEventID(id string) error {
 	return validation.Length(fieldname.ClientEventID, id, visitorbounds.ClientEventIDMinLength, visitorbounds.ClientEventIDMaxLength)
 }

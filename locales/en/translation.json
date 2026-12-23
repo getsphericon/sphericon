@@ -4110,7 +4110,7 @@
       "websiteReceiving": "Receiving events",
       "webTagManager": "Google Tag Manager",
       "webTagManagerInstructions": "Create a Custom HTML tag in your website container and paste this snippet. Set it to fire once per page on the pages you want to track, then use Preview before publishing.",
-      "webVerify": "On a page with the snippet installed, grant consent if required, then run <code>window._omq.push(['track', 'setup.web_test'])</code> in your browser console and look for the event in Live Events.",
+      "webVerify": "On a page with the snippet installed, grant consent if required, then run <code>window._spq.push(['track', 'setup.web_test'])</code> in your browser console and look for the event in Live Events.",
       "workflowMapping": "From another application or workflow tool, send an authenticated POST request to the URL below. Map each customer's identifier to subjectId, the action name to action, and any extra data to properties. Use a unique Idempotency-Key for each batch and reuse it when retrying the same batch.",
       "workflows": "Workflow tools",
       "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
@@ -5025,7 +5025,7 @@
       "notRequired": "Tracking starts by default",
       "required": "Tracking waits for visitor consent"
     },
-    "trackingDescription": "Paste this snippet into the <head> of your site to install tracking and on-site forms. The script loads asynchronously, and you can queue commands with _omq.push before it loads.",
+    "trackingDescription": "Paste this snippet into the <head> of your site to install tracking and on-site forms. The script loads asynchronously, and you can queue commands with _spq.push before it loads.",
     "trackingDomain": {
       "cancelReplacement": "Cancel",
       "change": "Change",

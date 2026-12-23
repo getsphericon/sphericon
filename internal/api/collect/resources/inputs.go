@@ -3,6 +3,8 @@ package resources
 import (
 	"time"
 
+	"github.com/go-faster/jx"
+
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -19,7 +21,6 @@ import (
 // goverter:output:file ./inputs_gen.go
 // goverter:matchIgnoreCase
 // goverter:useZeroValueOnPointerInconsistency
-// goverter:extend clientEventIDIn
 // goverter:extend identityTokenIn
 // goverter:extend nilEmailPtrIn
 // goverter:extend nilPhonePtrIn
@@ -27,6 +28,7 @@ import (
 // goverter:extend timestampPtrIn
 type Inputs interface {
 	// goverter:map Properties | propertiesIn
+	// goverter:map . Bytes | bytesIn
 	Event(source collectapi.CollectEventInput) visitors.CollectEventInput
 
 	// goverter:useEmptyOnNil:slice
@@ -43,7 +45,14 @@ type Inputs interface {
 	LinkIdentity(source *collectapi.CollectLinkIdentityInput) visitoridentification.LinkIdentityInput
 }
 
-func clientEventIDIn(o collectapi.OptNilClientEventID) string        { return string(o.Or("")) }
+// bytesIn is the size of an Event as JSON; what the client chose of it, its properties, is raw and
+// counts as sent.
+func bytesIn(source collectapi.CollectEventInput) int {
+	e := &jx.Encoder{}
+	source.Encode(e)
+	return len(e.Bytes())
+}
+
 func identityTokenIn(o collectapi.OptNilIdentityToken) string        { return string(o.Or("")) }
 func nilEmailPtrIn(o collectapi.OptNilEmailAddress) *string          { return (*string)(o.Ptr()) }
 func nilPhonePtrIn(o collectapi.OptNilIdentifyPhone) *string         { return (*string)(o.Ptr()) }
@@ -52,8 +61,8 @@ func timestampPtrIn(o collectapi.OptNilTimestamp) *time.Time {
 	return convert.PtrVia(o, func(t collectapi.Timestamp) time.Time { return time.Time(t) })
 }
 
-// propertiesIn keeps each number of an Event's properties as the text that was sent, which the
-// amount of an Order Event is checked by.
+// propertiesIn keeps each number of an Event's properties as the text that was
+// sent, so an integer over 2^53 is stored whole.
 func propertiesIn(o collectapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
 func traitsIn(o collectapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }

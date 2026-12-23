@@ -2,7 +2,7 @@ import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
-import { collectClient, submitEvents } from './collectClient.ts'
+import { collectClient, LIBRARY, submitEvents } from './collectClient.ts'
 import type { CollectClient } from './collectClient.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
@@ -18,6 +18,8 @@ import { read, write } from './storage.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
+// A site may await its Identify, so one the instance does not take is given up this long after the call.
+const IDENTIFY_LIFETIME_MS = 30_000
 // The offline queue holds at most the Events one request may carry.
 const QUEUE_LIMIT = CollectEventsMaxItems
 
@@ -75,11 +77,20 @@ interface Runtime {
   /** The Events the collector has not settled, oldest first. */
   pendingEvents: CollectEventInput[]
   sending: boolean
+  identifying: boolean
+}
+
+interface PendingIdentify {
+  body: CollectIdentifyInput
+  /** Aborted when the page stops waiting for the Identify. */
+  expired: AbortController
+  /** Takes it out of the queue and resolves the site's call. */
+  settle: (landed: boolean) => void
 }
 
 declare global {
   interface Window {
-    _omq?: QueueCommand[]
+    _spq?: QueueCommand[]
   }
 }
 
@@ -110,11 +121,11 @@ function findConfigInQueue(commands: QueueCommand[]): TrackerConfig | null {
 }
 
 function visitorCookieName(collectKey: string): string {
-  return `om_vid_${collectKey}`
+  return `sph_vid_${collectKey}`
 }
 
 function eventQueueKey(collectKey: string): string {
-  return `om_q_${collectKey}`
+  return `sph_q_${collectKey}`
 }
 
 // newVisitorId starts a visitor of its own on this browser: a fresh id in the cookie.
@@ -191,6 +202,32 @@ async function sendBatch(runtime: Runtime): Promise<void> {
   flushSoon()
 }
 
+// The Identifies the collector has not settled, oldest first. They outlive a paused runtime, as Events
+// do, and are never stored: one may carry an Identity token.
+let pendingIdentifies: PendingIdentify[] = []
+
+// One Identify is out at a time, so one sent again never lands after a later one.
+async function sendIdentifies(runtime: Runtime): Promise<void> {
+  const [next] = pendingIdentifies
+  if (runtime.identifying || !next) {
+    return
+  }
+  const { signal } = runtime.requests
+  runtime.identifying = true
+  const landed = await runtime.client
+    .collectIdentifyCreate(next.body, { signal: AbortSignal.any([signal, next.expired.signal]) })
+    .then(() => true)
+    .catch(() => false)
+  runtime.identifying = false
+  // A paused runtime leaves it to the next one.
+  if (landed || !signal.aborted) {
+    next.settle(landed)
+  }
+  if (!signal.aborted) {
+    void sendIdentifies(runtime)
+  }
+}
+
 // The page's runtime while the tracker may send, null before it starts and while it is paused.
 let activeRuntime: Runtime | null = null
 let trackerConfig: TrackerConfig | null = null
@@ -253,6 +290,9 @@ function applySiteChoice(state: TrackerConsent): void {
   }
   if (state === 'denied') {
     suspendedEvents = undefined
+    for (const { settle } of pendingIdentifies) {
+      settle(false)
+    }
     identityToken = null
     linkIdentityToken = null
     resetOnResume = true
@@ -338,6 +378,7 @@ function resumeDelivery(): Runtime | null {
     requests: new AbortController(),
     pendingEvents: discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey)),
     sending: false,
+    identifying: false,
   }
   if (resetOnResume) {
     resetOnResume = false
@@ -349,6 +390,7 @@ function resumeDelivery(): Runtime | null {
   }
   activeRuntime = runtime
   flushSoon()
+  void sendIdentifies(runtime)
   presentLinkIdentityOnInteraction()
   return runtime
 }
@@ -382,14 +424,23 @@ function requestFlush(): void {
   }
 }
 
-function flushEventsOnPageHide(): void {
+// The page may not come back: every Identify leaves now, the one being sent too, since it may be
+// waiting for its next attempt. Sending one twice changes nothing.
+function flushOnPageHide(): void {
   cancelScheduledFlush()
   requestFlush()
+  if (!activeRuntime || Date.now() >= policyExpiresAt) {
+    return
+  }
+  const { client, requests } = activeRuntime
+  for (const { body } of pendingIdentifies) {
+    client.collectIdentifyOnce(body, { signal: requests.signal }).catch(() => undefined)
+  }
 }
 
 function enqueue(command: QueueCommand): void {
-  window._omq ??= []
-  Array.prototype.push.call(window._omq, command)
+  window._spq ??= []
+  Array.prototype.push.call(window._spq, command)
 }
 
 function deferCommand(command: DeferredCommand): boolean {
@@ -463,17 +514,17 @@ function processQueueCommand(command: QueueCommand): void {
 
 /**
  * Starts the tracker for this page. With Tracker consent it gives the browser a Visitor id and
- * sends eligible Events from `window._omq` and the durable queue. Start it once in the browser.
+ * sends eligible Events from `window._spq` and the durable queue. Start it once in the browser.
  *
  * @param config Where to send. Without it the tracker takes the `init` command queued on
- * `window._omq`, and without that it does not start.
+ * `window._spq`, and without that it does not start.
  */
 export function initTracking(config?: TrackerConfig, scriptOrigin?: string): void {
   if (!isBrowser || trackerConfig || previewPage) {
     return
   }
 
-  const initialQueue = Array.isArray(window._omq) ? [...window._omq] : []
+  const initialQueue = Array.isArray(window._spq) ? [...window._spq] : []
 
   const resolved = normalizeConfig(config) ?? findConfigInQueue(initialQueue)
 
@@ -484,15 +535,15 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   const preview = takeFormPreview()
   if (preview) {
     previewPage = true
-    window._omq = []
-    window._omq.push = () => 0
+    window._spq = []
+    window._spq.push = () => 0
     void loadFormPreview(formOrigin(resolved, scriptOrigin), resolved.collectKey, preview)
     return
   }
 
   trackerConfig = resolved
-  window._omq = []
-  window._omq.push = (...commands) => {
+  window._spq = []
+  window._spq.push = (...commands) => {
     for (const command of commands) {
       processQueueCommand(command)
     }
@@ -514,7 +565,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   }
   initializing = false
 
-  window.addEventListener('pagehide', flushEventsOnPageHide)
+  window.addEventListener('pagehide', flushOnPageHide)
   if (workspacePolicy === undefined) {
     configObserver = observeWorkspaceConfig(resolved, scriptOrigin, {
       apply: configureTrackerConsent,
@@ -612,7 +663,8 @@ function presentLinkIdentityOnInteraction(): void {
  * traits. Without an Identity token it is a claim, which fills only what the contact lacks; with
  * one your server signed it is proven. The tracker sends Identify only with Tracker consent.
  *
- * The returned promise always resolves. An Identify that fails is discarded.
+ * The returned promise always resolves, within half a minute. An Identify the instance cannot take
+ * now is sent again until then; one it refuses is discarded at once.
  */
 export async function identify(payload: IdentifyInput): Promise<void> {
   const runtime = runtimeForCommand(['identify', payload])
@@ -621,22 +673,30 @@ export async function identify(payload: IdentifyInput): Promise<void> {
   }
   identityToken = payload.identityToken ?? identityToken
 
-  // An identify is sent once: a failure is dropped, not retried.
-  const answer = await runtime.client
-    .collectIdentifyCreate(
-      {
-        visitorId: runtime.visitorId,
-        email: payload.email ?? null,
-        phone: payload.phone ?? null,
-        subjectId: payload.subjectId ?? null,
-        identityToken: payload.identityToken ?? null,
-        traits: payload.traits ?? null,
-        context: browserContext(),
-      },
-      { signal: runtime.requests.signal },
-    )
-    .catch(() => undefined)
-  if (answer && !runtime.requests.signal.aborted) {
+  const body: CollectIdentifyInput = {
+    visitorId: runtime.visitorId,
+    email: payload.email ?? null,
+    phone: payload.phone ?? null,
+    subjectId: payload.subjectId ?? null,
+    identityToken: payload.identityToken ?? null,
+    traits: payload.traits ?? null,
+    context: browserContext(),
+  }
+  const landed = await new Promise<boolean>((resolve) => {
+    const expired = new AbortController()
+    const settle = (result: boolean) => {
+      pendingIdentifies = pendingIdentifies.filter((pending) => pending.expired !== expired)
+      resolve(result)
+    }
+    // Once it is settled this changes nothing.
+    window.setTimeout(() => {
+      expired.abort()
+      settle(false)
+    }, IDENTIFY_LIFETIME_MS)
+    pendingIdentifies = [...pendingIdentifies, { body, expired, settle }]
+    void sendIdentifies(runtime)
+  })
+  if (landed && activeRuntime) {
     configObserver?.refreshAudience()
   }
 }
@@ -705,11 +765,12 @@ export async function telegramStartLink(): Promise<string | null> {
   }
 }
 
-// The browser's time zone and language: guesses the server uses only for a Contact that has none.
+// The browser's time zone and language are guesses the server uses only for a Contact that has none.
 function browserContext(): NonNullable<CollectIdentifyInput['context']> {
   return {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
     locale: navigator.language || null,
+    library: LIBRARY,
   }
 }
 
@@ -718,9 +779,13 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
  * when the page is hidden; an event the instance could not take is kept and sent again later.
  * The tracker accepts Events only with Tracker consent.
  *
- * @param action The event's name, e.g. `viewed_pricing`. Names starting with `email.`,
+ * @param action The event's name, e.g. `viewed_pricing`, at most 255 characters. Names starting with `email.`,
  * `marketing.` or `contact.` belong to Sphericon and are refused.
- * @param properties Any JSON object, kept as sent.
+ * @param properties Any JSON object, read as the call is made. An event whose properties are not JSON
+ * is reported to the page as an error and not sent.
+ *
+ * An order event such as `Order Completed` is an ordinary event here: the collect key is public, so
+ * orders and revenue are read only from what your server reports.
  */
 export function track(action: string, properties?: EventProperties): void {
   const runtime = runtimeForCommand(['track', action, properties])
@@ -728,11 +793,20 @@ export function track(action: string, properties?: EventProperties): void {
     return
   }
 
+  // Read now: a batch sent again carries what the site passed, and one Event that is not JSON would
+  // hold up all the others.
+  let sent: EventProperties
+  try {
+    sent = JSON.parse(JSON.stringify(properties ?? null))
+  } catch (error) {
+    window.reportError(error)
+    return
+  }
   configObserver?.track(action)
   const event: CollectEventInput = {
     visitorId: runtime.visitorId,
     action,
-    properties: properties ?? null,
+    properties: sent,
     occurredAt: new Date().toISOString(),
     clientEventId: uuid(),
   }

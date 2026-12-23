@@ -17,8 +17,8 @@ model CollectIdentifyInput {
   email?: EmailAddress | null;
 
   /** Phone number — an alias key, stored in E.164. A number without a country code is read with
-   * the `country` trait or the country of the contact the other keys find; one that does not
-   * parse is refused */
+   * the `country` trait or the country of the contact the other keys find. One that does not
+   * parse is left out when the call names another key, and refused when it is the only one */
   phone?: IdentifyPhone | null;
 
   subjectId?: IdentifySubjectId | null;
@@ -50,12 +50,13 @@ model CollectIdentifyContext {
 
   /** The browser's language, a BCP 47 tag */
   locale?: BrowserLocale | null;
+
+  library?: CollectLibrary | null;
 }
 
 // A bound of a value that may be null sits on a scalar of its own: OpenAPI 3.2 writes a bound on the
 // property beside its anyOf with null, where the server's decoder does not apply it (ADR 0222).
 
-@maxLength(32)
 scalar IdentifyPhone extends string;
 
 @maxLength(255)
@@ -71,14 +72,10 @@ scalar BrowserTimeZone extends string;
 @maxLength(35)
 scalar BrowserLocale extends string;
 
-model CollectOkResponse {
-  ok: true;
-}
-
 // An ingestion path: the tracker and the Telegram bot post to a fixed URL, with no resource id.  The routes of its operations extend it.
 @route("/identify")
 @tag("Collect")
 namespace CollectIdentify {
   @post
-  op create(@body body: CollectIdentifyInput): CollectOkResponse | Problem;
+  op create(@body body: CollectIdentifyInput): NoContentResponse | Problem;
 }

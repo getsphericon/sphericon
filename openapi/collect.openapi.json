@@ -14,10 +14,18 @@
     "/events": {
       "post": {
         "operationId": "CollectEvents_create",
+        "description": "Records up to 100 Events. The answer is `200` with a result per Event, in request order: an\nEvent that is refused (its action, or its size) does not affect the others. A request refused as\na whole records nothing: `400` for a body that is not of this shape or holds a NUL character\nanywhere, `413` for one over the batch's size. On `429` and `5xx` send the same Events again\nwith the same `clientEventId`s, after the `Retry-After` when there is one: what was recorded\nbefore the failure is not recorded twice.",
         "parameters": [],
         "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectEventsResult"
+                }
+              }
+            }
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -72,15 +80,8 @@
         "operationId": "CollectIdentify_create",
         "parameters": [],
         "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CollectOkResponse"
-                }
-              }
-            }
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
           },
           "default": {
             "description": "The answer of every request a surface refuses or fails (RFC 7807), whatever its status: the\nstatus is the response's and the body's `status`, and `code` tells apart the answers a client\nbranches on. A 429 (a rate limit, ADR 0025) and a 503 also carry `Retry-After` and, for the\nrate limit, the `RateLimit` and `RateLimit-Policy` headers of the IETF draft (ADR 0222), which a\nlimited operation's other answers carry too; the body's `retryAfter` is the wait for a client\nthat reads only the body. Every operation declares it, as the `default` response (ADR 0103).",
@@ -331,7 +332,7 @@
       },
       "CollectEventInput": {
         "type": "object",
-        "required": ["visitorId", "action"],
+        "required": ["visitorId", "action", "clientEventId"],
         "properties": {
           "visitorId": {
             "type": "string",
@@ -340,20 +341,12 @@
           },
           "action": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 255,
-            "description": "The customer's own action; one in the namespace of a System event is\nrefused. An order event (`Order Completed` and the rest) is an ordinary Event here: the\ncollect key is public, so Orders and revenue are read only from what the shop's server\nreports over the external API or an Event source"
+            "description": "The customer's own action, 1 to 255 characters; one in the namespace of a System event is\nrefused. An order event (`Order Completed` and the rest) is an ordinary Event here: the\ncollect key is public, so Orders and revenue are read only from what the shop's server\nreports over the external API, an Event source or a Connection",
+            "x-untrusted": true
           },
           "clientEventId": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ClientEventId"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Generate one ID per Event and reuse it on retries to this intake in the same Workspace: a\nrepeat is not recorded again. Events without an ID are recorded individually"
+            "$ref": "#/components/schemas/ClientEventId",
+            "description": "Generate one ID per Event and reuse it whenever the Event is sent again: a repeat in the same\nWorkspace is accepted and not recorded again"
           },
           "properties": {
             "anyOf": [
@@ -363,7 +356,9 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Any JSON object, kept as sent",
+            "x-untrusted": true
           },
           "occurredAt": {
             "anyOf": [
@@ -373,14 +368,77 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When the Event happened, by the client's clock. The server reads it as an age against\n`sentAt`; left out, or later than `sentAt`, the Event happened when it was received"
           }
         }
       },
+      "CollectEventResult": {
+        "type": "object",
+        "required": ["index", "status", "error"],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Zero-based position of the Event in the request"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CollectEventStatus",
+            "description": "`accepted` when the Event is recorded or repeats a recorded one; `failed` when it is refused\nfor good, and sending it again is refused again"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why a `failed` Event was refused, shaped like the problem the Event alone would have been\nanswered with; its pointers are into the request (`/events/1/action`). Null when accepted"
+          }
+        },
+        "description": "What became of one Event of the batch"
+      },
+      "CollectEventStatus": {
+        "type": "string",
+        "enum": ["accepted", "failed"],
+        "description": "Outcome of one Event of a batch"
+      },
+      "CollectEventsContext": {
+        "type": "object",
+        "properties": {
+          "library": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectLibrary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "What is true of every Event of a batch"
+      },
       "CollectEventsInput": {
         "type": "object",
-        "required": ["events"],
+        "required": ["sentAt", "events"],
         "properties": {
+          "sentAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The client's clock as this request is sent, set again on every attempt. An Event is recorded at\nthe server's time of receipt less its age, `sentAt` less `occurredAt`, so a clock that is wrong\nmoves no Event and none is in the future"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectEventsContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "events": {
             "type": "array",
             "items": {
@@ -389,6 +447,20 @@
             "maxItems": 100
           }
         }
+      },
+      "CollectEventsResult": {
+        "type": "object",
+        "required": ["results"],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CollectEventResult"
+            },
+            "description": "One result per Event, in request order"
+          }
+        },
+        "description": "What became of every Event of the batch"
       },
       "CollectIdentifyContext": {
         "type": "object",
@@ -414,6 +486,16 @@
               }
             ],
             "description": "The browser's language, a BCP 47 tag"
+          },
+          "library": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectLibrary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "description": "The browser's own settings, sent by the tracker with an identify"
@@ -446,7 +528,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phone number — an alias key, stored in E.164. A number without a country code is read with\nthe `country` trait or the country of the contact the other keys find; one that does not\nparse is refused"
+            "description": "Phone number — an alias key, stored in E.164. A number without a country code is read with\nthe `country` trait or the country of the contact the other keys find. One that does not\nparse is left out when the call names another key, and refused when it is the only one"
           },
           "subjectId": {
             "anyOf": [
@@ -494,6 +576,23 @@
         },
         "description": "An identify claims who the visitor is: it finds or creates the contact by its keys, but gives a\ncontact that exists no key it lacks and replaces none of its values, and binds the visitor only\nwhile it belongs to no other contact. With an identity token it is proven: the token's keys are\nthe contact's, it replaces values, moves the visitor and hands the contact the chats the visitor\nstarted. To change the address of a person the token's `sub` finds, sign the new `email` (or\n`phone`) in the token: the contact takes it and its opt-outs follow it. A new address another\ncontact holds is left out, and the rest of the identify is written"
       },
+      "CollectLibrary": {
+        "type": "object",
+        "required": ["name", "version"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "description": "The code that sent a request, so that an Instance can tell an old caller from a new one"
+      },
       "CollectLinkIdentityInput": {
         "type": "object",
         "required": ["visitorId", "token"],
@@ -512,16 +611,6 @@
           }
         },
         "description": "A Link identity token the tracker found on the page's address (ADR 0160), presented with the\nvisitor on the person's first interaction with the page"
-      },
-      "CollectOkResponse": {
-        "type": "object",
-        "required": ["ok"],
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "enum": [true]
-          }
-        }
       },
       "CollectTelegramStartLink": {
         "type": "object",
@@ -628,8 +717,7 @@
         }
       },
       "IdentifyPhone": {
-        "type": "string",
-        "maxLength": 32
+        "type": "string"
       },
       "IdentifySubjectId": {
         "type": "string",
@@ -697,20 +785,16 @@
           "invalid_request",
           "invalid_reference",
           "unauthorized",
-          "license_required",
           "forbidden",
           "not_found",
           "invalid_state",
-          "gone",
           "payload_too_large",
           "rate_limited",
           "internal_error",
           "unavailable",
           "required",
           "invalid_type",
-          "invalid_value",
-          "unknown_property",
-          "migrations_pending"
+          "invalid_value"
         ],
         "description": "The error catalog (ADR 0222): the machine-readable reason a client branches on, beyond the\nHTTP status. Every problem carries one `code`, and so does each of its field errors. Within an\nAPI version the catalog only grows: a client treats a value it does not know as the generic code\nof the problem's status.",
         "x-statuses": [
@@ -729,11 +813,6 @@
             "generic": true
           },
           {
-            "code": "license_required",
-            "status": 402,
-            "generic": true
-          },
-          {
             "code": "forbidden",
             "status": 403,
             "generic": true
@@ -746,11 +825,6 @@
           {
             "code": "invalid_state",
             "status": 409,
-            "generic": true
-          },
-          {
-            "code": "gone",
-            "status": 410,
             "generic": true
           },
           {

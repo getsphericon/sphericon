@@ -45519,7 +45519,7 @@
             "description": "One point per Report day of the current period, oldest first, zero-filled"
           }
         },
-        "description": "The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order Completed sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero."
+        "description": "The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero."
       },
       "SiteAnalyticsRevenuePeriod": {
         "type": "object",
@@ -53946,7 +53946,7 @@
                 "type": "null"
               }
             ],
-            "description": "The Reporting currency; the currency of the first Order Completed unless an Owner or Admin\nchooses one, and null with no figure shown before either"
+            "description": "The Reporting currency; the currency of the first Order unless an Owner or Admin\nchooses one, and null with no figure shown before either"
           },
           "attributionWindowDays": {
             "$ref": "#/components/schemas/AttributionWindowDays",

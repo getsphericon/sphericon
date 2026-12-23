@@ -12,7 +12,7 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 import { TrackerConsentSetting, TrackerSetup } from './WebsiteTracking.tsx'
 
 // The identify a signed-in page sends: the token is what the site's server signs with the secret.
-const IDENTIFY_SNIPPET = `_omq.push(['identify', { identityToken: '<the token your server signs>' }]);`
+const IDENTIFY_SNIPPET = `_spq.push(['identify', { identityToken: '<the token your server signs>' }]);`
 
 export function WebsiteSourcePage() {
   const { workspaceId } = websiteRoute.useParams()

@@ -128,7 +128,7 @@ export default defineConfig({
     // The only disabled rule: tsconfig uses jsx "react-jsx" (automatic runtime), where
     // importing React in scope is unnecessary; oxlint has no option to detect this.
     'react/react-in-jsx-scope': 'off',
-    'eslint/no-underscore-dangle': ['error', { allow: ['_omq'] }],
+    'eslint/no-underscore-dangle': ['error', { allow: ['_spq'] }],
     'import/no-unassigned-import': ['error', { allow: ['**/*.css', '**/i18n.ts'] }],
     'react/forbid-dom-props': ['error', { forbid: ['style', 'className'] }],
     // A component is styled through Mantine props. A third-party component that takes none gets a

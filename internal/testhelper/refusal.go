@@ -7,7 +7,10 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -132,6 +135,28 @@ func RecordEvents(ctx context.Context, c *externalapi.Client, req *externalapi.R
 	for i := range res.Results {
 		if failure, ok := res.Results[i].Error.Get(); ok {
 			return &externalapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: int(failure.Status.Or(0)), Response: failure}
+		}
+	}
+	return nil
+}
+
+// CollectEvents sends req to POST /collect/events as a tracker does, sent now and each Event with an id
+// of its own when it names none, and returns the problem of the first failed item as RecordEvents does.
+func CollectEvents(ctx context.Context, c *collectapi.Client, req *collectapi.CollectEventsInput) error {
+	sent := *req
+	sent.SentAt = collectapi.Timestamp(time.Now())
+	sent.Events = lo.Map(req.Events, func(e collectapi.CollectEventInput, _ int) collectapi.CollectEventInput {
+		e.ClientEventID = lo.CoalesceOrEmpty(e.ClientEventID, collectapi.ClientEventID(uuid.NewString()))
+		return e
+	})
+	// test writes: each caller asserts its refusal, or the Event it records
+	res, err := c.CollectEventsCreate(ctx, &sent)
+	if err != nil {
+		return err
+	}
+	for i := range res.Results {
+		if failure, ok := res.Results[i].Error.Get(); ok {
+			return &collectapi.ProblemDetailsStatusCodeWithHeaders{StatusCode: int(failure.Status.Or(0)), Response: failure}
 		}
 	}
 	return nil

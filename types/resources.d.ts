@@ -4020,7 +4020,7 @@ export default interface Resources {
         "webMethod": "Web installation method",
         "webTagManager": "Google Tag Manager",
         "webTagManagerInstructions": "Create a Custom HTML tag in your website container and paste this snippet. Set it to fire once per page on the pages you want to track, then use Preview before publishing.",
-        "webVerify": "On a page with the snippet installed, grant consent if required, then run <code>window._omq.push(['track', 'setup.web_test'])</code> in your browser console and look for the event in Live Events.",
+        "webVerify": "On a page with the snippet installed, grant consent if required, then run <code>window._spq.push(['track', 'setup.web_test'])</code> in your browser console and look for the event in Live Events.",
         "website": "Website",
         "websiteAndApps": "Websites and apps",
         "websiteAuthentication": "Website tracking uses a public collect key to route events to this Workspace. Anyone who can load the snippet can read the key. Verifying a visitor’s identity requires separate proof, such as a signed identity token from your server.",
@@ -4926,7 +4926,7 @@ export default interface Resources {
         "notRequired": "Tracking starts by default",
         "required": "Tracking waits for visitor consent"
       },
-      "trackingDescription": "Paste this snippet into the <head> of your site to install tracking and on-site forms. The script loads asynchronously, and you can queue commands with _omq.push before it loads.",
+      "trackingDescription": "Paste this snippet into the <head> of your site to install tracking and on-site forms. The script loads asynchronously, and you can queue commands with _spq.push before it loads.",
       "trackingDomain": {
         "cancelReplacement": "Cancel",
         "change": "Change",

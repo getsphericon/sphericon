@@ -409,7 +409,7 @@ model SiteAnalyticsRevenuePeriod {
 
 /** The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the
  * sum of Order Movements over the range and over the period just before it, both in the Reporting
- * currency. Until the first Order Completed sets that currency, or an Owner or Admin chooses it,
+ * currency. Until the first Order sets that currency, or an Owner or Admin chooses it,
  * `reportingCurrency` is null and every figure is zero. */
 model SiteAnalyticsRevenue {
   /** The Reporting currency, null until the first Order or an Owner or Admin sets it */

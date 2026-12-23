@@ -48,15 +48,19 @@ type ClientEventID string
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
 	VisitorID string `json:"visitorId"`
-	// The customer's own action; one in the namespace of a System event is refused. An order event
-	// (`Order Completed` and the rest) is an ordinary Event here: the collect key is public, so Orders and
-	// revenue are read only from what the shop's server reports over the external API or an Event source.
+	// The customer's own action, 1 to 255 characters; one in the namespace of a System event is refused.
+	// An order event (`Order Completed` and the rest) is an ordinary Event here: the collect key is
+	// public, so Orders and revenue are read only from what the shop's server reports over the external
+	// API, an Event source or a Connection.
 	Action string `json:"action"`
-	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace: a repeat is
-	// not recorded again. Events without an ID are recorded individually.
-	ClientEventID OptNilClientEventID `json:"clientEventId"`
-	Properties    OptNilJSONObject    `json:"properties"`
-	OccurredAt    OptNilTimestamp     `json:"occurredAt"`
+	// Generate one ID per Event and reuse it whenever the Event is sent again: a repeat in the same
+	// Workspace is accepted and not recorded again.
+	ClientEventID ClientEventID `json:"clientEventId"`
+	// Any JSON object, kept as sent.
+	Properties OptNilJSONObject `json:"properties"`
+	// When the Event happened, by the client's clock. The server reads it as an age against `sentAt`; left
+	// out, or later than `sentAt`, the Event happened when it was received.
+	OccurredAt OptNilTimestamp `json:"occurredAt"`
 }
 
 // GetVisitorID returns the value of VisitorID.
@@ -70,7 +74,7 @@ func (s *CollectEventInput) GetAction() string {
 }
 
 // GetClientEventID returns the value of ClientEventID.
-func (s *CollectEventInput) GetClientEventID() OptNilClientEventID {
+func (s *CollectEventInput) GetClientEventID() ClientEventID {
 	return s.ClientEventID
 }
 
@@ -95,7 +99,7 @@ func (s *CollectEventInput) SetAction(val string) {
 }
 
 // SetClientEventID sets the value of ClientEventID.
-func (s *CollectEventInput) SetClientEventID(val OptNilClientEventID) {
+func (s *CollectEventInput) SetClientEventID(val ClientEventID) {
 	s.ClientEventID = val
 }
 
@@ -109,12 +113,126 @@ func (s *CollectEventInput) SetOccurredAt(val OptNilTimestamp) {
 	s.OccurredAt = val
 }
 
-// CollectEventsCreateNoContent is response for CollectEventsCreate operation.
-type CollectEventsCreateNoContent struct{}
+// What became of one Event of the batch.
+// Ref: #/components/schemas/CollectEventResult
+type CollectEventResult struct {
+	// Zero-based position of the Event in the request.
+	Index int32 `json:"index"`
+	// `accepted` when the Event is recorded or repeats a recorded one; `failed` when it is refused for
+	// good, and sending it again is refused again.
+	Status CollectEventStatus `json:"status"`
+	// Why a `failed` Event was refused, shaped like the problem the Event alone would have been answered
+	// with; its pointers are into the request (`/events/1/action`). Null when accepted.
+	Error NilProblemDetails `json:"error"`
+}
+
+// GetIndex returns the value of Index.
+func (s *CollectEventResult) GetIndex() int32 {
+	return s.Index
+}
+
+// GetStatus returns the value of Status.
+func (s *CollectEventResult) GetStatus() CollectEventStatus {
+	return s.Status
+}
+
+// GetError returns the value of Error.
+func (s *CollectEventResult) GetError() NilProblemDetails {
+	return s.Error
+}
+
+// SetIndex sets the value of Index.
+func (s *CollectEventResult) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetStatus sets the value of Status.
+func (s *CollectEventResult) SetStatus(val CollectEventStatus) {
+	s.Status = val
+}
+
+// SetError sets the value of Error.
+func (s *CollectEventResult) SetError(val NilProblemDetails) {
+	s.Error = val
+}
+
+// Outcome of one Event of a batch.
+// Ref: #/components/schemas/CollectEventStatus
+type CollectEventStatus string
+
+const (
+	CollectEventStatusAccepted CollectEventStatus = "accepted"
+	CollectEventStatusFailed   CollectEventStatus = "failed"
+)
+
+// AllValues returns all CollectEventStatus values.
+func (CollectEventStatus) AllValues() []CollectEventStatus {
+	return []CollectEventStatus{
+		CollectEventStatusAccepted,
+		CollectEventStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CollectEventStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case CollectEventStatusAccepted:
+		return []byte(s), nil
+	case CollectEventStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CollectEventStatus) UnmarshalText(data []byte) error {
+	switch CollectEventStatus(data) {
+	case CollectEventStatusAccepted:
+		*s = CollectEventStatusAccepted
+		return nil
+	case CollectEventStatusFailed:
+		*s = CollectEventStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What is true of every Event of a batch.
+// Ref: #/components/schemas/CollectEventsContext
+type CollectEventsContext struct {
+	Library OptNilCollectLibrary `json:"library"`
+}
+
+// GetLibrary returns the value of Library.
+func (s *CollectEventsContext) GetLibrary() OptNilCollectLibrary {
+	return s.Library
+}
+
+// SetLibrary sets the value of Library.
+func (s *CollectEventsContext) SetLibrary(val OptNilCollectLibrary) {
+	s.Library = val
+}
 
 // Ref: #/components/schemas/CollectEventsInput
 type CollectEventsInput struct {
-	Events []CollectEventInput `json:"events"`
+	// The client's clock as this request is sent, set again on every attempt. An Event is recorded at the
+	// server's time of receipt less its age, `sentAt` less `occurredAt`, so a clock that is wrong moves no
+	// Event and none is in the future.
+	SentAt  Timestamp                  `json:"sentAt"`
+	Context OptNilCollectEventsContext `json:"context"`
+	Events  []CollectEventInput        `json:"events"`
+}
+
+// GetSentAt returns the value of SentAt.
+func (s *CollectEventsInput) GetSentAt() Timestamp {
+	return s.SentAt
+}
+
+// GetContext returns the value of Context.
+func (s *CollectEventsInput) GetContext() OptNilCollectEventsContext {
+	return s.Context
 }
 
 // GetEvents returns the value of Events.
@@ -122,9 +240,36 @@ func (s *CollectEventsInput) GetEvents() []CollectEventInput {
 	return s.Events
 }
 
+// SetSentAt sets the value of SentAt.
+func (s *CollectEventsInput) SetSentAt(val Timestamp) {
+	s.SentAt = val
+}
+
+// SetContext sets the value of Context.
+func (s *CollectEventsInput) SetContext(val OptNilCollectEventsContext) {
+	s.Context = val
+}
+
 // SetEvents sets the value of Events.
 func (s *CollectEventsInput) SetEvents(val []CollectEventInput) {
 	s.Events = val
+}
+
+// What became of every Event of the batch.
+// Ref: #/components/schemas/CollectEventsResult
+type CollectEventsResult struct {
+	// One result per Event, in request order.
+	Results []CollectEventResult `json:"results"`
+}
+
+// GetResults returns the value of Results.
+func (s *CollectEventsResult) GetResults() []CollectEventResult {
+	return s.Results
+}
+
+// SetResults sets the value of Results.
+func (s *CollectEventsResult) SetResults(val []CollectEventResult) {
+	s.Results = val
 }
 
 // The browser's own settings, sent by the tracker with an identify.
@@ -133,7 +278,8 @@ type CollectIdentifyContext struct {
 	// The browser's IANA time zone.
 	TimeZone OptNilBrowserTimeZone `json:"timeZone"`
 	// The browser's language, a BCP 47 tag.
-	Locale OptNilBrowserLocale `json:"locale"`
+	Locale  OptNilBrowserLocale  `json:"locale"`
+	Library OptNilCollectLibrary `json:"library"`
 }
 
 // GetTimeZone returns the value of TimeZone.
@@ -146,6 +292,11 @@ func (s *CollectIdentifyContext) GetLocale() OptNilBrowserLocale {
 	return s.Locale
 }
 
+// GetLibrary returns the value of Library.
+func (s *CollectIdentifyContext) GetLibrary() OptNilCollectLibrary {
+	return s.Library
+}
+
 // SetTimeZone sets the value of TimeZone.
 func (s *CollectIdentifyContext) SetTimeZone(val OptNilBrowserTimeZone) {
 	s.TimeZone = val
@@ -155,6 +306,14 @@ func (s *CollectIdentifyContext) SetTimeZone(val OptNilBrowserTimeZone) {
 func (s *CollectIdentifyContext) SetLocale(val OptNilBrowserLocale) {
 	s.Locale = val
 }
+
+// SetLibrary sets the value of Library.
+func (s *CollectIdentifyContext) SetLibrary(val OptNilCollectLibrary) {
+	s.Library = val
+}
+
+// CollectIdentifyCreateNoContent is response for CollectIdentifyCreate operation.
+type CollectIdentifyCreateNoContent struct{}
 
 // An identify claims who the visitor is: it finds or creates the contact by its keys, but gives a
 // contact that exists no key it lacks and replaces none of its values, and binds the visitor only
@@ -168,8 +327,8 @@ type CollectIdentifyInput struct {
 	VisitorID string             `json:"visitorId"`
 	Email     OptNilEmailAddress `json:"email"`
 	// Phone number — an alias key, stored in E.164. A number without a country code is read with the
-	// `country` trait or the country of the contact the other keys find; one that does not parse is
-	// refused.
+	// `country` trait or the country of the contact the other keys find. One that does not parse is left
+	// out when the call names another key, and refused when it is the only one.
 	Phone     OptNilIdentifyPhone     `json:"phone"`
 	SubjectID OptNilIdentifySubjectID `json:"subjectId"`
 	// An identity token: a JWT the site's server signs with HS256 under the workspace's identity secret,
@@ -260,6 +419,33 @@ func (s *CollectIdentifyInput) SetContext(val OptNilCollectIdentifyContext) {
 	s.Context = val
 }
 
+// The code that sent a request, so that an Instance can tell an old caller from a new one.
+// Ref: #/components/schemas/CollectLibrary
+type CollectLibrary struct {
+	Name    string `json:"name"`
+	Version string `json:"version"`
+}
+
+// GetName returns the value of Name.
+func (s *CollectLibrary) GetName() string {
+	return s.Name
+}
+
+// GetVersion returns the value of Version.
+func (s *CollectLibrary) GetVersion() string {
+	return s.Version
+}
+
+// SetName sets the value of Name.
+func (s *CollectLibrary) SetName(val string) {
+	s.Name = val
+}
+
+// SetVersion sets the value of Version.
+func (s *CollectLibrary) SetVersion(val string) {
+	s.Version = val
+}
+
 // CollectLinkIdentitiesCreateNoContent is response for CollectLinkIdentitiesCreate operation.
 type CollectLinkIdentitiesCreateNoContent struct{}
 
@@ -291,34 +477,6 @@ func (s *CollectLinkIdentityInput) SetVisitorID(val string) {
 // SetToken sets the value of Token.
 func (s *CollectLinkIdentityInput) SetToken(val string) {
 	s.Token = val
-}
-
-// Ref: #/components/schemas/CollectOkResponse
-type CollectOkResponse struct {
-	Ok CollectOkResponseOk `json:"ok"`
-}
-
-// GetOk returns the value of Ok.
-func (s *CollectOkResponse) GetOk() CollectOkResponseOk {
-	return s.Ok
-}
-
-// SetOk sets the value of Ok.
-func (s *CollectOkResponse) SetOk(val CollectOkResponseOk) {
-	s.Ok = val
-}
-
-type CollectOkResponseOk bool
-
-const (
-	CollectOkResponseOkTrue CollectOkResponseOk = true
-)
-
-// AllValues returns all CollectOkResponseOk values.
-func (CollectOkResponseOk) AllValues() []CollectOkResponseOk {
-	return []CollectOkResponseOk{
-		CollectOkResponseOkTrue,
-	}
 }
 
 // CollectOnsiteFormObservationsCreateNoContent is response for CollectOnsiteFormObservationsCreate operation.
@@ -548,6 +706,72 @@ func (s *JSONObject) init() JSONObject {
 		*s = m
 	}
 	return m
+}
+
+// NewNilProblemDetails returns new NilProblemDetails with value set to v.
+func NewNilProblemDetails(v ProblemDetails) NilProblemDetails {
+	return NilProblemDetails{
+		Value: v,
+	}
+}
+
+// NilProblemDetails is nullable ProblemDetails.
+type NilProblemDetails struct {
+	Value ProblemDetails
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilProblemDetails) SetTo(v ProblemDetails) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilProblemDetails) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilProblemDetails) SetToNull() {
+	o.Null = true
+	var v ProblemDetails
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilProblemDetails) Get() (v ProblemDetails, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilProblemDetails) Or(d ProblemDetails) ProblemDetails {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilProblemDetailsFromPtr returns new NilProblemDetails with value set to *v.
+//
+// A nil v is null.
+func NewNilProblemDetailsFromPtr(v *ProblemDetails) NilProblemDetails {
+	if v == nil {
+		return NilProblemDetails{
+			Null: true,
+		}
+	}
+	return NewNilProblemDetails(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilProblemDetails) Ptr() *ProblemDetails {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // Ref: #/components/schemas/OnsiteFormObservationDevice
@@ -1161,57 +1385,57 @@ func (o OptNilBrowserTimeZone) Ptr() *BrowserTimeZone {
 	return &v
 }
 
-// NewOptNilClientEventID returns new OptNilClientEventID with value set to v.
-func NewOptNilClientEventID(v ClientEventID) OptNilClientEventID {
-	return OptNilClientEventID{
+// NewOptNilCollectEventsContext returns new OptNilCollectEventsContext with value set to v.
+func NewOptNilCollectEventsContext(v CollectEventsContext) OptNilCollectEventsContext {
+	return OptNilCollectEventsContext{
 		Value: v,
 		Set:   true,
 	}
 }
 
-// OptNilClientEventID is optional nullable ClientEventID.
-type OptNilClientEventID struct {
-	Value ClientEventID
+// OptNilCollectEventsContext is optional nullable CollectEventsContext.
+type OptNilCollectEventsContext struct {
+	Value CollectEventsContext
 	Set   bool
 	Null  bool
 }
 
-// IsSet returns true if OptNilClientEventID was set.
-func (o OptNilClientEventID) IsSet() bool { return o.Set }
+// IsSet returns true if OptNilCollectEventsContext was set.
+func (o OptNilCollectEventsContext) IsSet() bool { return o.Set }
 
 // Reset unsets value.
-func (o *OptNilClientEventID) Reset() {
-	var v ClientEventID
+func (o *OptNilCollectEventsContext) Reset() {
+	var v CollectEventsContext
 	o.Value = v
 	o.Set = false
 	o.Null = false
 }
 
 // SetTo sets value to v.
-func (o *OptNilClientEventID) SetTo(v ClientEventID) {
+func (o *OptNilCollectEventsContext) SetTo(v CollectEventsContext) {
 	o.Set = true
 	o.Null = false
 	o.Value = v
 }
 
 // IsNull returns true if value is Null.
-func (o OptNilClientEventID) IsNull() bool { return o.Null }
+func (o OptNilCollectEventsContext) IsNull() bool { return o.Null }
 
 // SetToNull sets value to null.
-func (o *OptNilClientEventID) SetToNull() {
+func (o *OptNilCollectEventsContext) SetToNull() {
 	o.Set = true
 	o.Null = true
-	var v ClientEventID
+	var v CollectEventsContext
 	o.Value = v
 }
 
 // IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
-func (o OptNilClientEventID) IsEmpty() bool {
+func (o OptNilCollectEventsContext) IsEmpty() bool {
 	return !o.Set && !o.Null
 }
 
 // Get returns value and boolean that denotes whether value was set.
-func (o OptNilClientEventID) Get() (v ClientEventID, ok bool) {
+func (o OptNilCollectEventsContext) Get() (v CollectEventsContext, ok bool) {
 	if o.Null {
 		return v, false
 	}
@@ -1222,29 +1446,29 @@ func (o OptNilClientEventID) Get() (v ClientEventID, ok bool) {
 }
 
 // Or returns value if set, or given parameter if does not.
-func (o OptNilClientEventID) Or(d ClientEventID) ClientEventID {
+func (o OptNilCollectEventsContext) Or(d CollectEventsContext) CollectEventsContext {
 	if v, ok := o.Get(); ok {
 		return v
 	}
 	return d
 }
 
-// NewOptNilClientEventIDFromPtr returns new OptNilClientEventID with value set to *v.
+// NewOptNilCollectEventsContextFromPtr returns new OptNilCollectEventsContext with value set to *v.
 //
 // A nil v is an explicit null: the result is set and null. Use the zero
-// OptNilClientEventID for a value omitted from the payload.
-func NewOptNilClientEventIDFromPtr(v *ClientEventID) OptNilClientEventID {
+// OptNilCollectEventsContext for a value omitted from the payload.
+func NewOptNilCollectEventsContextFromPtr(v *CollectEventsContext) OptNilCollectEventsContext {
 	if v == nil {
-		return OptNilClientEventID{
+		return OptNilCollectEventsContext{
 			Set:  true,
 			Null: true,
 		}
 	}
-	return NewOptNilClientEventID(*v)
+	return NewOptNilCollectEventsContext(*v)
 }
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
-func (o OptNilClientEventID) Ptr() *ClientEventID {
+func (o OptNilCollectEventsContext) Ptr() *CollectEventsContext {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -1336,6 +1560,97 @@ func NewOptNilCollectIdentifyContextFromPtr(v *CollectIdentifyContext) OptNilCol
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilCollectIdentifyContext) Ptr() *CollectIdentifyContext {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilCollectLibrary returns new OptNilCollectLibrary with value set to v.
+func NewOptNilCollectLibrary(v CollectLibrary) OptNilCollectLibrary {
+	return OptNilCollectLibrary{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilCollectLibrary is optional nullable CollectLibrary.
+type OptNilCollectLibrary struct {
+	Value CollectLibrary
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilCollectLibrary was set.
+func (o OptNilCollectLibrary) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilCollectLibrary) Reset() {
+	var v CollectLibrary
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilCollectLibrary) SetTo(v CollectLibrary) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilCollectLibrary) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilCollectLibrary) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v CollectLibrary
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilCollectLibrary) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilCollectLibrary) Get() (v CollectLibrary, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilCollectLibrary) Or(d CollectLibrary) CollectLibrary {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilCollectLibraryFromPtr returns new OptNilCollectLibrary with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilCollectLibrary for a value omitted from the payload.
+func NewOptNilCollectLibraryFromPtr(v *CollectLibrary) OptNilCollectLibrary {
+	if v == nil {
+		return OptNilCollectLibrary{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilCollectLibrary(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilCollectLibrary) Ptr() *CollectLibrary {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -2027,23 +2342,19 @@ func (o OptString) Ptr() *string {
 type ProblemCode string
 
 const (
-	ProblemCodeInvalidRequest    ProblemCode = "invalid_request"
-	ProblemCodeInvalidReference  ProblemCode = "invalid_reference"
-	ProblemCodeUnauthorized      ProblemCode = "unauthorized"
-	ProblemCodeLicenseRequired   ProblemCode = "license_required"
-	ProblemCodeForbidden         ProblemCode = "forbidden"
-	ProblemCodeNotFound          ProblemCode = "not_found"
-	ProblemCodeInvalidState      ProblemCode = "invalid_state"
-	ProblemCodeGone              ProblemCode = "gone"
-	ProblemCodePayloadTooLarge   ProblemCode = "payload_too_large"
-	ProblemCodeRateLimited       ProblemCode = "rate_limited"
-	ProblemCodeInternalError     ProblemCode = "internal_error"
-	ProblemCodeUnavailable       ProblemCode = "unavailable"
-	ProblemCodeRequired          ProblemCode = "required"
-	ProblemCodeInvalidType       ProblemCode = "invalid_type"
-	ProblemCodeInvalidValue      ProblemCode = "invalid_value"
-	ProblemCodeUnknownProperty   ProblemCode = "unknown_property"
-	ProblemCodeMigrationsPending ProblemCode = "migrations_pending"
+	ProblemCodeInvalidRequest   ProblemCode = "invalid_request"
+	ProblemCodeInvalidReference ProblemCode = "invalid_reference"
+	ProblemCodeUnauthorized     ProblemCode = "unauthorized"
+	ProblemCodeForbidden        ProblemCode = "forbidden"
+	ProblemCodeNotFound         ProblemCode = "not_found"
+	ProblemCodeInvalidState     ProblemCode = "invalid_state"
+	ProblemCodePayloadTooLarge  ProblemCode = "payload_too_large"
+	ProblemCodeRateLimited      ProblemCode = "rate_limited"
+	ProblemCodeInternalError    ProblemCode = "internal_error"
+	ProblemCodeUnavailable      ProblemCode = "unavailable"
+	ProblemCodeRequired         ProblemCode = "required"
+	ProblemCodeInvalidType      ProblemCode = "invalid_type"
+	ProblemCodeInvalidValue     ProblemCode = "invalid_value"
 )
 
 // AllValues returns all ProblemCode values.
@@ -2052,11 +2363,9 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeInvalidRequest,
 		ProblemCodeInvalidReference,
 		ProblemCodeUnauthorized,
-		ProblemCodeLicenseRequired,
 		ProblemCodeForbidden,
 		ProblemCodeNotFound,
 		ProblemCodeInvalidState,
-		ProblemCodeGone,
 		ProblemCodePayloadTooLarge,
 		ProblemCodeRateLimited,
 		ProblemCodeInternalError,
@@ -2064,8 +2373,6 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeRequired,
 		ProblemCodeInvalidType,
 		ProblemCodeInvalidValue,
-		ProblemCodeUnknownProperty,
-		ProblemCodeMigrationsPending,
 	}
 }
 
@@ -2078,15 +2385,11 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case ProblemCodeUnauthorized:
 		return []byte(s), nil
-	case ProblemCodeLicenseRequired:
-		return []byte(s), nil
 	case ProblemCodeForbidden:
 		return []byte(s), nil
 	case ProblemCodeNotFound:
 		return []byte(s), nil
 	case ProblemCodeInvalidState:
-		return []byte(s), nil
-	case ProblemCodeGone:
 		return []byte(s), nil
 	case ProblemCodePayloadTooLarge:
 		return []byte(s), nil
@@ -2101,10 +2404,6 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeInvalidType:
 		return []byte(s), nil
 	case ProblemCodeInvalidValue:
-		return []byte(s), nil
-	case ProblemCodeUnknownProperty:
-		return []byte(s), nil
-	case ProblemCodeMigrationsPending:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -2123,9 +2422,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 	case ProblemCodeUnauthorized:
 		*s = ProblemCodeUnauthorized
 		return nil
-	case ProblemCodeLicenseRequired:
-		*s = ProblemCodeLicenseRequired
-		return nil
 	case ProblemCodeForbidden:
 		*s = ProblemCodeForbidden
 		return nil
@@ -2134,9 +2430,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeInvalidState:
 		*s = ProblemCodeInvalidState
-		return nil
-	case ProblemCodeGone:
-		*s = ProblemCodeGone
 		return nil
 	case ProblemCodePayloadTooLarge:
 		*s = ProblemCodePayloadTooLarge
@@ -2158,12 +2451,6 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeInvalidValue:
 		*s = ProblemCodeInvalidValue
-		return nil
-	case ProblemCodeUnknownProperty:
-		*s = ProblemCodeUnknownProperty
-		return nil
-	case ProblemCodeMigrationsPending:
-		*s = ProblemCodeMigrationsPending
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

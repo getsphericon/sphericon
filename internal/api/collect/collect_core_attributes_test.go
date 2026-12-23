@@ -24,7 +24,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	c := env.CollectAcme(t)
 	ctx := t.Context()
 
-	_, err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "v-core",
 		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
 		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
@@ -52,7 +52,7 @@ func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing
 	require.NoError(t, err)
 	assert.False(t, exists)
 
-	_, err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
+	err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "v-core",
 		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
 		Traits:    collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)}),

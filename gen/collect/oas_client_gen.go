@@ -89,12 +89,19 @@ func trimTrailingSlashes(u *url.URL) {
 type Invoker interface {
 	// CollectEventsCreate invokes CollectEvents_create operation.
 	//
+	// Records up to 100 Events. The answer is `200` with a result per Event, in request order: an Event
+	// that is refused (its action, or its size) does not affect the others. A request refused as a whole
+	// records nothing: `400` for a body that is not of this shape or holds a NUL character anywhere, `413`
+	// for one over the batch's size. On `429` and `5xx` send the same Events again with the same
+	// `clientEventId`s, after the `Retry-After` when there is one: what was recorded before the failure is
+	// not recorded twice.
+	//
 	// POST /events
-	CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) error
+	CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) (*CollectEventsResult, error)
 	// CollectIdentifyCreate invokes CollectIdentify_create operation.
 	//
 	// POST /identify
-	CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) (*CollectOkResponse, error)
+	CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) error
 	// CollectLinkIdentitiesCreate invokes CollectLinkIdentities_create operation.
 	//
 	// Binds the visitor to the contact a Link identity token names, as a claim binds: only while the
@@ -163,13 +170,20 @@ func (c *Client) onResponse(ctx context.Context, resp *http.Response) error {
 
 // CollectEventsCreate invokes CollectEvents_create operation.
 //
+// Records up to 100 Events. The answer is `200` with a result per Event, in request order: an Event
+// that is refused (its action, or its size) does not affect the others. A request refused as a whole
+// records nothing: `400` for a body that is not of this shape or holds a NUL character anywhere, `413`
+// for one over the batch's size. On `429` and `5xx` send the same Events again with the same
+// `clientEventId`s, after the `Retry-After` when there is one: what was recorded before the failure is
+// not recorded twice.
+//
 // POST /events
-func (c *Client) CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) error {
-	_, err := c.sendCollectEventsCreate(ctx, request, options...)
-	return err
+func (c *Client) CollectEventsCreate(ctx context.Context, request *CollectEventsInput, options ...RequestOption) (*CollectEventsResult, error) {
+	res, err := c.sendCollectEventsCreate(ctx, request, options...)
+	return res, err
 }
 
-func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEventsInput, requestOptions ...RequestOption) (res *CollectEventsCreateNoContent, err error) {
+func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEventsInput, requestOptions ...RequestOption) (res *CollectEventsResult, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectEvents_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -304,12 +318,12 @@ func (c *Client) sendCollectEventsCreate(ctx context.Context, request *CollectEv
 // CollectIdentifyCreate invokes CollectIdentify_create operation.
 //
 // POST /identify
-func (c *Client) CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) (*CollectOkResponse, error) {
-	res, err := c.sendCollectIdentifyCreate(ctx, request, options...)
-	return res, err
+func (c *Client) CollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, options ...RequestOption) error {
+	_, err := c.sendCollectIdentifyCreate(ctx, request, options...)
+	return err
 }
 
-func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, requestOptions ...RequestOption) (res *CollectOkResponse, err error) {
+func (c *Client) sendCollectIdentifyCreate(ctx context.Context, request *CollectIdentifyInput, requestOptions ...RequestOption) (res *CollectIdentifyCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("CollectIdentify_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

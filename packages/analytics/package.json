@@ -19,8 +19,17 @@
     "./form-blocks": "./src/formBlocks.tsx",
     "./form-document": "./src/formDocument.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/module/index.d.ts",
+        "default": "./dist/module/index.js"
+      }
+    }
+  },
   "scripts": {
-    "build": "vite build && vite build --mode form-display"
+    "build": "vite build && vite build --mode form-display && tsc -p tsconfig.build.json",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "altcha-lib": "2.10.0",

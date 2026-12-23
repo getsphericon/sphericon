@@ -65,19 +65,20 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	ctx, observation := trackingintake.Observe(req.Context, len(items))
 	req.SetContext(ctx)
 	answer, err := next(req)
-	batch, _ := answer.Type.(*externalapi.RecordEventsResult)
+	failed := failedItems(answer.Type)
 	for i, row := range rows {
 		result := events.AttemptResult{
 			Outcome: events.TrackingAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
 		}
+		reason, refused := failed[i]
 		switch {
 		case err != nil && !observation.Items[i].Committed:
 			result.Outcome, result.Reason = "rejected", "Tracking request failed"
 			if shown, ok := validation.Shown(err); ok {
 				result.Reason = shown
 			}
-		case batch != nil && i < len(batch.Results) && batch.Results[i].Status == externalapi.EventResultStatusFailed:
-			result.Outcome, result.Reason = "rejected", batch.Results[i].Error.Value.Detail.Or("Tracking item failed")
+		case refused:
+			result.Outcome, result.Reason = "rejected", reason
 		case observation.Items[i].Duplicate:
 			result.Outcome = "duplicate"
 		}
@@ -86,6 +87,27 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 		}
 	}
 	return answer, err
+}
+
+// failedItems is why each refused Event of a batch was refused, by its position in the request.
+func failedItems(answer any) map[int]string {
+	const unexplained = "Tracking item failed"
+	failed := map[int]string{}
+	switch batch := answer.(type) {
+	case *externalapi.RecordEventsResult:
+		for i := range batch.Results {
+			if problem, ok := batch.Results[i].Error.Get(); ok {
+				failed[i] = problem.Detail.Or(unexplained)
+			}
+		}
+	case *collectapi.CollectEventsResult:
+		for i := range batch.Results {
+			if problem, ok := batch.Results[i].Error.Get(); ok {
+				failed[i] = problem.Detail.Or(unexplained)
+			}
+		}
+	}
+	return failed
 }
 
 // A syntactically valid batch can fail contract validation as a whole. Its items are

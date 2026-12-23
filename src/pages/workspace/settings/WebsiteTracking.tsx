@@ -86,10 +86,10 @@ function TrackingSection({
   const { t } = useTranslation()
   const [method, setMethod] = useState<'direct' | 'tagManager'>('direct')
   // The stub creates the command queue the tracker drains once t.js has loaded, so
-  // `_omq.push(['track', …])` works from the first line while t.js loads asynchronously.
+  // `_spq.push(['track', …])` works from the first line while t.js loads asynchronously.
   const snippet = `<script>
-  window._omq = window._omq || [];
-  _omq.push(['init', { collectKey: ${JSON.stringify(collectKey)}, baseUrl: ${JSON.stringify(trackerUrl)} }]);
+  window._spq = window._spq || [];
+  _spq.push(['init', { collectKey: ${JSON.stringify(collectKey)}, baseUrl: ${JSON.stringify(trackerUrl)} }]);
   (function () {
     var s = document.createElement('script');
     s.async = true;
