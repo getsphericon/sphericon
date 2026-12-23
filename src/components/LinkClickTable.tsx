@@ -31,7 +31,7 @@ export function LinkClickTable({
 
   return (
     <Stack gap="xs">
-      {withTitle && <Title order={5}>{t(($) => $.linkClicks.title)}</Title>}
+      {withTitle && <Title order={2}>{t(($) => $.linkClicks.title)}</Title>}
       {links.length > 0 && (
         <Text size="sm" c="dimmed">
           {t(($) => $.linkClicks.hint)}

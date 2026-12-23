@@ -70,7 +70,7 @@ function JoinDomainRow({
   const header = (
     <Group justify="space-between" wrap="nowrap">
       <Group gap="sm">
-        <Text fw={600}>{domain.domain}</Text>
+        <Text variant="strong">{domain.domain}</Text>
         {proof.verified ? (
           <StatusIndicator type="success">{t(($) => $.joinDomains.verified)}</StatusIndicator>
         ) : (
@@ -229,7 +229,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.joinDomains.title)}>
+      <PageHeader order={2} title={t(($) => $.joinDomains.title)}>
         <AddButtonLink
           label={t(($) => $.joinDomains.add)}
           to={newRoute.to}

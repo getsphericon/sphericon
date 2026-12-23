@@ -225,7 +225,7 @@ function AttentionRowItem({
 
   return (
     <Accordion.Item value={row.key} component="li" display="block">
-      <Accordion.Control fw={600}>{title}</Accordion.Control>
+      <Accordion.Control>{title}</Accordion.Control>
       <Accordion.Panel>
         <Stack gap="xs" maw="72ch" align="flex-start">
           <Text size="sm" c="dimmed">

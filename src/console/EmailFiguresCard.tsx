@@ -16,7 +16,7 @@ export function EmailFiguresCard() {
 
   return (
     <Stack component="section" gap="sm" aria-labelledby={titleId}>
-      <Title order={4} id={titleId}>
+      <Title order={2} id={titleId}>
         {t(($) => $.console.instance.emailFigures.title)}
       </Title>
       <SimpleGrid cols={2}>

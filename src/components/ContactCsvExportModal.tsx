@@ -128,7 +128,7 @@ function ColumnsField() {
       <Stack>
         {csvExportGroups.map((group) => (
           <Stack key={group.name} gap="xs">
-            <Text fw={500} size="sm">
+            <Text variant="strong" size="sm">
               {groupTitles[group.name]}
             </Text>
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="xs">

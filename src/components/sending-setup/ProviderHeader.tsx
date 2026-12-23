@@ -80,7 +80,7 @@ export function ProviderAbout({ provider }: { provider: SiteProviderCatalogEntry
   return (
     <Stack gap={4}>
       <Group gap="xs">
-        <Text fw={500}>{provider.displayName}</Text>
+        <Text variant="strong">{provider.displayName}</Text>
         {provider.maturity === 'beta' && (
           <Badge variant="light" color="gray">
             {t(($) => $.settings.providerCatalog.beta)}

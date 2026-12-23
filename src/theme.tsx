@@ -104,9 +104,15 @@ export const theme = createTheme({
     }),
     // Long descriptions wrap at a readable line length on wide screens.
     InputDescription: InputDescription.extend({ defaultProps: { maw: descriptionWidth } }),
+    // Text that stands out among the text around it (a name, the label of a group) is `strong`: the
+    // theme's medium weight, the one of a button and of a field's label.
     Text: Text.extend({
-      styles: (_theme, props) =>
-        props.variant === 'description' ? { root: { maxWidth: descriptionWidth } } : {},
+      styles: ({ fontWeights }, { variant }) => {
+        if (variant === 'strong') {
+          return { root: { fontWeight: fontWeights.medium } }
+        }
+        return variant === 'description' ? { root: { maxWidth: descriptionWidth } } : {}
+      },
     }),
     // A title breaks anywhere when it has to: a name without spaces (an email address, a URL) wraps
     // under itself instead of running out of its row and over the controls beside it.

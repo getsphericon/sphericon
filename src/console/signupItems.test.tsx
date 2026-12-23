@@ -163,7 +163,7 @@ test('adding an item sends it and opens it', async () => {
   )
   const { screen, router } = await renderList()
 
-  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
   expect(router.state.location.pathname).toBe(NEW)
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('News')
@@ -194,7 +194,7 @@ test('an item is checked against the contract before it is sent', async () => {
   )
   const { screen } = await renderList()
 
-  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
   // Enter submits from the field: the error a blur shows moves the button away from a click.
   await screen.getByLabelText('Title').click()
   await userEvent.keyboard('{Enter}')
@@ -228,7 +228,7 @@ test('a title the server refuses shows under the field', async () => {
   )
   const { screen } = await renderList()
 
-  await screen.getByRole('link', { name: 'Add sign-up item' }).click()
+  await screen.getByRole('link', { name: 'Add sign-up item' }).first().click()
   await screen.getByLabelText('Key').fill('news')
   await screen.getByLabelText('Title').fill('   ')
   await screen.getByRole('combobox', { name: 'Kind' }).click()

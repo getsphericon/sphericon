@@ -47,7 +47,7 @@ function DnsRecord({
     <Stack gap={6}>
       <div>
         <Group gap="xs">
-          <Text fw={600} size="sm">
+          <Text variant="strong" size="sm">
             {label}
           </Text>
           {status}
@@ -184,7 +184,7 @@ function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
   return (
     <Stack gap={6}>
       <div>
-        <Text fw={600} size="sm">
+        <Text variant="strong" size="sm">
           {t(($) => $.settings.sendingDomains.envelopes)}
         </Text>
         <Text variant="description" c="dimmed" size="xs">
@@ -196,7 +196,7 @@ function Envelopes({ envelopes }: { envelopes: SendingDomainEnvelope[] }) {
       ) : (
         envelopes.map((envelope) => (
           <Stack key={envelope.integrationId} gap={2}>
-            <Text fw={500} size="sm">
+            <Text variant="strong" size="sm">
               {envelope.integrationName}
             </Text>
             <EnvelopeDetail envelope={envelope} />
@@ -335,7 +335,9 @@ function SendingDomainDetail({
       </Group>
       {record.recommendSeparateMarketingDomain ? (
         <Stack gap={4}>
-          <Text fw={500}>{t(($) => $.settings.sendingDomains.separateMarketingDomain)}</Text>
+          <Text variant="strong">
+            {t(($) => $.settings.sendingDomains.separateMarketingDomain)}
+          </Text>
           <Text size="sm">
             {t(($) => $.settings.sendingDomains.separateMarketingDomainDescription)}
           </Text>

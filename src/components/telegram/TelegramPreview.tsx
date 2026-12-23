@@ -136,7 +136,7 @@ export function TelegramPreview({ content }: { content: TelegramContentValue }) 
         <Text size="sm">{nodes}</Text>
         {linkPreview === null ? null : (
           <Paper withBorder radius="sm" p="xs" mt="xs">
-            <Text size="xs" fw={700}>
+            <Text size="xs" variant="strong">
               {linkPreview}
             </Text>
             <Text size="xs">{t(($) => $.telegramEditor.linkPreviewCard)}</Text>

@@ -169,7 +169,7 @@ export function StepPanel({
     >
       <ScrollArea h="100%" scrollFade="y">
         <Group justify="space-between" wrap="nowrap" mb="md">
-          <Title order={4}>{title}</Title>
+          <Title order={2}>{title}</Title>
           <Group gap="xs" wrap="nowrap">
             {/* An End is its path's last Step: a copy after it would never run. */}
             {editable && step !== undefined && step.kind !== 'kept' && step.kind !== 'end' && (

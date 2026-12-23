@@ -109,7 +109,7 @@ function NodeBox({
               <NodeIcon size={20} />
             </ThemeIcon>
             <Box miw={0}>
-              <Text size="sm" fw={500} truncate>
+              <Text size="sm" variant="strong" truncate>
                 {label}
               </Text>
               {error === null && warning !== null && (
@@ -356,7 +356,7 @@ function PathNodeView({ data: { fork, pathId, role } }: NodeProps<PathNode>) {
       <Paper withBorder radius="xl" w="100%" h="100%" px="sm">
         <UnstyledButton w="100%" h="100%" onClick={() => select(fork.id)}>
           <Group gap={4} justify="center" wrap="nowrap">
-            <Text size="xs" fw={500} ta="center" truncate>
+            <Text size="xs" variant="strong" ta="center" truncate>
               {label}
             </Text>
             {counts?.comparison ? <PathComparisonMark comparison={counts.comparison} /> : null}

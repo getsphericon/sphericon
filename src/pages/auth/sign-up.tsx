@@ -81,7 +81,7 @@ function SignUpOrInvitationOnly(props: SignUpFormProps) {
   return (
     <Card withBorder padding="xl">
       <Stack gap="xs">
-        <Text fw={500}>{t(($) => $.signUp.invitationOnlyTitle)}</Text>
+        <Text variant="strong">{t(($) => $.signUp.invitationOnlyTitle)}</Text>
         <Text c="dimmed" size="sm">
           {t(($) => $.signUp.invitationOnlyBody)}
         </Text>

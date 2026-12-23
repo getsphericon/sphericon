@@ -76,7 +76,7 @@ function StepFigures({
     <Stack gap="xs">
       <Group justify="space-between" wrap="nowrap" align="flex-start">
         <Stack gap={4}>
-          <Title order={5}>{t(($) => $.automations.stepFigures.title)}</Title>
+          <Title order={2}>{t(($) => $.automations.stepFigures.title)}</Title>
           <Text size="sm" c="dimmed">
             {t(($) => $.automations.stepFigures.hint)}
           </Text>
@@ -177,7 +177,7 @@ function WaitUntilFigures({
 
   return (
     <Stack gap="xs">
-      <Title order={5}>{t(($) => $.automations.waitUntilFigures.title)}</Title>
+      <Title order={2}>{t(($) => $.automations.waitUntilFigures.title)}</Title>
       <Text size="sm" c="dimmed">
         {t(($) => $.automations.waitUntilFigures.hint)}
       </Text>
@@ -229,7 +229,7 @@ function EffectFigures({
 
   return (
     <Stack gap="xs">
-      <Title order={5}>{t(($) => $.automations.effectFigures.title)}</Title>
+      <Title order={2}>{t(($) => $.automations.effectFigures.title)}</Title>
       <Text size="sm" c="dimmed">
         {t(($) => $.automations.effectFigures.hint)}
       </Text>
@@ -343,7 +343,7 @@ function ChannelEngagement({
   const channelLabel = t(($) => $.broadcasts.channels[channel])
   return (
     <Stack gap="xs" component="section" aria-label={channelLabel}>
-      <Title order={5}>{channelLabel}</Title>
+      <Title order={2}>{channelLabel}</Title>
       <SimpleGrid cols={{ base: 2, sm: 3 }}>
         {opens !== undefined && (
           <StatCard label={t(($) => $.automations.opens)} value={opens.human}>

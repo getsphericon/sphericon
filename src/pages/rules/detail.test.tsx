@@ -152,7 +152,7 @@ test('shows the rule and each Firing with its Event, Contact and every Action re
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Run history', level: 4 })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Run history', level: 2 })).toBeVisible()
   await expectAccessible()
   await expect
     .element(screen.getByRole('cell', { name: 'signed_up Custom event' }))

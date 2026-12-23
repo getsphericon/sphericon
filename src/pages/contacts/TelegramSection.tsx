@@ -67,7 +67,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
 
   return (
     <Stack>
-      <PageHeader order={5} title={t(($) => $.contacts.telegramTitle)}>
+      <PageHeader order={2} title={t(($) => $.contacts.telegramTitle)}>
         <Group gap="xs">
           {bots.length === 1 ? (
             <Button

@@ -29,7 +29,7 @@ export function BusinessDetailsSetup({
     >
       {needsPostalAddress && (
         <Stack>
-          <Title order={5}>{t(($) => $.settings.postalAddressLabel)}</Title>
+          <Title order={3}>{t(($) => $.settings.postalAddressLabel)}</Title>
           {can(workspace, 'workspace:update') ? (
             <QueryBoundary
               fallback={<BlockSkeleton />}
@@ -44,7 +44,7 @@ export function BusinessDetailsSetup({
           )}
         </Stack>
       )}
-      {needsConsent && <ConsentStatementSection workspace={workspace} headingOrder={5} />}
+      {needsConsent && <ConsentStatementSection workspace={workspace} headingOrder={3} />}
     </SetupSection>
   )
 }

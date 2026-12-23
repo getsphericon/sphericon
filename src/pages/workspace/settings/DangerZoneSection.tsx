@@ -12,7 +12,7 @@ export function DangerZoneSection({ workspace }: { workspace: SiteWorkspaceResou
 
   return (
     <Stack>
-      <Title order={3}>{t(($) => $.settings.danger.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.danger.title)}</Title>
       <LeaveWorkspaceSection workspace={workspace} />
       <DeleteWorkspaceSection workspace={workspace} />
     </Stack>

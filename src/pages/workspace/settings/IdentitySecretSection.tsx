@@ -57,7 +57,7 @@ export function IdentitySecretSection({
 
   return (
     <Box>
-      <Title order={4} mb="xs">
+      <Title order={3} mb="xs">
         {t(($) => $.settings.identitySecret.title)}
       </Title>
       <Text variant="description" c="dimmed" size="sm" mb="sm">

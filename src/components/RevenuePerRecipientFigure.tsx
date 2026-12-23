@@ -22,7 +22,7 @@ export function RevenuePerRecipientFigure({ figure }: { figure: RevenuePerRecipi
     <>
       <span>{shown}</span>
       {accruing ? (
-        <Text component="span" display="block" size="xs" c="dimmed" fw={400}>
+        <Text component="span" display="block" size="xs" c="dimmed" fw="normal">
           {t(($) => $.messageRevenue.stillAccruing, { date: formatDate(creditClosesAt) })}
         </Text>
       ) : null}
@@ -47,9 +47,7 @@ export function RevenuePerRecipientCard({
   return (
     <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
       <Stat size="xs">
-        <Stat.Label id={labelId} tt="uppercase">
-          {label ?? t(($) => $.messageRevenue.perRecipient)}
-        </Stat.Label>
+        <Stat.Label id={labelId}>{label ?? t(($) => $.messageRevenue.perRecipient)}</Stat.Label>
         <Stat.Value>
           <div>
             <RevenuePerRecipientFigure figure={figure} />

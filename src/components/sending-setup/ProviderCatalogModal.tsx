@@ -101,9 +101,7 @@ function Catalog({
     <Stack>
       {sections.map(({ channel, entries }) => (
         <Stack key={channel} gap="xs">
-          <Title order={3} size="h4">
-            {titles[channel]}
-          </Title>
+          <Title order={3}>{titles[channel]}</Title>
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
             {entries.map((entry) => {
               const isConnected = connected.has(entry.providerId)

@@ -103,7 +103,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.joinLink.title)} />
+      <PageHeader order={2} title={t(($) => $.joinLink.title)} />
       <Stack gap="sm">
         <Text size="sm" variant="description">
           {t(($) => $.joinLink.description)}

@@ -46,7 +46,7 @@ function PeriodFigure({
   const format = formatValue ?? (figure.percent ? formatPercent : formatNumber)
   return (
     <Stack gap={0} align="flex-end">
-      <Text size="sm" fw={500}>
+      <Text size="sm" variant="strong">
         {format(figure.current)}
       </Text>
       <Text size="xs" c="dimmed">
@@ -69,7 +69,7 @@ function PerRecipientFigure({
 }) {
   return (
     <Stack gap={0} align="flex-end">
-      <Text component="div" size="sm" fw={500} ta="end">
+      <Text component="div" size="sm" variant="strong" ta="end">
         <RevenuePerRecipientFigure figure={current} />
       </Text>
       <Text component="div" size="xs" c="dimmed" ta="end">

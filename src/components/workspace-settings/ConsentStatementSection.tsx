@@ -14,10 +14,10 @@ import { can } from '../../utils/permissions.ts'
 // member who may not state it is told who can.
 export function ConsentStatementSection({
   workspace,
-  headingOrder = 4,
+  headingOrder = 2,
 }: {
   workspace: SiteWorkspaceResource
-  headingOrder?: 4 | 5
+  headingOrder?: 2 | 3
 }) {
   const actionFeedback = useMutationFeedback()
 

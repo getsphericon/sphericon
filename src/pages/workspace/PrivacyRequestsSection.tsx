@@ -151,13 +151,13 @@ function LookupResult({
   return (
     <Stack gap="md">
       <Stack gap={4}>
-        <Title order={5}>{t(($) => $.settings.privacy.resultTitle)}</Title>
+        <Title order={3}>{t(($) => $.settings.privacy.resultTitle)}</Title>
         <Text>{t(($) => $.settings.privacy.unsubscribes, { n: held.unsubscribes })}</Text>
         <Text>{t(($) => $.settings.privacy.suppressions, { n: held.suppressions })}</Text>
       </Stack>
       {byKind[held.addressKind]}
       <Stack gap="xs">
-        <Title order={5}>{t(($) => $.settings.privacy.standingTitle)}</Title>
+        <Title order={3}>{t(($) => $.settings.privacy.standingTitle)}</Title>
         <StandingRefusals
           held={held}
           refreshQueryKey={privacyLookupOptions(workspaceId, email).queryKey}

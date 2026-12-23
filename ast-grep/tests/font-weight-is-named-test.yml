@@ -1,0 +1,11 @@
+id: font-weight-is-named
+valid:
+  - |
+    <Text variant="strong">{name}</Text>
+  - |
+    <Text fw="bold" size="xl">{value}</Text>
+invalid:
+  - |
+    <Text fw={600}>{name}</Text>
+  - |
+    <Text fw="500">{name}</Text>

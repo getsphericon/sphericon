@@ -63,7 +63,7 @@ function TestEvent({ collectKey, trackerUrl }: { collectKey: string; trackerUrl:
 
   return (
     <Box>
-      <Title order={4} mb="xs">
+      <Title order={3} mb="xs">
         {t(($) => $.settings.testEventTitle)}
       </Title>
       <Text variant="description" c="dimmed" size="sm" mb="sm">
@@ -100,7 +100,7 @@ function TrackingSection({
 
   return (
     <Box>
-      <Title order={4} mb="xs">
+      <Title order={3} mb="xs">
         {t(($) => $.settings.trackingTitle)}
       </Title>
       <SegmentedControl
@@ -201,7 +201,7 @@ export function TrackerSetup({ workspace }: { workspace: SiteWorkspaceResource }
           trackerUrl={trackerUrl}
         />
         <Stack gap="xs">
-          <Title order={4}>{t(($) => $.settings.installStatusTitle)}</Title>
+          <Title order={3}>{t(($) => $.settings.installStatusTitle)}</Title>
           <Text size="sm">
             <Trans
               t={t}

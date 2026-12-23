@@ -156,7 +156,7 @@ export function BranchForm({
           <Fieldset key={path.id} variant="unstyled" m={0} aria-label={name}>
             <Stack gap="xs">
               <Group justify="space-between" wrap="nowrap">
-                <Text fw={500}>{name}</Text>
+                <Text variant="strong">{name}</Text>
                 <PathActions
                   canRemove={canRemovePath(step)}
                   onRemove={() => onRemovePath(path.id)}

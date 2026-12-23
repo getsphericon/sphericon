@@ -111,7 +111,7 @@ function Preferences({ token }: { token: string }) {
   return (
     <PublicBrand brand={page.brand}>
       <PageHeader title={t(($) => $.preferences.title)} />
-      <Text fw={500}>{page.workspaceName}</Text>
+      <Text variant="strong">{page.workspaceName}</Text>
       {destination ? (
         <Text>
           {display?.phoneSuffix
@@ -282,7 +282,7 @@ function TrackingChoice({
   const canOfferGrant = tracking.state !== 'granted'
   return (
     <Stack gap="xs" align="start">
-      <Text fw={500}>{t(($) => $.preferenceTracking.title)}</Text>
+      <Text variant="strong">{t(($) => $.preferenceTracking.title)}</Text>
       <Text component="output">
         {tracking.effective === 'track'
           ? t(($) => $.preferenceTracking.allowed)

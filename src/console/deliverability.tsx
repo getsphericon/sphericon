@@ -44,7 +44,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
   return (
     <Card withBorder>
       <Group justify="space-between" mb="sm">
-        <Title order={4}>{t(($) => $.console.workspace.rates.title)}</Title>
+        <Title order={2}>{t(($) => $.console.workspace.rates.title)}</Title>
         <Text size="sm" c="dimmed">
           {t(($) => $.console.workspace.rates.window, { hours: deliverability.windowHours })}
         </Text>
@@ -53,7 +53,7 @@ export function DeliverabilityCard({ deliverability }: { deliverability: StaffDe
         <Text size="sm" c="dimmed">
           {t(($) => $.console.workspace.rates.sendVolume)}
         </Text>
-        <Text size="lg" fw={600}>
+        <Text size="lg" variant="strong">
           {formatNumber(deliverability.sendVolume)}
         </Text>
       </Group>

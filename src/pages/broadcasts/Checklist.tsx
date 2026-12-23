@@ -60,7 +60,7 @@ export function CheckRow({ row }: { row: ChecklistRow }) {
       >
         {icon}
       </ThemeIcon>
-      <Text size="sm" fw={600} w={70}>
+      <Text size="sm" variant="strong" w={70}>
         {row.label}
       </Text>
       <Text size="sm" truncate {...(tone ? { c: tone } : {})}>

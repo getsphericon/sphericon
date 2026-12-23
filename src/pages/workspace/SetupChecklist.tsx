@@ -134,7 +134,7 @@ function ChecklistBlock({
       <Stack gap="lg">
         <Stack gap="xs">
           <Group justify="space-between" gap="xs" wrap="nowrap">
-            <Title order={3}>{t(($) => $.setupChecklist.title)}</Title>
+            <Title order={2}>{t(($) => $.setupChecklist.title)}</Title>
             <Group gap="xs" wrap="nowrap">
               <Text size="sm" c="dimmed" aria-hidden>
                 {progress}
@@ -163,7 +163,7 @@ function ChecklistBlock({
           <Group justify="space-between" align="start">
             <Stack gap={2}>
               <Group gap="xs">
-                <Text size="sm" fw={500}>
+                <Text size="sm" variant="strong">
                   {t(($) => $.setupChecklist.steps.sending.title)}
                 </Text>
                 {ready && (
@@ -210,7 +210,7 @@ function ChecklistBlock({
         </Stack>
         <Group justify="space-between" align="start">
           <Stack gap={2}>
-            <Text size="sm" fw={500}>
+            <Text size="sm" variant="strong">
               {t(($) => $.setupChecklist.steps.firstMessage.title)}
             </Text>
             <Text size="sm" c="dimmed">

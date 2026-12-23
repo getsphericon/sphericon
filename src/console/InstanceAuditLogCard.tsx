@@ -111,7 +111,7 @@ export function InstanceAuditLogCard() {
   return (
     <Card withBorder>
       <Stack>
-        <Title order={4}>{t(($) => $.console.instance.auditLog.title)}</Title>
+        <Title order={2}>{t(($) => $.console.instance.auditLog.title)}</Title>
         <Text size="sm" c="dimmed">
           {t(($) => $.console.instance.auditLog.description)}
         </Text>

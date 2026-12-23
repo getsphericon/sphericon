@@ -67,19 +67,19 @@ export function ConnectionCheckReport({
     <Stack gap="sm" aria-live="polite">
       <Group justify="space-between">
         <Text>{t(($) => $.settings.connectionCheck.access)}</Text>
-        <Text fw={500}>{state(report.access)}</Text>
+        <Text variant="strong">{state(report.access)}</Text>
       </Group>
       {report.issue && <Alert color="yellow">{issues[report.issue]}</Alert>}
       {report.permissions.map((entry) => (
         <Group key={entry.permission} justify="space-between">
           <Text>{permission(entry.permission)}</Text>
-          <Text fw={500}>{state(entry.availability)}</Text>
+          <Text variant="strong">{state(entry.availability)}</Text>
         </Group>
       ))}
       {balance && (
         <Group justify="space-between">
           <Text>{t(($) => $.settings.connectionCheck.balance)}</Text>
-          <Text fw={500}>{balance}</Text>
+          <Text variant="strong">{balance}</Text>
         </Group>
       )}
       {source?.importStreams.map((stream) => {
@@ -114,7 +114,7 @@ export function ConnectionCheckReport({
             <Stack key={feature.capability} gap={4}>
               <Group justify="space-between">
                 <Text>{capabilities[feature.capability]}</Text>
-                <Text fw={500}>{state(feature.availability)}</Text>
+                <Text variant="strong">{state(feature.availability)}</Text>
               </Group>
               {feature.hookState && <Text size="sm">{hooks[feature.hookState]}</Text>}
               {feature.issue && <Text size="sm">{issues[feature.issue]}</Text>}

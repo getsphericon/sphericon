@@ -291,7 +291,7 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
   return (
     <Stack gap="xs">
       <Group justify="space-between">
-        <Text fw={600}>{title}</Text>
+        <Text variant="strong">{title}</Text>
       </Group>
       <Table.ScrollContainer minWidth={480}>
         <Table>
@@ -391,7 +391,7 @@ export function ControlGroupSection({ workspace }: { workspace: SiteWorkspaceRes
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.controlGroup.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.controlGroup.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.controlGroup.description)}
       </Text>

@@ -34,7 +34,7 @@ export function SendingAccountSection({
   const headingId = useId()
   return (
     <Stack component="section" aria-labelledby={headingId} gap="sm">
-      <PageHeader order={4} title={title} headingProps={{ id: headingId }}>
+      <PageHeader order={2} title={title} headingProps={{ id: headingId }}>
         {actions}
       </PageHeader>
       {children}

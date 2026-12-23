@@ -164,7 +164,7 @@ export function RevenueSettingsSection({ workspace }: { workspace: SiteWorkspace
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.revenue.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.revenue.title)}</Title>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.settings.revenue.loadError)}

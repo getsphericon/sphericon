@@ -187,7 +187,7 @@ function AffectedUses({
   const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
-      <Text fw={500}>{connection.name}</Text>
+      <Text variant="strong">{connection.name}</Text>
       {action === 'pause' && <Text>{t(($) => $.settings.connections.pauseDescription)}</Text>}
       {action === 'revoke' && (
         <Text>

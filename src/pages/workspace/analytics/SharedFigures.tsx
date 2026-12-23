@@ -22,7 +22,7 @@ export function SurfaceFigures({
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.analytics.report.bySurface)}</Title>
+      <Title order={2}>{t(($) => $.analytics.report.bySurface)}</Title>
       <SimpleGrid cols={{ base: 1, sm: 3 }}>
         <PeriodStatCard
           label={t(($) => $.analytics.report.broadcast)}

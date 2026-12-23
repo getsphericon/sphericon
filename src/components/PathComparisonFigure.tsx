@@ -35,10 +35,10 @@ export function PathComparisonFigure({
   return (
     <Stack gap={4}>
       <Group gap="xs" wrap="nowrap">
-        <Text size="sm" fw={500}>
+        <Text size="sm" variant="strong">
           {t(($) => $.automations.comparison.figures[comparison.figure])}
         </Text>
-        <Text size="sm" fw={700}>
+        <Text size="sm" variant="strong">
           {view.measure === 'amount'
             ? t(($) => $.automations.comparison.perRecipient, { value: show(difference) })
             : t(($) => $.automations.comparison.points, { value: show(difference) })}

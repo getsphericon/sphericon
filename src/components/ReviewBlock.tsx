@@ -64,7 +64,7 @@ function Section({ title, items }: { title: string; items: ReactNode[] }) {
   const id = useId()
   return (
     <Stack gap={4}>
-      <Text id={id} size="sm" fw={500}>
+      <Text id={id} size="sm" variant="strong">
         {title}
       </Text>
       {items.length === 0 ? (

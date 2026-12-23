@@ -7,10 +7,13 @@ export function ProviderGuide({
   entry,
   fallback,
   linkLabel,
+  order = 2,
 }: {
   entry: SiteProviderCatalogEntry | undefined
   fallback?: string
   linkLabel?: string
+  // The level of the guide's heading: 3 where the guide stands under a section's own.
+  order?: 2 | 3
 }) {
   const { t } = useTranslation()
   const sections = entry?.setupSections ?? []
@@ -25,9 +28,7 @@ export function ProviderGuide({
       {intro && <Text variant="description">{intro}</Text>}
       {sections.length === 1 && sections[0] && (
         <Stack gap="xs">
-          <Title order={2} size="h4">
-            {sections[0].title}
-          </Title>
+          <Title order={order}>{sections[0].title}</Title>
           <Text variant="description">{sections[0].body}</Text>
         </Stack>
       )}

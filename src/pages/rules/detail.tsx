@@ -191,7 +191,7 @@ function RuleDetail() {
         collection={t(($) => $.rules.firingsTitle)}
         search={search}
         pageHeader={{
-          order: 4,
+          order: 2,
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.rules.searchActions)} />,
           toolbar: (
             <DataGrid.SelectFilter

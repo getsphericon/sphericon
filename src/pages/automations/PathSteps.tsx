@@ -33,7 +33,7 @@ export function PathSteps<S extends PathStep>({
       {steps.map((step) => (
         <List.Item key={step.stepId}>
           <Stack gap={4}>
-            <Text fw={500} size="sm">
+            <Text variant="strong" size="sm">
               {kindLabel(step.kind)}
             </Text>
             <Text size="sm" c="dimmed">

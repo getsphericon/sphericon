@@ -179,9 +179,7 @@ function ProviderSources({ workspaceId }: { workspaceId: string }) {
 function SourceGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Stack gap="xs">
-      <Title order={3} size="h4">
-        {title}
-      </Title>
+      <Title order={3}>{title}</Title>
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
         {children}
       </SimpleGrid>

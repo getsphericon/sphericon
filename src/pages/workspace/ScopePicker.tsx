@@ -64,7 +64,7 @@ export function ScopePicker<Scope extends string>({
                 <Checkbox
                   label={resource}
                   size="sm"
-                  fw={500}
+                  fw="bold"
                   checked={count === scopes.length}
                   indeterminate={count > 0 && count < scopes.length}
                   onChange={(event) => toggle(scopes, event.currentTarget.checked)}

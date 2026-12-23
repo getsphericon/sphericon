@@ -126,7 +126,7 @@ export function ActivityDestinationCard() {
       <LeaveDialog dirty={dirty && changed && !pending} message={t(($) => $.leave.message)} />
       <SaveForm form={form} pending={pending}>
         <Stack gap="sm">
-          <Title order={4}>{t(($) => $.console.instance.activity.title)}</Title>
+          <Title order={2}>{t(($) => $.console.instance.activity.title)}</Title>
           <Text size="sm" c="dimmed">
             {t(($) => $.console.instance.activity.description)}
           </Text>

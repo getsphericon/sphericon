@@ -170,7 +170,7 @@ export function ContactDetailPage() {
 
           {contact.tags.length > 0 ? (
             <>
-              <Title order={5}>{t(($) => $.contacts.tagsTitle)}</Title>
+              <Title order={2}>{t(($) => $.contacts.tagsTitle)}</Title>
               <Group gap="xs">
                 {contact.tags.map((tag) => (
                   <Badge key={tag} variant="light">

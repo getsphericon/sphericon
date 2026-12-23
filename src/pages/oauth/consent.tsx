@@ -225,7 +225,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
 
           <Paper withBorder p="md">
             <Stack gap="xs">
-              <Text fw={500}>{t(($) => $.oauthConsent.scopesTitle)}</Text>
+              <Text variant="strong">{t(($) => $.oauthConsent.scopesTitle)}</Text>
               <Group gap="xs">
                 {scopes.map((scope) => (
                   <Badge key={scope} variant="light">
