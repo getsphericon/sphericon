@@ -11,6 +11,7 @@ import type { ChannelFigures } from '../BroadcastFigures.tsx'
 export function useEmailFigures(stats: SiteEmailBroadcastFigures): ChannelFigures {
   const { t } = useTranslation()
   const overSent = (count: number, adverse = false) => ({
+    count,
     rate: shareOf(count, stats.sentCount),
     base: 'sent' as const,
     adverse,
@@ -31,17 +32,14 @@ export function useEmailFigures(stats: SiteEmailBroadcastFigures): ChannelFigure
       delivery: [
         {
           label: t(($) => $.broadcasts.stats.delivered),
-          count: stats.deliveredCount,
           ...overSent(stats.deliveredCount),
         },
         {
           label: t(($) => $.broadcasts.stats.captured),
-          count: stats.capturedCount,
           ...overSent(stats.capturedCount),
         },
         {
           label: t(($) => $.broadcasts.stats.bounced),
-          count: stats.bouncedCount,
           ...overSent(stats.bouncedCount, true),
         },
         // Complaints are over the messages delivered, as a mailbox provider counts its spam rate.

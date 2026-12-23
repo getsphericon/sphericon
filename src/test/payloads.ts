@@ -695,7 +695,7 @@ export const EMPTY_PUBLICATION_REVIEW: SiteAutomationDraftReview = {
   publicationDecision: 'publish',
 }
 
-const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
+export const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
 
 // A User who wrote in the app, as a review names them.
 export const inAppAuthor = (name: string): Author => ({ kind: 'user', user: { name }, ...WRITES })

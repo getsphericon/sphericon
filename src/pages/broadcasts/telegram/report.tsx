@@ -48,7 +48,7 @@ function TelegramBroadcastReport() {
       tabs={[]}
       details={null}
       preview={
-        <BroadcastPreviewButton mergeTags>
+        <BroadcastPreviewButton>
           <TelegramPreview content={broadcast.content} />
         </BroadcastPreviewButton>
       }

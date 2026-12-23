@@ -1,4 +1,4 @@
-import type { SiteSegmentResource } from '../generated/site-orval/models.ts'
+import type { SiteBroadcastReview, SiteSegmentResource } from '../generated/site-orval/models.ts'
 import {
   getSiteSendingWindowForecastsCreateMockHandler,
   getSiteBroadcastsReviewMockHandler,
@@ -32,6 +32,18 @@ export const EVERYONE: SiteSegmentResource = {
 // Send now and Schedule name (ADR 0119).
 export const REVIEWED = 4
 
+// A review with nothing to report but what a test says; it counts no Recipients unless told to.
+export function reviewOf(over: Partial<SiteBroadcastReview> = {}): SiteBroadcastReview {
+  return {
+    revision: REVIEWED,
+    authors: [],
+    hosts: [],
+    refusals: [],
+    warnings: [],
+    ...over,
+  }
+}
+
 // What an editor reads beside its Broadcast: the Segment of all contacts, no Topic, nobody counted and
 // nothing held, and a review with no author and no host (Schedule and Send now ask with it,
 // ADR 0132, ADR 0149) unless a test says so.
@@ -42,14 +54,7 @@ export function broadcastReads() {
     getSiteSegmentsPreviewMockHandler({ count: 0, recipients: 0, unknownEngagement: 0 }),
     getSiteTopicChoicesListMockHandler(page([])),
     getSiteSendingWindowForecastsCreateMockHandler({ held: 0, schedule: null }),
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      recipients: 0,
-      refusals: [],
-      warnings: [],
-    }),
+    getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 0 })),
   ]
 }
 

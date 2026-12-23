@@ -92,11 +92,7 @@ function EmailBroadcastEditForm({ broadcast }: { broadcast: SiteEmailBroadcastRe
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: EmailBroadcastValues) {
-    await update.mutateAsync({
-      workspaceId: path.workspaceId,
-      broadcastId: path.broadcastId,
-      data: value,
-    })
+    await update.mutateAsync({ ...path, data: value })
   }
 
   return (
