@@ -39,9 +39,9 @@ const ENROLLMENT_ACTIONS: ReadonlySet<string> = new Set([
 // about a Contact names what it is about, the Tag, the Custom field or the Automation, as the
 // server resolved it, a link while that still exists; an unsubscribe names what the person left;
 // a page view names the page. Any other Event shows its action by its words (EventActionName).
-export function EventSummary({ workspaceId, event }: Row) {
+export function EventSummary(row: Row) {
   const { t } = useTranslation()
-  const row = { workspaceId, event }
+  const { event } = row
   if (UNSUBSCRIBE_ACTIONS.has(event.action)) {
     return <Unsubscribed {...row} />
   }
@@ -71,9 +71,9 @@ function MessageEventSummary(row: Row) {
   const { event } = row
   switch (event.action) {
     case SystemEventAction.messagesent:
-      return <MessageSent {...row} />
+      return <EmailOrLabel {...row} prefix={t(($) => $.eventRows.wasSent)} />
     case SystemEventAction.messagedelivered:
-      return <DeliveredMessage {...row} />
+      return <EmailOrLabel {...row} prefix={t(($) => $.eventRows.received)} />
     case SystemEventAction.emaildelayed:
       return <EmailEvent {...row} prefix={t(($) => $.eventRows.delayed)} />
     case SystemEventAction.emaildropped:
@@ -99,24 +99,11 @@ function MessageEventSummary(row: Row) {
   }
 }
 
-function DeliveredMessage(row: Row) {
-  const { t } = useTranslation()
+// A message sent or received: an email is named by its subject, another Channel's by the action.
+function EmailOrLabel({ prefix, ...row }: Row & { prefix: string }) {
   switch (row.event.channel) {
     case 'email':
-      return <EmailEvent {...row} prefix={t(($) => $.eventRows.received)} />
-    case 'sms':
-    case 'telegram':
-    case undefined:
-      break
-  }
-  return <EventLabel event={row.event} />
-}
-
-function MessageSent(row: Row) {
-  const { t } = useTranslation()
-  switch (row.event.channel) {
-    case 'email':
-      return <EmailEvent {...row} prefix={t(($) => $.eventRows.wasSent)} />
+      return <EmailEvent {...row} prefix={prefix} />
     case 'sms':
     case 'telegram':
     case undefined:
@@ -404,15 +391,11 @@ function Resubscribed(row: Row) {
 // to its sender while that still exists. Undefined when the opt-out answered no message (by hand,
 // imported, a keyword) or the message is no longer known.
 function unsubscribeMessage(row: Row) {
-  if (row.event.action === SystemEventAction.emailunsubscribed) {
-    const subject = subjectOf(row.event)
-    return subject === undefined ? undefined : <SentMessage {...row} name={subject} />
-  }
-  const sender = row.event.broadcast ?? row.event.automation
-  if (sender === null) {
-    return undefined
-  }
-  return <SentMessage {...row} name={sender.name} />
+  const name =
+    row.event.action === SystemEventAction.emailunsubscribed
+      ? subjectOf(row.event)
+      : (row.event.broadcast ?? row.event.automation)?.name
+  return name === undefined ? undefined : <SentMessage {...row} name={name} />
 }
 
 // ClickedLink is the row of a click: the link without its scheme, a long one shortened with the

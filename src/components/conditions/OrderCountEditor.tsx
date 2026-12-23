@@ -3,7 +3,6 @@ import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useTranslation } from 'react-i18next'
 
 import { OrderCountTestInput as zOrderCountTestInput } from '../../generated/site-orval/forms.ts'
-import type { ConditionDraft } from './condition.ts'
 import { eventCount, eventCountOf } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
 import { LineFilterButton } from './LineFilterButton.tsx'
@@ -21,9 +20,9 @@ const leastDays = least(zOrderCountTestInput.shape.withinDays.unwrap().minValue)
 export function OrderCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const count = eventCount(props.value)
-  const context: ValueEditorContext = props.context ?? {}
-  const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
-    props.handleOnChange(eventCountOf({ times, withinDays, filter }))
+  const context: ValueEditorContext = props.context
+  const change = (next: Partial<typeof count>) =>
+    props.handleOnChange(eventCountOf({ ...count, ...next }))
   const errors = ruleErrors(props.validation, ['test.times', 'test.withinDays', 'test.line'])
   return (
     <Stack gap={4}>
@@ -38,7 +37,7 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
           allowNegative={false}
           value={count.times ?? ''}
           error={errors.at('test.times')}
-          onChange={(input) => change(typed(input), count.withinDays, count.filter)}
+          onChange={(input) => change({ times: typed(input) })}
         />
         <Text size="sm" c="dimmed">
           {t(($) => $.segments.orderCountUnit, { count: count.times ?? 0 })}
@@ -47,13 +46,13 @@ export function OrderCountEditor(props: MantineValueEditorProps) {
           least={leastDays}
           days={count.withinDays}
           error={errors.at('test.withinDays')}
-          onChange={(days) => change(count.times, days, count.filter)}
+          onChange={(days) => change({ withinDays: days })}
         />
         <LineFilterButton
           context={context}
           errors={errors.under('test.line')}
           filter={count.filter}
-          onChange={(filter) => change(count.times, count.withinDays, filter)}
+          onChange={(filter) => change({ filter })}
         />
       </Group>
       <ErrorLine message={errors.rest} />

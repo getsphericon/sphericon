@@ -1,13 +1,14 @@
 import { Group, NumberInput, Select, Stack, Text } from '@mantine/core'
 import type { MantineValueEditorProps } from '@react-querybuilder/mantine'
 import { useQuery } from '@tanstack/react-query'
+import { uniq } from 'es-toolkit'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { OrderRevenueTestInput as zOrderRevenueTestInput } from '../../generated/site-orval/forms.ts'
 import { getSiteWorkspacesGetRevenueSettingsQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { minorUnitDigits, toMajorUnits, toMinorUnits } from '../../utils/money.ts'
+import { CURRENCIES, minorUnitDigits, toMajorUnits, toMinorUnits } from '../../utils/money.ts'
 import { orderRevenue, orderRevenueOf } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
 import { LineFilterButton } from './LineFilterButton.tsx'
@@ -16,7 +17,6 @@ import { ruleErrors } from './ruleErrors.ts'
 import type { ValueEditorContext } from './valueEditorContext.ts'
 import { WindowInput } from './WindowInput.tsx'
 
-const CURRENCIES = Intl.supportedValuesOf('currency')
 const leastAmount = least(zOrderRevenueTestInput.shape.amount.minValue)
 const leastDays = least(zOrderRevenueTestInput.shape.withinDays.unwrap().minValue)
 
@@ -32,12 +32,8 @@ const CURRENCY_WIDTH = 96
 export function OrderRevenueEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
   const { locale } = useFormat()
-  const context: ValueEditorContext = props.context ?? {}
-  const { workspaceId } = context
-  const settings = useQuery({
-    ...getSiteWorkspacesGetRevenueSettingsQueryOptions(workspaceId ?? ''),
-    enabled: workspaceId !== undefined,
-  })
+  const context: ValueEditorContext = props.context
+  const settings = useQuery(getSiteWorkspacesGetRevenueSettingsQueryOptions(context.workspaceId))
   const reporting = settings.data?.reportingCurrency ?? undefined
   const value = orderRevenue(props.value)
   const change = (next: ReturnType<typeof orderRevenue>) =>
@@ -46,20 +42,12 @@ export function OrderRevenueEditor(props: MantineValueEditorProps) {
   // A new test starts in the reporting currency, which the user may change.
   useEffect(() => {
     if (value.currency === undefined && reporting !== undefined) {
-      props.handleOnChange(
-        orderRevenueOf({
-          amount: value.amount,
-          currency: reporting,
-          withinDays: value.withinDays,
-          filter: value.filter,
-        }),
-      )
+      props.handleOnChange(orderRevenueOf({ ...value, currency: reporting }))
     }
-  }, [value.currency, value.amount, value.withinDays, value.filter, reporting, props])
+  }, [value, reporting, props])
 
   // The currencies, the reporting one first.
-  const currencies =
-    reporting === undefined ? CURRENCIES : [reporting, ...CURRENCIES.filter((c) => c !== reporting)]
+  const currencies = reporting === undefined ? CURRENCIES : uniq([reporting, ...CURRENCIES])
 
   const chooseCurrency = (currency: string | null) => {
     if (currency === null) {

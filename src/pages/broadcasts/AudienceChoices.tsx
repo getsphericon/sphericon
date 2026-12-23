@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { SiteSegmentsList200 as SiteSegmentsListResponse } from '../../generated/site-orval/models.ts'
 import { getSiteSegmentsListInfiniteQueryOptions } from '../../generated/site-orval/site-segments/site-segments.ts'
+import { nextPageParam } from '../../utils/serverPage.ts'
 
 interface SelectedSegment {
   id: string
@@ -54,7 +55,7 @@ export function AudienceChoices({
     ...getSiteSegmentsListInfiniteQueryOptions(workspaceId, { ...(term && { search: term }) }),
     enabled: opened && !searching,
     initialPageParam: 1,
-    getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),
+    getNextPageParam: nextPageParam,
     retry: false,
   })
 

@@ -20,3 +20,8 @@ export function serverPage(
       onPageChange(functionalUpdate(update, pagination).pageIndex + 1),
   }
 }
+
+// nextPageParam is an infinite query's next page of the server's numbered list.
+export function nextPageParam({ page, totalPages }: { page: number; totalPages: number }) {
+  return page < totalPages ? page + 1 : undefined
+}

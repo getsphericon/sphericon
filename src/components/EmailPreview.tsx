@@ -30,7 +30,7 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {
-        if (!(getSiteFieldErrors(error) !== undefined)) {
+        if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(
             error,
             t(($) => $.emailEditor.previewFailedTitle),

@@ -12,7 +12,7 @@ import type { ValueEditorContext } from './valueEditorContext.ts'
 // days its operator tests, edited as a birthday's is, and the filter of the lines of the Orders
 // it reads. The rule's value holds both; the Mantine editor sees only the moment.
 export function OrderLastEditor(props: MantineValueEditorProps) {
-  const context: ValueEditorContext = props.context ?? {}
+  const context: ValueEditorContext = props.context
   const last = orderLast(props.value)
   const errors = ruleErrors(props.validation, ['test.line'])
   return (

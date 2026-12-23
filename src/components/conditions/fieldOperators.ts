@@ -84,9 +84,12 @@ export function orderBoundOperators(labels: Record<EventCountOperator, string>):
 // tested for presence. Its key is typed in its value, which every operator shows, presence too.
 export function propertyOperators(t: TFunction, { event = false, plain = false } = {}): Operator[] {
   const operators = operatorsOfTests(t, event ? leafTests.eventProperty : leafTests.property, plain)
-  return event
-    ? [...operators, { name: listOperator, label: t(($) => $.conditions.listOperator) }]
-    : operators
+  return event ? [...operators, listTest(t)] : operators
+}
+
+// The test of the elements of a list, one of which passes a filter of its own.
+function listTest(t: TFunction): Operator {
+  return { name: listOperator, label: t(($) => $.conditions.listOperator) }
 }
 
 export function systemPropertyOperators(t: TFunction, kind: string): Operator[] {
@@ -105,9 +108,7 @@ export function systemPropertyOperators(t: TFunction, kind: string): Operator[] 
     tests.push('boolean')
   }
   const operators = operatorsOfTests(t, tests, false)
-  return kinds.includes('array')
-    ? [...operators, { name: listOperator, label: t(($) => $.conditions.listOperator) }]
-    : operators
+  return kinds.includes('array') ? [...operators, listTest(t)] : operators
 }
 
 // An Engagement tracking consent is granted or denied, or none is recorded: it is or is not a state

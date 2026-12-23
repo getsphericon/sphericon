@@ -43,9 +43,9 @@ export interface ValueEditorContext {
   propertyKeys?: readonly string[]
   // Whether propertyKeys are the only keys there are, so the key is chosen from them, not typed.
   onlyPropertyKeys?: boolean
-  // The Workspace and the Event filter editor, which an event test's value editor reads; absent in
-  // a builder that tests no Contact.
-  workspaceId?: string
+  workspaceId: string
+  // The Event filter editor, which an event test's value editor reads; absent in a builder that
+  // tests no Contact.
   eventFilterEditor?: ComponentType<EventFilterEditorProps>
   // The line filter editor, which an order test's value editor reads; absent where no order test is.
   lineFilterEditor?: ComponentType<LineFilterEditorProps>

@@ -1,5 +1,8 @@
 import { numberFormat } from './intlFormats.ts'
 
+// Every ISO 4217 currency Intl knows.
+export const CURRENCIES = Intl.supportedValuesOf('currency')
+
 // The decimal places of the minor unit of an ISO 4217 currency (2 for USD, 0 for JPY, 3 for KWD).
 // They come from Intl, so no table of exponents is kept here.
 export function minorUnitDigits(currency: string, locale: string): number {
