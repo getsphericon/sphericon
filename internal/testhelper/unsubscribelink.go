@@ -23,6 +23,7 @@ func (env *TestEnv) TryOptOutByLink(t *testing.T, target linktarget.Unsubscribe)
 	t.Helper()
 	link, err := env.Tracker.ReadPreference(env.UnsubscribeToken(t, target))
 	require.NoError(t, err)
+	// test writes: the opt-out a person makes on the Preference page, which the calling test checks.
 	_, err = Module[*unsubscriberecording.PreferencePage](env).ApplyPreference(t.Context(), env.DB.Scoped(target.WorkspaceID), link,
 		unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	return err
@@ -32,6 +33,7 @@ func (env *TestEnv) TryOptOutByLink(t *testing.T, target linktarget.Unsubscribe)
 // (RFC 8058).
 func (env *TestEnv) OptOutByOneClick(t *testing.T, target linktarget.Unsubscribe) {
 	t.Helper()
+	// test writes: the one-click opt-out, which the calling test checks.
 	err := Module[*unsubscriberecording.Link](env).UnsubscribeOneClick(t.Context(),
 		unsubscriberecording.HostedLink{Token: env.UnsubscribeToken(t, target)}, env.DB.Scoped)
 	require.NoError(t, err)

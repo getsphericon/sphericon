@@ -39,6 +39,7 @@ func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 		Channel: channels.Email, Source: sendingsource.Everything(), Destination: "erased-7001@acme.test",
 		WorkspaceID: fixtures.AcmeID, ContactID: erasedContactID,
 	}
+	// test writes: the opt-out by the link of an erased Contact is the operation under test.
 	env.OptOutByOneClick(t, target)
 
 	optOut := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(target.Source)).OnlyX(ctx)
@@ -88,6 +89,7 @@ func TestAcceptedAttributionSurvivesErasureInEitherHandlingOrder(t *testing.T) {
 				ContactID: fixtures.ContactErasableID, BroadcastID: fixtures.BroadcastInitechID,
 				OutboundMessageID: fixtures.OutboundMessageErasableBroadcastID,
 			}
+			// test writes: the opt-out whose attribution must survive the Erasure is the operation under test.
 			env.OptOutByLink(t, target)
 			r := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientErasableID)
 			assert.Nil(t, r.UnsubscribedAt, "the opt-out commits before its report projection")
@@ -127,6 +129,7 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 		},
 	})
 	scope := env.DB.Scoped(fixtures.AcmeID)
+	// test writes: the opt-out a failing subscriber must undo is the operation under test.
 	err := env.TryOptOutByLink(t, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
 	row, err := unsubscribes.New(env.Bus).SMSOptOut(t.Context(), scope, fixtures.ContactTexterPhone)
@@ -164,6 +167,7 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 
 	heldBefore, err := s.Unsubscribe().Query().Where(unsubscribe.Destination(target.Destination), unsubscribes.FromSource(sendingsource.Broadcasts())).Exist(ctx)
 	require.NoError(t, err)
+	// test writes: the opt-out by a Broadcast's link is the operation under test.
 	env.OptOutByOneClick(t, target)
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 
@@ -187,6 +191,7 @@ func TestALinkOfAnAutomationMessageUnderATopicStillNamesTheAutomationOnTheEvent(
 		OutboundMessageID: fixtures.OutboundMessageAutomationTrackedID,
 	}
 
+	// test writes: the opt-out by an Automation message's link is the operation under test.
 	env.OptOutByOneClick(t, target)
 
 	env.QueuedOne(t, systemevent.EmailUnsubscribed, map[string]any{

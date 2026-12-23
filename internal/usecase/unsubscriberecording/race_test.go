@@ -37,6 +37,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 
 	errs := env.QueueBehind(t, release,
 		testhelper.Writer{Name: "second click", Run: func() error {
+			// test writes: the second click, which must record nothing more, is the operation under test.
 			return env.TryOptOutByLink(t, linktarget.Unsubscribe{
 				WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Channel: channels.Email,
 				Destination: dest, Source: sendingsource.Everything(),

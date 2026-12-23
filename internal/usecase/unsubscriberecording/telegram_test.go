@@ -30,6 +30,7 @@ func TestATelegramLinkStopRecordsTheUnsubscribeOfEveryContactTheUserIsBoundTo(t 
 		WorkspaceID: fixtures.JtTelegramID, ContactID: linked, BroadcastID: fixtures.BroadcastJtTelegramSentID,
 	}
 
+	// test writes: the opt-out by the Telegram link is the operation under test.
 	env.OptOutByLink(t, link)
 
 	optOut := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(link.Destination)).OnlyX(t.Context())
