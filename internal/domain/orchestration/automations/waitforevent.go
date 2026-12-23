@@ -9,9 +9,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -179,9 +178,7 @@ func checkAwaitedEndings(def definition) error {
 		for i, matcher := range w.Matchers() {
 			covered := slices.ContainsFunc(ending, func(m eventmatcher.Matcher) bool {
 				return m.Action == matcher.Action && m.Filter == nil && !m.CoversAutomationEmail &&
-					!slices.ContainsFunc(selectedChannels(matcher), func(channel channels.Channel) bool {
-						return !slices.Contains(selectedChannels(m), channel)
-					})
+					lo.Every(selectedChannels(m), selectedChannels(matcher))
 			})
 			if covered {
 				return refuseAt(st, matcherField(i, validation.Nested(fieldname.Selection, fieldname.Action)), fmt.Sprintf("it awaits %q, which an exit or the goal ends the enrollment on with no filter, so it would never arrive", matcher.Action))
@@ -258,8 +255,7 @@ func satisfying(w awaitWindow) []predicate.Event {
 		w.matched,
 		event.OccurredAtGTE(w.reached),
 		event.OccurredAtLTE(w.deadline),
-		liveOccurrence(),
-		event.SendLocked(false),
+		startingOccurrence(),
 	}
 	if w.begunOn != "" {
 		where = append(where, event.Or(event.SourceIDIsNil(), event.SourceIDNEQ(w.begunOn)))

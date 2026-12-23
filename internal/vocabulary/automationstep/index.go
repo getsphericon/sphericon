@@ -6,6 +6,7 @@ package automationstep
 type Index struct {
 	steps map[ID]stepPlace
 	paths map[ID]pathPlace
+	keeps bool
 }
 
 // stepPlace is a Step, the path that holds it and its place among that path's Steps.
@@ -33,6 +34,10 @@ func (x *Index) add(p Path, fork ID) {
 	for i := range p.Steps {
 		st := &p.Steps[i]
 		x.steps[st.ID] = stepPlace{step: st, path: p.ID, pos: i}
+		switch st.Payload.(type) {
+		case WaitForEvent, HTTP:
+			x.keeps = true
+		}
 		for _, sub := range Forks(st) {
 			x.add(sub, st.ID)
 		}
@@ -44,6 +49,12 @@ func (x *Index) add(p Path, fork ID) {
 func (x *Index) Step(id ID) (*Step, bool) {
 	at, ok := x.steps[id]
 	return at.step, ok
+}
+
+// KeepsValues reports whether a Step of the tree can keep a value for the Steps after it: a Wait
+// for event its awaited Event, an HTTP step its response.
+func (x *Index) KeepsValues() bool {
+	return x.keeps
 }
 
 // Next is the Step an Enrollment reaches after the one of the id: the following Step of its path

@@ -33,20 +33,18 @@ import (
 // engagementActions are the Events of an open or a click of a message: an email's open, or a
 // click on any Channel that tracks them.
 func engagementActions(e conditiontree.Engagement, channel channels.Channel) []string {
-	var actions []string
+	var action string
 	switch e {
 	case conditiontree.MessageOpened:
-		actions = []string{systemevent.EmailOpened}
+		action = systemevent.EmailOpened
 	case conditiontree.MessageClicked:
-		actions = []string{systemevent.MessageClicked}
+		action = systemevent.MessageClicked
 	}
-	var allowed []string
-	for _, action := range actions {
-		if capability, known := systemevent.ForAction(action); known && capability.Allows(systemevent.UseWait, []channels.Channel{channel}) {
-			allowed = append(allowed, action)
-		}
+	capability, known := systemevent.ForAction(action)
+	if !known || !capability.Allows(systemevent.UseWait, []channels.Channel{channel}) {
+		return nil
 	}
-	return allowed
+	return []string{action}
 }
 
 // runHeard is heardOf the message the Enrollment runID was sent, read in the transaction of the move
@@ -102,8 +100,7 @@ func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a autom
 			event.ContactID(run.ContactID),
 			event.ActionIn(engagementActions(a.Engagement, msg.Channel)...),
 			events.NamesMessageIn([]int64{msg.ID}),
-			liveOccurrence(),
-			event.SendLocked(false),
+			startingOccurrence(),
 		).
 		Exist(ctx)
 	if err != nil {
@@ -148,7 +145,7 @@ func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contac
 		return nil
 	}
 	stored, err := s.Event().Query().
-		Where(event.ContactID(contactID), event.SourceID(ev.SourceID), liveOccurrence(), event.SendLocked(false)).
+		Where(event.ContactID(contactID), event.SourceID(ev.SourceID), startingOccurrence()).
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil

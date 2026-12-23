@@ -124,12 +124,13 @@ func storedEvent(ctx context.Context, s *ent.Scoped, sourceID string) (*ent.Even
 	return stored, err
 }
 
-// entered is what an entry made: the Enrollment, by its run id (0 when none was made), whether a
-// step is to run, and the reason the entry checks skipped the entry (none when they let it through).
+// entered is what an entry made: the Enrollment, by its run id (0 when none was made), the Step
+// whose job is to run, and the reason the entry checks skipped the entry (none when they let it
+// through).
 type entered struct {
-	runID    int64
-	stepping bool
-	// first is the Step the Enrollment stands on when stepping, due when it is a wait.
+	runID int64
+	// first is the Step the Enrollment stands on when a step is to run (zero when none is), due when
+	// it is a wait.
 	first   automationstep.ID
 	due     *time.Time
 	skipped automationstep.SkipReason
@@ -270,7 +271,7 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 	if err != nil {
 		return entered{}, err
 	}
-	if judged.skipped {
+	if judged.reason != "" {
 		if sourceOf(o.Cause) != "" {
 			o.TriggerVersionID = &a.row.LiveVersion().ID
 		}
@@ -283,8 +284,10 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 	// The Enrollment reaches its first Step as it is made; a wait there is due from now (ADR 0124).
 	now := m.now()
 	first, stepping := automationstep.First(a.row.LiveVersion().Steps)
+	var on automationstep.ID
 	var arrived automationstep.Due
 	if stepping && endedBy == nil {
+		on = first.ID
 		arrived, err = arrival.Arrive(first, now, arrival.Facts{
 			Contact: func() (automationstep.Contact, error) { return calendarOf(ctx, s, held.Contact()) },
 			// An Enrollment that begins has passed no send Step: it was sent no message.
@@ -294,7 +297,7 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 			return entered{}, err
 		}
 	}
-	begun, inserted, err := (enrollmentStart{held: held, live: a}).begin(ctx, s, o, judged.ordinal, arrival.DueAt(arrived), endedBy == nil)
+	begun, inserted, err := (enrollmentStart{held: held, live: a}).begin(ctx, s, o, judged.ordinal, arrival.DueAt(arrived), on)
 	if err != nil || !inserted {
 		return entered{}, err
 	}
@@ -323,7 +326,7 @@ func (entry entryAttempt) enroll(ctx context.Context, s *ent.Scoped, pub events.
 	if err := reach(ctx, s, runID, first.ID, now, arrived); err != nil {
 		return entered{}, err
 	}
-	return entered{runID: runID, stepping: true, first: first.ID, due: begun.ResumeAt}, nil
+	return entered{runID: runID, first: on, due: begun.ResumeAt}, nil
 }
 
 // enrollmentEvents shares the Contact lock and the Firing source lookup between queued
@@ -380,13 +383,13 @@ type enrollmentStart struct {
 
 // begin writes the Enrollment of the Contact held in the Automation a, on a's live version, both
 // locked to the end of the transaction (ADR 0099, ADR 0108), numbered ordinal among the Contact's
-// Enrollments in the Automation, standing on that version's first Step (none for a version of no
-// Steps) and parked there until due when that Step is a wait, keeping the chain of o with a's own
-// Automation (ADR 0127). One cause enrolls a Contact in an Automation once (cause.insertRun): an
+// Enrollments in the Automation, standing on the Step on, that version's first (zero for an
+// Enrollment to stand on none) and parked there until due when that Step is a wait, keeping the
+// chain of o with a's own Automation (ADR 0127). One cause enrolls a Contact in an Automation once (cause.insertRun): an
 // Enrollment it made already is the answer, and nothing is written (inserted false). The run it
 // returns is what it wrote, with the Contact edge held: the Enrollment's id, Automation, Contact,
 // chain, first Step and due moment, not read back, so a field the database fills is not on it.
-func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin, ordinal int, due *time.Time, enterFirstStep bool) (begun *ent.AutomationRun, inserted bool, err error) {
+func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin, ordinal int, due *time.Time, on automationstep.ID) (begun *ent.AutomationRun, inserted bool, err error) {
 	a, held := start.live, start.held
 	begun = &ent.AutomationRun{
 		AutomationID: a.row.ID, ContactID: held.Contact().ID, Chain: events.AutomationSet(o.Chain, a.row.ID), ResumeAt: due,
@@ -402,9 +405,9 @@ func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin,
 		SetChain(begun.Chain).
 		SetNillableKeyValue(o.KeyValue).
 		SetNillableResumeAt(due)
-	if first, ok := automationstep.First(a.row.LiveVersion().Steps); ok && enterFirstStep {
-		begun.CurrentStepID = &first.ID
-		create.SetCurrentStepID(first.ID)
+	if !on.IsZero() {
+		begun.CurrentStepID = &on
+		create.SetCurrentStepID(on)
 	}
 	if o.Action != "" {
 		create.SetEventAction(o.Action)
@@ -429,16 +432,9 @@ func (start enrollmentStart) begin(ctx context.Context, s *ent.Scoped, o origin,
 func endedSince(ctx context.Context, s *ent.Scoped, a *ent.Automation, contactID int64, o origin) (trigger, *ent.Event, error) {
 	v := a.LiveVersion()
 	exits, goal := ExitsOf(v), v.Goal
-	ending := make([]predicate.Event, 0, len(exits)+1)
-	for _, exit := range exits {
-		if exit.Selection().Check(systemevent.UseExit) != nil {
-			continue
-		}
-		p, err := matching(s.WorkspaceID(), exit, exitScope(exit, a)...)
-		if err != nil {
-			return "", nil, err
-		}
-		ending = append(ending, p)
+	ending, err := exitPredicates(s.WorkspaceID(), exits, a)
+	if err != nil {
+		return "", nil, err
 	}
 	if goal != nil {
 		if goal.Selection().Check(systemevent.UseGoal) == nil {
@@ -501,11 +497,6 @@ func (m *Module) exit(ctx context.Context, s *ent.Scoped, automationID, contactI
 	if err != nil {
 		return false, err
 	}
-	return m.exitRuns(ctx, s, runIDs, reason, action)
-}
-
-// exitRuns ends the Enrollments of the ids, each as Exit does, and reports whether one was ended.
-func (m *Module) exitRuns(ctx context.Context, s *ent.Scoped, runIDs []int64, reason runstate.ExitReason, action string) (bool, error) {
 	exited := false
 	for _, runID := range runIDs {
 		err := m.exitRun(ctx, s, runID, reason, action)
@@ -596,6 +587,7 @@ func ScopedEmailExitSubscriber() events.Subscriber {
 // made still does; the Event that began an Enrollment never ends it. An Enrollment of a keyed
 // version ends only on an Event carrying none of the key or its own value (endsKey, ADR 0165), so a
 // cancel of order A ends A's series and leaves B's, and a cancel naming no order ends both.
+// The version's goal and exits are asked about the Event once, however many Enrollments stand on it.
 // It matches by Contact alone, and an Enrollment another writer moved first is left alone; the
 // Contact's ended Enrollments, however many, are not read. It locks
 // the Contact first, as making an Enrollment does, so s is bound to a transaction: an Enrollment
@@ -622,9 +614,9 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 	if err != nil {
 		return err
 	}
-	values := map[string]*string{}
+	call := endingCall{event: ev, scopedOnly: scopedOnly, verdicts: map[int64]verdict{}, keys: map[string]*string{}}
 	for _, run := range runs {
-		t, ends, err := m.endingFor(ctx, s, run, ev, values, scopedOnly)
+		t, ends, err := m.endingFor(ctx, s, run, call)
 		if err != nil {
 			return fmt.Errorf("end enrollment %d on event: %w", run.ID, err)
 		}
@@ -643,18 +635,44 @@ func (m enrollmentEvents) endOnEvent(ctx context.Context, s *ent.Scoped, pub eve
 	return nil
 }
 
-// endingFor is the move the Event makes on the active Enrollment run, whose version is loaded:
-// none when the Event occurred before the Enrollment began or is the one it began on (begunOnSource),
-// else its version's ending (endingOf), on a keyed Enrollment only when the Event may act on its
-// key value (endsKey). values caches the Event's key values across the Contact's Enrollments.
-func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, ev Event, values map[string]*string, scopedOnly bool) (trigger, bool, error) {
+// endingCall is one Event handled for the Contact's active Enrollments, and what is read once for
+// all of them under the Contact's lock: verdicts, what the goal and exits of each version make of
+// the Event, and keys, the Event's value of each key name (endsKey).
+type endingCall struct {
+	event      Event
+	scopedOnly bool
+	verdicts   map[int64]verdict
+	keys       map[string]*string
+}
+
+// verdict is what endingOf answered for one version.
+type verdict struct {
+	trigger trigger
+	ends    bool
+}
+
+// endingFor is the move the call's Event makes on the active Enrollment run, whose version is
+// loaded: none when the Event occurred before the Enrollment began or is the one it began on
+// (begunOnSource), else its version's ending (endingOf), on a keyed Enrollment only when the Event
+// may act on its key value (endsKey).
+func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, call endingCall) (trigger, bool, error) {
+	ev := call.event
 	if ev.OccurredAt.Before(run.BeganAt) {
 		return "", false, nil
 	}
-	row := event.And(event.SourceID(ev.SourceID), event.ContactID(run.ContactID), liveOccurrence())
-	t, ends, err := (endingMatch{version: run.Edges.Version, automation: run.Edges.Automation, action: ev.Action, row: row}).endingOf(ctx, s, scopedOnly)
-	if err != nil || !ends {
-		return "", false, err
+	of, asked := call.verdicts[run.VersionID]
+	if !asked {
+		row := event.And(event.SourceID(ev.SourceID), event.ContactID(run.ContactID))
+		match := endingMatch{version: run.Edges.Version, automation: run.Edges.Automation, action: ev.Action, row: row}
+		t, ends, err := match.endingOf(ctx, s, call.scopedOnly)
+		if err != nil {
+			return "", false, err
+		}
+		of = verdict{trigger: t, ends: ends}
+		call.verdicts[run.VersionID] = of
+	}
+	if !of.ends {
+		return "", false, nil
 	}
 	if ev.SourceID != "" {
 		begunOn, err := m.begunOnSource(ctx, s, run)
@@ -662,11 +680,11 @@ func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent
 			return "", false, err
 		}
 	}
-	ends, err = endsKey(ctx, s, run, ev.SourceID, values)
+	ends, err := endsKey(ctx, s, run, ev.SourceID, call.keys)
 	if err != nil || !ends {
 		return "", false, err
 	}
-	return t, true, nil
+	return of.trigger, true, nil
 }
 
 type endingMatch struct {
@@ -680,7 +698,8 @@ type endingMatch struct {
 // standing on the version: its goal when the goal matches it (matchesEvent), else exited when one of
 // its exits does, else none. The goal comes first, so an Event matching the goal and an exit reaches
 // the goal (ADR 0133): the one place that order is stated, for an Event handled and for one an
-// Enrollment finds recorded as it is made (endedSince).
+// Enrollment finds recorded as it is made (endedSince). Only a live occurrence ends one
+// (liveOccurrence), which is asked here, so row need only name the Event.
 func (m endingMatch) endingOf(ctx context.Context, s *ent.Scoped, scopedOnly bool) (trigger, bool, error) {
 	if scopedOnly {
 		matched, err := m.matchingExit(ctx, s, true)
@@ -703,21 +722,35 @@ func (m endingMatch) endingOf(ctx context.Context, s *ent.Scoped, scopedOnly boo
 	return triggerExit, exited, err
 }
 
+// matchingExit is whether an exit of the version matches the Event row names, only those covering
+// the Automation's email when scopedOnly.
 func (m endingMatch) matchingExit(ctx context.Context, s *ent.Scoped, scopedOnly bool) (bool, error) {
-	for _, exit := range ExitsOf(m.version) {
-		if (scopedOnly && !exit.CoversAutomationEmail) || (exit.CoversAutomationEmail && m.automation == nil) {
-			continue
-		}
-		if exit.Selection().Check(systemevent.UseExit) != nil {
-			continue
-		}
-		extra := append(exitScope(exit, m.automation), liveOccurrence())
-		exited, err := matchesEvent(ctx, s, exit, m.action, m.row, extra...)
-		if err != nil || exited {
-			return exited, err
-		}
+	exits := lo.Filter(ExitsOf(m.version), func(exit eventmatcher.Matcher, _ int) bool {
+		return exit.Action == m.action && (!scopedOnly || exit.CoversAutomationEmail)
+	})
+	preds, err := exitPredicates(s.WorkspaceID(), exits, m.automation)
+	if err != nil || len(preds) == 0 {
+		return false, err
 	}
-	return false, nil
+	return storedMatch(ctx, s, m.row, event.Or(preds...), liveOccurrence())
+}
+
+// exitPredicates is the predicate of each of the exits a stored Event can end an Enrollment of the
+// Automation a by (matching, exitScope): none of an exit that is no exit selection, nor of one
+// covering the Automation's email when a is not loaded.
+func exitPredicates(workspaceID int64, exits []eventmatcher.Matcher, a *ent.Automation) ([]predicate.Event, error) {
+	preds := make([]predicate.Event, 0, len(exits))
+	for _, exit := range exits {
+		if (exit.CoversAutomationEmail && a == nil) || exit.Selection().Check(systemevent.UseExit) != nil {
+			continue
+		}
+		p, err := matching(workspaceID, exit, exitScope(exit, a)...)
+		if err != nil {
+			return nil, err
+		}
+		preds = append(preds, p)
+	}
+	return preds, nil
 }
 
 // exitScope adds the Sending source test for a scoped email opt-out exit. The Automation's

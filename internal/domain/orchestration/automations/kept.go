@@ -103,11 +103,15 @@ func keeps() predicate.AutomationStepRecord {
 // its version: the Events its Wait for event Steps arrived on and the responses of its HTTP steps,
 // what its send and HTTP steps bind as `awaited` and `http`.
 func keptOn(ctx context.Context, s *ent.Scoped, runID int64, index *automationstep.Index) (outboundmessages.Kept, error) {
-	records, err := s.AutomationStepRecord().Query().
-		Where(automationsteprecord.RunID(runID), keeps()).
-		All(ctx)
-	if err != nil {
-		return outboundmessages.Kept{}, err
+	var records []*ent.AutomationStepRecord
+	if index.KeepsValues() {
+		var err error
+		records, err = s.AutomationStepRecord().Query().
+			Where(automationsteprecord.RunID(runID), keeps()).
+			All(ctx)
+		if err != nil {
+			return outboundmessages.Kept{}, err
+		}
 	}
 	return keptByName(index, records), nil
 }

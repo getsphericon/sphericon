@@ -366,7 +366,7 @@ func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewW
 		Cause: noCause{}, OccurredAt: walk.at, Chain: []int64{walk.automation.ID}, KeyValue: key,
 	}
 	verdict, err := judgeEntry(ctx, s, v, walk.contact.ID, o)
-	if err != nil || !verdict.skipped {
+	if err != nil || verdict.reason == "" {
 		return nil, err
 	}
 	if err := checkEnrollStepSkip(verdict.reason); err != nil {
