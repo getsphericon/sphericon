@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -164,6 +165,16 @@ func (m *Reports) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (
 	return reportday.TrailingIn(m.now(), ws.Timezone, int(p))
 }
 
+// begunIn are the predicates of the Automation's Enrollments that began in the window.
+func begunIn(id int64, w reportday.Window) []predicate.AutomationRun {
+	return []predicate.AutomationRun{automationrun.AutomationID(id), automationrun.BeganAtGTE(w.Since), automationrun.BeganAtLT(w.Until)}
+}
+
+// endedIn are the predicates of the Automation's Enrollments that ended in the window.
+func endedIn(id int64, w reportday.Window) []predicate.AutomationRun {
+	return []predicate.AutomationRun{automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)}
+}
+
 // countsByDay counts the Automation's Enrollments that began, and those that ended by outcome, in
 // the window, by the Report day of the moment each happened.
 func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (map[string]ResultCounts, error) {
@@ -173,7 +184,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 		N   int    `sql:"n"`
 	}
 	err := s.AutomationRun().Query().
-		Where(automationrun.AutomationID(id), automationrun.BeganAtGTE(w.Since), automationrun.BeganAtLT(w.Until)).
+		Where(begunIn(id, w)...).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sql.As(sql.Count("*"), "n")).
 				AppendSelectExprAs(reportday.Label(sel.C(automationrun.FieldBeganAt), w.Loc), "day").
@@ -193,7 +204,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 		N             int                    `sql:"n"`
 	}
 	err = s.AutomationRun().Query().
-		Where(automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)).
+		Where(endedIn(id, w)...).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(automationrun.FieldProgressState), sql.As(sql.Count("*"), "n")).
 				AppendSelectExprAs(reportday.Label(sel.C(automationrun.FieldEndedAt), w.Loc), "day").
@@ -221,7 +232,7 @@ func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, 
 		Seconds *float64 `sql:"seconds"`
 	}
 	err := s.AutomationRun().Query().
-		Where(automationrun.AutomationID(id), automationrun.EndedAtGTE(w.Since), automationrun.EndedAtLT(w.Until)).
+		Where(endedIn(id, w)...).
 		Modify(func(sel *sql.Selector) {
 			// raw sql: ent has no interval arithmetic; the mean of ended_at - began_at in seconds.
 			// The clamp at zero is for an Enrollment a step or an unsubscribe ended by the clock:
@@ -262,7 +273,7 @@ func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, 
 // window.
 func contactsBegun(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) (int, error) {
 	return s.AutomationRun().Query().
-		Where(automationrun.AutomationID(id), automationrun.BeganAtGTE(w.Since), automationrun.BeganAtLT(w.Until)).
+		Where(begunIn(id, w)...).
 		Unique(true).
 		Select(automationrun.FieldContactID).
 		Count(ctx)

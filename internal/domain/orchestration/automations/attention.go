@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
@@ -35,28 +35,28 @@ type Unsendable struct {
 // the send path is asked once per such pair, not once per step. Nothing stores when a route began
 // to hold. The Automation list reads the same answer for its page (holdsOf).
 func (m *Module) CannotSend(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) ([]Unsendable, error) {
-	senders, err := m.activeSenders(ctx, activeSendersQuery(s))
+	live, err := s.Automation().Query().
+		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion()).
+		WithLiveVersion().
+		Order(ent.Asc(automation.FieldID)).
+		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return m.unsendable(ctx, s, ws, senders)
+	return m.unsendable(ctx, s, ws, live)
 }
 
-// unsendable is CannotSend's answer for the active Automations senders.
-func (m *Module) unsendable(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, senders []*ent.Automation) ([]Unsendable, error) {
-	// The answer of each Channel and Integration choice; the default is under 0, which no row has.
-	type choice struct {
-		ch          channels.Channel
-		integration int64
-	}
-	holdOf := map[choice]holdreason.Reason{}
+// unsendable is CannotSend's answer for the active Automations as, each with its live version loaded;
+// one without a send step is never in it.
+func (m *Module) unsendable(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, as []*ent.Automation) ([]Unsendable, error) {
+	holdOf := map[sendRoute]holdreason.Reason{}
 	sourceHolds := holdreason.Source()
 	var cannot []Unsendable
-	for _, a := range senders {
+	for _, a := range as {
 		steps := sendSteps(a.LiveVersion())
 		for i := range steps {
 			st := &steps[i]
-			key := choice{st.Channel(), lo.FromPtr(st.Step.Integration())}
+			key := st.route()
 			hold, asked := holdOf[key]
 			if !asked {
 				content, err := st.Content()

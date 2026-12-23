@@ -86,7 +86,7 @@ new config may change the From its sends go out with. Needs attention observatio
 the last subscriber clears the baseline atomically (ADR 0187). A delivery takes it only when its
 outcome can disable the endpoint. A Tracking domain's moves take the lock to
 run one at a time; they hold no use. The Secret re-encryption's write of a Rule's or an
-Automation's version tries the lock on the raw client (`events.TryLockWorkspace`, ADR 0169): an
+Automation's version tries the lock on the raw client (`events.TryWithinWorkspaceLockTx`, ADR 0169): an
 edit holds it from its read of the version to its write and writes back the secrets it read, so the
 re-encryption never writes in between, and leaves a version it cannot lock to its next run. The lock
 comes before any row lock. A hot path (a Rule firing,

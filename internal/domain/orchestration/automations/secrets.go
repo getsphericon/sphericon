@@ -63,23 +63,13 @@ func guardedSteps(c *ent.Unscoped, id int64) secrets.Guarded[automationstep.Path
 		// back the secrets it read: the write takes the lock or leaves the version to the next run,
 		// and under it lands only while the Automation has the revision read.
 		Write: func(ctx context.Context, steps automationstep.Path, revision int64) (bool, error) {
-			tx, err := c.Tx(ctx)
-			if err != nil {
-				return false, err
-			}
-			defer func() { _ = tx.Rollback() }()
-			u := c.InTx(tx)
-			if took, err := events.TryLockWorkspace(ctx, u, workspace); err != nil || !took {
-				return false, err
-			}
-			held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx)
-			if err != nil || !held {
-				return false, err
-			}
-			if err := u.AutomationVersion.UpdateOneID(id).SetSteps(steps).Exec(ctx); err != nil {
-				return false, err
-			}
-			return true, tx.Commit()
+			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *ent.Unscoped) (bool, error) {
+				held, err := u.Automation.Query().Where(automation.ID(owner), automation.Revision(revision)).Exist(ctx)
+				if err != nil || !held {
+					return false, err
+				}
+				return true, u.AutomationVersion.UpdateOneID(id).SetSteps(steps).Exec(ctx)
+			})
 		},
 	}
 }

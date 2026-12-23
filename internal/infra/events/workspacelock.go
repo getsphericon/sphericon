@@ -36,16 +36,29 @@ func (b *Bus) WithinWorkspaceLockEnqueueTx(ctx context.Context, s *ent.Scoped, f
 	})
 }
 
-// TryLockWorkspace takes the Workspace's lock on the transaction tx only when no
-// other transaction holds it, and reports whether it did: the Secret re-encryption, which rewrites
-// a version of a Rule or an Automation, never waits for an edit of the Workspace, and leaves the
-// version to its next run (ADR 0169).
-func TryLockWorkspace(ctx context.Context, tx postgres.Queryer, workspaceID int64) (bool, error) {
-	took, err := postgres.TryLockTx(ctx, tx, postgres.WorkspaceKey("workspace", workspaceID))
+// TryWithinWorkspaceLockTx runs write in a transaction of its own on the access across Workspaces,
+// holding the Workspace's lock, only when no other transaction holds it: the Secret re-encryption,
+// which rewrites a version of a Rule or an Automation, never waits for an edit of the Workspace, and
+// leaves the version to its next run (ADR 0169). The transaction commits only when write reports
+// that it wrote, and the result says whether it did; false with no error when the lock was taken.
+func TryWithinWorkspaceLockTx(ctx context.Context, c *ent.Unscoped, workspaceID int64, write func(u *ent.Unscoped) (bool, error)) (bool, error) {
+	tx, err := c.Tx(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	u := c.InTx(tx)
+	took, err := postgres.TryLockTx(ctx, u, postgres.WorkspaceKey("workspace", workspaceID))
 	if err != nil {
 		return false, fmt.Errorf("lock the Workspace: %w", err)
 	}
-	return took, nil
+	if !took {
+		return false, nil
+	}
+	if wrote, err := write(u); err != nil || !wrote {
+		return false, err
+	}
+	return true, tx.Commit()
 }
 
 // lockWorkspace takes the Workspace's lock on the transaction tx.

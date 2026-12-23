@@ -66,7 +66,7 @@ func (v *Views) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateIn
 
 // linted lints each email step of the draft, else the live version, at any depth of its tree: the
 // version Publish arms. A step's body is stored rendered from its document, so it is linted as it
-// goes out through its Integration (Outbound send's LintEmail); a step that cannot render was
+// goes out through its Integration (Outbound send's EmailLinter); a step that cannot render was
 // refused by the save.
 func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (EditorView, error) {
 	out := EditorView{Automation: a}
@@ -74,19 +74,23 @@ func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (E
 	if version == nil {
 		return out, nil
 	}
-	for _, st := range automationstep.All(version.Steps) {
-		email, ok := st.Payload.(automationstep.Email)
+	linter := v.m.out.EmailLinter(s)
+	for _, st := range sendSteps(version) {
+		content, err := st.Content()
+		if err != nil {
+			return EditorView{}, err
+		}
+		// A step has no From of its own: it goes out with its Integration's default (ADR 0188).
+		email, ok := content.(outboundmessages.EmailContent)
 		if !ok {
 			continue
 		}
-		// A step has no From of its own: it goes out with its Integration's default (ADR 0188).
-		content := outboundmessages.EmailContent{Subject: email.Subject, Body: email.Body}
-		report, err := v.m.out.LintEmail(ctx, s, content, email.IntegrationID)
+		report, err := linter.Lint(ctx, email, st.Step.Integration())
 		if err != nil {
 			return EditorView{}, err
 		}
 		if len(report.Warnings) > 0 {
-			out.Warnings = append(out.Warnings, StepWarnings{Step: st.ID, Warnings: report.Warnings})
+			out.Warnings = append(out.Warnings, StepWarnings{Step: st.Step.ID, Warnings: report.Warnings})
 		}
 	}
 	return out, nil

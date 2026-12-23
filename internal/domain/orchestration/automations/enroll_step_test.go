@@ -72,6 +72,35 @@ func TestAnAutomationAnActiveAutomationEnrollsInIsNotArchived(t *testing.T) {
 	assert.ErrorIs(t, publishErr, automations.ErrInvalidStep, "Publish refuses an archived target")
 }
 
+// An Enroll step holds its target from inside a path of a fork as from the root path.
+func TestAnAutomationEnrolledInFromAPathOfAForkIsNotArchived(t *testing.T) {
+	env := testhelper.Setup(t)
+	m := testhelper.Module[*automations.Module](env)
+	s := env.DB.Scoped(fixtures.EnrollStepID)
+	ctx := t.Context()
+	source, target := int64(fixtures.AutomationEnrollSourceID), int64(fixtures.AutomationEnrollTargetID)
+	for _, other := range []int64{fixtures.AutomationEnrollSourceSecondID, fixtures.AutomationEnrollSourceThirdID} {
+		// test writes: an inactive Automation holds nothing, so only the nested Enroll step is left
+		_, err := m.Deactivate(ctx, s, other)
+		require.NoError(t, err)
+	}
+	steps := automationstep.Root(automationstep.New(automationstep.Split{Paths: []automationstep.SplitPath{
+		{Weight: 50, Steps: enrollingIn(target).Steps},
+		{Weight: 50, Steps: []automationstep.Step{}},
+	}}))
+	drafted, err := m.Update(ctx, s, source, automations.UpdateInput{Steps: &steps})
+	require.NoError(t, err)
+	// test writes: the Publish puts the nested Enroll step in the live version the Archive reads
+	_, err = m.Publish(ctx, s, source, drafted.Revision)
+	require.NoError(t, err)
+
+	_, archiveErr := m.Archive(ctx, s, target)
+
+	refused, ok := liveuse.As(archiveErr)
+	require.True(t, ok)
+	assert.Equal(t, []liveuse.User{{Kind: liveuse.Automation, ID: source, Name: "Enroll Source"}}, refused.Users)
+}
+
 // An Enroll step naming an Automation whose live version has a date Trigger is refused on save and
 // on Publish, naming it (ADR 0126): no Enrollment exists without an occurrence to count. Only the
 // target's live version is read: a date Trigger in its draft does not refuse.
