@@ -486,13 +486,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   it from the theme. A bare Mantine `Code block` is an ast-grep finding. A table is `DataTable`
   (`src/components`), which declares what a click on its rows does: importing `useDataGrid` from
   `@mantine/data-grid` anywhere but its wrapper is refused by oxlint's `no-restricted-imports`.
-- **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `noprint`) and report
+- **Adding an analyzer.** (1) Create `tools/analyzers/<name>/` with `Analyzer` (see `nowriter`) and report
   through `rule.Message`. (2) Write `<name>_test.go` with `analysistest.Run` and a test data package per
   case under `testdata/src/` (a `bad` package whose violating lines carry `// want` with the message
   regexp, and a `clean` one that must report nothing); watch it fail, then make it pass. (3) Add the
   analyzer to `BuildAnalyzers` in `tools/analyzers/plugin.go`. (4) `mise run check:be` rebuilds the linter,
-  runs it over the repository and the analyzers' tests; fix everything it finds. `noprint` (rule 0) is the
-  sample that proves the pipeline.
+  runs it over the repository and the analyzers' tests; fix everything it finds.
 
 ## Database
 

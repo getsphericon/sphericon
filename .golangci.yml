@@ -193,6 +193,8 @@ linters:
         - pattern: ^ent\.(Client|Scoped|WorkspaceLocked|DestinationLocked)\.TxDriver$
           pkg: '^github\.com/getsphericon/sphericon/ent$'
           msg: the driver of a transaction is the events bus's; publish or queue with events.Bus.PublishIn or EnqueueIn
+        - pattern: ^print(ln)?$
+          msg: the builtin writes to stderr past the logger; log through log/slog
         - pattern: ^errors\.As$
           msg: take the typed error with errors.AsType (CODING_STANDARDS.md), which returns it instead of filling a variable declared for it
         - pattern: ^time\.Sleep$
