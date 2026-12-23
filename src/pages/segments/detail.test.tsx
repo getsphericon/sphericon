@@ -38,6 +38,7 @@ import {
   TIMESTAMPS,
   workspace,
   NO_CONTACT_FIELDS,
+  page,
 } from '../../test/payloads.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -47,24 +48,23 @@ import { SegmentDetailPage } from './detail.tsx'
 
 const MOUNT = routeMount(segmentsDetailRoute, { workspaceId: '101', segmentId: testId(1) })
 
-function version(number: number, overrides: Partial<SegmentVersionResource> = {}) {
-  const body: SegmentVersionResource = {
+function version(
+  number: number,
+  overrides: Partial<SegmentVersionResource> = {},
+): SegmentVersionResource {
+  return {
     number,
     condition: EMPTY_CONDITION,
     author: null,
     createdAt: '2026-01-01T00:00:00Z',
     ...overrides,
   }
-  return body
 }
 
 // The versions a Segment has: its first, the one it was made with.
 const FIRST_VERSION = getSiteSegmentVersionsListMockHandler({
-  items: [version(1)],
-  page: 1,
+  ...page([version(1)]),
   pageSize: 10,
-  totalItems: 1,
-  totalPages: 1,
 })
 
 // The Workspace as its Owner sees it, who may export the Segment's contacts.
@@ -91,13 +91,8 @@ const SEGMENT_BODY: SiteSegmentResource = {
   ...TIMESTAMPS,
 }
 
-// A Segment that matches no contact.
-const NO_CONTACTS = paged([])
-
-// A page of the Segment's Contacts: its total is the Segment's member count.
-function paged(items: SiteContactResource[], totalItems = items.length) {
-  return { items, page: 1, pageSize: 25, totalItems, totalPages: Math.ceil(totalItems / 25) }
-}
+// A Segment that matches no contact. A page's total is the Segment's member count.
+const NO_CONTACTS = page([])
 
 const SEGMENT = getSiteSegmentsGetMockHandler(SEGMENT_BODY)
 
@@ -105,7 +100,7 @@ test('names a matching contact as the contacts list does: the name, with the ema
   worker.use(
     SEGMENT,
     getSiteSegmentContactsListMockHandler(
-      paged([{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }]),
+      page([{ ...contact(7, 'ada@example.com'), firstName: 'Ada', lastName: 'Lovelace' }]),
     ),
   )
 
@@ -123,7 +118,7 @@ test("asks for a member's photo only after its click, which leaves the row close
   worker.use(
     SEGMENT,
     getSiteSegmentContactsListMockHandler(
-      paged([{ ...contact(7, 'vip@example.com'), avatar: PHOTO }]),
+      page([{ ...contact(7, 'vip@example.com'), avatar: PHOTO }]),
     ),
   )
 
@@ -217,8 +212,8 @@ test('typing a search reads the first page again with it', async () => {
   const searches: (string | null)[] = []
   // The answer to each search: none asks for every contact.
   const answers = new Map<string | null, () => Response>([
-    [null, () => HttpResponse.json(paged([contact(7, 'vip@example.com')]))],
-    ['ada', () => HttpResponse.json(paged([contact(8, 'ada@example.com')]))],
+    [null, () => HttpResponse.json(page([contact(7, 'vip@example.com')]))],
+    ['ada', () => HttpResponse.json(page([contact(8, 'ada@example.com')]))],
   ])
   worker.use(
     SEGMENT,
@@ -247,7 +242,7 @@ test('the table refreshes the matching contacts and opens the segment export', a
     SEGMENT,
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
-      () => HttpResponse.json(paged([contact(7, `vip-${++reads}@example.com`)])),
+      () => HttpResponse.json(page([contact(7, `vip-${++reads}@example.com`)])),
     ),
   )
   const { screen } = await renderWithRouter(<SegmentDetailPage />, MOUNT)
@@ -376,7 +371,7 @@ test('confirms the full count while searched and asks again if the count changed
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:erase'] })]),
     SEGMENT,
-    getSiteSegmentContactsListMockHandler(paged([contact(7, 'vip@example.com')])),
+    getSiteSegmentContactsListMockHandler(page([contact(7, 'vip@example.com')])),
     getSiteSegmentErasurePreviewsGetMockHandler({ active: false, count: 29 }),
     http.post<{ workspaceId: string; segmentId: string }, SiteStartSegmentErasureInput>(
       getSiteSegmentErasuresCreateUrl(':workspaceId', ':segmentId'),

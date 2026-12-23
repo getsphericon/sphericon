@@ -18,6 +18,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
   eventActions,
+  NO_CONDITION_TESTS,
   page,
   ruleAction,
   ruleRead,
@@ -25,6 +26,7 @@ import {
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -60,7 +62,7 @@ function customField(
   return {
     id: testId(id),
     ...field,
-    conditionTests: { text: [], number: [], moment: [], withinLast: false, presence: [] },
+    conditionTests: NO_CONDITION_TESTS,
     revision: 1,
     ...TIMESTAMPS,
   }
@@ -81,23 +83,29 @@ function serve(rule: SiteRuleResource) {
   )
 }
 
-// The editor offers Set field beside the other Actions and shows its own inputs: the Custom field
-// of the catalogue, what it writes, and the input of that kind.
-async function switchToSetField(screen: Awaited<ReturnType<typeof renderWithRouter>>['screen']) {
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  await screen.getByRole('combobox', { name: 'Type' }).click()
-  await screen.getByRole('option', { name: 'Set field' }).click()
-}
-
-test('a set field action writes a literal fit for the type of its Custom field and saves it', async () => {
+// Keeps the body of every Save, in order, and answers each with the stored Rule.
+function recordSaves() {
   const bodies: unknown[] = []
-  serve(STORED)
   worker.use(
     http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
       getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
       recording(bodies, STORED),
     ),
   )
+  return bodies
+}
+
+// The editor offers Set field beside the other Actions and shows its own inputs: the Custom field
+// of the catalogue, what it writes, and the input of that kind.
+async function switchToSetField(screen: Screen) {
+  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
+  await screen.getByRole('combobox', { name: 'Type' }).click()
+  await screen.getByRole('option', { name: 'Set field' }).click()
+}
+
+test('a set field action writes a literal fit for the type of its Custom field and saves it', async () => {
+  serve(STORED)
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -119,14 +127,8 @@ test('a set field action writes a literal fit for the type of its Custom field a
 })
 
 test('a set field action on a boolean field offers yes and no', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -142,14 +144,8 @@ test('a set field action on a boolean field offers yes and no', async () => {
 })
 
 test('a set field action clears its field', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)
@@ -166,14 +162,8 @@ test('a set field action clears its field', async () => {
 })
 
 test('a set field action copies a property of the event the rule fired on', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToSetField(screen)

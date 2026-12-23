@@ -6,6 +6,7 @@ import {
 } from '../generated/site-orval/models.ts'
 import type { ChannelStateChannel } from '../generated/site-orval/models.ts'
 import { systemEventCatalogue } from '../generated/systemEvents.ts'
+import { isOneOf } from './oneOf.ts'
 
 const systemActions = new Set<string>(Object.values(SystemEventAction))
 
@@ -61,6 +62,18 @@ export function countableEventActions(observed: readonly string[]): string[] {
 
 export function isInstanceActivity(action: string): action is InstanceActivityAction {
   return instanceActions.has(action)
+}
+
+// The selection of a picked action: one of the system actions offered, else an instance activity,
+// else a customer's own event.
+export function eventSelection<S extends string>(systemChoices: readonly S[], action: string) {
+  if (isOneOf(systemChoices, action)) {
+    return { kind: 'system' as const, action }
+  }
+  if (isInstanceActivity(action)) {
+    return { kind: 'instanceActivity' as const, action }
+  }
+  return { kind: 'customer' as const, action }
 }
 
 export function isCountSystemEvent(action: string): action is CountSystemEventAction {

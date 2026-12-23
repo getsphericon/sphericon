@@ -23,6 +23,7 @@ type ReadAfresh = <TData, TError, TKey extends QueryKey>(
 // too. The
 // confirmation (`render`) receives the request, the exact review snapshot and the callback that
 // closes it.
+// `openAsync` is `open` for a form's submit, which awaits the read and places its refusal itself.
 // `modal` is placed once in the page, outside the row of buttons and menus.
 export function useReviewModal<
   T,
@@ -41,7 +42,7 @@ export function useReviewModal<
   review: (request: T) => QueryExecuteOptions<TReview, TError, TReview, TReview, TKey>
   also?: (request: T, read: ReadAfresh) => Promise<unknown>
   errorTitle: string
-  handleError?: (error: TError) => boolean
+  handleError?: ((error: TError) => boolean) | undefined
   render: (request: T, review: TReview, close: () => void) => ReactNode
 }) {
   const actionFeedback = useMutationFeedback()
@@ -77,5 +78,5 @@ export function useReviewModal<
       {opened && render(read.data.request, read.data.snapshot, close)}
     </Modal>
   )
-  return { open: read.mutate, reading: read.isPending, modal }
+  return { open: read.mutate, openAsync: read.mutateAsync, reading: read.isPending, modal }
 }

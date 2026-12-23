@@ -93,6 +93,18 @@ function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
   )
 }
 
+// Keeps the body of every Save, in order, and answers each with the stored Rule.
+function recordSaves() {
+  const bodies: unknown[] = []
+  worker.use(
+    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
+      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
+      recording(bodies, STORED),
+    ),
+  )
+  return bodies
+}
+
 test('a dry run that would not fire says why and lists no actions', async () => {
   serve(STORED, [SIGNED_UP])
   worker.use(getSiteRulesCreateFiringPreviewMockHandler({ outcome: 'not_triggered', actions: [] }))
@@ -130,14 +142,8 @@ test('a failed dry run shows the problem', async () => {
 })
 
 test('removing the last trigger event is refused before anything is sent', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
@@ -153,14 +159,8 @@ test('removing the last trigger event is refused before anything is sent', async
 })
 
 test('switching an action to a URL call shows its fields and saves the headers kept', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
 
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
