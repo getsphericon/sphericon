@@ -112,16 +112,16 @@ func (m *Module) lookupSenderOptions(ctx context.Context, account SMSAccount, in
 
 // optionSource is the options source the schema declares for field, with the dependencies of
 // values it takes.
-func optionSource(schema *providercatalog.Schema, field string, values map[string]string) (string, map[string]string, error) {
-	source := schema.Properties[field].Options
-	if source == nil || source.Source == "" {
+func optionSource(schema *providercatalog.Schema, field string, values map[string]string) (source string, dependencies map[string]string, err error) {
+	options := schema.Properties[field].Options
+	if options == nil || options.Source == "" {
 		return "", nil, errSenderOption
 	}
 	dependencies, refusal := schema.ValidateDependencies(values, field)
 	if refusal != nil {
 		return "", nil, refusal.Under(fieldname.Dependencies)
 	}
-	return source.Source, dependencies, nil
+	return options.Source, dependencies, nil
 }
 
 func underSettingPath(refusal *validation.FieldsError, path []string) *validation.FieldsError {

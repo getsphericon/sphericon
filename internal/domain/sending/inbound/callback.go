@@ -13,13 +13,23 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
 
-// Verify has the provider executor verify a callback of any Channel, and returns its reply to a
-// verified one; every other outcome is the refusal it stands for.
-func Verify(ctx context.Context, executor providerexec.CallbackExecutor, req *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
-	if executor == nil {
+// Verifier has the provider executor verify the callbacks of any Channel.
+type Verifier struct {
+	executor providerexec.CallbackExecutor
+}
+
+// NewVerifier returns the verifier over the executor; with none, every callback is unavailable.
+func NewVerifier(executor providerexec.CallbackExecutor) *Verifier {
+	return &Verifier{executor: executor}
+}
+
+// Verify returns the executor's reply to a verified callback; every other outcome is the refusal it
+// stands for.
+func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
+	if v.executor == nil {
 		return nil, inboundfacts.ErrUnavailable
 	}
-	out, err := executor.VerifyCallback(ctx, req)
+	out, err := v.executor.VerifyCallback(ctx, req)
 	if err != nil {
 		return nil, inboundfacts.ErrUnavailable
 	}

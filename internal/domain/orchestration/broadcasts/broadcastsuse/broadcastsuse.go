@@ -68,8 +68,12 @@ func armedWhere(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditio
 	if err != nil {
 		return nil, err
 	}
-	pinOf := func(b *ent.Broadcast) segments.Pin { return segments.PinOf(b.SegmentID, b.SegmentVersion) }
-	return segments.Holding(ctx, l.Scope(), armed, pinOf, holds)
+	pinOf := func(b *ent.Broadcast, _ int) segments.Pin { return segments.PinOf(b.SegmentID, b.SegmentVersion) }
+	held, err := segments.NewVersions().Holding(ctx, l.Scope(), lo.Map(armed, pinOf), holds)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(armed, func(b *ent.Broadcast, i int) bool { return held[pinOf(b, i)] }), nil
 }
 
 // LiveSends returns the sends of the Broadcasts in Live use (ADR 0099), in id order: one per

@@ -57,12 +57,17 @@ func (m *Module) pinning(ctx context.Context, l *ent.WorkspaceLocked, holds func
 	if err != nil || len(pins) == 0 {
 		return nil, err
 	}
-	pinOf := func(p *ent.OnsiteFormVersion) segments.Pin { return segments.PinOf(p.SegmentID, p.SegmentVersion) }
-	held, err := segments.Holding(ctx, l.Scope(), pins, pinOf, func(c conditiontree.Segment) bool { return holds(c.Group) })
-	if err != nil || len(held) == 0 {
+	pinOf := func(p *ent.OnsiteFormVersion, _ int) segments.Pin {
+		return segments.PinOf(p.SegmentID, p.SegmentVersion)
+	}
+	held, err := segments.NewVersions().Holding(ctx, l.Scope(), lo.Map(pins, pinOf), func(c conditiontree.Segment) bool { return holds(c.Group) })
+	if err != nil {
 		return nil, err
 	}
-	ids := lo.Map(held, func(p *ent.OnsiteFormVersion, _ int) int64 { return p.OnsiteFormID })
+	ids := lo.FilterMap(pins, func(p *ent.OnsiteFormVersion, i int) (int64, bool) { return p.OnsiteFormID, held[pinOf(p, i)] })
+	if len(ids) == 0 {
+		return nil, nil
+	}
 	return l.OnsiteForm().QueryWithArchived().Where(onsiteform.IDIn(ids...)).Order(ent.Asc(onsiteform.FieldID)).
 		Select(onsiteform.FieldID, onsiteform.FieldName).All(ctx)
 }

@@ -170,22 +170,24 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 	interp := m.interpreterFor(row.Channel)
 	// The facts of another Channel than the Integration's are dropped before any lock is read.
 	var notices []inboundfacts.DeliveryNotice
-	for _, n := range res.Notices {
+	for i := range res.Notices {
+		n := &res.Notices[i]
 		if n.Channel != inboundfacts.ChannelOf(row.Channel) {
 			slog.WarnContext(ctx, "ingest: a Delivery notice of another Channel than its Integration's is dropped",
 				"integration_id", row.ID, "adapter", adapter, "channel", n.Channel, "event_id", n.ID)
 			continue
 		}
-		notices = append(notices, n)
+		notices = append(notices, *n)
 	}
 	var messages []inboundfacts.InboundMessage
-	for _, msg := range res.InboundMessages {
+	for i := range res.InboundMessages {
+		msg := &res.InboundMessages[i]
 		if string(msg.Channel) != string(row.Channel) {
 			slog.WarnContext(ctx, "ingest: an Inbound message of another Channel than its Integration's is dropped",
 				"integration_id", row.ID, "adapter", adapter, "channel", msg.Channel, "event_id", msg.ID)
 			continue
 		}
-		messages = append(messages, msg)
+		messages = append(messages, *msg)
 	}
 	var after []func(context.Context)
 	var keys []int64
@@ -204,13 +206,13 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		ts := l.Scope()
 		after = after[:0]
 		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
-		for _, n := range notices {
-			if err := interp.DeliveryNotice(ctx, tx, n); err != nil {
+		for i := range notices {
+			if err := interp.DeliveryNotice(ctx, tx, notices[i]); err != nil {
 				return err
 			}
 		}
-		for _, msg := range messages {
-			if err := interp.InboundMessage(ctx, tx, msg); err != nil {
+		for i := range messages {
+			if err := interp.InboundMessage(ctx, tx, messages[i]); err != nil {
 				return err
 			}
 		}

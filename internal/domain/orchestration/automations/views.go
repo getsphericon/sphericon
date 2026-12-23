@@ -74,7 +74,7 @@ func (v *Views) linted(ctx context.Context, s *ent.Scoped, a *ent.Automation) (E
 	if version == nil {
 		return out, nil
 	}
-	linter := v.m.out.EmailLinter(s)
+	linter := outboundmessages.NewEmailLinter(v.m.out, s)
 	for _, st := range sendSteps(version) {
 		content, err := st.Content()
 		if err != nil {

@@ -655,7 +655,7 @@ type verdict struct {
 // loaded: none when the Event occurred before the Enrollment began or is the one it began on
 // (begunOnSource), else its version's ending (endingOf), on a keyed Enrollment only when the Event
 // may act on its key value (endsKey).
-func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, call endingCall) (trigger, bool, error) {
+func (m enrollmentEvents) endingFor(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, call endingCall) (by trigger, ended bool, err error) {
 	ev := call.event
 	if ev.OccurredAt.Before(run.BeganAt) {
 		return "", false, nil

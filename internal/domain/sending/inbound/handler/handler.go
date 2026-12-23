@@ -50,7 +50,7 @@ func (h *Handler) Handle(ctx context.Context, in inbound.Request, from Source) (
 	if len(in.Body) > inboundfacts.MaxBodyBytes {
 		return inboundfacts.Result{}, inboundfacts.ErrMalformed
 	}
-	reply, err := inbound.Verify(ctx, h.executor, request(in, from))
+	reply, err := inbound.NewVerifier(h.executor).Verify(ctx, request(in, from))
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
@@ -81,10 +81,10 @@ func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 	if req.GetMethod() == "" {
 		req.Method = http.MethodPost
 	}
-	maps.Copy(req.Settings, from.Settings.Values)
+	maps.Copy(req.GetSettings(), from.Settings.Values)
 	// A Provider's adapter reads its non-secret fields beside the secrets too (the user of a
 	// basic-auth adapter is a credential to it), so the credentials carry every field.
-	maps.Copy(req.Credentials, from.Settings.Values)
+	maps.Copy(req.GetCredentials(), from.Settings.Values)
 	for name, secret := range from.Settings.Secrets {
 		req.Credentials[name] = secret.Current
 		if secret.Rotating() {
