@@ -44,13 +44,18 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	if err != nil {
 		return SMSAccount{}, err
 	}
+	return m.openAccount(ctx, row, setupOf)
+}
+
+// openAccount is authorize over a row already read with accountFields.
+func (m *Module) openAccount(ctx context.Context, row *ent.Connection, setupOf func(context.Context, providers.ID) (providercatalog.Setup, error)) (SMSAccount, error) {
 	setup, err := setupOf(ctx, row.ProviderID)
 	if err != nil {
 		return SMSAccount{}, err
 	}
 	version := narrow.Uint32(int64(row.SettingsVersion))
 	if row.SettingsVersion <= 0 || !setup.Reads(version) {
-		return SMSAccount{}, fmt.Errorf("%w: %w %d of connection %d is not read", ErrNotFound, ErrSettingsUnopened, version, id)
+		return SMSAccount{}, fmt.Errorf("%w: %w %d of connection %d is not read", ErrNotFound, ErrSettingsUnopened, version, row.ID)
 	}
 	account := SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}
 	if setup.AccountFree {
@@ -58,7 +63,7 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	}
 	account.Authorization, err = secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
-		return SMSAccount{}, fmt.Errorf("%w: connection %d: %w", ErrSettingsUnopened, id, err)
+		return SMSAccount{}, fmt.Errorf("%w: connection %d: %w", ErrSettingsUnopened, row.ID, err)
 	}
 	return account, nil
 }

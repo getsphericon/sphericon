@@ -3,9 +3,6 @@ package connections
 import (
 	"context"
 	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"errors"
 	"maps"
 	"net/url"
@@ -16,6 +13,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -24,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -97,7 +96,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	attempt := oauthAttempt{OAuthStartInput: input, Version: manifest.GetSettingsVersion()}
 	if manifest.GetOauth().GetSupportsPkce() {
 		attempt.Verifier = rand.Text() + rand.Text()
-		start.CodeChallenge = pkceChallenge(attempt.Verifier)
+		start.CodeChallenge = oauth2.S256ChallengeFromVerifier(attempt.Verifier)
 	}
 	response, err := m.catalog.OAuth(ctx, oauthRequest(input.ProviderID, attempt.Version, input.Account, app, &v1.OAuthRequest{Settings: input.Settings, Operation: &v1.OAuthRequest_Begin{Begin: start}}))
 	if err != nil {
@@ -117,7 +116,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	if _, err := s.ProviderOAuthAttempt().Delete().Where(provideroauthattempt.ExpiresAtLTE(m.now())).Exec(ctx); err != nil {
 		return "", err
 	}
-	err = s.ProviderOAuthAttempt().Create().SetStateHash(stateHash(state)).SetActorID(s.Actor().ID).
+	err = s.ProviderOAuthAttempt().Create().SetStateHash(credentials.HashSecret(state)).SetActorID(s.Actor().ID).
 		SetPayloadEncrypted(sealed).SetExpiresAt(m.now().Add(oauthAttemptLifetime)).Exec(ctx)
 	return redirect.String(), err
 }
@@ -217,7 +216,7 @@ func (m *Module) claimOAuthAttempt(ctx context.Context, s *ent.Scoped, callbackQ
 		return oauthAttempt{}, "", errOAuthCallback
 	}
 	state := query.Get("state")
-	hash := provideroauthattempt.StateHashEQ(stateHash(state))
+	hash := provideroauthattempt.StateHashEQ(credentials.HashSecret(state))
 	actor := provideroauthattempt.ActorIDEQ(s.Actor().ID)
 	live := provideroauthattempt.ExpiresAtGT(m.now())
 	row, err := s.ProviderOAuthAttempt().Query().Where(hash, actor, live).Only(ctx)
@@ -283,21 +282,17 @@ func oauthRequest(provider providers.ID, version uint32, account string, app pro
 	return req
 }
 
-func normalizeAccount(account string) string {
-	return strings.TrimSpace(account)
-}
-
-func stateHash(state string) string {
-	hash := sha256.Sum256([]byte(state))
-	return hex.EncodeToString(hash[:])
-}
-
 func recordOAuthChange(ctx context.Context, s *ent.Scoped, pub events.Publisher, row *ent.Connection) error {
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
+	return events.RecordAudit(ctx, pub, authorizationChanged(s, row))
+}
+
+// authorizationChanged is the audit entry of a new or revoked authorization of the Connection row.
+func authorizationChanged(s *ent.Scoped, row *ent.Connection) *events.AuditEntry {
+	return &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: events.ActionConnectionAuthorizationUpdate,
 		TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
 		Diff: map[string]any{"authorization": "changed"},
-	})
+	}
 }
 
 func readOAuthAccount(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
@@ -489,11 +484,6 @@ func mayRevoke(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, e
 	return row.AuthorizationEncrypted != "", nil
 }
 
-func pkceChallenge(verifier string) string {
-	hash := sha256.Sum256([]byte(verifier))
-	return base64.RawURLEncoding.EncodeToString(hash[:])
-}
-
 func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *OAuthStartInput, incremental bool) ([]string, error) {
 	if input.ConnectionID == 0 {
 		name, err := validation.Name(input.Name)
@@ -501,7 +491,7 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 			return nil, err
 		}
 		input.Name = name
-		input.Account = normalizeAccount(input.Account)
+		input.Account = strings.TrimSpace(input.Account)
 		return nil, nil
 	}
 	row, err := readOAuthAccount(ctx, s, input.ConnectionID)
@@ -511,7 +501,7 @@ func (m *Module) prepareOAuthAccount(ctx context.Context, s *ent.Scoped, input *
 	if !row.CanChangeAuthorization {
 		return nil, errManagedAction
 	}
-	if row.ProviderID != input.ProviderID || (input.Account != "" && normalizeAccount(input.Account) != *row.ExternalAccount) {
+	if row.ProviderID != input.ProviderID || (input.Account != "" && strings.TrimSpace(input.Account) != *row.ExternalAccount) {
 		return nil, errDifferentAccount
 	}
 	input.Account = *row.ExternalAccount

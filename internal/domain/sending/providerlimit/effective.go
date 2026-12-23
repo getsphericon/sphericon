@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -311,16 +312,21 @@ type sentBy struct {
 // Usage counts the messages sent through each of the Workspace's Connections over the 24 hours
 // before the clock, keyed by Connection id (a Connection nothing went through is absent). It counts
 // every Outbound message the provider accepted or may have accepted (Unconfirmed, ADR 0245),
-// Transactional included, because that is what the provider's own quota sees.
-func (m *Module) Usage(ctx context.Context, s *ent.Scoped) (map[int64]int, error) {
+// Transactional included, because that is what the provider's own quota sees. connectionIDs narrow the
+// count to those Connections' senders, discarded ones included; none counts every Connection.
+func (m *Module) Usage(ctx context.Context, s *ent.Scoped, connectionIDs ...int64) (map[int64]int, error) {
 	now := m.now()
+	counted := []predicate.OutboundMessage{
+		outboundmessage.DeliveryStateIn(handedover.States()...),
+		outboundmessage.SentAtGT(now.Add(-window)),
+		outboundmessage.IntegrationIDNotNil(),
+	}
+	if len(connectionIDs) > 0 {
+		counted = append(counted, outboundmessage.HasIntegrationWith(integration.ConnectionIDIn(connectionIDs...)))
+	}
 	var rows []sentBy
 	err := s.OutboundMessage().Query().
-		Where(
-			outboundmessage.DeliveryStateIn(handedover.States()...),
-			outboundmessage.SentAtGT(now.Add(-window)),
-			outboundmessage.IntegrationIDNotNil(),
-		).
+		Where(counted...).
 		GroupBy(outboundmessage.FieldIntegrationID).
 		Aggregate(ent.Count()).
 		Scan(ctx, &rows)

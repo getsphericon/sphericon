@@ -3,6 +3,8 @@ package connections
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -75,7 +77,8 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err := m.withStanding(ctx, s, rows...); err != nil {
 		return nil, err
 	}
-	sent, err := m.limits.Usage(ctx, s)
+	ids := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
+	sent, err := m.limits.Usage(ctx, s, ids...)
 	if err != nil {
 		return nil, err
 	}

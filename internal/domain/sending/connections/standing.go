@@ -57,17 +57,6 @@ func (m *Module) withStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.C
 	return nil
 }
 
-// withStandingOrError is the row of a read or a write with its provider state, or the error of either.
-func (m *Module) withStandingOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (*ent.Connection, error) {
-	if err != nil {
-		return nil, err
-	}
-	if err := m.withStanding(ctx, s, row); err != nil {
-		return nil, err
-	}
-	return row, nil
-}
-
 // RecordQuotaInput is what the provider reported for a Connection (Quota) and the moment it was read (At).
 type RecordQuotaInput struct {
 	Quota messaging.Quota

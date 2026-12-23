@@ -8,7 +8,6 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
@@ -87,22 +86,22 @@ type AccountBalance struct {
 
 // Check inspects authorization without sending or changing activation state.
 func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
-	metadata, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID})
+	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report, err := m.checkProvider(ctx, s, id, metadata)
+	report, err := m.checkProvider(ctx, s, row)
 	if err != nil || report.Issue == "" && report.Access == CheckAvailable {
 		return report, err
 	}
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, metadata *ent.Connection) (CheckReport, error) {
-	if metadata.ExternalAccount != nil {
-		return m.checkOAuth(ctx, s, id)
+func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection) (CheckReport, error) {
+	if row.ExternalAccount != nil {
+		return m.checkOAuth(ctx, s, row.ID)
 	}
-	auth, err := m.authorize(ctx, s, id, false, m.catalog.AccountSetup)
+	auth, err := m.openAccount(ctx, row, m.catalog.AccountSetup)
 	if err != nil {
 		return CheckReport{}, err
 	}
@@ -111,21 +110,28 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, id int64, met
 	}
 	if auth.Setup.DataSource != nil {
 		report := m.checkBinding(ctx, AccountBinding{
-			ProviderID: auth.Provider, Version: auth.Version, AccountID: metadata.ProviderAccountID,
+			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
 			Credentials: auth.SendCredentials(),
 		})
 		result := checkReport(report, auth.Setup.Capabilities, false)
 		addResourceChecks(&result, report, auth.Setup.DataSource)
 		return result, nil
 	}
-	hook, err := m.expectedHookURL(ctx, s, id)
+	hook, err := m.expectedHookURL(ctx, s, row.ID)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
-		Version: auth.Version, Credentials: auth.SendCredentials(), ExpectedHookURL: hook,
+	_, report := m.checkAccount(ctx, auth, hook)
+	return report, nil
+}
+
+// checkAccount asks the Provider about the account, whose callbacks should reach hook (blank for no
+// one URL): its answer and the report of it.
+func (m *Module) checkAccount(ctx context.Context, account SMSAccount, hook string) (*integrationv1.CheckConnectionResponse, CheckReport) {
+	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
+		Version: account.Version, Credentials: account.SendCredentials(), ExpectedHookURL: hook,
 	})
-	return checkReport(report, auth.Setup.Capabilities, len(auth.CallbackCredentials()) != 0), nil
+	return raw, checkReport(raw, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
 }
 
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
@@ -201,23 +207,27 @@ func (r CheckReport) RequireCapability(capability providercatalog.Capability, fi
 		if feature.Availability != CheckUnavailable {
 			return nil
 		}
-		key := i18n.ErrorsConnectionCapabilityPermission
-		switch feature.Issue {
-		case IssueInvalidCredentials:
-			key = i18n.ErrorsConnectionAuthorizationRejected
-		case IssueSetupRequired:
-			key = i18n.ErrorsConnectionCapabilitySetup
-		case "", IssuePermissionDenied, IssueTemporarilyUnavailable, IssueUnsupported:
-		}
-		return validation.RefuseField(field, "connections: account capability unavailable", key)
+		return validation.RefuseField(field, "connections: account capability unavailable", issueKey(feature.Issue))
 	}
 	return validation.RefuseField(field, "connections: provider does not offer the capability", i18n.ErrorsProviderSetupUnsupported)
 }
 
+// issueKey words the issue of a check for a Member.
+func issueKey(issue CheckIssue) i18n.ID {
+	switch issue {
+	case IssueInvalidCredentials:
+		return i18n.ErrorsConnectionAuthorizationRejected
+	case IssueSetupRequired:
+		return i18n.ErrorsConnectionCapabilitySetup
+	case "", IssuePermissionDenied, IssueTemporarilyUnavailable, IssueUnsupported:
+	}
+	return i18n.ErrorsConnectionCapabilityPermission
+}
+
 // CheckAuthorization checks the capabilities of the same authorization used to configure the sender.
 func (m *Module) CheckAuthorization(ctx context.Context, account SMSAccount) CheckReport {
-	report := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
-	return checkReport(report, account.Setup.Capabilities, len(account.CallbackCredentials()) != 0)
+	_, report := m.checkAccount(ctx, account, "")
+	return report
 }
 
 func checkState(state integrationv1.CheckState) CheckState {
@@ -270,10 +280,10 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 
 func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connection, auth oauthAuthorization, config providercatalog.OAuthSettings) CheckReport {
 	manifest := config.Manifest
-	report := m.catalog.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)),
-		Oauth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
-	}).Report
+	report := m.checkBinding(ctx, AccountBinding{
+		ProviderID: row.ProviderID, Version: narrow.Uint32(int64(row.SettingsVersion)),
+		OAuth: &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
+	})
 	result := checkReport(report, manifest.GetCapabilities(), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {

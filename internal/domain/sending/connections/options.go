@@ -102,16 +102,26 @@ func (m *Module) lookupSenderOptions(ctx context.Context, account SMSAccount, in
 	if err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	source := use.Schema.Properties[in.Field].Options
-	if source == nil || source.Source == "" {
-		return providercatalog.OptionsPage{}, errSenderOption
-	}
-	dependencies, refusal := use.Schema.ValidateDependencies(in.Dependencies, in.Field)
-	if refusal != nil {
-		return providercatalog.OptionsPage{}, refusal.Under(fieldname.Dependencies)
+	source, dependencies, err := optionSource(use.Schema, in.Field, in.Dependencies)
+	if err != nil {
+		return providercatalog.OptionsPage{}, err
 	}
 	in.Dependencies = dependencies
-	return m.senderOptions(ctx, account, source.Source, in, "")
+	return m.senderOptions(ctx, account, source, in, "")
+}
+
+// optionSource is the options source the schema declares for field, with the dependencies of
+// values it takes.
+func optionSource(schema *providercatalog.Schema, field string, values map[string]string) (string, map[string]string, error) {
+	source := schema.Properties[field].Options
+	if source == nil || source.Source == "" {
+		return "", nil, errSenderOption
+	}
+	dependencies, refusal := schema.ValidateDependencies(values, field)
+	if refusal != nil {
+		return "", nil, refusal.Under(fieldname.Dependencies)
+	}
+	return source.Source, dependencies, nil
 }
 
 func underSettingPath(refusal *validation.FieldsError, path []string) *validation.FieldsError {
@@ -130,13 +140,9 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 	if err := setup.RequireDataSourceAccount(); err != nil {
 		return providercatalog.OptionsPage{}, err
 	}
-	source := setup.Account.Properties[in.Lookup.Field].Options
-	if source == nil || source.Source == "" {
-		return providercatalog.OptionsPage{}, errSenderOption
-	}
-	dependencies, refusal := setup.Account.ValidateDependencies(in.Lookup.Dependencies, in.Lookup.Field)
-	if refusal != nil {
-		return providercatalog.OptionsPage{}, refusal.Under(fieldname.Dependencies)
+	source, dependencies, err := optionSource(setup.Account, in.Lookup.Field, in.Lookup.Dependencies)
+	if err != nil {
+		return providercatalog.OptionsPage{}, err
 	}
 	in.Lookup.Dependencies = dependencies
 	authorization := make(map[string]string, len(in.Authorization))
@@ -146,5 +152,5 @@ func (m *Module) PreviewAccountOptions(ctx context.Context, in PreviewSenderOpti
 		}
 	}
 	account := SMSAccount{Provider: in.Provider, Version: setup.Version, Setup: setup, Authorization: authorization}
-	return m.senderOptions(ctx, account, source.Source, in.Lookup, "")
+	return m.senderOptions(ctx, account, source, in.Lookup, "")
 }

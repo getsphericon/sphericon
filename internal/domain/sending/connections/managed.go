@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -68,30 +67,22 @@ type ManagedInput struct {
 // PrepareManaged validates an operator-provisioned account's settings and seals them, before taking
 // the Workspace lock. The operator vouches for the credentials, so the Provider is not asked.
 func (m *Module) PrepareManaged(ctx context.Context, in ManagedInput) (*PreparedAccount, error) {
-	name, err := validation.Name(in.Name)
+	prepared, err := m.sealAccount(ctx, in.CreateInput)
 	if err != nil {
 		return nil, err
-	}
-	setup, err := m.catalog.AccountSetup(ctx, in.ProviderID)
-	if err != nil {
-		return nil, err
-	}
-	sealed, err := m.sealSettings(setup, in.Authorization)
-	if err != nil {
-		return nil, err
-	}
-	prepared := preparedCreate{name: name, sealed: sealed, provider: in.ProviderID, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup}
-	if exclusive(setup) {
-		prepared.identity = setup.Account.IdentityValue(in.Authorization)
 	}
 	return &PreparedAccount{preparedCreate: prepared, managed: true, controls: in.Controls, authorization: in.Authorization}, nil
 }
 
-// InsertAccount saves the prepared account in the transaction of its first sender. An account that is
+// InsertAccount saves the prepared account in the transaction of its first sender.
+func (m *Module) InsertAccount(ctx context.Context, l *ent.WorkspaceLocked, p *PreparedAccount) (*ent.Connection, error) {
+	return m.insertAccount(ctx, l.Scope(), p)
+}
+
+// insertAccount makes the Connection and its provider state, on the transaction s. An account that is
 // its Provider's only sender holds its identity across the Instance: the check and the write take the
 // one lock of that identity, so two Workspaces cannot both pass it.
-func (m *Module) InsertAccount(ctx context.Context, l *ent.WorkspaceLocked, p *PreparedAccount) (*ent.Connection, error) {
-	scope := l.Scope()
+func (m *Module) insertAccount(ctx context.Context, scope *ent.Scoped, p *PreparedAccount) (*ent.Connection, error) {
 	if p.identity != "" {
 		if err := m.bus.LockIn(ctx, scope, identityKey(p.provider, p.identity)); err != nil {
 			return nil, err
