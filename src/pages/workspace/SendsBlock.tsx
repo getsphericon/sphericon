@@ -4,8 +4,8 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
-import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
+import { BroadcastHoldStatus } from '../../components/BroadcastHoldStatus.tsx'
+import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
 import {
   BroadcastClickRate,
   BroadcastRecipients,
@@ -100,8 +100,8 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
               // A held Broadcast is marked as the list marks it: "Sending" alone would read as busy.
               cell: ({ row: { original: b } }) => (
                 <Group gap="xs" wrap="nowrap">
-                  <BroadcastSendStateBadge sendState={b.sendState} size="sm" />
-                  {b.holdReason && <BroadcastHoldBadge size="sm" />}
+                  <BroadcastStatus sendState={b.sendState} />
+                  {b.holdReason && <BroadcastHoldStatus />}
                 </Group>
               ),
             },

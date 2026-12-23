@@ -1,15 +1,4 @@
-import {
-  Badge,
-  Box,
-  Button,
-  EmptyState,
-  Group,
-  List,
-  Menu,
-  Modal,
-  Select,
-  Stack,
-} from '@mantine/core'
+import { Box, Button, EmptyState, Group, List, Menu, Modal, Select, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -20,6 +9,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffMemberResource } from '../generated/staff-orval/models.ts'
 import {
@@ -204,11 +194,11 @@ function MemberTable() {
             id: 'status',
             header: t(($) => $.console.members.status),
             cell: ({ row: { original: item } }) => (
-              <Badge color={item.disabledAt ? 'gray' : 'green'} variant="light">
+              <StatusIndicator type={item.disabledAt ? 'stopped' : 'success'}>
                 {item.disabledAt
                   ? t(($) => $.console.members.disabled)
                   : t(($) => $.console.members.enabled)}
-              </Badge>
+              </StatusIndicator>
             ),
           },
           {

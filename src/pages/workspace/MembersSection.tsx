@@ -1,4 +1,4 @@
-import { Badge, Group, EmptyState, Menu, Select } from '@mantine/core'
+import { Group, EmptyState, Menu, Select } from '@mantine/core'
 import { IconShieldOff, IconTrash, IconUserCheck, IconUserMinus } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { DataTable } from '../../components/DataTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { SiteMembershipRole as zSiteMembershipRole } from '../../generated/site-orval/forms.ts'
 import type {
   SiteMembershipResource,
@@ -194,9 +195,9 @@ function MembersTable({
             ) : (
               <Group gap="xs">
                 {record.name}
-                <Badge color="gray" variant="light">
+                <StatusIndicator type="stopped">
                   {t(($) => $.settings.members.deactivatedBadge)}
-                </Badge>
+                </StatusIndicator>
               </Group>
             ),
         },

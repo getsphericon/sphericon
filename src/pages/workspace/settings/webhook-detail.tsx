@@ -1,4 +1,4 @@
-import { Badge, DataList, Menu, Stack } from '@mantine/core'
+import { DataList, Menu, Stack } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconSend } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -11,6 +11,7 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../generated/site-orval/forms.ts'
 import type {
@@ -43,7 +44,7 @@ function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
     attempt.errorKind && attempt.errorKind !== 'http_status'
       ? errors[attempt.errorKind]
       : t(($) => $.settings.webhooks.errorHttpStatus, { status: attempt.httpStatus ?? 0 })
-  return <Badge color={attempt.errorKind ? 'red' : 'teal'}>{result}</Badge>
+  return <StatusIndicator type={attempt.errorKind ? 'error' : 'success'}>{result}</StatusIndicator>
 }
 
 // The endpoint's attempts, newest first, paged by number with the outcome filter in the route's

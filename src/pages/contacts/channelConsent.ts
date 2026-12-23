@@ -14,7 +14,7 @@ export function channelConsent(
   return data?.channels.find((entry) => entry.channel === channel)
 }
 
-// The color a Channel state shows in, wherever a Contact's state is a badge.
+// The color a Channel state shows in, where a Contact's state is a Channel's icon.
 export const channelStateColors: Record<ChannelState, string> = {
   none: 'gray',
   may_receive: 'teal',

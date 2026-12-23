@@ -450,17 +450,29 @@ line, follows them.
 - A dimmed line that is not about a status stays: a secondary value (an email under a name, a
   count under a figure) or an instruction.
 
-This is `DetailsBadge` (`src/components/DetailsBadge.tsx`): a badge, and with `details` a button
-that opens them in a popover, by click, tap or keyboard. Cloudscape draws a status as an icon and
-colored text with a dashed-underline trigger; we keep Mantine's `Badge`, which the app uses
-everywhere, and mark the badge that has details with an info icon.
+This is `StatusIndicator` (`src/components/StatusIndicator.tsx`), Cloudscape's own shape: an icon and
+the words in the color of their type, underlined with dashes when they open `details`, by click, tap
+or keyboard. Its type says what the state means, not how it should look:
+
+- `success`: it works or finished well (Active, Sent, Verified, Enabled).
+- `info`: it works, and there is something to know or do (Unpublished changes).
+- `warning`: it works badly, or the person has to act (Can't send, On hold, Needs attention).
+- `error`: it failed or was refused (Failing, Failed, Suspended).
+- `notStarted`: it was never started (Draft, Not connected).
+- `pending`: it waits for something outside it (Scheduled, a DNS record to verify).
+- `inProgress`: it is running now (Sending, Checking).
+- `stopped`: someone turned it off or ended it (Inactive, Paused, Archived, Revoked).
+
+A `Badge` is a label or a category, never a status, as Cloudscape has it: a tag, a type, a permission,
+Beta, Built-in, a suppression's reason. A label or a count whose explanation opens in a popover is
+`DetailsBadge` (`src/components/DetailsBadge.tsx`), marked with an info icon.
 
 A resource with a draft (ADR 0065) is Draft until it is first published, then Active or Inactive,
 and an Active Automation whose send would be held is Can't send, with the reason in its details
 (`automations.holdDetails`, one sentence each: the shared `holdReasons` copy is the Broadcast's, with
 the action to take, and runs past the popover's length limit above);
-unpublished changes above a live version are a detail of that status, not a second badge
-(`AutomationStateBadge`).
+unpublished changes above a live version are a detail of that status, not a second one
+(`AutomationStatus`, `RuleStatus`, `FormStatus`).
 
 ## Empty states
 

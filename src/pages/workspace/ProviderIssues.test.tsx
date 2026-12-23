@@ -6,7 +6,7 @@ import { getSiteConnectionsCatalogMockHandler } from '../../generated/site-orval
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { genericSender, madeUpProvider } from '../../test/sendingProviders.ts'
 import { worker } from '../../test/worker.ts'
-import { ProviderIssueBadge, ProviderIssuesModal } from './ProviderIssues.tsx'
+import { ProviderIssueStatus, ProviderIssuesModal } from './ProviderIssues.tsx'
 
 const WORKSPACE = '1'
 
@@ -22,7 +22,7 @@ async function renderIssues(record: SiteIntegrationResource) {
   worker.use(getSiteConnectionsCatalogMockHandler([madeUpProvider]))
   const { screen } = await renderWithRouter(
     <QueryBoundary fallback={null} errorTitle="Failed to load">
-      <ProviderIssueBadge workspaceId={WORKSPACE} record={record} onOpen={() => undefined} />
+      <ProviderIssueStatus workspaceId={WORKSPACE} record={record} onOpen={() => undefined} />
       <ProviderIssuesModal
         workspaceId={WORKSPACE}
         record={record}

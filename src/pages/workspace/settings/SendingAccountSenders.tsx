@@ -1,4 +1,4 @@
-import { Badge, EmptyState } from '@mantine/core'
+import { EmptyState } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -9,12 +9,13 @@ import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
-import { ProviderIssueBadge, ProviderIssuesModal } from '../ProviderIssues.tsx'
+import { ProviderIssueStatus, ProviderIssuesModal } from '../ProviderIssues.tsx'
 import { accountSenders, addableChannels } from './accountSenders.ts'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
@@ -104,16 +105,16 @@ export function SendingAccountSenders({
             id: 'status',
             header: t(($) => $.settings.sendingProviders.columns.status),
             cell: ({ row: { original: record } }) => (
-              <ProviderIssueBadge
+              <ProviderIssueStatus
                 workspaceId={workspace.id}
                 record={record}
                 onOpen={() => setIssuesId(record.id)}
                 fallback={
-                  <Badge variant="light" color={record.enabled ? 'green' : 'gray'}>
+                  <StatusIndicator type={record.enabled ? 'success' : 'stopped'}>
                     {record.enabled
                       ? t(($) => $.settings.integrations.senderStatus.enabled)
                       : t(($) => $.settings.integrations.senderStatus.disabled)}
-                  </Badge>
+                  </StatusIndicator>
                 }
               />
             ),

@@ -1,11 +1,10 @@
-import { Badge, Group, Menu, Stack, Text } from '@mantine/core'
+import { Group, Menu, Stack, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPlayerPause, IconTrash } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
-import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { EventActionCell } from '../../components/EventActionName.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
@@ -15,6 +14,8 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import { RuleActionStatus } from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import {
@@ -38,11 +39,11 @@ import { ruleFiringsListParams } from '../../utils/listParams.ts'
 import { RuleStatusLine } from './RuleStatusLine.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
-const resultColor = {
-  [RuleActionStatus.succeeded]: 'teal',
-  [RuleActionStatus.failed]: 'red',
-  [RuleActionStatus.skipped]: 'gray',
-  [RuleActionStatus.pending]: 'blue',
+const RESULT_TYPES: Record<RuleActionStatus, StatusType> = {
+  [RuleActionStatus.succeeded]: 'success',
+  [RuleActionStatus.failed]: 'error',
+  [RuleActionStatus.skipped]: 'stopped',
+  [RuleActionStatus.pending]: 'pending',
 }
 
 // The Rule with its live version and its Firings: each Event that fired it, the Contact and what
@@ -233,19 +234,15 @@ function RuleDetail() {
                   // oxlint-disable-next-line react/no-array-index-key -- a firing's results are only read, in their order, and two may be alike
                   <Group key={index} gap="xs">
                     <Text size="sm">{t(($) => $.rules.actionType[result.type])}</Text>
-                    <DetailsBadge
-                      variant="light"
-                      color={resultColor[result.status]}
-                      details={[result.detail]}
-                    >
+                    <StatusIndicator type={RESULT_TYPES[result.status]} details={[result.detail]}>
                       {t(($) => $.rules.firingStatus[result.status])}
-                    </DetailsBadge>
+                    </StatusIndicator>
                   </Group>
                 ))}
                 {record.completedAt ? null : (
-                  <Badge variant="outline" color="gray">
+                  <StatusIndicator type="inProgress">
                     {t(($) => $.rules.firingInProgress)}
-                  </Badge>
+                  </StatusIndicator>
                 )}
               </Stack>
             ),

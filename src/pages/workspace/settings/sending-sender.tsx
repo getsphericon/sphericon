@@ -1,4 +1,4 @@
-import { Badge, Divider, Modal, Stack, Text } from '@mantine/core'
+import { Divider, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +7,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
@@ -14,7 +15,7 @@ import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { ProviderIssueBadge, ProviderIssuesModal } from '../ProviderIssues.tsx'
+import { ProviderIssueStatus, ProviderIssuesModal } from '../ProviderIssues.tsx'
 import { SenderEditForm } from './SenderEditForm.tsx'
 import { SenderModalSettings } from './SenderModalSettings.tsx'
 
@@ -104,16 +105,16 @@ function SenderHealth({
   const [showIssues, issues] = useDisclosure()
   return (
     <>
-      <ProviderIssueBadge
+      <ProviderIssueStatus
         workspaceId={workspaceId}
         record={sender}
         onOpen={issues.open}
         fallback={
-          <Badge variant="light" color={sender.enabled ? 'green' : 'gray'} w="fit-content">
+          <StatusIndicator type={sender.enabled ? 'success' : 'stopped'}>
             {sender.enabled
               ? t(($) => $.settings.integrations.senderStatus.enabled)
               : t(($) => $.settings.integrations.senderStatus.disabled)}
-          </Badge>
+          </StatusIndicator>
         }
       />
       {showIssues && (

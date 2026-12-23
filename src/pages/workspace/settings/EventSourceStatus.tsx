@@ -1,7 +1,7 @@
-import { Badge } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteEventSourceResource } from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
 
@@ -32,34 +32,30 @@ export function EventSourceStatus({
   })
   if (archived || disabled) {
     return (
-      <Badge variant="light" color="gray">
+      <StatusIndicator type="stopped">
         {archived
           ? t(($) => $.settings.eventSources.archived)
           : t(($) => $.settings.eventSources.disabled)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   if (!connected) {
     return (
-      <Badge variant="light" color="gray">
+      <StatusIndicator type="notStarted">
         {t(($) => $.settings.eventSources.notConnected)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   if (!available) {
     return (
-      <Badge variant="light" color="yellow">
+      <StatusIndicator type="warning">
         {t(($) => $.settings.eventSources.unavailable)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   return quiet ? (
-    <Badge variant="light" color="yellow">
-      {t(($) => $.settings.eventSources.quiet)}
-    </Badge>
+    <StatusIndicator type="warning">{t(($) => $.settings.eventSources.quiet)}</StatusIndicator>
   ) : (
-    <Badge variant="light" color="teal">
-      {t(($) => $.settings.eventSources.connected)}
-    </Badge>
+    <StatusIndicator type="success">{t(($) => $.settings.eventSources.connected)}</StatusIndicator>
   )
 }

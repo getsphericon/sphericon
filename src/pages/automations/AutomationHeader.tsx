@@ -10,7 +10,7 @@ import type {
   AutomationVersion,
   SiteAutomationResource,
 } from '../../generated/site-orval/models.ts'
-import { AutomationStateBadge } from './AutomationStateBadge.tsx'
+import { AutomationStatus } from './AutomationStatus.tsx'
 
 // The live version on the status line, in words: its number, what enrolls a contact and its goal,
 // the events by name rather than as badges.
@@ -59,7 +59,7 @@ export function AutomationHeader({
         {children}
       </PageHeader>
       <StatusLine
-        status={<AutomationStateBadge automation={automation} />}
+        status={<AutomationStatus automation={automation} />}
         updatedAt={automation.updatedAt}
       >
         {automation.live ? (

@@ -1,7 +1,7 @@
-import { Badge } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type { SendingDomainResource } from '../../generated/site-orval/models.ts'
+import { StatusIndicator } from '../StatusIndicator.tsx'
 
 // SendingDomainStatus is where a Sending domain stands: verified, verification lost since it was
 // verified, or still pending.
@@ -9,21 +9,17 @@ export function SendingDomainStatus({ record }: { record: SendingDomainResource 
   const { t } = useTranslation()
   if (record.verified) {
     return (
-      <Badge color="teal" variant="light">
+      <StatusIndicator type="success">
         {t(($) => $.settings.sendingDomains.verified)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   if (record.verificationLostAt) {
     return (
-      <Badge color="red" variant="light">
-        {t(($) => $.settings.sendingDomains.lost)}
-      </Badge>
+      <StatusIndicator type="error">{t(($) => $.settings.sendingDomains.lost)}</StatusIndicator>
     )
   }
   return (
-    <Badge color="gray" variant="light">
-      {t(($) => $.settings.sendingDomains.pending)}
-    </Badge>
+    <StatusIndicator type="pending">{t(($) => $.settings.sendingDomains.pending)}</StatusIndicator>
   )
 }

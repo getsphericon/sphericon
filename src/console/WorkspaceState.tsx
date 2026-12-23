@@ -1,6 +1,7 @@
 import { Badge, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
 
 // A Workspace's state: suspended or active, and whether it is warned or exempt, on the list and
@@ -14,18 +15,12 @@ export function WorkspaceState({
   return (
     <Group gap="xs">
       {record.suspension ? (
-        <Badge color="red" variant="light">
-          {t(($) => $.console.workspaces.suspended)}
-        </Badge>
+        <StatusIndicator type="error">{t(($) => $.console.workspaces.suspended)}</StatusIndicator>
       ) : (
-        <Badge color="green" variant="light">
-          {t(($) => $.console.workspaces.active)}
-        </Badge>
+        <StatusIndicator type="success">{t(($) => $.console.workspaces.active)}</StatusIndicator>
       )}
       {record.warned ? (
-        <Badge color="yellow" variant="light">
-          {t(($) => $.console.workspaces.warned)}
-        </Badge>
+        <StatusIndicator type="warning">{t(($) => $.console.workspaces.warned)}</StatusIndicator>
       ) : null}
       {record.exempt ? (
         <Badge color="grape" variant="light">

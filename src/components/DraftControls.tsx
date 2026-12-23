@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Tooltip } from '@mantine/core'
+import { Button, Group, Tooltip } from '@mantine/core'
 import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import {
   publicationUnavailable,
 } from '../utils/publicationDecision.ts'
 import { headerControl } from './headerControl.ts'
+import { StatusIndicator } from './StatusIndicator.tsx'
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
 // page, the Automation builder). Revert asks first: the draft it drops cannot be got back
@@ -46,11 +47,7 @@ export function DraftActions({
     })
   return (
     <Group gap="xs" wrap="nowrap">
-      {pending && (
-        <Badge color="yellow" variant="light">
-          {t(($) => $.draft.pending)}
-        </Badge>
-      )}
+      {pending && <StatusIndicator type="info">{t(($) => $.draft.pending)}</StatusIndicator>}
       {/* Publish is the page's one filled button: the action of its state, first. While an
           editor holds an edit it is disabled, and the editor's Save is the next step. With
           nothing to publish it stays in view, looks disabled and says when it is available

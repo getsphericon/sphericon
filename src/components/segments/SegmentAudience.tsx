@@ -1,4 +1,4 @@
-import { Badge, Group, Text } from '@mantine/core'
+import { Group, Text } from '@mantine/core'
 import { skipToken, useQuery } from '@tanstack/react-query'
 import { Trans, useTranslation } from 'react-i18next'
 
@@ -11,6 +11,7 @@ import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as segmentsDetailRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { AnchorLink } from '../RouterLink.tsx'
+import { StatusIndicator } from '../StatusIndicator.tsx'
 import { conditionText } from './conditionText.ts'
 import { isBehind } from './pinnedVersion.ts'
 
@@ -75,9 +76,7 @@ export function SegmentAudience({
           />
         </Text>
         {segment.archivedAt && (
-          <Badge color="gray" variant="light" size="sm">
-            {t(($) => $.archive.archived)}
-          </Badge>
+          <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
         )}
       </Group>
       {shown && (

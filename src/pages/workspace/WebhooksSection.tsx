@@ -31,7 +31,6 @@ import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
@@ -41,6 +40,7 @@ import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -217,7 +217,7 @@ function useFailureSummary() {
 }
 
 // WebhookStatus is the one status of an endpoint: Disabled wins over Failing, and the reason,
-// the time it was turned off and the failing deliveries open in the badge's popover.
+// the time it was turned off and the failing deliveries open in its popover.
 export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource }) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
@@ -233,30 +233,25 @@ export function WebhookStatus({ record }: { record: SiteWebhookEndpointResource 
         }[record.disabledReason]
       : null
     return (
-      <DetailsBadge
-        variant="light"
-        color="gray"
+      <StatusIndicator
+        type="stopped"
         details={[
           reason && record.disabledAt ? `${reason} (${formatDateTime(record.disabledAt)})` : reason,
           failure,
         ]}
       >
         {t(($) => $.settings.webhooks.disabled)}
-      </DetailsBadge>
+      </StatusIndicator>
     )
   }
   if (failure !== null) {
     return (
-      <DetailsBadge variant="light" color="red" details={[failure]}>
+      <StatusIndicator type="error" details={[failure]}>
         {t(($) => $.settings.webhooks.failing)}
-      </DetailsBadge>
+      </StatusIndicator>
     )
   }
-  return (
-    <Badge variant="light" color="teal">
-      {t(($) => $.settings.webhooks.enabled)}
-    </Badge>
-  )
+  return <StatusIndicator type="success">{t(($) => $.settings.webhooks.enabled)}</StatusIndicator>
 }
 
 type TestEventValues = z.input<typeof zTestWebhookInput>

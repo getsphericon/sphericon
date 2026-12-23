@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
+import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
@@ -187,7 +187,7 @@ export function BroadcastReportView({
       {/* What the Broadcast is now, its status first; its Channel is in the header. A Broadcast
           past its draft changes no more, so the line says when it goes or went out, not when it
           changed. */}
-      <StatusLine status={<BroadcastSendStateBadge sendState={broadcast.sendState} />}>
+      <StatusLine status={<BroadcastStatus sendState={broadcast.sendState} />}>
         {details}
         {schedule ? (
           <Text size="sm">

@@ -6,12 +6,13 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../components/CopyField.tsx'
 import { DataTable } from '../components/DataTable.tsx'
-import { DetailsBadge } from '../components/DetailsBadge.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
+import type { StatusType } from '../components/StatusIndicator.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -143,19 +144,19 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
         : false,
   })
   const deliveryLabels = {
-    copy: { label: t(($) => $.console.invitations.delivery.copy), color: 'gray' },
-    queued: { label: t(($) => $.console.invitations.delivery.queued), color: 'blue' },
-    sent: { label: t(($) => $.console.invitations.delivery.sent), color: 'green' },
+    copy: { label: t(($) => $.console.invitations.delivery.copy), type: 'notStarted' },
+    queued: { label: t(($) => $.console.invitations.delivery.queued), type: 'pending' },
+    sent: { label: t(($) => $.console.invitations.delivery.sent), type: 'success' },
     failed: {
       label: t(($) => $.console.invitations.delivery.failed),
-      color: 'red',
+      type: 'error',
       details: [t(($) => $.console.invitations.delivery.failedDescription)],
     },
   } satisfies Record<
     StaffInvitationDeliveryState,
     {
       label: string
-      color: string
+      type: StatusType
       details?: string[]
     }
   >
@@ -229,8 +230,8 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
             id: 'delivery',
             header: t(($) => $.console.invitations.delivery.title),
             cell: ({ row: { original: invitation } }) => {
-              const { label: deliveryLabel, ...badge } = deliveryLabels[invitation.deliveryState]
-              return <DetailsBadge {...badge}>{deliveryLabel}</DetailsBadge>
+              const { label: deliveryLabel, ...status } = deliveryLabels[invitation.deliveryState]
+              return <StatusIndicator {...status}>{deliveryLabel}</StatusIndicator>
             },
           },
           {

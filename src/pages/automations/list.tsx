@@ -35,7 +35,7 @@ import { Route as automationsReportRoute } from '../../routes/workspaces/$worksp
 import { withPage } from '../../searchSchemas.ts'
 import { automationsListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
-import { AutomationStateBadge } from './AutomationStateBadge.tsx'
+import { AutomationStatus } from './AutomationStatus.tsx'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 import { TriggerCell } from './TriggerCell.tsx'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
@@ -281,7 +281,7 @@ export function AutomationsListPage() {
             header: t(($) => $.automations.statusLabel),
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
-              <AutomationStateBadge automation={record} withDraftDetails />
+              <AutomationStatus automation={record} withDraftDetails />
             ),
           },
           {

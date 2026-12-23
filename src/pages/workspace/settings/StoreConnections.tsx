@@ -1,4 +1,4 @@
-import { Alert, Badge, EmptyState, Menu, Modal, Stack } from '@mantine/core'
+import { Alert, EmptyState, Menu, Modal, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +12,7 @@ import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
 import type {
   ConnectionResource,
@@ -225,9 +226,9 @@ function StoreConnectionTable({
             cell: ({ row: { original: store } }) => {
               if (store.paused) {
                 return (
-                  <Badge variant="light" color="gray">
+                  <StatusIndicator type="stopped">
                     {t(($) => $.settings.dataSources.storePaused)}
-                  </Badge>
+                  </StatusIndicator>
                 )
               }
               return '-'

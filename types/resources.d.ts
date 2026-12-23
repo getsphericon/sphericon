@@ -3066,7 +3066,7 @@ export default interface Resources {
         "waitDays": "Days before showing again",
         "wildcard": "Wildcard (*)"
       },
-      "draft": "Unpublished draft",
+      "draft": "Draft",
       "draftVersion": "Draft version {{version}}",
       "duplicateBlock": "Use the {{block}} block only once.",
       "editDesign": "Edit design",
@@ -3100,6 +3100,7 @@ export default interface Resources {
       "noDraftVersion": "No unpublished draft",
       "noLiveVersion": "Never published",
       "none": "No on-site forms yet",
+      "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
       "permissionBlock": "Permission",
       "permissionLabel": "Allow engagement tracking",
       "phone": "Phone",

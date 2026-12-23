@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import { SiteTransactionalEmailDeliveryState as zSiteTransactionalEmailDeliveryState } from '../../generated/site-orval/forms.ts'
 import type { SiteTransactionalEmailDeliveryState } from '../../generated/site-orval/models.ts'
 import { getSiteTransactionalEmailsListQueryOptions } from '../../generated/site-orval/site-transactional-emails/site-transactional-emails.ts'
@@ -14,15 +16,15 @@ import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { transactionalEmailsListParams } from '../../utils/listParams.ts'
 
-const DELIVERY_STATE_COLORS: Record<SiteTransactionalEmailDeliveryState, string> = {
-  pending: 'yellow',
-  sent: 'teal',
-  suppressed: 'gray',
-  failed: 'red',
-  unconfirmed: 'orange',
+const DELIVERY_STATE_TYPES: Record<SiteTransactionalEmailDeliveryState, StatusType> = {
+  pending: 'pending',
+  sent: 'success',
+  suppressed: 'stopped',
+  failed: 'error',
+  unconfirmed: 'warning',
 }
 
-function DeliveryStateBadge({
+function DeliveryStatus({
   t,
   deliveryState,
 }: {
@@ -30,9 +32,9 @@ function DeliveryStateBadge({
   deliveryState: SiteTransactionalEmailDeliveryState
 }) {
   return (
-    <Badge color={DELIVERY_STATE_COLORS[deliveryState]} variant="light">
+    <StatusIndicator type={DELIVERY_STATE_TYPES[deliveryState]}>
       {t(($) => $.transactionalEmails.status[deliveryState])}
-    </Badge>
+    </StatusIndicator>
   )
 }
 
@@ -84,7 +86,7 @@ export function TransactionalEmailsListPage() {
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
               <Group gap="xs">
-                <DeliveryStateBadge t={t} deliveryState={record.deliveryState} />
+                <DeliveryStatus t={t} deliveryState={record.deliveryState} />
                 {record.captured ? (
                   <Badge color="gray" variant="outline">
                     {t(($) => $.transactionalEmails.captured)}

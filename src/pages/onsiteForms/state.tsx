@@ -1,6 +1,7 @@
-import { Badge, Group, Text } from '@mantine/core'
+import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { StatusLine } from '../../components/StatusLine.tsx'
 import type {
   SiteOnsiteFormFormat,
@@ -18,32 +19,48 @@ export function FormFormat({ format }: { format: SiteOnsiteFormFormat }) {
   return labels[format]
 }
 
+const STATUS_TYPES = {
+  archived: 'stopped',
+  draft: 'notStarted',
+  active: 'success',
+  inactive: 'stopped',
+} as const
+
+// The one status of a form (docs/standards/ui.md, "Status and its details"): Draft until it is first
+// published, then Active or Inactive. Unpublished changes above the live version are not a status of
+// their own: they open as its details where `withDraftDetails` asks for them (the list; the form's
+// own pages name both versions on their line).
 export function FormStatus({
   form,
-  showDraft = true,
+  withDraftDetails = false,
 }: {
   form: SiteOnsiteFormStatus
-  showDraft?: boolean
+  withDraftDetails?: boolean
 }) {
   const { t } = useTranslation()
-  const active = form.activityState === 'active'
-  const activity = active ? t(($) => $.onsiteForms.active) : t(($) => $.onsiteForms.inactive)
+  const labels = {
+    archived: t(($) => $.archive.archived),
+    draft: t(($) => $.onsiteForms.draft),
+    active: t(($) => $.onsiteForms.active),
+    inactive: t(($) => $.onsiteForms.inactive),
+  }
+  const published = form.liveVersion === null ? 'draft' : form.activityState
+  const status = form.archivedAt ? 'archived' : published
+  const pending = form.liveVersion !== null && form.draftVersion !== null
   return (
-    <Group gap="xs">
-      <Badge color={active ? 'green' : 'gray'} variant="light">
-        {form.archivedAt ? t(($) => $.archive.archived) : activity}
-      </Badge>
-      {showDraft && form.draftVersion !== null && (
-        <Badge variant="outline">{t(($) => $.onsiteForms.draft)}</Badge>
-      )}
-    </Group>
+    <StatusIndicator
+      type={STATUS_TYPES[status]}
+      details={withDraftDetails && pending ? [t(($) => $.onsiteForms.pendingDetails)] : []}
+    >
+      {labels[status]}
+    </StatusIndicator>
   )
 }
 
 export function OnsiteFormStatusLine({ form }: { form: SiteOnsiteFormStatus }) {
   const { t } = useTranslation()
   return (
-    <StatusLine status={<FormStatus form={form} showDraft={false} />}>
+    <StatusLine status={<FormStatus form={form} />}>
       <Text size="sm">
         <FormFormat format={form.format} />
       </Text>

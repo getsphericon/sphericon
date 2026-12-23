@@ -1,5 +1,4 @@
-import { Badge, HoverCard, Modal, Stack, Text } from '@mantine/core'
-import { IconInfoCircle } from '@tabler/icons-react'
+import { HoverCard, Modal, Stack, Text } from '@mantine/core'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +9,7 @@ import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { deliveryFeedback } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
+import { StatusIndicator, StatusTrigger } from '../../components/StatusIndicator.tsx'
 import { parseSchema } from '../../forms/schemaForm.ts'
 import type { SenderWarning, SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { holdExplanation } from '../../utils/hold.ts'
@@ -30,7 +30,7 @@ interface Issue {
   hookUrl?: string
   // The words of the link to where the sender's Connection is looked after, when the issue has one.
   link?: string
-  color: 'red' | 'yellow'
+  type: 'error' | 'warning'
 }
 
 // List the delivery blocker first, then warnings about provider settings and feedback. A limit is the Connection's (ADR 0327).
@@ -51,7 +51,7 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       link: noConnection
         ? t(($) => $.settings.integrations.connectionHeld.openProvider)
         : t(($) => $.settings.integrations.connectionHeld.open),
-      color: 'red',
+      type: 'error',
     })
   }
   // The words of each code of the closed set; a new code is a new case here.
@@ -64,10 +64,10 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       settingsOutdated: {
         title: t(($) => $.settings.integrations.warnings.settingsOutdated.title),
         body: t(($) => $.settings.integrations.warnings.settingsOutdated.body),
-        color: 'red',
+        type: 'error',
       },
       settingNotFound: {
-        color: 'yellow',
+        type: 'warning',
         title: t(($) => $.settings.integrations.warnings.settingNotFound.title, { field }),
         body: t(($) => $.settings.integrations.warnings.settingNotFound.body, { field }),
       },
@@ -80,7 +80,7 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       title: t(($) => $.settings.integrations.smsCallbacks.title),
       body: t(($) => $.settings.integrations.smsCallbacks.body, { provider }),
       hookUrl: record.hookUrl,
-      color: 'yellow',
+      type: 'warning',
     })
   }
   if (feedback && feedback.warning !== 'smsCallbacks') {
@@ -90,13 +90,13 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
         feedback.warning === 'missing'
           ? t(($) => $.settings.integrations.feedback.missingBody)
           : t(($) => $.settings.integrations.feedback.noAdapterBody),
-      color: 'yellow',
+      type: 'warning',
     })
   }
   return issues
 }
 
-export function ProviderIssueBadge({
+export function ProviderIssueStatus({
   workspaceId,
   record,
   onOpen,
@@ -112,30 +112,23 @@ export function ProviderIssueBadge({
     return fallback ?? null
   }
   return (
-    <HoverCard
-      role="tooltip"
-      position="bottom-start"
-      width="min(22rem, calc(100vw - 2rem))"
-      interactive
-    >
-      <HoverCard.Target>
-        <Badge
-          component="button"
-          type="button"
-          color={first.color}
-          variant="light"
-          styles={{ root: { cursor: 'pointer' } }}
-          aria-haspopup="dialog"
-          onClick={onOpen}
-          rightSection={<IconInfoCircle size={12} aria-hidden />}
-        >
-          {first.title}
-        </Badge>
-      </HoverCard.Target>
-      <HoverCard.Dropdown>
-        <Text size="sm">{first.body}</Text>
-      </HoverCard.Dropdown>
-    </HoverCard>
+    <StatusIndicator type={first.type}>
+      <HoverCard
+        role="tooltip"
+        position="bottom-start"
+        width="min(22rem, calc(100vw - 2rem))"
+        interactive
+      >
+        <HoverCard.Target>
+          <StatusTrigger type="button" aria-haspopup="dialog" onClick={onOpen}>
+            {first.title}
+          </StatusTrigger>
+        </HoverCard.Target>
+        <HoverCard.Dropdown>
+          <Text size="sm">{first.body}</Text>
+        </HoverCard.Dropdown>
+      </HoverCard>
+    </StatusIndicator>
   )
 }
 

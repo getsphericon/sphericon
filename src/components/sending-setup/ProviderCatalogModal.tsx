@@ -1,4 +1,4 @@
-import { Badge, SimpleGrid, Stack, Title } from '@mantine/core'
+import { SimpleGrid, Stack, Title } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -20,6 +20,7 @@ import { ChoiceLink } from '../ChoiceTile.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { RoutedDialog } from '../RoutedDialog.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
+import { StatusIndicator } from '../StatusIndicator.tsx'
 import { providerGroups, sendingChannels } from './providerGroups.ts'
 import { SendingProviderLogo } from './ProviderHeader.tsx'
 import { useUnsupportedMessage } from './UnsupportedMessage.tsx'
@@ -115,9 +116,9 @@ function Catalog({
                     ? unsupportedMessage(entry.unsupported, 'short')
                     : entry.description,
                 badge: isConnected ? (
-                  <Badge variant="light" color="teal" size="xs">
+                  <StatusIndicator type="success">
                     {t(($) => $.settings.sendingProviders.connected)}
-                  </Badge>
+                  </StatusIndicator>
                 ) : undefined,
                 params: { workspaceId, providerId: entry.providerId },
               }

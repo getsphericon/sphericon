@@ -1,6 +1,6 @@
-import { Badge } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { StatusLine } from '../../components/StatusLine.tsx'
 import type { SiteSegmentResource } from '../../generated/site-orval/models.ts'
 
@@ -17,9 +17,7 @@ export function SegmentStatusLine({
     <StatusLine
       status={
         segment.archivedAt ? (
-          <Badge variant="light" color="gray">
-            {t(($) => $.archive.archived)}
-          </Badge>
+          <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
         ) : null
       }
       updatedAt={segment.updatedAt}

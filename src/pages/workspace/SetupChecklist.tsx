@@ -1,15 +1,4 @@
-import {
-  ActionIcon,
-  Badge,
-  Button,
-  Group,
-  Menu,
-  Paper,
-  Progress,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
+import { ActionIcon, Button, Group, Menu, Paper, Progress, Stack, Text, Title } from '@mantine/core'
 import { IconChevronDown, IconX } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +7,7 @@ import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type {
   SiteIntegrationResource,
   SiteSetupProgress,
@@ -187,9 +177,9 @@ function ChecklistBlock({
                   {t(($) => $.setupChecklist.steps.sending.title)}
                 </Text>
                 {ready && (
-                  <Badge variant="light" color="teal">
+                  <StatusIndicator type="success">
                     {t(($) => $.setupChecklist.done)}
-                  </Badge>
+                  </StatusIndicator>
                 )}
               </Group>
               {checklist.senders.length === 0 && (

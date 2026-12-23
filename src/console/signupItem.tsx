@@ -1,6 +1,5 @@
 import {
   Alert,
-  Badge,
   Box,
   Button,
   Card,
@@ -28,6 +27,7 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { StatusLine } from '../components/StatusLine.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
@@ -415,9 +415,9 @@ function ConsoleSignupItem() {
       <StatusLine
         status={
           deleted ? (
-            <Badge color="gray" variant="outline">
+            <StatusIndicator type="stopped">
               {t(($) => $.console.signupItem.deleted)}
-            </Badge>
+            </StatusIndicator>
           ) : null
         }
       >
