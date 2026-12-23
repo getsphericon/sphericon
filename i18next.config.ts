@@ -11,6 +11,8 @@ export default defineConfig({
     // t(($) => $.rules.firingStatus[firing.status]). Every other key the code no longer reads is
     // removed by `mise run fix` and fails `mise run check:i18n`. A new dynamic family goes here.
     preservePatterns: [
+      'guides.*',
+      'pageConcepts.*',
       'analytics.range.*',
       'attention.kinds.*',
       'auditActions.*',
@@ -52,7 +54,6 @@ export default defineConfig({
       'eventActions.*',
       'eventRows.contactSources.*',
       'eventRows.coreFields.*',
-      'kinds.*',
       'mailboxProviders.provider.*',
       'outcomes.deferralCause.*',
       'outcomes.skippedReason.*',

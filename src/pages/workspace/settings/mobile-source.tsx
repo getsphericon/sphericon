@@ -2,10 +2,10 @@ import { Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
@@ -17,13 +17,16 @@ const MOBILE_SAMPLE_ACTION = 'app.setup_test'
 
 export function MobileSourcePage() {
   const { workspaceId } = mobileRoute.useParams()
-  const kind = useResourceKind('dataSource')
   const { t } = useTranslation()
 
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      kind={kind}
+      trail={
+        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>
+      }
       logo={<OwnSourceLogo source="mobile" />}
       title={t(($) => $.settings.dataSources.mobileApp)}
     >

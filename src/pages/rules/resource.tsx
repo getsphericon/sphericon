@@ -8,9 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -79,7 +78,15 @@ export function RuleCreatePage() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.rules.createTitle)} />
+      <PageHeader
+        description="rules"
+        trail={
+          <AnchorLink to={rulesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.rules)}
+          </AnchorLink>
+        }
+        title={t(($) => $.rules.createTitle)}
+      />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <RuleFields form={form} />
@@ -211,7 +218,6 @@ function RuleEdit() {
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
   const writing = update.isPending || review.isPending || publish.isPending || revert.isPending
   const hasLive = data.live !== null
-  const kind = useResourceKind('rule')
 
   return (
     <Stack>
@@ -238,12 +244,20 @@ function RuleEdit() {
           />
         )}
       </Modal>
-      {/* The header names the Rule and what it is, and holds the draft's Publish and Revert, as on
+      {/* The header names the Rule and holds the draft's Publish and Revert, as on
           its page (docs/standards/ui.md, "Page header"), with View in the place of Edit. Publish
           acts on the saved draft, so it waits while the form holds changes or a write is pending.
           A draft is pending above a live version; Publish makes it live, or resumes an inactive
           live version (ADR 0065). */}
-      <PageHeader title={t(($) => $.actions.editNamed, { name: data.name })} kind={kind}>
+      <PageHeader
+        title={t(($) => $.actions.editNamed, { name: data.name })}
+        description="rules"
+        trail={
+          <AnchorLink to={rulesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.rules)}
+          </AnchorLink>
+        }
+      >
         <DraftActions
           pending={hasLive && data.draft !== null}
           decision={data.publicationDecision}

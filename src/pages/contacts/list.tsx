@@ -211,6 +211,7 @@ export function ContactsListPage() {
           )
         }
         pageHeader={{
+          description: 'contacts',
           add: (
             <AddSplitButton
               label={t(($) => $.contacts.addContact)}

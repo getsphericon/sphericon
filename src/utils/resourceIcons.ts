@@ -6,15 +6,13 @@ import {
   IconMailOpened,
   IconRadar,
   IconRobot,
-  IconSend,
   IconTemplate,
   IconUser,
   IconUsersGroup,
   IconWebhook,
 } from '@tabler/icons-react'
 
-// The icon of each kind of resource, the same in the navigation and after a resource's name
-// (PageHeader's `kind`). A Broadcast's is its Channel's (channelIcons).
+// The icon of each kind of resource, the same wherever the navigation or a menu shows it. A Broadcast's is its Channel's (channelIcons).
 export const resourceIcons = {
   automation: IconRobot,
   capturedMessage: IconMailOpened,
@@ -22,7 +20,6 @@ export const resourceIcons = {
   dataSource: IconRadar,
   onsiteForm: IconForms,
   rule: IconBolt,
-  sendingProvider: IconSend,
   segment: IconUsersGroup,
   signupItem: IconListCheck,
   template: IconTemplate,

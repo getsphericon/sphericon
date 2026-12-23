@@ -46,6 +46,7 @@ export function OnsiteFormsListPage() {
         loadErrorTitle={t(($) => $.onsiteForms.loadError)}
         collection={t(($) => $.nav.onsiteForms)}
         pageHeader={{
+          description: 'onsiteForms',
           add: (
             <AddButtonLink
               label={t(($) => $.onsiteForms.add)}

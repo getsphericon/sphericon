@@ -58,6 +58,7 @@ export function TemplatesListPage() {
         loadErrorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
         collection={t(($) => $.nav.templates)}
         pageHeader={{
+          description: 'templates',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchNameSubject)} />,
           toolbar: (
             <DataGrid.SelectFilter

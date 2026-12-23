@@ -1,10 +1,11 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteAutomationsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import { getSiteSkippedEntriesListUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId } from '../../test/payloads.ts'
+import { liveAutomation, page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -36,6 +37,7 @@ const ENTRIES = [
 
 function serveEntries() {
   worker.use(
+    getSiteAutomationsGetMockHandler(liveAutomation({ id: testId(1) })),
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteSkippedEntriesListUrl(':workspaceId', ':automationId'),
       ({ request }) => {
@@ -54,6 +56,13 @@ test('lists the skipped entries with their reasons, each contact a link to the c
 
   await expect.element(screen.getByText('Enrolled before')).toBeInTheDocument()
   await expectAccessible()
+  await expect
+    .element(
+      screen
+        .getByRole('navigation', { name: 'Breadcrumbs' })
+        .getByRole('link', { name: 'Welcome series' }),
+    )
+    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
   await expect.element(screen.getByText('An enrollment was active')).toBeInTheDocument()
   await expect.element(screen.getByText('2 rows')).toBeInTheDocument()
   await expect

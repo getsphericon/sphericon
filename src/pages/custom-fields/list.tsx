@@ -39,7 +39,7 @@ export function CustomFieldsListPage() {
 
   return (
     <Stack flex={1}>
-      <PageHeader title={t(($) => $.nav.customFields)} />
+      <PageHeader title={t(($) => $.nav.customFields)} description="customFields" />
 
       <QueryBoundary
         fallback={<TableSkeleton />}

@@ -8,7 +8,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { functionalUpdate } from '@tanstack/react-table'
 import type { ColumnVisibilityState, RowData, SortingState } from '@tanstack/react-table'
 import { pick } from 'es-toolkit'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { SortDirection } from '../generated/site-orval/models.ts'
@@ -17,8 +17,8 @@ import { serverPage } from '../utils/serverPage.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
+import type { PageConcept } from './pageConcepts.ts'
 import { PageHeader } from './PageHeader.tsx'
-import type { PageDescription } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
@@ -85,7 +85,8 @@ interface Sort {
 
 interface PageHeaderSlots {
   order?: TitleOrder
-  description?: PageDescription
+  trail?: ReactElement | ReactElement[]
+  description?: PageConcept
   add?: ReactNode
   search?: ReactNode
   toolbar?: ReactNode
@@ -111,6 +112,7 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
           title={collection}
           order={pageHeader.order ?? 1}
           description={pageHeader.description}
+          {...(pageHeader.trail && { trail: pageHeader.trail })}
         >
           {pageHeader.add}
         </PageHeader>

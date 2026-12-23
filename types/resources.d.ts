@@ -2678,6 +2678,14 @@ export default interface Resources {
       "createTitle": "New contact",
       "phoneConsentNotCarried": "This number has consent to texts, and a new number does not inherit it: texts to this contact stop until the new number is confirmed"
     },
+    "guides": {
+      "guide-app": "App guide",
+      "guide-deliverability": "Deliverability guide",
+      "guide-segments": "Segments guide",
+      "guide-sending": "Sending guide",
+      "guide-tracking": "Tracking guide",
+      "guide-webhooks": "Webhooks guide"
+    },
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
@@ -2766,17 +2774,7 @@ export default interface Resources {
       "title": "Join workspace"
     },
     "kinds": {
-      "automation": "Automation",
-      "capturedMessage": "Captured message",
-      "contact": "Contact",
-      "dataSource": "Data source",
-      "onsiteForm": "On-site form",
-      "rule": "Rule",
-      "segment": "Segment",
-      "sendingProvider": "Sending provider",
-      "template": "Email template",
-      "webhook": "Webhook",
-      "workspace": "Workspace"
+      "webhook": "Webhook"
     },
     "leave": {
       "discard": "Leave",
@@ -2885,6 +2883,7 @@ export default interface Resources {
       "analytics": "Analytics",
       "automations": "Automations",
       "brandKit": "Brand kit",
+      "breadcrumbs": "Breadcrumbs",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
       "contacts": "Contacts",
@@ -3232,6 +3231,29 @@ export default interface Resources {
         "title": "Sends",
         "when": "When"
       }
+    },
+    "pageConcepts": {
+      "automations": "An automation is a sequence started by an event or a date, such as a welcome series",
+      "brandKit": "The logo, colors, fonts and footer that a new email starts with",
+      "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
+      "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
+      "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
+      "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
+      "dataSources": "A data source brings customer data in, such as your website or a store",
+      "domains": "A sending domain is the domain your email comes from, such as example.com",
+      "enrollments": "An enrollment is one contact's way through an automation, step by step",
+      "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
+      "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
+      "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
+      "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
+      "sendingProviders": "A sending provider is the service that delivers your messages, such as Amazon SES",
+      "skippedEntries": "A skipped entry is a contact the automation did not enroll, with the reason",
+      "suppressions": "An address on this list gets no messages, such as one that reported spam",
+      "tags": "A tag is a label on a contact, such as \"VIP\"",
+      "templates": "A template is an email that new messages start from, such as a newsletter layout",
+      "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
+      "transactionalEmails": "A transactional email is one your app sends to one person, such as a receipt",
+      "webhooks": "A webhook sends events to your server as they happen, such as a delivered message"
     },
     "pageTitles": {
       "automationReport": "Automation report",
@@ -5330,9 +5352,7 @@ export default interface Resources {
       },
       "createDescription": "A person who leaves the topic gets no more messages of its automations and broadcasts on that channel. SMS is not stopped by a topic.",
       "createTitle": "New topic",
-      "description": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
       "emptyState": "Add a topic to let people leave one subject and keep your other messages",
-      "guide": "Deliverability guide",
       "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
       "nameLabel": "Name",
       "noRecords": "No topics yet",

@@ -1,5 +1,5 @@
 import { Group, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { compact } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
@@ -7,10 +7,14 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ReportLink } from '../../components/ResourceLinks.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { getSiteEnrollmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import {
+  getSiteAutomationsGetSuspenseQueryOptions,
+  getSiteEnrollmentsGetSuspenseQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { PathSteps } from './PathSteps.tsx'
@@ -30,15 +34,27 @@ function Enrollment() {
   const { formatDateTime } = useFormat()
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
-  const { data: enrollment } = useSuspenseQuery(
-    getSiteEnrollmentsGetSuspenseQueryOptions(workspaceId, path.enrollmentId),
-  )
+  const [{ data: enrollment }, { data: automation }] = useSuspenseQueries({
+    queries: [
+      getSiteEnrollmentsGetSuspenseQueryOptions(workspaceId, path.enrollmentId),
+      getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
+    ],
+  })
   const { exitReason, failure, decidingAction } = enrollment
   return (
     <Stack>
-      <PageHeader title={t(($) => $.automations.enrollmentTimeline)}>
-        <ReportLink target={{ to: reportRoute.to, params: { workspaceId, automationId } }} />
-      </PageHeader>
+      <PageHeader
+        description="enrollments"
+        trail={[
+          <AnchorLink key="list" to={automationsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.automations)}
+          </AnchorLink>,
+          <AnchorLink key="automation" to={reportRoute.to} params={{ workspaceId, automationId }}>
+            {automation.name}
+          </AnchorLink>,
+        ]}
+        title={t(($) => $.automations.enrollmentTimeline)}
+      />
       <Group>
         <ContactProfileLink workspaceId={workspaceId} contactId={enrollment.contactId}>
           {enrollment.contactId}

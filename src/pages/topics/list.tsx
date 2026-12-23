@@ -68,10 +68,7 @@ export function TopicsListPage() {
         loadErrorTitle={t(($) => $.alerts.topicLoadErrorTitle)}
         collection={t(($) => $.nav.topics)}
         pageHeader={{
-          description: {
-            text: t(($) => $.topics.description),
-            docs: { id: 'guide-deliverability', label: t(($) => $.topics.guide) },
-          },
+          description: 'topics',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           add: (
             <AddButtonLink

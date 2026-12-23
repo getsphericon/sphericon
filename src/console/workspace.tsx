@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
-import { useResourceKind } from '../components/resourceKind.tsx'
+import { AnchorLink } from '../components/RouterLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { StatusLine } from '../components/StatusLine.tsx'
@@ -17,6 +17,7 @@ import {
   Route as consoleWorkspaceRoute,
   TABS,
 } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
+import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
@@ -143,14 +144,20 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
   const can = useStaffAccess()
   const options = getStaffWorkspacesGetSuspenseQueryOptions(workspaceId)
   const workspace = useSuspenseQuery(options).data
-  const kind = useResourceKind('workspace')
   const canReadAuditLog = can(StaffPermission.workspace_audit_logread)
   const navigate = useNavigate()
   const { tab } = consoleWorkspaceRoute.useSearch()
 
   return (
     <>
-      <PageHeader title={workspace.name} kind={kind} />
+      <PageHeader
+        title={workspace.name}
+        trail={
+          <AnchorLink to={consoleWorkspacesRoute.to}>
+            {t(($) => $.console.nav.workspaces)}
+          </AnchorLink>
+        }
+      />
       {/* Its state and when it was made, on the line under the header (docs/standards/ui.md,
           "Page header"). */}
       <StatusLine status={<WorkspaceState record={workspace} />}>

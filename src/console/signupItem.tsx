@@ -25,7 +25,6 @@ import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
-import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
@@ -53,7 +52,6 @@ import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
-import { resourceIcons } from '../utils/resourceIcons.ts'
 import { formatDateTime } from './format.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 
@@ -396,15 +394,17 @@ function ConsoleSignupItem() {
   const item = useSuspenseQuery(getStaffSignUpItemsGetSuspenseQueryOptions(itemId)).data
   const deleted = item.discardedAt !== undefined
   const canEdit = useStaffAccess()(StaffPermission.signup_itemswrite) && !deleted
-  // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.
-  const kind = pageKind(
-    resourceIcons.signupItem,
-    t(($) => $.console.signupItems.kind[item.kind]),
-  )
 
   return (
     <Stack>
-      <PageHeader title={item.title} kind={kind}>
+      <PageHeader
+        title={item.title}
+        trail={
+          <AnchorLink to={consoleSignupItemsRoute.to}>
+            {t(($) => $.console.nav.signupItems)}
+          </AnchorLink>
+        }
+      >
         {canEdit && (
           <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
             <DeleteItem item={item} />
@@ -422,6 +422,7 @@ function ConsoleSignupItem() {
           ) : null
         }
       >
+        <Text size="sm">{t(($) => $.console.signupItems.kind[item.kind])}</Text>
         <Text size="sm">{item.key}</Text>
       </StatusLine>
       {item.discardedAt ? (

@@ -402,19 +402,21 @@ export function AutomationBuilder({
       <Stack gap={0} h="100dvh">
         <Box p="md">
           <AutomationHeader automation={automation} editing>
-            <AutomationSettings
-              workspaceId={workspaceId}
-              automationId={automation.id}
-              publicName={automation.publicName}
-              disabled={held || publishReview.reading}
-            />
-            <PathPreview workspaceId={workspaceId} automation={saved} />
-            <ReportLink
-              target={{
-                to: automationsReportRoute.to,
-                params: { workspaceId, automationId: automation.id },
-              }}
-            />
+            <Group gap="xs">
+              <AutomationSettings
+                workspaceId={workspaceId}
+                automationId={automation.id}
+                publicName={automation.publicName}
+                disabled={held || publishReview.reading}
+              />
+              <PathPreview workspaceId={workspaceId} automation={saved} />
+              <ReportLink
+                target={{
+                  to: automationsReportRoute.to,
+                  params: { workspaceId, automationId: automation.id },
+                }}
+              />
+            </Group>
           </AutomationHeader>
         </Box>
         <Box pos="relative" flex={1} mih={0}>

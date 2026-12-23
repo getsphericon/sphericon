@@ -2,7 +2,8 @@ import { Anchor, Stack, Tabs, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { HighlightedCode } from '../../../components/HighlightedCode.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/backend.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
@@ -13,14 +14,17 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function BackendSourcePage() {
   const { workspaceId } = backendRoute.useParams()
-  const kind = useResourceKind('dataSource')
   const { t } = useTranslation()
   const apiUrl = new URL('/api', window.location.origin).href
 
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      kind={kind}
+      trail={
+        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>
+      }
       logo={<OwnSourceLogo source="backend" />}
       title={t(($) => $.settings.dataSources.backend)}
     >

@@ -77,6 +77,7 @@ export function SegmentsListPage() {
         loadErrorTitle={t(($) => $.alerts.segmentLoadErrorTitle)}
         collection={t(($) => $.nav.segments)}
         pageHeader={{
+          description: 'segments',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           add: (
             <AddButtonLink

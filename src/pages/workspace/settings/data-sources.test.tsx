@@ -679,7 +679,9 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await sourceLink.click()
   await expect.element(screen.getByRole('heading', { name: 'Segment', level: 1 })).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Data source', { exact: true })).toBeVisible()
+  await expect
+    .element(screen.getByRole('navigation', { name: 'Breadcrumbs' }).getByRole('link'))
+    .toHaveAttribute('href', '/workspaces/101/settings/data-sources')
   await expect.element(screen.getByRole('link', { name: /webhook in Segment/ })).toBeVisible()
   await expect.element(screen.getByText('RudderStack', { exact: true })).not.toBeInTheDocument()
   await expect.element(screen.getByText('Quiet', { exact: true })).toBeVisible()

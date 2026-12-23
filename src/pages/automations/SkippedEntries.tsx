@@ -1,11 +1,18 @@
 import { Stack } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { getSiteSkippedEntriesListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { AnchorLink } from '../../components/RouterLink.tsx'
+import {
+  getSiteAutomationsGetQueryOptions,
+  getSiteSkippedEntriesListQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
@@ -21,6 +28,7 @@ export function SkippedEntriesPage() {
   const { workspaceId, automationId } = skippedEntriesRoute.useParams()
   const search = skippedEntriesRoute.useSearch()
   const pageNavigate = skippedEntriesRoute.useNavigate()
+  const automation = useQuery(getSiteAutomationsGetQueryOptions(workspaceId, automationId)).data
 
   return (
     <Stack flex={1}>
@@ -35,6 +43,23 @@ export function SkippedEntriesPage() {
         collection={t(($) => $.automations.skippedEntriesTitle)}
         search={search}
         pageHeader={{
+          description: 'skippedEntries',
+          trail: [
+            <AnchorLink key="list" to={automationsRoute.to} params={{ workspaceId }}>
+              {t(($) => $.nav.automations)}
+            </AnchorLink>,
+            ...(automation
+              ? [
+                  <AnchorLink
+                    key="automation"
+                    to={reportRoute.to}
+                    params={{ workspaceId, automationId }}
+                  >
+                    {automation.name}
+                  </AnchorLink>,
+                ]
+              : []),
+          ],
           search: (
             <DataGrid.GlobalFilter
               placeholder={t(($) => $.automations.skippedEntriesContactFilter)}

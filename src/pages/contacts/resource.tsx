@@ -6,10 +6,9 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RemoteAvatar } from '../../components/RemoteAvatar.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -151,7 +150,6 @@ function ContactEdit() {
   async function save(value: ContactValues) {
     await mutation.mutateAsync({ workspaceId, contactId, data: value })
   }
-  const kind = useResourceKind('contact')
   // Consent to texts is for a number (ADR 0274): replacing one that has a Confirmation says so before
   // Save. Clearing it, or typing a number into an empty field, loses nothing the server warns of.
   const phone = useSelector(form.store, (state) => state.values.phone)
@@ -168,7 +166,7 @@ function ContactEdit() {
 
   return (
     <Stack>
-      {/* The header names the Contact and what it is, as on its page (docs/standards/ui.md, "Page
+      {/* The header names the Contact, under the trail to its list (docs/standards/ui.md, "Page
           header"). */}
       <PageHeader
         title={
@@ -176,7 +174,12 @@ function ContactEdit() {
             ? t(($) => $.actions.edit)
             : t(($) => $.actions.editNamed, { name: identifier })
         }
-        kind={kind}
+        description="contacts"
+        trail={
+          <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.contacts)}
+          </AnchorLink>
+        }
         leftSection={<RemoteAvatar size="md" name={contactName(data)} url={data.avatar} />}
       >
         <ViewLink target={{ to: contactsDetailRoute.to, params: { workspaceId, contactId } }} />

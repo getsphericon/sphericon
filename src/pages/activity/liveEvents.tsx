@@ -69,6 +69,7 @@ export function LiveEventsPage() {
       loadErrorTitle={t(($) => $.liveEvents.error)}
       collection={t(($) => $.liveEvents.title)}
       pageHeader={{
+        description: 'liveEvents',
         toolbar: (
           <>
             <DataGrid.SelectFilter

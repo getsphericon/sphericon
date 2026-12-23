@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type {
   AutomationVersion,
   SiteAutomationResource,
 } from '../../generated/site-orval/models.ts'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
+import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { AutomationStatus } from './AutomationStatus.tsx'
 
 // The live version on the status line, in words: its number, what enrolls a contact and its goal,
@@ -55,12 +57,17 @@ export function AutomationHeader({
   children?: ReactNode
 }) {
   const { t } = useTranslation()
-  const kind = useResourceKind('automation')
+  const { workspaceId } = workspaceRoute.useParams()
   return (
     <>
       <PageHeader
         title={editing ? t(($) => $.actions.editNamed, { name: automation.name }) : automation.name}
-        kind={kind}
+        description="automations"
+        trail={
+          <AnchorLink to={automationsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.automations)}
+          </AnchorLink>
+        }
       >
         {children}
       </PageHeader>

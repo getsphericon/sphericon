@@ -27,7 +27,6 @@ import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
 import { AnchorLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
@@ -51,6 +50,7 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
 import { Route as platformInputRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform_.inputs.$inputId.tsx'
@@ -618,11 +618,15 @@ function PlatformHeader({
   entry,
   children,
 }: Pick<PlatformProps, 'workspaceId' | 'platform' | 'entry'> & { children: ReactNode }) {
-  const kind = useResourceKind('dataSource')
+  const { t } = useTranslation()
   return (
     <PageHeader
       title={entry?.displayName ?? platform}
-      kind={kind}
+      trail={
+        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>
+      }
       leftSection={
         <DataSourceLogo
           entry={entry}

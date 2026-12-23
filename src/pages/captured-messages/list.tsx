@@ -54,6 +54,7 @@ export function CapturedMessagesListPage() {
       loadErrorTitle={t(($) => $.capturedMessages.loadError)}
       collection={t(($) => $.capturedMessages.title)}
       pageHeader={{
+        description: 'capturedMessages',
         search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
       }}
       // Deleting every message acts on the table, so it is a button in its toolbar. It asks first.

@@ -58,6 +58,7 @@ export function TransactionalEmailsListPage() {
         loadErrorTitle={t(($) => $.alerts.transactionalEmailsLoadErrorTitle)}
         collection={t(($) => $.transactionalEmails.title)}
         pageHeader={{
+          description: 'transactionalEmails',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchPlaceholder)} />,
           toolbar: (
             <DataGrid.SelectFilter

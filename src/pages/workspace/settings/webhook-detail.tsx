@@ -10,6 +10,7 @@ import { Icon } from '../../../components/Icon.tsx'
 import { PagedTable } from '../../../components/PagedTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
@@ -164,7 +165,15 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.kinds.webhook)} wrapActions>
+      <PageHeader
+        description="webhooks"
+        trail={
+          <AnchorLink to={listRoute.to} params={{ workspaceId }}>
+            {t(($) => $.settings.nav.webhooks)}
+          </AnchorLink>
+        }
+        title={t(($) => $.kinds.webhook)}
+      >
         <WebhookActions
           onPage
           workspaceId={workspaceId}

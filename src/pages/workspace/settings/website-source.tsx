@@ -1,7 +1,8 @@
 import { Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
@@ -15,13 +16,16 @@ const IDENTIFY_SNIPPET = `_omq.push(['identify', { identityToken: '<the token yo
 
 export function WebsiteSourcePage() {
   const { workspaceId } = websiteRoute.useParams()
-  const kind = useResourceKind('dataSource')
   const { t } = useTranslation()
 
   return (
     <SettingsFrame
       workspaceId={workspaceId}
-      kind={kind}
+      trail={
+        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>
+      }
       logo={<OwnSourceLogo source="website" />}
       title={t(($) => $.settings.dataSources.website)}
     >

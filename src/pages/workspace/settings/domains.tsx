@@ -19,6 +19,7 @@ export function DomainsPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.nav.domains)}
+      description="domains"
       renderAdd={(workspace) =>
         can(workspace, 'sending_domains:manage') && (
           <AddButtonLink

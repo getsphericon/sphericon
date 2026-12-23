@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type { StatusType } from '../../components/StatusIndicator.tsx'
@@ -55,6 +56,7 @@ import { getSiteContactsListQueryKey } from '../../generated/site-orval/site-con
 import { getSiteCustomFieldsListSuspenseQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
@@ -90,7 +92,14 @@ export function ContactImportPage() {
   )
   return (
     <Stack>
-      <PageHeader title={t(($) => $.contactImports.title)} />
+      <PageHeader
+        trail={
+          <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.contacts)}
+          </AnchorLink>
+        }
+        title={t(($) => $.contactImports.title)}
+      />
       <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
         <ImportView workspaceId={workspaceId} importId={importId} />
       </QueryBoundary>

@@ -9,7 +9,7 @@ import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   getSiteCapturedMessagesGetSuspenseQueryOptions,
@@ -44,7 +44,6 @@ function CapturedMessage() {
   const message = useSuspenseQuery(
     getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
   ).data
-  const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()
   const deleteMessage = useSiteCapturedMessagesDelete({
     mutation: {
@@ -62,7 +61,15 @@ function CapturedMessage() {
 
   return (
     <Stack>
-      <PageHeader title={message.subject} kind={kind}>
+      <PageHeader
+        title={message.subject}
+        description="capturedMessages"
+        trail={
+          <AnchorLink to={capturedMessagesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.capturedMessages)}
+          </AnchorLink>
+        }
+      >
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item

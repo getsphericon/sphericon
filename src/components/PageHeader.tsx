@@ -1,10 +1,7 @@
 import {
   Anchor,
-  Box,
+  Breadcrumbs,
   Button,
-  Center,
-  Divider,
-  Flex,
   Group,
   Menu,
   Stack,
@@ -19,37 +16,24 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { docsLink } from '../utils/docs.ts'
-import type { DocsLinkId } from '../utils/docs.ts'
 import { Icon } from './Icon.tsx'
+import { conceptGuides } from './pageConcepts.ts'
+import type { PageConcept } from './pageConcepts.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
-// What a resource is: its type's icon and name.
-export interface PageKind {
-  icon: ReactNode
-  label: string
-}
-
-// What a page's concept is, for a page whose name does not say it (docs/standards/ui.md, "Page
-// header"): one line, and the documentation that says more.
-export interface PageDescription {
-  text: string
-  docs: { id: DocsLinkId; label: string }
-}
-
-// The heading of a page (order 1) or of a section's collection (order 4): its name at the left and
+// The heading of a page (order 1) or of a section's collection (order 2): its name at the left and
 // its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
-// sides of the name, centered on its line, as Mantine's own sections do. `kind` says what the
-// page's resource is, after its name (`useResourceKind`): then the line is aligned on the title's
-// baseline, but for `leftSection`, a picture with no baseline of its own. `description` is the line
-// under both.
+// sides of the name, centered on its line, as Mantine's own sections do. `trail` is the links over
+// the name to the pages this one is under, its list first; the page itself is not in it, as its name
+// is right below. `description` is the concept the page is
+// about, said in one line under the name with a link to its guide.
 export function PageHeader({
   title,
   headingProps,
   order = 1,
-  kind,
-  wrapActions,
+  trail,
   leftSection,
   rightSection,
   description,
@@ -58,72 +42,51 @@ export function PageHeader({
   title: ReactNode
   headingProps?: Pick<ComponentProps<typeof Title>, 'id' | 'ref' | 'tabIndex'>
   order?: TitleOrder
-  kind?: PageKind
-  wrapActions?: boolean
+  trail?: ReactElement | ReactElement[]
   leftSection?: ReactNode
   rightSection?: ReactNode
-  description?: PageDescription | undefined
+  description?: PageConcept | undefined
   children?: ReactNode
 }) {
+  const { t } = useTranslation()
   return (
     <Stack gap="xs" mb={order === 1 ? 'md' : 'sm'}>
-      <Group justify="space-between" align="center" wrap={kind || wrapActions ? 'wrap' : 'nowrap'}>
+      {trail ? (
+        <Breadcrumbs fz="sm" aria-label={t(($) => $.nav.breadcrumbs)}>
+          {trail}
+        </Breadcrumbs>
+      ) : null}
+      <Group justify="space-between" align="center" wrap={trail ? 'wrap' : 'nowrap'}>
         <Group gap="sm" wrap="nowrap">
           {leftSection}
-          <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
-            <Title {...headingProps} order={order}>
-              {title}
-            </Title>
-            {kind ? <Kind order={order} {...kind} /> : null}
-            {rightSection}
-          </Group>
+          <Title {...headingProps} order={order}>
+            {title}
+          </Title>
+          {rightSection}
         </Group>
         {children}
       </Group>
-      {description ? <Description {...description} /> : null}
+      {description ? <Description concept={description} /> : null}
     </Stack>
   )
 }
 
-function Description({ text, docs }: PageDescription) {
+function Description({ concept }: { concept: PageConcept }) {
   const { t } = useTranslation()
+  const guide = conceptGuides[concept]
   return (
     <Group gap="xs">
       <Text variant="description" size="sm" c="dimmed">
-        {text}
+        {t(($) => $.pageConcepts[concept])}
       </Text>
-      <Anchor href={docsLink(docs.id)} target="_blank" rel="noreferrer" size="sm">
+      <Anchor href={docsLink(guide)} target="_blank" rel="noreferrer" size="sm">
         <Group component="span" gap={4} wrap="nowrap">
-          {docs.label}
+          {t(($) => $.guides[guide])}
           <Icon icon={IconExternalLink} />
           <VisuallyHidden>{t(($) => $.accessibility.opensInNewTab)}</VisuallyHidden>
         </Group>
       </Anchor>
     </Group>
-  )
-}
-
-// What a resource is, after its name (docs/standards/ui.md, "Page header"): a bar from the top of
-// the title's capitals to its baseline, then the type's icon and name in small dimmed text. Only
-// text has a baseline, so the bar and the icon are boxes one capital high (`1cap`) in their text's
-// size, which a baseline line stands on their bottom; the icon is centered in its box.
-function Kind({ order, icon, label }: { order: TitleOrder; icon: ReactNode; label: string }) {
-  return (
-    <>
-      <Flex fz={`h${order}`} h="1cap">
-        <Divider orientation="vertical" />
-      </Flex>
-      <Group gap={6} align="baseline" wrap="nowrap" c="dimmed">
-        <Box fz="sm" w="1em" h="1cap" pos="relative">
-          <Center pos="absolute" inset={0}>
-            {icon}
-          </Center>
-        </Box>
-        <Text size="sm" c="dimmed">
-          {label}
-        </Text>
-      </Group>
-    </>
   )
 }
 

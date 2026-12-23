@@ -12,8 +12,8 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type { StatusType } from '../../components/StatusIndicator.tsx'
@@ -34,6 +34,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
+import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListParams } from '../../utils/listParams.ts'
@@ -67,7 +68,6 @@ function RuleDetail() {
   const { t } = useTranslation()
   const { workspaceId, ruleId } = rulesDetailRoute.useParams()
   const { data: rule } = useSuspenseQuery(getSiteRulesGetSuspenseQueryOptions(workspaceId, ruleId))
-  const kind = useResourceKind('rule')
   const sortedEvents = useSortedEventActions()
   const events = useQuery(getSiteEventsActionsQueryOptions(workspaceId))
   const eventNames = new Set([
@@ -131,7 +131,15 @@ function RuleDetail() {
   return (
     <Stack>
       {publishReview.modal}
-      <PageHeader title={rule.name} kind={kind}>
+      <PageHeader
+        title={rule.name}
+        description="rules"
+        trail={
+          <AnchorLink to={rulesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.rules)}
+          </AnchorLink>
+        }
+      >
         {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
         {rule.discardedAt ? null : (
           <DraftActions
