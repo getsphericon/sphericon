@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -6,16 +6,18 @@ import type {
   SiteDeletedWorkspaceResource,
   SiteDeletionLinkProofInput,
 } from '../../generated/site-orval/models.ts'
-import { getSiteSecondFactorGetStatusUrl } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import {
-  getSiteUserGetMeUrl,
   getSiteUserDeletionLinkProofsCreateUrl,
   getSiteUserDeleteMeUrl,
 } from '../../generated/site-orval/site-user/site-user.ts'
-import { getSiteWorkspaceDeletionsListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -34,34 +36,12 @@ const waiting: SiteDeletedWorkspaceResource = {
 
 function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspaceResource[] = []) {
   worker.use(
-    http.get(getSiteSecondFactorGetStatusUrl(), () =>
-      HttpResponse.json({
-        enabled,
-        pending: false,
-        recoveryCodesRemaining: 0,
-        passwordSet: false,
-        identityProofFresh: false,
-      }),
-    ),
-    http.get(getSiteWorkspaceDeletionsListUrl(), () => HttpResponse.json(deleted)),
-    http.get(getSiteUserGetMeUrl(), () =>
-      HttpResponse.json({
-        id: '1',
-        name: 'John',
-        email: 'info@getsphericon.com',
-        emailVerified: true,
-        timezone: null,
-        regionalFormat: null,
-        signupSurveyDue: false,
-        createdAt: '2026-01-01T00:00:00Z',
-      }),
-    ),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus({ enabled, passwordSet: false })),
+    getSiteWorkspaceDeletionsListMockHandler(deleted),
+    getSiteUserGetMeMockHandler(siteUser()),
     http.post<PathParams, SiteDeletionLinkProofInput>(
       getSiteUserDeletionLinkProofsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.clone().json())
-        return new Response(null, { status: 204 })
-      },
+      recording(bodies),
     ),
     http.delete(getSiteUserDeleteMeUrl(), () => new Response(null, { status: 204 })),
   )

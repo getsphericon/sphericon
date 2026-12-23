@@ -8,33 +8,18 @@ import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-use
 import { getSiteUserUpdateMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
-const user = {
-  id: testId(1),
-  name: 'John',
-  email: 'info@getsphericon.com',
-  emailVerified: true,
-  timezone: null,
-  regionalFormat: null,
-  signupSurveyDue: false,
-  createdAt: '2026-01-01T00:00:00Z',
-}
+const user = siteUser()
 
 // serve answers the profile page's reads and records each profile update's body.
 function serve(puts: string[]) {
   worker.use(
     getSiteUserGetMeMockHandler(user),
-    getSiteSecondFactorGetStatusMockHandler({
-      enabled: false,
-      pending: false,
-      recoveryCodesRemaining: 0,
-      passwordSet: true,
-      identityProofFresh: false,
-    }),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus()),
     getSiteWorkspaceDeletionsListMockHandler([]),
     http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) => {
       puts.push(await request.clone().text())

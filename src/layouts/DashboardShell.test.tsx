@@ -60,11 +60,19 @@ async function mountShell() {
   return renderWithProviders(<RouterProvider router={router} />)
 }
 
+type Screen = Awaited<ReturnType<typeof mountShell>>
+
+const toggleOf = (screen: Screen) =>
+  screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
+
+const widthOf = (screen: Screen) =>
+  screen.getByRole('navigation').element().getBoundingClientRect().width
+
 test('on a narrow viewport navigating closes the opened sidebar', async () => {
   await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
   const screen = await mountShell()
 
-  const burger = screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
+  const burger = toggleOf(screen)
   await burger.click()
   await expect.element(screen.getByText('Go second')).toBeInViewport()
 
@@ -77,7 +85,7 @@ test('on a narrow viewport navigating closes the opened sidebar', async () => {
 test('on a narrow viewport the opened sidebar covers the page and closes from its own button', async () => {
   await page.viewport(MOBILE_WIDTH, MOBILE_HEIGHT)
   const screen = await mountShell()
-  await screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' }).click()
+  await toggleOf(screen).click()
   await expect.element(screen.getByText(PERSON_SLOT)).toBeInViewport()
 
   await screen.getByRole('button', { name: 'Close navigation' }).click()
@@ -88,7 +96,7 @@ test('on a narrow viewport the opened sidebar covers the page and closes from it
 test('on a wide viewport the button hides the sidebar and shows it again, as the next visit finds it', async () => {
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
-  const burger = screen.getByRole('banner').getByRole('button', { name: 'Toggle navigation' })
+  const burger = toggleOf(screen)
   await expect.element(screen.getByText('Go second')).toBeInViewport()
 
   await burger.click()
@@ -98,7 +106,7 @@ test('on a wide viewport the button hides the sidebar and shows it again, as the
   const again = await mountShell()
   await expect.element(again.getByText('Go second')).not.toBeInViewport()
 
-  await again.getByRole('banner').getByRole('button', { name: 'Toggle navigation' }).click()
+  await toggleOf(again).click()
   await expect.element(again.getByText('Go second')).toBeInViewport()
 })
 
@@ -106,7 +114,7 @@ test('on a wide viewport the edge of the sidebar resizes it from the keyboard', 
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
   const edge = screen.getByRole('separator', { name: 'Resize navigation' })
-  const width = () => screen.getByRole('navigation').element().getBoundingClientRect().width
+  const width = () => widthOf(screen)
 
   const before = width()
   edge.element().focus()
@@ -120,7 +128,7 @@ test('a double click on the edge puts the default width back, for the next visit
   await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
   const screen = await mountShell()
   const edge = screen.getByRole('separator', { name: 'Resize navigation' })
-  const width = () => screen.getByRole('navigation').element().getBoundingClientRect().width
+  const width = () => widthOf(screen)
   const before = width()
   edge.element().focus()
   await userEvent.keyboard('{End}')
@@ -131,9 +139,7 @@ test('a double click on the edge puts the default width back, for the next visit
 
   await screen.unmount()
   const again = await mountShell()
-  await expect
-    .poll(() => again.getByRole('navigation').element().getBoundingClientRect().width)
-    .toBe(before)
+  await expect.poll(() => widthOf(again)).toBe(before)
 })
 
 test('the header shows the path to the page, and its link leads there', async () => {

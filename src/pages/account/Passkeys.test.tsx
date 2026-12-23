@@ -62,15 +62,22 @@ const ATTESTATION: RegistrationResponseJSON = {
   response: { clientDataJSON: 'e30', attestationObject: 'e30' },
 }
 
-function serve(list: SitePasskeyList) {
+// serve answers with no Passkeys for a User with a password, unless overridden.
+function serve(over: Partial<SitePasskeyList> = {}) {
   worker.use(
-    getSitePasskeysListMockHandler(list),
+    getSitePasskeysListMockHandler({
+      items: [],
+      available: true,
+      passwordSet: true,
+      identityProofFresh: false,
+      ...over,
+    }),
     getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
   )
 }
 
 test('the list shows each Passkey with its last use', async () => {
-  serve({ items: [LAPTOP, PHONE], available: true, passwordSet: true, identityProofFresh: false })
+  serve({ items: [LAPTOP, PHONE] })
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText('My laptop')).toBeVisible()
@@ -80,7 +87,7 @@ test('the list shows each Passkey with its last use', async () => {
 })
 
 test('adding a Passkey passes the options to the authenticator and finishes with the password', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  serve()
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
@@ -105,7 +112,7 @@ test('adding a Passkey passes the options to the authenticator and finishes with
 })
 
 test('a blank name, or one of spaces, starts no registration', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  serve()
   const begun: unknown[] = []
   worker.use(
     http.post(getSitePasskeysChallengeCreateUrl(), () => {
@@ -133,7 +140,7 @@ test('a blank name, or one of spaces, starts no registration', async () => {
 })
 
 test('a blank password of a User who has one starts no registration', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  serve()
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add passkey' }).click()
@@ -147,7 +154,7 @@ test('a blank password of a User who has one starts no registration', async () =
 })
 
 test('a User with no password adds one after a fresh provider login, with no password field', async () => {
-  serve({ items: [], available: true, passwordSet: false, identityProofFresh: true })
+  serve({ passwordSet: false, identityProofFresh: true })
   registration.start.mockResolvedValue(ATTESTATION)
   const finished: unknown[] = []
   worker.use(
@@ -170,7 +177,7 @@ test('a User with no password adds one after a fresh provider login, with no pas
 })
 
 test('a User with no password and no fresh provider login is sent to sign in again', async () => {
-  serve({ items: [], available: true, passwordSet: false, identityProofFresh: false })
+  serve({ passwordSet: false })
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Add passkey' }).click()
@@ -228,7 +235,7 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
 })
 
 test('a refused registration is reported', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  serve()
   registration.start.mockResolvedValue(ATTESTATION)
   worker.use(
     getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }),
@@ -247,7 +254,7 @@ test('a refused registration is reported', async () => {
 })
 
 test('a registration the person cancels in the browser prompt is not reported', async () => {
-  serve({ items: [], available: true, passwordSet: true, identityProofFresh: false })
+  serve()
   registration.start.mockRejectedValue(new DOMException('dismissed', 'NotAllowedError'))
   worker.use(getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }))
   const { screen } = await renderWithRouter(<Passkeys />)
@@ -285,7 +292,7 @@ test('a Passkey check the person cancels in the browser prompt is not reported',
 })
 
 test('renaming a Passkey sends the new name', async () => {
-  serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
+  serve({ items: [LAPTOP] })
   const renamed: unknown[] = []
   worker.use(
     http.patch<{ passkeyId: string }, SitePasskeyRenameInput>(
@@ -307,7 +314,7 @@ test('renaming a Passkey sends the new name', async () => {
 })
 
 test('removing a Passkey asks for the password', async () => {
-  serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
+  serve({ items: [LAPTOP] })
   const removed: unknown[] = []
   worker.use(
     http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>(
@@ -331,7 +338,7 @@ test('removing a Passkey asks for the password', async () => {
 })
 
 test('a User with no password and no fresh provider login is sent to sign in again to remove one', async () => {
-  serve({ items: [LAPTOP], available: true, passwordSet: false, identityProofFresh: false })
+  serve({ items: [LAPTOP], passwordSet: false })
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
@@ -340,7 +347,7 @@ test('a User with no password and no fresh provider login is sent to sign in aga
 })
 
 test('a refused removal is reported', async () => {
-  serve({ items: [LAPTOP], available: true, passwordSet: true, identityProofFresh: false })
+  serve({ items: [LAPTOP] })
   worker.use(
     http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>(
       getSitePasskeysRemoveUrl(':passkeyId'),
@@ -357,7 +364,7 @@ test('a refused removal is reported', async () => {
 })
 
 test('an Instance without a host name shows no Passkeys', async () => {
-  serve({ items: [], available: false, passwordSet: true, identityProofFresh: false })
+  serve({ available: false })
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await expect.element(screen.getByText('Passkeys')).not.toBeInTheDocument()

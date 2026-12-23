@@ -110,23 +110,7 @@ test('lists the deleted workspaces with their erase date and restores one', asyn
       getSiteWorkspaceDeletionsRestoreUrl(':workspaceId'),
       ({ params }) => {
         restored.push(params.workspaceId)
-        return HttpResponse.json({
-          id: '3',
-          name: 'Initech',
-          collectKey: 'omck_test_key',
-          postalAddress: null,
-          timezone: 'UTC',
-          accountLinkAvailable: false,
-          permissions: [],
-          mcpUrl: 'https://sphericon.test',
-          trackerUrl: 'https://t.sphericon.test',
-          formUrl: 'https://forms.sphericon.test',
-          shortLinkLength: 35,
-          smsMaxLength: { gsm7: 1600, ucs2: 700 },
-          holds: [],
-          role: 'owner',
-          createdAt: '2026-01-01T00:00:00Z',
-        })
+        return HttpResponse.json(workspace({ id: '3', name: 'Initech' }))
       },
     ),
   )

@@ -54,9 +54,7 @@ export interface WorkspaceNavGroup {
 // An entry of the Workspace's navigation, in its order: a page of its own or a group of pages.
 export type WorkspaceNavEntry = { page: WorkspaceNavPage } | { group: WorkspaceNavGroup }
 
-// useWorkspaceNavigation is the Workspace's pages in the order of its sidebar, which renders them,
-// and of the header's search, which goes to them: one list, so a page added to the one is found by
-// the other.
+// useWorkspaceNavigation is the Workspace's pages in the order of its sidebar, which renders them.
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
