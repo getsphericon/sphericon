@@ -67,8 +67,8 @@ type Environment struct {
 	// LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
 	// or a pool in session mode, never transaction mode.
 	DatabaseURL string `env:"SPHERICON_DATABASE_URL,required,notEmpty"`
-	// The public origin of the Instance, `https://` in production: sessions, mailed links and
-	// tracking and unsubscribe links are built on it, an `https://` origin makes the session cookie
+	// The public origin of the Instance, `https://` in production: sessions and mailed links are built
+	// on it, and every other public origin defaults to it. An `https://` origin makes the session cookie
 	// Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 	// invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
 	// A value with a path, a query or no http(s) scheme stops the start.
@@ -85,6 +85,21 @@ type Environment struct {
 	// Route this host to the same Instance. Empty uses `SPHERICON_APP_URL`; a value that is not an
 	// origin stops the start.
 	FormURL origin.Origin `env:"SPHERICON_FORM_URL"`
+	// The public origin of the links the Instance puts in messages of a Workspace with no serving
+	// Tracking domain (opens, clicks, unsubscribe, confirm, short links) and of its uploaded pictures,
+	// such as `https://links.example.com`. Route this host to the same Instance: it serves the links,
+	// the pictures and a root page that says where to report abuse, and nothing else. Give it a domain
+	// other than the app's, since one sender's links can get a whole domain blocked or suspended. Its
+	// pages open on `SPHERICON_APP_URL`, which recipients must reach. A message keeps the origin it was
+	// sent with, so an origin once used goes on serving. Empty uses `SPHERICON_APP_URL`; a value that
+	// is not an origin stops the start.
+	LinkURL origin.Origin `env:"SPHERICON_LINK_URL"`
+	// The public origin of the addresses given to providers, stores and data platforms (`/hooks/` and
+	// `/sources/`), such as `https://ingest.example.com`. Route this host to the same Instance: it
+	// serves these paths and nothing else. An address already given to a service keeps working on
+	// `SPHERICON_APP_URL`. Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the
+	// start.
+	IngestURL origin.Origin `env:"SPHERICON_INGEST_URL"`
 	// Where the pictures Members upload to a Workspace's image library are stored, a
 	// `gocloud.dev/blob` URL of one of four kinds. A directory, such as a persistent volume:
 	// `file:///var/lib/sphericon/uploads?no_tmp_dir=true` (`no_tmp_dir` writes an upload's temporary
@@ -107,7 +122,7 @@ type Environment struct {
 	// as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
 	// root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
 	// Instance's `/media/<key>`). New uploads' addresses are built on it; empty builds them on the
-	// Workspace's Tracking domain while it serves, else on `SPHERICON_APP_URL`. An address is kept as
+	// Workspace's Tracking domain while it serves, else on `SPHERICON_LINK_URL`. An address is kept as
 	// it was built, so a change applies to new uploads only, and mail already sent keeps the old
 	// host: pick the domain once and never change it. The Instance's `/media/<key>` keeps serving
 	// every key. A value that is not an origin stops the start.
@@ -193,7 +208,8 @@ type Environment struct {
 	AbuseFreezeBouncePercent float64 `env:"SPHERICON_ABUSE_FREEZE_BOUNCE_PERCENT" envDefault:"10"`
 
 	// The support address shown to a Workspace's Owners with a suspension (banner and notice email),
-	// where they appeal. Empty shows none.
+	// where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
+	// reports abuse. Empty shows none.
 	SupportEmail string `env:"SPHERICON_SUPPORT_EMAIL"`
 	// Applies the embedded migrations at start, convenient for a single replica.
 	AutoMigrate bool `env:"SPHERICON_DB_AUTO_MIGRATE"`
@@ -525,6 +541,14 @@ func (c *Config) TrackerOrigin() origin.Origin { return cmp.Or(c.TrackerURL, c.A
 
 // FormOrigin is the public origin of the browser SDK.
 func (c *Config) FormOrigin() origin.Origin { return cmp.Or(c.FormURL, c.AppURL) }
+
+// LinkOrigin is the public origin of recipient links and uploaded pictures: SPHERICON_LINK_URL when
+// the deployment gives them a host of their own, otherwise AppURL.
+func (c *Config) LinkOrigin() origin.Origin { return cmp.Or(c.LinkURL, c.AppURL) }
+
+// IngestOrigin is the public origin of the addresses given to providers: SPHERICON_INGEST_URL when the
+// deployment gives them a host of their own, otherwise AppURL.
+func (c *Config) IngestOrigin() origin.Origin { return cmp.Or(c.IngestURL, c.AppURL) }
 
 // UseListener points the public URL and PORT at a listener the caller opened, so
 // links built from AppURL reach that listener. The scheme stays the configured one: a caller that

@@ -3,10 +3,12 @@ package hooks_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -35,6 +37,25 @@ func TestAnSMSCallbackIsCheckedAgainstTheHookURLItWasPostedTo(t *testing.T) {
 
 		assert.Equal(t, c.status, posted.Code, name)
 	}
+}
+
+// With an ingest origin of its own the hook's address is on it, and an address given to the provider
+// before that, on the app's origin, is still checked against the URL the provider posts to.
+func TestAnSMSCallbackIsTakenOnTheIngestAndOnTheAppOrigin(t *testing.T) {
+	const ingest = "https://ingest.example"
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }), testhelper.WithConfig(func(c *config.Config) { c.IngestURL = ingest }))
+	onApp := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).HookURL
+	onIngest := ingest + onApp[len(env.AppURL):]
+	callback := testhelper.InboundText("text-1", "+14155552671", "hello")
+
+	newAddress := env.PostSMSCallback(t, onIngest, callback)
+	earlierAddress := env.PostSMSCallback(t, onApp, callback)
+	callback.SignedFor = onApp
+	signedForTheOther := env.PostSMSCallback(t, onIngest, callback)
+
+	assert.Equal(t, http.StatusOK, newAddress.Code)
+	assert.Equal(t, http.StatusOK, earlierAddress.Code)
+	assert.Equal(t, http.StatusForbidden, signedForTheOther.Code)
 }
 
 // A callback is checked with the credentials the Integration's Connection signs callbacks with: the

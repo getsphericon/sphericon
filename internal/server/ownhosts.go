@@ -1,0 +1,72 @@
+package server
+
+import (
+	"net/http"
+	"slices"
+	"strings"
+
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
+)
+
+// ownHost is a host of the Instance's own that serves only what it is for, never the app's sign-in
+// (ADR 0362). Every host answers the health probes.
+type ownHost struct {
+	paths []string
+	// root answers the bare address; nil is a 404.
+	root http.Handler
+}
+
+// ownHosts are the link and the ingest host by name, when they are apart from the app's. A host given
+// to several of the origin settings serves the paths of each.
+func ownHosts(cfg *config.Config) map[string]ownHost {
+	hosts := map[string]ownHost{}
+	app := cfg.AppURL.Host()
+	if host := cfg.LinkOrigin().Host(); host != app {
+		hosts[host] = ownHost{paths: append(slices.Clone(paths.LinkPrefixes), paths.Media), root: linkHostRoot(cfg.SupportEmail)}
+	}
+	if host := cfg.IngestOrigin().Host(); host != app {
+		h := hosts[host]
+		h.paths = append(h.paths, paths.Hooks, paths.Sources)
+		hosts[host] = h
+	}
+	for host, more := range map[string][]string{
+		cfg.TrackerURL.Host(): {paths.Collect + "/"},
+		cfg.MCPURL.Host():     {paths.MCP, "/.well-known/"},
+	} {
+		if h, ok := hosts[host]; ok {
+			h.paths = append(h.paths, more...)
+			hosts[host] = h
+		}
+	}
+	return hosts
+}
+
+func (h ownHost) route(w http.ResponseWriter, r *http.Request, next http.Handler) {
+	path := r.URL.Path
+	switch {
+	case path == paths.Healthz, path == paths.Readyz,
+		slices.ContainsFunc(h.paths, func(prefix string) bool { return strings.HasPrefix(path, prefix) }):
+		next.ServeHTTP(w, r)
+	case path == "/" && h.root != nil && (r.Method == http.MethodGet || r.Method == http.MethodHead):
+		h.root.ServeHTTP(w, r)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+// linkHostRoot says what the address in a message is and where to report abuse, as the M3AAWG sender
+// practices ask of every domain a message names. supportEmail is empty when the operator set none.
+func linkHostRoot(supportEmail string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		text := i18n.T(i18n.LinkHostAbout, nil)
+		if supportEmail != "" {
+			text += "\n" + i18n.T(i18n.LinkHostReportAbuse, map[string]any{"Email": supportEmail})
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Robots-Tag", "noindex")
+		_, _ = w.Write([]byte(text + "\n"))
+	})
+}

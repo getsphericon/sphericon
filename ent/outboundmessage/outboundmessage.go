@@ -122,8 +122,8 @@ const (
 	FieldTemplateID = "template_id"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
-	// FieldAppOrigin holds the string denoting the app_origin field in the database.
-	FieldAppOrigin = "app_origin"
+	// FieldLinkOrigin holds the string denoting the link_origin field in the database.
+	FieldLinkOrigin = "link_origin"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeTrackedLinks holds the string denoting the tracked_links edge name in mutations.
@@ -289,7 +289,7 @@ var Columns = []string{
 	FieldAcceptedConnectionManaged,
 	FieldTemplateID,
 	FieldSubject,
-	FieldAppOrigin,
+	FieldLinkOrigin,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -650,9 +650,9 @@ func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
 }
 
-// ByAppOrigin orders the results by the app_origin field.
-func ByAppOrigin(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAppOrigin, opts...).ToFunc()
+// ByLinkOrigin orders the results by the link_origin field.
+func ByLinkOrigin(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLinkOrigin, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -136,8 +136,8 @@ type OutboundMessage struct {
 	TemplateID *int64 `json:"template_id,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject *string `json:"subject,omitempty"`
-	// AppOrigin holds the value of the "app_origin" field.
-	AppOrigin *string `json:"app_origin,omitempty"`
+	// LinkOrigin holds the value of the "link_origin" field.
+	LinkOrigin *string `json:"link_origin,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the OutboundMessageQuery when eager-loading is set.
 	Edges        OutboundMessageEdges `json:"edges"`
@@ -316,7 +316,7 @@ func (*OutboundMessage) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case outboundmessage.FieldID, outboundmessage.FieldWorkspaceID, outboundmessage.FieldContactID, outboundmessage.FieldAttempt, outboundmessage.FieldBroadcastID, outboundmessage.FieldBroadcastRecipientID, outboundmessage.FieldAutomationID, outboundmessage.FieldAutomationRunID, outboundmessage.FieldTopicID, outboundmessage.FieldAutomationVersionID, outboundmessage.FieldAutomationVersionNumber, outboundmessage.FieldIntegrationID, outboundmessage.FieldAcceptedConnectionID, outboundmessage.FieldTemplateID:
 			values[i] = new(sql.NullInt64)
-		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldAppOrigin:
+		case outboundmessage.FieldKind, outboundmessage.FieldIdempotencyKey, outboundmessage.FieldChannel, outboundmessage.FieldDestination, outboundmessage.FieldSendingSource, outboundmessage.FieldSendingDomain, outboundmessage.FieldProviderMessageID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason, outboundmessage.FieldFailure, outboundmessage.FieldDeferralCause, outboundmessage.FieldWindowZones, outboundmessage.FieldUndeliveredCode, outboundmessage.FieldSubject, outboundmessage.FieldLinkOrigin:
 			values[i] = new(sql.NullString)
 		case outboundmessage.FieldCreatedAt, outboundmessage.FieldUpdatedAt, outboundmessage.FieldDeferredSince, outboundmessage.FieldClaimedAt, outboundmessage.FieldLeaseEndsAt, outboundmessage.FieldHandedOverAt, outboundmessage.FieldSentAt, outboundmessage.FieldDeliveredAt, outboundmessage.FieldBouncedAt, outboundmessage.FieldHardBouncedAt, outboundmessage.FieldContentRefusedAt, outboundmessage.FieldComplainedAt, outboundmessage.FieldUndeliveredAt, outboundmessage.FieldOpenedAt, outboundmessage.FieldClickedAt, outboundmessage.FieldUnsubscribedAt, outboundmessage.FieldTrackingDecidedAt, outboundmessage.FieldTrackingWithdrawnAt:
 			values[i] = new(sql.NullTime)
@@ -678,12 +678,12 @@ func (_m *OutboundMessage) assignValues(columns []string, values []any) error {
 				_m.Subject = new(string)
 				*_m.Subject = value.String
 			}
-		case outboundmessage.FieldAppOrigin:
+		case outboundmessage.FieldLinkOrigin:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field app_origin", values[i])
+				return fmt.Errorf("unexpected type %T for field link_origin", values[i])
 			} else if value.Valid {
-				_m.AppOrigin = new(string)
-				*_m.AppOrigin = value.String
+				_m.LinkOrigin = new(string)
+				*_m.LinkOrigin = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -1001,8 +1001,8 @@ func (_m *OutboundMessage) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	if v := _m.AppOrigin; v != nil {
-		builder.WriteString("app_origin=")
+	if v := _m.LinkOrigin; v != nil {
+		builder.WriteString("link_origin=")
 		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')

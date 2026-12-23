@@ -4,7 +4,7 @@
 // transaction; anything a token or an Agent connection did confirms none, so an agent
 // cannot make its own host familiar. The review of a send marks every other host new, but the
 // Workspace's own hosts, which count as known without a row: its Sending and Tracking domains, the
-// media host its uploaded pictures are served from and the Instance host.
+// hosts its uploaded pictures are served from and the Instance host.
 package knownhosts
 
 import (
@@ -31,12 +31,12 @@ var _ = db.Declare(
 
 // Module is the Known hosts module. It holds no state but the Instance's own hosts.
 type Module struct {
-	// own is the hosts every Workspace knows, normalized: the Instance host and the media host.
+	// own is the hosts every Workspace knows, normalized: the Instance host, the link host and the media host.
 	own []string
 }
 
 // New builds the module over the Instance's own origins, whose hosts every Workspace knows: the
-// origin of SPHERICON_APP_URL and that of SPHERICON_MEDIA_URL when it is set.
+// origins of SPHERICON_APP_URL and SPHERICON_LINK_URL, and that of SPHERICON_MEDIA_URL when it is set.
 func New(own ...origin.Origin) *Module {
 	return &Module{own: lo.Map(own, func(o origin.Origin, _ int) string { return contenthosts.Normalize(o.Host()) })}
 }

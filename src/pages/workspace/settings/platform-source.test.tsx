@@ -61,10 +61,10 @@ function sourceEntry(
     setup: 'eventSource',
     canAddEventSourceInput: true,
     eventSourceSetup: 'eventSource',
-    eventSourcePaths: {
-      delivery: `/sources/${providerId}`,
-      testAuth: `/sources/${providerId}/test-auth`,
-      testDelivery: `/sources/${providerId}/test`,
+    eventSourceUrls: {
+      delivery: `https://ingest.sphericon.test/sources/${providerId}`,
+      testAuth: `https://ingest.sphericon.test/sources/${providerId}/test-auth`,
+      testDelivery: `https://ingest.sphericon.test/sources/${providerId}/test`,
     },
   })
 }

@@ -106,7 +106,7 @@ type Module struct {
 	providerCatalog *providercatalog.Module
 	connections     *connections.Module
 	hooks           providerexec.HookConfigurer
-	appURL          origin.Origin
+	ingestURL       origin.Origin
 	now             func() time.Time
 }
 
@@ -114,13 +114,13 @@ type Module struct {
 type Config struct {
 	// Hooks points a provider at an Integration's hook.
 	Hooks providerexec.HookConfigurer
-	// AppURL is the public origin used for hook URLs.
-	AppURL origin.Origin
+	// IngestURL is the public origin of hook URLs.
+	IngestURL origin.Origin
 }
 
 // New builds Integration management. The clock counts a Key rotation's overlap.
 func New(bus *events.Bus, cipher *secrets.Cipher, accounts *connections.Module, catalog *providercatalog.Module, now func() time.Time, cfg Config) *Module {
-	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, appURL: cfg.AppURL, now: now}
+	return &Module{bus: bus, cipher: cipher, connections: accounts, providerCatalog: catalog, hooks: cfg.Hooks, ingestURL: cfg.IngestURL, now: now}
 }
 
 // SealedConfig is the sealed settings of the Integration id as they stand now, a deleted one's

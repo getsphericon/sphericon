@@ -1261,8 +1261,8 @@ func (_u *OutboundMessageUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.SubjectCleared() {
 		_spec.ClearField(outboundmessage.FieldSubject, field.TypeString)
 	}
-	if _u.mutation.AppOriginCleared() {
-		_spec.ClearField(outboundmessage.FieldAppOrigin, field.TypeString)
+	if _u.mutation.LinkOriginCleared() {
+		_spec.ClearField(outboundmessage.FieldLinkOrigin, field.TypeString)
 	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2796,8 +2796,8 @@ func (_u *OutboundMessageUpdateOne) sqlSave(ctx context.Context) (_node *Outboun
 	if _u.mutation.SubjectCleared() {
 		_spec.ClearField(outboundmessage.FieldSubject, field.TypeString)
 	}
-	if _u.mutation.AppOriginCleared() {
-		_spec.ClearField(outboundmessage.FieldAppOrigin, field.TypeString)
+	if _u.mutation.LinkOriginCleared() {
+		_spec.ClearField(outboundmessage.FieldLinkOrigin, field.TypeString)
 	}
 	if _u.mutation.TrackedLinksCleared() {
 		edge := &sqlgraph.EdgeSpec{

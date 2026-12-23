@@ -173,7 +173,7 @@ namespace SiteConnections {
 }
 
 /** Relative endpoints for configuring and testing a platform's Event source. */
-model SiteEventSourcePaths {
+model SiteEventSourceUrls {
   delivery: string;
   testAuth: string;
   testDelivery: string;
@@ -309,7 +309,8 @@ model SiteProviderCatalogEntry {
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;
 
-  eventSourcePaths?: SiteEventSourcePaths;
+  /** Where the platform posts, on the origin of the Instance's inbound addresses (SPHERICON_INGEST_URL). */
+  eventSourceUrls?: SiteEventSourceUrls;
 
   /** The Event source setup status, independently of other Capabilities. */
   eventSourceSetup?: ProviderSetup;

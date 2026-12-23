@@ -20,8 +20,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// New serves callbacks and lets each adapter verify its request method.
-func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventintake.Module, publicOrigin origin.Origin) http.Handler {
+// New serves callbacks and lets each adapter verify its request method. A hook's address is on
+// ingestURL; one given to a provider before the deployment had that origin is on appURL.
+func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventintake.Module, ingestURL, appURL origin.Origin) http.Handler {
 	mux := http.NewServeMux()
 	receiveAt := func(w http.ResponseWriter, r *http.Request, receive func(context.Context, inboundfacts.Callback) (inboundfacts.Answer, error)) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.
@@ -36,7 +37,7 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 			return
 		}
 		callback := inboundfacts.Callback{
-			Key: r.PathValue("key"), URL: publicOrigin.String() + r.URL.RequestURI(),
+			Key: r.PathValue("key"), URL: postedTo(r, ingestURL, appURL).String() + r.URL.RequestURI(),
 			Method: r.Method, Header: r.Header, Body: body,
 		}
 		answer, err := receive(r.Context(), callback)
@@ -81,4 +82,13 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 		receiveAt(w, r, businessEvents.ReceiveDirect)
 	})
 	return mux
+}
+
+// postedTo is the origin of the address the provider posted to, which some providers sign (Twilio). The
+// request's Host only chooses between the Instance's own origins, since a reverse proxy may rewrite it.
+func postedTo(r *http.Request, ingestURL, appURL origin.Origin) origin.Origin {
+	if host, err := origin.Parse("https://" + r.Host); err == nil && host.Host() == appURL.Host() {
+		return appURL
+	}
+	return ingestURL
 }

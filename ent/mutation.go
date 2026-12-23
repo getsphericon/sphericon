@@ -28340,21 +28340,21 @@ func (m *OutboundMessageMutation) OldSubject(ctx context.Context) (v *string, er
 	return oldValue.Subject, nil
 }
 
-// OldAppOrigin returns the old "app_origin" field's value of the OutboundMessage entity.
+// OldLinkOrigin returns the old "link_origin" field's value of the OutboundMessage entity.
 // If the OutboundMessage object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OutboundMessageMutation) OldAppOrigin(ctx context.Context) (v *string, err error) {
+func (m *OutboundMessageMutation) OldLinkOrigin(ctx context.Context) (v *string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldAppOrigin is only allowed on UpdateOne operations")
+		return v, errors.New("OldLinkOrigin is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldAppOrigin requires an ID field in the mutation")
+		return v, errors.New("OldLinkOrigin requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAppOrigin: %w", err)
+		return v, fmt.Errorf("querying old value for OldLinkOrigin: %w", err)
 	}
-	return oldValue.AppOrigin, nil
+	return oldValue.LinkOrigin, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -28462,8 +28462,8 @@ func (m *OutboundMessageMutation) OldField(ctx context.Context, name string) (en
 		return m.OldTemplateID(ctx)
 	case outboundmessage.FieldSubject:
 		return m.OldSubject(ctx)
-	case outboundmessage.FieldAppOrigin:
-		return m.OldAppOrigin(ctx)
+	case outboundmessage.FieldLinkOrigin:
+		return m.OldLinkOrigin(ctx)
 	}
 	return nil, fmt.Errorf("unknown OutboundMessage field %s", name)
 }

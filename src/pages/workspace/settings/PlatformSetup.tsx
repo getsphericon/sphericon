@@ -5,12 +5,10 @@ import { CopyField } from '../../../components/CopyField.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
-const absoluteURL = (path: string) => new URL(path, window.location.origin).href
-
 export function PlatformTestEndpoints({
-  paths,
+  urls,
 }: {
-  paths: NonNullable<SiteProviderCatalogEntry['eventSourcePaths']>
+  urls: NonNullable<SiteProviderCatalogEntry['eventSourceUrls']>
 }) {
   const { t } = useTranslation()
   return (
@@ -18,12 +16,12 @@ export function PlatformTestEndpoints({
       <CopyField
         label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
         description={t(($) => $.settings.eventSources.testAuthenticationDescription)}
-        value={absoluteURL(paths.testAuth)}
+        value={urls.testAuth}
       />
       <CopyField
         label={t(($) => $.settings.eventSources.testDeliveryUrl)}
         description={t(($) => $.settings.eventSources.testDeliveryDescription)}
-        value={absoluteURL(paths.testDelivery)}
+        value={urls.testDelivery}
       />
     </>
   )
@@ -31,26 +29,21 @@ export function PlatformTestEndpoints({
 
 export function PlatformSetup({ entry }: { entry: SiteProviderCatalogEntry | undefined }) {
   const { t } = useTranslation()
-  const paths = entry?.eventSourcePaths
+  const urls = entry?.eventSourceUrls
   return (
     <>
       <Stack gap="xs">
         <Title order={2}>{t(($) => $.settings.eventSources.authentication)}</Title>
-        {paths && (
-          <CopyField
-            label={t(($) => $.settings.eventSources.url)}
-            value={absoluteURL(paths.delivery)}
-          />
-        )}
+        {urls && <CopyField label={t(($) => $.settings.eventSources.url)} value={urls.delivery} />}
         <Text variant="description">{t(($) => $.settings.eventSources.manageRequired)}</Text>
         <Text size="sm">
           <Code>{'Authorization: Bearer <key>'}</Code>
         </Text>
       </Stack>
-      {paths && (
+      {urls && (
         <Stack gap="xs">
           <Title order={2}>{t(($) => $.settings.eventSources.testSetup)}</Title>
-          <PlatformTestEndpoints paths={paths} />
+          <PlatformTestEndpoints urls={urls} />
           <Text variant="description">{t(($) => $.settings.eventSources.catalogTestDelivery)}</Text>
           <Text variant="description">{t(($) => $.settings.eventSources.sampleOnLiveUrl)}</Text>
           <Text variant="description">{t(($) => $.settings.eventSources.switchGuide)}</Text>

@@ -15904,20 +15904,20 @@ export interface SiteEventSourceKeyRotation {
 }
 
 /**
- * Relative endpoints for configuring and testing a platform's Event source.
- */
-export interface SiteEventSourcePaths {
-  delivery: string;
-  testAuth: string;
-  testDelivery: string;
-}
-
-/**
  * The input after a trust change, with a one-time secret only if the change issued a Key.
  */
 export interface SiteEventSourceTrustResponse {
   key?: string;
   resource: SiteEventSourceResource;
+}
+
+/**
+ * Relative endpoints for configuring and testing a platform's Event source.
+ */
+export interface SiteEventSourceUrls {
+  delivery: string;
+  testAuth: string;
+  testDelivery: string;
 }
 
 /**
@@ -17505,7 +17505,8 @@ export interface SiteProviderCatalogEntry {
   setupSteps: ProviderSetupStep[];
   /** SHA-256 of the catalog PNG, empty when the adapter has no usable logo. */
   logoHash: string;
-  eventSourcePaths?: SiteEventSourcePaths;
+  /** Where the platform posts, on the origin of the Instance's inbound addresses (SPHERICON_INGEST_URL). */
+  eventSourceUrls?: SiteEventSourceUrls;
   /** The Event source setup status, independently of other Capabilities. */
   eventSourceSetup?: ProviderSetup;
   /** Data source actions declared by the installed Provider. */

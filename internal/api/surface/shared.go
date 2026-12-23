@@ -55,6 +55,8 @@ type Shared struct {
 	Connections     *connections.Module
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin
+	// IngestURL is the origin of the addresses given to providers, stores and data platforms.
+	IngestURL origin.Origin
 
 	// Attention reads the current Needs attention report.
 	Attention *needsattentionreport.UseCase

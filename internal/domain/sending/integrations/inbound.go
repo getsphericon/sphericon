@@ -61,13 +61,13 @@ func (m *Ingest) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Integra
 func (m *Module) HookURL(row *ent.Integration) string { return m.hookURL(row.IngestKey) }
 
 // HookURL is the public address of an Integration's Ingest hook.
-func (m *Ingest) HookURL(row *ent.Integration) string { return hookURL(m.appURL, row.IngestKey) }
+func (m *Ingest) HookURL(row *ent.Integration) string { return hookURL(m.ingestURL, row.IngestKey) }
 
-func (m *Module) hookURL(key string) string { return hookURL(m.appURL, key) }
+func (m *Module) hookURL(key string) string { return hookURL(m.ingestURL, key) }
 
 // hookURL is the hook URL of an ingest key.
-func hookURL(appURL origin.Origin, key string) string {
-	return paths.HookEndpoint.Link(key).On(appURL)
+func hookURL(ingestURL origin.Origin, key string) string {
+	return paths.HookEndpoint.Link(key).On(ingestURL)
 }
 
 // inboundSide is what an Integration write leaves behind on the inbound side: the Inbound adapter

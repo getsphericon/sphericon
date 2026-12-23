@@ -347,7 +347,7 @@ func (call *claimAttempt) newMessage(s *ent.Scoped) *ent.OutboundMessageScopedCr
 		create.SetDestination(call.dest)
 	}
 	if call.m.tracker != nil {
-		create.SetAppOrigin(call.m.tracker.Origin())
+		create.SetLinkOrigin(call.m.tracker.Origin())
 	}
 	if call.g.as.sendingDomain != "" {
 		create.SetSendingDomain(call.g.as.sendingDomain)

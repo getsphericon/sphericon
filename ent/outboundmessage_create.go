@@ -694,16 +694,16 @@ func (_c *OutboundMessageCreate) SetNillableSubject(v *string) *OutboundMessageC
 	return _c
 }
 
-// SetAppOrigin sets the "app_origin" field.
-func (_c *OutboundMessageCreate) SetAppOrigin(v string) *OutboundMessageCreate {
-	_c.mutation.SetAppOrigin(v)
+// SetLinkOrigin sets the "link_origin" field.
+func (_c *OutboundMessageCreate) SetLinkOrigin(v string) *OutboundMessageCreate {
+	_c.mutation.SetLinkOrigin(v)
 	return _c
 }
 
-// SetNillableAppOrigin sets the "app_origin" field if the given value is not nil.
-func (_c *OutboundMessageCreate) SetNillableAppOrigin(v *string) *OutboundMessageCreate {
+// SetNillableLinkOrigin sets the "link_origin" field if the given value is not nil.
+func (_c *OutboundMessageCreate) SetNillableLinkOrigin(v *string) *OutboundMessageCreate {
 	if v != nil {
-		_c.SetAppOrigin(*v)
+		_c.SetLinkOrigin(*v)
 	}
 	return _c
 }
@@ -1145,9 +1145,9 @@ func (_c *OutboundMessageCreate) createSpec() (*OutboundMessage, *sqlgraph.Creat
 		_spec.SetField(outboundmessage.FieldSubject, field.TypeString, value)
 		_node.Subject = &value
 	}
-	if value, ok := _c.mutation.AppOrigin(); ok {
-		_spec.SetField(outboundmessage.FieldAppOrigin, field.TypeString, value)
-		_node.AppOrigin = &value
+	if value, ok := _c.mutation.LinkOrigin(); ok {
+		_spec.SetField(outboundmessage.FieldLinkOrigin, field.TypeString, value)
+		_node.LinkOrigin = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -2149,8 +2149,8 @@ func (u *OutboundMessageUpsertOne) UpdateNewValues() *OutboundMessageUpsertOne {
 		if _, exists := u.create.mutation.AutomationVersionNumber(); exists {
 			s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
 		}
-		if _, exists := u.create.mutation.AppOrigin(); exists {
-			s.SetIgnore(outboundmessage.FieldAppOrigin)
+		if _, exists := u.create.mutation.LinkOrigin(); exists {
+			s.SetIgnore(outboundmessage.FieldLinkOrigin)
 		}
 	}))
 	return u
@@ -3211,8 +3211,8 @@ func (u *OutboundMessageUpsertBulk) UpdateNewValues() *OutboundMessageUpsertBulk
 			if _, exists := b.mutation.AutomationVersionNumber(); exists {
 				s.SetIgnore(outboundmessage.FieldAutomationVersionNumber)
 			}
-			if _, exists := b.mutation.AppOrigin(); exists {
-				s.SetIgnore(outboundmessage.FieldAppOrigin)
+			if _, exists := b.mutation.LinkOrigin(); exists {
+				s.SetIgnore(outboundmessage.FieldLinkOrigin)
 			}
 		}
 	}))

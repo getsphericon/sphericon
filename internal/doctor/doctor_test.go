@@ -191,6 +191,30 @@ func TestAppURLChecks(t *testing.T) {
 	}
 }
 
+// An origin of its own is checked like the app's, and mail sent before it was set is no warning: its
+// links are on the app origin, which still serves them.
+func TestOriginsApartFromTheAppAreChecked(t *testing.T) {
+	in := healthy(t)
+	in.Config.LinkURL, in.Config.IngestURL = "http://links.example.com", "https://ingest.example.com"
+	app := in.Config.AppURL
+	served := in.HTTP.Transport
+	in.HTTP = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Host == "ingest.example.com" {
+			return nil, errors.New("no such host")
+		}
+		r.URL.Scheme, r.URL.Host = "https", strings.TrimPrefix(app.String(), "https://")
+		return served.RoundTrip(r)
+	})}
+
+	got := statuses(doctor.Run(t.Context(), in))
+
+	assert.Equal(t, doctor.Fail, got["link url https"])
+	assert.Equal(t, doctor.Pass, got["link url reachable"])
+	assert.Equal(t, doctor.Warn, got["link url abuse contact"], "no support address is set")
+	assert.Equal(t, doctor.Pass, got["ingest url https"])
+	assert.Equal(t, doctor.Fail, got["ingest url reachable"])
+}
+
 func TestAppURLThatAnswersNon200FailsReachability(t *testing.T) {
 	in := healthy(t)
 	down := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusBadGateway) }))
@@ -289,15 +313,20 @@ func TestDKIMIsCheckedForEveryKeptSendingDomain(t *testing.T) {
 
 func TestMailSentFromAnotherOriginWarns(t *testing.T) {
 	in := healthy(t)
-	moved := find(t, doctor.Run(t.Context(), in), "app url in sent mail")
+	moved := find(t, doctor.Run(t.Context(), in), "link url in sent mail")
 	assert.Equal(t, doctor.Warn, moved.Status)
 	assert.Contains(t, moved.Detail, "https://old.initech.test")
 	assert.Contains(t, moved.Fix, "redirect")
 
 	// Pointing the Instance back at that origin clears the warning.
 	in.Config.AppURL = "https://old.initech.test"
-	cleared := find(t, doctor.Run(t.Context(), in), "app url in sent mail")
+	cleared := find(t, doctor.Run(t.Context(), in), "link url in sent mail")
 	assert.Equal(t, doctor.Pass, cleared.Status)
+
+	// So does giving links an origin of their own: the app's goes on serving the earlier ones.
+	in.Config.LinkURL = "https://links.initech.test"
+	split := find(t, doctor.Run(t.Context(), in), "link url in sent mail")
+	assert.Equal(t, doctor.Pass, split.Status)
 }
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -342,6 +371,6 @@ func TestADeletedWorkspaceIsLeftOutOfTheWorkspaceChecks(t *testing.T) {
 	names := lo.Map(r.Checks, func(c doctor.Check, _ int) string { return c.Name })
 	assert.Contains(t, names, "dkim mail.acme.com", "the Workspaces that are kept are checked")
 	assert.NotContains(t, names, "dkim mail.bygone.test")
-	sentMail := find(t, r, "app url in sent mail")
+	sentMail := find(t, r, "link url in sent mail")
 	assert.NotContains(t, sentMail.Detail, "old.bygone.test", "mail of a deleted Workspace is not read")
 }
