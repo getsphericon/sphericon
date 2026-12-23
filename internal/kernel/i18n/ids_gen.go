@@ -297,7 +297,6 @@ var (
 	ErrorsEngagementTrackingState                         = ID{key: "errors.engagement_tracking_state"}
 	ErrorsEnrollmentNotFound                              = ID{key: "errors.enrollment_not_found"}
 	ErrorsErasureIdentifier                               = ID{key: "errors.erasure_identifier"}
-	ErrorsErasureNothingFound                             = ID{key: "errors.erasure_nothing_found"}
 	ErrorsEventNotFound                                   = ID{key: "errors.event_not_found"}
 	ErrorsEventRejected                                   = ID{key: "errors.event_rejected"}
 	ErrorsEventSourceAdapterUnavailable                   = ID{key: "errors.event_source_adapter_unavailable"}

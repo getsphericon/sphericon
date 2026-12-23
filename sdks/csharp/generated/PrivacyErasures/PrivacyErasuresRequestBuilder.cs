@@ -34,7 +34,7 @@ namespace Sphericon.Generated.PrivacyErasures
         {
         }
         /// <summary>
-        /// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it, and it also anonymizes delivery records to an address that never had acontact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        /// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
         /// </summary>
         /// <param name="body">The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).</param>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -60,7 +60,7 @@ namespace Sphericon.Generated.PrivacyErasures
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it, and it also anonymizes delivery records to an address that never had acontact. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        /// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).</param>

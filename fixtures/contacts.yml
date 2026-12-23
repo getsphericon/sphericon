@@ -6975,3 +6975,20 @@
   workspace_id: 904700
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+# Unheld: Mona, who had left@unheld.test before her address of today.
+- id: 3374000 # fixture: ContactUnheldMona
+  source: manual
+  revision: 1
+  email: mona@unheld.test
+  first_name: Mona
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3374001 # fixture: ContactUnheldNils
+  source: manual
+  revision: 1
+  phone: '+14155553374'
+  first_name: Nils
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

@@ -49,3 +49,38 @@
   body: '{"a":1}'
   webhook_endpoint_id: 900
   workspace_id: 2
+# Unheld: a delivery about the address no Contact holds, one about Mona of the time she had it, and one about her address of today.
+- id: 3374000 # fixture: WebhookDeliveryUnheld
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+  delivery_id: 'msg_unheld'
+  event_type: 'email.bounced'
+  body: '{"data":{"contactId":null,"email":"Left@unheld.test"}}'
+  webhook_endpoint_id: 3374000
+  workspace_id: 3374000
+- id: 3374001 # fixture: WebhookDeliveryUnheldMonaBefore
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+  delivery_id: 'msg_unheld_mona_before'
+  event_type: 'email.opened'
+  body: '{"data":{"contactId":"3374000","email":"left@unheld.test"}}'
+  webhook_endpoint_id: 3374000
+  contact_id: 3374000
+  workspace_id: 3374000
+- id: 3374002 # fixture: WebhookDeliveryUnheldMonaNow
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+  delivery_id: 'msg_unheld_mona_now'
+  event_type: 'email.opened'
+  body: '{"data":{"contactId":"3374000","email":"mona@unheld.test"}}'
+  webhook_endpoint_id: 3374000
+  contact_id: 3374000
+  workspace_id: 3374000
+- id: 3374003 # fixture: WebhookDeliveryUnheldLonger
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+  delivery_id: 'msg_unheld_longer'
+  event_type: 'email.bounced'
+  body: '{"data":{"contactId":null,"email":"not-mona@unheld.test"}}'
+  webhook_endpoint_id: 3374000
+  workspace_id: 3374000

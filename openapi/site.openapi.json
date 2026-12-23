@@ -18465,7 +18465,7 @@
     "/workspaces/{workspaceId}/privacy-erasures": {
       "post": {
         "operationId": "SitePrivacyErasures_create",
-        "description": "Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as\ndeleting a contact: personal data is removed, delivery records to the address\nare anonymized (also when no contact holds it) and opt-outs survive. Answers\n404 when neither a contact nor delivery records hold the address. Owner or\nadmin only.",
+        "description": "Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as\ndeleting a contact: personal data is removed, delivery records to the address\nare anonymized and opt-outs survive. It needs no contact and succeeds also when\nnothing holds the address. Owner or admin only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"

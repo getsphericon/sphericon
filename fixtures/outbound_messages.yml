@@ -10136,3 +10136,17 @@
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Unheld: a transactional send to the address no Contact holds.
+- id: 3374000 # fixture: OutboundMessageUnheld
+  kind: transactional
+  idempotency_key: 'transactional:txn-unheld-3374000'
+  channel: email
+  destination: left@unheld.test
+  delivery_state: sent
+  tracked: true
+  sending_domain: mail.unheld.test
+  sent_at: '2026-01-02 00:00:00'
+  claimed_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

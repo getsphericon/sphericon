@@ -4433,7 +4433,6 @@ export default interface Resources {
         "lookup": "Look up",
         "lookupError": "Could not look up the address",
         "membersOnly": "Only owners and admins can handle privacy requests",
-        "nothingFound": "Nothing found for this address. It may have been erased already.",
         "nothingHeld": "Nothing is held for this address",
         "open": "Look up an address",
         "optedOutOfAutomation": "Opted out of {{name}}",

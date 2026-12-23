@@ -27,19 +27,21 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	assert.False(t, gone)
 }
 
-func TestExternalPrivacyErasureNeedsAKnownAddressAndTheScope(t *testing.T) {
+// The scope is needed, and an address nothing holds, or only another Workspace, succeeds.
+func TestExternalPrivacyErasureNeedsTheScopeAndNoKnownAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	c := initechClient(t, env, "contacts:erase")
 
 	err := c.PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("nobody@initech.test")}, externalapi.PrivacyErasuresCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	require.NoError(t, err)
 
 	err = initechClient(t, env, "contacts:write").PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	require.NoError(t, err)
+	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).ExistX(ctx), "another Workspace's Contact stays")
 }
 
 // A visitor bound to a Contact erases that Contact, by the same rules as by id.

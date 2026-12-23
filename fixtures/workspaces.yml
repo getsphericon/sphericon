@@ -5543,3 +5543,18 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Unheld: a Workspace where no Contact holds left@unheld.test any more: Mona has since moved from it to another address, and messages, Events and consent of nobody the Workspace knows still carry it (internal/usecase/contacterasure address_test.go).
+- id: 3374000 # fixture: Unheld
+  revision: 1
+  name: Unheld
+  collect_key: omck_test_unheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

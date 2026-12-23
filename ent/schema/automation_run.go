@@ -72,7 +72,8 @@ func (AutomationRun) Fields() []ent.Field {
 			Annotations(entsql.Default("CURRENT_TIMESTAMP")),
 		// The triggering Event the steps bind as `event` (#752): its action and its properties,
 		// copied at Enroll from the Event that began the Enrollment (the Event a Rule fired on,
-		// when a Rule's Action enrolled) and never changed. A snapshot, not a reference to the
+		// when a Rule's Action enrolled). Only an Erasure of an address the Contact had before changes
+		// the copy: it takes the address out (ADR 0021). A snapshot, not a reference to the
 		// Event: an Erasure may remove the Event during a long wait, and the copy stays.
 		// The properties are bounded as a Rule sees them (events.BoundedProperties): none when the
 		// Event weighed more. Both are empty for an Enrollment no Event began. Personal data: they
@@ -82,8 +83,7 @@ func (AutomationRun) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.JSON("event_properties", map[string]any{}).
-			Optional().
-			Immutable(),
+			Optional(),
 		// The source id of the Event whose Trigger began the Enrollment (events.Envelope.SourceID,
 		// ADR 0127): one Event enrolls a Contact in an Automation once. A snapshot, without a key:
 		// an Erasure removes the Event, and the Enrollment keeps its id.
@@ -144,11 +144,10 @@ func (AutomationRun) Fields() []ent.Field {
 		// per value, the partial unique index. Null for a version with no key, so a Contact has one
 		// active Enrollment in the Automation (NULLS NOT DISTINCT). An exit or goal Event carrying
 		// the property ends only the Enrollment of its value. Personal data: it goes with the row
-		// on Erasure (ADR 0021).
+		// on Erasure (ADR 0021), and becomes a digest when it repeats an erased address the Contact had before.
 		field.String("key_value").
 			Optional().
-			Nillable().
-			Immutable(),
+			Nillable(),
 		// When the Enrollment left `active` (#753): written by the one move out of it
 		// (internal/automations, runstate.go), together with the terminal progress state, and never again.
 		// An exit or goal Event ends it when that Event occurred, on began_at's clock; a step or an

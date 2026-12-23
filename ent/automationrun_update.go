@@ -109,6 +109,38 @@ func (_u *AutomationRunUpdate) ClearDecidingAction() *AutomationRunUpdate {
 	return _u
 }
 
+// SetEventProperties sets the "event_properties" field.
+func (_u *AutomationRunUpdate) SetEventProperties(v map[string]interface{}) *AutomationRunUpdate {
+	_u.mutation.SetEventProperties(v)
+	return _u
+}
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (_u *AutomationRunUpdate) ClearEventProperties() *AutomationRunUpdate {
+	_u.mutation.ClearEventProperties()
+	return _u
+}
+
+// SetKeyValue sets the "key_value" field.
+func (_u *AutomationRunUpdate) SetKeyValue(v string) *AutomationRunUpdate {
+	_u.mutation.SetKeyValue(v)
+	return _u
+}
+
+// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableKeyValue(v *string) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetKeyValue(*v)
+	}
+	return _u
+}
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (_u *AutomationRunUpdate) ClearKeyValue() *AutomationRunUpdate {
+	_u.mutation.ClearKeyValue()
+	return _u
+}
+
 // SetEndedAt sets the "ended_at" field.
 func (_u *AutomationRunUpdate) SetEndedAt(v time.Time) *AutomationRunUpdate {
 	_u.mutation.SetEndedAt(v)
@@ -476,6 +508,9 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)
 	}
+	if value, ok := _u.mutation.EventProperties(); ok {
+		_spec.SetField(automationrun.FieldEventProperties, field.TypeJSON, value)
+	}
 	if _u.mutation.EventPropertiesCleared() {
 		_spec.ClearField(automationrun.FieldEventProperties, field.TypeJSON)
 	}
@@ -490,6 +525,9 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.KeyValue(); ok {
+		_spec.SetField(automationrun.FieldKeyValue, field.TypeString, value)
 	}
 	if _u.mutation.KeyValueCleared() {
 		_spec.ClearField(automationrun.FieldKeyValue, field.TypeString)
@@ -757,6 +795,38 @@ func (_u *AutomationRunUpdateOne) SetNillableDecidingAction(v *string) *Automati
 // ClearDecidingAction clears the value of the "deciding_action" field.
 func (_u *AutomationRunUpdateOne) ClearDecidingAction() *AutomationRunUpdateOne {
 	_u.mutation.ClearDecidingAction()
+	return _u
+}
+
+// SetEventProperties sets the "event_properties" field.
+func (_u *AutomationRunUpdateOne) SetEventProperties(v map[string]interface{}) *AutomationRunUpdateOne {
+	_u.mutation.SetEventProperties(v)
+	return _u
+}
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (_u *AutomationRunUpdateOne) ClearEventProperties() *AutomationRunUpdateOne {
+	_u.mutation.ClearEventProperties()
+	return _u
+}
+
+// SetKeyValue sets the "key_value" field.
+func (_u *AutomationRunUpdateOne) SetKeyValue(v string) *AutomationRunUpdateOne {
+	_u.mutation.SetKeyValue(v)
+	return _u
+}
+
+// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableKeyValue(v *string) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetKeyValue(*v)
+	}
+	return _u
+}
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (_u *AutomationRunUpdateOne) ClearKeyValue() *AutomationRunUpdateOne {
+	_u.mutation.ClearKeyValue()
 	return _u
 }
 
@@ -1157,6 +1227,9 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	if _u.mutation.EventActionCleared() {
 		_spec.ClearField(automationrun.FieldEventAction, field.TypeString)
 	}
+	if value, ok := _u.mutation.EventProperties(); ok {
+		_spec.SetField(automationrun.FieldEventProperties, field.TypeJSON, value)
+	}
 	if _u.mutation.EventPropertiesCleared() {
 		_spec.ClearField(automationrun.FieldEventProperties, field.TypeJSON)
 	}
@@ -1171,6 +1244,9 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.KeyValue(); ok {
+		_spec.SetField(automationrun.FieldKeyValue, field.TypeString, value)
 	}
 	if _u.mutation.KeyValueCleared() {
 		_spec.ClearField(automationrun.FieldKeyValue, field.TypeString)

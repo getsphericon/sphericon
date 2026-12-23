@@ -2484,6 +2484,22 @@ var (
 				},
 			},
 			{
+				Name:    "event_workspace_id_email_erasure",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[7]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "email IS NOT NULL",
+				},
+			},
+			{
+				Name:    "event_workspace_id_phone_erasure",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "phone IS NOT NULL",
+				},
+			},
+			{
 				Name:    "event_workspace_id_event_source_id_visitor_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[30], EventsColumns[25], EventsColumns[5]},

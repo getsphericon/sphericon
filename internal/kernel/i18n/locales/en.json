@@ -556,7 +556,6 @@
   "errors.custom_field_revision_changed": "the custom field changed since it was opened",
   "errors.custom_field_write_unknown": "{{.Field}} is no custom field of the workspace",
   "errors.custom_field_type_mismatch": "custom field {{.Field}} is of type {{.Type}} and does not take this value",
-  "errors.erasure_nothing_found": "nothing found for this email address or visitor id",
   "errors.erasure_identifier": "pass exactly one of email or visitorId",
   "errors.visitor_id_required": "visitorId is required: identify binds a visitor to a contact",
   "errors.identity_token_invalid": "the identity token does not verify: it must be an HS256 token signed with the workspace's identity secret, name a subject, email or phone, and expire within a day",

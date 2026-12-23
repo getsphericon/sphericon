@@ -731,8 +731,9 @@ type Handler interface {
 	// PrivacyErasuresCreate implements PrivacyErasures_create operation.
 	//
 	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-	// that holds it, and it also anonymizes delivery records to an address that never had a contact. The
-	// address travels in the body (ADR 0222). Requires the contacts:erase scope.
+	// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
+	// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
+	// the contacts:erase scope.
 	//
 	// POST /privacy-erasures
 	PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) error
@@ -1482,7 +1483,8 @@ type Handler interface {
 	// VisitorsDelete implements Visitors_delete operation.
 	//
 	// Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a customer
-	// data platform gave it. It needs no contact. Requires the contacts:erase scope.
+	// data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the
+	// contacts:erase scope.
 	//
 	// DELETE /visitors/{visitorId}
 	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error

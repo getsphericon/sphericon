@@ -280,17 +280,6 @@ func TestContactAndSendingRefusalsReadTheSameOnBothSurfaces(t *testing.T) {
 			},
 		},
 		{
-			name: "nothing to erase for an address", want: "nothing found for this email address or visitor id",
-			site: func(c *siteapi.Client) error {
-				// test writes: the site erase of an unknown address is refused with "nothing found for this email address or visitor id"
-				return c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: "nobody.at.all@example.com"}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: ws})
-			},
-			ext: func(c *externalapi.Client) error {
-				// test writes: the API erase of an unknown address is refused with "nothing found for this email address or visitor id"
-				return c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: "nobody.at.all@example.com"}, externalapi.PrivacyErasuresCreateParams{})
-			},
-		},
-		{
 			name: "export contact not found", want: "contact not found",
 			site: func(c *siteapi.Client) error {
 				// test writes: the site export of an unknown contact is refused with "contact not found"

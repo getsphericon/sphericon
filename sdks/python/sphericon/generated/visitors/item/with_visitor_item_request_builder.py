@@ -31,7 +31,7 @@ class WithVisitorItemRequestBuilder(BaseRequestBuilder):
     
     async def delete(self,request_configuration: Optional[RequestConfiguration[WithVisitorItemRequestBuilderDeleteQueryParameters]] = None) -> None:
         """
-        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: None
         """
@@ -50,7 +50,7 @@ class WithVisitorItemRequestBuilder(BaseRequestBuilder):
     
     def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[WithVisitorItemRequestBuilderDeleteQueryParameters]] = None) -> RequestInformation:
         """
-        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -72,7 +72,7 @@ class WithVisitorItemRequestBuilder(BaseRequestBuilder):
     @dataclass
     class WithVisitorItemRequestBuilderDeleteQueryParameters():
         """
-        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+        Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

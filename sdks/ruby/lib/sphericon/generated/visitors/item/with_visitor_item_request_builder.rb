@@ -17,7 +17,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/visitors/{visitorId}{?visitorNamespace}")
           end
 
-          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of void
           def delete(request_configuration = nil)
@@ -28,7 +28,7 @@ module Sphericon
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
 
-          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_delete_request_information(request_configuration = nil)
@@ -54,7 +54,7 @@ module Sphericon
             WithVisitorItemRequestBuilder.new(raw_url, @request_adapter)
           end
 
-          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact. Requires the contacts:erase scope.
+          # Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or acustomer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
           class WithVisitorItemRequestBuilderDeleteQueryParameters
             # Whose id `visitorId` is: the tracker's (the default) or a customer data platform's. The same text in two namespaces is two visitors; a platform with no Event source in the Workspace names nothing
             attr_accessor :visitor_namespace

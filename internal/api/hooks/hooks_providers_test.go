@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -136,7 +137,7 @@ func TestPostmarkIntegrationSuppressesHardBouncesAndComplaintsOnly(t *testing.T)
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
 	assert.Equal(t, "postmark", hard[0].Provider, "the Provider the relay sends through")
 	assert.Equal(t, "codebasics.dev", hard[0].SendingDomain)
-	assert.Equal(t, "email:20:101/"+fixtures.ContactAliceEmail, hard[0].DedupID)
+	assert.Equal(t, "email:20:101/"+events.RecipientKey(fixtures.ContactAliceEmail), hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
 	softActions := deliveryActions(soft)
@@ -211,7 +212,7 @@ func TestMailgunIntegrationSuppressesPermanentFailuresAndComplaintsOnly(t *testi
 	assert.EqualValues(t, fixtures.ContactAliceID, hard[0].ContactID)
 	assert.Equal(t, "mailgun", hard[0].Provider, "the Provider the relay sends through")
 	assert.Equal(t, "codebasics.dev", hard[0].SendingDomain)
-	assert.Equal(t, "email:21:evt-hard/"+fixtures.ContactAliceEmail, hard[0].DedupID)
+	assert.Equal(t, "email:21:evt-hard/"+events.RecipientKey(fixtures.ContactAliceEmail), hard[0].DedupID)
 
 	soft := failuresFor(t, env, "soft@example.com")
 	softActions := deliveryActions(soft)

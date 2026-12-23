@@ -11,6 +11,7 @@ package eventsunchecked
 import (
 	"context"
 	"encoding/json"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -19,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -48,11 +49,10 @@ type Subject struct {
 // EraseSubject is the Events part of a Contact's Erasure (ADR 0021): it deletes the subject's
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
 // contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
-// (Events not yet stitched, each matched with its Event source), for the Contact's phone by the sms.confirmed, SMS Engagement
-// tracking and SMS click Events of the number that name no Contact: consent the number gave before
-// any Contact had it (by the API or a START), a click of a text sent to the number alone, and
-// for its addresses by the Engagement tracking Events of an address that name no Contact, for the
-// same reason. Run it inside the Erasure's transaction.
+// (Events not yet stitched, each matched with its Event source), and, of those that name no Contact,
+// by the subject's phone and addresses, whatever their action. An Event that names another Contact,
+// who had the phone or the address before, stays that Contact's and loses it. Run it inside the
+// Erasure's transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
 	contactID, phone, visitors := subj.ContactID, subj.Phone, subj.Visitors
 	// The addresses are matched in the Email case the Events store them in.
@@ -86,20 +86,10 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 		matches = append(matches, event.ContactID(contactID))
 	}
 	if phone != "" {
-		matches = append(matches, event.And(
-			event.ContactIDIsNil(),
-			event.Or(event.ActionIn(systemevent.SmsConfirmed, systemevent.SmsEngagementTrackingGranted, systemevent.SmsEngagementTrackingDenied),
-				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.SMS)),
-				event.ActionIn(systemevent.MessageOutcomeActions...)),
-			event.Phone(phone)))
+		matches = append(matches, event.And(event.ContactIDIsNil(), event.Phone(phone)))
 	}
 	if len(addresses) > 0 {
-		matches = append(matches, event.And(
-			event.ContactIDIsNil(),
-			event.Or(event.ActionIn(systemevent.EmailEngagementTrackingGranted, systemevent.EmailEngagementTrackingDenied),
-				event.And(event.Action(systemevent.MessageClicked), events.OnChannel(channels.Email)),
-				event.ActionIn(systemevent.MessageOutcomeActions...)),
-			event.EmailIn(addresses...)))
+		matches = append(matches, event.And(event.ContactIDIsNil(), event.EmailIn(addresses...)))
 	}
 	for _, v := range visitors {
 		matches = append(matches, v.EventMatch())
@@ -155,6 +145,50 @@ func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) 
 				Save(ctx); err != nil {
 				return err
 			}
+		}
+	}
+	return forget(ctx, s, phone, addresses)
+}
+
+// forget clears phone and addresses from the Events that still carry them once the subject's own are
+// deleted or anonymized: another Contact's, of the time it had them. Whatever repeats the value goes
+// with the column that holds it: the subject id, the link, the source id and each property.
+func forget(ctx context.Context, s *ent.Scoped, phone string, addresses []emailaddress.Address) error {
+	var carrying []predicate.Event
+	if len(addresses) > 0 {
+		carrying = append(carrying, event.EmailIn(addresses...))
+	}
+	if phone != "" {
+		carrying = append(carrying, event.Phone(phone))
+	}
+	if len(carrying) == 0 {
+		return nil
+	}
+	rows, err := s.Event().Query().Where(event.Or(carrying...)).
+		Select(event.FieldID, event.FieldEmail, event.FieldPhone, event.FieldSubjectID, event.FieldURL, event.FieldSourceID, event.FieldProperties).All(ctx)
+	if err != nil {
+		return err
+	}
+	values := forgotten.Of(append(lo.Map(addresses, func(a emailaddress.Address, _ int) string { return a.String() }), phone)...)
+	for _, e := range rows {
+		update := s.Event().UpdateOneID(e.ID).SetProperties(values.Without(e.Properties))
+		if e.Email != nil && slices.Contains(addresses, *e.Email) {
+			update.ClearEmail()
+		}
+		if e.Phone != nil && *e.Phone == phone {
+			update.ClearPhone()
+		}
+		if values.In(e.SubjectID) {
+			update.ClearSubjectID()
+		}
+		if values.In(lo.FromPtr(e.URL)) {
+			update.ClearURL()
+		}
+		if values.In(lo.FromPtr(e.SourceID)) {
+			update.ClearSourceID()
+		}
+		if err := update.Exec(ctx); err != nil {
+			return err
 		}
 	}
 	return nil

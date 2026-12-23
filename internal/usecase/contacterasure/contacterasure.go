@@ -35,12 +35,8 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/eventsource"
-	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/ent/testsendreceipt"
-	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations/confirmationsunchecked"
@@ -60,14 +56,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/eventcopiesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation/callbackinterpretationunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
@@ -82,9 +78,6 @@ import (
 var (
 	// ErrContactNotFound means the Contact id names no Contact in the Workspace.
 	ErrContactNotFound = validation.NotFound("erasure: contact not found", i18n.ErrorsContactNotFound)
-	// ErrNothingFound means an address or a visitor id resolves to nothing in the Workspace:
-	// neither a Contact nor anything that refers to it.
-	ErrNothingFound = validation.NotFound("erasure: nothing found for the identifier", i18n.ErrorsErasureNothingFound)
 	// ErrIdentifier means a request named neither or both of an address and a visitor id, or an
 	// empty visitor id.
 	ErrIdentifier = validation.Refuse("erasure: exactly one of email or visitorId is required", i18n.ErrorsErasureIdentifier)
@@ -92,7 +85,7 @@ var (
 
 // Identifier names the data subject to erase: exactly one of a Contact's id, an email address,
 // a visitor id and a User's id, an absent one nil or zero. An address with no Contact identifies the address itself,
-// so delivery records to it are anonymized; a visitor id names the Contact the visitor is bound
+// so what else carries it is removed or anonymized; a visitor id names the Contact the visitor is bound
 // to or, for an anonymous Visitor with no Contact, the Visitor and its Events. A User's id names
 // the Internal Contact the Instance keeps for that User in the Workspace (ADR 0231): only the
 // Instance's own User deletion names it, by EraseInternal.
@@ -221,6 +214,8 @@ type UseCase struct {
 	confirmations *confirmationsunchecked.Module
 	deliveries    *callbackinterpretationunchecked.Module
 	events        *eventsunchecked.Module
+	webhooks      *webhookendpointsunchecked.Module
+	copies        *eventcopiesunchecked.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
 	// tracking reads the Engagement tracking consent whose refusals an Erasure keeps, and
@@ -270,6 +265,8 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		confirmations: confirmationsunchecked.New(),
 		deliveries:    callbackinterpretationunchecked.New(),
 		events:        eventsunchecked.New(bus.Registry()),
+		webhooks:      webhookendpointsunchecked.New(),
+		copies:        eventcopiesunchecked.New(),
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
@@ -279,9 +276,9 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 }
 
 // Erase erases the identified data subject in one transaction: either all of it
-// happens or none. ErrContactNotFound (a Contact id) or ErrNothingFound (an address or a
-// visitor id) means the identifier resolves to nothing in the Workspace (including a row of
-// another Workspace).
+// happens or none. ErrContactNotFound means a Contact id names no Contact of the Workspace
+// (another Workspace's included). An address or a visitor id needs nothing to be found: the Erasure
+// runs its steps, succeeds and is recorded as any other.
 func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Requester) error {
 	subj, err := id.checked()
 	if err != nil {
@@ -381,6 +378,9 @@ func (u *UseCase) steps() []step {
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.outbound.EraseShortLinks(ctx, s, t.ContactID)
 		},
+		// What repeats an Event that carries the subject's address or number, before the Events that
+		// say which other Contacts had them before lose them.
+		u.eraseCopies,
 		// The bus, which stores the Events, deletes the subject's customer-tracked Events and
 		// anonymizes its system Events in place.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
@@ -432,7 +432,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 		return nil, err
 	}
 	if c == nil {
-		return resolveContactless(ctx, s, id)
+		return contactless(ctx, s, id)
 	}
 	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
 	t.Internal = c.UserID != nil
@@ -532,54 +532,20 @@ func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.Visi
 	return ref, err == nil, err
 }
 
-// resolveContactless resolves an email or visitor id that has no Contact: it is a
-// subject only if something in the Workspace refers to it.
-func resolveContactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
-	var (
-		t     *Target
-		known bool
-		err   error
-	)
-	switch {
-	case id.Email != "":
-		t = &Target{Email: id.Email.String()}
-		known, err = s.OutboundMessage().Query().Where(outboundmessage.Destination(id.Email.String())).Exist(ctx)
-		if err == nil && !known {
-			known, err = s.CapturedMessage().Query().Where(capturedmessage.Recipient(id.Email.String())).Exist(ctx)
-		}
-		if !known && err == nil {
-			known, err = s.TestSendReceipt().Query().Where(testsendreceipt.DestinationDigest(testsendreceipts.Destination(s.WorkspaceID(), id.Email.String()))).Exist(ctx)
-		}
-		if !known && err == nil {
-			known, err = s.TrackingAttempt().Query().Where(trackingattempt.Email(id.Email)).Exist(ctx)
-		}
-		if !known && err == nil {
-			known, err = s.StoreOrderEvent().Query().Where(callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), id.Email)).Exist(ctx)
-		}
-	case id.VisitorID != "":
-		ref, found, refErr := visitorRef(ctx, s, id)
-		if refErr != nil {
-			return nil, refErr
-		}
-		if !found {
-			// A platform with no Event source in the Workspace has no Visitors: nothing is found.
-			return nil, ErrNothingFound
-		}
-		t = &Target{Visitors: []events.VisitorRef{ref}, SubjectID: id.VisitorID}
-		known, err = s.Visitor().Query().Where(visitors.Ref{EventSourceID: ref.EventSourceID, VisitorID: ref.VisitorID}.Match()...).Exist(ctx)
-		if err == nil && !known {
-			known, err = s.Event().Query().Where(t.Visitors[0].EventMatch()).Exist(ctx)
-		}
-		if !known && err == nil {
-			known, err = s.TrackingAttempt().Query().Where(t.Visitors[0].AttemptMatch()).Exist(ctx)
-		}
+// contactless is the Target of an email or visitor id that has no Contact: the address, or the
+// Visitor, itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
+// A visitor id of a platform the Workspace has no Event source of names no Visitor, so its Target is empty.
+func contactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
+	t := &Target{Email: id.Email.String(), IdentifierKind: id.kind()}
+	if id.VisitorID == "" {
+		return t, nil
 	}
+	ref, found, err := visitorRef(ctx, s, id)
 	if err != nil {
 		return nil, err
 	}
-	if !known {
-		return nil, ErrNothingFound
+	if found {
+		t.Visitors, t.SubjectID = []events.VisitorRef{ref}, id.VisitorID
 	}
-	t.IdentifierKind = id.kind()
 	return t, nil
 }

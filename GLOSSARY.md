@@ -319,12 +319,13 @@ the processor, so Erasure is a Workspace action, never a data-subject self-servi
 Admin may also erase the Contacts of a Segment by hand, each by an Erasure of its own; there is no
 schedule. A request
 names a person by address, so the Workspace's owners and admins can also start it from an address
-(a **Privacy request**), even when no Contact holds that address any more: then only the delivery
-records of the address are anonymized. A Privacy request starts with a lookup that shows counts,
+(a **Privacy request**), even when no Contact holds that address any more: then what else carries the
+address is removed or anonymized. An address a Contact no longer uses is erased the same way, and that
+Contact stays. A Privacy request starts with a lookup that shows counts,
 never content (Captured messages are counted too), and lists the opt-outs, active Suppressions and
 Engagement tracking refusals that still stand for the address (ADR 0141); a phone number is looked
-up by its hash too and never shown back. "Nothing held" is a valid result (zeros, not a not-found). Erase is offered
-only while a Contact or delivery records hold the address: opt-outs alone are not erasable.
+up by its hash too and never shown back. "Nothing held" is a valid result (zeros, not a not-found), and so is
+an Erasure of an address nothing holds.
 _Avoid_: Anonymization (that is only what happens to the delivery rows), forget, purge (purge is
 bulk retention policy, a separate concern)
 

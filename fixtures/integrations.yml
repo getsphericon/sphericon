@@ -3647,3 +3647,15 @@
   workspace_id: 3373000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Unheld: its Test inbox.
+- id: 3374000 # fixture: IntegrationUnheldInbox
+  revision: 1
+  ingest_key: omik_test_integrationunheldinbox
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

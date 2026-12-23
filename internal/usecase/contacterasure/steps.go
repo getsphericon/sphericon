@@ -6,12 +6,16 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps/consentstampsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -177,6 +181,34 @@ func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) e
 		}
 	}
 	return nil
+}
+
+// eraseCopies reaches what repeats an Event that carries the subject's address or number beside the
+// Contact's own rows: the kept webhook deliveries that name it, about no Contact or about another who
+// had it before, and the copies of an Event the Enrollments and Rule Firings of that other Contact
+// keep. The Events that carry it say who that is, so it runs before they lose it.
+func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) error {
+	var carrying []predicate.Event
+	if t.Email != "" {
+		carrying = append(carrying, event.Email(emailaddress.Address(t.Email)))
+	}
+	if t.Phone != "" {
+		carrying = append(carrying, event.Phone(t.Phone))
+	}
+	if len(carrying) == 0 {
+		return nil
+	}
+	var holders []int64
+	err := s.Event().Query().
+		Where(event.Or(carrying...), event.ContactIDNotNil(), event.ContactIDNEQ(t.ContactID)).
+		Unique(true).Select(event.FieldContactID).Scan(ctx, &holders)
+	if err != nil {
+		return err
+	}
+	if err := u.webhooks.EraseNaming(ctx, s, webhookendpointsunchecked.EraseInput{Destinations: t.destinations(), Holders: holders}); err != nil {
+		return err
+	}
+	return u.copies.Forget(ctx, s, holders, forgotten.Of(t.destinations()...))
 }
 
 // anonymizeDelivery turns the subject's delivery records into anonymous rows: they keep

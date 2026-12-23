@@ -9005,6 +9005,54 @@ func (u *AutomationRunScopedUpsert) ClearDecidingAction() *AutomationRunScopedUp
 
 const RoleOf_AutomationRunScopedUpsert_ClearDecidingAction = RoleStep
 
+// SetEventProperties sets the "event_properties" field.
+func (u *AutomationRunScopedUpsert) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldEventProperties, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetEventProperties = RoleStep
+
+// UpdateEventProperties sets the "event_properties" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateEventProperties() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldEventProperties)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateEventProperties = RoleStep
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (u *AutomationRunScopedUpsert) ClearEventProperties() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldEventProperties)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearEventProperties = RoleStep
+
+// SetKeyValue sets the "key_value" field.
+func (u *AutomationRunScopedUpsert) SetKeyValue(v string) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldKeyValue, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetKeyValue = RoleStep
+
+// UpdateKeyValue sets the "key_value" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateKeyValue() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldKeyValue)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateKeyValue = RoleStep
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (u *AutomationRunScopedUpsert) ClearKeyValue() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldKeyValue)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearKeyValue = RoleStep
+
 // SetEndedAt sets the "ended_at" field.
 func (u *AutomationRunScopedUpsert) SetEndedAt(v time.Time) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldEndedAt, v)
@@ -9479,6 +9527,48 @@ func (x *AutomationRunScopedUpdateOne) ClearDecidingAction() *AutomationRunScope
 }
 
 const RoleOf_AutomationRunScopedUpdateOne_ClearDecidingAction = RoleStep
+
+// SetEventProperties sets the "event_properties" field.
+func (x *AutomationRunScopedUpdateOne) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetEventProperties(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetEventProperties = RoleStep
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (x *AutomationRunScopedUpdateOne) ClearEventProperties() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearEventProperties() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearEventProperties = RoleStep
+
+// SetKeyValue sets the "key_value" field.
+func (x *AutomationRunScopedUpdateOne) SetKeyValue(v string) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetKeyValue(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetKeyValue = RoleStep
+
+// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableKeyValue(v *string) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetKeyValue(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableKeyValue = RoleStep
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (x *AutomationRunScopedUpdateOne) ClearKeyValue() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearKeyValue() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearKeyValue = RoleStep
 
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdateOne) SetEndedAt(v time.Time) *AutomationRunScopedUpdateOne {
@@ -9973,6 +10063,48 @@ func (x *AutomationRunScopedUpdate) ClearDecidingAction() *AutomationRunScopedUp
 }
 
 const RoleOf_AutomationRunScopedUpdate_ClearDecidingAction = RoleStep
+
+// SetEventProperties sets the "event_properties" field.
+func (x *AutomationRunScopedUpdate) SetEventProperties(v map[string]interface{}) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetEventProperties(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetEventProperties = RoleStep
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (x *AutomationRunScopedUpdate) ClearEventProperties() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearEventProperties() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearEventProperties = RoleStep
+
+// SetKeyValue sets the "key_value" field.
+func (x *AutomationRunScopedUpdate) SetKeyValue(v string) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetKeyValue(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetKeyValue = RoleStep
+
+// SetNillableKeyValue sets the "key_value" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableKeyValue(v *string) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetKeyValue(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableKeyValue = RoleStep
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (x *AutomationRunScopedUpdate) ClearKeyValue() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearKeyValue() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearKeyValue = RoleStep
 
 // SetEndedAt sets the "ended_at" field.
 func (x *AutomationRunScopedUpdate) SetEndedAt(v time.Time) *AutomationRunScopedUpdate {

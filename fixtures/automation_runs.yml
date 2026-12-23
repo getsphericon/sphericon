@@ -4611,3 +4611,18 @@
   ended_at: '{{daysAgo 20}}'
   created_at: '{{daysAgo 20}}'
   updated_at: '{{daysAgo 20}}'
+- id: 3374000 # fixture: AutomationRunUnheldMona
+  automation_id: 3374000
+  version_id: 3374000
+  contact_id: 3374000
+  ordinal: 1
+  key_value: left@unheld.test
+  event_action: message.clicked
+  event_properties: '{"channel":"email","destination":"left@unheld.test"}'
+  workspace_id: 3374000
+  progress_state: active
+  current_step_id: '33740000-0000-4000-8000-000000000004'
+  resume_at: '{{daysAhead 1}}'
+  began_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
