@@ -653,11 +653,7 @@ func buttonsPtrIn(c Inputs, list []externalapi.TelegramButtonInput) *[]telegram.
 	if list == nil {
 		return nil
 	}
-	out := make([]telegram.Button, len(list))
-	for i, b := range list {
-		out[i] = c.TelegramButton(b)
-	}
-	return &out
+	return new(lo.Map(list, func(b externalapi.TelegramButtonInput, _ int) telegram.Button { return c.TelegramButton(b) }))
 }
 
 func buttonsPatch(c Inputs, list []externalapi.TelegramButtonInput) patch.Field[[]telegram.Button] {
@@ -691,16 +687,10 @@ func stepIDIn(o externalapi.OptStepID) automationstep.ID {
 // stepsIn maps a path's Steps onto the module's, each by automationStepIn, and arm reads the union
 // of the path the Steps are on as the root's.
 func stepsIn[T any](c Inputs, in []T, arm func(T) externalapi.AutomationStepInputSum) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := arm(in[i])
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return lo.MapErr(in, func(s T, _ int) (automationstep.Step, error) {
+		sum := arm(s)
+		return automationStepIn(c, &sum)
+	})
 }
 
 // automationStepsIn maps the Steps of the root path onto the module's.

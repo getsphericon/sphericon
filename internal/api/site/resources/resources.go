@@ -239,7 +239,7 @@ import (
 // goverter:extend segmentCondition
 // goverter:extend ruleCondition
 // goverter:extend ruleActions
-// goverter:extend emailVerified
+// goverter:extend timeSet
 // goverter:extend transactionalChannel
 // goverter:extend transactionalDeliveryState
 // goverter:extend transactionalError
@@ -383,7 +383,7 @@ type Converter interface {
 	TopicToResource(source topicreading.Listed) siteapi.SiteTopicResource
 	TopicCreated(source *ent.Topic) siteapi.SiteCreatedTopic
 
-	// goverter:map ArchivedAt Archived | topicChoiceArchived
+	// goverter:map ArchivedAt Archived | timeSet
 	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice
 	TokenToResource(source *ent.APIToken) siteapi.SiteAPITokenResource
 	TokensToResources(source []*ent.APIToken) []siteapi.SiteAPITokenResource
@@ -405,7 +405,7 @@ type Converter interface {
 	// Verification is derived: a non-nil email_verified_at means verified. The Sign-up survey is due
 	// only while the User carries the marker and the Instance still asks it (surveyAsked: a switch
 	// turned off or a lapsed license stops asking at once, for a User marked earlier too).
-	// goverter:map EmailVerifiedAt EmailVerified | emailVerified
+	// goverter:map EmailVerifiedAt EmailVerified | timeSet
 	// goverter:map SignupSurveyDueAt SignupSurveyDue | signupSurveyDue
 	// goverter:context surveyAsked
 	UserToResource(source *ent.User, surveyAsked bool) *siteapi.SiteUserResource
@@ -562,8 +562,8 @@ type Converter interface {
 	// goverter:map Series Timeseries
 	AnalyticsNewPeopleToResource(source *analyticsreport.NewPeople) *siteapi.SiteNewPeopleReport
 	// goverter:map . Rate | warningRate
-	// goverter:map Numerator Count | narrowCount
-	// goverter:map Denominator Total | narrowCount
+	// goverter:map Numerator Count | count
+	// goverter:map Denominator Total | count
 	AbuseWarningToResource(source reputation.Warning) siteapi.AbuseWarning
 	AttentionBouncesToResource(source needsattentionreport.Bounces) siteapi.AttentionBounces
 	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) siteapi.AttentionContentRefusals
@@ -1430,7 +1430,7 @@ type Converter interface {
 	// goverter:map Tracking | preferenceTracking
 	PreferencePageToResource(source unsubscriberecording.PreferenceView) siteapi.SitePreferencePage
 	// goverter:map Source | sourceToResource
-	// goverter:map PublicName | optPreferenceName
+	// goverter:map PublicName | github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 	// goverter:map Widening | preferenceWidening
 	PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) siteapi.SitePreferenceSource
 	PreferenceTopicToResource(source unsubscriberecording.PreferenceTopic) siteapi.SitePreferenceTopic
@@ -1808,7 +1808,7 @@ type Converter interface {
 	// The Join link as its managers read it; every field is absent while the Workspace has none.
 	// goverter:map URL | optNonEmpty
 	// goverter:map ExpiresAt | optTimestamp
-	// goverter:map NotifyMe | optBoolPtr
+	// goverter:map NotifyMe | github.com/getsphericon/sphericon/gen/site:NewOptBoolFromPtr
 	JoinLinkToResource(source JoinLink) siteapi.SiteJoinLinkResource
 	// The Identity secret a regenerate answers, shown once.
 	// goverter:map Secret | optNonEmpty
@@ -1904,7 +1904,7 @@ func (m ExportMapper) BroadcastRecipient(r *ent.BroadcastRecipient) json.Marshal
 // providerDisplayName is what a sign-in provider is called to a person.
 func providerDisplayName(provider string) string { return signinprovider.DisplayName(provider) }
 
-// count narrows a message count to the contract's int32.
+// count narrows a count to the contract's int32.
 func count(n int) int32 { return narrow.Int32(n) }
 
 // maxPerDay narrows a rolling 24-hour limit to the contract's bounded int32.
@@ -2155,10 +2155,7 @@ func nilSmsOptOut(c Converter, v *confirmations.SMSOptOut) siteapi.NilSMSOptOut 
 
 // broadcastLimit is null exactly when nothing limits the Broadcast (its limit is empty).
 func broadcastLimit(c Converter, v broadcasts.Limit) siteapi.NilSiteBroadcastLimit {
-	if v == "" {
-		return siteapi.NilSiteBroadcastLimit{Null: true}
-	}
-	return siteapi.NewNilSiteBroadcastLimit(c.BroadcastLimitToResource(v))
+	return convert.NilVia[siteapi.NilSiteBroadcastLimit](lo.EmptyableToPtr(v), c.BroadcastLimitToResource)
 }
 
 // smsContentChannel is the Channel SMS's content names.
@@ -2239,8 +2236,8 @@ func broadcastStyle(c Converter, style *emailblocks.Style) siteapi.MessageStyle 
 	return c.MessageStyleToResource(lo.FromPtr(style))
 }
 
-// emailVerified derives the verified flag from the nullable timestamp.
-func emailVerified(t *time.Time) bool {
+// timeSet derives a flag (verified, archived) from the nullable timestamp that records it.
+func timeSet(t *time.Time) bool {
 	return t != nil
 }
 
@@ -2424,43 +2421,34 @@ func automationPath(c Converter, steps automationstep.Path) (siteapi.AutomationP
 
 // automationStepViews wraps each Step's view of the root path in the arm of its kind (stepSum).
 func automationStepViews(c Converter, views []automations.StepView) ([]siteapi.AutomationStep, error) {
-	out := make([]siteapi.AutomationStep, 0, len(views))
-	for _, v := range views {
+	return lo.MapErr(views, func(v automations.StepView, _ int) (siteapi.AutomationStep, error) {
 		sum, err := stepSum(c, v)
-		if err != nil {
-			return nil, err
-		}
-		out = append(out, siteapi.AutomationStep{OneOf: sum})
-	}
-	return out, nil
+		return siteapi.AutomationStep{OneOf: sum}, err
+	})
 }
 
 // pathStepViews wraps each Step's view of a fork's path in the arm of its kind (stepSum): the
 // contract's union of a fork's path has the arms of the root's.
 func pathStepViews(c Converter, views []automations.StepView) ([]siteapi.PathStep, error) {
-	out := make([]siteapi.PathStep, 0, len(views))
-	for _, v := range views {
+	return lo.MapErr(views, func(v automations.StepView, _ int) (siteapi.PathStep, error) {
 		sum, err := stepSum(c, v)
 		if err != nil {
-			return nil, err
+			return siteapi.PathStep{}, err
 		}
-		out = append(out, siteapi.PathStep{OneOf: c.PathStepSum(sum)})
-	}
-	return out, nil
+		return siteapi.PathStep{OneOf: c.PathStepSum(sum)}, nil
+	})
 }
 
 // splitPathStepViews wraps each Step's view of a Split's path in the arm of its kind (stepSum): the
 // contract's union of a Split's path has the arms of the root's.
 func splitPathStepViews(c Converter, views []automations.StepView) ([]siteapi.SplitPathStep, error) {
-	out := make([]siteapi.SplitPathStep, 0, len(views))
-	for _, v := range views {
+	return lo.MapErr(views, func(v automations.StepView, _ int) (siteapi.SplitPathStep, error) {
 		sum, err := stepSum(c, v)
 		if err != nil {
-			return nil, err
+			return siteapi.SplitPathStep{}, err
 		}
-		out = append(out, siteapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)})
-	}
-	return out, nil
+		return siteapi.SplitPathStep{OneOf: c.SplitPathStepSum(sum)}, nil
+	})
 }
 
 // stepSum is the arm of the Step's view: a oneOf is beyond goverter, so only the switch is written
@@ -2705,8 +2693,6 @@ func eventFilter(filter *conditiontree.EventFilter) (siteapi.OptEventFilter, err
 	}
 	return siteapi.NewOptEventFilter(f), nil
 }
-
-func optBoolPtr(v *bool) siteapi.OptBool { return siteapi.NewOptBoolFromPtr(v) }
 
 func optTrue(value bool) siteapi.OptBool {
 	if value {
@@ -3187,9 +3173,6 @@ func nilAttentionBounces(c Converter, v *needsattentionreport.Bounces) siteapi.N
 // warningRate is the rate of a deliverability warning, 0–1.
 func warningRate(w reputation.Warning) float64 { return w.Rate() }
 
-// narrowCount is a count a contract carries as an int32.
-func narrowCount(n int) int32 { return narrow.Int32(n) }
-
 // nilAbuseWarning is the rate behind a deliverability warning, absent on every other item.
 func nilAbuseWarning(c Converter, v *reputation.Warning) siteapi.NilAbuseWarning {
 	return convert.NilVia[siteapi.NilAbuseWarning](v, c.AbuseWarningToResource)
@@ -3230,10 +3213,7 @@ func contactCsvExportURL(l contactsexport.Link) string {
 
 // envelopeMailFrom is an envelope's custom MAIL FROM, null for any other envelope.
 func envelopeMailFrom(c Converter, v *messaging.MailFrom) siteapi.NilSendingDomainMailFrom {
-	if v == nil {
-		return siteapi.NilSendingDomainMailFrom{Null: true}
-	}
-	return siteapi.NewNilSendingDomainMailFrom(c.SendingDomainMailFromToResource(*v))
+	return convert.NilVia[siteapi.NilSendingDomainMailFrom](v, c.SendingDomainMailFromToResource)
 }
 
 // envelopePermission is the permission an unknown envelope needs, null for any other envelope.
@@ -3319,15 +3299,12 @@ func workspaceAddress(c Converter, ws *ent.Workspace) siteapi.NilSitePostalAddre
 
 // consentStatement is the Workspace's Consent statement (ADR 0268), null until stated.
 func consentStatement(_ Converter, sum workspaceview.Summary) siteapi.NilSiteConsentStatement {
-	var stated *workspaceview.Summary
-	if sum.Workspace.ConsentStatedAt != nil {
-		stated = &sum
+	if sum.Workspace.ConsentStatedAt == nil {
+		return siteapi.NilSiteConsentStatement{Null: true}
 	}
-	return convert.NilVia[siteapi.NilSiteConsentStatement](stated, func(sum workspaceview.Summary) siteapi.SiteConsentStatement {
-		return siteapi.SiteConsentStatement{
-			StatedAt: timestamp(*sum.Workspace.ConsentStatedAt),
-			StatedBy: nilAddress(sum.ConsentStatedBy),
-		}
+	return siteapi.NewNilSiteConsentStatement(siteapi.SiteConsentStatement{
+		StatedAt: timestamp(*sum.Workspace.ConsentStatedAt),
+		StatedBy: nilAddress(sum.ConsentStatedBy),
 	})
 }
 
@@ -3732,10 +3709,7 @@ func preferenceFirstAction(c Converter, v *sendingsource.Source) siteapi.OptSend
 }
 
 func preferenceTracking(c Converter, v *unsubscriberecording.PreferenceTracking) siteapi.OptSitePreferenceTracking {
-	if v == nil {
-		return siteapi.OptSitePreferenceTracking{}
-	}
-	return siteapi.NewOptSitePreferenceTracking(c.PreferenceTrackingToResource(*v))
+	return convert.OptVia[siteapi.OptSitePreferenceTracking](v, c.PreferenceTrackingToResource)
 }
 
 func preferenceStop(c Converter, v *unsubscriberecording.ChannelStop) siteapi.OptSitePreferenceChannelStop {
@@ -3748,10 +3722,6 @@ func preferenceWidening(c Converter, v *unsubscriberecording.Widening) siteapi.O
 
 func preferenceReason(c Converter, v *unsubscriberecording.WideningReason) siteapi.OptSitePreferenceWideningReason {
 	return convert.OptVia[siteapi.OptSitePreferenceWideningReason](v, c.PreferenceWideningReasonToResource)
-}
-
-func optPreferenceName(v *string) siteapi.OptString {
-	return convert.OptVia[siteapi.OptString](v, func(s string) string { return s })
 }
 
 func enrollmentTimeline(c Converter, r ent.AutomationRun) []siteapi.EnrollmentTimelineStep {
@@ -3845,20 +3815,14 @@ func optEventSourcePreviousKey(c Converter, key *eventsources.PreviousKey) sitea
 }
 
 func enrollmentTargetReason(c Converter, reason enrollmenttarget.Reason) siteapi.NilEnrollmentTargetUnavailableReason {
-	if reason == "" {
-		return siteapi.NilEnrollmentTargetUnavailableReason{Null: true}
-	}
-	return siteapi.NewNilEnrollmentTargetUnavailableReason(c.EnrollmentTargetReasonToResource(reason))
+	return convert.NilVia[siteapi.NilEnrollmentTargetUnavailableReason](lo.EmptyableToPtr(reason), c.EnrollmentTargetReasonToResource)
 }
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
 
 func connectionDeleteBlocker(c Converter, source connections.DeleteBlocker) siteapi.NilConnectionDeleteBlocker {
-	if source == "" {
-		return siteapi.NilConnectionDeleteBlocker{Null: true}
-	}
-	return siteapi.NewNilConnectionDeleteBlocker(c.ConnectionDeleteBlockerToResource(source))
+	return convert.NilVia[siteapi.NilConnectionDeleteBlocker](lo.EmptyableToPtr(source), c.ConnectionDeleteBlockerToResource)
 }
 
 func automationPublicationDecision(c Converter, row *ent.Automation) siteapi.SitePublicationDecision {
@@ -3870,10 +3834,7 @@ func rulePublicationDecision(c Converter, row *ent.Rule) siteapi.SitePublication
 }
 
 func optEventSourceSetup(c Converter, status *providercatalog.SetupStatus) siteapi.OptProviderSetup {
-	if status == nil {
-		return siteapi.OptProviderSetup{}
-	}
-	return siteapi.NewOptProviderSetup(c.ProviderSetupToResource(*status))
+	return convert.OptVia[siteapi.OptProviderSetup](status, c.ProviderSetupToResource)
 }
 
 // nilUseChannel is the Channel of a Broadcast use, null for an Automation and an On-site form.

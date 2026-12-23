@@ -145,15 +145,14 @@ func automationPath(c Converter, steps automationstep.Path) (externalapi.Automat
 // stepViews wraps each Step's view in the arm of its kind (stepSum), and wrap puts the arm in the
 // union of the path the Steps are on.
 func stepViews[T any](c Converter, views []automations.StepView, wrap func(externalapi.AutomationStepSum) T) ([]T, error) {
-	out := make([]T, 0, len(views))
-	for _, v := range views {
+	return lo.MapErr(views, func(v automations.StepView, _ int) (T, error) {
 		sum, err := stepSum(c, v)
 		if err != nil {
-			return nil, err
+			var none T
+			return none, err
 		}
-		out = append(out, wrap(sum))
-	}
-	return out, nil
+		return wrap(sum), nil
+	})
 }
 
 // automationStepViews wraps each Step's view of the root path.

@@ -166,8 +166,8 @@ func (c *ConverterImpl) AbuseWarningToResource(source reputation.Warning) site.A
 	siteapiAbuseWarning.Domain = source.Domain
 	siteapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
 	siteapiAbuseWarning.Rate = warningRate(source)
-	siteapiAbuseWarning.Count = narrowCount(source.Numerator)
-	siteapiAbuseWarning.Total = narrowCount(source.Denominator)
+	siteapiAbuseWarning.Count = count(source.Numerator)
+	siteapiAbuseWarning.Total = count(source.Denominator)
 	return siteapiAbuseWarning
 }
 func (c *ConverterImpl) AccountLinkToResource(source AccountLink) site.SiteAccountLinkResource {
@@ -4511,7 +4511,7 @@ func (c *ConverterImpl) JoinLinkToResource(source JoinLink) site.SiteJoinLinkRes
 	var siteapiSiteJoinLinkResource site.SiteJoinLinkResource
 	siteapiSiteJoinLinkResource.URL = optNonEmpty(source.URL)
 	siteapiSiteJoinLinkResource.ExpiresAt = optTimestamp(source.ExpiresAt)
-	siteapiSiteJoinLinkResource.NotifyMe = optBoolPtr(source.NotifyMe)
+	siteapiSiteJoinLinkResource.NotifyMe = site.NewOptBoolFromPtr(source.NotifyMe)
 	return siteapiSiteJoinLinkResource
 }
 func (c *ConverterImpl) KeptEventToResource(source automations.KeptEvent) site.KeptEvent {
@@ -5686,7 +5686,7 @@ func (c *ConverterImpl) PreferenceSourceStateToResource(source unsubscriberecord
 func (c *ConverterImpl) PreferenceSourceToResource(source unsubscriberecording.PreferenceSource) site.SitePreferenceSource {
 	var siteapiSitePreferenceSource site.SitePreferenceSource
 	siteapiSitePreferenceSource.Source = sourceToResource(c, source.Source)
-	siteapiSitePreferenceSource.PublicName = optPreferenceName(source.PublicName)
+	siteapiSitePreferenceSource.PublicName = site.NewOptStringFromPtr(source.PublicName)
 	siteapiSitePreferenceSource.State = c.PreferenceSourceStateToResource(source.State)
 	siteapiSitePreferenceSource.Widening = preferenceWidening(c, source.Widening)
 	siteapiSitePreferenceSource.Covered = source.Covered
@@ -8326,7 +8326,7 @@ func (c *ConverterImpl) TopicToChoice(source *ent.Topic) site.SiteTopicChoice {
 	if source != nil {
 		siteapiSiteTopicChoice.ID = EntityID((*source).ID)
 		siteapiSiteTopicChoice.Name = (*source).Name
-		siteapiSiteTopicChoice.Archived = topicChoiceArchived((*source).ArchivedAt)
+		siteapiSiteTopicChoice.Archived = timeSet((*source).ArchivedAt)
 	}
 	return siteapiSiteTopicChoice
 }
@@ -8602,7 +8602,7 @@ func (c *ConverterImpl) UserToResource(source *ent.User, context bool) *site.Sit
 		siteapiSiteUserResource.ID = EntityID((*source).ID)
 		siteapiSiteUserResource.Name = (*source).Name
 		siteapiSiteUserResource.Email = site.EmailAddress((*source).Email)
-		siteapiSiteUserResource.EmailVerified = emailVerified((*source).EmailVerifiedAt)
+		siteapiSiteUserResource.EmailVerified = timeSet((*source).EmailVerifiedAt)
 		siteapiSiteUserResource.Timezone = nilTimeZone((*source).Timezone)
 		siteapiSiteUserResource.RegionalFormat = nilRegionalFormat((*source).RegionalFormat)
 		siteapiSiteUserResource.SignupSurveyDue = signupSurveyDue((*source).SignupSurveyDueAt, context)

@@ -476,7 +476,7 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 		connectionsOAuthStartInput.Account = (*source).Account
 		connectionsOAuthStartInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings.Value)
 		connectionsOAuthStartInput.Name = (*source).Name
-		connectionsOAuthStartInput.ConnectionID = oauthConnectionID((*source).ConnectionID)
+		connectionsOAuthStartInput.ConnectionID = entityIDIn((*source).ConnectionID)
 	}
 	return connectionsOAuthStartInput
 }

@@ -90,10 +90,7 @@ func contactImportColumn(c Converter, col csvimport.Column) siteapi.ContactImpor
 
 // contactImportRefusal is why a previewed row would be refused, null when it would be written.
 func contactImportRefusal(c Converter, refusal *csvimport.Issue) siteapi.NilContactImportIssue {
-	if refusal == nil {
-		return siteapi.NilContactImportIssue{Null: true}
-	}
-	return siteapi.NewNilContactImportIssue(c.ContactImportIssueToResource(*refusal))
+	return convert.NilVia[siteapi.NilContactImportIssue](refusal, c.ContactImportIssueToResource)
 }
 
 // fileIn is an uploaded file's body, read by the module as it is.
