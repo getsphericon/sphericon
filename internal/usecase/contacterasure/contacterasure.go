@@ -56,8 +56,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/eventcopiesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation/callbackinterpretationunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
@@ -215,7 +216,8 @@ type UseCase struct {
 	deliveries    *callbackinterpretationunchecked.Module
 	events        *eventsunchecked.Module
 	webhooks      *webhookendpointsunchecked.Module
-	copies        *eventcopiesunchecked.Module
+	automations   *automationsunchecked.Module
+	rules         *rulesunchecked.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
 	// tracking reads the Engagement tracking consent whose refusals an Erasure keeps, and
@@ -266,7 +268,8 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		deliveries:    callbackinterpretationunchecked.New(),
 		events:        eventsunchecked.New(bus.Registry()),
 		webhooks:      webhookendpointsunchecked.New(),
-		copies:        eventcopiesunchecked.New(),
+		automations:   automationsunchecked.New(),
+		rules:         rulesunchecked.New(),
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),

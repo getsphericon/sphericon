@@ -208,7 +208,11 @@ func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) err
 	if err := u.webhooks.EraseNaming(ctx, s, webhookendpointsunchecked.EraseInput{Destinations: t.destinations(), Holders: holders}); err != nil {
 		return err
 	}
-	return u.copies.Forget(ctx, s, holders, forgotten.Of(t.destinations()...))
+	values := forgotten.Of(t.destinations()...)
+	if err := u.automations.Forget(ctx, s, holders, values); err != nil {
+		return err
+	}
+	return u.rules.Forget(ctx, s, holders, values)
 }
 
 // anonymizeDelivery turns the subject's delivery records into anonymous rows: they keep

@@ -115,7 +115,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 		return eraser.VisitorsDelete(ctx, externalapi.VisitorsDeleteParams{VisitorID: "anonymous", VisitorNamespace: externalapi.NewOptString(namespace)})
 	}
 	require.NoError(t, erase(examplecdp.ID))
-	testhelper.ExternalRefusal(t, erase(examplecdp.ID), http.StatusNotFound)
+	require.NoError(t, erase(examplecdp.ID), "nothing left to erase succeeds")
 	require.NoError(t, erase("segment"))
 
 	registry.renamed.Store(true)
