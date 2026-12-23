@@ -28,8 +28,5 @@ const (
 // order is every member of State, in the order they are listed.
 var order = closedset.Order[State]{Pending: 0, Sent: 1, Skipped: 2, Failed: 3, Unconfirmed: 4}
 
-// All is every member of State, in order.
-func All() []State { return order.Members() }
-
 // Values is every member of State, as an ent enum column takes them.
 func (State) Values() []string { return order.Values() }

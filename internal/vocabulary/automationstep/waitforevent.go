@@ -209,12 +209,7 @@ func (w *WaitForEvent) UnmarshalJSON(b []byte) error {
 // as a copy the caller may read.
 func WaitsForEvents(p Path) iter.Seq2[*Step, *WaitForEvent] {
 	return func(yield func(*Step, *WaitForEvent) bool) {
-		for _, st := range All(p) {
-			w, ok := st.Payload.(WaitForEvent)
-			if ok && !yield(st, &w) {
-				return
-			}
-		}
+		stepsOf[WaitForEvent](p)(func(st *Step, w WaitForEvent) bool { return yield(st, &w) })
 	}
 }
 
@@ -231,13 +226,4 @@ func (w WaitForEvent) StepName() string { return w.Name }
 func (p HTTP) StepName() string         { return p.Name }
 
 // NamedSteps yields each named Step of the tree with its payload, in the walker's order (All).
-func NamedSteps(p Path) iter.Seq2[*Step, Named] {
-	return func(yield func(*Step, Named) bool) {
-		for _, st := range All(p) {
-			n, ok := st.Payload.(Named)
-			if ok && !yield(st, n) {
-				return
-			}
-		}
-	}
-}
+func NamedSteps(p Path) iter.Seq2[*Step, Named] { return stepsOf[Named](p) }

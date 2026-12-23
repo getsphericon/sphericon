@@ -23,8 +23,5 @@ const (
 // order is every surface kept, in the order they are listed.
 var order = closedset.Order[Surface]{Broadcast: 0, Automation: 1, Transactional: 2, Confirmation: 3, Test: 4}
 
-// All is every surface kept, in order.
-func All() []Surface { return order.Members() }
-
 // Values is every surface kept, as an ent enum column takes them.
 func (Surface) Values() []string { return order.Values() }

@@ -33,7 +33,7 @@ func EditorRules() ([]byte, error) {
 		if block.success {
 			rules.Slots[StepSuccess] = append(rules.Slots[StepSuccess], block.name)
 		}
-		item := editorBlock{Fields: map[string]editorField{}, Single: block.single, Required: block.required}
+		item := editorBlock{Fields: map[string]editorField{}, Single: block.single, Required: block.missing != ""}
 		for name, prop := range block.properties {
 			if prop.MaxLength != nil {
 				item.Fields[name] = editorField{MaxLength: *prop.MaxLength, Pattern: prop.Pattern}

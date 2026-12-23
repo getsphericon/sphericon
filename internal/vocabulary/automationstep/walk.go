@@ -41,6 +41,19 @@ func walk(p Path, pos *int, yield func(int, *Step) bool) bool {
 	return true
 }
 
+// stepsOf yields each Step of the tree whose payload is a P, with that payload, in the walker's
+// order (All).
+func stepsOf[P Payload](p Path) iter.Seq2[*Step, P] {
+	return func(yield func(*Step, P) bool) {
+		for _, st := range All(p) {
+			payload, ok := st.Payload.(P)
+			if ok && !yield(st, payload) {
+				return
+			}
+		}
+	}
+}
+
 // Own yields the Steps of the path p itself, in order, without the Steps of its forks' paths: what
 // a reader that keeps the tree's shape (a view of it) walks, reaching the paths of a fork through
 // Forks.
@@ -218,14 +231,15 @@ func before(p Path, at ID, passed []*Step) ([]*Step, bool) {
 		if st.ID == at {
 			return passed, true
 		}
-		into := append(slices.Clip(passed), st)
-		for _, sub := range Forks(st) {
-			if found, ok := before(sub, at, into); ok {
+		passed = append(passed, st)
+		forks := Forks(st)
+		for _, sub := range forks {
+			// Clipped, so that what one path appends never lands in another's or in passed.
+			if found, ok := before(sub, at, slices.Clip(passed)); ok {
 				return found, true
 			}
 		}
-		passed = into
-		for _, sub := range Forks(st) {
+		for _, sub := range forks {
 			for _, inner := range All(sub) {
 				passed = append(passed, inner)
 			}

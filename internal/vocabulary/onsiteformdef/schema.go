@@ -14,6 +14,8 @@ import (
 
 	spec "github.com/google/jsonschema-go/jsonschema"
 	"github.com/santhosh-tekuri/jsonschema/v6"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 )
 
 const (
@@ -36,10 +38,22 @@ const (
 // reads it from the file tools/onsiteformgen writes, so its URL check keeps no count of its own.
 const BlockURLMaxLength = 2048
 
-// blockSchema describes the props supported by a Form block and the step it can appear on.
+// targetKind is what the url of a block that holds one leads to.
+type targetKind int
+
+const (
+	noTarget targetKind = iota
+	linkTarget
+	imageTarget
+)
+
+// blockSchema describes a Form block: the props it supports, the steps it can appear on and what
+// the publication checks ask of it.
 type blockSchema struct {
-	single     bool
-	required   bool
+	single bool
+	// missing refuses a form without this block; empty for a block a form may lack.
+	missing    string
+	target     targetKind
 	name       string
 	properties map[string]*spec.Schema
 	capture    bool
@@ -53,16 +67,24 @@ func blocks() []blockSchema {
 	return []blockSchema{
 		{name: headingBlock, properties: map[string]*spec.Schema{"text": label}, capture: true, success: true},
 		{name: textBlock, properties: map[string]*spec.Schema{"text": text}, capture: true, success: true},
-		{name: emailBlock, single: true, required: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
+		{name: emailBlock, single: true, missing: "Add an email field.", properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
 		{name: firstNameBlock, single: true, properties: map[string]*spec.Schema{labelProperty: label}, capture: true},
 		{name: permissionBlock, single: true, properties: map[string]*spec.Schema{labelProperty: text}, capture: true},
-		{name: buttonBlock, single: true, required: true, properties: map[string]*spec.Schema{
+		{name: buttonBlock, single: true, missing: "Add a submit button.", properties: map[string]*spec.Schema{
 			labelProperty: label, "action": {Const: new(any("submit"))},
 		}, capture: true},
-		{name: imageBlock, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
-		{name: urlButtonBlock, properties: map[string]*spec.Schema{"url": url, labelProperty: label}, capture: true, success: true},
+		{name: imageBlock, target: imageTarget, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
+		{name: urlButtonBlock, target: linkTarget, properties: map[string]*spec.Schema{"url": url, labelProperty: label}, capture: true, success: true},
 		{name: closeBlock, properties: map[string]*spec.Schema{labelProperty: label}, capture: true, success: true},
 	}
+}
+
+func blocksByName(defs []blockSchema) map[string]blockSchema {
+	byName := make(map[string]blockSchema, len(defs))
+	for _, def := range defs {
+		byName[def.name] = def
+	}
+	return byName
 }
 
 // Schema derives the JSON Schema for Puck Data from the allowed Form blocks.
@@ -179,16 +201,14 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 	capture, success := doc.Root.Props.Capture, doc.Root.Props.Success
 	ids := make(map[string]bool, len(capture)+len(success))
 	controls := map[string]bool{}
-	singles := map[string]bool{}
-	for _, block := range blocks() {
-		singles[block.name] = block.single
-	}
+	defs := blocks()
+	byName := blocksByName(defs)
 	for _, step := range []struct {
 		path   string
 		blocks []block
 	}{{capturePath, capture}, {successPath, success}} {
 		for i, block := range step.blocks {
-			path := fmt.Sprintf("%s[%d]", step.path, i)
+			path := fieldpath.Index(step.path, i)
 			if ids[block.Props.ID] {
 				return &Issue{Path: path + ".props.id", Reason: "Give each block a unique ID."}
 			}
@@ -196,13 +216,11 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 			if markup.MatchString(block.Props.Label) || markup.MatchString(block.Props.Text) || markup.MatchString(block.Props.Alt) {
 				return &Issue{Path: path + ".props", Reason: "Use plain text in this block."}
 			}
-			switch block.Type {
-			case imageBlock, urlButtonBlock:
-				if targetHost(block.Props.URL) == "" {
-					return &Issue{Path: path + ".props.url", Reason: "Enter an absolute HTTP or HTTPS URL without credentials."}
-				}
+			def := byName[block.Type]
+			if def.target != noTarget && targetHost(block.Props.URL) == "" {
+				return &Issue{Path: path + ".props.url", Reason: "Enter an absolute HTTP or HTTPS URL without credentials."}
 			}
-			if singles[block.Type] {
+			if def.single {
 				if controls[block.Type] {
 					return &Issue{Path: path, Reason: "Use this control only once."}
 				}
@@ -214,12 +232,9 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 	if !requireSignup && len(controls) == 0 {
 		return nil
 	}
-	for _, block := range blocks() {
-		if block.required && !controls[block.name] {
-			if block.name == emailBlock {
-				return &Issue{Path: capturePath, Reason: "Add an email field."}
-			}
-			return &Issue{Path: capturePath, Reason: "Add a submit button."}
+	for _, def := range defs {
+		if def.missing != "" && !controls[def.name] {
+			return &Issue{Path: capturePath, Reason: def.missing}
 		}
 	}
 	if len(success) == 0 {
