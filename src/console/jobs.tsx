@@ -61,15 +61,10 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
   const can = useStaffAccess()
   const confirm = useConfirmation()
   const errorTitle = t(($) => $.console.jobs.changeError)
-  const retry = useStaffJobsRetry({
-    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
-  })
-  const cancel = useStaffJobsCancel({
-    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
-  })
-  const remove = useStaffJobsDelete({
-    mutation: { onSuccess: onClose, onError: (error) => actionFeedback.error(error, errorTitle) },
-  })
+  const mutation = { onError: (error: unknown) => actionFeedback.error(error, errorTitle) }
+  const retry = useStaffJobsRetry({ mutation })
+  const cancel = useStaffJobsCancel({ mutation })
+  const remove = useStaffJobsDelete({ mutation: { ...mutation, onSuccess: onClose } })
   const variables = { jobId: job.id }
   const allowed = jobActions[job.state]
 
@@ -162,12 +157,9 @@ function QueueAction({ queue }: { queue: StaffJobQueue }) {
 
   const { t } = useTranslation()
   const errorTitle = t(($) => $.console.jobs.changeError)
-  const pause = useStaffJobsPauseQueue({
-    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
-  })
-  const resume = useStaffJobsResumeQueue({
-    mutation: { onError: (error) => actionFeedback.error(error, errorTitle) },
-  })
+  const mutation = { onError: (error: unknown) => actionFeedback.error(error, errorTitle) }
+  const pause = useStaffJobsPauseQueue({ mutation })
+  const resume = useStaffJobsResumeQueue({ mutation })
   const action = queue.pausedAt ? resume : pause
   return (
     <Button

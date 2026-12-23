@@ -1,6 +1,5 @@
 import { Box, Button, EmptyState, Group, List, Menu, Modal, Select, Stack } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -65,6 +64,8 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
           (permission) => can(permission) && !member.permissions.includes(permission),
         )
       : []
+  // A pick that stopped being grantable is no pick.
+  const chosen = grantable.find((permission) => permission === selected)
   const canRevoke = !member.disabledAt && can(StaffPermission.staff_grantsrevoke)
 
   function revokePermission(permission: StaffPermission) {
@@ -120,11 +121,11 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
             <Group gap="xs" wrap="nowrap">
               <Box flex={1}>{input}</Box>
               <Button
-                disabled={selected === null || !grantable.includes(selected)}
+                disabled={!chosen}
                 loading={grant.isPending}
                 onClick={() => {
-                  if (selected !== null) {
-                    grant.mutate({ memberId: member.id, permission: selected })
+                  if (chosen) {
+                    grant.mutate({ memberId: member.id, permission: chosen })
                   }
                 }}
               >
@@ -146,17 +147,13 @@ function MemberTable() {
   const can = useStaffAccess()
   const ask = useConfirmation()
   const totp = useStaffTOTPRetry()
-  const router = useRouter()
   const listOptions = getStaffMembersListSuspenseQueryOptions()
   const { data, isFetching } = useSuspenseQuery(listOptions)
   const [selected, setSelected] = useState<string>()
   const member = data.items.find(({ id }) => id === selected)
   const disable = useStaffMembersDisable({
     mutation: {
-      onSuccess: async () => {
-        actionFeedback.success(t(($) => $.console.members.disabledSuccess))
-        await router.invalidate()
-      },
+      onSuccess: () => actionFeedback.success(t(($) => $.console.members.disabledSuccess)),
       onError: (error, variables) => {
         if (!totp.handleError(error, () => disable.mutate(variables))) {
           actionFeedback.error(

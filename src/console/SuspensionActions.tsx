@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
+import { FormActions } from '../forms/FormActions.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -78,14 +79,11 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
             />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.console.workspace.suspend.cancel)}
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.console.workspace.suspend.confirm)}
-          </Button>
-        </Group>
+        <FormActions
+          onCancel={onClose}
+          submitLabel={t(($) => $.console.workspace.suspend.confirm)}
+          loading={mutation.isPending}
+        />
       </Stack>
     </SaveForm>
   )
@@ -148,15 +146,19 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
   }
 }
 
-export function SuspensionActions({
-  workspaceId,
-  suspended,
+function ActionButton({
+  allowed,
+  label,
+  pending,
+  onClick,
+  dialog,
 }: {
-  workspaceId: string
-  suspended: boolean
+  allowed: boolean
+  label: string
+  pending: boolean
+  onClick: () => void
+  dialog?: ReactNode
 }) {
-  const { allowed, label, pending, onClick, dialog } = useSuspensionAction(workspaceId, suspended)
-
   if (!allowed) {
     return null
   }
@@ -171,6 +173,16 @@ export function SuspensionActions({
   )
 }
 
+export function SuspensionActions({
+  workspaceId,
+  suspended,
+}: {
+  workspaceId: string
+  suspended: boolean
+}) {
+  return <ActionButton {...useSuspensionAction(workspaceId, suspended)} />
+}
+
 // Exempt a Workspace from the abuse detector, or police it again (ADR 0026). An exempt
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
 function useExemptionAction(workspaceId: string, exempt: boolean) {
@@ -179,69 +191,53 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
   const { t } = useTranslation()
   const ask = useConfirmation()
   const can = useStaffAccess()
+  const copy = exempt
+    ? {
+        done: t(($) => $.console.workspace.abuse.unexemptDone),
+        button: t(($) => $.console.workspace.abuse.unexemptButton),
+        title: t(($) => $.console.workspace.abuse.unexemptTitle),
+        description: t(($) => $.console.workspace.abuse.unexemptDescription),
+      }
+    : {
+        done: t(($) => $.console.workspace.abuse.exemptDone),
+        button: t(($) => $.console.workspace.abuse.exemptButton),
+        title: t(($) => $.console.workspace.abuse.exemptTitle),
+        description: t(($) => $.console.workspace.abuse.exemptDescription),
+      }
   const notifyUnchanged = useChangeNotice(
-    exempt
-      ? t(($) => $.console.workspace.abuse.unexemptDone)
-      : t(($) => $.console.workspace.abuse.exemptDone),
+    copy.done,
     t(($) => $.console.workspace.abuse.unchanged),
   )
-  const exemptMutation = useStaffWorkspacesExempt({
+  const options = {
     mutation: {
       onSuccess: notifyUnchanged,
-      onError: (error) =>
+      onError: (error: unknown) =>
         actionFeedback.error(
           error,
           t(($) => $.console.workspace.abuse.error),
         ),
     },
-  })
-  const unexemptMutation = useStaffWorkspacesUnexempt({
-    mutation: {
-      onSuccess: notifyUnchanged,
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.console.workspace.abuse.error),
-        ),
-    },
-  })
+  }
+  const exemptMutation = useStaffWorkspacesExempt(options)
+  const unexemptMutation = useStaffWorkspacesUnexempt(options)
   const mutation = exempt ? unexemptMutation : exemptMutation
-  const label = exempt
-    ? t(($) => $.console.workspace.abuse.unexemptButton)
-    : t(($) => $.console.workspace.abuse.exemptButton)
 
   return {
     allowed: can(StaffPermission.workspace_abusewrite),
-    label,
+    label: copy.button,
     pending: mutation.isPending,
     onClick: () =>
       ask({
-        title: exempt
-          ? t(($) => $.console.workspace.abuse.unexemptTitle)
-          : t(($) => $.console.workspace.abuse.exemptTitle),
-        description: exempt
-          ? t(($) => $.console.workspace.abuse.unexemptDescription)
-          : t(($) => $.console.workspace.abuse.exemptDescription),
-        confirmLabel: label,
+        title: copy.title,
+        description: copy.description,
+        confirmLabel: copy.button,
         onConfirm: () => mutation.mutate({ workspaceId }),
       }),
   }
 }
 
 export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; exempt: boolean }) {
-  const { allowed, label, pending, onClick } = useExemptionAction(workspaceId, exempt)
-
-  if (!allowed) {
-    return null
-  }
-
-  return (
-    <Group mt="md">
-      <Button variant="default" loading={pending} onClick={onClick}>
-        {label}
-      </Button>
-    </Group>
-  )
+  return <ActionButton {...useExemptionAction(workspaceId, exempt)} />
 }
 
 export function WorkspaceActionsMenu({

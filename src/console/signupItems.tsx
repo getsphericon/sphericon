@@ -1,4 +1,4 @@
-import { ActionIcon, Badge, Button, EmptyState, Group, Stack, Text } from '@mantine/core'
+import { ActionIcon, Badge, EmptyState, Group, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -14,6 +14,7 @@ import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
+import { FormActions } from '../forms/FormActions.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -152,11 +153,7 @@ function AddItemForm({ onClose }: { onClose: (options: { replace: boolean }) => 
             )}
           </form.AppField>
         ) : null}
-        <Group justify="flex-end">
-          <Button type="submit" loading={pending}>
-            {t(($) => $.console.signupItems.add.submit)}
-          </Button>
-        </Group>
+        <FormActions submitLabel={t(($) => $.console.signupItems.add.submit)} loading={pending} />
       </Stack>
       <form.AppForm>
         <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />

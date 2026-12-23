@@ -266,7 +266,6 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
   async function save(body: typeof form.state.values) {
     await mutation.mutateAsync({ signUpItemId: item.id, data: body })
   }
-  const markdown = useSelector(form.store, (state) => state.values.draft)
   // isDirty stays once the text changed, even when it is typed back; this follows the values.
   const unsaved = useSelector(form.store, (state) => !state.isDefaultValue)
 
@@ -293,7 +292,9 @@ function DraftEditor({ item }: { item: StaffSignupItemResource }) {
             </Tabs.Panel>
             <Tabs.Panel value="preview" pt="sm">
               <Card withBorder padding="lg">
-                <LegalMarkdown markdown={markdown} />
+                <form.Subscribe selector={(state) => state.values.draft}>
+                  {(markdown) => <LegalMarkdown markdown={markdown} />}
+                </form.Subscribe>
               </Card>
             </Tabs.Panel>
           </Tabs>

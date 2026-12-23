@@ -13,7 +13,6 @@ import type {
   StaffLegalDocumentDraftInput,
   StaffLegalDocumentPublishInput,
 } from '../generated/staff-orval/models.ts'
-import { getStaffMeGetMockHandler } from '../generated/staff-orval/staff-member/staff-member.msw.ts'
 import {
   getStaffSignUpItemsGetMockHandler,
   getStaffSignUpItemsListVersionsMockHandler,
@@ -58,13 +57,7 @@ async function renderList(initialPath = LIST.initialPath) {
 }
 
 beforeEach(() => {
-  worker.use(
-    getStaffMeGetMockHandler({
-      id: testId(1),
-      email: 'staff@sphericon.test',
-      permissions: Object.values(StaffPermission),
-    }),
-  )
+  worker.use(signedInStaff())
 })
 
 function item(over: Partial<StaffSignupItemResource> = {}): StaffSignupItemResource {

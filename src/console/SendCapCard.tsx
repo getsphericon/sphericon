@@ -133,7 +133,7 @@ export function SendCapCard<
             )}
           </Group>
           <Modal opened={opened} onClose={close} title={copy.formTitle}>
-            <SaveForm
+            <SaveSendCap
               perDay={perDay ?? null}
               copy={copy}
               save={save}
@@ -147,7 +147,7 @@ export function SendCapCard<
   )
 }
 
-function SaveForm<TSave extends Change, TSaveError, TSaveVars, TSaveCtx>({
+function SaveSendCap<TSave extends Change, TSaveError, TSaveVars, TSaveCtx>({
   perDay,
   copy,
   save,

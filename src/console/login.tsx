@@ -20,6 +20,7 @@ import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
+import { FormActions } from '../forms/FormActions.tsx'
 import { placeRefusals, refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -62,13 +63,12 @@ export function ConsoleLoginPage() {
         refusedBy(formApi, logIn(value)),
     },
   })
-  const [step, setStep] = useState<CodeStep | null>(null)
-  const [expired, setExpired] = useState(false)
+  // 'expired' is the password step again, saying why.
+  const [step, setStep] = useState<CodeStep | 'expired' | null>(null)
   const loginMutation = useStaffSessionCreate({
     mutation: {
       onSuccess: (result: StaffLoginResult) => {
         form.setFieldValue('password', '', { dontValidate: true })
-        setExpired(false)
         setStep({
           challenge: result.challenge,
           enrolment: result.enrolment,
@@ -91,15 +91,12 @@ export function ConsoleLoginPage() {
     await loginMutation.mutateAsync({ data: body })
   }
 
-  if (step) {
+  if (step && step !== 'expired') {
     return (
       <StaffCodeStep
         step={step}
         startOver={() => setStep(null)}
-        onExpire={() => {
-          setStep(null)
-          setExpired(true)
-        }}
+        onExpire={() => setStep('expired')}
       />
     )
   }
@@ -107,7 +104,7 @@ export function ConsoleLoginPage() {
   return (
     <CenteredLayout maw={400}>
       <PageHeader title={t(($) => $.console.login.title)} />
-      {expired && (
+      {step === 'expired' && (
         <Alert role="alert" color="yellow">
           {t(($) => $.console.login.expired)}
         </Alert>
@@ -134,11 +131,10 @@ export function ConsoleLoginPage() {
               />
             )}
           </form.AppField>
-          <Group justify="flex-end">
-            <Button type="submit" loading={loginMutation.isPending}>
-              {t(($) => $.console.login.submitButton)}
-            </Button>
-          </Group>
+          <FormActions
+            submitLabel={t(($) => $.console.login.submitButton)}
+            loading={loginMutation.isPending}
+          />
         </Stack>
       </SaveForm>
     </CenteredLayout>

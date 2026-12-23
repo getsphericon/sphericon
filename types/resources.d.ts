@@ -2048,7 +2048,6 @@ export default interface Resources {
         },
         "suspend": {
           "button": "Suspend sending",
-          "cancel": "Cancel",
           "confirm": "Suspend sending",
           "done": "Sending suspended. The workspace owner has been notified.",
           "error": "Could not suspend the workspace",

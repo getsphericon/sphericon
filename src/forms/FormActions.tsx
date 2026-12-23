@@ -1,8 +1,8 @@
 import { Button, Group } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-// The footer of an account form in its modal: Cancel closes it, the submit button runs the step.
-// The submit button is labelled Save unless `submitLabel` says otherwise. A form shown outside a modal has nothing to cancel and no `onCancel`.
+// The footer of a form: in a modal, Cancel closes it, the submit button runs the step.
+// The submit button is labelled Save unless `submitLabel` says otherwise. A form with nothing to cancel has no `onCancel`.
 export function FormActions({
   submitLabel,
   loading,
