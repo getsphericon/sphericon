@@ -223,7 +223,7 @@ func (m *OrderHooks) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID in
 			return err
 		}
 		for position, operation := range event.Operations {
-			if operation.Outcome == storeorderprocessing.OperationPending || operation.Outcome == storeorderprocessing.OperationFailed {
+			if operation.Unfinished() {
 				event.Operations[position].Outcome = storeorderprocessing.OperationDiscarded
 			}
 		}

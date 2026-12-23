@@ -174,8 +174,8 @@ func (s eventSchemas) renderEvent(action string, variant *eventSchema) (row stri
 		canCount = canCount || use["count"]
 		canRule = canRule || use["rule"]
 	}
-	return fmt.Sprintf("%s: {Group: %q, Identity: %q, Erasure: %q, FilterKinds: map[string]string{%s}, FilterChannels: %s, AnonymousProperties: %#v, Uses: %s, ChannelUses: map[channels.Channel]map[Use]bool{%s}}",
-		valueName(action), policy.Group, policy.Identity, policy.Erasure, strings.Join(kinds, ", "), filterChannels, policy.AnonymousProperties, renderEventUses(policy.Uses), strings.Join(renderedChannels, ", ")), canCount, canRule, nil
+	return fmt.Sprintf("%s: {Erasure: %q, FilterKinds: map[string]string{%s}, FilterChannels: %s, AnonymousProperties: %#v, Uses: %s, ChannelUses: map[channels.Channel]map[Use]bool{%s}}",
+		valueName(action), policy.Erasure, strings.Join(kinds, ", "), filterChannels, policy.AnonymousProperties, renderEventUses(policy.Uses), strings.Join(renderedChannels, ", ")), canCount, canRule, nil
 }
 
 func (s eventSchemas) channels(channel *eventSchema) []string {

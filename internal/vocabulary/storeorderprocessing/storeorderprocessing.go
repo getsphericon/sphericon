@@ -66,6 +66,11 @@ const (
 	OperationDiscarded OperationOutcome = "discarded"
 )
 
+// Unfinished says the operation still needs a processing attempt: it has not run, or it failed.
+func (o Operation) Unfinished() bool {
+	return o.Outcome == OperationPending || o.Outcome == OperationFailed
+}
+
 // Plan starts an operation at Pending, except for an Order outside a stable account.
 func Plan(kind OperationKind, allowOrder bool, ignoredReason string) Operation {
 	result := Operation{Kind: kind, Outcome: OperationPending}
@@ -81,26 +86,18 @@ func Plan(kind OperationKind, allowOrder bool, ignoredReason string) Operation {
 // safeReason keeps the adapter's diagnostic to one bounded line.
 func safeReason(raw string) string {
 	const maxReasonRunes = 120
-	var reason strings.Builder
-	count := 0
-	for _, char := range strings.TrimSpace(raw) {
+	line := []rune(strings.Map(func(char rune) rune {
 		if !unicode.IsPrint(char) {
-			char = ' '
+			return ' '
 		}
-		reason.WriteRune(char)
-		count++
-		if count == maxReasonRunes {
-			break
-		}
-	}
-	return strings.TrimSpace(reason.String())
+		return char
+	}, strings.TrimSpace(raw)))
+	return strings.TrimSpace(string(line[:min(len(line), maxReasonRunes)]))
 }
 
 // Next finds the first operation that still needs a processing attempt.
 func Next(operations []Operation) int {
-	return slices.IndexFunc(operations, func(operation Operation) bool {
-		return operation.Outcome == OperationPending || operation.Outcome == OperationFailed
-	})
+	return slices.IndexFunc(operations, Operation.Unfinished)
 }
 
 // IdentifyBefore returns the preceding identity operation in the supplied delivery prefix.

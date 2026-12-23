@@ -4,14 +4,8 @@
 // leaf: the facts of the Inbound adapters, the send path and the classifiers all name it.
 package smsrefusal
 
-import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
-
 // Refusal is whom a refusal of the provider concerns, as the provider's adapter reads its error
 // code.
-//
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new refusal is added by adding
-// its constant, then following the lint errors, which name order below among the tables and
-// switches that do not list it.
 type Refusal string
 
 const (
@@ -33,18 +27,4 @@ const (
 	// Ambiguous tells nothing of whom it concerns (an unknown code): it is recorded on the message
 	// only, so a transient problem never suppresses a real person.
 	Ambiguous Refusal = "ambiguous"
-	// Transient is a failure of the provider itself (a 5xx), which a retry may get past.
-	Transient Refusal = "transient"
 )
-
-// order is every refusal.
-var order = closedset.Order[Refusal]{
-	Account: 0, Rate: 1, Destination: 2, OptedOut: 3, DeadNumber: 4, Content: 5, Ambiguous: 6, Transient: 7,
-}
-
-// All is every refusal, in the order of the closed list.
-func All() []Refusal { return order.Members() }
-
-// Parse reads s as a Refusal, the one way a received string becomes one: ok is false for a value
-// that names none.
-func Parse(s string) (Refusal, bool) { return order.Parse(s) }
