@@ -8,6 +8,8 @@ build: done
 > Amends [[0025-rate-limiting-hybrid-store-workspace-key]] (an Event over its size cap refused the whole
 > batch, before the decoder ran).
 
+> **Amended by [[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]:** an On-site form observation's time is read as an age too.
+
 ## Context
 
 The code that calls `/collect` lives on customers' sites and outlives a release (ADR 0036), so what its

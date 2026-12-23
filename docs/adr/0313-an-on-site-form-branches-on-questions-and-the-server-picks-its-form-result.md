@@ -12,6 +12,9 @@ thanks. A Quiz asks questions, leads each visitor down a path by the answers and
 Drip's, whose quizzes pick an outcome by the combination of answers, with a default and no score; the
 form and quiz builders read for it add points, partial answers and actions in the form.
 
+> **Amended by [[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]:** `reached` is
+> counted in a step rollup of its own beside the daily rollup, which gains no dimension.
+
 ## Decisions
 
 - **A form is a graph of Form steps.** A Form step that holds a Question leads to the next one by its

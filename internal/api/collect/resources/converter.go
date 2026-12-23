@@ -23,8 +23,6 @@ type Converter interface {
 
 	// goverter:enum:transform value
 	ObservationKind(source collectapi.OnsiteFormObservationKind) onsiteformdef.ObservationKind
-	// goverter:enum:transform value
-	ObservationStep(source collectapi.OnsiteFormObservationStep) onsiteformdef.Step
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source collectapi.FormResponseContext) onsiteforms.ResponseContext
 

@@ -4184,6 +4184,29 @@ func HasOnsiteFormDailyFiguresWith(preds ...predicate.OnsiteFormDailyFigures) pr
 	})
 }
 
+// HasOnsiteFormDailyStepFigures applies the HasEdge predicate on the "onsite_form_daily_step_figures" edge.
+func HasOnsiteFormDailyStepFigures() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OnsiteFormDailyStepFiguresTable, OnsiteFormDailyStepFiguresColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOnsiteFormDailyStepFiguresWith applies the HasEdge predicate on the "onsite_form_daily_step_figures" edge with a given conditions (other predicates).
+func HasOnsiteFormDailyStepFiguresWith(preds ...predicate.OnsiteFormDailyStepFigures) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newOnsiteFormDailyStepFiguresStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasRuleVersionTriggers applies the HasEdge predicate on the "rule_version_triggers" edge.
 func HasRuleVersionTriggers() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

@@ -175,6 +175,7 @@ var owners = map[string]string{
 	"OnsiteForm":                    onsiteFormsPath,
 	"OnsiteFormVersion":             onsiteFormsPath,
 	"OnsiteFormDailyFigures":        onsiteFormsPath,
+	"OnsiteFormDailyStepFigures":    onsiteFormsPath,
 	"OnsiteFormAuthor":              onsiteFormsPath,
 	"Order":                         ordersPath,
 	"OrderFact":                     ordersPath,

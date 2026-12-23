@@ -240,6 +240,9 @@ type OnsiteFormAuthor func(*sql.Selector)
 // OnsiteFormDailyFigures is the predicate function for onsiteformdailyfigures builders.
 type OnsiteFormDailyFigures func(*sql.Selector)
 
+// OnsiteFormDailyStepFigures is the predicate function for onsiteformdailystepfigures builders.
+type OnsiteFormDailyStepFigures func(*sql.Selector)
+
 // OnsiteFormVersion is the predicate function for onsiteformversion builders.
 type OnsiteFormVersion func(*sql.Selector)
 

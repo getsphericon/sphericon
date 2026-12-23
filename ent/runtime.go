@@ -82,6 +82,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -1915,6 +1916,33 @@ func init() {
 	onsiteformdailyfigures.DefaultSpam = onsiteformdailyfiguresDescSpam.Default.(int64)
 	// onsiteformdailyfigures.SpamValidator is a validator for the "spam" field. It is called by the builders before save.
 	onsiteformdailyfigures.SpamValidator = onsiteformdailyfiguresDescSpam.Validators[0].(func(int64) error)
+	onsiteformdailystepfiguresMixin := schema.OnsiteFormDailyStepFigures{}.Mixin()
+	onsiteformdailystepfiguresMixinFields0 := onsiteformdailystepfiguresMixin[0].Fields()
+	_ = onsiteformdailystepfiguresMixinFields0
+	onsiteformdailystepfiguresFields := schema.OnsiteFormDailyStepFigures{}.Fields()
+	_ = onsiteformdailystepfiguresFields
+	// onsiteformdailystepfiguresDescCreatedAt is the schema descriptor for created_at field.
+	onsiteformdailystepfiguresDescCreatedAt := onsiteformdailystepfiguresMixinFields0[0].Descriptor()
+	// onsiteformdailystepfigures.DefaultCreatedAt holds the default value on creation for the created_at field.
+	onsiteformdailystepfigures.DefaultCreatedAt = onsiteformdailystepfiguresDescCreatedAt.Default.(func() time.Time)
+	// onsiteformdailystepfiguresDescUpdatedAt is the schema descriptor for updated_at field.
+	onsiteformdailystepfiguresDescUpdatedAt := onsiteformdailystepfiguresMixinFields0[1].Descriptor()
+	// onsiteformdailystepfigures.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	onsiteformdailystepfigures.DefaultUpdatedAt = onsiteformdailystepfiguresDescUpdatedAt.Default.(func() time.Time)
+	// onsiteformdailystepfigures.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	onsiteformdailystepfigures.UpdateDefaultUpdatedAt = onsiteformdailystepfiguresDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// onsiteformdailystepfiguresDescDay is the schema descriptor for day field.
+	onsiteformdailystepfiguresDescDay := onsiteformdailystepfiguresFields[2].Descriptor()
+	// onsiteformdailystepfigures.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	onsiteformdailystepfigures.DayValidator = onsiteformdailystepfiguresDescDay.Validators[0].(func(string) error)
+	// onsiteformdailystepfiguresDescStep is the schema descriptor for step field.
+	onsiteformdailystepfiguresDescStep := onsiteformdailystepfiguresFields[4].Descriptor()
+	// onsiteformdailystepfigures.StepValidator is a validator for the "step" field. It is called by the builders before save.
+	onsiteformdailystepfigures.StepValidator = onsiteformdailystepfiguresDescStep.Validators[0].(func(string) error)
+	// onsiteformdailystepfiguresDescReached is the schema descriptor for reached field.
+	onsiteformdailystepfiguresDescReached := onsiteformdailystepfiguresFields[5].Descriptor()
+	// onsiteformdailystepfigures.ReachedValidator is a validator for the "reached" field. It is called by the builders before save.
+	onsiteformdailystepfigures.ReachedValidator = onsiteformdailystepfiguresDescReached.Validators[0].(func(int64) error)
 	onsiteformversionMixin := schema.OnsiteFormVersion{}.Mixin()
 	onsiteformversionMixinFields0 := onsiteformversionMixin[0].Fields()
 	_ = onsiteformversionMixinFields0

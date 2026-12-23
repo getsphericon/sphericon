@@ -34,24 +34,14 @@ func (c *ConverterImpl) ObservationKind(source collect.OnsiteFormObservationKind
 		onsiteformdefObservationKind = onsiteformdef.ObservationClicked
 	case collect.OnsiteFormObservationKindClosed:
 		onsiteformdefObservationKind = onsiteformdef.ObservationClosed
+	case collect.OnsiteFormObservationKindReached:
+		onsiteformdefObservationKind = onsiteformdef.ObservationReached
 	case collect.OnsiteFormObservationKindShown:
 		onsiteformdefObservationKind = onsiteformdef.ObservationShown
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefObservationKind
-}
-func (c *ConverterImpl) ObservationStep(source collect.OnsiteFormObservationStep) onsiteformdef.Step {
-	var onsiteformdefStep onsiteformdef.Step
-	switch source {
-	case collect.OnsiteFormObservationStepCapture:
-		onsiteformdefStep = onsiteformdef.StepCapture
-	case collect.OnsiteFormObservationStepSuccess:
-		onsiteformdefStep = onsiteformdef.StepSuccess
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return onsiteformdefStep
 }
 func (c *ConverterImpl) ResponseContext(source collect.FormResponseContext) onsiteforms.ResponseContext {
 	var onsiteformsResponseContext onsiteforms.ResponseContext

@@ -12,14 +12,18 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing.T) {
@@ -51,7 +55,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	require.NotEmpty(t, version)
 	observe := func(key, visitor, observation, action, step, device string) int {
 		t.Helper()
-		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":%q,"clientEventId":%q,"kind":%q,"step":%q,"device":%q,"context":{"page":"https://example.com/signup"}}`, form, version, visitor, observation, action, step, device)
+		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":%q,"clientEventId":%q,"kind":%q,"step":%q,"device":%q,"context":{"page":"https://example.com/signup"},"sentAt":"2026-01-01T00:00:00Z","occurredAt":"2026-01-01T00:00:00Z"}`, form, version, visitor, observation, action, step, device)
 		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": key}).Code
 	}
 	require.Equal(t, http.StatusBadRequest, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-a", "popup-view-a", "shown", string(onsiteformdef.StepSuccess), "mobile"))
@@ -177,7 +181,7 @@ func assertPopupReportEvents(t *testing.T, env *testhelper.TestEnv, form siteapi
 	assert.Equal(t, []string{"popup-viewer-a"}, closedVisitors)
 
 	clicked := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormClicked)
-	require.Equal(t, []string{string(collectapi.OnsiteFormObservationStepSuccess), string(collectapi.OnsiteFormObservationStepCapture)}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
+	require.Equal(t, []string{string(onsiteformdef.StepSuccess), string(onsiteformdef.StepCapture)}, lo.Map(clicked, func(ev *orchestrationevents.OnsiteFormObserved, _ int) string {
 		return fmt.Sprint(ev.Properties["step"])
 	}))
 	assert.Equal(t, "popup-viewer-b", clicked[0].VisitorID)
@@ -187,15 +191,15 @@ func assertPopupReportEvents(t *testing.T, env *testhelper.TestEnv, form siteapi
 	assert.Equal(t, replacement, clicked[1].Properties["versionId"])
 	assert.Equal(t, "desktop", clicked[1].Properties["device"])
 
-	events := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
+	submitted := testhelper.Queued[*orchestrationevents.OnsiteFormSubmitted](t, env, systemevent.OnsiteFormSubmitted)
 	require.Equal(t, []string{email, fixtures.ContactSqConfirmerAliceEmail, fixtures.ContactSqConfirmerAliceEmail},
-		lo.Map(events, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
-	assert.Equal(t, events[0].ContactID, clicked[0].ContactID)
-	assert.Equal(t, original, events[0].Properties["versionId"])
-	assert.Equal(t, original, events[1].Properties["versionId"])
-	assert.Equal(t, replacement, events[2].Properties["versionId"])
-	assert.Equal(t, "capture", events[2].Properties["step"])
-	assert.Empty(t, events[2].VisitorID)
+		lo.Map(submitted, func(ev *orchestrationevents.OnsiteFormSubmitted, _ int) string { return ev.Email }))
+	assert.Equal(t, submitted[0].ContactID, clicked[0].ContactID)
+	assert.Equal(t, original, submitted[0].Properties["versionId"])
+	assert.Equal(t, original, submitted[1].Properties["versionId"])
+	assert.Equal(t, replacement, submitted[2].Properties["versionId"])
+	assert.Equal(t, "capture", submitted[2].Properties["step"])
+	assert.Empty(t, submitted[2].VisitorID)
 }
 
 // A busy site's views neither wait on the Workspace's other work nor lose a count to each other (ADR 0326).
@@ -220,7 +224,7 @@ func TestFormObservationsAddUpWhileTheWorkspaceLockIsHeldElsewhere(t *testing.T)
 		var wg sync.WaitGroup
 		for i := range observations {
 			wg.Go(func() {
-				body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":"busy-viewer-%d","clientEventId":"busy-view-%d","kind":"shown","step":"capture","device":"desktop","context":{"page":"https://example.com/signup"}}`, form, version, i, i)
+				body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":"busy-viewer-%d","clientEventId":"busy-view-%d","kind":"shown","step":"capture","device":"desktop","context":{"page":"https://example.com/signup"},"sentAt":"2026-01-01T00:00:00Z","occurredAt":"2026-01-01T00:00:00Z"}`, form, version, i, i)
 				codes[i] = postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": fixtures.SqConfirmerCollectKey}).Code
 			})
 		}
@@ -231,4 +235,84 @@ func TestFormObservationsAddUpWhileTheWorkspaceLockIsHeldElsewhere(t *testing.T)
 	require.NoError(t, err)
 	assert.Equal(t, slices.Repeat([]int{http.StatusNoContent}, observations), codes)
 	assert.Equal(t, before+observations, views())
+}
+
+// An observation is dated by its age, and a reached Form step is counted in a rollup of its own
+// (ADR 0360).
+func TestFormObservationsAreDatedByAgeAndReachedStepsAreCountedByStep(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	// Past the fixture versions' publication by more than the ages below.
+	clock.Set(env.FixturesNow().Add(72 * time.Hour))
+	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	// Globex's fixture form holds a live version and a superseded one, both published.
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormGlobexID)
+	superseded := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormVersionGlobexSupersededID)
+	live := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormVersionGlobexLiveID)
+	// The client's clock is years ahead: only the age of what it dates counts.
+	const sentAt, twoDaysBefore, afterSent = "2030-05-05T10:00:00Z", "2030-05-03T10:00:00Z", "2030-05-06T10:00:00Z"
+	const beforePublication = "2029-01-01T10:00:00Z"
+	observe := func(version siteapi.EntityID, clientEventID, kind, step, device, occurredAt string) int {
+		t.Helper()
+		body := fmt.Sprintf(`{"formId":%q,"versionId":%q,"visitorId":"age-viewer","clientEventId":%q,"kind":%q,"step":%q,"device":%q,"sentAt":%q,"occurredAt":%q}`, form, version, clientEventID, kind, step, device, sentAt, occurredAt)
+		return postJSON(t, env, "/collect/onsite-form-observations", body, map[string]string{"x-collect-key": fixtures.GlobexCollectKey}).Code
+	}
+
+	// test writes: the observations whose counting by age and step is asserted
+	require.Equal(t, http.StatusBadRequest, observe(live, "unknown-step-reached", "reached", "plan", "desktop", sentAt))
+	require.Equal(t, http.StatusBadRequest, observe(live, "unknown-step-clicked", "clicked", "plan", "desktop", sentAt))
+	require.Equal(t, http.StatusNoContent, observe(superseded, "old-capture", "reached", "capture", "desktop", twoDaysBefore))
+	require.Equal(t, http.StatusNoContent, observe(superseded, "old-capture", "reached", "capture", "desktop", twoDaysBefore))
+	require.Equal(t, http.StatusNoContent, observe(superseded, "old-capture-again", "reached", "capture", "desktop", twoDaysBefore))
+	require.Equal(t, http.StatusNoContent, observe(live, "live-capture", "reached", "capture", "mobile", afterSent))
+	require.Equal(t, http.StatusNoContent, observe(live, "live-success", "reached", "success", "mobile", afterSent))
+	require.Equal(t, http.StatusNoContent, observe(live, "old-view", "shown", "capture", "mobile", twoDaysBefore))
+	require.Equal(t, http.StatusNoContent, observe(live, "ancient-view", "shown", "capture", "desktop", beforePublication))
+	require.Equal(t, http.StatusNoContent, observe(live, "ancient-capture", "reached", "capture", "desktop", beforePublication))
+
+	// Globex's time zone names the days.
+	ws, err := env.DB.Scoped(fixtures.GlobexID).Workspace(t.Context())
+	require.NoError(t, err)
+	zone, err := timezone.Location(ws.Timezone)
+	require.NoError(t, err)
+	version, err := env.DB.Scoped(fixtures.GlobexID).OnsiteFormVersion().Get(t.Context(), fixtures.OnsiteFormVersionGlobexLiveID)
+	require.NoError(t, err)
+	published := version.PublishedAt.UTC()
+	dayOf := func(at time.Time) string { return at.In(zone).Format(time.DateOnly) }
+	today, twoDaysAgo, publicationDay := dayOf(clock.Now()), dayOf(clock.Now().Add(-48*time.Hour)), dayOf(published)
+
+	rows, err := env.DB.Scoped(fixtures.GlobexID).OnsiteFormDailyStepFigures().Query().
+		Where(onsiteformdailystepfigures.OnsiteFormID(fixtures.OnsiteFormGlobexID),
+			onsiteformdailystepfigures.DayIn(today, twoDaysAgo, publicationDay)).
+		Order(onsiteformdailystepfigures.ByVersionID(), onsiteformdailystepfigures.ByDevice(), onsiteformdailystepfigures.ByStep()).All(t.Context())
+	require.NoError(t, err)
+	type stepCount struct {
+		Version           int64
+		Day, Device, Step string
+		Reached           int64
+	}
+	assert.Equal(t, []stepCount{
+		{Version: fixtures.OnsiteFormVersionGlobexLiveID, Day: publicationDay, Device: "desktop", Step: "capture", Reached: 1},
+		{Version: fixtures.OnsiteFormVersionGlobexLiveID, Day: today, Device: "mobile", Step: "capture", Reached: 1},
+		{Version: fixtures.OnsiteFormVersionGlobexLiveID, Day: today, Device: "mobile", Step: "success", Reached: 1},
+		{Version: fixtures.OnsiteFormVersionGlobexSupersededID, Day: twoDaysAgo, Device: "desktop", Step: "capture", Reached: 2},
+	}, lo.Map(rows, func(row *ent.OnsiteFormDailyStepFigures, _ int) stepCount {
+		return stepCount{Version: row.VersionID, Day: row.Day, Device: string(row.Device), Step: row.Step, Reached: row.Reached}
+	}))
+
+	report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), OnsiteFormID: form,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.OnsiteFormFigures{Views: 2, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.0))}, report.Totals)
+	day, found := lo.Find(report.Daily, func(day siteapi.OnsiteFormReportDay) bool { return day.Day == twoDaysAgo })
+	require.True(t, found)
+	assert.EqualValues(t, 1, day.Views)
+	// The views are the only System events, dated by their age and no earlier than the publication.
+	queued := env.QueuedEnvelopes(t)
+	assert.Equal(t, []string{systemevent.OnsiteFormShown, systemevent.OnsiteFormShown},
+		lo.Map(queued, func(e events.Envelope, _ int) string { return e.Name }))
+	shown := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormShown)
+	assert.Equal(t, []time.Time{clock.Now().Add(-48 * time.Hour).UTC(), published},
+		lo.Map(shown, func(ev *orchestrationevents.OnsiteFormObserved, _ int) time.Time { return ev.OccurredAt.UTC() }))
 }

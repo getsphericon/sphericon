@@ -1,7 +1,7 @@
 import ky, { HTTPError } from 'ky'
 
 import { getSphericonCollectAPI } from './generated/collect/client.ts'
-import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
+import type { CollectEventInput } from './generated/collect/models.ts'
 import type { TrackerConfig } from './index.ts'
 
 /** What sent the request, for the Instance. Raise the version with any change to what the tracker sends. */
@@ -34,13 +34,13 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
     },
   })
   const once = deliver.extend({ retry: 0 })
-  const { collectEventsCreate } = getSphericonCollectAPI(
+  // What the server dates by its age says anew when each attempt leaves.
+  const { collectEventsCreate, collectOnsiteFormObservationsCreate } = getSphericonCollectAPI(
     retrying.extend({
       hooks: { beforeRetry: [({ request, options }) => sentNow(request, options.body)] },
     }),
   )
-  const { collectOnsiteFormObservationsCreate, collectIdentifyCreate } =
-    getSphericonCollectAPI(retrying)
+  const { collectIdentifyCreate } = getSphericonCollectAPI(retrying)
   const {
     collectIdentifyCreate: collectIdentifyOnce,
     collectLinkIdentitiesCreate,
@@ -56,13 +56,13 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
   }
 }
 
-// The server reads the age of an Event against sentAt, so an attempt that waited says when it left.
+// The server reads the age of what a request reports against sentAt, so an attempt that waited says when it left.
 // The generated client sends its body as JSON text.
 function sentNow(request: Request, body: unknown): Request {
-  const batch: CollectEventsInput = JSON.parse(String(body))
+  const sent: { sentAt: string } = JSON.parse(String(body))
   return new Request(request, {
     method: 'POST',
-    body: JSON.stringify({ ...batch, sentAt: new Date().toISOString() }),
+    body: JSON.stringify({ ...sent, sentAt: new Date().toISOString() }),
   })
 }
 

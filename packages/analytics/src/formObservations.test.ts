@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { formDisplayHandler, stubPointer } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
+import type { OnsiteFormObservationInput } from './generated/collect/models.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
 
 test('counts a phone popup when its Teaser opens, and counts Escape as a dismissal', async () => {
@@ -16,7 +17,7 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
   const refresh = vi.fn<(cache: RequestCache) => Response>(() =>
     HttpResponse.json({ requireTrackerConsent: true, forms }, { headers: { Age: '59' } }),
   )
-  const observed: unknown[] = []
+  const observed: OnsiteFormObservationInput[] = []
   worker.use(
     http.get('/forms/config', ({ request }) => refresh(request.cache)),
     formDisplayHandler,
@@ -28,10 +29,13 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
         content: formTestDocument('Phone signup'),
       })
     }),
-    http.post('/collect/onsite-form-observations', async ({ request }) => {
-      observed.push(await request.json())
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.post<never, OnsiteFormObservationInput>(
+      '/collect/onsite-form-observations',
+      async ({ request }) => {
+        observed.push(await request.json())
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
 
   initTracking({ collectKey: 'ck_phone_popup_observations', baseUrl: location.origin })
@@ -71,11 +75,16 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
     clientEventId: expect.any(String),
     step: 'capture',
     device: 'mobile',
+    library: { name: '@sphericon/analytics', version: '1' },
+    occurredAt: expect.any(String),
+    sentAt: expect.any(String),
   }
+  // `shown` and `reached` leave together and arrive in either order.
   await vi.waitFor(() =>
-    expect(observed).toEqual([
-      expect.objectContaining({ ...observation, kind: 'shown' }),
+    expect(observed.toSorted((a, b) => a.kind.localeCompare(b.kind))).toEqual([
       expect.objectContaining({ ...observation, kind: 'closed' }),
+      expect.objectContaining({ ...observation, kind: 'reached' }),
+      expect.objectContaining({ ...observation, kind: 'shown' }),
     ]),
   )
   await expect.element(teaser).not.toBeInTheDocument()

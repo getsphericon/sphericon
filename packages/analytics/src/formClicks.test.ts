@@ -72,20 +72,22 @@ test('tracks keyboard and pointer activation of URL buttons on both steps withou
   await dialog.getByRole('link', { name: 'Next offer' }).click()
   await expect.poll(() => location.hash).toBe('#popup-next')
 
-  const expected = {
-    kind: 'clicked',
+  const observation = {
     formId: '51',
     versionId: '82',
     device: expect.stringMatching(/^(desktop|mobile)$/),
     visitorId: expect.any(String),
     clientEventId: expect.any(String),
+    occurredAt: expect.any(String),
+    sentAt: expect.any(String),
   }
-  // Network retries reuse the original ID, so compare distinct observations.
+  // Network retries reuse the original ID, so compare distinct observations. Consent came after the
+  // form opened, so neither it nor any step reached is reported.
   await expect
     .poll(() => [...new Map(observations.map((item) => [item.clientEventId, item])).values()])
     .toEqual([
-      expect.objectContaining({ ...expected, step: 'capture' }),
-      expect.objectContaining({ ...expected, step: 'success' }),
+      expect.objectContaining({ ...observation, kind: 'clicked', step: 'capture' }),
+      expect.objectContaining({ ...observation, kind: 'clicked', step: 'success' }),
     ])
   setTrackerConsent('denied')
 })

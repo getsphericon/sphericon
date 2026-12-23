@@ -13395,6 +13395,10 @@ const (
 	OnsiteFormBrightpathGuideID = 20002
 	// OnsiteFormBrightpathGuideName is from fixtures/onsite_forms.
 	OnsiteFormBrightpathGuideName = "Free study guide"
+	// OnsiteFormGlobexID is from fixtures/onsite_forms.
+	OnsiteFormGlobexID = 985002
+	// OnsiteFormGlobexName is from fixtures/onsite_forms.
+	OnsiteFormGlobexName = "Globex newsletter"
 	// OnsiteFormSqConfirmerAnonymousID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerAnonymousID = 974034
 	// OnsiteFormSqConfirmerAnonymousName is from fixtures/onsite_forms.
@@ -13423,6 +13427,10 @@ const (
 	OnsiteFormSqConfirmerSignupID = 974030
 	// OnsiteFormSqConfirmerSignupName is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerSignupName = "Signup without tracking consent"
+	// OnsiteFormVersionGlobexLiveID is from fixtures/onsite_form_versions.
+	OnsiteFormVersionGlobexLiveID = 985002
+	// OnsiteFormVersionGlobexSupersededID is from fixtures/onsite_form_versions.
+	OnsiteFormVersionGlobexSupersededID = 985003
 	// OperatorNewsCurrentID is from fixtures/legal_document_versions.
 	OperatorNewsCurrentID = 3
 	// OperatorNewsCurrentLabel is from fixtures/legal_document_versions.

@@ -1,6 +1,8 @@
 import { FormBlockUrlMaxLength } from './formBlockBounds.gen.ts'
 
-export { OnsiteFormObservationStep as FormStep } from './generated/collect/models.ts'
+// The ids of the Form steps: until the content is a graph of steps, every version holds exactly two.
+export const FormStep = { capture: 'capture', success: 'success' } as const
+export type FormStep = (typeof FormStep)[keyof typeof FormStep]
 
 interface Leaf<Type extends string, Props> {
   type: Type

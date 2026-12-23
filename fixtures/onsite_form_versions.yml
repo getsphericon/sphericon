@@ -58,7 +58,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-- id: 985002
+- id: 985002 # fixture: OnsiteFormVersionGlobexLive
   onsite_form_id: 985002
   version: 2
   publication_state: live
@@ -76,7 +76,7 @@
   workspace_id: 2
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-- id: 985003
+- id: 985003 # fixture: OnsiteFormVersionGlobexSuperseded
   onsite_form_id: 985002
   version: 1
   publication_state: superseded

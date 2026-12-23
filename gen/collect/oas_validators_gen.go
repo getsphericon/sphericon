@@ -907,8 +907,20 @@ func (s *OnsiteFormObservationInput) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Step.Validate(); err != nil {
-			return err
+		if err := (validate.String{
+			MinLength:     1,
+			MinLengthSet:  true,
+			MaxLength:     64,
+			MaxLengthSet:  true,
+			Email:         false,
+			Hostname:      false,
+			Regex:         nil,
+			MinNumeric:    0,
+			MinNumericSet: false,
+			MaxNumeric:    0,
+			MaxNumericSet: false,
+		}).Validate(string(s.Step)); err != nil {
+			return errors.Wrap(err, "string")
 		}
 		return nil
 	}(); err != nil {
@@ -946,6 +958,24 @@ func (s *OnsiteFormObservationInput) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if value, ok := s.Library.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "library",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -960,16 +990,7 @@ func (s OnsiteFormObservationKind) Validate() error {
 		return nil
 	case "clicked":
 		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s OnsiteFormObservationStep) Validate() error {
-	switch s {
-	case "capture":
-		return nil
-	case "success":
+	case "reached":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

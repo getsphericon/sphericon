@@ -306,6 +306,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("onsite_forms", OnsiteForm.Type),
 		edge.To("onsite_form_versions", OnsiteFormVersion.Type),
 		edge.To("onsite_form_daily_figures", OnsiteFormDailyFigures.Type),
+		edge.To("onsite_form_daily_step_figures", OnsiteFormDailyStepFigures.Type),
 		edge.To("rule_version_triggers", RuleVersionTrigger.Type),
 		edge.To("rule_firings", RuleFiring.Type),
 		edge.To("attention_items", AttentionItem.Type).Annotations(entsql.OnDelete(entsql.Cascade)),

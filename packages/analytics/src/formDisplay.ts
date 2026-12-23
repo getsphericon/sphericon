@@ -1,10 +1,12 @@
 import { v4 as uuid } from 'uuid'
 
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
+import { LIBRARY } from './collectClient.ts'
 import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
 import { formClient } from './formClient.ts'
 import { loadFormContent } from './formContent.ts'
+import type { FormStep } from './formDocument.ts'
 import { createFormHistory } from './formHistory.ts'
 import type { Visit } from './formHistory.ts'
 import { renderForm } from './formPopup.ts'
@@ -329,17 +331,15 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         }
       }
       const device = desktop.matches ? 'desktop' : 'mobile'
-      const observe = (
-        kind: OnsiteFormObservationInput['kind'],
-        step: OnsiteFormObservationInput['step'] = 'capture',
-      ) => {
+      const observe = (kind: OnsiteFormObservationInput['kind'], step: FormStep = 'capture') => {
         if (preview) {
-          return
+          return false
         }
         const tracker = context.tracker()
         if (!tracker) {
-          return
+          return false
         }
+        const occurredAt = new Date().toISOString()
         // Keep the original ID on transport retries and cancel them on consent withdrawal.
         void tracker.client
           .collectOnsiteFormObservationsCreate(
@@ -352,11 +352,17 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
               clientEventId: uuid(),
               visitorId: tracker.visitorId,
               context: getResponseContext(),
+              occurredAt,
+              sentAt: occurredAt,
+              library: LIBRARY,
             },
             { signal: tracker.requests.signal },
           )
           .catch(() => undefined)
+        return true
       }
+      // A funnel holds no more results than starts: the success step is reported after a reported start.
+      let reportedStart = false
       const dialog = renderForm(
         content,
         {
@@ -371,7 +377,10 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
             Date.now() < expiresAt &&
             forms.some(({ version }) => version === selected.version) &&
             stillEligible(selected, slot, preview),
-          onOpen: () => observe('shown'),
+          onOpen: () => {
+            observe('shown')
+            reportedStart = observe('reached')
+          },
         },
         preview
           ? { preview: true }
@@ -383,9 +392,15 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
               device,
               getVisitorId,
               getResponseContext,
-              onClick: (step) => observe('clicked', step),
+              onClick: (step) => {
+                observe('clicked', step)
+              },
               onComplete: () => {
                 submitted = true
+                // A form closed while it was sending never shows the success step.
+                if (reportedStart && dialog.isConnected) {
+                  observe('reached', 'success')
+                }
                 history.record(selected.id, true, visitStartedAt())
                 audience.invalidate()
                 if (Date.now() < expiresAt) {

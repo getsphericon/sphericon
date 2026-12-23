@@ -64,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -341,6 +342,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).Notify, notify.IDIn),
 		stepOf((*ent.Scoped).OnsiteFormAuthor, onsiteformauthor.IDIn),
 		stepOf((*ent.Scoped).OnsiteFormDailyFigures, onsiteformdailyfigures.IDIn),
+		stepOf((*ent.Scoped).OnsiteFormDailyStepFigures, onsiteformdailystepfigures.IDIn),
 		stepOf((*ent.Scoped).OnsiteFormVersion, onsiteformversion.IDIn),
 		keptStepOf((*ent.Scoped).OnsiteForm, (*ent.OnsiteFormScoped).QueryWithArchived, (*ent.OnsiteFormScoped).Purge, onsiteform.IDIn),
 		stepOf((*ent.Scoped).RuleFiring, rulefiring.IDIn),

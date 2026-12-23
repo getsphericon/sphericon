@@ -90,6 +90,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformauthor"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/orderfact"
@@ -284,6 +285,7 @@ func checkColumn(t, c string) error {
 			onsiteform.Table:                    onsiteform.ValidColumn,
 			onsiteformauthor.Table:              onsiteformauthor.ValidColumn,
 			onsiteformdailyfigures.Table:        onsiteformdailyfigures.ValidColumn,
+			onsiteformdailystepfigures.Table:    onsiteformdailystepfigures.ValidColumn,
 			onsiteformversion.Table:             onsiteformversion.ValidColumn,
 			order.Table:                         order.ValidColumn,
 			orderfact.Table:                     orderfact.ValidColumn,

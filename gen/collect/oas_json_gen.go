@@ -2244,7 +2244,7 @@ func (s *OnsiteFormObservationInput) encodeFields(e *jx.Encoder) {
 	}
 	{
 		e.FieldStart("step")
-		s.Step.Encode(e)
+		e.Str(s.Step)
 	}
 	{
 		e.FieldStart("device")
@@ -2256,17 +2256,34 @@ func (s *OnsiteFormObservationInput) encodeFields(e *jx.Encoder) {
 			s.Context.Encode(e)
 		}
 	}
+	{
+		if s.Library.Set {
+			e.FieldStart("library")
+			s.Library.Encode(e)
+		}
+	}
+	{
+		e.FieldStart("sentAt")
+		s.SentAt.Encode(e)
+	}
+	{
+		e.FieldStart("occurredAt")
+		s.OccurredAt.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfOnsiteFormObservationInput = [8]string{
-	0: "formId",
-	1: "versionId",
-	2: "visitorId",
-	3: "clientEventId",
-	4: "kind",
-	5: "step",
-	6: "device",
-	7: "context",
+var jsonFieldsNameOfOnsiteFormObservationInput = [11]string{
+	0:  "formId",
+	1:  "versionId",
+	2:  "visitorId",
+	3:  "clientEventId",
+	4:  "kind",
+	5:  "step",
+	6:  "device",
+	7:  "context",
+	8:  "library",
+	9:  "sentAt",
+	10: "occurredAt",
 }
 
 // Decode decodes OnsiteFormObservationInput from json.
@@ -2274,7 +2291,7 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode OnsiteFormObservationInput to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -2333,7 +2350,9 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 		case "step":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
-				if err := s.Step.Decode(d); err != nil {
+				v, err := d.Str()
+				s.Step = string(v)
+				if err != nil {
 					return err
 				}
 				return nil
@@ -2360,6 +2379,36 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"context\"")
 			}
+		case "library":
+			if err := func() error {
+				s.Library.Reset()
+				if err := s.Library.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"library\"")
+			}
+		case "sentAt":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.SentAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sentAt\"")
+			}
+		case "occurredAt":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.OccurredAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"occurredAt\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -2369,8 +2418,9 @@ func (s *OnsiteFormObservationInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b01111111,
+		0b00000110,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -2438,6 +2488,8 @@ func (s *OnsiteFormObservationKind) Decode(d *jx.Decoder) error {
 		*s = OnsiteFormObservationKindClosed
 	case OnsiteFormObservationKindClicked:
 		*s = OnsiteFormObservationKindClicked
+	case OnsiteFormObservationKindReached:
+		*s = OnsiteFormObservationKindReached
 	default:
 		*s = OnsiteFormObservationKind(v)
 	}
@@ -2454,46 +2506,6 @@ func (s OnsiteFormObservationKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OnsiteFormObservationKind) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes OnsiteFormObservationStep as json.
-func (s OnsiteFormObservationStep) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes OnsiteFormObservationStep from json.
-func (s *OnsiteFormObservationStep) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode OnsiteFormObservationStep to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch OnsiteFormObservationStep(v) {
-	case OnsiteFormObservationStepCapture:
-		*s = OnsiteFormObservationStepCapture
-	case OnsiteFormObservationStepSuccess:
-		*s = OnsiteFormObservationStepSuccess
-	default:
-		*s = OnsiteFormObservationStep(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s OnsiteFormObservationStep) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *OnsiteFormObservationStep) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

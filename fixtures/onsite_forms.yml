@@ -41,7 +41,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
-- id: 985002
+- id: 985002 # fixture: OnsiteFormGlobex
   name: Globex newsletter
   format: popup
   revision: 4

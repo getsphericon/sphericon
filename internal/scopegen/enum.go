@@ -58,7 +58,6 @@ func (e Enum) Decls(doc Document) (string, error) {
 var FormObservations = Table{
 	Spec: "openapi/collect.openapi.json", Out: "internal/vocabulary/onsiteformdef/observations_gen.go", Package: "onsiteformdef",
 	Decls: joined(
-		Enum{Schema: "OnsiteFormObservationStep", Type: "Step", Prefix: "Step"},
 		Enum{Schema: "OnsiteFormObservationKind", Type: "ObservationKind", Prefix: "Observation"},
 	),
 }
