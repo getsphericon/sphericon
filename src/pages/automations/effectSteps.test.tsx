@@ -25,6 +25,7 @@ import {
 } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { answerOf } from '../../test/answers.ts'
 import {
+  addAtEnd,
   draftAutomation,
   nodeButton,
   panelOf,
@@ -32,12 +33,18 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { liveAutomation, page as pageOf, stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  liveAutomation,
+  page as pageOf,
+  stepId,
+  testId,
+  TIMESTAMPS,
+  UUID,
+} from '../../test/payloads.ts'
 
 // The canvas edits Set field, Enroll and Notify (ADR 0125): each is a node inserted on an edge, with
 // its form in the side panel.
 
-const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 const anyId = expect.stringMatching(UUID)
 
 const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
@@ -152,9 +159,7 @@ test('a Set field inserted on an edge, its Custom field and literal set in its p
 test('the Set field form offers the input of its field type, a clear and the event as a source', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
-  const panel = panelOf(screen, 'Set a field')
+  const panel = await addAtEnd(screen, 'Set a field')
   await panel.getByRole('combobox', { name: 'Custom field' }).click()
   await expect.element(screen.getByRole('option', { name: 'On trial' })).toBeInTheDocument()
   await screen.getByRole('option', { name: 'On trial' }).click()
@@ -185,9 +190,7 @@ test('the Set field form offers the input of its field type, a clear and the eve
 test('a Set field clears its Custom field', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
-  const panel = panelOf(screen, 'Set a field')
+  const panel = await addAtEnd(screen, 'Set a field')
   await panel.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'Plan' }).click()
   await panel.getByRole('combobox', { name: 'Write' }).click()
@@ -203,9 +206,7 @@ test('a Set field clears its Custom field', async () => {
 test('an Enroll saves an eligible Automation from the suggestions', async () => {
   const { screen, saved } = await editing()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Enroll in an automation' }).click()
-  const panel = panelOf(screen, 'Enroll in an automation')
+  const panel = await addAtEnd(screen, 'Enroll in an automation')
   await panel.getByRole('combobox', { name: 'Automation' }).click()
   await expect.element(screen.getByRole('option', { name: 'Nurture flow' })).toBeInTheDocument()
   await expect.element(screen.getByRole('option', { name: 'Welcome flow' })).not.toBeInTheDocument()
@@ -267,9 +268,7 @@ test('an Enroll searches suggestions and keeps an archived target across searche
 test('a Notify names Members and a text with merge tags, and saves the Step', async () => {
   const { screen, saved } = await editing()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Notify the team' }).click()
-  const panel = panelOf(screen, 'Notify the team')
+  const panel = await addAtEnd(screen, 'Notify the team')
   await panel.getByRole('combobox', { name: 'Members to notify' }).click()
   await screen.getByRole('option', { name: 'Ann (ann@example.com)' }).click()
   await panel.getByRole('textbox', { name: 'Text' }).fill('Call: ')
@@ -291,8 +290,7 @@ test('a Notify names Members and a text with merge tags, and saves the Step', as
 test('a Notify without a Member shows its error on its node and in its panel, and is not saved', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Notify the team' }).click()
+  await addAtEnd(screen, 'Notify the team')
   await save(screen)
 
   await expect.element(nodeButton(screen, 'Notify the team', 'is required')).toBeVisible()
@@ -334,12 +332,24 @@ const COUPON: AutomationStep = {
   hasSecret: false,
 }
 
+// A Wait for event whose Event the Steps after it may read.
+const PURCHASE: AutomationStep = {
+  id: stepId(50),
+  type: 'wait_for_event',
+  name: 'purchase',
+  timeoutSeconds: 86_400,
+  awaits: {
+    kind: 'event',
+    matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
+  },
+  arrived: { id: stepId(51), steps: [] },
+  timedOut: { id: stepId(52), steps: [] },
+}
+
 test('a Set field offers the response of an HTTP step before it as a source and saves it', async () => {
   const { screen, saved } = await editing([COUPON])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
-  const panel = panelOf(screen, 'Set a field')
+  const panel = await addAtEnd(screen, 'Set a field')
   await panel.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'Plan' }).click()
   await panel.getByRole('combobox', { name: 'Write' }).click()
@@ -374,33 +384,17 @@ test('a Notify offers the status of an HTTP step before it, and none of one afte
     .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'first_name' }).click()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Notify the team' }).click()
-  await screen
-    .getByRole('region', { name: 'Notify the team' })
+  await addAtEnd(screen, 'Notify the team')
+  await panelOf(screen, 'Notify the team')
     .getByRole('button', { name: 'Insert a merge tag' })
     .click()
   await expect.element(screen.getByRole('menuitem', { name: 'http.coupon.status' })).toBeVisible()
 })
 
 test('a Set field and a Notify offer the Event a Wait for event before them received', async () => {
-  const purchase: AutomationStep = {
-    id: stepId(50),
-    type: 'wait_for_event',
-    name: 'purchase',
-    timeoutSeconds: 86_400,
-    awaits: {
-      kind: 'event',
-      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
-    },
-    arrived: { id: stepId(51), steps: [] },
-    timedOut: { id: stepId(52), steps: [] },
-  }
-  const { screen, saved } = await editing([purchase])
+  const { screen, saved } = await editing([PURCHASE])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Set a field' }).click()
-  const panel = panelOf(screen, 'Set a field')
+  const panel = await addAtEnd(screen, 'Set a field')
   await panel.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'Plan' }).click()
   await panel.getByRole('combobox', { name: 'Write' }).click()
@@ -424,24 +418,12 @@ test('a Set field and a Notify offer the Event a Wait for event before them rece
 })
 
 test("a Set field reading a Wait for event's Event that a path skips shows the warning", async () => {
-  const purchase: AutomationStep = {
-    id: stepId(50),
-    type: 'wait_for_event',
-    name: 'purchase',
-    timeoutSeconds: 86_400,
-    awaits: {
-      kind: 'event',
-      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
-    },
-    arrived: { id: stepId(51), steps: [] },
-    timedOut: { id: stepId(52), steps: [] },
-  }
   const split: AutomationStep = {
     id: stepId(53),
     type: 'split',
     conversionWindowDays: 7,
     paths: [
-      { id: stepId(54), weight: 50, steps: [purchase] },
+      { id: stepId(54), weight: 50, steps: [PURCHASE] },
       { id: stepId(55), weight: 50, steps: [] },
     ],
   }
@@ -461,9 +443,7 @@ test("a Set field reading a Wait for event's Event that a path skips shows the w
 test('a Record opt-out names a Channel and the Automation it leaves, and saves the Step', async () => {
   const { screen, saved } = await editing()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
-  const panel = panelOf(screen, 'Record opt-out')
+  const panel = await addAtEnd(screen, 'Record opt-out')
   await panel.getByRole('combobox', { name: 'Leaves' }).click()
   await screen.getByRole('option', { name: 'One automation' }).click()
   await panel.getByRole('combobox', { name: 'Automation' }).click()
@@ -503,9 +483,7 @@ test('a Record opt-out of SMS leaves everything alone and a stored one opens as 
 test('a Record opt-out names a Topic on email and saves the Step with it', async () => {
   const { screen, saved } = await editing()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
-  const panel = panelOf(screen, 'Record opt-out')
+  const panel = await addAtEnd(screen, 'Record opt-out')
   await panel.getByRole('combobox', { name: 'Leaves' }).click()
   await screen.getByRole('option', { name: 'One topic' }).click()
   await panel.getByRole('combobox', { name: 'Topic' }).click()
@@ -529,9 +507,7 @@ test('a Record opt-out names a Topic on email and saves the Step with it', async
 test('a Record opt-out without its Topic names the field on its node, and is not saved', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Record opt-out' }).click()
-  const panel = panelOf(screen, 'Record opt-out')
+  const panel = await addAtEnd(screen, 'Record opt-out')
   await panel.getByRole('combobox', { name: 'Leaves' }).click()
   await screen.getByRole('option', { name: 'One topic' }).click()
   await save(screen)

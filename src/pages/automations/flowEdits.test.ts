@@ -1,12 +1,15 @@
 import { expect, test } from 'vitest'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
-import type {
-  AutomationStep,
-  AutomationVersion,
-  BranchCondition,
-} from '../../generated/site-orval/models.ts'
-import { stepId, DEFAULT_FOOTER, DEFAULT_STYLE } from '../../test/payloads.ts'
+import type { AutomationStep, BranchCondition } from '../../generated/site-orval/models.ts'
+import {
+  stepId,
+  DEFAULT_FOOTER,
+  DEFAULT_STYLE,
+  automationVersion,
+  and,
+  UUID,
+} from '../../test/payloads.ts'
 import { flowOf, forkPaths, pathInputOf } from './definition.ts'
 import type { BranchStep, Flow } from './definition.ts'
 import {
@@ -25,28 +28,11 @@ import {
 } from './flowEdits.ts'
 
 const ROOT = stepId(1)
-const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
 const STEPS: AutomationStep[] = [
   { id: stepId(11), type: 'wait', seconds: 60 },
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
 ]
-
-function version(steps: AutomationStep[]): AutomationVersion {
-  return {
-    number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'customer', action: 'paid' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: ROOT, steps },
-  }
-}
 
 // A new email step starts in the Brand kit's style with its footer copied into it (ADR 0255); the
 // other kinds of Step have no message.
@@ -60,7 +46,7 @@ test('a new email step starts with the Brand kit footer', () => {
 })
 
 test('a Step inserted on an edge goes there, with a new id of its own', () => {
-  const flow = flowOf(version(STEPS))
+  const flow = flowOf(automationVersion(STEPS))
   const tag = newStep('remove_tag', DEFAULT_STYLE, DEFAULT_FOOTER)
   const wait = newStep('wait', DEFAULT_STYLE, DEFAULT_FOOTER)
   const other = newStep('apply_tag', DEFAULT_STYLE, DEFAULT_FOOTER)
@@ -91,13 +77,13 @@ test('a Step inserted on an edge goes there, with a new id of its own', () => {
 })
 
 test('a removed Step leaves the path, the others keeping their order', () => {
-  const flow = flowOf(version(STEPS))
+  const flow = flowOf(automationVersion(STEPS))
 
   expect(pathInputOf(removeStep(flow, stepId(11)))?.steps).toEqual([STEPS[1]])
 })
 
 test('a copied Step follows its original with a new id', () => {
-  const flow = flowOf(version(STEPS))
+  const flow = flowOf(automationVersion(STEPS))
 
   const copied = copyStep(flow, stepId(12))
 
@@ -113,7 +99,7 @@ test('a copied Step follows its original with a new id', () => {
 // copy does not have, and its name is its own (ADR 0161): the copy asks for them as a new step does.
 test('a copied HTTP step is not stored: it asks for its name, URL, secret and header values', () => {
   const flow = flowOf(
-    version([
+    automationVersion([
       {
         id: stepId(11),
         type: 'http',
@@ -141,16 +127,8 @@ test('a copied HTTP step is not stored: it asks for its name, URL, secret and he
   })
 })
 
-const VIP: BranchCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
-}
-const BUYER: BranchCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'tag', name: 'buyer', operator: 'has' }],
-}
+const VIP: BranchCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
+const BUYER: BranchCondition = and({ kind: 'tag', name: 'buyer', operator: 'has' })
 
 // A Branch on VIP holding a wait, its `otherwise` empty, then a tag step after it.
 const BRANCHING: AutomationStep[] = [
@@ -174,7 +152,7 @@ function branchOf(flow: Flow): BranchStep {
 }
 
 test('a Step inserted into an empty path of a fork goes there', () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   const end = newStep('end', DEFAULT_STYLE, DEFAULT_FOOTER)
 
@@ -186,7 +164,7 @@ test('a Step inserted into an empty path of a fork goes there', () => {
 })
 
 test("a Branch's path is added before otherwise, moved and removed", () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   const added = addPath(flow, stepId(20))
   const [, second] = branchOf(added).paths
@@ -202,7 +180,7 @@ test("a Branch's path is added before otherwise, moved and removed", () => {
 
 test("a fork's Conditions and weights are set by path id, its paths' Steps left as they are", () => {
   const flow = insertStep(
-    flowOf(version(BRANCHING)),
+    flowOf(automationVersion(BRANCHING)),
     { path: stepId(21), at: 1 },
     newStep('end', DEFAULT_STYLE, DEFAULT_FOOTER),
   )
@@ -215,7 +193,7 @@ test("a fork's Conditions and weights are set by path id, its paths' Steps left 
 })
 
 test('a Branch gains an empty unknown path, and loses it', () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   const gained = setUnknownPath(flow, stepId(20), true)
   const lost = setUnknownPath(gained, stepId(20), false)
@@ -225,26 +203,26 @@ test('a Branch gains an empty unknown path, and loses it', () => {
 })
 
 test('removing a fork removes its paths; the Steps they hold are counted first', () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   expect(nestedSteps(branchOf(flow))).toBe(1)
   expect(pathInputOf(removeStep(flow, stepId(20)))?.steps).toEqual([BRANCHING[1]])
 })
 
 test('a Step inside a path is removed from it', () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   expect(nestedSteps(branchOf(removeStep(flow, stepId(22))))).toBe(0)
 })
 
 test('an End is not copied: it is the last Step of its path', () => {
-  const flow = flowOf(version([...STEPS, { id: stepId(13), type: 'end' }]))
+  const flow = flowOf(automationVersion([...STEPS, { id: stepId(13), type: 'end' }]))
 
   expect(copyStep(flow, stepId(13))).toEqual({ flow, id: stepId(13) })
 })
 
 test('a copied fork follows its original, it and every path and Step in it with new ids', () => {
-  const flow = flowOf(version(BRANCHING))
+  const flow = flowOf(automationVersion(BRANCHING))
 
   const copied = copyStep(flow, stepId(20))
   const [original, copy] = pathInputOf(copied.flow)?.steps ?? []
@@ -280,7 +258,7 @@ const PURCHASE: AutomationStep = {
 
 // A name belongs to one Step id (ADR 0136): a copy, which has an id of its own, asks for its own.
 test('a copied Wait for event asks for a name, its paths and Steps with new ids', () => {
-  const copied = copyStep(flowOf(version([PURCHASE])), stepId(40))
+  const copied = copyStep(flowOf(automationVersion([PURCHASE])), stepId(40))
   const copy = copied.flow.path.steps[1]
 
   expect(copy).toEqual({
@@ -305,7 +283,7 @@ test('a copied Wait for event asks for a name, its paths and Steps with new ids'
 })
 
 test("a Wait for event's panel sets its draft, its paths' Steps left as they are", () => {
-  const flow = flowOf(version([PURCHASE]))
+  const flow = flowOf(automationVersion([PURCHASE]))
   const draft = {
     name: 'purchase',
     timeoutSeconds: 7200,
@@ -344,7 +322,7 @@ const WELCOME: AutomationStep = {
 // A Wait for event on an open or click (ADR 0124) has an unknown path; one on an Event never has.
 // Switching keeps what the other form holds.
 test('switching a Wait for event to an open or click adds an empty unknown path, and back removes it', () => {
-  const flow = flowOf(version([WELCOME, PURCHASE]))
+  const flow = flowOf(automationVersion([WELCOME, PURCHASE]))
 
   const onClick = updateWaitForEvent(setAwaitedForm(flow, stepId(40), 'message'), stepId(40), {
     name: 'purchase',
@@ -381,7 +359,7 @@ test('a copied Wait for event on an open copies its unknown path with new ids', 
     awaits: { kind: 'message', step: stepId(30), engagement: 'opened' },
     unknown: { id: stepId(44), steps: [{ id: stepId(45), type: 'wait', seconds: 60 }] },
   }
-  const flow = flowOf(version([WELCOME, onOpen]))
+  const flow = flowOf(automationVersion([WELCOME, onOpen]))
 
   const copied = copyStep(flow, stepId(40))
   const copy = pathInputOf(copied.flow)?.steps[2]

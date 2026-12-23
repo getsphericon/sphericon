@@ -43,7 +43,6 @@ function EndingEditor({
   channelsError,
   use,
   filterErrors,
-  canScopeEmailOptOut,
 }: {
   // The event's name to assistive technology ("Exit event 2"): a list holds several alike.
   label: string
@@ -56,7 +55,6 @@ function EndingEditor({
   use: Exclude<AutomationEventUse, 'start'>
   // What is wrong with its filter, each at its path below the filter.
   filterErrors: readonly Refusal[]
-  canScopeEmailOptOut?: boolean | undefined
 }) {
   const { t } = useTranslation()
   const actionFilter = useEventActionFilter()
@@ -115,7 +113,7 @@ function EndingEditor({
               }}
             />
           )}
-          {canScopeEmailOptOut && draft.action === SystemEventAction.emailunsubscribed ? (
+          {use === 'exit' && draft.action === SystemEventAction.emailunsubscribed ? (
             <Checkbox
               label={t(($) => $.automations.exitCoversAutomationEmail)}
               description={t(($) => $.automations.exitCoversAutomationEmailHint)}
@@ -156,7 +154,6 @@ export function MatcherListControl({
   filterErrorsOf,
   value: drafts,
   onChange: write,
-  canScopeEmailOptOut,
 }: {
   label: string
   // An event's name by its place in the list, counted from 1.
@@ -165,14 +162,13 @@ export function MatcherListControl({
   addLabel: string
   error?: ReactNode
   // What the server refused of the action of the event at the place given, counted from 0.
-  actionErrorOf?: (at: number) => string | undefined
-  channelsErrorOf?: (at: number) => string | undefined
+  actionErrorOf: (at: number) => string | undefined
+  channelsErrorOf: (at: number) => string | undefined
   use: 'exit' | 'wait'
   // What is wrong with the filter of the event at the place given, counted from 0.
   filterErrorsOf: (draft: EndingDraft, at: number) => readonly Refusal[]
   value: EndingDraft[]
   onChange: (drafts: EndingDraft[]) => void
-  canScopeEmailOptOut?: boolean
 }) {
   // Each row keeps its key while the panel is open, so removing one never hands its builder to
   // the next.
@@ -186,9 +182,8 @@ export function MatcherListControl({
             key={keys[i] ?? i}
             label={itemLabel(i + 1)}
             draft={draft}
-            canScopeEmailOptOut={canScopeEmailOptOut}
-            actionError={actionErrorOf?.(i)}
-            channelsError={channelsErrorOf?.(i)}
+            actionError={actionErrorOf(i)}
+            channelsError={channelsErrorOf(i)}
             use={use}
             filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
@@ -230,7 +225,6 @@ export function ExitEventsControl({
       itemLabel={(number) => t(($) => $.automations.exitEventNumbered, { number })}
       description={t(($) => $.automations.exitEventsHint)}
       addLabel={t(($) => $.automations.exitEventAdd)}
-      canScopeEmailOptOut
       use="exit"
       actionErrorOf={(at) => errorOf(`exitEvents[${at}].selection.action`)}
       channelsErrorOf={(at) => errorOf(`exitEvents[${at}].selection.channels`)}

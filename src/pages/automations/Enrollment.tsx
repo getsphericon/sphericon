@@ -99,45 +99,40 @@ function Enrollment() {
       </DataList>
       <PathSteps
         steps={enrollment.timeline}
-        details={(step) => (
-          <>
-            {step.leftAt ? (
-              <Text size="sm">
-                {t(($) => $.automations.timelineLeft, { at: formatDateTime(step.leftAt) })}
-              </Text>
-            ) : null}
-            {step.outcome ||
-            step.messageState ||
-            step.skipReason ||
-            step.failure ||
-            step.httpFailure ? (
-              <Text size="sm">
-                {compact([
-                  step.outcome,
-                  step.messageState,
-                  step.skipReason,
-                  step.httpFailure,
-                  step.failure,
-                ]).join(' · ')}
-              </Text>
-            ) : null}
-            {step.httpStatus ? <Text size="sm">{`HTTP ${step.httpStatus}`}</Text> : null}
-            {step.deferredSince ? (
-              <Text size="sm">
-                {t(($) => $.automations.timelineDeferred, {
-                  at: formatDateTime(step.deferredSince),
-                  reason: step.deferralCause ?? '',
-                })}
-              </Text>
-            ) : null}
-            <StepEffects step={step} />
-            {step.retryAt ? (
-              <Text size="sm">
-                {t(($) => $.automations.waitingUntil)} {formatDateTime(step.retryAt)}
-              </Text>
-            ) : null}
-          </>
-        )}
+        details={(step) => {
+          const facts = compact([
+            step.outcome,
+            step.messageState,
+            step.skipReason,
+            step.httpFailure,
+            step.failure,
+          ])
+          return (
+            <>
+              {step.leftAt ? (
+                <Text size="sm">
+                  {t(($) => $.automations.timelineLeft, { at: formatDateTime(step.leftAt) })}
+                </Text>
+              ) : null}
+              {facts.length > 0 ? <Text size="sm">{facts.join(' · ')}</Text> : null}
+              {step.httpStatus ? <Text size="sm">{`HTTP ${step.httpStatus}`}</Text> : null}
+              {step.deferredSince ? (
+                <Text size="sm">
+                  {t(($) => $.automations.timelineDeferred, {
+                    at: formatDateTime(step.deferredSince),
+                    reason: step.deferralCause ?? '',
+                  })}
+                </Text>
+              ) : null}
+              <StepEffects step={step} />
+              {step.retryAt ? (
+                <Text size="sm">
+                  {t(($) => $.automations.waitingUntil)} {formatDateTime(step.retryAt)}
+                </Text>
+              ) : null}
+            </>
+          )
+        }}
       />
     </Stack>
   )

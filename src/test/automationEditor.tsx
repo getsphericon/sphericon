@@ -190,6 +190,13 @@ export function panelOf(screen: Screen, kind: string) {
   return screen.getByRole('region', { name: kind })
 }
 
+// Adds a Step of the kind at the end of the root path and returns its panel.
+export async function addAtEnd(screen: Screen, kind: string) {
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: kind }).click()
+  return panelOf(screen, kind)
+}
+
 export async function save(screen: Screen) {
   await screen.getByRole('button', { name: 'Save' }).click()
 }

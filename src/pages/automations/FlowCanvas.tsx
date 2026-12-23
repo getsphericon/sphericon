@@ -70,6 +70,44 @@ function Handles() {
   )
 }
 
+// The line under a node's kind: what is wrong with it, else what it should be warned of, else its
+// detail.
+function StatusLine({
+  error,
+  warning,
+  detail,
+}: {
+  error: string | null
+  warning: string | null
+  detail: string
+}) {
+  if (error !== null) {
+    return (
+      <Group gap={4} wrap="nowrap">
+        <Icon icon={IconAlertCircle} color="var(--mantine-color-error)" />
+        <Text size="xs" c="red" truncate>
+          {error}
+        </Text>
+      </Group>
+    )
+  }
+  if (warning !== null) {
+    return (
+      <Group gap={4} wrap="nowrap">
+        <Icon icon={IconAlertTriangle} color="var(--mantine-color-orange-filled)" />
+        <Text size="xs" c="orange" truncate>
+          {warning}
+        </Text>
+      </Group>
+    )
+  }
+  return detail === '' ? null : (
+    <Text size="xs" c="dimmed" truncate>
+      {detail}
+    </Text>
+  )
+}
+
 // The box of the Trigger and of a Step: its icon, its kind, what it says beside it and its figures
 // from the report. A click opens it in the side panel.
 function NodeBox({
@@ -113,29 +151,7 @@ function NodeBox({
               <Text size="sm" variant="strong" truncate>
                 {label}
               </Text>
-              {error === null && warning !== null && (
-                <Group gap={4} wrap="nowrap">
-                  <Icon icon={IconAlertTriangle} color="var(--mantine-color-orange-filled)" />
-                  <Text size="xs" c="orange" truncate>
-                    {warning}
-                  </Text>
-                </Group>
-              )}
-              {error === null ? (
-                warning === null &&
-                detail !== '' && (
-                  <Text size="xs" c="dimmed" truncate>
-                    {detail}
-                  </Text>
-                )
-              ) : (
-                <Group gap={4} wrap="nowrap">
-                  <Icon icon={IconAlertCircle} color="var(--mantine-color-error)" />
-                  <Text size="xs" c="red" truncate>
-                    {error}
-                  </Text>
-                </Group>
-              )}
+              <StatusLine error={error} warning={warning} detail={detail} />
               {figures !== null && (
                 <Text size="xs" c="dimmed" truncate>
                   {figures}
