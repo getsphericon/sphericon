@@ -185,6 +185,7 @@ func TestDeactivatingAndReactivatingACoOwnerEachPutTheWorkspaceBackInTheFeed(t *
 	}
 	_, saved := feedFrom(t, c, "")
 
+	// test writes: the Workspace feed hook fires on this Deactivation of an Owner
 	_, err := team.Deactivate(t.Context(), initech, owner, fixtures.InitechCoOwnerMembershipID)
 	require.NoError(t, err)
 
@@ -192,6 +193,7 @@ func TestDeactivatingAndReactivatingACoOwnerEachPutTheWorkspaceBackInTheFeed(t *
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.Equal(t, []int64{fixtures.InitechOwnerOlgaID}, ownerIDs(got[0]))
 
+	// test writes: the Workspace feed hook fires on this Reactivation of an Owner
 	_, err = team.Reactivate(t.Context(), initech, owner, fixtures.InitechCoOwnerMembershipID)
 	require.NoError(t, err)
 

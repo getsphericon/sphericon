@@ -92,9 +92,11 @@ func (e *MessageOutcome) WebhookSample(s events.Sample) events.DomainEvent {
 		Surface: messagesurface.Automation, SendingSource: sendingsource.KindAutomation,
 	}
 	e.Destination = events.SampleDestination(e.Channel)
-	if e.Channel == channels.Email {
+	switch e.Channel {
+	case channels.Email:
 		e.Email = events.SampleEmail
 		e.SendingDomain = "mail.example.com"
+	case channels.SMS, channels.Telegram:
 	}
 	switch s.Name {
 	case systemevent.MessageSent:
