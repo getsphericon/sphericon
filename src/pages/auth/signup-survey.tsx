@@ -23,7 +23,7 @@ import { useSiteSignUpSurveyAnswersCreate } from '../../generated/site-orval/sit
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
-import { blankSurvey, OTHER, signupSurveySchema } from './signupSurveySchema.ts'
+import { blankSurvey, OTHER, screenSchema } from './signupSurveySchema.ts'
 import type { Question } from './signupSurveySchema.ts'
 
 interface Step {
@@ -51,7 +51,7 @@ export function SignupSurveyPage() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const steps: Step[] = [
+  const steps: [Step, ...Step[]] = [
     {
       question: 'role',
       required: true,
@@ -105,21 +105,23 @@ export function SignupSurveyPage() {
     },
   ]
 
+  const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
+  const step = steps[index] ?? steps[0]
   const submit = useSiteSignUpSurveyAnswersCreate()
 
   const form = useAppForm({
     defaultValues: blankSurvey,
     validators: {
-      onDynamic: signupSurveySchema,
+      onDynamic: screenSchema(step),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
         // Next validates the visible fields with the submit trigger. Only Finish
         // submits the form, even if every required question already has an answer.
         if (!formApi.state.isSubmitting) {
           return undefined
         }
-        // Parsing narrows the answers to the request's types once validation has passed.
+        // Parsing narrows the answers to the request's types once every screen has passed.
         try {
-          await submit.mutateAsync({ data: signupSurveySchema.parse(value) })
+          await submit.mutateAsync({ data: zSiteSignupSurveyInput.parse(value) })
         } catch (error) {
           if (!hasErrorStatus(error, [409])) {
             actionFeedback.error(
@@ -146,21 +148,16 @@ export function SignupSurveyPage() {
   })
 
   const pending = useSelector(form.store, (state) => state.isSubmitting)
-  const [index, { increment, decrement }] = useCounter(0, { min: 0, max: steps.length - 1 })
   const heading = useRef<HTMLHeadingElement>(null)
   useDidUpdate(() => heading.current?.focus(), [index])
 
-  const step = steps[index]
-  const choice = useSelector(form.store, (state) => (step ? state.values[step.question] : null))
-  if (!step) {
-    return null
-  }
+  const choice = useSelector(form.store, (state) => state.values[step.question])
   const isLast = index === steps.length - 1
   const otherField = `${step.question}Other` as const
 
   // Next submits the screen: it checks the screen's fields, which shows their errors, before the
-  // following screen shows; Finish checks them all and sends the answers. A field's errors are
-  // read from its meta: the form's schema puts them there.
+  // following screen shows; Finish checks the last one and sends the answers. A field's errors are
+  // read from its meta: the screen's schema puts them there.
   const next = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     const shown = choice === OTHER ? [step.question, otherField] : [step.question]

@@ -60,6 +60,24 @@ test('a required question does not let the User on without an answer', async () 
     .toBeVisible()
 })
 
+test('a question the User has just reached shows no error', async () => {
+  const { screen } = await renderSurvey()
+
+  await screen.getByRole('radio', { name: 'Founder or business owner' }).click()
+  await screen.getByRole('button', { name: 'Next' }).click()
+  await expect
+    .element(screen.getByRole('heading', { name: 'How many people work at your organization?' }))
+    .toBeVisible()
+  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
+
+  await screen.getByRole('radio', { name: 'Just me' }).click()
+  await screen.getByRole('button', { name: 'Next' }).click()
+  await expect
+    .element(screen.getByRole('heading', { name: 'What would you like to do first in Sphericon?' }))
+    .toBeVisible()
+  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
+})
+
 test('radio cards work with the keyboard and Back restores the previous choice on a phone', async () => {
   await page.viewport(390, 844)
   const { screen } = await renderSurvey()
