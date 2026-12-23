@@ -84,8 +84,8 @@ func (h *Handlers) StaffSessionCreate(ctx context.Context, req *staffapi.StaffLo
 	switch res.Outcome {
 	case login.SecondFactor:
 		return new(mapper.StaffLoginToResult(res)), nil
-	case login.Authenticated:
-		// The Staff login always has a second step.
+	case login.Authenticated, login.Gated:
+		// The Staff login always has a second step and sets no Gate.
 	}
 	return nil, fmt.Errorf("staff: unhandled login outcome %d", res.Outcome)
 }
