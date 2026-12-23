@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/samber/lo"
+
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -17,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
@@ -93,14 +96,11 @@ func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
 	// docs/architecture/workspace-scoping.md, Workspace scoping).
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	from, res, err := m.readByAdapter(ctx, s, row, in)
+	adapter, provider, res, err := m.readByAdapter(ctx, s, row, in)
 	if err != nil {
 		return Answer{}, err
 	}
-	var answer Answer
-	if res.Answer != nil {
-		answer = *res.Answer
-	}
+	answer := lo.FromPtr(res.Answer)
 
 	// The action is the adapter's request to its caller: confirm a subscription at a URL.
 	if res.Action != nil && res.Action.Kind == inboundfacts.ActionConfirm {
@@ -110,24 +110,23 @@ func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 		}
 	}
 
-	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Adapter: from.adapter, Provider: from.provider, Result: res}, receivedAt, 0); err != nil {
+	if err := m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Adapter: adapter, Provider: provider, Result: res}, receivedAt, 0); err != nil {
 		slog.ErrorContext(ctx, "ingest hook: interpreting the facts failed", "integration_id", row.ID, "err", err)
 		return Answer{}, err
 	}
 	return answer, nil
 }
 
-// readByAdapter hands the request to the Integration's Inbound adapter and returns where the facts
-// come from with the facts it read.
-func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (source, inboundfacts.Result, error) {
-	from := source{adapter: *row.InboundAdapter}
+// readByAdapter hands the request to the Integration's Inbound adapter and returns the adapter and
+// its Provider, where the facts come from, with the facts it read.
+func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (inboundadapter.Adapter, providers.ID, inboundfacts.Result, error) {
+	adapter := *row.InboundAdapter
 	provider, err := m.integ.ProviderOf(ctx, s, row)
 	if err != nil {
-		return from, inboundfacts.Result{}, fmt.Errorf("find the provider of integration %d: %w", row.ID, err)
+		return adapter, provider, inboundfacts.Result{}, fmt.Errorf("find the provider of integration %d: %w", row.ID, err)
 	}
-	from.provider = provider
 	res, err := m.integ.Handle(ctx, row, integrations.HandleInput{Provider: provider, Request: inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body}})
-	return from, res, m.refused(ctx, row, from.adapter, err)
+	return adapter, provider, res, m.refused(ctx, row, adapter, err)
 }
 
 // refused logs what a refused request is and returns err as it is: the refusals are the hook's to

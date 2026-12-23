@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
@@ -28,9 +30,5 @@ func (m *Receiver) receiveDeliveryCallback(ctx context.Context, row *ent.Integra
 	if err != nil {
 		return Answer{}, m.refused(ctx, row, "", err)
 	}
-	var answer Answer
-	if result.Answer != nil {
-		answer = *result.Answer
-	}
-	return answer, m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result}, receivedAt, 0)
+	return lo.FromPtr(result.Answer), m.interpretation.interpret(ctx, s, InterpretInput{Integration: row, Result: result}, receivedAt, 0)
 }

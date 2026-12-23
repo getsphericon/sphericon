@@ -133,12 +133,6 @@ func (s Secret) Set() bool { return s.Current != "" }
 // Rotating reports whether a retiring value is still accepted beside the current one.
 func (s Secret) Rotating() bool { return s.Retiring != "" }
 
-// Accepted are the values a request may be verified with today: the current one first, then the
-// retiring one.
-func (s Secret) Accepted() []string {
-	return slices.DeleteFunc([]string{s.Current, s.Retiring}, func(v string) bool { return v == "" })
-}
-
 // Over is the secret a write leaves, given the stored one: blank keeps the stored secret, the stored
 // value again changes nothing, and a new value is the current one with the stored current one
 // retiring.

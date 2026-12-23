@@ -2,39 +2,10 @@
 package emailcallback
 
 import (
-	"context"
-
-	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 )
-
-type Verifier struct{ executor providerexec.CallbackExecutor }
-
-func New(executor providerexec.CallbackExecutor) *Verifier { return &Verifier{executor: executor} }
-
-func (v *Verifier) Verify(ctx context.Context, req *v1.VerifyCallbackRequest) (*v1.VerifyCallbackResponse, error) {
-	if v.executor == nil {
-		return nil, inboundfacts.ErrUnavailable
-	}
-	out, err := v.executor.VerifyCallback(ctx, req)
-	if err != nil {
-		return nil, inboundfacts.ErrUnavailable
-	}
-	switch out.GetOutcome() {
-	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC:
-		return nil, inboundfacts.ErrUnauthentic
-	case v1.CallbackOutcome_CALLBACK_OUTCOME_MALFORMED:
-		return nil, inboundfacts.ErrMalformed
-	case v1.CallbackOutcome_CALLBACK_OUTCOME_UNREADABLE:
-		return nil, inboundfacts.ErrUnreadable
-	case v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED:
-		return out, nil
-	default:
-		return nil, inboundfacts.ErrUnavailable
-	}
-}
 
 func Notices(out *v1.VerifyCallbackResponse) (inboundfacts.Result, error) {
 	// An email callback is acknowledged by its status code alone.

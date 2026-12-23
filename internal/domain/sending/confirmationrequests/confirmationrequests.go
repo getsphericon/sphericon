@@ -239,16 +239,15 @@ var ErrLinkGone = validation.InvalidReference("confirmation request: the link's 
 // ReadPage reads what the confirmation page of a link of the Workspace of s shows; expired is the
 // link's own. A Workspace erased since leaves nothing to show.
 func (m *Module) ReadPage(ctx context.Context, s *ent.Scoped, expired bool) (Page, error) {
-	erased, err := workspaces.NewErasures().Erased(ctx, s)
-	if ent.IsNotFound(err) || erased {
+	ws, err := s.Workspace(ctx)
+	if ent.IsNotFound(err) {
 		return Page{}, ErrLinkGone
 	}
 	if err != nil {
 		return Page{}, fmt.Errorf("confirmation page: read the workspace: %w", err)
 	}
-	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return Page{}, fmt.Errorf("confirmation page: read the workspace: %w", err)
+	if workspaces.DeletionStateOf(ws) == workspaces.StateErased {
+		return Page{}, ErrLinkGone
 	}
 	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {

@@ -45,16 +45,7 @@ func (m *OrderHooks) recordBusinessOperation(ctx context.Context, ts *ent.Scoped
 	}
 	if operation.GetOrder() != nil {
 		outcome, err := m.recordOrder(ctx, ts, row, in)
-		switch outcome {
-		case storeorderprocessing.Applied:
-			return storeorderprocessing.OperationAccepted, identified, err
-		case storeorderprocessing.Conflict:
-			return storeorderprocessing.OperationConflict, identified, err
-		case storeorderprocessing.Ignored:
-			return storeorderprocessing.OperationIgnored, identified, err
-		default:
-			return storeorderprocessing.OperationRefused, identified, err
-		}
+		return outcome, identified, err
 	}
 	selection, answerErr := m.connections.SelectedConsentAnswer(ctx, row, operation.GetTrack().GetConsentSubmission())
 	if answerErr != nil {

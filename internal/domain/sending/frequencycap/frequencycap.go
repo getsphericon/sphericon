@@ -14,6 +14,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	entcap "github.com/getsphericon/sphericon/ent/frequencycap"
 	"github.com/getsphericon/sphericon/ent/frequencycount"
@@ -61,14 +63,11 @@ type Cap struct {
 // row with no maximum removes the cap there.
 type Rule struct {
 	channel channels.Channel
-	// channelRow is the Channel's own row, nil without one; countryRows the rows of countries. A
-	// row's Cap is nil when the row removes the cap.
-	channelRow  *row
-	countryRows map[string]row
+	// channelCap is the cap of the Channel's own row; countryCaps those of the countries' rows. A
+	// nil cap is a row that removes the cap.
+	channelCap  *Cap
+	countryCaps map[string]*Cap
 }
-
-// row is one of the Workspace's cap rows: its cap, nil for a row that removes the cap.
-type row struct{ cap *Cap }
 
 // Cap is the cap that holds dest on the rule's Channel, and whether one does: the row of the
 // Destination's country when the Channel takes one (a number's, channels.Channel.TakesCountry) and the
@@ -76,20 +75,20 @@ type row struct{ cap *Cap }
 func (r Rule) Cap(dest string) (Cap, bool) {
 	if r.channel.TakesCountry() {
 		if country := phone.Country(dest); country != "" {
-			if c, ok := r.countryRows[country]; ok {
-				return capOf(&c)
+			if c, ok := r.countryCaps[country]; ok {
+				return capOf(c)
 			}
 		}
 	}
-	return capOf(r.channelRow)
+	return capOf(r.channelCap)
 }
 
-// capOf is the cap of the row, none when there is no row or it removes the cap.
-func capOf(r *row) (Cap, bool) {
-	if r == nil || r.cap == nil {
+// capOf is the cap c holds, none for nil.
+func capOf(c *Cap) (Cap, bool) {
+	if c == nil {
 		return Cap{}, false
 	}
-	return *r.cap, true
+	return *c, true
 }
 
 // locks reports whether a claim for dest takes the Destination's lock: when a cap holds it, so the
@@ -105,25 +104,22 @@ func ruleOf(ctx context.Context, s *ent.Scoped, ch channels.Channel) (Rule, erro
 	if err != nil {
 		return Rule{}, fmt.Errorf("frequencycap: read the caps: %w", err)
 	}
-	rule := Rule{channel: ch, countryRows: map[string]row{}}
-	settings := make([]Setting, 0, len(rows)+1)
-	for _, c := range rows {
-		settings = append(settings, settingOf(c))
-	}
+	rule := Rule{channel: ch, countryCaps: map[string]*Cap{}}
+	settings := lo.Map(rows, func(r *ent.FrequencyCap, _ int) Setting { return settingOf(r) })
 	// The Channel's Default holds while the Workspace has no row of its own on it.
 	for _, c := range WithDefaults(settings) {
 		if c.Channel != ch {
 			continue
 		}
-		r := row{}
+		var held *Cap
 		if c.MaxMessages != nil && c.PeriodMinutes != nil {
-			r.cap = &Cap{Max: *c.MaxMessages, Period: time.Duration(*c.PeriodMinutes) * time.Minute}
+			held = &Cap{Max: *c.MaxMessages, Period: time.Duration(*c.PeriodMinutes) * time.Minute}
 		}
 		if c.Country == nil {
-			rule.channelRow = &r
+			rule.channelCap = held
 			continue
 		}
-		rule.countryRows[*c.Country] = r
+		rule.countryCaps[*c.Country] = held
 	}
 	return rule, nil
 }

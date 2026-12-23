@@ -18,7 +18,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -34,6 +33,9 @@ import (
 // the request's one transaction (Tx), so whatever it writes, and every System event it
 // publishes, commits together or not at all.
 type Interpreter interface {
+	// NoticeLockKeys are the Destination locks the transaction takes for n, read through s before
+	// it opens. It sets on n a Destination the callback did not name.
+	NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error)
 	DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.DeliveryNotice) error
 	InboundMessage(ctx context.Context, tx Tx, m inboundfacts.InboundMessage) error
 	ReachabilityChange(ctx context.Context, tx Tx, c inboundfacts.ReachabilityChange) error
@@ -42,6 +44,11 @@ type Interpreter interface {
 // ignore is the Interpreter that records nothing. A Channel's Interpreter embeds it and
 // implements only the facts it reads; a Channel that reads none is ignore itself.
 type ignore struct{}
+
+// NoticeLockKeys takes no lock.
+func (ignore) NoticeLockKeys(context.Context, *ent.Scoped, int64, *inboundfacts.DeliveryNotice) ([]int64, error) {
+	return nil, nil
+}
 
 // DeliveryNotice records nothing.
 func (ignore) DeliveryNotice(context.Context, Tx, inboundfacts.DeliveryNotice) error { return nil }
@@ -161,28 +168,33 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		return nil
 	}
 	interp := m.interpreterFor(row.Channel)
-	var after []func(context.Context)
-	var keys []int64
-	for i := range res.Notices {
-		n := &res.Notices[i]
+	// The facts of another Channel than the Integration's are dropped before any lock is read.
+	var notices []inboundfacts.DeliveryNotice
+	for _, n := range res.Notices {
 		if n.Channel != inboundfacts.ChannelOf(row.Channel) {
+			slog.WarnContext(ctx, "ingest: a Delivery notice of another Channel than its Integration's is dropped",
+				"integration_id", row.ID, "adapter", adapter, "channel", n.Channel, "event_id", n.ID)
 			continue
 		}
-		switch row.Channel {
-		case channels.Email:
-			keys = append(keys, suppressions.DestinationLockKey(s, row.Channel, n.Destination))
-		case channels.SMS:
-			destination, err := m.out.FindSMSMessageDestination(ctx, s, row.ID, n.MessageID)
-			if err != nil {
-				return err
-			}
-			n.Destination = destination
-			if destination != "" {
-				keys = append(keys, suppressions.DestinationLockKey(s, row.Channel, destination))
-			}
-		case channels.Telegram:
-			// Telegram has no Delivery notices that write Suppressions.
+		notices = append(notices, n)
+	}
+	var messages []inboundfacts.InboundMessage
+	for _, msg := range res.InboundMessages {
+		if string(msg.Channel) != string(row.Channel) {
+			slog.WarnContext(ctx, "ingest: an Inbound message of another Channel than its Integration's is dropped",
+				"integration_id", row.ID, "adapter", adapter, "channel", msg.Channel, "event_id", msg.ID)
+			continue
 		}
+		messages = append(messages, msg)
+	}
+	var after []func(context.Context)
+	var keys []int64
+	for i := range notices {
+		noticeKeys, err := interp.NoticeLockKeys(ctx, s, row.ID, &notices[i])
+		if err != nil {
+			return err
+		}
+		keys = append(keys, noticeKeys...)
 	}
 	reporting, err := m.reportingOf(row, adapter)
 	if err != nil {
@@ -191,28 +203,14 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 	err = m.bus.WithinDestinationLockEnqueueTx(ctx, s, keys, func(l *ent.DestinationLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		after = after[:0]
-		acceptedNotice := false
 		tx := Tx{Scoped: ts, Pub: pub, Integration: row, Adapter: adapter, Provider: in.Provider, reporting: reporting, Now: now, after: &after, queue: q, attempt: attempt}
-		for i := range res.Notices {
-			n := &res.Notices[i]
-			if string(n.Channel) != string(row.Channel) {
-				slog.WarnContext(ctx, "ingest: a Delivery notice of another Channel than its Integration's is dropped",
-					"integration_id", row.ID, "adapter", adapter, "channel", n.Channel, "event_id", n.ID)
-				continue
-			}
-			if err := interp.DeliveryNotice(ctx, tx, *n); err != nil {
+		for _, n := range notices {
+			if err := interp.DeliveryNotice(ctx, tx, n); err != nil {
 				return err
 			}
-			acceptedNotice = true
 		}
-		for i := range res.InboundMessages {
-			msg := &res.InboundMessages[i]
-			if string(msg.Channel) != string(row.Channel) {
-				slog.WarnContext(ctx, "ingest: an Inbound message of another Channel than its Integration's is dropped",
-					"integration_id", row.ID, "adapter", adapter, "channel", msg.Channel, "event_id", msg.ID)
-				continue
-			}
-			if err := interp.InboundMessage(ctx, tx, *msg); err != nil {
+		for _, msg := range messages {
+			if err := interp.InboundMessage(ctx, tx, msg); err != nil {
 				return err
 			}
 		}
@@ -221,7 +219,7 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 				return err
 			}
 		}
-		if acceptedNotice && attempt == 0 && adapter != "" {
+		if len(notices) > 0 && attempt == 0 && adapter != "" {
 			return m.integ.RecordDeliveryNotice(ctx, ts, row.ID, now)
 		}
 		return nil
@@ -235,13 +233,6 @@ func (m *Module) interpret(ctx context.Context, s *ent.Scoped, in InterpretInput
 		cancel()
 	}
 	return nil
-}
-
-// source is where a request's facts come from: the Inbound adapter that read it, which is empty for
-// a callback no adapter of the Integration read (an SMS sender's), and the Provider it is of.
-type source struct {
-	adapter  inboundadapter.Adapter
-	provider providers.ID
 }
 
 // reportingOf is what the source behind the Integration reports (ADR 0232): its Inbound adapter's

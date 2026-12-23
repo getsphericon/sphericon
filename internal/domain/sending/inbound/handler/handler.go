@@ -6,6 +6,7 @@ package handler
 
 import (
 	"context"
+	"maps"
 	"net/http"
 	"strings"
 
@@ -49,7 +50,7 @@ func (h *Handler) Handle(ctx context.Context, in inbound.Request, from Source) (
 	if len(in.Body) > inboundfacts.MaxBodyBytes {
 		return inboundfacts.Result{}, inboundfacts.ErrMalformed
 	}
-	reply, err := emailcallback.New(h.executor).Verify(ctx, request(in, from))
+	reply, err := inbound.Verify(ctx, h.executor, request(in, from))
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
@@ -80,18 +81,16 @@ func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 	if req.GetMethod() == "" {
 		req.Method = http.MethodPost
 	}
-	for name, value := range from.Settings.Values {
-		req.Settings[name] = value
-		// A Provider's adapter reads its non-secret fields beside the secrets too (the user of a
-		// basic-auth adapter is a credential to it), so the credentials carry every field.
-		req.Credentials[name] = value
-	}
+	maps.Copy(req.Settings, from.Settings.Values)
+	// A Provider's adapter reads its non-secret fields beside the secrets too (the user of a
+	// basic-auth adapter is a credential to it), so the credentials carry every field.
+	maps.Copy(req.Credentials, from.Settings.Values)
 	for name, secret := range from.Settings.Secrets {
 		req.Credentials[name] = secret.Current
 		if secret.Rotating() {
 			req.Credentials["previous"+strings.ToUpper(name[:1])+name[1:]] = secret.Retiring
 		}
 	}
-	req.Headers = smscallback.SignedHeaders(in.Header)
+	req.Headers = inbound.SignedHeaders(in.Header)
 	return req
 }
