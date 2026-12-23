@@ -73,10 +73,7 @@ func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) m
 // translate. An account of that version already, a stopped one and one without account settings stay
 // as they are. It names the senders it rewrote, whose revision the rewrite moved.
 func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, save SaveSenderSettings) ([]int64, error) {
-	row, err := s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil()).
-		WithIntegrations(func(q *ent.IntegrationQuery) {
-			q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
-		}).WithProviderState().Only(ctx)
+	row, err := withJudged(s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil())).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -94,9 +91,7 @@ func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, s
 	if err != nil || state.SettingsStoppedAt != nil {
 		return nil, err
 	}
-	setup, kind := providercatalog.ManifestSetup(manifest)
-	check := m.candidate(manifest, setup)
-	check.kind = kind
+	check := m.manifestCandidate(manifest)
 	found, issue := check.connection(ctx, row)
 	switch {
 	case issue != "":
@@ -108,15 +103,37 @@ func (m *Module) RewriteSettings(ctx context.Context, s *ent.Scoped, id int64, s
 	for i, sender := range found.senders {
 		rewritten[i] = sender.row.ID
 	}
-	recorded := false
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
-		recorded, err = found.record(ctx, ts, row, setup.Version, m.now(), save)
-		return err
-	})
+	recorded, err := m.recordJudgment(ctx, s, row, found, check.setup.Version, save)
 	if !recorded {
 		rewritten = nil
 	}
 	return rewritten, err
+}
+
+// withJudged loads what a judgment reads of a Connection beside its row: its kept senders and its
+// provider state.
+func withJudged(query *ent.ConnectionQuery) *ent.ConnectionQuery {
+	return query.WithIntegrations(func(q *ent.IntegrationQuery) {
+		q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
+	}).WithProviderState()
+}
+
+// manifestCandidate judges stored settings against the account setup the manifest declares.
+func (m *Module) manifestCandidate(manifest *v1.ProviderManifest) candidateSettings {
+	setup, kind := providercatalog.ManifestSetup(manifest)
+	check := m.candidate(manifest, setup)
+	check.kind = kind
+	return check
+}
+
+// recordJudgment records the judgment of the row (judgment.record) in a transaction of its own and
+// says whether it did.
+func (m *Module) recordJudgment(ctx context.Context, s *ent.Scoped, row *ent.Connection, found judgment, version uint32, save SaveSenderSettings) (recorded bool, err error) {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+		recorded, err = found.record(ctx, ts, row, version, m.now(), save)
+		return err
+	})
+	return recorded, err
 }
 
 // RequireSettingsVersion refuses, on the transaction s that saves a sender of the account id, values

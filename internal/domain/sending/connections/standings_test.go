@@ -7,7 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -23,7 +25,7 @@ func TestAStoppedConnectionIsOneStandingHoweverManyIntegrationsUseIt(t *testing.
 
 	require.NoError(t, err)
 	shared := *env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationMeridianStoppedID).ConnectionID
-	of := lo.Filter(standings, func(st connections.Standing, _ int) bool { return st.Connection.ID == shared })
-	holds := lo.Map(of, func(st connections.Standing, _ int) holdreason.Reason { return st.Standing.Hold() })
+	of := lo.Filter(standings, func(row *ent.Connection, _ int) bool { return row.ID == shared })
+	holds := lo.Map(of, func(row *ent.Connection, _ int) holdreason.Reason { return providerlimit.StandingOf(row).Hold() })
 	assert.Equal(t, []holdreason.Reason{holdreason.ProviderStopped}, holds, "one standing for the Connection")
 }

@@ -10,9 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -32,22 +30,26 @@ func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped, save SaveS
 	if err != nil || len(manifests) == 0 {
 		return err
 	}
-	ids := slices.Collect(maps.Keys(manifests))
+	candidates := make(map[providers.ID]candidateSettings, len(manifests))
+	for id, manifest := range manifests {
+		check := m.manifestCandidate(manifest)
+		check.trustNewer = true
+		candidates[id] = check
+	}
+	ids := slices.Collect(maps.Keys(candidates))
 	for after := int64(0); ; {
-		rows, err := u.Connection.Query().
+		rows, err := withJudged(u.Connection.Query().
 			Where(connection.IDGT(after), connection.ProviderIDIn(ids...), connection.DiscardedAtIsNil()).
-			Order(ent.Asc(connection.FieldID)).Limit(reviewPage).
+			Order(ent.Asc(connection.FieldID)).Limit(reviewPage)).
 			Select(connection.FieldID, connection.FieldWorkspaceID, connection.FieldProviderID, connection.FieldSettingsVersion,
 				connection.FieldAuthorizationEncrypted).
-			WithIntegrations(func(q *ent.IntegrationQuery) {
-				q.Where(integration.DiscardedAtIsNil()).Select(senderFields...)
-			}).WithProviderState().All(ctx)
+			All(ctx)
 		if err != nil || len(rows) == 0 {
 			return err
 		}
 		for _, row := range rows {
 			after = row.ID
-			err := m.reviewRow(ctx, u.Scoped(row.WorkspaceID), manifests[row.ProviderID], row, save)
+			err := m.reviewRow(ctx, u.Scoped(row.WorkspaceID), candidates[row.ProviderID], row, save)
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
@@ -58,10 +60,7 @@ func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped, save SaveS
 	}
 }
 
-func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.ProviderManifest, row *ent.Connection, save SaveSenderSettings) error {
-	setup, kind := providercatalog.ManifestSetup(manifest)
-	check := m.candidate(manifest, setup)
-	check.kind, check.trustNewer = kind, true
+func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, check candidateSettings, row *ent.Connection, save SaveSenderSettings) error {
 	found, issue := check.connection(ctx, row)
 	// An executor that did not answer says nothing about the row.
 	if issue != "" {
@@ -72,10 +71,7 @@ func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.Prov
 	if err != nil || !writes {
 		return err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		_, err := found.record(ctx, ts, row, setup.Version, m.now(), save)
-		return err
-	})
+	_, err = m.recordJudgment(ctx, s, row, found, check.setup.Version, save)
 	// A sender saved or removed meanwhile rolls the whole row back.
 	if ent.IsNotFound(err) {
 		return nil

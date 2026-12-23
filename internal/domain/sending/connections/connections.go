@@ -6,7 +6,6 @@ import (
 	"errors"
 	"maps"
 	"slices"
-	"strconv"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -94,24 +93,15 @@ type CreateInput struct {
 }
 
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (Account, error) {
-	prepared, err := m.prepareCreate(ctx, input)
+	account, err := m.PrepareAccount(ctx, input)
 	if err != nil {
 		return Account{}, err
 	}
-	// An account that is its Provider's only sender holds its identity across the Instance: the check
-	// and the write take the one lock of that identity, so two Workspaces cannot both pass it.
+	// An account-free Provider's account has no authorization to change.
+	account.controls.ChangeAuthorization = !account.setup.AccountFree
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		if prepared.identity != "" {
-			if err := m.bus.LockIn(ctx, ts, identityKey(prepared.provider, prepared.identity)); err != nil {
-				return err
-			}
-			if err := m.refuseClaimed(ctx, ts, prepared.setup, input.Authorization, 0); err != nil {
-				return err
-			}
-		}
-		var err error
-		row, err = saveAccount(ctx, ts, prepared)
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) (err error) {
+		row, err = m.insertAccount(ctx, ts, account)
 		return err
 	})
 	return m.accountOrError(ctx, s, row, err)
@@ -140,42 +130,40 @@ func identityKey(provider providers.ID, identity string) int64 {
 	return postgres.DestinationKey("provider-account", 0, string(provider), identity)
 }
 
-func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (preparedCreate, error) {
-	provider, authorization := input.ProviderID, input.Authorization
+// sealAccount validates and seals a new account, whoever vouches for its credentials.
+func (m *Module) sealAccount(ctx context.Context, input CreateInput) (preparedCreate, error) {
 	name, err := validation.Name(input.Name)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	setup, err := m.catalog.AccountSetup(ctx, provider)
+	setup, err := m.catalog.AccountSetup(ctx, input.ProviderID)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	sealed, err := m.sealSettings(setup, authorization)
+	sealed, err := m.sealSettings(setup, input.Authorization)
 	if err != nil {
 		return preparedCreate{}, err
 	}
-	// Outside any transaction: the Provider is asked before the account is written.
-	report, err := m.checkNewAuthorization(ctx, setup, authorization)
-	if err != nil {
-		return preparedCreate{}, err
-	}
-	prepared := preparedCreate{name: name, provider: provider, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup, check: report.CheckReport, providerAccount: report.accountID}
+	prepared := preparedCreate{name: name, provider: input.ProviderID, sealed: sealed, settingsVersion: narrow.Int32(int64(setup.Version)), setup: setup}
 	if exclusive(setup) {
-		prepared.identity = setup.Account.IdentityValue(authorization)
+		prepared.identity = setup.Account.IdentityValue(input.Authorization)
 	}
 	return prepared, nil
 }
 
-// saveAccount makes the Connection and its provider state, on the transaction s.
-func saveAccount(ctx context.Context, s *ent.Scoped, p preparedCreate) (*ent.Connection, error) {
-	row, err := s.Connection().Create().
-		SetName(p.name).SetProviderID(p.provider).
-		SetManaged(false).SetCanChangeAuthorization(!p.setup.AccountFree).SetCanSetPause(true).SetCanDelete(true).
-		SetProviderAccountID(p.providerAccount).SetSettingsVersion(p.settingsVersion).SetAuthorizationEncrypted(p.sealed).Save(ctx)
+// prepareCreate is sealAccount for credentials the Provider is asked about.
+func (m *Module) prepareCreate(ctx context.Context, input CreateInput) (preparedCreate, error) {
+	prepared, err := m.sealAccount(ctx, input)
 	if err != nil {
-		return nil, err
+		return preparedCreate{}, err
 	}
-	return row, createState(ctx, s, row.ID)
+	// Outside any transaction: the Provider is asked before the account is written.
+	report, err := m.checkNewAuthorization(ctx, prepared.setup, input.Authorization)
+	if err != nil {
+		return preparedCreate{}, err
+	}
+	prepared.check, prepared.providerAccount = report.CheckReport, report.accountID
+	return prepared, nil
 }
 
 func (m *Module) sealSettings(setup providercatalog.Setup, authorization map[string]string) (string, error) {
@@ -203,8 +191,7 @@ func (m *Module) sealEdited(setup providercatalog.Setup, authorization, changes 
 }
 
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	row, err := readConnection(ctx, s, id, metadataFields)
-	return m.withStandingOrError(ctx, s, row, err)
+	return readConnection(ctx, s, id, metadataFields)
 }
 
 var oauthMetadataFields = append(slices.Clone(metadataFields),
@@ -251,6 +238,15 @@ func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []strin
 	return row, err
 }
 
+// accountFields are the columns an account's authorization is opened from and edited against.
+var accountFields = []string{
+	connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldAuthorizationEncrypted,
+	connection.FieldCanChangeAuthorization, connection.FieldProviderAccountID,
+}
+
+// bindingFields are what a check or a binding reads of a Connection before it knows how it authorizes.
+var bindingFields = append(slices.Clone(accountFields), connection.FieldExternalAccount, connection.FieldPaused)
+
 // readAccount reads a Connection that matches where with its sealed settings. With active set, a
 // paused one is ErrNotFound.
 func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, where ...predicate.Connection) (*ent.Connection, error) {
@@ -258,8 +254,7 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 	if active {
 		query.Where(connection.Paused(false))
 	}
-	row, err := query.Select(connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldAuthorizationEncrypted,
-		connection.FieldCanChangeAuthorization, connection.FieldProviderAccountID).Only(ctx)
+	row, err := query.Select(accountFields...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -360,7 +355,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	report, err := m.checkNewAuthorization(ctx, setup, authorization)
 	if err != nil {
 		if errors.Is(err, errAuthorizationRejected) {
-			if failure := m.recordSetupFailure(ctx, s, id, "rotateAuthorization", integrationv1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS); failure != nil {
+			if failure := m.recordConnectionSetupIssue(ctx, s, id, "rotateAuthorization", IssueInvalidCredentials); failure != nil {
 				return nil, failure
 			}
 		}
@@ -481,12 +476,7 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 	if err := m.RenewCredentials(ctx, s, row.ID); err != nil {
 		return nil, err
 	}
-	return row, m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
-		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(),
-		Action:     events.ActionConnectionAuthorizationUpdate,
-		TargetType: connection.Label, TargetID: strconv.FormatInt(row.ID, 10), TargetName: row.Name,
-		Diff: map[string]any{"authorization": "changed"},
-	})
+	return row, m.bus.RecordAuditIn(ctx, s, authorizationChanged(s, row))
 }
 
 // limitLabels words the Provider limit fields for a person: a refusal of both names them so.

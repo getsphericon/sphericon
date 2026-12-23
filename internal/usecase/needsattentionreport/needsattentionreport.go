@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -377,27 +378,28 @@ func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]I
 // the provider last reported it: one item per Connection however many Integrations go through it,
 // none per Integration (ADR 0327).
 func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
-	standings, err := m.connections.Standings(ctx, s)
+	rows, err := m.connections.Standings(ctx, s)
 	if err != nil {
 		return nil, err
 	}
 	var items []Item
-	for _, st := range standings {
-		subject := &Subject{Type: ObjectConnection, ID: st.Connection.ID, Name: st.Connection.Name}
-		if st.Standing.SettingsFault != "" {
-			items = append(items, Item{Kind: KindConnectionSettingsUnusable, Count: 1, Subject: subject, Since: st.Standing.SettingsStoppedAt})
+	for _, row := range rows {
+		standing := providerlimit.StandingOf(row)
+		subject := &Subject{Type: ObjectConnection, ID: row.ID, Name: row.Name}
+		if standing.SettingsFault != "" {
+			items = append(items, Item{Kind: KindConnectionSettingsUnusable, Count: 1, Subject: subject, Since: standing.SettingsStoppedAt})
 		}
-		if st.Standing.RefusedAt != nil {
-			items = append(items, Item{Kind: KindConnectionProviderRefused, Count: 1, Subject: subject, Since: st.Standing.RefusedAt})
+		if standing.RefusedAt != nil {
+			items = append(items, Item{Kind: KindConnectionProviderRefused, Count: 1, Subject: subject, Since: standing.RefusedAt})
 		}
-		switch st.Standing.Enforcement {
+		switch standing.Enforcement {
 		case providers.EnforcementShutdown:
 			items = append(items, Item{Kind: KindConnectionProviderStopped, Count: 1, Subject: subject})
 		case providers.EnforcementProbation:
 			items = append(items, Item{Kind: KindConnectionProviderProbation, Count: 1, Subject: subject})
 		case providers.EnforcementNone:
 		}
-		if st.Standing.Sandbox {
+		if standing.Sandbox {
 			items = append(items, Item{Kind: KindConnectionProviderSandbox, Count: 1, Subject: subject})
 		}
 	}

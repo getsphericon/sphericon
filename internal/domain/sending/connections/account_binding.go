@@ -11,7 +11,6 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -47,17 +46,14 @@ func StableAccountID(row *ent.Connection) string {
 }
 
 func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64, active bool) (AccountBinding, error) {
-	row, err := readConnection(ctx, s, id, []string{
-		connection.FieldProviderID, connection.FieldSettingsVersion, connection.FieldExternalAccount,
-		connection.FieldProviderAccountID, connection.FieldPaused,
-	})
+	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return AccountBinding{}, err
 	}
-	if active && row.Paused {
-		return AccountBinding{}, ErrNotFound
-	}
 	if active {
+		if row.Paused {
+			return AccountBinding{}, ErrNotFound
+		}
 		// Settings the app cannot use stop the whole Connection (ADR 0349).
 		state, err := readState(ctx, s, id)
 		if err != nil {
@@ -83,7 +79,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
 			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), sealed: grant.AuthorizationEncrypted}, nil
 	}
-	account, err := m.Authorize(ctx, s, id, active)
+	account, err := m.openAccount(ctx, row, m.catalog.AccountSetup)
 	if err != nil {
 		return AccountBinding{}, err
 	}
@@ -111,8 +107,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 		return authorizationCheck{}, nil
 	}
 	account := SMSAccount{Provider: setup.ProviderID, Version: setup.Version, Setup: setup, Authorization: values}
-	raw := m.catalog.CheckAccount(ctx, setup, providercatalog.CheckAccountInput{Version: account.Version, Credentials: account.SendCredentials()})
-	report := checkReport(raw, setup.Capabilities, len(account.CallbackCredentials()) != 0)
+	raw, report := m.checkAccount(ctx, account, "")
 	if report.Issue == IssueInvalidCredentials {
 		return authorizationCheck{}, errAuthorizationRejected
 	}
@@ -205,15 +200,9 @@ func refuseResourceAccess(state CheckState, issue CheckIssue, field string) erro
 	if state == CheckUnknown && (issue == "" || issue == IssueTemporarilyUnavailable) {
 		return errVerificationUnavailable
 	}
-	key := i18n.ErrorsConnectionCapabilityPermission
-	switch issue {
-	case IssueInvalidCredentials:
-		key = i18n.ErrorsConnectionAuthorizationRejected
-	case IssueSetupRequired:
-		key = i18n.ErrorsConnectionCapabilitySetup
-	case IssueUnsupported:
+	key := issueKey(issue)
+	if issue == IssueUnsupported {
 		key = i18n.ErrorsProviderSetupUnsupported
-	case "", IssuePermissionDenied, IssueTemporarilyUnavailable:
 	}
 	return &issueError{issue: issue, refusal: validation.RefuseField(field, "connections: account operation unavailable", key)}
 }
