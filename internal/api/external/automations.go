@@ -32,7 +32,7 @@ func (h *Handlers) AutomationsCreate(ctx context.Context, req *externalapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationCreated(a))
+	return response.Answered(mapper.AutomationCreated(a))
 }
 
 func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.AutomationsGetParams) (*externalapi.AutomationsGetOKHeaders, error) {
@@ -41,7 +41,7 @@ func (h *Handlers) AutomationsGet(ctx context.Context, params externalapi.Automa
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.UpdateAutomationInput, params externalapi.AutomationsUpdateParams) (*externalapi.AutomationsGetOKHeaders, error) {
@@ -54,7 +54,7 @@ func (h *Handlers) AutomationsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsArchive archives an automation (ADR 0100); Live use (active enrollments, an active
@@ -66,7 +66,7 @@ func (h *Handlers) AutomationsArchive(ctx context.Context, params externalapi.Au
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsUnarchive brings an archived automation back, inactive.
@@ -77,7 +77,7 @@ func (h *Handlers) AutomationsUnarchive(ctx context.Context, params externalapi.
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsPublish needs automations:publish, which authoring scopes never imply (ADR 0016,
@@ -92,7 +92,7 @@ func (h *Handlers) AutomationsPublish(ctx context.Context, params externalapi.Au
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsDeactivate ends the active Enrollments and stops new ones (ADR 0212); the answer
@@ -103,7 +103,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationDeactivated(off))
+	return response.Answered(mapper.AutomationDeactivated(off))
 }
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
@@ -127,7 +127,7 @@ func (h *Handlers) AutomationsRevert(ctx context.Context, params externalapi.Aut
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.AutomationETagged(a))
+	return response.Answered(mapper.AutomationETagged(a))
 }
 
 // AutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors of

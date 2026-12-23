@@ -6,7 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -31,7 +31,7 @@ func (h *Handlers) SiteAutomationsCreate(ctx context.Context, req *siteapi.Creat
 	if err != nil {
 		return nil, err
 	}
-	return editedAutomation(view)
+	return response.Answered(mapper.EditedAutomationToResource(view))
 }
 
 func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAutomationsGetParams) (*siteapi.SiteAutomationResource, error) {
@@ -41,7 +41,7 @@ func (h *Handlers) SiteAutomationsGet(ctx context.Context, params siteapi.SiteAu
 	if err != nil {
 		return nil, err
 	}
-	return editedAutomation(view)
+	return response.Answered(mapper.EditedAutomationToResource(view))
 }
 
 func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteUpdateAutomationInput, params siteapi.SiteAutomationsUpdateParams) (*siteapi.SiteAutomationResource, error) {
@@ -56,17 +56,7 @@ func (h *Handlers) SiteAutomationsUpdate(ctx context.Context, req *siteapi.SiteU
 	if err != nil {
 		return nil, err
 	}
-	return editedAutomation(view)
-}
-
-// editedAutomation maps an Automation as its editor reads or saves it, with the lint warnings of
-// its email steps (ADR 0040).
-func editedAutomation(view automations.EditorView) (*siteapi.SiteAutomationResource, error) {
-	res, err := mapper.EditedAutomationToResource(view)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.EditedAutomationToResource(view))
 }
 
 // SiteAutomationsArchive archives an automation (ADR 0100): it leaves the list and enrolls
@@ -80,11 +70,7 @@ func (h *Handlers) SiteAutomationsArchive(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.AutomationToResource(a))
 }
 
 // SiteAutomationsUnarchive brings an archived automation back to the list, inactive.
@@ -96,11 +82,7 @@ func (h *Handlers) SiteAutomationsUnarchive(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.AutomationToResource(a))
 }
 
 // SiteAutomationsPublish makes the Automation active: it starts enrolling Contacts.
@@ -110,11 +92,7 @@ func (h *Handlers) SiteAutomationsPublish(ctx context.Context, req *siteapi.Revi
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.AutomationToResource(a))
 }
 
 // SiteAutomationsDeactivate makes the Automation inactive and ends its active Enrollments (ADR
@@ -125,11 +103,7 @@ func (h *Handlers) SiteAutomationsDeactivate(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationDeactivatedToResource(off)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.AutomationDeactivatedToResource(off))
 }
 
 // SiteAutomationsRevert drops the Automation's draft: the live version is again the latest.
@@ -139,11 +113,7 @@ func (h *Handlers) SiteAutomationsRevert(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationToResource(a)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.AutomationToResource(a))
 }
 
 // SiteAutomationsReview reads what publishing the Automation would approve (ADR 0132): the authors

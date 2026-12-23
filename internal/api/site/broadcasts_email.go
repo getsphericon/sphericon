@@ -6,18 +6,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // An email Broadcast through email's own endpoints (ADR 0210): each handler builds email's domain
 // input and reads the Broadcast on email, so one of another Channel is not found.
-
-// emailBroadcastResource maps an email Broadcast's view.
-func emailBroadcastResource(v broadcasts.View) *siteapi.SiteEmailBroadcastResource {
-	res := mapper.EmailBroadcastToResource(v)
-	return &res
-}
 
 // SiteEmailBroadcastsCreate makes a draft email Broadcast.
 func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateEmailBroadcastInput, _ siteapi.SiteEmailBroadcastsCreateParams) (*siteapi.SiteEmailBroadcastResource, error) {
@@ -25,7 +18,7 @@ func (h *Handlers) SiteEmailBroadcastsCreate(ctx context.Context, req *siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	return emailBroadcastResource(v), nil
+	return new(mapper.EmailBroadcastToResource(v)), nil
 }
 
 // SiteEmailBroadcastsGet reads an email Broadcast.
@@ -34,7 +27,7 @@ func (h *Handlers) SiteEmailBroadcastsGet(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	return emailBroadcastResource(v), nil
+	return new(mapper.EmailBroadcastToResource(v)), nil
 }
 
 // SiteEmailBroadcastsUpdate saves a draft email Broadcast whole (ADR 0203).
@@ -43,7 +36,7 @@ func (h *Handlers) SiteEmailBroadcastsUpdate(ctx context.Context, req *siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	return emailBroadcastResource(v), nil
+	return new(mapper.EmailBroadcastToResource(v)), nil
 }
 
 // SiteEmailBroadcastsTestSend sends an email Broadcast's rendered preview to the address the author

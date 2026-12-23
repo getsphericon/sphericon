@@ -52,8 +52,7 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionDetails, error) {
@@ -61,8 +60,7 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionDetailsToResource(details)
-	return &resource, nil
+	return new(mapper.ConnectionDetailsToResource(details)), nil
 }
 
 func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.SiteUpdateConnectionInput, params siteapi.SiteConnectionsUpdateParams) (*siteapi.ConnectionResource, error) {
@@ -70,8 +68,7 @@ func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.SiteU
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) SiteConnectionsPause(ctx context.Context, params siteapi.SiteConnectionsPauseParams) (*siteapi.ConnectionResource, error) {
@@ -87,8 +84,7 @@ func (h *Handlers) setPaused(ctx context.Context, connectionID siteapi.EntityID,
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) SiteConnectionsDependencies(ctx context.Context, params siteapi.SiteConnectionsDependenciesParams) (*siteapi.SiteConnectionDependencies, error) {
@@ -109,8 +105,7 @@ func (h *Handlers) SiteConnectionsSenderOptions(ctx context.Context, req *siteap
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OptionPageToResource(page)
-	return &resource, nil
+	return new(mapper.OptionPageToResource(page)), nil
 }
 
 func (h *Handlers) SiteConnectionsPreviewSenderOptions(ctx context.Context, req *siteapi.PreviewSenderOptionsInput, _ siteapi.SiteConnectionsPreviewSenderOptionsParams) (*siteapi.ConnectionOptionsPage, error) {
@@ -118,8 +113,7 @@ func (h *Handlers) SiteConnectionsPreviewSenderOptions(ctx context.Context, req 
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OptionPageToResource(page)
-	return &resource, nil
+	return new(mapper.OptionPageToResource(page)), nil
 }
 
 func (h *Handlers) SiteConnectionsPreviewAccountOptions(ctx context.Context, req *siteapi.PreviewAccountOptionsInput, _ siteapi.SiteConnectionsPreviewAccountOptionsParams) (*siteapi.ConnectionOptionsPage, error) {
@@ -127,8 +121,7 @@ func (h *Handlers) SiteConnectionsPreviewAccountOptions(ctx context.Context, req
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OptionPageToResource(page)
-	return &resource, nil
+	return new(mapper.OptionPageToResource(page)), nil
 }
 
 func (h *Handlers) SiteConnectionsCheck(ctx context.Context, params siteapi.SiteConnectionsCheckParams) (*siteapi.ConnectionCheck, error) {
@@ -152,8 +145,7 @@ func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Conte
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(account)
-	return &resource, nil
+	return new(mapper.ConnectionToResource(account)), nil
 }
 
 func (h *Handlers) SiteConnectionsDeleteAuthorization(ctx context.Context, params siteapi.SiteConnectionsDeleteAuthorizationParams) error {

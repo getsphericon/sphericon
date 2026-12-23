@@ -40,9 +40,5 @@ func (h *Handlers) SiteAuthSessionPasskeyCreate(ctx context.Context, req *siteap
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(res.Principal, res.Session)
-	if err != nil {
-		return nil, err
-	}
-	return sessionResult(cookie), nil
+	return h.startSession(res.Principal, res.Session)
 }

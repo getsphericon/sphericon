@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -208,7 +209,7 @@ func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *test
 	_, saved := feedFrom(t, c, "")
 
 	// test writes: the deletion of the Owner is the operation under test: the feed must drop them and keep the Workspace
-	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), fixtures.InitechCoOwnerOwenID)
+	err := testhelper.Module[*userdeletion.UseCase](h.env).Delete(t.Context(), fixtures.InitechCoOwnerOwenID, users.IdentityProof{ProofAt: h.clock.Now()})
 	require.NoError(t, err)
 
 	got, _ := feedFrom(t, c, saved)

@@ -7,6 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -28,7 +29,7 @@ func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSe
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.SegmentCreated(s))
+	return response.Answered(mapper.SegmentCreated(s))
 }
 
 func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsGetParams) (*externalapi.SegmentsGetOKHeaders, error) {
@@ -38,7 +39,7 @@ func (h *Handlers) SegmentsGet(ctx context.Context, params externalapi.SegmentsG
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.SegmentETagged(s))
+	return response.Answered(mapper.SegmentETagged(s))
 }
 
 func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSegmentInput, params externalapi.SegmentsUpdateParams) (*externalapi.SegmentsGetOKHeaders, error) {
@@ -52,7 +53,7 @@ func (h *Handlers) SegmentsUpdate(ctx context.Context, req *externalapi.UpdateSe
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.SegmentETagged(s))
+	return response.Answered(mapper.SegmentETagged(s))
 }
 
 // SegmentsArchive archives a segment (ADR 0049); a draft Broadcast refuses it with 409.
@@ -63,7 +64,7 @@ func (h *Handlers) SegmentsArchive(ctx context.Context, params externalapi.Segme
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.SegmentETagged(s))
+	return response.Answered(mapper.SegmentETagged(s))
 }
 
 // SegmentsUnarchive restores an archived segment to the list.
@@ -74,7 +75,7 @@ func (h *Handlers) SegmentsUnarchive(ctx context.Context, params externalapi.Seg
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.SegmentETagged(s))
+	return response.Answered(mapper.SegmentETagged(s))
 }
 
 // SegmentsPreview counts the contacts matching an unsaved rule definition, the ones it leaves out
@@ -107,11 +108,7 @@ func (h *Handlers) SegmentVersionsGet(ctx context.Context, params externalapi.Se
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentVersionToResource(v)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentVersionToResource(v))
 }
 
 // SegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).

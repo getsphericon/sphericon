@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -31,11 +32,7 @@ func (h *Handlers) SiteSegmentsCreate(ctx context.Context, req *siteapi.CreateSe
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentToResource(s)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentToResource(s))
 }
 
 func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegmentsGetParams) (*siteapi.SiteSegmentResource, error) {
@@ -46,11 +43,7 @@ func (h *Handlers) SiteSegmentsGet(ctx context.Context, params siteapi.SiteSegme
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentToResource(s)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentToResource(s))
 }
 
 func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpdateSegmentInput, params siteapi.SiteSegmentsUpdateParams) (*siteapi.SiteSegmentResource, error) {
@@ -65,11 +58,7 @@ func (h *Handlers) SiteSegmentsUpdate(ctx context.Context, req *siteapi.SiteUpda
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentToResource(s)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentToResource(s))
 }
 
 // SiteSegmentsArchive archives a segment (ADR 0049): it leaves the list and new work, and a
@@ -82,11 +71,7 @@ func (h *Handlers) SiteSegmentsArchive(ctx context.Context, params siteapi.SiteS
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentToResource(s)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentToResource(s))
 }
 
 // SiteSegmentsUnarchive restores an archived segment to the list.
@@ -98,11 +83,7 @@ func (h *Handlers) SiteSegmentsUnarchive(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentToResource(s)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentToResource(s))
 }
 
 // SiteSegmentsPreview reports how many contacts match a rule definition, how many it leaves out
@@ -149,11 +130,7 @@ func (h *Handlers) SiteSegmentVersionsGet(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.SegmentVersionToResource(v)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.SegmentVersionToResource(v))
 }
 
 // SiteSegmentUsesList lists where a Segment is used: its armed uses with the version each pinned (ADR 0316).

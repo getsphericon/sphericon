@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -16,11 +17,7 @@ func (h *Handlers) SiteWebhookSecretRotationsCreate(ctx context.Context, params 
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.WebhookSecretRotationToResource(rotation)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.WebhookSecretRotationToResource(rotation))
 }
 
 // SiteWebhooksTest sends a sample event to the endpoint and returns what the receiver

@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -28,7 +27,7 @@ func (h *Handlers) SiteTemplatesCreate(ctx context.Context, req *siteapi.SiteCre
 	if err != nil {
 		return nil, err
 	}
-	return new(savedTemplate(saved)), nil
+	return new(mapper.SavedTemplateToResource(saved)), nil
 }
 
 func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemplatesGetParams) (*siteapi.SiteEmailTemplateResource, error) {
@@ -39,7 +38,7 @@ func (h *Handlers) SiteTemplatesGet(ctx context.Context, params siteapi.SiteTemp
 	if err != nil {
 		return nil, err
 	}
-	return new(savedTemplate(saved)), nil
+	return new(mapper.SavedTemplateToResource(saved)), nil
 }
 
 func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpdateTemplateInput, params siteapi.SiteTemplatesUpdateParams) (*siteapi.SiteEmailTemplateResource, error) {
@@ -51,7 +50,7 @@ func (h *Handlers) SiteTemplatesUpdate(ctx context.Context, req *siteapi.SiteUpd
 	if err != nil {
 		return nil, err
 	}
-	return new(savedTemplate(saved)), nil
+	return new(mapper.SavedTemplateToResource(saved)), nil
 }
 
 func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteTemplatesDeleteParams) error {
@@ -59,9 +58,4 @@ func (h *Handlers) SiteTemplatesDelete(ctx context.Context, params siteapi.SiteT
 
 	id := resources.EntityKey(params.TemplateID)
 	return h.Templates.Delete(ctx, scoped, id)
-}
-
-// savedTemplate maps a stored Template with the lint warnings of its content (ADR 0040).
-func savedTemplate(saved emailtemplates.Saved) siteapi.SiteEmailTemplateResource {
-	return mapper.SavedTemplateToResource(saved)
 }

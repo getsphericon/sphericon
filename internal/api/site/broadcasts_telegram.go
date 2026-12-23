@@ -4,7 +4,6 @@ import (
 	"context"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -12,19 +11,13 @@ import (
 // domain input and reads the Broadcast on Telegram, so one of another Channel is not found.
 // Telegram has no Test send (ADR 0080).
 
-// telegramBroadcastResource maps a Telegram Broadcast's view.
-func telegramBroadcastResource(v broadcasts.View) *siteapi.SiteTelegramBroadcastResource {
-	res := mapper.TelegramBroadcastToResource(v)
-	return &res
-}
-
 // SiteTelegramBroadcastsCreate makes a draft Telegram Broadcast.
 func (h *Handlers) SiteTelegramBroadcastsCreate(ctx context.Context, req *siteapi.SiteCreateTelegramBroadcastInput, _ siteapi.SiteTelegramBroadcastsCreateParams) (*siteapi.SiteTelegramBroadcastResource, error) {
 	v, err := h.BroadcastViews.CreateRead(ctx, workspaceScope(ctx), inputs.TelegramBroadcastCreate(req))
 	if err != nil {
 		return nil, err
 	}
-	return telegramBroadcastResource(v), nil
+	return new(mapper.TelegramBroadcastToResource(v)), nil
 }
 
 // SiteTelegramBroadcastsGet reads a Telegram Broadcast.
@@ -33,7 +26,7 @@ func (h *Handlers) SiteTelegramBroadcastsGet(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	return telegramBroadcastResource(v), nil
+	return new(mapper.TelegramBroadcastToResource(v)), nil
 }
 
 // SiteTelegramBroadcastsUpdate saves a draft Telegram Broadcast whole (ADR 0203).
@@ -42,5 +35,5 @@ func (h *Handlers) SiteTelegramBroadcastsUpdate(ctx context.Context, req *siteap
 	if err != nil {
 		return nil, err
 	}
-	return telegramBroadcastResource(v), nil
+	return new(mapper.TelegramBroadcastToResource(v)), nil
 }

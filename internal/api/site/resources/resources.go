@@ -486,14 +486,11 @@ type Converter interface {
 	// goverter:map Workspace ConfirmationEmail | confirmationEmailOf
 	// goverter:map Workspace.Revision Revision
 	ConfirmedOptInToResource(source workspaceview.Summary) siteapi.SiteConfirmedOptInResource
-	// The singletons of the Workspace's settings (ADR 0330): each form's own fields of the
-	// Workspace the View reads, with its revision.
-	// goverter:autoMap Summary.Workspace
-	EngagementTrackingDefaultToResource(source workspaceview.View) siteapi.SiteEngagementTrackingDefaultResource
-	// goverter:autoMap Summary.Workspace
-	TrackerConsentToResource(source workspaceview.View) siteapi.SiteTrackerConsentResource
-	// goverter:autoMap Summary.Workspace
-	LinkIdentityToResource(source workspaceview.View) siteapi.SiteLinkIdentityResource
+	// The singletons of the Workspace's settings (ADR 0330): each form's own columns of the
+	// Workspace, with its revision.
+	EngagementTrackingDefaultToResource(source *ent.Workspace) siteapi.SiteEngagementTrackingDefaultResource
+	TrackerConsentToResource(source *ent.Workspace) siteapi.SiteTrackerConsentResource
+	LinkIdentityToResource(source *ent.Workspace) siteapi.SiteLinkIdentityResource
 	// goverter:autoMap Summary
 	// goverter:autoMap Summary.Workspace
 	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource

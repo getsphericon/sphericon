@@ -11,11 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// broadcastSummary maps a Broadcast's view onto its summary (ADR 0210).
-func broadcastSummary(v broadcasts.View) siteapi.SiteBroadcastSummary {
-	return mapper.BroadcastToSummary(v)
-}
-
 // onChannel names the Broadcast id as the endpoints of one Channel read it: on that Channel.
 func onChannel(ch channels.Channel, id siteapi.EntityID) broadcasts.OnChannel {
 	return broadcasts.OnChannel{Channel: ch, ID: resources.EntityKey(id)}
@@ -28,7 +23,7 @@ func (h *Handlers) SiteBroadcastsList(ctx context.Context, params siteapi.SiteBr
 	if err != nil {
 		return nil, err
 	}
-	return mapper.BroadcastsListPage(page.Map(broadcastSummary)), nil
+	return mapper.BroadcastsListPage(page.Map(mapper.BroadcastToSummary)), nil
 }
 
 // SiteBroadcastsGet reads a Broadcast of any Channel as its summary.
@@ -37,7 +32,7 @@ func (h *Handlers) SiteBroadcastsGet(ctx context.Context, params siteapi.SiteBro
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsArchive archives a draft, sent or failed broadcast (ADR 0100): it leaves the list
@@ -50,7 +45,7 @@ func (h *Handlers) SiteBroadcastsArchive(ctx context.Context, params siteapi.Sit
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsUnarchive brings an archived broadcast back to the list.
@@ -62,7 +57,7 @@ func (h *Handlers) SiteBroadcastsUnarchive(ctx context.Context, params siteapi.S
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsSend sends a draft or scheduled broadcast immediately. The state
@@ -76,7 +71,7 @@ func (h *Handlers) SiteBroadcastsSend(ctx context.Context, req *siteapi.Revision
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsSchedule schedules a draft broadcast to send at a future time: a local date and time
@@ -97,7 +92,7 @@ func (h *Handlers) SiteBroadcastsSchedule(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsUnschedule returns a scheduled broadcast to draft.
@@ -106,7 +101,7 @@ func (h *Handlers) SiteBroadcastsUnschedule(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsCancel ends a sending broadcast (ADR 0150) and answers it with the recipients it
@@ -116,7 +111,7 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteBroadcastsContinue lifts a Broadcast's review Hold with the revision its Member saw.
@@ -125,7 +120,7 @@ func (h *Handlers) SiteBroadcastsContinue(ctx context.Context, req *siteapi.Revi
 	if err != nil {
 		return nil, err
 	}
-	return new(broadcastSummary(v)), nil
+	return new(mapper.BroadcastToSummary(v)), nil
 }
 
 // SiteSendingWindowForecastsCreate answers how many of a Broadcast's recipients its Sending window would
