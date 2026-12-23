@@ -159,14 +159,14 @@ type Owner struct{ ContactID, VisitorID *int64 }
 // StartCommand is the command a Telegram user sends to bind a chat, `/start <token>`.
 const StartCommand = "/start"
 
-// startToken is the token of a `/start <token>` message: `/start`, optionally addressed to a bot
-// (`/start@name`), then one word of what a Start token may be.
+// startToken is the token of a `/start <token>` message: `/start` in any case, optionally addressed
+// to a bot (`/start@name`), then one word of what a Start token may be, its case kept.
 func startToken(text string) (string, bool) {
 	command, rest, found := strings.Cut(strings.TrimSpace(text), " ")
 	if !found {
 		return "", false
 	}
-	if name, _, _ := strings.Cut(command, "@"); name != StartCommand {
+	if name, _, _ := strings.Cut(command, "@"); !strings.EqualFold(name, StartCommand) {
 		return "", false
 	}
 	token := strings.TrimSpace(rest)

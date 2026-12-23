@@ -189,6 +189,19 @@ func TestAChatThatStartsWithAnotherContactsTokenMovesToThatContact(t *testing.T)
 	assert.Equal(t, []string{strconv.Itoa(fixtures.ContactBobID), strconv.Itoa(fixtures.ContactCarolID)}, boundContacts)
 }
 
+// The command is read in any case, as `/stop` and a bare `/start` are; the token keeps its own.
+func TestAStartLinkBindsWhateverTheCaseOfTheCommand(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := env.AcmeTelegram(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	token, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
+
+	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(910, 563, "/START "+token))
+
+	bindings := bindingsOf(t, env, "563")
+	assert.Equal(t, []string{fmt.Sprintf("contact:%d", fixtures.ContactBobID)}, bindings)
+}
+
 // Nobot has a Telegram bot and no default one.
 func TestStartLinkRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
