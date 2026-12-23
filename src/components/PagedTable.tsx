@@ -18,6 +18,7 @@ import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
 import { PageHeader } from './PageHeader.tsx'
+import type { PageDescription } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
@@ -84,6 +85,7 @@ interface Sort {
 
 interface PageHeaderSlots {
   order?: TitleOrder
+  description?: PageDescription
   add?: ReactNode
   search?: ReactNode
   toolbar?: ReactNode
@@ -105,7 +107,11 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
   return (
     <Stack flex={1}>
       {pageHeader ? (
-        <PageHeader title={collection} order={pageHeader.order ?? 1}>
+        <PageHeader
+          title={collection}
+          order={pageHeader.order ?? 1}
+          description={pageHeader.description}
+        >
           {pageHeader.add}
         </PageHeader>
       ) : null}

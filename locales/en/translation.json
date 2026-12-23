@@ -5420,8 +5420,11 @@
       "retry": "Retry loading topics",
       "unavailableFilter": "Unavailable topic"
     },
+    "createDescription": "A person who leaves the topic gets no more messages of its automations and broadcasts on that channel. SMS is not stopped by a topic.",
     "createTitle": "New topic",
-    "emptyState": "A topic is a subject a person can leave as a whole, such as \"Promotions\". Give it a name your readers will recognise, then add automations and broadcasts to it so that one opt-out stops them all. You do not need a topic to send.",
+    "description": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
+    "emptyState": "Add a topic to let people leave one subject and keep your other messages",
+    "guide": "Deliverability guide",
     "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
     "nameLabel": "Name",
     "noRecords": "No topics yet",

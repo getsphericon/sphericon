@@ -31,6 +31,10 @@ redirect, only a page that refreshes to another, which drops a `#fragment`.
   `src/utils/docs.ts`, and both expose a link by id only: the base is private, so no caller builds a
   path. The chart's `alerts.yaml` cannot read it and writes its URL out, and the check below holds it
   to the registry.
+- **A language can have its own pages.** The console reads the registry as i18next's `docs` namespace in
+  English. A locale adds a `docs` file with the paths of the pages the site has in that language, and
+  a page it lacks falls back to the English one. English is the only locale so far, so there is no
+  second file, and the check and the site's build learn to read one with the first.
 - **No fragment.** A Docs link names a page, never a heading: a renamed heading breaks a fragment with
   nothing to notice it, and the site's redirects drop it anyway. A page with a table of contents is
   scrolled by the reader. Every alert of the chart links to the runbook page.

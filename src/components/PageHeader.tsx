@@ -1,9 +1,25 @@
-import { Box, Button, Center, Divider, Flex, Group, Menu, Text, Title } from '@mantine/core'
+import {
+  Anchor,
+  Box,
+  Button,
+  Center,
+  Divider,
+  Flex,
+  Group,
+  Menu,
+  Stack,
+  Text,
+  Title,
+  VisuallyHidden,
+} from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
-import { IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown, IconExternalLink } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { docsLink } from '../utils/docs.ts'
+import type { DocsLinkId } from '../utils/docs.ts'
 import { Icon } from './Icon.tsx'
 import { ButtonLink } from './RouterLink.tsx'
 
@@ -13,13 +29,21 @@ export interface PageKind {
   label: string
 }
 
+// What a page's concept is, for a page whose name does not say it (docs/standards/ui.md, "Page
+// header"): one line, and the documentation that says more.
+export interface PageDescription {
+  text: string
+  docs: { id: DocsLinkId; label: string }
+}
+
 // The heading of a page (order 1) or of a section's collection (order 4): its name at the left and
 // its controls, the children, at the right (docs/standards/ui.md, "Page header"). A collection's
 // control is one of AddButton, AddButtonLink or AddSplitButton below, so every collection adds the
 // same way; what acts on the table is in its toolbar. `leftSection` and `rightSection` sit at the
 // sides of the name, centered on its line, as Mantine's own sections do. `kind` says what the
 // page's resource is, after its name (`useResourceKind`): then the line is aligned on the title's
-// baseline, but for `leftSection`, a picture with no baseline of its own.
+// baseline, but for `leftSection`, a picture with no baseline of its own. `description` is the line
+// under both.
 export function PageHeader({
   title,
   headingProps,
@@ -28,6 +52,7 @@ export function PageHeader({
   wrapActions,
   leftSection,
   rightSection,
+  description,
   children,
 }: {
   title: ReactNode
@@ -37,26 +62,43 @@ export function PageHeader({
   wrapActions?: boolean
   leftSection?: ReactNode
   rightSection?: ReactNode
+  description?: PageDescription | undefined
   children?: ReactNode
 }) {
   return (
-    <Group
-      justify="space-between"
-      align="center"
-      wrap={kind || wrapActions ? 'wrap' : 'nowrap'}
-      mb={order === 1 ? 'md' : 'sm'}
-    >
-      <Group gap="sm" wrap="nowrap">
-        {leftSection}
-        <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
-          <Title {...headingProps} order={order}>
-            {title}
-          </Title>
-          {kind ? <Kind order={order} {...kind} /> : null}
-          {rightSection}
+    <Stack gap="xs" mb={order === 1 ? 'md' : 'sm'}>
+      <Group justify="space-between" align="center" wrap={kind || wrapActions ? 'wrap' : 'nowrap'}>
+        <Group gap="sm" wrap="nowrap">
+          {leftSection}
+          <Group gap="sm" wrap="nowrap" align={kind ? 'baseline' : 'center'}>
+            <Title {...headingProps} order={order}>
+              {title}
+            </Title>
+            {kind ? <Kind order={order} {...kind} /> : null}
+            {rightSection}
+          </Group>
         </Group>
+        {children}
       </Group>
-      {children}
+      {description ? <Description {...description} /> : null}
+    </Stack>
+  )
+}
+
+function Description({ text, docs }: PageDescription) {
+  const { t } = useTranslation()
+  return (
+    <Group gap="xs">
+      <Text variant="description" size="sm" c="dimmed">
+        {text}
+      </Text>
+      <Anchor href={docsLink(docs.id)} target="_blank" rel="noreferrer" size="sm">
+        <Group component="span" gap={4} wrap="nowrap">
+          {docs.label}
+          <Icon icon={IconExternalLink} />
+          <VisuallyHidden>{t(($) => $.accessibility.opensInNewTab)}</VisuallyHidden>
+        </Group>
+      </Anchor>
     </Group>
   )
 }
