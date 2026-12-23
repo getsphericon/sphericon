@@ -469,7 +469,7 @@ func TestProviderErrorIsRetryableAndReleasesTheClaim(t *testing.T) {
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:retry", "a@example.com"))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "smtp unavailable")
 	row := byKey(t, env, "tx:retry")
 	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 	assert.Nil(t, row.HandedOverAt, "the claim may be retried: nothing was handed over")
@@ -681,7 +681,7 @@ func TestClaimedAtIsTheFirstClaimAfterAReleaseAndATakeover(t *testing.T) {
 
 	env.CustomerMail.SetErr(errors.New("down"))
 	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "send: down")
 	released := byKey(t, env, key)
 	require.Equal(t, deliverystate.Pending, released.DeliveryState)
 	assert.Nil(t, released.LeaseEndsAt, "a release clears the lease end")
@@ -723,7 +723,7 @@ func TestMarkFailedReadsTheLeaseEnd(t *testing.T) {
 	s := env.DB.Scoped(fixtures.AcmeID)
 	env.CustomerMail.SetErr(errors.New("down"))
 	_, err := newModule(env).Send(ctx, s, transactional("tx:lapse-live", "a@example.com"))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "send: down")
 	// test writes: another attempt's live lease on a released claim is the state under test
 	env.Unscoped.OutboundMessage.Update().Where(outboundmessage.IdempotencyKey("tx:lapse-live")).
 		SetLeaseEndsAt(time.Now().Add(time.Hour)).ExecX(ctx)

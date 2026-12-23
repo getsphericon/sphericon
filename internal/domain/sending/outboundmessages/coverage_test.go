@@ -97,7 +97,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
 		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:cancel", "a@example.com"))
-		assert.Error(t, err)
+		assert.ErrorIs(t, err, context.Canceled)
 	})
 
 	t.Run("unknown workspace", func(t *testing.T) {

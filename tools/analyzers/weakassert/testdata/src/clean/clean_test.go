@@ -1,6 +1,7 @@
 package clean
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -47,4 +48,14 @@ func TestFuzzTargetHasNoExpectedEntity(t *testing.T) {
 		p := page{}
 		assert.LessOrEqual(t, p.TotalItems, 50)
 	})
+}
+
+func TestANamedError(t *testing.T) {
+	err := errors.New("x")
+	assert.ErrorIs(t, err, err)
+	assert.ErrorContains(t, err, "x")
+	assert.NoError(t, err)
+
+	// weak assert: whatever the closed database answers is an outage
+	assert.Error(t, err)
 }

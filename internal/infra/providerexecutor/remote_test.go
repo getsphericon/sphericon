@@ -330,7 +330,7 @@ func TestACallWithAnUnknownOutcomeIsNotRetried(t *testing.T) {
 		all.mu.Unlock()
 	}
 	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: "once", Body: "hi"})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "executor RPC failed")
 	asked := all.askedFor("once")
 	assert.Equal(t, []string{"once"}, asked)
 }
@@ -463,7 +463,7 @@ func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 		return nil
 	}
 	_, err = send()
-	require.Error(t, err, "a send a copy took has an unknown outcome")
+	require.ErrorContains(t, err, "executor RPC failed", "a send a copy took has an unknown outcome")
 
 	require.EventuallyWithT(t, func(collect *assert.CollectT) {
 		reply, err := send()

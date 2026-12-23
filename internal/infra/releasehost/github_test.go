@@ -29,7 +29,7 @@ func TestLatestReleaseFailsWhenGitHubDoes(t *testing.T) {
 
 	_, err := gh.LatestRelease(t.Context())
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "releases/latest: 404")
 }
 
 func TestGitHubHonoursTheProxyVariables(t *testing.T) {

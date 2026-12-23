@@ -4,6 +4,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 
 	"github.com/caarlos0/env/v11"
@@ -124,7 +125,7 @@ func TestConfigLoadRefusesAnUnknownValueOfOurTypes(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv(name, value)
 			_, err := config.Load(config.EnvTest)
-			require.Error(t, err, "%s=%q must stop the start", name, value)
+			require.ErrorContains(t, err, strconv.Quote(value), "%s=%q must stop the start", name, value)
 		})
 	}
 }

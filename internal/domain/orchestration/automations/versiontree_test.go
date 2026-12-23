@@ -117,7 +117,7 @@ func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	steps, in := pendingHTTPStep(t, env, retired)
 
 	_, err = steps.ExecuteHTTP(ctx, s, in)
-	require.Error(t, err, "the version is sealed under the key the cipher no longer holds")
+	require.ErrorContains(t, err, "decryption failed", "the version is sealed under the key the cipher no longer holds")
 
 	sweeps := automations.SecretSweeps(env.Unscoped)
 	columns := lo.Map(sweeps, func(sw secrets.Sweep, _ int) string { return sw.Column })

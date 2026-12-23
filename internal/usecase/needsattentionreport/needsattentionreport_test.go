@@ -57,7 +57,7 @@ func TestAFailedReaderFailsTheRead(t *testing.T) {
 
 	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(ctx, env.DB.Scoped(fixtures.AcmeID))
 
-	require.Error(t, err)
+	require.ErrorIs(t, err, context.Canceled)
 	assert.Nil(t, items)
 }
 

@@ -27,5 +27,5 @@ func TestEveryChannelOfBindingsHasItsBoundEvent(t *testing.T) {
 // recording an event no Trigger knows.
 func TestAChannelWithoutABoundEventIsRefused(t *testing.T) {
 	_, err := bindings.BoundAction(bindingchannel.Channel("pigeon"))
-	require.Error(t, err)
+	require.ErrorContains(t, err, `no bound event of channel "pigeon"`)
 }

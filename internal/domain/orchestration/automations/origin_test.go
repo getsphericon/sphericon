@@ -65,7 +65,7 @@ func TestAnEventWithoutItsTimeIsRefused(t *testing.T) {
 
 	err := testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), in)
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "the Event has no occurred_at")
 	runs := runsOf(t, env, fixtures.AutomationPaymentRecoveryID, fixtures.ContactPaymentFailedID)
 	assert.Empty(t, runs)
 }

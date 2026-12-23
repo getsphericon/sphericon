@@ -7,6 +7,11 @@
 // entity moved it. Both are what a test turns into when an exact figure over fixtures is loosened to
 // make it pass.
 //
+// A bare `Error` (`Errorf`) is as weak: it passes on any failure, a broken fixture's too, so it does not
+// say that the refusal under test is the one that came. `ErrorIs`, `ErrorAs`, `ErrorContains` and
+// `EqualError` say which. Where no particular error is the fact, such as whatever a closed database
+// answers, the same comment gives the reason.
+//
 // A quantity is a call, a selector or an identifier whose name has the word Count, Total or Len
 // (`Count`, `res.TotalItems`, `sentCount`), or an identifier that a short variable declaration of the
 // same file defines from one. A bound and a difference that are right, such as a limit read from the
@@ -37,21 +42,27 @@ import (
 
 const marker = "weak assert:"
 
+const errorFix = "name the error: ErrorIs, ErrorAs or ErrorContains; " +
+	"if any error is the fact under test, write `// " + marker + " <why>` on the line above"
+
 const fix = "select the expected entities and assert their identity, or the exact figure the fixtures give; " +
 	"if a bound or a delta is the fact under test, write `// " + marker + " <why>` on the line above"
 
-// Analyzer reports a bound on a count, or an equality on a difference of counts, that gives no reason.
+// Analyzer reports a bound on a count, an equality on a difference of counts, or an assertion of any
+// error, that gives no reason.
 var Analyzer = &analysis.Analyzer{
 	Name:     "weakassert",
-	Doc:      "refuses a testify bound on a count or total, and an Equal on a difference of them, without a `weak assert:` reason comment",
+	Doc:      "refuses a testify bound on a count or total, an Equal on a difference of them, and an Error that names no error, without a `weak assert:` reason comment",
 	Requires: []*analysis.Analyzer{inspect.Analyzer},
 	Run:      run,
 }
 
-// bounds are the testify functions that compare by order, and equals the ones that compare by value.
+// bounds are the testify functions that compare by order, equals the ones that compare by value, and
+// anyError the one that takes any error.
 var (
-	bounds = map[string]bool{"Greater": true, "GreaterOrEqual": true, "Less": true, "LessOrEqual": true}
-	equals = map[string]bool{"Equal": true, "EqualValues": true}
+	bounds   = map[string]bool{"Greater": true, "GreaterOrEqual": true, "Less": true, "LessOrEqual": true}
+	equals   = map[string]bool{"Equal": true, "EqualValues": true}
+	anyError = map[string]bool{"Error": true}
 )
 
 // quantityWords are the words of a name that make its value a quantity.
@@ -72,11 +83,14 @@ func run(pass *analysis.Pass) (any, error) {
 			if !isNode {
 				continue
 			}
-			message := weakness(pass, defs, call)
+			message, remedy := weakness(pass, defs, call), fix
+			if name, ok := testifyFunc(pass.TypesInfo, call); ok && anyError[strings.TrimSuffix(name, "f")] {
+				message, remedy = "a test asserts "+name+", which any failure passes", errorFix
+			}
 			if message == "" || inFuzz(cur) || reason.Given(pass.Fset, cur, marker) {
 				continue
 			}
-			rule.Report(pass, call.Pos(), 11, message, fix)
+			rule.Report(pass, call.Pos(), 11, message, remedy)
 		}
 	}
 	return nil, nil
@@ -118,7 +132,7 @@ func testifyFunc(info *types.Info, call *ast.CallExpr) (string, bool) {
 		return "", false
 	}
 	base := strings.TrimSuffix(fn.Name(), "f")
-	if !bounds[base] && !equals[base] {
+	if !bounds[base] && !equals[base] && !anyError[base] {
 		return "", false
 	}
 	return fn.Name(), true

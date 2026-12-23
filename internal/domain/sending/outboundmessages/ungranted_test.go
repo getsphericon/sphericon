@@ -26,7 +26,7 @@ func TestTheWithdrawalByTheDefaultReachesAMessageRenderedTrackedNotSentYet(t *te
 	s := env.DB.Scoped(fixtures.AcmeID)
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := mod.Send(ctx, s, req)
-	require.Error(t, err, "the provider failed: the send is retried")
+	require.ErrorContains(t, err, "smtp unavailable", "the provider failed: the send is retried")
 	env.CustomerMail.SetErr(nil)
 
 	// test writes: the default turned to dont_track is what the withdrawal of the failed message's tracking follows

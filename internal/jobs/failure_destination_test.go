@@ -41,6 +41,6 @@ func TestAMessageGivenUpDoesNotNameItsAddressInItsFailure(t *testing.T) {
 
 	assert.Equal(t, fixtures.ContactSqConfirmerAliceEmail, message.Destination)
 	assert.Equal(t, "outbound: send: smtp unavailable", lo.FromPtr(message.Failure))
-	require.Error(t, out.Err)
+	require.ErrorContains(t, out.Err, "smtp unavailable")
 	assert.NotContains(t, out.Err.Error(), fixtures.ContactSqConfirmerAliceEmail)
 }

@@ -97,6 +97,6 @@ func TestVerifyDKIMSurfacesAResolverFailure(t *testing.T) {
 
 	got, err := sendingdomains.NewDNS(lookup).VerifyDKIM(t.Context(), &ent.SendingDomain{DkimSelector: "sphericon", Domain: "mail.acme.com", DkimPublicKey: dkimPub})
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "server misbehaving")
 	require.False(t, got)
 }

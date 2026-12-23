@@ -44,5 +44,5 @@ func TestTheReleaseBannerReachesAnOwnerOfAnyWorkspaceAndNoOneElse(t *testing.T) 
 	requireReleaseRefused(t, env.SiteActor(t, fixtures.MemberMaryEmail))
 	requireReleaseRefused(t, env.SiteActor(t, fixtures.OutsiderOscarEmail))
 	_, err := env.SiteAnonymous(t).SiteInstanceGetRelease(t.Context())
-	require.Error(t, err)
+	require.ErrorContains(t, err, "code 401")
 }

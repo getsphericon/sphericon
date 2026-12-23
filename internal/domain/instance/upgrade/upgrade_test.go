@@ -154,7 +154,7 @@ func TestUpgradeStopsBeforeTheSwapWhenTheMigrationFails(t *testing.T) {
 
 	_, err := drain(s.upgrader().Step(t.Context(), s.opts("")))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "nothing was swapped")
 	binary := s.read(t, "sphericon")
 	assert.Equal(t, "old binary", binary)
 	assert.False(t, s.exists("sphericon.old"))
@@ -235,7 +235,7 @@ func TestUpgradeNeedsAnArchiveForThisPlatform(t *testing.T) {
 
 	_, err := drain(s.upgrader().Step(t.Context(), s.opts("v0.2.0")))
 
-	require.Error(t, err)
+	require.ErrorIs(t, err, os.ErrNotExist)
 	binary := s.read(t, "sphericon")
 	assert.Equal(t, "old binary", binary)
 }

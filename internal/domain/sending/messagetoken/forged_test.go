@@ -44,19 +44,22 @@ func newTracker(t *testing.T) *messagetoken.Tracker {
 
 func TestDecodeRejectsMalformedClaims(t *testing.T) {
 	tr := newTracker(t)
-	for name, claims := range map[string]jwt.MapClaims{
-		"missing mid": {"ws": strconv.FormatInt(1, 10)},
-		"missing ws":  {"mid": strconv.FormatInt(5, 10)},
-		"numeric mid": {"mid": 5, "ws": strconv.FormatInt(1, 10)},
-		"non-int mid": {"mid": "five", "ws": strconv.FormatInt(1, 10)},
+	for name, c := range map[string]struct {
+		claims jwt.MapClaims
+		want   string
+	}{
+		"missing mid": {jwt.MapClaims{"ws": strconv.FormatInt(1, 10)}, "missing mid or ws claim"},
+		"missing ws":  {jwt.MapClaims{"mid": strconv.FormatInt(5, 10)}, "missing mid or ws claim"},
+		"numeric mid": {jwt.MapClaims{"mid": 5, "ws": strconv.FormatInt(1, 10)}, "Claims.mid of type int64"},
+		"non-int mid": {jwt.MapClaims{"mid": "five", "ws": strconv.FormatInt(1, 10)}, "Claims.mid of type int64"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := tr.Decode(signed(t, claims))
-			assert.Error(t, err)
+			_, err := tr.Decode(signed(t, c.claims))
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 	_, err := tr.Decode("garbage")
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenMalformed)
 }
 
 func TestURLsCarryDecodableTokens(t *testing.T) {

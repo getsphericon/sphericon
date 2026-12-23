@@ -115,14 +115,14 @@ func TestInviteOwnsTokenHashAndExpiry(t *testing.T) {
 		assert.Equal(t, first.Invitation.ID, second.Invitation.ID)
 		assert.NotEqual(t, first.Token, second.Token)
 		_, err = invites.PendingInvitation(ctx, first.Token)
-		assert.Error(t, err)
+		assert.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound)
 	})
 
 	t.Run("reissues a fixture invitation without touching its neighbours", func(t *testing.T) {
 		invited, err := invites.Invite(ctx, s, actor, invitations.InviteInput{Emails: []string{"invited@acme.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.OwnerJohnID})
 		require.NoError(t, err)
 		_, err = invites.PendingInvitation(ctx, "inv_fixture_token_acme")
-		require.Error(t, err, "the fixture token was rotated away")
+		require.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound, "the fixture token was rotated away")
 		_, err = invites.PendingInvitation(ctx, invited.Issued[0].Token)
 		assert.NoError(t, err)
 	})
@@ -237,7 +237,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	assert.Equal(t, memberrole.InvitedAdmin, renewed.Invitation.Role, "the Role it was invited with")
 	assert.NotEqual(t, old.Token, renewed.Token)
 	_, err = invites.PendingInvitation(t.Context(), old.Token)
-	require.Error(t, err, "the old link ended")
+	require.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound, "the old link ended")
 	_, err = invites.PendingInvitation(t.Context(), renewed.Token)
 	require.NoError(t, err)
 

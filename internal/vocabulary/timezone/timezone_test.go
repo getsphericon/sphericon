@@ -69,5 +69,5 @@ func TestTheZoneIsTheContactsElseTheWorkspaces(t *testing.T) {
 func TestAnUnknownWorkspaceZoneIsAnError(t *testing.T) {
 	_, err := timezone.Zone(new("Europe/Berlin"), new("Mars/Olympus_Mons"))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, `unknown time zone: "Mars/Olympus_Mons"`)
 }

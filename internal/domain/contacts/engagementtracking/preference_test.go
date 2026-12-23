@@ -27,7 +27,7 @@ func TestPreferenceTrackingRequiresProofOnlyForGrant(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, engagementtracking.ReadingDenied, consent.State)
 
-	require.Error(t, tracking.GrantFromPreference(ctx, s, target, destinationproof.Proof{}))
+	require.ErrorContains(t, tracking.GrantFromPreference(ctx, s, target, destinationproof.Proof{}), "a fresh link is required")
 	proof := env.PreferenceProof(t, s, linktarget.Preference{WorkspaceID: target.WorkspaceID, Channel: target.Channel, Destination: target.Destination})
 	require.NoError(t, tracking.GrantFromPreference(ctx, s, target, proof))
 	consent, err = tracking.Of(ctx, s, target.Channel, target.Destination)

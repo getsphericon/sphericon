@@ -122,7 +122,7 @@ func TestARolledBackRemovalLeavesNone(t *testing.T) {
 		return errors.New("the erasure failed")
 	})
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "the erasure failed")
 	left := removalsOf(t, env, fixtures.AcmeID)
 	assert.Empty(t, left)
 }

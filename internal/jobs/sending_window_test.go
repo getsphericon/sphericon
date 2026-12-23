@@ -163,10 +163,10 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	id := int64(fixtures.BroadcastJcWindowHelloID)
 	ada := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowAdaID)).OnlyX(ctx)
 	atSix := deliverRecipient(ctx, env, mod, ada.ID)
-	require.Error(t, atSix, "6:00 is outside the window")
+	require.ErrorContains(t, atSix, "sending_window spent", "6:00 is outside the window")
 	c.Set(tomorrowAt(newYork, 7))
 	atSeven := deliverRecipient(ctx, env, mod, ada.ID)
-	require.Error(t, atSeven, "so is 7:00")
+	require.ErrorContains(t, atSeven, "sending_window spent", "so is 7:00")
 	waiting := env.Unscoped.BroadcastRecipient.GetX(ctx, ada.ID)
 	require.NotNil(t, waiting.DeferredUntil)
 

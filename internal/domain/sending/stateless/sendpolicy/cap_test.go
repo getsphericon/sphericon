@@ -46,7 +46,7 @@ func TestAKindThatNeverCountsIsNeverOverACap(t *testing.T) {
 	for _, kind := range []messagekind.Kind{messagekind.Transactional, messagekind.Confirmation, messagekind.Preference} {
 		_, err := sendpolicy.OverCap(kind, nil, time.Time{}, now)
 
-		require.Error(t, err, kind)
+		require.ErrorContains(t, err, "is never over a Frequency cap", kind)
 	}
 }
 

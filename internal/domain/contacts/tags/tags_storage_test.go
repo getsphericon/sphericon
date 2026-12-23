@@ -37,19 +37,19 @@ func TestStorageFailuresSurfaceAsErrors(t *testing.T) {
 	wsID := client.Scoped(fixtures.AcmeID)
 
 	_, err := m.List(ctx, wsID, "", pagination.Params{Page: 1, PageSize: 10})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 
 	_, err = m.ForContact(ctx, wsID, fixtures.ContactAliceID, pagination.Params{Page: 1, PageSize: 10})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	require.NotErrorIs(t, err, tags.ErrContactNotFound)
 
 	// test writes: the tag apply is the operation under test: a failing storage must surface as an error
 	_, err = c.ApplyTag(ctx, wsID, fixtures.ContactAliceID, "vip")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	require.NotErrorIs(t, err, tags.ErrContactNotFound)
 
 	// test writes: the tag removal is the operation under test: a failing storage must surface as an error
 	err = c.RemoveTag(ctx, wsID, fixtures.ContactAliceID, "vip")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	assert.NotErrorIs(t, err, tags.ErrContactNotFound)
 }

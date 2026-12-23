@@ -31,14 +31,14 @@ func TestWriteDoesNotTouchTheOutputWhenGenerationFails(t *testing.T) {
 	dir := writeFixtures(t, map[string]string{"workspaces.yml": "- id: [unterminated\n"})
 	out := filepath.Join(t.TempDir(), "catalog_gen.go")
 
-	require.Error(t, fixturegen.Write(dir, out))
+	require.ErrorContains(t, fixturegen.Write(dir, out), "workspaces.yml: yaml")
 	assert.NoFileExists(t, out)
 }
 
 func TestWriteReportsAnUnwritableOutput(t *testing.T) {
 	dir := writeFixtures(t, map[string]string{"workspaces.yml": "- id: 1 # fixture: Acme\n"})
 	err := fixturegen.Write(dir, filepath.Join(t.TempDir(), "missing-dir", "catalog_gen.go"))
-	require.Error(t, err)
+	require.ErrorIs(t, err, os.ErrNotExist)
 }
 
 func TestGenerateFailsOnInvalidYAMLAndNamesTheFile(t *testing.T) {
@@ -59,12 +59,12 @@ func TestGenerateFailsOnAnUnreadableFixture(t *testing.T) {
 	dir := t.TempDir()
 	require.NoError(t, os.Mkdir(filepath.Join(dir, "dir.yml"), 0o700))
 	_, err := fixturegen.Generate(dir)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "is a directory")
 }
 
 func TestGenerateFailsOnAMalformedDirectoryPattern(t *testing.T) {
 	_, err := fixturegen.Generate("[")
-	require.Error(t, err)
+	require.ErrorIs(t, err, filepath.ErrBadPattern)
 }
 
 // Files that are not a list of mappings yield no constants rather than an error.

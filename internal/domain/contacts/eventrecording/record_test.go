@@ -46,7 +46,7 @@ func TestRecordIsAtomicAcrossTheBatch(t *testing.T) {
 		{SubjectID: "ok", Action: "page_view"},
 		{SubjectID: "bad", Action: "page_view", Properties: unserializable()},
 	})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "unsupported type: chan int")
 	accepted := queuedCollected(t, env)
 	assert.Empty(t, accepted, "none of the batch is accepted")
 	recorded := storedActions(t, env, "ok")
@@ -70,7 +70,7 @@ func TestRecordEachIsolatesItems(t *testing.T) {
 	require.NoError(t, errs.Items[0].Err)
 	require.ErrorIs(t, errs.Items[1].Err, events.ErrRejected, "blank subject id")
 	require.ErrorIs(t, errs.Items[2].Err, events.ErrRejected, "blank action")
-	require.Error(t, errs.Items[3].Err)
+	require.ErrorContains(t, errs.Items[3].Err, "unsupported type: chan int")
 	require.NotErrorIs(t, errs.Items[3].Err, events.ErrRejected)
 	require.NoError(t, errs.Items[4].Err, "an earlier failure does not affect later items")
 

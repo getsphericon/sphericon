@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -33,7 +34,7 @@ func TestDecodeRejectsWrongSecret(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = messagetoken.New(testCipher(t), "other-secret", "https://app.test", time.Now).Decode(tok)
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 }
 
 // unsubToken↔DecodeUnsub round-trips every field, including a large int64 id that
@@ -169,28 +170,28 @@ func TestDecodeClickRefusesTokensWithoutASignedDestination(t *testing.T) {
 	recipient, err := tr.Token(msg7)
 	require.NoError(t, err)
 	_, _, err = tr.DecodeClick(recipient)
-	require.Error(t, err, "the open-pixel token carries no destination")
+	require.ErrorContains(t, err, "missing or invalid dest claim", "the open-pixel token carries no destination")
 
 	confirmURL, err := tr.ConfirmURL(linktarget.Confirmation{Destination: "https://x.test", WorkspaceID: fixtures.AcmeID, ContactID: 2})
 	require.NoError(t, err)
 	_, confirm, _ := strings.Cut(confirmURL, "/e/confirm/")
 	_, _, err = tr.DecodeClick(confirm)
-	require.Error(t, err, "a confirmation token is refused for click tracking")
+	require.ErrorIs(t, err, jwt.ErrTokenMalformed, "a confirmation token is refused for click tracking")
 
 	link, err := tr.ClickURL(msg7, "javascript:alert(1)")
 	require.NoError(t, err)
 	_, js, _ := strings.Cut(link, "/e/c/")
 	_, _, err = tr.DecodeClick(js)
-	require.Error(t, err, "only http(s) destinations redirect")
+	require.ErrorContains(t, err, "missing or invalid dest claim", "only http(s) destinations redirect")
 
 	link, err = tr.ClickURL(msg7, "https://dest.test/")
 	require.NoError(t, err)
 	_, good, _ := strings.Cut(link, "/e/c/")
 	_, _, err = messagetoken.New(testCipher(t), "other", "https://app.test", time.Now).DecodeClick(good)
-	require.Error(t, err, "a token signed with another secret is refused")
+	require.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid, "a token signed with another secret is refused")
 
 	_, err = tr.Decode(good)
-	require.Error(t, err, "a click token does not record an open")
+	require.ErrorContains(t, err, "a click token is not an open token", "a click token does not record an open")
 }
 
 // A JWT secret rotation: a link mailed before it still verifies while the old secret is the
@@ -210,8 +211,8 @@ func TestDecodeAcceptsTheSecondarySecretButSignsWithThePrimary(t *testing.T) {
 	_, err = messagetoken.New(testCipher(t), "new-secret", "https://app.test", time.Now).Decode(fresh)
 	require.NoError(t, err, "a new link verifies without the secondary secret")
 	_, err = old.Decode(fresh)
-	require.Error(t, err)
+	require.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 
 	_, err = messagetoken.New(testCipher(t), "new-secret", "https://app.test", time.Now).Decode(mailed)
-	assert.Error(t, err, "once the secondary secret is removed, the old link no longer verifies")
+	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid, "once the secondary secret is removed, the old link no longer verifies")
 }

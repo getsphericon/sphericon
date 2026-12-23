@@ -21,15 +21,15 @@ func TestGenerateExternalDeprecationsDatesEachOperationTheContractDeprecates(t *
 }
 
 func TestGenerateExternalDeprecationsRefusesASunsetTheServerCouldNotAnswer(t *testing.T) {
-	for name, op := range map[string]string{
-		"not deprecated":   `{"operationId":"Tags_list","x-sunset":{"deprecated":"2027-01-15","sunset":"2027-07-01"}}`,
-		"without a sunset": `{"operationId":"Tags_list","deprecated":true}`,
-		"not a day":        `{"operationId":"Tags_list","deprecated":true,"x-sunset":{"deprecated":"soon","sunset":"2027-07-01"}}`,
-		"sunset not after": `{"operationId":"Tags_list","deprecated":true,"x-sunset":{"deprecated":"2027-07-01","sunset":"2027-01-15"}}`,
-		"not an object":    `{"operationId":"Tags_list","deprecated":true,"x-sunset":"2027-07-01"}`,
+	for name, c := range map[string]struct{ op, want string }{
+		"not deprecated":   {`{"operationId":"Tags_list","x-sunset":{"deprecated":"2027-01-15","sunset":"2027-07-01"}}`, "is not deprecated"},
+		"without a sunset": {`{"operationId":"Tags_list","deprecated":true}`, "declares no x-sunset"},
+		"not a day":        {`{"operationId":"Tags_list","deprecated":true,"x-sunset":{"deprecated":"soon","sunset":"2027-07-01"}}`, `cannot parse "soon"`},
+		"sunset not after": {`{"operationId":"Tags_list","deprecated":true,"x-sunset":{"deprecated":"2027-07-01","sunset":"2027-01-15"}}`, "sunset is not after the deprecation"},
+		"not an object":    {`{"operationId":"Tags_list","deprecated":true,"x-sunset":"2027-07-01"}`, "x-sunset is not {deprecated, sunset}"},
 	} {
-		_, err := scopegen.ExternalDeprecations.Generate([]byte(`{"paths":{"/tags":{"get":` + op + `}}}`))
+		_, err := scopegen.ExternalDeprecations.Generate([]byte(`{"paths":{"/tags":{"get":` + c.op + `}}}`))
 
-		require.Error(t, err, name)
+		require.ErrorContains(t, err, c.want, name)
 	}
 }

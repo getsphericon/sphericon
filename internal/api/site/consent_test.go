@@ -1,6 +1,8 @@
 package site_test
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -9,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 
+	entgo "entgo.io/ent"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -236,27 +239,29 @@ func TestSitePublicConfirmationsPerformRecordsClientIP(t *testing.T) {
 }
 
 // A write that really fails must not look like a success: the person would be told
-// they are unsubscribed or confirmed while nothing was recorded. A NUL byte in the
-// signed destination is a deterministic database failure (Postgres text rejects it)
-// that is not a constraint violation.
+// they are unsubscribed or confirmed while nothing was recorded.
 func TestSitePublicConsentWriteFailureIsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	anon := env.SiteAnonymous(t)
-	const poisoned = "a\x00b@example.com"
+	env.DB.Use(func(entgo.Mutator) entgo.Mutator {
+		return entgo.MutateFunc(func(context.Context, entgo.Mutation) (entgo.Value, error) {
+			return nil, errors.New("injected failure")
+		})
+	})
 
 	unsubURL, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email,
-		Source:  sendingsource.Broadcasts(), Destination: poisoned, WorkspaceID: fixtures.AcmeID,
+		Source:  sendingsource.Broadcasts(), Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID,
 	})
 	require.NoError(t, err)
 	_, err = anon.SitePublicPreferencesCreateOptOut(ctx, &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, unsubURL, "/e/u/")})
-	require.Error(t, err, "a failed opt-out write must not answer 204")
+	testhelper.SiteRefusal(t, err, http.StatusInternalServerError, "a failed opt-out write must not answer 204")
 
-	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: poisoned, WorkspaceID: fixtures.AcmeID})
+	confirmURL, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: fixtures.ContactAliceEmail, WorkspaceID: fixtures.AcmeID})
 	require.NoError(t, err)
 	err = anon.SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, confirmURL, "/e/confirm/")})
-	require.Error(t, err, "a failed confirmation write must not answer 204")
+	testhelper.SiteRefusal(t, err, http.StatusInternalServerError, "a failed confirmation write must not answer 204")
 }
 
 // A link of an erased Workspace has nothing left to record into: both buttons answer 204 and write

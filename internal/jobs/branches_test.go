@@ -61,7 +61,7 @@ func TestRunStepOutcomes(t *testing.T) {
 		env := testhelper.Setup(t)
 		id := int64(fixtures.AutomationRunJobsBrokenTemplateID)
 		err := stepOnce(t, env, stepperOf(env, resolvingTo(acceptingSender())), id)
-		require.Error(t, err)
+		require.ErrorContains(t, err, `unterminated "if" block`)
 		status := runStatus(t.Context(), t, env, id)
 		assert.Equal(t, runstate.ProgressStateFailed, status)
 	})
@@ -156,5 +156,5 @@ func TestSendingDomainVerifyNotifiesOnFlip(t *testing.T) {
 	require.NoError(t, err)
 
 	err = testhelper.Work(ctx, t, w, jobs.VerifySendingDomainArgs{WorkspaceID: fixtures.AcmeID, SendingDomainID: 424242})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "sending_domain not found")
 }

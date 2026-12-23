@@ -19,6 +19,6 @@ func TestAStepViewWithNoArmFailsTheResponse(t *testing.T) {
 	} {
 		_, err := (&resources.ConverterImpl{}).AutomationPathToResource(automations.PathView{Steps: []automations.StepView{view}})
 
-		assert.Error(t, err, name)
+		assert.ErrorContains(t, err, "has no arm", name)
 	}
 }

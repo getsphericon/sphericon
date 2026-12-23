@@ -91,6 +91,7 @@ func TestCatalogSenderCountsDeferralsApartFromErrors(t *testing.T) {
 		s, err := catalog.BuildEmail(providers.ID("ses"), []byte(cfg), messaging.Deps{})
 		require.NoError(t, err)
 		_, err = s.Send(ctx, messaging.EmailMessage{})
+		// weak assert: each config fails in its own way, and the outcome counted for it below is the fact
 		require.Error(t, err)
 	}
 

@@ -136,9 +136,9 @@ func TestADiscardedOrdersJobStillQueuesReactions(t *testing.T) {
 	row.Attempt = row.MaxAttempts
 	discardedErr := hook.WorkEnd(t.Context(), &row, errors.New("boom"))
 
-	require.Error(t, retriedErr)
+	require.ErrorContains(t, retriedErr, "boom")
 	assert.Empty(t, rulesWhileRetried)
-	require.Error(t, discardedErr, "the hook leaves the job's error as it is")
+	require.ErrorContains(t, discardedErr, "boom", "the hook leaves the job's error as it is")
 	requireReactionsQueued(t, env, stored)
 }
 

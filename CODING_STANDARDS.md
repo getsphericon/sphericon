@@ -26,6 +26,10 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   `GreaterOrEqual`, `Less` or `LessOrEqual` whose operand is named like a count (`Count`, `Total`, `Len`:
   `page.TotalItems`, `sentCount`), and an `Equal` of a difference of such values (`after - before`). A bound
   or a delta that is the fact under test carries `// weak assert: <why>` on the line above or trailing.
+- **A test names the error it expects**: `ErrorIs` for a sentinel, `ErrorAs` for a type, `ErrorContains` for
+  the words that tell this refusal from another. A bare `Error` passes on any failure, a broken fixture's
+  too. Where any error is the fact (whatever a closed database answers), it carries `// weak assert: <why>`
+  (`weakassert`).
 - **No error is dropped silently, and `_ =` is not a way to drop one** (`errcheck` runs with
   `check-blank`). Handle it; for the step after the work is done (closing a connection, shutting
   a server down, removing a temporary file) call `internal/kernel/cleanup`, which logs it. The functions
@@ -261,7 +265,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   whose name has the word `Count`, `Total` or `Len`), or an `Equal` or `EqualValues` with a difference
   (`after - before`) of such values, needs `// weak assert: <why a bound or a delta is the fact under test>` on
   the line above its statement or trailing on its line; an empty reason is still a finding. `len(...)` and a
-  query's `Count` are `no-go-quantity-assertions`'s (ast-grep), and a fuzz target is not read.
+  query's `Count` are `no-go-quantity-assertions`'s (ast-grep), and a fuzz target is not read. An `Error` or
+  `Errorf`, which any failure passes, needs the same comment with why no particular error is the fact, or
+  becomes `ErrorIs`, `ErrorAs` or `ErrorContains`.
 - **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
   `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a

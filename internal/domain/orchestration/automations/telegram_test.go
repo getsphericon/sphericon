@@ -139,7 +139,6 @@ func TestTelegramUnboundStartsExitsCompletesAndWakesNoAutomation(t *testing.T) {
 
 	err = saveVersion(t, env, automationstep.Root(awaiting(eventmatcher.Matcher{Action: "paid"}, unbound)))
 
-	require.Error(t, err)
 	fields := refusedFields(t, err)
 	assert.Contains(t, fields, "steps.steps[0].awaits.matchers[1].selection.action", "a wait for telegram.unbound is refused")
 }

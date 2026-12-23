@@ -104,7 +104,7 @@ func TestConsentScreenRejectsMismatchedRedirect(t *testing.T) {
 func TestConsentRequiresASession(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, err := env.SiteAnonymous(t).SiteOAuthDescribe(t.Context(), siteapi.SiteOAuthDescribeParams{ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI})
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "code 401")
 }
 
 func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {

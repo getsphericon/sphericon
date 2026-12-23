@@ -82,7 +82,7 @@ func TestResolverErrors(t *testing.T) {
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
 	_, err := integrations.NewRoutes().ForSend(canceled, env.DB.Scoped(fixtures.AcmeID), channels.Email, nil)
-	require.Error(t, err)
+	require.ErrorIs(t, err, context.Canceled)
 	require.NotErrorIs(t, err, messaging.ErrNoProvider)
 
 	// The default email Integration of Acme as stored, with its sealed config swapped for one that does not open.

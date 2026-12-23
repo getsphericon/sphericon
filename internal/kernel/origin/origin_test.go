@@ -31,10 +31,15 @@ func TestParseKeepsTheSchemeAndHostOnly(t *testing.T) {
 }
 
 func TestParseRefusesWhatIsNotAnOrigin(t *testing.T) {
-	for _, raw := range []string{"", "app.example.com", "ftp://app.example.com", "https://", "https://u:p@app.example.com",
-		"https://app.example.com/app", "https://app.example.com?x=1", "https://app.example.com#top", "not a url"} {
+	const badScheme, bare = "the scheme must be http or https", "it must have no path, query or fragment"
+	for raw, want := range map[string]string{
+		"": badScheme, "app.example.com": badScheme, "ftp://app.example.com": badScheme, "not a url": badScheme,
+		"https://":                    "the host is missing",
+		"https://u:p@app.example.com": "it must not carry a user name or password",
+		"https://app.example.com/app": bare, "https://app.example.com?x=1": bare, "https://app.example.com#top": bare,
+	} {
 		_, err := origin.Parse(raw)
-		assert.Error(t, err, raw)
+		assert.ErrorContains(t, err, want, raw)
 	}
 }
 

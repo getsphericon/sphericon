@@ -150,7 +150,7 @@ func TestAQueuedPlanFaultSpendsAnAttempt(t *testing.T) {
 
 	out, _ := d.runQueued(fixtures.BroadcastScheduledID, nil)
 
-	require.Error(t, out.Err)
+	require.ErrorContains(t, out.Err, "no integration")
 	assert.Zero(t, out.Wait, "a failure is not a wait")
 }
 
@@ -250,12 +250,12 @@ func TestALastAttemptGivesUpOverAnExpiredClaim(t *testing.T) {
 	d.box.err = errors.New("smtp unavailable")
 	id := d.recipient(fixtures.ContactDispatchAliceID)
 	first := d.deliver(id, firstAttempt) // leaves the recipient's message pending
-	require.Error(t, first.Err)
+	require.ErrorContains(t, first.Err, "smtp unavailable")
 	clock.Advance(time.Hour) // the claim of the first attempt is past its lease
 
 	out := d.deliver(id, lastAttempt)
 
-	require.Error(t, out.Err, "the give-up still ends the job with its failure")
+	require.ErrorContains(t, out.Err, "smtp unavailable", "the give-up still ends the job with its failure")
 	assert.False(t, d.pending(id))
 	assert.Equal(t, deliverystate.Failed, d.messageOf(id).DeliveryState)
 }

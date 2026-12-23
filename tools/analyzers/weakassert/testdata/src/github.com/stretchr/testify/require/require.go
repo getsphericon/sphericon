@@ -11,3 +11,4 @@ func GreaterOrEqualf(t TestingT, e1, e2 any, msg string, a ...any)    {}
 func Equal(t TestingT, expected, actual any, msgAndArgs ...any)       {}
 func EqualValues(t TestingT, expected, actual any, msgAndArgs ...any) {}
 func NotEqual(t TestingT, expected, actual any, msgAndArgs ...any)    {}
+func Error(t TestingT, err error, msgAndArgs ...any)                  {}

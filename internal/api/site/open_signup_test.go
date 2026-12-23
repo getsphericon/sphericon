@@ -55,7 +55,7 @@ func TestAPasswordSignUpOnASelfHostedInstanceIsClosedByDefault(t *testing.T) {
 	refusedAsClosed(t, signUpAs(t, env, "grace@example.com"))
 
 	_, err := env.DB.User.Query().Where(entuser.Email("grace@example.com")).Only(t.Context())
-	assert.Error(t, err, "nothing was created")
+	assert.ErrorContains(t, err, "user not found", "nothing was created")
 }
 
 func TestAPasswordSignUpOnASaasInstanceIsOpenByDefault(t *testing.T) {

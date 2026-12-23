@@ -275,7 +275,7 @@ func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
 	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:retry"))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "409 provider_refused")
 
 	retry := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:retry"))
 
@@ -298,7 +298,7 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
 	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:gone"))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "409 provider_refused")
 	stopTia(t, env, tiaOtherChat)
 
 	retry := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:gone"))
@@ -322,7 +322,7 @@ func TestAHeldRetryWhoseCountedDestinationsAreGoneReleasesTheClaim(t *testing.T)
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
 	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia())
-	require.Error(t, err)
+	require.ErrorContains(t, err, "409 provider_refused")
 	stopTia(t, env, tiaOtherChat)
 	held := tia()
 	held.BeforePendingOutcome = func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {

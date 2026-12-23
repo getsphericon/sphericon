@@ -166,7 +166,7 @@ func TestPurgeRemovesStaleRowsOnly(t *testing.T) {
 	assert.Equal(t, 1, removed)
 
 	_, err = env.DB.AuthAttempt.Get(t.Context(), fixtures.StaleLoginAttemptID)
-	require.Error(t, err, "the stale row is gone")
+	require.ErrorContains(t, err, "auth_attempt not found", "the stale row is gone")
 	_, err = env.DB.AuthAttempt.Get(t.Context(), fixtures.FreshLoginAttemptID)
 	assert.NoError(t, err, "the current row stays")
 }

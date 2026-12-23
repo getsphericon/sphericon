@@ -54,7 +54,7 @@ func TestASendStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	steps := stepperWith(env, newMod(env, resolvingTo(erroringSender())))
 
 	err := workStep(t, env, steps, runID, river.MaxAttemptsDefault-1)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "smtp unavailable")
 	assert.Equal(t, runstate.ProgressStateActive, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "a retry is still to come")
 
 	err = workStep(t, env, steps, runID, river.MaxAttemptsDefault)
@@ -134,7 +134,7 @@ func TestAnExitDuringTheLastAttemptStillSettlesTheMessage(t *testing.T) {
 
 	err := workStep(t, env, stepperWith(env, newMod(env, resolvingTo(sender))), runID, river.MaxAttemptsDefault)
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "smtp unavailable")
 	assert.Equal(t, runstate.ProgressStateExited, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 	message := messageOf(t, env, runID)
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)

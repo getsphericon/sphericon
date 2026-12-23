@@ -171,7 +171,7 @@ func TestRecheck_resolverErrorDoesNotChangeState(t *testing.T) {
 	lookup := dnstest.Resolver(t, map[string]mockdns.Zone{"sphericon._domainkey.mail.acme.com.": {Err: errors.New("servfail")}}).LookupTXT
 
 	err := domains(env, lookup).Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "server misbehaving")
 
 	reloaded, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)

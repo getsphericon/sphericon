@@ -137,12 +137,18 @@ func TestJournalInspectionRefusesInvalidBounds(t *testing.T) {
 	env := testhelper.Setup(t)
 	at := time.Date(2026, 11, 8, 4, 0, 0, 0, time.UTC)
 	later := at.Add(time.Minute)
-	for _, query := range []events.JournalQuery{
-		{Limit: -1}, {Limit: events.MaxJournalLimit + 1},
-		{From: at, Before: at}, {From: later, Before: at},
+	const limit, interval = "journal limit must be between", "journal recorded-time interval must be nonempty"
+	for _, c := range []struct {
+		query events.JournalQuery
+		want  string
+	}{
+		{events.JournalQuery{Limit: -1}, limit},
+		{events.JournalQuery{Limit: events.MaxJournalLimit + 1}, limit},
+		{events.JournalQuery{From: at, Before: at}, interval},
+		{events.JournalQuery{From: later, Before: at}, interval},
 	} {
-		_, err := env.Bus.InstanceJournal(t.Context(), query)
-		require.Error(t, err)
+		_, err := env.Bus.InstanceJournal(t.Context(), c.query)
+		require.ErrorContains(t, err, c.want)
 	}
 }
 

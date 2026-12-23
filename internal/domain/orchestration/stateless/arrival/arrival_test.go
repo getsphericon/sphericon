@@ -148,8 +148,7 @@ func TestArriveAWaitUntilWithoutAMomentIsRefusedNamingItsStep(t *testing.T) {
 
 	_, err := arrival.Arrive(st, now, f)
 
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "wait until step "+arrivedID.String())
+	require.ErrorContains(t, err, "wait until step "+arrivedID.String())
 }
 
 func TestReachedPath(t *testing.T) {

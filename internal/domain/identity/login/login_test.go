@@ -148,7 +148,6 @@ func (r rig) password(t *testing.T, address, password string) login.Result[*ent.
 func (r rig) passwordErr(t *testing.T, address, password string) error {
 	t.Helper()
 	_, err := r.module.Password(t.Context(), address, password)
-	require.Error(t, err)
 	return err
 }
 
@@ -166,7 +165,6 @@ func waitOf(t *testing.T, err error) ratelimit.WaitError {
 func (r rig) secondErr(t *testing.T, challenge, code string) error {
 	t.Helper()
 	_, err := r.module.SecondFactor(t.Context(), challenge, code)
-	require.Error(t, err)
 	return err
 }
 

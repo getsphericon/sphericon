@@ -57,8 +57,8 @@ func TestRenderTable(t *testing.T) {
 func TestRenderRefusesATemplateThatDoesNotRender(t *testing.T) {
 	_, err := telegramrender.Render("{% if %}", nil)
 
-	require.Error(t, err)
-	require.Error(t, telegramrender.Check("{{ x | nofilter }}"))
+	require.ErrorContains(t, err, `unterminated "if" block`)
+	require.ErrorContains(t, telegramrender.Check("{{ x | nofilter }}"), `undefined filter "nofilter"`)
 	require.NoError(t, telegramrender.Check("Hi {{ first_name }}"))
 }
 
@@ -190,7 +190,7 @@ func TestCheckImageRefusesEveryInternalAddressSpelling(t *testing.T) {
 		noise := rapid.SliceOfN(rapid.Byte(), 16, 16).Draw(t, "noise")
 		host := rapid.SampledFrom(hostsIn(p, noise)).Draw(t, "form")
 
-		require.Error(t, telegramrender.CheckImage("https://"+host+"/a.png"), host)
+		require.ErrorContains(t, telegramrender.CheckImage("https://"+host+"/a.png"), "must point to a public host", host)
 	})
 }
 

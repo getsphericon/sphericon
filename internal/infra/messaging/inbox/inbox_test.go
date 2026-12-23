@@ -107,6 +107,6 @@ func TestSendClassifiesAFailedCaptureByWhetherItMayHaveBeenKept(t *testing.T) {
 	require.ErrorIs(t, err, messaging.ErrAmbiguous)
 
 	_, err = build(t, failingCapturer{err: errors.New("constraint failed")}).Send(t.Context(), msg)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "constraint failed")
 	assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 }

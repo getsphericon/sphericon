@@ -26,14 +26,14 @@ func TestWithoutASecretTheStaffSignInIsOff(t *testing.T) {
 
 func TestTheStaffSecretMustDifferFromTheSiteSecretAndBeLongEnough(t *testing.T) {
 	err := staffmembers.Config{Clock: time.Now, Secret: siteSecret, SessionTTL: time.Hour, Attempts: attempts}.Validate(siteSecret)
-	require.Error(t, err, "a StaffMember session must never verify as a User's")
+	require.ErrorContains(t, err, "must differ from", "a StaffMember session must never verify as a User's")
 
 	err = staffmembers.Config{Clock: time.Now, Secret: "short", SessionTTL: time.Hour, Attempts: attempts}.Validate(siteSecret)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "must be at least 32 characters")
 
 	secondary := rand.Text() + rand.Text()
 	err = staffmembers.Config{Clock: time.Now, Secret: secondary, SessionTTL: time.Hour, Attempts: attempts}.Validate(siteSecret, secondary)
-	require.Error(t, err, "a rotation's secondary JWT secret verifies User sessions too")
+	require.ErrorContains(t, err, "must differ from", "a rotation's secondary JWT secret verifies User sessions too")
 
 	cfg := staffmembers.Config{Clock: time.Now, Secret: rand.Text() + rand.Text(), SessionTTL: time.Hour, Attempts: attempts}
 	require.NoError(t, cfg.Validate(siteSecret))
@@ -43,9 +43,9 @@ func TestTheStaffSecretMustDifferFromTheSiteSecretAndBeLongEnough(t *testing.T) 
 func TestTheStaffLoginCounterIsRequiredWithASecret(t *testing.T) {
 	err := staffmembers.Config{Clock: time.Now, Secret: rand.Text() + rand.Text(), SessionTTL: time.Hour}.Validate(siteSecret)
 
-	require.Error(t, err, "a missing counter must not silently leave the login unthrottled")
+	require.ErrorContains(t, err, "needs its failed-attempt counter", "a missing counter must not silently leave the login unthrottled")
 }
 
 func TestTheStaffMemberNeedsTheInstanceClock(t *testing.T) {
-	require.Error(t, staffmembers.Config{}.Validate(siteSecret), "the module reads the Instance clock, sign-in on or off")
+	require.ErrorContains(t, staffmembers.Config{}.Validate(siteSecret), "Config.Clock is required", "the module reads the Instance clock, sign-in on or off")
 }

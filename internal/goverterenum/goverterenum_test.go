@@ -36,6 +36,5 @@ func TestByValueRefusesATargetValueNamedTwice(t *testing.T) {
 		Target: enumOf("SiteStatus", map[string]any{"SiteStatusDraft": "draft", "SiteStatusDefault": "draft"}),
 	})
 
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), "SiteStatusDefault, SiteStatusDraft")
+	require.ErrorContains(t, err, "SiteStatusDefault, SiteStatusDraft")
 }

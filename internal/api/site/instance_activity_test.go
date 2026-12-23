@@ -463,7 +463,6 @@ func TestAUserWithAnInternalContactIsNotDeletedBeforeItsErasure(t *testing.T) {
 		// test writes: the deletion is what the test checks, the database refuses it while the Internal Contact stands
 		return tx.User.DeleteOneID(usr.ID).Exec(t.Context())
 	})
-	require.Error(t, err)
 	assert.True(t, ent.IsConstraintError(err), "the database refuses it: %v", err)
 	assert.True(t, env.DB.User.Query().Where(user.ID(usr.ID)).ExistX(t.Context()))
 }

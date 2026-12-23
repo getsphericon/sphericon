@@ -239,7 +239,7 @@ func TestSendNoticeWorker(t *testing.T) {
 	assert.Equal(t, "Hello Wendy", msgs[0].Text)
 
 	err := jobs.NewSendNoticeWorker(nil, time.Now).Work(t.Context(), job(jobs.SendNoticeArgs{To: "w@example.com"}))
-	require.Error(t, err, "no system sender configured")
+	require.ErrorContains(t, err, "no system email sender configured", "no system sender configured")
 }
 
 func TestNoticeWithAnUnconfirmedSendIsCancelled(t *testing.T) {
@@ -362,12 +362,12 @@ func TestDeliverWebhookWorker(t *testing.T) {
 	rcv.mu.Lock()
 	rcv.status = http.StatusInternalServerError
 	rcv.mu.Unlock()
-	require.Error(t, worker(rcv.allow).Work(ctx, job(args(fixtures.WebhookCodebasicsID))))
+	require.ErrorContains(t, worker(rcv.allow).Work(ctx, job(args(fixtures.WebhookCodebasicsID))), "status 500")
 	received = rcv.receivedJSON(t)
 	assert.Equal(t, []any{body, body}, received)
 
 	// With the allowlist unset the loopback receiver is refused and gets nothing.
-	require.Error(t, worker(webhook.Allowlist{}).Work(ctx, job(args(fixtures.WebhookCodebasicsID))))
+	require.ErrorContains(t, worker(webhook.Allowlist{}).Work(ctx, job(args(fixtures.WebhookCodebasicsID))), "not found in allowlist")
 	received = rcv.receivedJSON(t)
 	assert.Equal(t, []any{body, body}, received)
 }
@@ -398,7 +398,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 
 	// A non-2xx answer: the run begins, with the status.
 	rcv.setStatus(http.StatusServiceUnavailable)
-	require.Error(t, deliver(worker(rcv.allow, 2*time.Second)))
+	require.ErrorContains(t, deliver(worker(rcv.allow, 2*time.Second)), "status 503")
 	e := state()
 	require.NotNil(t, e.Edges.Health.ConsecutiveFailures)
 	assert.Equal(t, 1, *e.Edges.Health.ConsecutiveFailures)
@@ -411,7 +411,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	// A later failure of another kind extends the run, which keeps its start.
 	began := clock
 	clock = clock.Add(90 * time.Minute)
-	require.Error(t, deliver(worker(webhook.Allowlist{}, 2*time.Second)))
+	require.ErrorContains(t, deliver(worker(webhook.Allowlist{}, 2*time.Second)), "not found in allowlist")
 	e = state()
 	assert.Equal(t, 2, *e.Edges.Health.ConsecutiveFailures)
 	assert.True(t, began.Equal(*e.Edges.Health.FailingSince))
@@ -434,7 +434,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	require.NoError(t, err)
 	slowAllow, err := webhook.ParseAllowlist(slowURL.Host)
 	require.NoError(t, err)
-	require.Error(t, deliver(worker(slowAllow, 50*time.Millisecond)))
+	require.ErrorIs(t, deliver(worker(slowAllow, 50*time.Millisecond)), context.DeadlineExceeded)
 	assert.Equal(t, webhookerror.Timeout, *state().Edges.Health.LastErrorKind)
 
 	// A 2xx resets the state.
@@ -551,7 +551,7 @@ func TestEvaluateTriggerRetryAfterTheFirstStepFailedToQueueLeavesAQueuedEnrollme
 	w := jobs.NewEvaluateTriggerWorker(e.Unscoped, testhelper.Module[*automations.StepExecution](e.TestEnv))
 
 	e.Bus.UseJobs(failingQueue{err: errors.New("queue is down")})
-	require.Error(t, w.Work(ctx, job(args)), "the trigger fails when its first step cannot be queued")
+	require.ErrorContains(t, w.Work(ctx, job(args)), "queue is down", "the trigger fails when its first step cannot be queued")
 	e.Bus.UseJobs(realQueue)
 	require.NoError(t, w.Work(ctx, job(args)))
 

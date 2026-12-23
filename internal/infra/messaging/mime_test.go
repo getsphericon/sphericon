@@ -75,7 +75,7 @@ func TestBuildMIMETextOnly(t *testing.T) {
 
 func TestBuildMIMEInvalidFrom(t *testing.T) {
 	_, err := messaging.BuildMIME(messaging.EmailMessage{From: "not-an-address", To: "rcpt@example.com"})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "invalid from address")
 }
 
 // RFC 8058 one-click (ADR 0012): ListUnsubscribeURL emits both headers, the URI

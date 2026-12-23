@@ -19,8 +19,8 @@ func TestRequireOperationFollowsTheTableTheContractDeclares(t *testing.T) {
 	member := &ent.StaffMember{Permissions: []staffpermission.Permission{staffpermission.JobsRead}}
 
 	require.NoError(t, staffmembers.RequireOperation(member, table, "read"))
-	require.Error(t, staffmembers.RequireOperation(member, table, "both"), "every declared permission is needed")
+	require.ErrorContains(t, staffmembers.RequireOperation(member, table, "both"), "permission required", "every declared permission is needed")
 	require.NoError(t, staffmembers.RequireOperation(&ent.StaffMember{}, table, "anyStaff"), "an empty declaration admits any signed-in member")
-	require.Error(t, staffmembers.RequireOperation(member, table, "undeclared"), "an operation the table does not list is refused")
-	require.Error(t, staffmembers.RequireOperation(nil, table, "anyStaff"))
+	require.ErrorContains(t, staffmembers.RequireOperation(member, table, "undeclared"), "permission required", "an operation the table does not list is refused")
+	require.ErrorContains(t, staffmembers.RequireOperation(nil, table, "anyStaff"), "permission required")
 }

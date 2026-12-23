@@ -133,7 +133,7 @@ func TestSchemaWatchDoesNotCacheAnError(t *testing.T) {
 	s.err = errors.New("db down")
 	w := s.watch()
 	_, err := w.Pending(t.Context())
-	require.Error(t, err)
+	require.ErrorContains(t, err, "db down")
 
 	s.err = nil
 	s.pending = 1

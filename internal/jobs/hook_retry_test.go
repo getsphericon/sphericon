@@ -131,7 +131,7 @@ func TestDeliverWebhookRetriesOnTheHookPolicy(t *testing.T) {
 
 	res, err := h.work(webhook.HookMaxAttempts())
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "status 503")
 	assert.Equal(t, rivertype.JobStateRetryable, res.Job.State)
 	assert.Equal(t, 1, res.Job.Attempt)
 	want := h.now.Add(27 * time.Second) // 30 s less 10%
@@ -144,7 +144,7 @@ func TestDeliverWebhookFinalFailureEndsTheJob(t *testing.T) {
 
 	res, err := h.work(1)
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "status 503")
 	assert.Equal(t, rivertype.JobStateDiscarded, res.Job.State)
 }
 
@@ -193,7 +193,7 @@ func TestDeliverWebhookGoneDisablesTheEndpointAndTheJobEnds(t *testing.T) {
 	h := newHookRetryHarness(t, http.StatusGone, "")
 
 	res, err := h.work(webhook.HookMaxAttempts())
-	require.Error(t, err)
+	require.ErrorContains(t, err, "status 410")
 	require.Equal(t, rivertype.JobStateRetryable, res.Job.State)
 	assert.NotNil(t, h.endpoint().DisabledAt)
 

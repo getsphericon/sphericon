@@ -103,11 +103,11 @@ func TestSuspendWorkspaceRejectsAnInvalidActor(t *testing.T) {
 	ctx := t.Context()
 
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: suspensionactor.Staff}, Reason: "abuse"})
-	require.Error(t, err, "a StaffMember without an id")
+	require.ErrorContains(t, err, "only a Staff member actor has an id", "a StaffMember without an id")
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{}, Reason: "abuse"})
-	require.Error(t, err, "no actor")
+	require.ErrorContains(t, err, "an actor is required", "no actor")
 	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.Actor{Kind: suspensionactor.System, ID: "x"}, Reason: "abuse"})
-	require.Error(t, err, "only a StaffMember has an id")
+	require.ErrorContains(t, err, "only a Staff member actor has an id", "only a StaffMember has an id")
 }
 
 // A Workspace that was suspended before the test starts (fixture Hooli) is lifted and

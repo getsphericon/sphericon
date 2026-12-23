@@ -94,7 +94,7 @@ func TestRestartFailedMigrationLeavesTheOldBinaryServingAndNothingRestarted(t *t
 
 	_, err := drain(s.restarter().Step(t.Context(), s.opts("")))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "nothing was swapped")
 	binary := s.read(t, "sphericon")
 	assert.Equal(t, "old binary", binary)
 	assert.NoFileExists(t, filepath.Join(state, "running"))

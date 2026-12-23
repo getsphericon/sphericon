@@ -74,7 +74,7 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 	require.ErrorIs(t, err, apitokens.ErrScopeEscalation)
 
 	_, err = tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "denied", Scopes: []string{"mcp:send"}})
-	require.Error(t, err)
+	require.ErrorIs(t, err, apitokens.ErrScopeEscalation)
 	denied, err := s.APIToken().Query().Where(apitoken.Name("denied")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, denied, "a refused mint creates nothing")

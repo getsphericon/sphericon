@@ -29,7 +29,7 @@ func TestSendReturnsTransportErrors(t *testing.T) {
 	srv.Close()
 
 	err = webhook.Post(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), webhook.Call{URL: url, Secret: testSecret, ID: "evt_1", Body: []byte(`{}`), At: time.Now()})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "connection refused")
 }
 
 func TestSendSetsDeliveryHeaders(t *testing.T) {

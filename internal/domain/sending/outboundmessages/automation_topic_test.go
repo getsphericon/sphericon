@@ -36,7 +36,7 @@ func TestATakeoverRestampsTheSourceTheAttemptSendsUnder(t *testing.T) {
 	const key = "step-restamp"
 	env.CustomerMail.SetErr(errors.New("down"))
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, 0))
-	require.Error(t, err, "the attempt leaves a released claim")
+	require.ErrorContains(t, err, "send: down", "the attempt leaves a released claim")
 	left := byKey(t, env, key)
 	assert.Equal(t, sendingsource.KindAutomation, *left.SendingSource)
 	// test writes: the Topic the Automation is given while the claim stands is the state under test
@@ -62,7 +62,7 @@ func TestATakeoverIsRefusedWhenTheSenderMovedSinceTheAttemptReadIt(t *testing.T)
 	const key = "step-takeover-moved"
 	env.CustomerMail.SetErr(errors.New("down"))
 	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), stepUnder(t, env, key, 0))
-	require.Error(t, err, "the attempt leaves a released claim")
+	require.ErrorContains(t, err, "send: down", "the attempt leaves a released claim")
 	left := byKey(t, env, key)
 	env.CustomerMail.SetErr(nil)
 	before := env.CustomerMail.Messages()

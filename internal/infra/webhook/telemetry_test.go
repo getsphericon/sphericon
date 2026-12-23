@@ -52,7 +52,7 @@ func TestGuardedWebhookTracesRefusedDialWithoutRecordingItsURL(t *testing.T) {
 
 	srv, _ := receiver(t, http.NotFound)
 	err := webhook.Post(ctx, webhook.NewClient(2*time.Second), webhook.Call{URL: srv.URL + "/hook?token=webhook-secret", Body: []byte("{}")})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "not found in allowlist")
 
 	span, ok := lo.Find(recorder.Ended(), func(span sdktrace.ReadOnlySpan) bool {
 		return span.SpanKind() == trace.SpanKindClient && span.Parent().Equal(parent.SpanContext())

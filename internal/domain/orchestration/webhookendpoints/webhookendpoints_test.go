@@ -357,7 +357,7 @@ func TestRotateSecretSignsWithTheNewSecretOnlyAfterTheOverlap(t *testing.T) {
 	require.NoError(t, current[0].verified, "the new secret verifies")
 	previous := withOld.deliveries()
 	require.Equal(t, []string{systemevent.ContactCreated}, lo.Map(previous, deliveryEvent))
-	require.Error(t, previous[0].verified, "the previous secret no longer verifies")
+	require.ErrorContains(t, previous[0].verified, "no matching signature found", "the previous secret no longer verifies")
 }
 
 // A rotation during the overlap of the last one is a conflict that names that rotation; once the

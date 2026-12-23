@@ -175,7 +175,6 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			err := saveVersion(t, env, c.steps)
 
-			require.Error(t, err)
 			fields := refusedFields(t, err)
 			assert.Contains(t, fields, c.field)
 		})
@@ -210,7 +209,6 @@ func TestAnEventRefusalNamesTheFieldItIsAbout(t *testing.T) {
 			// test writes: the Create under test: it refuses the event, naming the field
 			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), c.in)
 
-			require.Error(t, err)
 			fields := refusedFields(t, err)
 			assert.Contains(t, fields, c.field)
 		})

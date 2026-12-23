@@ -420,7 +420,7 @@ func TestZeroModeFailsClosed(t *testing.T) {
 
 	_, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID),
 		eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "no mode of send-eligibility given")
 	kept, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().
 		Where(eligibility.Audience(eligibility.EmailDestination(), eligibility.Mode{})).Exist(t.Context())
 	require.NoError(t, err)
@@ -459,7 +459,7 @@ func TestTheBroadcastAudienceOfEachChannelReachesItsEligibleContacts(t *testing.
 func TestTheBroadcastAudienceOfAChannelWithoutADestinationIsRefused(t *testing.T) {
 	audience, err := eligibility.BroadcastAudience(channels.Channel("fax"), 0, 0)
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, `channel "fax" has no destination`)
 	assert.Nil(t, audience)
 }
 
@@ -595,6 +595,6 @@ func TestAMarketingCheckWithNoSourceIsAnError(t *testing.T) {
 	} {
 		_, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID),
 			eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Mode: mode})
-		require.Error(t, err, name)
+		require.ErrorContains(t, err, "no mode of send-eligibility given", name)
 	}
 }

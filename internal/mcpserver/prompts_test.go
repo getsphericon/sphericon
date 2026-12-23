@@ -58,7 +58,7 @@ func TestMCPShippedPromptsAreListedAndRetrievable(t *testing.T) {
 	assert.ElementsMatch(t, shippedPrompts, names)
 
 	_, err := s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: "nonexistent"})
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, `unknown prompt "nonexistent"`)
 }
 
 // A prompt names a tool as `tool_name()`. Every such reference must exist in the

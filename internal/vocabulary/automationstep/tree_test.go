@@ -212,7 +212,7 @@ func TestAStoredBranchRoundTrips(t *testing.T) {
 
 	assert.JSONEq(t, string(stored), string(again))
 	assert.Equal(t, ids(automationstep.All(tree())), ids(automationstep.All(back)))
-	require.Error(t, refused)
+	require.ErrorContains(t, refused, "step id: invalid uuid")
 }
 
 // tagsOf is the Tag of each apply tag Step of the tree, by the Step's id.

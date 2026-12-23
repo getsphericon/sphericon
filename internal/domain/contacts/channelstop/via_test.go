@@ -24,5 +24,5 @@ func TestAnEmailStopRefusesAWayOfStoppingThatIsNone(t *testing.T) {
 
 	_, err = stops.StopEmail(t.Context(), acme, channelstop.EmailStop{Destination: address, Source: sendingsource.Everything(), Via: "carrier-pigeon"})
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "is no way of stopping")
 }

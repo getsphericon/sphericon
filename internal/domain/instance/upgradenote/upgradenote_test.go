@@ -82,7 +82,7 @@ func TestSinceTheNewestVersionIsEmpty(t *testing.T) {
 func TestSinceRejectsAnInvalidVersion(t *testing.T) {
 	_, err := upgradenote.Since(upgradenote.Parse(sample), "latest")
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, `"latest" is not a version`)
 }
 
 func TestRender(t *testing.T) {

@@ -41,7 +41,7 @@ func TestARefusedTrackerEventIsCountedWithItsReason(t *testing.T) {
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v-1", Action: "page_view"}, {VisitorID: "v-1", Action: systemevent.EmailOpened}},
 	})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "is reserved for the system")
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.InDelta(t, 2, value("ingest_events_received_total", trackerDoor), 0)
@@ -62,7 +62,7 @@ func TestTrackerIdentifyIsCountedWrittenRefusedAndAsAContactWrite(t *testing.T) 
 	})
 	require.NoError(t, err)
 	err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorID: "dev-2"})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "subject_id, email or phone is required")
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.InDelta(t, 2, value("ingest_events_received_total", trackerDoor), 0)
