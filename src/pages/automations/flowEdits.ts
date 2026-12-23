@@ -307,11 +307,7 @@ export function updateFork(flow: Flow, id: string, patches: PathPatch[]): Flow {
     const patch = byId.get(path.id)
     return patch === undefined ? path : { ...path, ...patch }
   }
-  return mapFork(flow, id, (step) =>
-    step.kind === 'branch'
-      ? { ...step, paths: step.paths.map((path) => patched(path)) }
-      : { ...step, paths: step.paths.map((path) => patched(path)) },
-  )
+  return mapStep(flow, id, (step) => (isFork(step) ? withPaths(step, patched) : step))
 }
 
 // setConversionWindow sets the Conversion window of the Split of the id, in days as typed.

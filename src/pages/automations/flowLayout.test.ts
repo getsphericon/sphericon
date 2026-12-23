@@ -1,30 +1,10 @@
 import { expect, test } from 'vitest'
 
-import type {
-  AutomationStep,
-  AutomationVersion,
-  BranchCondition,
-} from '../../generated/site-orval/models.ts'
-import { stepId, DEFAULT_STYLE } from '../../test/payloads.ts'
+import type { AutomationStep, BranchCondition } from '../../generated/site-orval/models.ts'
+import { stepId, DEFAULT_STYLE, automationVersion, and } from '../../test/payloads.ts'
 import { flowOf } from './definition.ts'
 import { layoutFlow, TRIGGER_NODE_ID } from './flowLayout.ts'
 import type { FlowNode } from './flowLayout.ts'
-
-function version(steps: AutomationStep[]): AutomationVersion {
-  return {
-    number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'customer', action: 'paid' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps },
-  }
-}
 
 // A node as an order reads it: an insertion point by its place (`+0`), any other node by its id.
 const placeOf = (node: FlowNode) => (node.type === 'insert' ? `+${node.data.at}` : node.id)
@@ -44,7 +24,7 @@ const STEPS: AutomationStep[] = [
 ]
 
 test('an insertion point sits on the edge below the Trigger and below each Step but an End', () => {
-  const { nodes, edges } = layoutFlow(flowOf(version(STEPS)))
+  const { nodes, edges } = layoutFlow(flowOf(automationVersion(STEPS)))
 
   const order = nodes.map((node) => placeOf(node))
   const links = edges.map((edge) => [edge.source, edge.target])
@@ -55,16 +35,12 @@ test('an insertion point sits on the edge below the Trigger and below each Step 
 })
 
 test('a flow with no Step has one insertion point, under the Trigger', () => {
-  const { nodes } = layoutFlow(flowOf(version([])))
+  const { nodes } = layoutFlow(flowOf(automationVersion([])))
 
   expect(nodes.map((node) => placeOf(node))).toEqual([TRIGGER_NODE_ID, '+0'])
 })
 
-const VIP: BranchCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
-}
+const VIP: BranchCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
 
 // A Branch of two listed paths, `otherwise` and the unknown path, then a Step after it.
 const FORKED: AutomationStep[] = [
@@ -98,7 +74,7 @@ const FORKED: AutomationStep[] = [
 ]
 
 test("a fork's paths rejoin at the place after it, but the path that ends", () => {
-  const { nodes, edges } = layoutFlow(flowOf(version(FORKED)))
+  const { nodes, edges } = layoutFlow(flowOf(automationVersion(FORKED)))
   const after = nodes.find(
     (node) => node.type === 'insert' && node.data.path === stepId(1) && node.data.at === 1,
   )
@@ -112,7 +88,7 @@ test("a fork's paths rejoin at the place after it, but the path that ends", () =
 })
 
 test('an End is offered only at the last place of a path', () => {
-  const { nodes } = layoutFlow(flowOf(version(FORKED)))
+  const { nodes } = layoutFlow(flowOf(automationVersion(FORKED)))
 
   const ends = nodes.flatMap((node) => endOffered(node))
 
@@ -144,7 +120,7 @@ test("a Wait for event's arrived and timed out paths hang under it and rejoin af
     arrived: { id: stepId(41), steps: [{ id: stepId(43), type: 'apply_tag', tag: 'buyer' }] },
     timedOut: { id: stepId(42), steps: [] },
   }
-  const { nodes, edges } = layoutFlow(flowOf(version([wait])))
+  const { nodes, edges } = layoutFlow(flowOf(automationVersion([wait])))
 
   const heads = nodes.flatMap((node) => pathHead(node))
   const after = `insert-${stepId(1)}-1`
@@ -179,7 +155,7 @@ test("a Wait for event's unknown path hangs under it after timed out", () => {
     integrationId: null,
     doc: null,
   }
-  const { nodes } = layoutFlow(flowOf(version([email, wait])))
+  const { nodes } = layoutFlow(flowOf(automationVersion([email, wait])))
 
   const heads = nodes.flatMap((node) => pathHead(node)).map(([, pathId, role]) => [pathId, role])
 

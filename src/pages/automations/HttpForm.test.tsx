@@ -13,6 +13,7 @@ import {
   TIMESTAMPS,
   NO_CHANNEL_STATES,
   NO_CONTACT_FIELDS,
+  page,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -45,30 +46,32 @@ function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepD
   )
 }
 
-const contacts = getSiteContactsListMockHandler({
-  items: [
-    {
-      ...NO_CONTACT_FIELDS,
-      ...NO_CHANNEL_STATES,
-      id: testId(11),
-      email: 'alice@example.com',
-      tags: [],
-      revision: 1,
-      ...TIMESTAMPS,
-    },
-  ],
-  page: 1,
-  pageSize: 50,
-  totalItems: 1,
-  totalPages: 1,
-})
+// The list of one Contact of the id, without an email unless the fields give one.
+function contactList(id: string, fields: { email?: string } = {}) {
+  return getSiteContactsListMockHandler(
+    page([
+      {
+        ...NO_CONTACT_FIELDS,
+        ...NO_CHANNEL_STATES,
+        id,
+        ...fields,
+        tags: [],
+        revision: 1,
+        ...TIMESTAMPS,
+      },
+    ]),
+  )
+}
+
+const contacts = contactList(testId(11), { email: 'alice@example.com' })
 
 // The dry run under the body offers the Workspace's Contacts.
 beforeEach(() => {
   worker.use(contacts)
 })
 
-test('headers are rows: added, edited and removed, at most five', async () => {
+// Renders the new Step's form and keeps what it was last edited to.
+async function renderEditable() {
   let latest = NEW
   const { screen } = await renderWithRouter(
     <StepField
@@ -79,11 +82,16 @@ test('headers are rows: added, edited and removed, at most five', async () => {
     />,
     AUTOMATION_EDIT,
   )
+  return { screen, latest: () => latest }
+}
+
+test('headers are rows: added, edited and removed, at most five', async () => {
+  const { screen, latest } = await renderEditable()
 
   await screen.getByRole('button', { name: 'Add header' }).click()
   await screen.getByLabelText('Header name').fill('Authorization')
   await screen.getByLabelText('Header value').fill('Bearer x')
-  await expect.poll(() => latest.headers).toEqual([{ name: 'Authorization', value: 'Bearer x' }])
+  await expect.poll(() => latest().headers).toEqual([{ name: 'Authorization', value: 'Bearer x' }])
   await expectAccessible()
 
   const addHeader = screen.getByRole('button', { name: 'Add header' })
@@ -103,13 +111,12 @@ test('headers are rows: added, edited and removed, at most five', async () => {
     .getByRole('group', { name: 'Header 1' })
     .getByRole('button', { name: 'Remove header' })
     .click()
-  await expect.poll(() => latest.headers).toEqual(names.map((name) => ({ name, value: '' })))
+  await expect.poll(() => latest().headers).toEqual(names.map((name) => ({ name, value: '' })))
 })
 
 test('a dry run renders the body being edited for a contact, sending nothing', async () => {
   const asked: unknown[] = []
   worker.use(
-    contacts,
     http.post<{ workspaceId: string }, DryRunHttpStepInput>(
       getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
       recording(asked, { body: '{"email":"alice@example.com"}' }),
@@ -130,22 +137,7 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
 
 test('a contact without an email is offered by its id, and a dry run says why it refused the body or failed', async () => {
   worker.use(
-    getSiteContactsListMockHandler({
-      items: [
-        {
-          ...NO_CONTACT_FIELDS,
-          ...NO_CHANNEL_STATES,
-          id: testId(12),
-          tags: [],
-          revision: 1,
-          ...TIMESTAMPS,
-        },
-      ],
-      page: 1,
-      pageSize: 50,
-      totalItems: 1,
-      totalPages: 1,
-    }),
+    contactList(testId(12)),
     getSiteAutomationsCreateHttpStepPreviewMockHandler({
       errorKind: 'invalid_body',
       detail: 'the body is not valid JSON',
@@ -207,19 +199,10 @@ test('a dry run with no contact chosen says one is needed, and a refusal of it s
 })
 
 test('the signing secret is typed masked', async () => {
-  let latest = NEW
-  const { screen } = await renderWithRouter(
-    <StepField
-      data={latest}
-      onChange={(next) => {
-        latest = next
-      }}
-    />,
-    AUTOMATION_EDIT,
-  )
+  const { screen, latest } = await renderEditable()
 
   const secret = screen.getByLabelText('Signing secret')
   await expect.element(secret).toHaveAttribute('type', 'password')
   await secret.fill('a-signing-secret')
-  await expect.poll(() => latest.secret).toBe('a-signing-secret')
+  await expect.poll(() => latest().secret).toBe('a-signing-secret')
 })

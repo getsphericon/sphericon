@@ -11,6 +11,7 @@ import { getSiteAutomationReportsGetMockHandler } from '../../generated/site-orv
 import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
 import {
+  addAtEnd,
   draftAutomation,
   eventTrigger,
   nodeButton,
@@ -28,12 +29,11 @@ import {
   DEFAULT_STYLE,
   hex,
   UNSAVED_BRAND_KIT,
+  UUID,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-
-const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 
 const WAIT: AutomationStep = { id: stepId(11), type: 'wait', seconds: 60 }
 const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
@@ -162,15 +162,10 @@ test("a tag of spaces is sent as typed, and the server's refusal shows on its no
 test('an HTTP step and an email step inserted on the canvas are edited in their panels and saved', async () => {
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Call a URL' }).click()
-  await screen
-    .getByRole('region', { name: 'Call a URL' })
-    .getByRole('textbox', { name: 'Name' })
-    .fill('coupon')
+  await addAtEnd(screen, 'Call a URL')
+  await panelOf(screen, 'Call a URL').getByRole('textbox', { name: 'Name' }).fill('coupon')
   await screen.getByRole('textbox', { name: 'URL' }).fill('https://hooks.example.com/x')
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Send email' }).click()
+  await addAtEnd(screen, 'Send email')
   await screen.getByRole('textbox', { name: 'Subject' }).fill('Welcome')
   await save(screen)
 
@@ -207,8 +202,7 @@ test("a new email step saved untouched carries the Brand kit's style", async () 
   worker.use(getSiteBrandKitGetMockHandler(kit))
   const { screen, saved } = await editing([])
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Send email' }).click()
+  await addAtEnd(screen, 'Send email')
   await save(screen)
 
   await expect.poll(saved).toEqual([

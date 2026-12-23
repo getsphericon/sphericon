@@ -2,7 +2,9 @@ import { ProviderSetupStep } from '../generated/site-orval/models.ts'
 import type {
   Author,
   IntegrationChannel,
+  AutomationStep,
   AutomationTrigger,
+  AutomationVersion,
   ChannelConsent,
   ConnectionResource,
   ConnectionStanding,
@@ -1087,5 +1089,25 @@ export function secondFactorStatus(
     passwordSet: true,
     identityProofFresh: false,
     ...over,
+  }
+}
+
+// A version-4 UUID, the form of the ids the app mints for the Steps and paths it adds.
+export const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
+
+// The first version of an Automation a `paid` event starts, over `steps` as its root path.
+export function automationVersion(steps: AutomationStep[]): AutomationVersion {
+  return {
+    number: 1,
+    trigger: {
+      kind: 'event',
+      selection: { kind: 'customer', action: 'paid' },
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+    exitEvents: [],
+    goalEvent: null,
+    steps: { id: stepId(1), steps },
   }
 }
