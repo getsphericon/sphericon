@@ -51,3 +51,15 @@
   outcome: 'accepted'
   identity_token_present: false
   workspace_id: 985000
+# Unheld: an Event sent for the address no Contact holds.
+- id: 3374000 # fixture: TrackingAttemptUnheld
+  subject_id: customer-42
+  request_id: fixture-unheld-delivery
+  source: server
+  call: event
+  action: Order Completed
+  outcome: accepted
+  email: left@unheld.test
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

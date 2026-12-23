@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
@@ -56,7 +57,7 @@ func (e email) DeliveryNotice(ctx context.Context, tx Tx, n inboundfacts.Deliver
 		SendingDomain:     n.SendingDomain,
 		Reason:            n.Reason,
 		ProviderMessageID: n.MessageID,
-		DedupID:           tx.DedupKey(n.ID) + "/" + address,
+		DedupID:           tx.DedupKey(n.ID) + "/" + events.RecipientKey(address),
 	}
 	if n.Kind == inboundfacts.Delivery {
 		ev.IntegrationID = tx.Integration.ID

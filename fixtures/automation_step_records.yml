@@ -2297,3 +2297,25 @@
   reached_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Unheld: the copy of an Event Mona's Enrollment kept, and the Step it stands on.
+- id: 3374000 # fixture: AutomationStepRecordUnheldMona
+  run_id: 3374000
+  workspace_id: 3374000
+  step_id: '33740000-0000-4000-8000-000000000002'
+  reached_at: '2026-01-02 00:00:00'
+  left_at: '2026-01-02 00:00:00'
+  outcome: path
+  path_id: '33740000-0000-4000-8000-000000000003'
+  awaited_event_id: 3374021
+  awaited_action: plan_changed
+  awaited_properties: '{"plan":"silver","billing":{"email":"left@unheld.test","seats":2}}'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3374001
+  run_id: 3374000
+  workspace_id: 3374000
+  step_id: '33740000-0000-4000-8000-000000000004'
+  reached_at: '2026-01-02 00:00:00'
+  due_at: '{{daysAhead 1}}'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

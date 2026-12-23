@@ -56,16 +56,17 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	}, *got)
 }
 
-// An address nothing holds, and one of another Workspace, answer not-found.
-func TestSiteContactsEraseByEmailNotFound(t *testing.T) {
+// An address nothing holds succeeds, and so does one of another Workspace, which keeps its Contact.
+func TestSiteContactsEraseByEmailOfAnAddressNothingHoldsSucceeds(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	nobody := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "nobody@nowhere.test")
 	foreign := eraseByEmail(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.ContactGlobexEmail)
 
-	testhelper.SiteRefusal(t, nobody, http.StatusNotFound)
-	testhelper.SiteRefusal(t, foreign, http.StatusNotFound)
+	require.NoError(t, nobody)
+	require.NoError(t, foreign)
+	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactGlobexID)).ExistX(t.Context()))
 }
 
 // An invalid address is rejected before anything is erased.

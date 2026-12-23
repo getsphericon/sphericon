@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -38,9 +37,8 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 		return lo.Map(rows, func(v *ent.Visitor, _ int) *int64 { return v.EventSourceID })
 	}
 
-	segment := erase("segment")
-	testhelper.ExternalRefusal(t, segment, http.StatusNotFound)
-	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing found, nothing erased")
+	require.NoError(t, erase("segment"))
+	assert.ElementsMatch(t, []*int64{nil, &rudder}, namespacesLeft(), "the Workspace has no Segment Event source: nothing is erased")
 
 	require.NoError(t, erase("rudderstack"))
 	assert.Equal(t, []*int64{nil}, namespacesLeft(), "only the RudderStack Visitor is erased")

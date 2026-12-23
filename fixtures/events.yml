@@ -9191,3 +9191,115 @@
   source_id: 'event.collected:api:950095:k1'
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
+# Unheld: the Events that name the address no Contact holds: a system Event of each kind that is recorded for an address alone, and a customer's own.
+- id: 3374000 # fixture: EventUnheldSent
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: message.sent
+  properties: '{"channel":"email","sendingDomain":"mail.unheld.test","surface":"transactional"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374001 # fixture: EventUnheldDelivered
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: message.delivered
+  properties: '{"channel":"email","sendingDomain":"mail.unheld.test"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374002 # fixture: EventUnheldDelayed
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.delayed
+  properties: '{"sendingDomain":"mail.unheld.test","reason":"smtp; 451 4.7.1 try again later"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374003 # fixture: EventUnheldDropped
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.dropped
+  properties: '{"sendingDomain":"mail.unheld.test","reason":"Bad content"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374004 # fixture: EventUnheldBounced
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.bounced
+  properties: '{"sendingDomain":"mail.unheld.test","bounceKind":"hard"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374005 # fixture: EventUnheldComplained
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.complained
+  properties: '{"sendingDomain":"mail.unheld.test"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374006 # fixture: EventUnheldUnsubscribed
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.unsubscribed
+  properties: '{"scope":"everything"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374007 # fixture: EventUnheldGranted
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.engagement_tracking_granted
+  properties: '{"provenance":"manual"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374008 # fixture: EventUnheldCustom
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: plan_upgraded
+  properties: '{"plan":"gold"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+# Unheld: Mona's Events of the time she had the address: an open and one of the customer's own.
+- id: 3374020 # fixture: EventUnheldMonaOpened
+  contact_id: 3374000
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: email.opened
+  properties: '{}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374021 # fixture: EventUnheldMonaCustom
+  contact_id: 3374000
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: plan_upgraded
+  properties: '{"plan":"silver"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374022 # fixture: EventUnheldMonaClicked
+  contact_id: 3374000
+  subject_id: left@unheld.test
+  email: left@unheld.test
+  action: message.clicked
+  url: 'https://unheld.test/preferences?email=Left%40unheld.test'
+  properties: '{"channel":"email","destination":"left@unheld.test","url":"https://unheld.test/preferences?email=Left%40unheld.test","surface":"transactional"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374023 # fixture: EventUnheldMonaTextClicked
+  contact_id: 3374000
+  email: mona@unheld.test
+  phone: '+14155553374'
+  action: message.clicked
+  url: 'https://unheld.test/preferences?phone=%2B14155553374'
+  properties: '{"channel":"sms","destination":"+14155553374","url":"https://unheld.test/preferences?phone=%2B14155553374","surface":"transactional"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'

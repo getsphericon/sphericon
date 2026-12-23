@@ -905,6 +905,42 @@ func (u *AutomationRunUpsert) ClearDecidingAction() *AutomationRunUpsert {
 	return u
 }
 
+// SetEventProperties sets the "event_properties" field.
+func (u *AutomationRunUpsert) SetEventProperties(v map[string]interface{}) *AutomationRunUpsert {
+	u.Set(automationrun.FieldEventProperties, v)
+	return u
+}
+
+// UpdateEventProperties sets the "event_properties" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateEventProperties() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldEventProperties)
+	return u
+}
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (u *AutomationRunUpsert) ClearEventProperties() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldEventProperties)
+	return u
+}
+
+// SetKeyValue sets the "key_value" field.
+func (u *AutomationRunUpsert) SetKeyValue(v string) *AutomationRunUpsert {
+	u.Set(automationrun.FieldKeyValue, v)
+	return u
+}
+
+// UpdateKeyValue sets the "key_value" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateKeyValue() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldKeyValue)
+	return u
+}
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (u *AutomationRunUpsert) ClearKeyValue() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldKeyValue)
+	return u
+}
+
 // SetEndedAt sets the "ended_at" field.
 func (u *AutomationRunUpsert) SetEndedAt(v time.Time) *AutomationRunUpsert {
 	u.Set(automationrun.FieldEndedAt, v)
@@ -1090,9 +1126,6 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		if _, exists := u.create.mutation.EventAction(); exists {
 			s.SetIgnore(automationrun.FieldEventAction)
 		}
-		if _, exists := u.create.mutation.EventProperties(); exists {
-			s.SetIgnore(automationrun.FieldEventProperties)
-		}
 		if _, exists := u.create.mutation.TriggerSourceID(); exists {
 			s.SetIgnore(automationrun.FieldTriggerSourceID)
 		}
@@ -1113,9 +1146,6 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		}
 		if _, exists := u.create.mutation.Ordinal(); exists {
 			s.SetIgnore(automationrun.FieldOrdinal)
-		}
-		if _, exists := u.create.mutation.KeyValue(); exists {
-			s.SetIgnore(automationrun.FieldKeyValue)
 		}
 	}))
 	return u
@@ -1229,6 +1259,48 @@ func (u *AutomationRunUpsertOne) UpdateDecidingAction() *AutomationRunUpsertOne 
 func (u *AutomationRunUpsertOne) ClearDecidingAction() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearDecidingAction()
+	})
+}
+
+// SetEventProperties sets the "event_properties" field.
+func (u *AutomationRunUpsertOne) SetEventProperties(v map[string]interface{}) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetEventProperties(v)
+	})
+}
+
+// UpdateEventProperties sets the "event_properties" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateEventProperties() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateEventProperties()
+	})
+}
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (u *AutomationRunUpsertOne) ClearEventProperties() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearEventProperties()
+	})
+}
+
+// SetKeyValue sets the "key_value" field.
+func (u *AutomationRunUpsertOne) SetKeyValue(v string) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetKeyValue(v)
+	})
+}
+
+// UpdateKeyValue sets the "key_value" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateKeyValue() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateKeyValue()
+	})
+}
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (u *AutomationRunUpsertOne) ClearKeyValue() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearKeyValue()
 	})
 }
 
@@ -1607,9 +1679,6 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			if _, exists := b.mutation.EventAction(); exists {
 				s.SetIgnore(automationrun.FieldEventAction)
 			}
-			if _, exists := b.mutation.EventProperties(); exists {
-				s.SetIgnore(automationrun.FieldEventProperties)
-			}
 			if _, exists := b.mutation.TriggerSourceID(); exists {
 				s.SetIgnore(automationrun.FieldTriggerSourceID)
 			}
@@ -1630,9 +1699,6 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			}
 			if _, exists := b.mutation.Ordinal(); exists {
 				s.SetIgnore(automationrun.FieldOrdinal)
-			}
-			if _, exists := b.mutation.KeyValue(); exists {
-				s.SetIgnore(automationrun.FieldKeyValue)
 			}
 		}
 	}))
@@ -1747,6 +1813,48 @@ func (u *AutomationRunUpsertBulk) UpdateDecidingAction() *AutomationRunUpsertBul
 func (u *AutomationRunUpsertBulk) ClearDecidingAction() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearDecidingAction()
+	})
+}
+
+// SetEventProperties sets the "event_properties" field.
+func (u *AutomationRunUpsertBulk) SetEventProperties(v map[string]interface{}) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetEventProperties(v)
+	})
+}
+
+// UpdateEventProperties sets the "event_properties" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateEventProperties() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateEventProperties()
+	})
+}
+
+// ClearEventProperties clears the value of the "event_properties" field.
+func (u *AutomationRunUpsertBulk) ClearEventProperties() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearEventProperties()
+	})
+}
+
+// SetKeyValue sets the "key_value" field.
+func (u *AutomationRunUpsertBulk) SetKeyValue(v string) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetKeyValue(v)
+	})
+}
+
+// UpdateKeyValue sets the "key_value" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateKeyValue() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateKeyValue()
+	})
+}
+
+// ClearKeyValue clears the value of the "key_value" field.
+func (u *AutomationRunUpsertBulk) ClearKeyValue() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearKeyValue()
 	})
 }
 

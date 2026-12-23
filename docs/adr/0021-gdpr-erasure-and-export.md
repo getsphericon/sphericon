@@ -35,9 +35,9 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   The Site UI erases from a Contact's page and from the Workspace's **Privacy requests** section
   (owner/admin), which takes an address: a lookup first shows counts only (never content; "nothing
   held" is a valid lookup result, so it answers with zeros rather than a 404), then the same erasure
-  module as the External API runs by email. Erase is offered only while a Contact or delivery
-  records hold the address: opt-outs alone are not erasable, so a lookup after an Erasure shows
-  just the kept opt-outs. The Contacts list has no delete action.
+  module as the External API runs by email. Erase is offered for every email address (see the
+  last amendment below); a lookup after an Erasure shows just the kept opt-outs. The Contacts list has no
+  delete action.
 - **Events: the one exception to append-only, and to ADR 0019's "evidentiary Events are kept".**
   Customer-tracked Events of the Contact are deleted. Every reserved system Event is anonymized in
   place (`contact_id`, `visitor_id`, `email`, `phone`, `subject_id` and `properties` cleared, except the two non-personal keys the rates are computed
@@ -160,3 +160,32 @@ covers queued and running work alike, needs no knowledge of the queue, and is wh
 already looks for its row. Cancelling running jobs at the Erasure, re-checking the Contact at each
 webhook attempt and shortening the retention of discarded jobs were rejected too: each would add a
 mechanism to shorten a window this rule accepts.
+
+## Amendment: an Erasure by address needs nothing to be found
+
+An Erasure by email address or visitor id is always accepted: it runs its steps and succeeds, also
+when they find nothing. Only a Contact id the Workspace does not have is not found. The lookup of a
+Privacy request informs and decides nothing, and `contact.erased` records every Erasure, one that
+found nothing included, since it records that the request was served.
+
+- **The steps are the only list of what holds an address.** Deciding first whether an address may be
+  erased needs a second list that has to match the steps, for no gain: GDPR asks for no such check.
+  The cost is that a mistyped address is answered with success; the lookup shows its zeros.
+- **An Event is found by the address it carries, whatever its action.** One that names no Contact is
+  anonymized or deleted as a Contact's own would be. One that names a Contact who has since moved to
+  another address stays that Contact's and loses the erased address, with whatever repeats it: a
+  property, a link, the subject id. So do the copies of an Event that Contact's Enrollments and Rule
+  Firings keep; both go on with what is left. An Event that carries the address nowhere but in a
+  property or as the customer's own id of a person, with no email of its own, is not looked for, nor
+  is what a customer or an Action wrote about that Contact in words of its own.
+- **A kept webhook delivery whose body names the address goes**, whether it is about no Contact or
+  about one who had the address before, as the erased Contact's own do ([[0345-a-webhook-endpoint-keeps-its-deliveries-and-redelivers]]). One
+  kept already and still waiting to be sent is then not sent. An event published before the Erasure
+  whose delivery is not kept yet still goes out, as the amendment above says of queued work, and its
+  delivery leaves by age. The id of a delivery, which its attempts keep, holds a digest of the address
+  where the app makes the id; an id the customer chose is kept as they chose it.
+- **One test holds the steps complete.** It erases an address and searches every text and JSON column
+  for it; only the refusals an Erasure keeps may hold it. The rows of a CSV import are searched by no
+  Erasure and leave by age ([[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]). A column that holds a digest is asserted
+  apart, because the search cannot see it. A registry of the stores was rejected: it says what
+  someone remembered to declare.

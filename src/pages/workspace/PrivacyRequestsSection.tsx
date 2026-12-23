@@ -22,7 +22,6 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
 // The lookup of a Privacy request is a read that travels as a POST, so that the address is in the
@@ -35,19 +34,8 @@ function privacyLookupOptions(workspaceId: string, address: string) {
   )
 }
 
-// The two decisions the lookup drives. Erase is possible exactly while Erasure would find
-// something: a Contact, delivery records, captured messages or unsettled store order deliveries
-// hold the address (kept opt-outs alone do not count). Nothing is held when every count is zero,
-// no Contact exists and no tracking refusal stands (one is kept without a count of its own).
-function canErase(held: SiteContactHoldings): boolean {
-  return (
-    held.contactHeld ||
-    held.deliveryRecords > 0 ||
-    held.capturedMessages > 0 ||
-    held.unsettledOrderDeliveries > 0
-  )
-}
-
+// Nothing is held when every count is zero, no Contact exists and no tracking refusal stands (one is
+// kept without a count of its own).
 function holdsNothing(held: SiteContactHoldings): boolean {
   return (
     !held.contactHeld &&
@@ -61,17 +49,9 @@ function holdsNothing(held: SiteContactHoldings): boolean {
   )
 }
 
-// EraseAction is offered while canErase holds. A not-found answer means someone erased
-// it meanwhile: say so; the QueryClient reads the lookup again, as after any write.
-function EraseAction({
-  workspaceId,
-  email,
-  held,
-}: {
-  workspaceId: string
-  email: string
-  held: SiteContactHoldings
-}) {
+// EraseAction is offered for every email address: the lookup informs, and an Erasure succeeds also
+// when it finds nothing (ADR 0021).
+function EraseAction({ workspaceId, email }: { workspaceId: string; email: string }) {
   const { t } = useTranslation()
   const notify = useNotify()
   const confirm = useConfirmation()
@@ -86,10 +66,6 @@ function EraseAction({
         })
       },
       onError: (error) => {
-        if (hasErrorStatus(error, [404])) {
-          notify({ message: t(($) => $.settings.privacy.nothingFound) })
-          return
-        }
         notify({
           outcome: 'error',
           title: t(($) => $.alerts.eraseErrorTitle),
@@ -106,7 +82,6 @@ function EraseAction({
     <Button
       variant="default"
       w="fit-content"
-      disabled={!canErase(held)}
       loading={erase.isPending}
       onClick={() =>
         confirm({
@@ -123,8 +98,7 @@ function EraseAction({
 }
 
 // LookupResult shows what the Workspace holds for the looked-up address, as counts, and the
-// refusals that still stand for it. Erase and Export build on this result: Erase reads the same
-// lookup (canErase) to decide whether it is offered. A phone number leads to neither, since both
+// refusals that still stand for it. A phone number leads to neither Export nor Erase, since both
 // find a person by email address, so its result is the refusals alone.
 function LookupResult({
   workspaceId,
@@ -138,7 +112,14 @@ function LookupResult({
   const { t } = useTranslation()
 
   if (holdsNothing(held)) {
-    return <Text>{t(($) => $.settings.privacy.nothingHeld)}</Text>
+    return (
+      <Stack gap="xs">
+        <Text>{t(($) => $.settings.privacy.nothingHeld)}</Text>
+        {held.addressKind === 'email_address' && (
+          <EraseAction workspaceId={workspaceId} email={email} />
+        )}
+      </Stack>
+    )
   }
   const byKind = {
     email_address: <EmailHoldings workspaceId={workspaceId} email={email} held={held} />,
@@ -211,7 +192,7 @@ function EmailHoldings({
             </Button>
           )}
         </DownloadTrigger>
-        <EraseAction workspaceId={workspaceId} email={email} held={held} />
+        <EraseAction workspaceId={workspaceId} email={email} />
       </Group>
     </Stack>
   )

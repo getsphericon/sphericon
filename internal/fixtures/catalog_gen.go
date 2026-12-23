@@ -2481,6 +2481,8 @@ const (
 	AutomationRunTcSingleEmailTomID = 1020001
 	// AutomationRunTcWaitFirstTomID is from fixtures/automation_runs.
 	AutomationRunTcWaitFirstTomID = 1020004
+	// AutomationRunUnheldMonaID is from fixtures/automation_runs.
+	AutomationRunUnheldMonaID = 3374000
 	// AutomationRunWaitsAgainFirstID is from fixtures/automation_runs.
 	AutomationRunWaitsAgainFirstID = 933526
 	// AutomationRunWaitsAgainSecondID is from fixtures/automation_runs.
@@ -2621,6 +2623,8 @@ const (
 	AutomationStepRecordHoldingEthanID = 974110
 	// AutomationStepRecordHoldingHalID is from fixtures/automation_step_records.
 	AutomationStepRecordHoldingHalID = 974111
+	// AutomationStepRecordUnheldMonaID is from fixtures/automation_step_records.
+	AutomationStepRecordUnheldMonaID = 3374000
 	// AutomationTagOnEngagementID is from fixtures/automations.
 	AutomationTagOnEngagementID = 104
 	// AutomationTagOnEngagementName is from fixtures/automations.
@@ -7649,6 +7653,14 @@ const (
 	ContactTrackConsentTomEmail = "tom@trackconsent.example"
 	// ContactTrackConsentTomID is from fixtures/contacts.
 	ContactTrackConsentTomID = 1020001
+	// ContactUnheldMonaEmail is from fixtures/contacts.
+	ContactUnheldMonaEmail = "mona@unheld.test"
+	// ContactUnheldMonaID is from fixtures/contacts.
+	ContactUnheldMonaID = 3374000
+	// ContactUnheldNilsID is from fixtures/contacts.
+	ContactUnheldNilsID = 3374001
+	// ContactUnheldNilsPhone is from fixtures/contacts.
+	ContactUnheldNilsPhone = "+14155553374"
 	// ContactUnsubscribedEverythingEmail is from fixtures/contacts.
 	ContactUnsubscribedEverythingEmail = "scarlett.sql@codebasics.dev"
 	// ContactUnsubscribedEverythingID is from fixtures/contacts.
@@ -9431,6 +9443,90 @@ const (
 	EventUmbrellaMachineOpenWithdrawnEmail = "withdrawn@umbrella.test"
 	// EventUmbrellaMachineOpenWithdrawnID is from fixtures/events.
 	EventUmbrellaMachineOpenWithdrawnID = 60036
+	// EventUnheldBouncedAction is from fixtures/events.
+	EventUnheldBouncedAction = "email.bounced"
+	// EventUnheldBouncedEmail is from fixtures/events.
+	EventUnheldBouncedEmail = "left@unheld.test"
+	// EventUnheldBouncedID is from fixtures/events.
+	EventUnheldBouncedID = 3374004
+	// EventUnheldComplainedAction is from fixtures/events.
+	EventUnheldComplainedAction = "email.complained"
+	// EventUnheldComplainedEmail is from fixtures/events.
+	EventUnheldComplainedEmail = "left@unheld.test"
+	// EventUnheldComplainedID is from fixtures/events.
+	EventUnheldComplainedID = 3374005
+	// EventUnheldCustomAction is from fixtures/events.
+	EventUnheldCustomAction = "plan_upgraded"
+	// EventUnheldCustomEmail is from fixtures/events.
+	EventUnheldCustomEmail = "left@unheld.test"
+	// EventUnheldCustomID is from fixtures/events.
+	EventUnheldCustomID = 3374008
+	// EventUnheldDelayedAction is from fixtures/events.
+	EventUnheldDelayedAction = "email.delayed"
+	// EventUnheldDelayedEmail is from fixtures/events.
+	EventUnheldDelayedEmail = "left@unheld.test"
+	// EventUnheldDelayedID is from fixtures/events.
+	EventUnheldDelayedID = 3374002
+	// EventUnheldDeliveredAction is from fixtures/events.
+	EventUnheldDeliveredAction = "message.delivered"
+	// EventUnheldDeliveredEmail is from fixtures/events.
+	EventUnheldDeliveredEmail = "left@unheld.test"
+	// EventUnheldDeliveredID is from fixtures/events.
+	EventUnheldDeliveredID = 3374001
+	// EventUnheldDroppedAction is from fixtures/events.
+	EventUnheldDroppedAction = "email.dropped"
+	// EventUnheldDroppedEmail is from fixtures/events.
+	EventUnheldDroppedEmail = "left@unheld.test"
+	// EventUnheldDroppedID is from fixtures/events.
+	EventUnheldDroppedID = 3374003
+	// EventUnheldGrantedAction is from fixtures/events.
+	EventUnheldGrantedAction = "email.engagement_tracking_granted"
+	// EventUnheldGrantedEmail is from fixtures/events.
+	EventUnheldGrantedEmail = "left@unheld.test"
+	// EventUnheldGrantedID is from fixtures/events.
+	EventUnheldGrantedID = 3374007
+	// EventUnheldMonaClickedAction is from fixtures/events.
+	EventUnheldMonaClickedAction = "message.clicked"
+	// EventUnheldMonaClickedEmail is from fixtures/events.
+	EventUnheldMonaClickedEmail = "left@unheld.test"
+	// EventUnheldMonaClickedID is from fixtures/events.
+	EventUnheldMonaClickedID = 3374022
+	// EventUnheldMonaClickedURL is from fixtures/events.
+	EventUnheldMonaClickedURL = "https://unheld.test/preferences?email=Left%40unheld.test"
+	// EventUnheldMonaCustomAction is from fixtures/events.
+	EventUnheldMonaCustomAction = "plan_upgraded"
+	// EventUnheldMonaCustomEmail is from fixtures/events.
+	EventUnheldMonaCustomEmail = "left@unheld.test"
+	// EventUnheldMonaCustomID is from fixtures/events.
+	EventUnheldMonaCustomID = 3374021
+	// EventUnheldMonaOpenedAction is from fixtures/events.
+	EventUnheldMonaOpenedAction = "email.opened"
+	// EventUnheldMonaOpenedEmail is from fixtures/events.
+	EventUnheldMonaOpenedEmail = "left@unheld.test"
+	// EventUnheldMonaOpenedID is from fixtures/events.
+	EventUnheldMonaOpenedID = 3374020
+	// EventUnheldMonaTextClickedAction is from fixtures/events.
+	EventUnheldMonaTextClickedAction = "message.clicked"
+	// EventUnheldMonaTextClickedEmail is from fixtures/events.
+	EventUnheldMonaTextClickedEmail = "mona@unheld.test"
+	// EventUnheldMonaTextClickedID is from fixtures/events.
+	EventUnheldMonaTextClickedID = 3374023
+	// EventUnheldMonaTextClickedPhone is from fixtures/events.
+	EventUnheldMonaTextClickedPhone = "+14155553374"
+	// EventUnheldMonaTextClickedURL is from fixtures/events.
+	EventUnheldMonaTextClickedURL = "https://unheld.test/preferences?phone=%2B14155553374"
+	// EventUnheldSentAction is from fixtures/events.
+	EventUnheldSentAction = "message.sent"
+	// EventUnheldSentEmail is from fixtures/events.
+	EventUnheldSentEmail = "left@unheld.test"
+	// EventUnheldSentID is from fixtures/events.
+	EventUnheldSentID = 3374000
+	// EventUnheldUnsubscribedAction is from fixtures/events.
+	EventUnheldUnsubscribedAction = "email.unsubscribed"
+	// EventUnheldUnsubscribedEmail is from fixtures/events.
+	EventUnheldUnsubscribedEmail = "left@unheld.test"
+	// EventUnheldUnsubscribedID is from fixtures/events.
+	EventUnheldUnsubscribedID = 3374006
 	// EventUnsubscribedArchivedAutomationAction is from fixtures/events.
 	EventUnsubscribedArchivedAutomationAction = "email.unsubscribed"
 	// EventUnsubscribedArchivedAutomationEmail is from fixtures/events.
@@ -9835,6 +9931,10 @@ const (
 	FrequencyCountTexterDestination = "+14155550810"
 	// FrequencyCountTexterID is from fixtures/frequency_counts.
 	FrequencyCountTexterID = 3
+	// FrequencyCountUnheldDestination is from fixtures/frequency_counts.
+	FrequencyCountUnheldDestination = "left@unheld.test"
+	// FrequencyCountUnheldID is from fixtures/frequency_counts.
+	FrequencyCountUnheldID = 3374000
 	// FreshLoginAttemptEmail is from fixtures/auth_attempts.
 	FreshLoginAttemptEmail = "fresh@attempts.test"
 	// FreshLoginAttemptID is from fixtures/auth_attempts.
@@ -12011,6 +12111,12 @@ const (
 	IntegrationUmbrellaInboxIngestKey = "omik_test_integrationumbrellainbox"
 	// IntegrationUmbrellaInboxName is from fixtures/integrations.
 	IntegrationUmbrellaInboxName = "Test inbox"
+	// IntegrationUnheldInboxID is from fixtures/integrations.
+	IntegrationUnheldInboxID = 3374000
+	// IntegrationUnheldInboxIngestKey is from fixtures/integrations.
+	IntegrationUnheldInboxIngestKey = "omik_test_integrationunheldinbox"
+	// IntegrationUnheldInboxName is from fixtures/integrations.
+	IntegrationUnheldInboxName = "Test inbox"
 	// IntegrationUnpluggedTelegramID is from fixtures/integrations.
 	IntegrationUnpluggedTelegramID = 950047
 	// IntegrationUnpluggedTelegramIngestKey is from fixtures/integrations.
@@ -13901,6 +14007,10 @@ const (
 	OutboundMessageUnengagedSecondDestination = "mason.sql@codebasics.dev"
 	// OutboundMessageUnengagedSecondID is from fixtures/outbound_messages.
 	OutboundMessageUnengagedSecondID = 11006
+	// OutboundMessageUnheldDestination is from fixtures/outbound_messages.
+	OutboundMessageUnheldDestination = "left@unheld.test"
+	// OutboundMessageUnheldID is from fixtures/outbound_messages.
+	OutboundMessageUnheldID = 3374000
 	// OutboundMessageWaitingForRetryDestination is from fixtures/outbound_messages.
 	OutboundMessageWaitingForRetryDestination = "noah.js@codebasics.dev"
 	// OutboundMessageWaitingForRetryID is from fixtures/outbound_messages.
@@ -14739,6 +14849,10 @@ const (
 	RuleFiringTwoHTTPPendingAction = "execute_http"
 	// RuleFiringTwoHTTPPendingID is from fixtures/rule_firings.
 	RuleFiringTwoHTTPPendingID = 141
+	// RuleFiringUnheldMonaAction is from fixtures/rule_firings.
+	RuleFiringUnheldMonaAction = "message.clicked"
+	// RuleFiringUnheldMonaID is from fixtures/rule_firings.
+	RuleFiringUnheldMonaID = 3374000
 	// RuleGlobexID is from fixtures/rules.
 	RuleGlobexID = 900
 	// RuleGlobexName is from fixtures/rules.
@@ -17739,6 +17853,8 @@ const (
 	TestSendReceiptAcmeID = 1
 	// TestSendReceiptGlobexID is from fixtures/test_send_receipts.
 	TestSendReceiptGlobexID = 2
+	// TestSendReceiptUnheldID is from fixtures/test_send_receipts.
+	TestSendReceiptUnheldID = 3374000
 	// TextScheduledCollectKey is from fixtures/workspaces.
 	TextScheduledCollectKey = "omck_test_textscheduled_collect_key"
 	// TextScheduledID is from fixtures/workspaces.
@@ -17999,6 +18115,12 @@ const (
 	TrackedLinkSqLinkIdID = 1060020
 	// TrackedLinkSqLinkIdURL is from fixtures/tracked_links.
 	TrackedLinkSqLinkIdURL = "https://dest.test/short"
+	// TrackingAttemptUnheldAction is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldAction = "Order Completed"
+	// TrackingAttemptUnheldEmail is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldEmail = "left@unheld.test"
+	// TrackingAttemptUnheldID is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldID = 3374000
 	// TrackingDomainAcmeHost is from fixtures/tracking_domains.
 	TrackingDomainAcmeHost = "t.acme.com"
 	// TrackingDomainAcmeID is from fixtures/tracking_domains.
@@ -18083,6 +18205,10 @@ const (
 	TrackingRefuserTessDestination = "tess@trackconsent.example"
 	// TrackingRefuserTessID is from fixtures/engagement_tracking_consents.
 	TrackingRefuserTessID = 1020000
+	// TrackingUnheldGrantDestination is from fixtures/engagement_tracking_consents.
+	TrackingUnheldGrantDestination = "left@unheld.test"
+	// TrackingUnheldGrantID is from fixtures/engagement_tracking_consents.
+	TrackingUnheldGrantID = 3374000
 	// TrailAuditEntryNewAction is from fixtures/audit_entries.
 	TrailAuditEntryNewAction = "membership.update"
 	// TrailAuditEntryNewID is from fixtures/audit_entries.
@@ -18211,6 +18337,12 @@ const (
 	UmbrellaRitaPersonalTokenSecret = "umbrella-rita-personal-secret-0000000000"
 	// UmbrellaSamMembershipID is from fixtures/memberships.
 	UmbrellaSamMembershipID = 12
+	// UnheldCollectKey is from fixtures/workspaces.
+	UnheldCollectKey = "omck_test_unheld_collect_key"
+	// UnheldID is from fixtures/workspaces.
+	UnheldID = 3374000
+	// UnheldName is from fixtures/workspaces.
+	UnheldName = "Unheld"
 	// UnroutedCollectKey is from fixtures/workspaces.
 	UnroutedCollectKey = "omck_test_unrouted_collect_key"
 	// UnroutedID is from fixtures/workspaces.
@@ -18861,6 +18993,14 @@ const (
 	WebhookDeliveryCodebasicsID = 100
 	// WebhookDeliveryGlobexID is from fixtures/webhook_deliveries.
 	WebhookDeliveryGlobexID = 900
+	// WebhookDeliveryUnheldID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldID = 3374000
+	// WebhookDeliveryUnheldLongerID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldLongerID = 3374003
+	// WebhookDeliveryUnheldMonaBeforeID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldMonaBeforeID = 3374001
+	// WebhookDeliveryUnheldMonaNowID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldMonaNowID = 3374002
 	// WebhookGlobexAttentionID is from fixtures/webhook_endpoints.
 	WebhookGlobexAttentionID = 901
 	// WebhookGlobexAttentionURL is from fixtures/webhook_endpoints.
@@ -18983,6 +19123,10 @@ const (
 	WebhookThawingID = 902700
 	// WebhookThawingURL is from fixtures/webhook_endpoints.
 	WebhookThawingURL = "https://thawing.test/webhooks/sphericon"
+	// WebhookUnheldID is from fixtures/webhook_endpoints.
+	WebhookUnheldID = 3374000
+	// WebhookUnheldURL is from fixtures/webhook_endpoints.
+	WebhookUnheldURL = "https://unheld.test/webhooks/sphericon"
 	// WebhookUnsubscribingID is from fixtures/webhook_endpoints.
 	WebhookUnsubscribingID = 947701
 	// WebhookUnsubscribingURL is from fixtures/webhook_endpoints.

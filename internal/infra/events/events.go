@@ -18,6 +18,8 @@
 package events
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -57,6 +59,13 @@ func EventSourceInputNamespace(sourceID, inputID int64, isDefault bool) string {
 // Event source id. The bus independently scopes consumption receipts to the Workspace and fact.
 func DedupKey(source string, workspaceID int64, clientEventID string) string {
 	return fmt.Sprintf("%s:%d:%s", source, workspaceID, clientEventID)
+}
+
+// RecipientKey tells one recipient of a message from another in an Event's source id: a digest of the
+// address, because the source id outlives an Erasure as the id of a webhook attempt (ADR 0021).
+func RecipientKey(address string) string {
+	sum := sha256.Sum256([]byte(address))
+	return hex.EncodeToString(sum[:])
 }
 
 // InstanceSourceIDPrefix is the prefix of the stored source id of every Event the Instance owns in

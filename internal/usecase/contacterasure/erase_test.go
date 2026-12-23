@@ -221,34 +221,18 @@ func TestAnErasureIsAllOrNothing(t *testing.T) {
 	assert.Empty(t, signals, "no signal")
 }
 
-// An identifier that resolves to nothing in the Workspace erases nothing and says so, whatever
-// another Workspace holds under it.
-func TestAnErasureOfWhatTheWorkspaceDoesNotHoldIsRefused(t *testing.T) {
+// The id of a Contact the Workspace does not hold erases nothing and says so, another Workspace's
+// included.
+func TestAnErasureOfAContactTheWorkspaceDoesNotHoldIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	email := func(s string) contacterasure.Identifier { return contacterasure.Identifier{Email: &s} }
-	visitorID := func(s string) contacterasure.Identifier { return contacterasure.Identifier{VisitorID: &s} }
 
-	unknownID := erase(t, env, fixtures.InitechID, contacterasure.Identifier{ContactID: 999999})
-	unknownEmail := erase(t, env, fixtures.InitechID, email("nobody@initech.test"))
-	unknownVisitor := erase(t, env, fixtures.InitechID, visitorID("vis-nobody"))
-	foreignID := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactErasableID})
-	foreignEmail := erase(t, env, fixtures.AcmeID, email(fixtures.ContactErasableEmail))
-	foreignVisitor := erase(t, env, fixtures.AcmeID, visitorID(fixtures.VisitorErasableVisitorID))
-	foreignAnonymous := erase(t, env, fixtures.AcmeID, visitorID(fixtures.VisitorAnonymousVisitorID))
+	unknown := erase(t, env, fixtures.InitechID, contacterasure.Identifier{ContactID: 999999})
+	foreign := erase(t, env, fixtures.AcmeID, contacterasure.Identifier{ContactID: fixtures.ContactErasableID})
 
-	require.ErrorIs(t, unknownID, contacterasure.ErrContactNotFound)
-	require.ErrorIs(t, unknownEmail, contacterasure.ErrNothingFound)
-	require.ErrorIs(t, unknownVisitor, contacterasure.ErrNothingFound)
-	require.ErrorIs(t, foreignID, contacterasure.ErrContactNotFound)
-	require.ErrorIs(t, foreignEmail, contacterasure.ErrNothingFound)
-	require.ErrorIs(t, foreignVisitor, contacterasure.ErrNothingFound)
-	require.ErrorIs(t, foreignAnonymous, contacterasure.ErrNothingFound)
+	require.ErrorIs(t, unknown, contacterasure.ErrContactNotFound)
+	require.ErrorIs(t, foreign, contacterasure.ErrContactNotFound)
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, erasableExists)
-	assert.Equal(t, fixtures.ContactErasableEmail, env.Unscoped.Event.GetX(ctx, fixtures.EventErasableSentID).Email.String())
-	anonymousExists := eventExists(t, env, fixtures.EventAnonymousVisitorID)
-	assert.True(t, anonymousExists)
 	signals := env.QueuedEnvelopes(t, systemevent.ContactErased)
 	assert.Empty(t, signals, "a refused Erasure emits nothing")
 }

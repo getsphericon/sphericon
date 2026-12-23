@@ -113,3 +113,37 @@ func CountRows(ctx context.Context, sqlDB *sql.DB, table string) (int, error) {
 	err := sqlDB.QueryRowContext(ctx, "SELECT count(*) FROM "+table).Scan(&n)
 	return n, err
 }
+
+// TablesHolding is the names of the app's tables with a row that holds text anywhere, in order: in a text or
+// JSON column in any letter case, or in the bytes of a binary one. River's tables are left out: a job
+// keeps its args until River cleans it up. A digest or a sealed value of the text is not found.
+func TablesHolding(t *testing.T, sqlDB *sql.DB, text string) []string {
+	t.Helper()
+	// raw sql: reads information_schema, which is not an ent entity.
+	rows, err := sqlDB.QueryContext(t.Context(), `SELECT quote_ident(table_name) FROM information_schema.tables
+		WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name NOT LIKE 'river\_%'
+		ORDER BY table_name`)
+	require.NoError(t, err)
+	defer func() { _ = rows.Close() }()
+	var tables []string
+	for rows.Next() {
+		var table string
+		require.NoError(t, rows.Scan(&table))
+		tables = append(tables, table)
+	}
+	require.NoError(t, rows.Err())
+	require.NotEmpty(t, tables)
+
+	var holding []string
+	for _, table := range tables {
+		var held bool
+		// raw sql: the search covers every column of every table, one no list of entities names included.
+		err := sqlDB.QueryRowContext(t.Context(), `SELECT EXISTS (SELECT 1 FROM `+table+` AS r WHERE
+			position(lower($1) IN lower(r::text)) > 0 OR position(encode(convert_to($1, 'UTF8'), 'hex') IN r::text) > 0)`, text).Scan(&held)
+		require.NoError(t, err)
+		if held {
+			holding = append(holding, table)
+		}
+	}
+	return holding
+}

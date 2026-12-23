@@ -292,3 +292,18 @@
   workspace_id: 1110023
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Unheld: a message its Test inbox kept, to the address no Contact holds.
+- id: 3374000
+  integration_id: 3374000
+  surface: transactional
+  recipient: left@unheld.test
+  from_email: hello@unheld.test
+  subject: Welcome
+  html: '<p>Welcome.</p>'
+  text: 'Welcome.'
+  headers: '[{"name":"To","value":"left@unheld.test"}]'
+  links: '[]'
+  from_unverified: true
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

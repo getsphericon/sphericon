@@ -16538,9 +16538,8 @@ export const SitePrivacyDataExportsCreateResponse = ContactExportDocument
 /**
  * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
  * deleting a contact: personal data is removed, delivery records to the address
- * are anonymized (also when no contact holds it) and opt-outs survive. Answers
- * 404 when neither a contact nor delivery records hold the address. Owner or
- * admin only.
+ * are anonymized and opt-outs survive. It needs no contact and succeeds also when
+ * nothing holds the address. Owner or admin only.
  */
 export const SitePrivacyErasuresCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

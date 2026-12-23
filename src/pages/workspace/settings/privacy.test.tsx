@@ -117,7 +117,7 @@ test('the lookup opens in a modal, and closing it drops the address and its resu
   await expect.element(screen.getByText('Contact: held')).not.toBeInTheDocument()
 })
 
-test('an address nothing holds says nothing is held', async () => {
+test('an address nothing holds says so, and can be erased all the same', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     getSitePrivacyLookupsCreateMockHandler(holdings()),
@@ -127,6 +127,20 @@ test('an address nothing holds says nothing is held', async () => {
   await lookUp(screen, 'nobody@example.com')
 
   await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
+})
+
+test('a phone number nothing holds offers no Erase', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    getSitePrivacyLookupsCreateMockHandler(holdings({ addressKind: 'phone_number' })),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, '+14155550302')
+
+  await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
 })
 
 test('a blank address is required, and nothing is looked up', async () => {
@@ -288,7 +302,6 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   await expect.element(screen.getByText('Address erased')).toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
   expect(erased).toEqual(['alice@example.com'])
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
 })
 
 test.each([
@@ -299,7 +312,9 @@ test.each([
     holdings({ unsettledOrderDeliveries: 1 }),
     'Store orders waiting to be recorded: 1',
   ],
-])('Erase is enabled for %s alone, shown as a count', async (_what, found, count) => {
+  ['events', holdings({ events: 3 }), 'Events: 3'],
+  ['opt-outs', holdings({ unsubscribes: 1, suppressions: 1 }), 'Unsubscribes: 1'],
+])('Erase is offered for %s alone, shown as a count', async (_what, found, count) => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     getSitePrivacyLookupsCreateMockHandler(found),
@@ -310,53 +325,6 @@ test.each([
 
   await expect.element(screen.getByText(count)).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
-})
-
-test('Erase is disabled when only opt-outs remain', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSitePrivacyLookupsCreateMockHandler(holdings({ unsubscribes: 1, suppressions: 1 })),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'kept@example.com')
-
-  await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeDisabled()
-})
-
-test('a not-found answer says nothing was found and refreshes the lookup', async () => {
-  let current = held
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    http.post<{ workspaceId: string }, SitePrivacyLookupInput>(
-      getSitePrivacyLookupsCreateUrl(':workspaceId'),
-      () => Response.json(current),
-    ),
-    // The address was erased elsewhere after the lookup: the Erase finds nothing, and the
-    // lookup it refreshes finds the address gone.
-    http.post<{ workspaceId: string }, SitePrivacyRequestInput>(
-      getSitePrivacyErasuresCreateUrl(':workspaceId'),
-      () => {
-        current = {
-          ...held,
-          contactHeld: false,
-          events: 0,
-          deliveryRecords: 0,
-          capturedMessages: 0,
-        }
-        return siteRefusal(404, { fields: {}, form: 'nothing found for the address' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
-  await lookUp(screen, 'alice@example.com')
-  await screen.getByRole('button', { name: 'Erase' }).click()
-  await confirmErase(screen)
-
-  await expect.element(screen.getByText(/Nothing found for this address/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
 })
 
 test('the lookup lists the refusals that stand, each by what it refuses, how and since when', async () => {

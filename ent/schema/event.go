@@ -239,6 +239,12 @@ func (Event) Indexes() []ent.Index {
 			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
 		index.Fields("workspace_id", "phone").
 			Annotations(entsql.IndexWhere(systemevent.ConsentFactPredicate)),
+		// Back the Erasure of an address and of a phone (ADR 0021), which finds every Event that
+		// carries it, whatever its action, once per Contact of an erased Segment.
+		index.Fields("workspace_id", "email").StorageKey("event_workspace_id_email_erasure").
+			Annotations(entsql.IndexWhere("email IS NOT NULL")),
+		index.Fields("workspace_id", "phone").StorageKey("event_workspace_id_phone_erasure").
+			Annotations(entsql.IndexWhere("phone IS NOT NULL")),
 		// Backs stitching anonymous events onto a Contact at Identify time, by the Visitor's key
 		// (the Event source or none, the id), and the Event source's foreign key.
 		index.Fields("workspace_id", "event_source_id", "visitor_id"),

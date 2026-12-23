@@ -4865,3 +4865,15 @@
   cooldown_seconds: 3600
   steps: '{"id":"8cb0bac4-1a60-4639-9b0e-000000086290","steps":[]}'
 # {{end}}
+- id: 3374000
+  automation_id: 3374000
+  trigger_action: message.clicked
+  enrollment_key: destination
+  version: 1
+  publication_state: live
+  steps: '{"id":"33740000-0000-4000-8000-000000000001","steps":[{"id":"33740000-0000-4000-8000-000000000002","type":"wait","seconds":3600},{"id":"33740000-0000-4000-8000-000000000004","type":"wait","seconds":3600}]}'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+  entry_policy: again
+  cooldown_seconds: 0

@@ -38,3 +38,11 @@
   provider_id_digest: 'dcb92364d930d03ba6a9bd32dcb09bb6c375a53dbd55f8b452116af318dc86c0'
   integration_id: 985001
   workspace_id: 985000
+# Unheld: a Test send to the address no Contact holds.
+- id: 3374000 # fixture: TestSendReceiptUnheld
+  integration_id: 3374000
+  destination_digest: 3f009e05f5f483c7ada24f111bc8ab95186fc91bede2a8e42ee8755df4df60ec
+  provider_id_digest: 6ce526e4608cb6ccfe232654141e3ecf24c2c0f39441d987f4d5c22eee07d845
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

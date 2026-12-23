@@ -84,8 +84,8 @@ func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.Contac
 }
 
 // PrivacyErasuresCreate is Erasure by email address, named in the body so no personal data is in a
-// URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id. It also anonymizes
-// delivery records to an address that never had a contact.
+// URL (ADR 0021, ADR 0222), under the same scope and rules as deleting by id. It needs no
+// contact: what else carries the address is removed or anonymized, and an address nothing holds succeeds.
 func (h *Handlers) PrivacyErasuresCreate(ctx context.Context, req *externalapi.PrivacyRequestInput, _ externalapi.PrivacyErasuresCreateParams) error {
 	email := string(req.Email)
 	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{Email: &email}, tokenRequester(ctx))

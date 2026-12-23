@@ -392,7 +392,7 @@ func publishConfirmedDelivery(ctx context.Context, pub events.Publisher, f sentF
 		Email:             f.dest,
 		ProviderMessageID: f.receipt.MessageID,
 		SendingDomain:     f.as.sendingDomain,
-		DedupID:           fmt.Sprintf("%s:%d/%s", systemevent.MessageDelivered, f.messageID, f.dest),
+		DedupID:           fmt.Sprintf("%s:%d/%s", systemevent.MessageDelivered, f.messageID, events.RecipientKey(f.dest)),
 		OutboundMessageID: f.messageID,
 		Surface:           SurfaceOf(f.req.Kind()),
 		SendingSource:     f.req.source().Kind(),

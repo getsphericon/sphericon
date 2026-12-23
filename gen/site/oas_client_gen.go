@@ -1697,9 +1697,8 @@ type Invoker interface {
 	// SitePrivacyErasuresCreate invokes SitePrivacyErasures_create operation.
 	//
 	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-	// personal data is removed, delivery records to the address are anonymized (also when no contact holds
-	// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
-	// Owner or admin only.
+	// personal data is removed, delivery records to the address are anonymized and opt-outs survive. It
+	// needs no contact and succeeds also when nothing holds the address. Owner or admin only.
 	//
 	// POST /workspaces/{workspaceId}/privacy-erasures
 	SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error
@@ -41992,9 +41991,8 @@ func (c *Client) sendSitePrivacyDataExportsCreate(ctx context.Context, request *
 // SitePrivacyErasuresCreate invokes SitePrivacyErasures_create operation.
 //
 // Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-// personal data is removed, delivery records to the address are anonymized (also when no contact holds
-// it) and opt-outs survive. Answers 404 when neither a contact nor delivery records hold the address.
-// Owner or admin only.
+// personal data is removed, delivery records to the address are anonymized and opt-outs survive. It
+// needs no contact and succeeds also when nothing holds the address. Owner or admin only.
 //
 // POST /workspaces/{workspaceId}/privacy-erasures
 func (c *Client) SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error {
