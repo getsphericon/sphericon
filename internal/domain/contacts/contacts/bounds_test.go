@@ -22,9 +22,10 @@ func TestANamePastTheLimitIsRefusedOnEveryWrite(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 	long := strings.Repeat("n", 256)
 
-	_, created := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{Attributes: contacts.Attributes{FirstName: new(long)}})
-	_, updated := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, Core: contacts.Core{LastName: patch.Set(long)}})
-	_, upserted := m.Upsert(ctx, s, contactsource.API, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail), Core: contacts.Core{FirstName: patch.Set(long)}})
+	// test writes: the create's own refusal is under test.
+	_, created := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{FirstName: new(long)})
+	_, updated := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, LastName: patch.Set(long)})
+	_, upserted := m.Upsert(ctx, s, contactsource.API, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set(long)})
 
 	for _, err := range []error{created, updated, upserted} {
 		require.ErrorIs(t, err, validation.ErrTooLong)

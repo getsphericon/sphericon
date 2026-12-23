@@ -23,6 +23,8 @@ const (
 	contactCity          = "ContactCity"
 	city                 = "city"
 	contactOwner         = "Contact"
+	createContactInput   = "SiteCreateContactInput"
+	updateContactInput   = "SiteUpdateContactInput"
 	brandKitOwner        = "BrandKit"
 	styleOwner           = "libs/email-editor/emailblocksrender"
 	limit                = "limit"
@@ -70,8 +72,8 @@ var Bounds = []Bound{
 		Spec: site, Schema: emailAddress, Owners: []string{"internal/vocabulary/emailaddress"},
 	},
 	{Name: emailAddress, Spec: site, Schema: "SiteEmailBroadcastContentInput", Property: "fromEmail"},
-	{Name: emailAddress, Spec: site, Schema: "SiteCreateContactInput", Property: email},
-	{Name: emailAddress, Spec: site, Schema: "SiteUpdateContactInput", Property: email},
+	{Name: emailAddress, Spec: site, Schema: createContactInput, Property: email},
+	{Name: emailAddress, Spec: site, Schema: updateContactInput, Property: email},
 	{Name: emailAddress, Spec: site, Schema: "SiteInvitationAddress"},
 	{
 		Name: "InvitationEmails", Doc: "is how many addresses one invite takes.",
@@ -136,25 +138,25 @@ var Bounds = []Bound{
 		Name: contactName, Doc: "is a Contact's first or last name.",
 		Spec: external, Schema: contactName, Owners: []string{contactOwner},
 	},
-	{Name: contactName, Spec: site, Schema: "SiteCreateContactInput", Property: "firstName"},
-	{Name: contactName, Spec: site, Schema: "SiteCreateContactInput", Property: "lastName"},
-	{Name: contactName, Spec: site, Schema: "SiteUpdateContactInput", Property: "firstName"},
-	{Name: contactName, Spec: site, Schema: "SiteUpdateContactInput", Property: "lastName"},
+	{Name: contactName, Spec: site, Schema: createContactInput, Property: "firstName"},
+	{Name: contactName, Spec: site, Schema: createContactInput, Property: "lastName"},
+	{Name: contactName, Spec: site, Schema: updateContactInput, Property: "firstName"},
+	{Name: contactName, Spec: site, Schema: updateContactInput, Property: "lastName"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
 		Spec: external, Schema: contactCity, Owners: []string{contactOwner},
 	},
-	{Name: contactCity, Spec: site, Schema: "SiteCreateContactInput", Property: city},
-	{Name: contactCity, Spec: site, Schema: "SiteUpdateContactInput", Property: city},
+	{Name: contactCity, Spec: site, Schema: createContactInput, Property: city},
+	{Name: contactCity, Spec: site, Schema: updateContactInput, Property: city},
 	{
 		Name: "LocaleTag", Doc: "is a BCP 47 language tag, a Contact's locale.",
 		Spec: site, Schema: "LocaleTag", Owners: []string{contactOwner},
 	},
 	{
 		Name: "ContactLocale", Doc: "is a Contact's locale as the console writes it, empty for none (ADR 0203); its form is LocaleTagPattern.",
-		Spec: site, Schema: "SiteCreateContactInput", Property: "locale", Owners: []string{contactOwner},
+		Spec: site, Schema: createContactInput, Property: "locale", Owners: []string{contactOwner},
 	},
-	{Name: "ContactLocale", Spec: site, Schema: "SiteUpdateContactInput", Property: "locale"},
+	{Name: "ContactLocale", Spec: site, Schema: updateContactInput, Property: "locale"},
 	{
 		Name: "CountryCode", Doc: "is an ISO 3166-1 alpha-2 country code, a Contact's country.",
 		Spec: site, Schema: "CountryCode", Owners: []string{contactOwner, "FrequencyCap", sendingWindowOwner},
@@ -181,9 +183,9 @@ var Bounds = []Bound{
 	},
 	{
 		Name: "ContactAvatar", Doc: "is a Contact's avatar URL as the console writes it, empty for none (ADR 0203); its form is ImageURLPattern.",
-		Spec: site, Schema: "SiteCreateContactInput", Property: "avatar", Owners: []string{contactOwner},
+		Spec: site, Schema: createContactInput, Property: "avatar", Owners: []string{contactOwner},
 	},
-	{Name: "ContactAvatar", Spec: site, Schema: "SiteUpdateContactInput", Property: "avatar"},
+	{Name: "ContactAvatar", Spec: site, Schema: updateContactInput, Property: "avatar"},
 	{
 		Name: "HexColor", Doc: "is a color written #rrggbb, a message style's value.",
 		Spec: site, Schema: "HexColor", Owners: []string{styleOwner},
