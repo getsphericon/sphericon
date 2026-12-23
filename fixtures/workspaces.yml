@@ -1122,7 +1122,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # Erased: a Contact erased through its SMS number and then reimported, for the SMS erasure job tests
-# (internal/jobs sms_erasure_test).
+# (internal/jobs sms_erasure_test). ErasedTopical's opt-outs by Topic are contacterasure erase_test.go's.
 - id: 904200 # fixture: Erased
   revision: 1
   name: Erased

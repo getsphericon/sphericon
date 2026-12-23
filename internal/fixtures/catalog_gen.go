@@ -6197,6 +6197,10 @@ const (
 	ContactErasedTexterID = 904200
 	// ContactErasedTexterPhone is from fixtures/contacts.
 	ContactErasedTexterPhone = "+14155559200"
+	// ContactErasedTopicalID is from fixtures/contacts.
+	ContactErasedTopicalID = 1200001
+	// ContactErasedTopicalPhone is from fixtures/contacts.
+	ContactErasedTopicalPhone = "+14155559270"
 	// ContactExportHeavyEmail is from fixtures/contacts.
 	ContactExportHeavyEmail = "export.heavy@example.com"
 	// ContactExportHeavyID is from fixtures/contacts.
@@ -17987,6 +17991,14 @@ const (
 	TopicDuffID = 940450
 	// TopicDuffName is from fixtures/topics.
 	TopicDuffName = "Telegram news"
+	// TopicErasedDigestID is from fixtures/topics.
+	TopicErasedDigestID = 1200002
+	// TopicErasedDigestName is from fixtures/topics.
+	TopicErasedDigestName = "Digest"
+	// TopicErasedOffersID is from fixtures/topics.
+	TopicErasedOffersID = 1200001
+	// TopicErasedOffersName is from fixtures/topics.
+	TopicErasedOffersName = "Offers"
 	// TopicGlobexID is from fixtures/topics.
 	TopicGlobexID = 900
 	// TopicGlobexName is from fixtures/topics.
@@ -18467,6 +18479,18 @@ const (
 	UnsubscribeErasableDestination = "erin@initech.test"
 	// UnsubscribeErasableID is from fixtures/unsubscribes.
 	UnsubscribeErasableID = 300
+	// UnsubscribeErasedDigestDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedDigestDestination = "+14155559270"
+	// UnsubscribeErasedDigestID is from fixtures/unsubscribes.
+	UnsubscribeErasedDigestID = 1200003
+	// UnsubscribeErasedOffersDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedOffersDestination = "+14155559270"
+	// UnsubscribeErasedOffersHashedDestination is from fixtures/unsubscribes.
+	UnsubscribeErasedOffersHashedDestination = "576547ffd2269a82f7c814650d9c7ce58890830f9e08736d7b431962355c17a1"
+	// UnsubscribeErasedOffersHashedID is from fixtures/unsubscribes.
+	UnsubscribeErasedOffersHashedID = 1200001
+	// UnsubscribeErasedOffersID is from fixtures/unsubscribes.
+	UnsubscribeErasedOffersID = 1200002
 	// UnsubscribeErasedReturnOptedOutDestination is from fixtures/unsubscribes.
 	UnsubscribeErasedReturnOptedOutDestination = "opted-out-erin@erasedreturn.test"
 	// UnsubscribeErasedReturnOptedOutID is from fixtures/unsubscribes.

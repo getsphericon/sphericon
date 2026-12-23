@@ -410,6 +410,24 @@ func TestAnErasureKeepsTheOptOutOfANumberByItsHash(t *testing.T) {
 	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationTexterOptedOutID)).ExistX(ctx), "its Confirmation goes")
 }
 
+// A hashed opt-out an earlier Erasure left makes the number's own opt-out redundant within its
+// Sending source alone: one of another Topic still refuses the number, by its hash. Fixtures:
+// ContactErasedTopical opted out of Offers, which the hash already holds, and of Digest.
+func TestAnErasureKeepsTheOptOutOfAnotherTopicThanTheHashedOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+
+	err := erase(t, env, fixtures.ErasedID, contacterasure.Identifier{ContactID: fixtures.ContactErasedTopicalID})
+	require.NoError(t, err)
+
+	hash := sha256Hex(fixtures.ContactErasedTopicalPhone)
+	refusing := env.Unscoped.Unsubscribe.Query().
+		Where(unsubscribe.Destination(hash), unsubscribe.TopicID(fixtures.TopicErasedDigestID)).IDsX(ctx)
+	assert.Equal(t, []int64{fixtures.UnsubscribeErasedDigestID}, refusing, "Digest still refuses the number")
+	offers := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.TopicID(fixtures.TopicErasedOffersID)).IDsX(ctx)
+	assert.Equal(t, []int64{fixtures.UnsubscribeErasedOffersHashedID}, offers, "the redundant opt-out of Offers goes")
+}
+
 // An Erasure leaves one contact.erased signal (ADR 0021): the message names the Workspace, the
 // requester and the identifier kind and carries the customer's subject_id and the hashes of the
 // address and the number, never them; the stored Event holds no PII and no Contact reference.
