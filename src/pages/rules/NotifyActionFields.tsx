@@ -8,13 +8,10 @@ import { withForm } from '../../forms/useAppForm.ts'
 import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
 import { useNotifyMembers } from '../../hooks/useNotifyMembers.ts'
 import { automationTags, CONTACT_TAGS, insertTag } from '../../utils/mergeTags.ts'
-import { blankRule } from './ruleValues.ts'
+import { blankRule, firstAction } from './ruleValues.ts'
 
 // What a Rule's text binds beyond the Contact's fields: the Event it fired on.
 const eventBound = automationTags([], [])
-
-// The Action of the form these fields are for, by its place in the form's Actions.
-const firstAction: { index: number } = { index: 0 }
 
 // The fields of a notify Action: the Members it tells and the text it adds to the Notice. The
 // text binds the Contact's fields and the Event (`event`), so the merge tags of both are offered.
@@ -27,7 +24,6 @@ export const NotifyActionFields = withForm({
   render: function Render({ form, index }) {
     const { t } = useTranslation()
     const chosen = useSelector(form.store, (state) => state.values.actions[index]?.membershipIds)
-    const text = useSelector(form.store, (state) => state.values.actions[index]?.text)
     const members = useNotifyMembers(chosen)
 
     return (
@@ -47,9 +43,10 @@ export const NotifyActionFields = withForm({
             tags={[...CONTACT_TAGS, ...eventBound.tags]}
             sources={eventBound.sources}
             size="compact-sm"
-            onInsert={(tag) =>
-              form.setFieldValue(`actions[${index}].text`, insertTag(text ?? '', null, tag))
-            }
+            onInsert={(tag) => {
+              const text = form.state.values.actions[index]?.text ?? ''
+              form.setFieldValue(`actions[${index}].text`, insertTag(text, null, tag))
+            }}
           />
         </Group>
         <form.AppField name={`actions[${index}].text`}>

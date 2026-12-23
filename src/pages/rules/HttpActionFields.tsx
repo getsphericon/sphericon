@@ -10,13 +10,10 @@ import {
   SiteUpdateRuleInput as zSiteUpdateRuleInput,
 } from '../../generated/site-orval/forms.ts'
 import { maxItemsOf } from '../../utils/bounds.ts'
-import { blankRule } from './ruleValues.ts'
+import { blankRule, firstAction } from './ruleValues.ts'
 
 // The most request headers an http Action carries, as the contract declares it.
 const HEADERS_LIMIT = maxItemsOf(zSiteRuleActionFields.shape.headers.unwrap())
-
-// The Action of the form these fields are for, by its place in the form's Actions.
-const firstAction: { index: number } = { index: 0 }
 
 // The fields of an http Action. The server never reads back the URL, a header's value or the
 // signing secret: they read blank, and an Action that already has an id keeps the stored one of each

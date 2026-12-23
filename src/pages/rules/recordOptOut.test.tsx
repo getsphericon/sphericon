@@ -25,6 +25,7 @@ import {
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -61,23 +62,27 @@ function serve(rule: SiteRuleResource) {
   )
 }
 
-async function switchToRecordOptOut(
-  screen: Awaited<ReturnType<typeof renderWithRouter>>['screen'],
-) {
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  await screen.getByRole('combobox', { name: 'Type' }).click()
-  await screen.getByRole('option', { name: 'Record opt-out' }).click()
-}
-
-test('a record opt-out action leaves everything on email and saves the channel and the source', async () => {
+// Keeps the body of every Save, in order, and answers each with the stored Rule.
+function recordSaves() {
   const bodies: unknown[] = []
-  serve(STORED)
   worker.use(
     http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
       getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
       recording(bodies, STORED),
     ),
   )
+  return bodies
+}
+
+async function switchToRecordOptOut(screen: Screen) {
+  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
+  await screen.getByRole('combobox', { name: 'Type' }).click()
+  await screen.getByRole('option', { name: 'Record opt-out' }).click()
+}
+
+test('a record opt-out action leaves everything on email and saves the channel and the source', async () => {
+  serve(STORED)
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToRecordOptOut(screen)
@@ -98,14 +103,8 @@ test('a record opt-out action leaves everything on email and saves the channel a
 })
 
 test('a record opt-out action on SMS takes everything only', async () => {
-  const bodies: unknown[] = []
   serve(STORED)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      recording(bodies, STORED),
-    ),
-  )
+  const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToRecordOptOut(screen)

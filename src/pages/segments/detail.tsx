@@ -37,6 +37,7 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { segmentContactsListParams } from '../../utils/listParams.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
@@ -62,7 +63,7 @@ function SegmentDetail() {
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
   const { search, tab } = segmentsDetailRoute.useSearch()
   const navigate = useNavigate()
-  const segmentQuery = useSuspenseQuery(
+  const { data: segment } = useSuspenseQuery(
     getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId),
   )
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
@@ -106,9 +107,9 @@ function SegmentDetail() {
         onClose={closeExport}
       />
       <PageHeader
-        title={segmentQuery.data.name}
+        title={segment.name}
         rightSection={
-          segmentQuery.data.archivedAt ? (
+          segment.archivedAt ? (
             <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
           ) : null
         }
@@ -119,7 +120,7 @@ function SegmentDetail() {
           </AnchorLink>
         }
       >
-        {segmentQuery.data.archivedAt ? (
+        {segment.archivedAt ? (
           <ResourceActionsMenu label={t(($) => $.segments.actions)}>
             <Menu.Item
               leftSection={<Icon icon={IconArchiveOff} />}
@@ -158,9 +159,8 @@ function SegmentDetail() {
         value={tab}
         // A new tab leaves the other tabs' search and pages out of the URL.
         onChange={(next) => {
-          const picked = TABS.find((candidate) => candidate === next)
-          if (picked) {
-            void navigate({ to: '.', search: { tab: picked }, replace: true })
+          if (isOneOf(TABS, next)) {
+            void navigate({ to: '.', search: { tab: next }, replace: true })
           }
         }}
         keepMounted={false}
@@ -187,11 +187,7 @@ function SegmentDetail() {
             fallback={<TableSkeleton />}
             errorTitle={t(($) => $.alerts.loadErrorTitle)}
           >
-            <SegmentUses
-              workspaceId={workspaceId}
-              segmentId={segmentId}
-              latest={segmentQuery.data.version}
-            />
+            <SegmentUses workspaceId={workspaceId} segmentId={segmentId} latest={segment.version} />
           </QueryBoundary>
         </Tabs.Panel>
         <Tabs.Panel value="versions" pt="md">
@@ -202,7 +198,7 @@ function SegmentDetail() {
             <SegmentVersions
               workspaceId={workspaceId}
               segmentId={segmentId}
-              latest={segmentQuery.data.version}
+              latest={segment.version}
             />
           </QueryBoundary>
         </Tabs.Panel>

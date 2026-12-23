@@ -26,3 +26,6 @@ export type RuleValues = z.input<typeof zSiteUpdateRuleInput>
 // left out as the empty group, which matches every Contact: the builder starts from that group.
 export const blankRule: RuleValues = { ...zSiteCreateRuleInput.parse({}), condition: emptyGroup }
 export const newAction = () => zSiteRuleActionInput.parse({ type: RuleActionType.apply_tag })
+
+// The Action of the form an Action's fields are for, by its place in the form's Actions.
+export const firstAction: { index: number } = { index: 0 }

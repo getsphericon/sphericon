@@ -9,10 +9,9 @@ export function useRuleActionsText() {
   const { t } = useTranslation()
   return (actions: SiteRuleAction[]) =>
     formatList(
-      actions.map((action) =>
-        action.tag
-          ? `${t(($) => $.rules.actionType[action.type])}: ${action.tag}`
-          : t(($) => $.rules.actionType[action.type]),
-      ),
+      actions.map((action) => {
+        const kind = t(($) => $.rules.actionType[action.type])
+        return action.tag ? `${kind}: ${action.tag}` : kind
+      }),
     )
 }

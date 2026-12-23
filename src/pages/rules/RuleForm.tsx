@@ -1,6 +1,7 @@
 import { ActionIcon, Button, Fieldset, Group, Input, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
+import { isEqual } from 'es-toolkit'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -38,8 +39,10 @@ export const RuleFields = withForm({
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
     // Array mode tracks inserts and removals. Changing a kind also replaces the fields in that row.
-    const actionTypes = useSelector(form.store, (state) =>
-      state.values.actions.map(({ type }) => type),
+    const actionTypes = useSelector(
+      form.store,
+      (state) => state.values.actions.map(({ type }) => type),
+      { compare: isEqual },
     )
 
     // The fields each kind of Action shows, beside its type or under it: an exhaustive table, so a

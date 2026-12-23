@@ -10,6 +10,7 @@ import {
 } from '../../generated/site-orval/forms.ts'
 import type {
   RuleCondition,
+  SiteRuleAction,
   SiteRuleResource,
   SiteCreateRuleInput,
   SiteUpdateRuleInput,
@@ -79,6 +80,17 @@ const CONDITION: RuleCondition = {
   ],
 }
 
+// A first draft on the signed_up event, as most tests here store it: they differ in its Actions and
+// its Condition.
+function draftOf(actions: SiteRuleAction[], condition = CONDITION) {
+  return {
+    number: 1,
+    triggerEvents: [{ selection: { kind: 'customer' as const, action: 'signed_up' } }],
+    condition,
+    actions,
+  }
+}
+
 const STORED: SiteRuleResource = ruleRead({
   activatedAt: null,
   discardedAt: null,
@@ -86,12 +98,7 @@ const STORED: SiteRuleResource = ruleRead({
   name: 'Tag signups',
   activityState: 'inactive',
   live: null,
-  draft: {
-    number: 1,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    condition: CONDITION,
-    actions: [ruleAction({ type: 'apply_tag', tag: 'new' })],
-  },
+  draft: draftOf([ruleAction({ type: 'apply_tag', tag: 'new' })]),
   revision: 1,
   ...TIMESTAMPS,
 })
@@ -211,12 +218,7 @@ test('editing shows the stored rule and saves a change, a removed action include
         ruleRead({
           ...STORED,
           name: 'Renamed',
-          draft: {
-            number: 1,
-            triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-            condition: CONDITION,
-            actions: [],
-          },
+          draft: draftOf([]),
         }),
       ),
     ),
@@ -252,12 +254,10 @@ test('Publish from the editor confirms with the draft review and names its revis
     }),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        published.push(await request.json())
-        return HttpResponse.json(
-          ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
-        )
-      },
+      recording(
+        published,
+        ruleRead({ ...STORED, activityState: 'active', live: STORED.draft, draft: null }),
+      ),
     ),
   )
 
@@ -290,10 +290,7 @@ test('Publish from the editor names the revision its review was read on, and a r
     getSiteRulesReviewMockHandler({ ...EMPTY_PUBLICATION_REVIEW, revision: 3 }),
     http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
       getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(409, { fields: {}, form: 'Changed' })
-      },
+      recording(bodies, () => siteRefusal(409, { fields: {}, form: 'Changed' })),
     ),
   )
 
@@ -311,12 +308,7 @@ const birthdayTarget = { id: testId(7), name: 'Birthday flow' }
 
 const ENROLLING = ruleRead({
   ...STORED,
-  draft: {
-    number: 1,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    condition: CONDITION,
-    actions: [ruleAction({ type: 'enroll', automationId: testId(5) })],
-  },
+  draft: draftOf([ruleAction({ type: 'enroll', automationId: testId(5) })]),
 })
 
 // The review a Publish is confirmed on is a submit of the Rule's form (ADR 0203): a draft the
@@ -432,12 +424,7 @@ test('a stored enroll action shows the name of an automation that a date starts 
     getSiteRulesGetMockHandler(
       ruleRead({
         ...STORED,
-        draft: {
-          number: 1,
-          triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-          condition: CONDITION,
-          actions: [ruleAction({ type: 'enroll', automationId: birthdayTarget.id })],
-        },
+        draft: draftOf([ruleAction({ type: 'enroll', automationId: birthdayTarget.id })]),
       }),
     ),
   )
@@ -463,12 +450,9 @@ const OWNER = {
 
 const NOTIFYING = ruleRead({
   ...STORED,
-  draft: {
-    number: 1,
-    triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-    condition: CONDITION,
-    actions: [ruleAction({ type: 'notify', membershipIds: [testId(21), testId(99)], text: 'Hi' })],
-  },
+  draft: draftOf([
+    ruleAction({ type: 'notify', membershipIds: [testId(21), testId(99)], text: 'Hi' }),
+  ]),
 })
 
 test('a notify action shows a Member who left as such and saves the chosen Members and text', async () => {
@@ -513,12 +497,7 @@ test('a notify action with no Member shows the refusal under its Members', async
     getSiteRulesGetMockHandler(
       ruleRead({
         ...STORED,
-        draft: {
-          number: 1,
-          triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-          condition: CONDITION,
-          actions: [ruleAction({ type: 'notify', membershipIds: [], text: 'Hi' })],
-        },
+        draft: draftOf([ruleAction({ type: 'notify', membershipIds: [], text: 'Hi' })]),
       }),
     ),
     http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
@@ -594,10 +573,7 @@ test('trying the rule with no event picked says one is needed, and a refusal sho
     getSiteEventsListMockHandler(page([RECORDED_EVENT])),
     http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
       getSiteRulesCreateFiringPreviewUrl(':workspaceId', ':ruleId'),
-      async ({ request }) => {
-        tried.push(await request.json())
-        return answer
-      },
+      recording(tried, () => answer),
     ),
   )
 
@@ -851,12 +827,7 @@ test("a Rule's Condition edited in the builder is saved in the typed shape it wa
   const bodies: unknown[] = []
   const withProperty = ruleRead({
     ...STORED,
-    draft: {
-      number: 1,
-      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-      condition: WITH_PROPERTY,
-      actions: [],
-    },
+    draft: draftOf([], WITH_PROPERTY),
   })
   serveCatalogue()
   worker.use(
@@ -915,12 +886,7 @@ test("a Rule's Condition with a property's key cleared is refused, then saves on
   }
   const keyedRule = ruleRead({
     ...STORED,
-    draft: {
-      number: 1,
-      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-      condition: keyed,
-      actions: [],
-    },
+    draft: draftOf([], keyed),
   })
   serveCatalogue()
   worker.use(
@@ -983,12 +949,7 @@ test.each([
   }
   const stored = ruleRead({
     ...STORED,
-    draft: {
-      number: 1,
-      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-      condition,
-      actions: [],
-    },
+    draft: draftOf([], condition),
   })
   const bodies: unknown[] = []
   serveCatalogue()

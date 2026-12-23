@@ -6,7 +6,7 @@ import {
   SystemEventAction,
 } from '../../generated/site-orval/models.ts'
 import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
-import { isInstanceActivity, isSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
+import { eventSelection, isSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
 
 export const automationEventActions = {
   start: Object.values(AutomationStartAction),
@@ -25,14 +25,8 @@ export function automationEventSelection<U extends AutomationEventUse>(
   channels?: ChannelStateChannel[],
 ) {
   const choices: readonly SystemAction<U>[] = automationEventActions[use]
-  const system = choices.find((known) => known === action)
-  if (system !== undefined) {
-    return { kind: 'system' as const, action: system, ...(channels?.length && { channels }) }
-  }
-  if (isInstanceActivity(action)) {
-    return { kind: 'instanceActivity' as const, action }
-  }
-  return { kind: 'customer' as const, action }
+  const selection = eventSelection(choices, action)
+  return selection.kind === 'system' && channels?.length ? { ...selection, channels } : selection
 }
 
 export function automationStartSelection(action: string, channels?: ChannelStateChannel[]) {

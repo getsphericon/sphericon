@@ -5,10 +5,7 @@ import { RecordOptOutFields } from '../../components/RecordOptOutFields.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
-import { blankRule } from './ruleValues.ts'
-
-// The Action of the form these fields are for, by its place in the form's Actions.
-const firstAction: { index: number } = { index: 0 }
+import { blankRule, firstAction } from './ruleValues.ts'
 
 // The fields of a record_opt_out Action. A write reads the Automation and the Topic only for their
 // own source kinds (ADR 0206).

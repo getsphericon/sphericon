@@ -22,6 +22,7 @@ import {
   useEventActionLabel,
 } from '../../hooks/useEventActionLabel.ts'
 import {
+  eventSelection,
   isCustomerEventAction,
   isInstanceActivity,
   isSystemEvent,
@@ -33,17 +34,6 @@ type Triggers = (Omit<RuleValues['triggerEvents'][number], 'filter'> & {
   filter?: EventFilter | ConditionDraft
 })[]
 const systemActions = Object.values(RuleTriggerAction)
-
-function selectionFor(action: string): Triggers[number]['selection'] {
-  const system = systemActions.find((known) => known === action)
-  if (system !== undefined) {
-    return { kind: 'system', action: system }
-  }
-  if (isInstanceActivity(action)) {
-    return { kind: 'instanceActivity', action }
-  }
-  return { kind: 'customer', action }
-}
 
 export function RuleTriggerField({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
@@ -90,7 +80,7 @@ function LoadedRuleTriggerField({ workspaceId }: { workspaceId: string }) {
             actions.map(
               (action) =>
                 triggers.find((row) => row.selection.action === action) ?? {
-                  selection: selectionFor(action),
+                  selection: eventSelection(systemActions, action),
                 },
             ),
           )
@@ -98,7 +88,8 @@ function LoadedRuleTriggerField({ workspaceId }: { workspaceId: string }) {
       />
       {triggers.length > 0 && (
         <Accordion>
-          {triggers.map(({ selection, filter }, i) => {
+          {triggers.map((trigger, i) => {
+            const { selection, filter } = trigger
             const { action } = selection
             const applicable = isSystemEvent(action) ? systemEventChannels(action) : []
             const allowed = isSystemEvent(action) ? systemEventChannels(action, 'rule') : []
@@ -124,11 +115,11 @@ function LoadedRuleTriggerField({ workspaceId }: { workspaceId: string }) {
                         error={refusalsUnder(refusals, `${at}.selection.channels`)[0]?.message}
                         onChange={(picked) =>
                           update({
+                            ...trigger,
                             selection: {
                               ...selection,
                               channels: allowed.filter((channel) => picked.includes(channel)),
                             },
-                            ...(filter === undefined ? {} : { filter }),
                           })
                         }
                       />

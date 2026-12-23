@@ -32,16 +32,7 @@ const VIPS = {
   archivedAt: null,
   ...TIMESTAMPS,
 }
-const TRIAL = {
-  id: testId(2),
-  name: 'Trial users',
-  condition: EMPTY_CONDITION,
-  authors: [],
-  revision: 1,
-  version: 1,
-  archivedAt: null,
-  ...TIMESTAMPS,
-}
+const TRIAL = { ...VIPS, id: testId(2), name: 'Trial users' }
 
 test('says what each segment condition tests, and every contact for an empty one', async () => {
   const tested = {
