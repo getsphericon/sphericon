@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { ReadOnlyValue } from '../../../components/sending-domains/SendingDomainRecordsModal.tsx'
+import { ReadOnlyValue } from '../../../components/ReadOnlyValue.tsx'
 import type {
   HookOwnership,
   SiteIntegrationResource,

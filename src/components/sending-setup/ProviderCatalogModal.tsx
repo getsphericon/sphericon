@@ -24,6 +24,7 @@ import { StatusIndicator } from '../StatusIndicator.tsx'
 import { providerGroups, sendingChannels } from './providerGroups.ts'
 import { SendingProviderLogo } from './ProviderHeader.tsx'
 import { useUnsupportedMessage } from './UnsupportedMessage.tsx'
+import { useSenderChannelTitles } from './useChannelLabels.ts'
 
 // The catalog of Providers to send through (ADR 0319), grouped by Channel: Email, SMS and
 // Messengers, over their list at an address of its own (ADR 0348). A Provider the Workspace already
@@ -70,6 +71,7 @@ function Catalog({
 }) {
   const { t } = useTranslation()
   const unsupportedMessage = useUnsupportedMessage()
+  const titles = useSenderChannelTitles()
 
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
@@ -83,11 +85,6 @@ function Catalog({
       .filter((group) => group.accounts.length > 0 || group.senders.length > 0)
       .map((group) => group.providerId),
   )
-  const titles: Record<IntegrationChannel, string> = {
-    email: t(($) => $.settings.integrations.channels.email),
-    sms: t(($) => $.settings.integrations.channels.sms),
-    telegram: t(($) => $.settings.sendingProviders.messengers),
-  }
   const sections = channels
     .map((channel) => ({
       channel,

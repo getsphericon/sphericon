@@ -28,7 +28,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Icon } from '../Icon.tsx'
-import { ReadOnlyValue } from '../sending-domains/SendingDomainRecordsModal.tsx'
+import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
 import { callbackSetupOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
 
@@ -68,20 +68,18 @@ function plainFrame({ actions, body }: { actions: ReactNode; body: ReactNode }) 
 // The inbound side of the Integration as read (ADR 0254, ADR 0319): its hook URL with the operations
 // on it, and the Inbound adapter its provider callbacks are read with, which a pencil opens in a
 // dialog. The adapter's name and fields come from its Provider's manifest, so the console knows no
-// adapter. A Telegram bot's adapter is fixed. A Save the server accepts calls onSaved.
+// adapter. A Telegram bot's adapter is fixed.
 export function InboundForm({
   workspaceId,
   id,
   onClose,
-  onSaved = onClose,
   onSkip,
   frame = plainFrame,
 }: {
   workspaceId: string
   id: string
   onClose: () => void
-  onSaved?: (sender: SiteIntegrationResource) => void
-  onSkip?: (sender: SiteIntegrationResource) => void
+  onSkip?: () => void
   // Where the form's actions (Skip, Rotate URL) go: a setup section puts them in its header.
   frame?: (parts: { actions: ReactNode; body: ReactNode }) => ReactNode
 }) {
@@ -130,15 +128,14 @@ export function InboundForm({
       title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
       description: texts.rotateConfirm,
       confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
-      onConfirm: () =>
-        rotate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
+      onConfirm: () => rotate.mutate(path),
     })
   }
 
   const actions = (
     <Group gap="xs">
       {onSkip && !telegram && (
-        <Button variant="default" size="compact-sm" onClick={() => onSkip(data)}>
+        <Button variant="default" size="compact-sm" onClick={onSkip}>
           {t(($) => $.settings.integrations.feedback.skip)}
         </Button>
       )}
@@ -192,13 +189,7 @@ export function InboundForm({
               variant="default"
               loading={retire.isPending}
               disabled={busy}
-              onClick={() =>
-                retire.mutate({
-                  workspaceId: path.workspaceId,
-                  integrationId: path.integrationId,
-                  data: { retireSecrets: true },
-                })
-              }
+              onClick={() => retire.mutate({ ...path, data: { retireSecrets: true } })}
             >
               {t(($) => $.settings.integrations.inbound.retire)}
             </Button>
@@ -236,15 +227,7 @@ export function InboundForm({
         onClose={closeEdit}
         title={t(($) => $.settings.integrations.inbound.change)}
       >
-        <AdapterForm
-          path={path}
-          data={data}
-          onCancel={closeEdit}
-          onSaved={(sender) => {
-            closeEdit()
-            onSaved(sender)
-          }}
-        />
+        <AdapterForm path={path} data={data} onClose={closeEdit} />
       </Modal>
     </>
   )
@@ -258,13 +241,11 @@ export function InboundForm({
 function AdapterForm({
   path,
   data,
-  onCancel,
-  onSaved,
+  onClose,
 }: {
   path: { workspaceId: string; integrationId: string }
   data: SiteIntegrationResource
-  onCancel: () => void
-  onSaved: (sender: SiteIntegrationResource) => void
+  onClose: () => void
 }) {
   const actionFeedback = useMutationFeedback()
 
@@ -282,13 +263,13 @@ function AdapterForm({
         refusedBy(formApi, save(value)),
     },
   })
-  const gone = useIntegrationGone(onCancel)
+  const gone = useIntegrationGone(onClose)
   const saveError = t(($) => $.settings.integrations.inbound.saveError)
   const mutation = useSiteIntegrationsUpdate({
     mutation: {
-      onSuccess: (updated) => {
+      onSuccess: () => {
         actionFeedback.success(t(($) => $.settings.integrations.inbound.saved))
-        return onSaved(updated)
+        onClose()
       },
       onError: (error) => {
         if (!gone(error, saveError)) {
@@ -299,11 +280,7 @@ function AdapterForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: AdapterValues) {
-    await mutation.mutateAsync({
-      workspaceId: path.workspaceId,
-      integrationId: path.integrationId,
-      data: body,
-    })
+    await mutation.mutateAsync({ ...path, data: body })
   }
   const held = useSelector(form.store, (state) => state.values.inbound ?? null)
   const adapters = data.inboundAdapters
@@ -353,7 +330,7 @@ function AdapterForm({
           </form.AppField>
         )}
         <Group justify="flex-end">
-          <Button variant="default" disabled={mutation.isPending} onClick={onCancel}>
+          <Button variant="default" disabled={mutation.isPending} onClick={onClose}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>

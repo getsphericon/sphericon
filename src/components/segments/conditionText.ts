@@ -1,6 +1,5 @@
 import type { TFunction } from 'i18next'
 
-import { operatorLabel } from '../../components/conditions/fieldOperators.ts'
 import {
   ConditionCombinator,
   EventCountOperator,
@@ -22,6 +21,7 @@ import type {
   SegmentConditionNode,
 } from '../../generated/site-orval/models.ts'
 import { formatList } from '../../utils/list.ts'
+import { operatorLabel } from '../conditions/fieldOperators.ts'
 import { eventSubject } from './conditionSubjects.ts'
 
 // What conditionText writes with: the catalog, the words of an Event action (useEventActionLabel)

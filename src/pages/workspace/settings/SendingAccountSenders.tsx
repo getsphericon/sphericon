@@ -9,6 +9,7 @@ import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
+import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -22,7 +23,6 @@ import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
 import { capabilityUnavailable } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
-import { useChannelLabels } from './useChannelLabels.ts'
 
 // The account's senders with their status, Channel and default. A row opens the sender's modal over
 // the account's page; Add sender, in the section's header, opens the one that adds.

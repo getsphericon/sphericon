@@ -2,6 +2,7 @@ import { Badge, Button, EmptyState, Group, Stack, Text, Title } from '@mantine/c
 import { IconInbox } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
+import { upperFirst } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -12,17 +13,14 @@ import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
-import {
-  nounLabel,
-  providerGroups,
-  senderAddress,
-} from '../../../components/sending-setup/providerGroups.ts'
+import { providerGroups, senderAddress } from '../../../components/sending-setup/providerGroups.ts'
 import type {
   ProviderAccount,
   ProviderGroup,
 } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { senderUseSchema } from '../../../components/sending-setup/providerSetup.ts'
+import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
@@ -51,7 +49,6 @@ import { can } from '../../../utils/permissions.ts'
 import { ConnectionActions } from './ConnectionActions.tsx'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { useChannelLabels } from './useChannelLabels.ts'
 
 // A Provider's page: its accounts under its heading, by the Provider's own word for one, or, for a
 // Built-in provider that has none, its senders (ADR 0319).
@@ -257,7 +254,7 @@ function AccountsTable({
       columns={[
         {
           id: 'name',
-          header: nounLabel(provider.accountNoun),
+          header: upperFirst(provider.accountNoun),
           accessorFn: ({ connection }) => connection.name,
           cell: ({ row: { original: account } }) => (
             <Group gap="xs" wrap="nowrap">

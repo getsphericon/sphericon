@@ -68,7 +68,6 @@ export function DeliveryNoticesSetup({
         workspaceId={workspaceId}
         id={sender.id}
         onClose={() => setLeft(true)}
-        onSaved={() => undefined}
         onSkip={() => setLeft(true)}
         frame={({ actions, body }) => (
           <SetupSection title={title} done={done} doneText={doneText} actions={actions}>

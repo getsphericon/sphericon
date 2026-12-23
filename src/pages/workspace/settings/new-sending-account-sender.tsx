@@ -7,6 +7,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { ButtonLink } from '../../../components/RouterLink.tsx'
 import { GenericSenderForm } from '../../../components/sending-setup/GenericSenderForm.tsx'
+import { useSenderChannelTitles } from '../../../components/sending-setup/useChannelLabels.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { IntegrationChannel } from '../../../generated/site-orval/models.ts'
 import {
@@ -23,7 +24,6 @@ import { workspaceOptions } from '../../../utils/workspace.ts'
 import { accountSenders, addableChannels } from './accountSenders.ts'
 import { ConnectionCheckReport } from './ConnectionCheckReport.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
-import { useChannelLabels } from './useChannelLabels.ts'
 
 // Add sender: a modal over the account's page, at an address of its own (ADR 0319). Saving or
 // closing goes back to the account.
@@ -61,7 +61,7 @@ function NewSender({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const labels = useChannelLabels()
+  const channelLabels = useSenderChannelTitles()
   const [{ data: connection }, { data: catalog }, { data: senders }, { data: workspace }] =
     useSuspenseQueries({
       queries: [
@@ -84,10 +84,6 @@ function NewSender({
   const channels = provider ? addableChannels(provider, rows, report) : []
   const [picked, setPicked] = useState<IntegrationChannel | undefined>(undefined)
   const channel = channels.find((item) => item === picked) ?? channels[0]
-  const channelLabels: Record<IntegrationChannel, string> = {
-    ...labels,
-    telegram: t(($) => $.settings.sendingProviders.messengers),
-  }
   if (checking && !report) {
     return <BlockSkeleton />
   }
@@ -129,8 +125,7 @@ function NewSender({
         connection={connection}
         provider={provider}
         channel={channel}
-        onBack={onClose}
-        onDone={onClose}
+        onClose={onClose}
       />
     </Stack>
   )

@@ -79,24 +79,22 @@ function EditConnection({
       <SaveForm form={form} pending={pending}>
         <Stack>
           <ProviderHeader workspaceId={workspaceId} providerId={record.providerId} />
-          <Stack>
-            {!credentialsOnly && (
-              <form.AppField name="name">
-                {(field) => (
-                  <field.TextField
-                    label={t(($) => $.settings.connections.name)}
-                    required
-                    data-autofocus
-                  />
-                )}
-              </form.AppField>
-            )}
-            {accountSchema && (
+          {!credentialsOnly && (
+            <form.AppField name="name">
+              {(field) => (
+                <field.TextField
+                  label={t(($) => $.settings.connections.name)}
+                  required
+                  data-autofocus
+                />
+              )}
+            </form.AppField>
+          )}
+          {accountSchema && (
+            <>
               <Text variant="description" size="sm" c="dimmed">
                 {t(($) => $.settings.connections.rotationHelp)}
               </Text>
-            )}
-            {accountSchema && (
               <form.AppField name="authorization" validators={setup.validators}>
                 {(field) => (
                   <field.SchemaField
@@ -108,8 +106,8 @@ function EditConnection({
                   />
                 )}
               </form.AppField>
-            )}
-          </Stack>
+            </>
+          )}
           <Group justify="end">
             {onCancel && (
               <Button variant="default" onClick={onCancel}>

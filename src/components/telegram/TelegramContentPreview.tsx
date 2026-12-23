@@ -28,7 +28,7 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {
-        if (!(getSiteFieldErrors(error) !== undefined)) {
+        if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(
             error,
             t(($) => $.telegramEditor.previewFailedTitle),
@@ -38,7 +38,6 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
     },
   })
   const reasons = Object.values(getSiteFieldErrors(render.error) ?? {})
-  const shown = render.variables === undefined ? undefined : content()
 
   return (
     <>
@@ -64,8 +63,8 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
               message={reasons.join(' ')}
             />
           ) : null}
-          {render.data === undefined || shown === undefined ? null : (
-            <TelegramPreview content={{ ...shown, text: render.data.text }} />
+          {render.data === undefined ? null : (
+            <TelegramPreview content={{ ...content(), text: render.data.text }} />
           )}
         </Box>
       </Modal>
