@@ -5167,9 +5167,9 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 
-# GuestOrders: a shop's Orders as its Visitors sent them (#2473), for what an Identify does to them
-# (internal/usecase/visitoridentification orders_test.go): a guest's Order of no Contact and Ava's,
-# each with its Order Completed. Its Identity secret signs a proven Identify.
+# GuestOrders: a shop's Orders as its Event source forwarded them (#2473), for what an Identify does to
+# them (internal/domain/contacts/visitors orders_test.go): a guest's Order of no Contact and Ava's, each
+# with its Order Completed.
 - id: 1120010 # fixture: GuestOrders
   revision: 1
   name: GuestOrders

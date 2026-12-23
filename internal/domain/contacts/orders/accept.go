@@ -44,7 +44,7 @@ func (m *Module) LockIntake(ctx context.Context, s *ent.Scoped) error {
 // the bus's usual deduplication. prepare runs once the Event is accepted and before it is
 // published, for what the intake completes it with; an error from it refuses the Event.
 func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
-	if !IsOrderAction(ev.Action) {
+	if !Reports(ev) {
 		return m.ordinary(ctx, s, ev, prepare)
 	}
 	// One transaction at a time takes order facts into a Workspace, as the recorder does: the

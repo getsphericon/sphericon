@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,70 +27,55 @@ func externalFact(id, action string, props map[string]string) externalapi.EventI
 	return in
 }
 
-func trackerFact(id, action string, props map[string]string) collectapi.CollectEventInput {
-	raw := make(collectapi.JSONObject, len(props))
-	for key, value := range props {
-		raw[key] = jx.Raw(value)
-	}
-	return collectapi.CollectEventInput{VisitorID: "shopper", ClientEventID: collectapi.NewOptNilClientEventID(collectapi.ClientEventID(id)), Action: action, Properties: collectapi.NewOptNilJSONObject(raw)}
-}
-
 func TestRacingCompletionAndItsRetriesPreserveOnePurchase(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	api := newShop(t, env).api
-	tracker := env.CollectAcme(t)
 	create := func(in externalapi.EventInput) error {
 		// test writes: the event recorded over the external API is a racing completion or retry under test
 		return testhelper.RecordEvents(t.Context(), api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
-	}
-	collect := func(in collectapi.CollectEventInput) error {
-		// test writes: the event recorded through the collect API is a racing completion or retry under test
-		return tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
 	}
 	accepted := externalFact("receipt-a", "Order Completed", orderProps("checkout", "35.00"))
 	accepted.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Now().Add(-time.Minute)))
 	errs := env.QueueBehindKey(t, postgres.WorkspaceKey("orders", fixtures.AcmeID),
 		testhelper.Writer{Name: "completion", Run: func() error { return create(accepted) }},
-		testhelper.Writer{Name: "tracker retry", Run: func() error {
-			return collect(trackerFact("tracker-alias", "Order Completed", orderProps("checkout", "35e0", "tax", "1")))
+		testhelper.Writer{Name: "retry", Run: func() error {
+			return create(externalFact("alias", "Order Completed", orderProps("checkout", "35e0", "tax", "1")))
 		}},
-		testhelper.Writer{Name: "tracker conflict", Run: func() error {
-			return collect(trackerFact("tracker-conflict", "Order Completed", orderProps("checkout", "37")))
+		testhelper.Writer{Name: "conflict", Run: func() error {
+			return create(externalFact("conflicting", "Order Completed", orderProps("checkout", "37")))
 		}},
 		testhelper.Writer{Name: "event on another order", Run: func() error { return create(externalFact("receipt-a", "Order Completed", orderProps("another", "35"))) }},
 	)
 	require.NoError(t, errs["completion"])
-	require.NoError(t, errs["tracker retry"], "a new ID and omitted time repeat the accepted purchase")
-	testhelper.CollectRefusal(t, errs["tracker conflict"], http.StatusBadRequest)
+	require.NoError(t, errs["retry"], "a new ID and omitted time repeat the accepted purchase")
+	testhelper.ExternalRefusal(t, errs["conflict"], http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, errs["event on another order"], http.StatusBadRequest)
-	testhelper.CollectRefusal(t, collect(trackerFact("tracker-alias", "Order Refunded", orderProps("checkout", "35"))), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, create(externalFact("alias", "Order Refunded", orderProps("checkout", "35"))), http.StatusBadRequest)
 	changedTime := accepted
 	changedTime.OccurredAt = externalapi.NewOptNilTimestamp(externalapi.Timestamp(time.Time(accepted.OccurredAt.Value).Add(time.Minute)))
 	testhelper.ExternalRefusal(t, create(changedTime), http.StatusBadRequest)
 	testhelper.ExternalRefusal(t, create(externalFact("receipt-a", "Order Completed", orderProps("checkout", "35", "currency", `"EUR"`))), http.StatusBadRequest)
-	// Event IDs on different intake surfaces have independent namespaces.
-	require.NoError(t, collect(trackerFact("receipt-a", "Order Refunded", orderProps("checkout", "5"))))
+	require.NoError(t, create(externalFact("receipt-b", "Order Refunded", orderProps("checkout", "5"))))
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
 	assert.EqualValues(t, 3000, total)
 }
 
-func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndIntakeSurfaces(t *testing.T) {
+func TestEarlyNamedRefundKeepsItsIdentityAcrossCompletionAndClientIDs(t *testing.T) {
 	env, shop := setup(t)
-	tracker := env.CollectAcme(t)
-	collect := func(in collectapi.CollectEventInput) error {
+	create := func(in externalapi.EventInput) error {
 		// test writes: each refund alias is accepted or refused, and the total asserts it
-		return tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
+		return testhelper.RecordEvents(t.Context(), shop.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{in}})
 	}
 	refund := func(amount, id string) map[string]string {
 		return map[string]string{"order_id": `"checkout"`, "total": amount, "refund_id": id}
 	}
 	shop.send(externalFact("early", "Order Refunded", refund("2.50", "12.0")))
-	require.NoError(t, collect(trackerFact("refund-alias", "Order Refunded", refund("25e-1", `"12"`))))
-	testhelper.CollectRefusal(t, collect(trackerFact("refund-alias", "Order Refunded", refund("2.55", "12"))), http.StatusBadRequest)
+	require.NoError(t, create(externalFact("refund-alias", "Order Refunded", refund("25e-1", `"12"`))))
+	testhelper.ExternalRefusal(t, create(externalFact("refund-alias", "Order Refunded", refund("2.55", "12"))), http.StatusBadRequest)
 	shop.completed("checkout", "35", "USD")
-	require.NoError(t, collect(trackerFact("refund-alias", "Order Refunded", orderProps("checkout", "2.5", "refund_id", "12"))))
-	testhelper.CollectRefusal(t, collect(trackerFact("fractional", "Order Refunded", refund("0.001", "13"))), http.StatusBadRequest)
+	require.NoError(t, create(externalFact("refund-alias", "Order Refunded", orderProps("checkout", "2.5", "refund_id", "12"))))
+	testhelper.ExternalRefusal(t, create(externalFact("fractional", "Order Refunded", refund("0.001", "13"))), http.StatusBadRequest)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	total, _ := byDay(t, env)
 	assert.EqualValues(t, 3250, total)
@@ -126,19 +110,18 @@ func TestARefusedEventOfABatchReleasesItsFinancialIdentitiesAndKeepsTheAcceptedO
 }
 
 func TestARetryOfAnEarlyRefundKeepsItsAcceptedPrecision(t *testing.T) {
-	env, shop := setup(t)
+	_, shop := setup(t)
 	props := map[string]string{"order_id": `"early-yen"`, "refund_id": `"early"`, "total": "1.25"}
 	shop.send(externalFact("first-refund", "Order Refunded", props))
 	shop.completed("early-yen", "35", "JPY")
-	retry := trackerFact("tracker-retry", "Order Refunded", props)
-	tracker := env.CollectAcme(t)
-	// test writes: the retry recorded through the collect API is the operation under test
-	err := tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{retry}})
+	retry := externalFact("retry", "Order Refunded", props)
+	// test writes: the retry recorded over the external API is the operation under test
+	err := testhelper.RecordEvents(t.Context(), shop.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{retry}})
 	require.NoError(t, err)
-	newRefund := trackerFact("new-refund", "Order Refunded", map[string]string{"order_id": `"early-yen"`, "total": "1.25"})
+	newRefund := externalFact("new-refund", "Order Refunded", map[string]string{"order_id": `"early-yen"`, "total": "1.25"})
 	// test writes: a new refund is refused naming the Order's JPY
-	err = tracker.CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{newRefund}})
-	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+	err = testhelper.RecordEvents(t.Context(), shop.api, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{newRefund}})
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Or(""), "JPY")
 }
 

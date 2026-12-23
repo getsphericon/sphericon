@@ -25,9 +25,6 @@ func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEven
 	if origin.System == "" {
 		return "", false, nil
 	}
-	if ev.OrderFeed == "" {
-		return "", false, eventintake.Reject("only the external API or an Event source can send order_system and order_store")
-	}
 	w, err := s.Workspace(ctx)
 	if err != nil {
 		return "", false, fmt.Errorf("read the Workspace's authoritative order feeds: %w", err)

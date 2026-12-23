@@ -22,7 +22,7 @@ import (
 // fixture-order-lines was accepted with one product A of quantity 1, and its Order Updated
 // lines-update with one product B; fixture-order-1 was accepted with no products.
 
-// accept hands an order Event of Acme to the intake as the collect API does and answers what the
+// accept hands an order Event of Acme to the intake as the external API does and answers what the
 // intake said, with extra beside the Event's order_id, total and currency. A non-empty dedupID is
 // the client ID of the Event's identity.
 func accept(t *testing.T, env *testhelper.TestEnv, action, orderID, dedupID string, extra map[string]any) error {
@@ -32,7 +32,7 @@ func accept(t *testing.T, env *testhelper.TestEnv, action, orderID, dedupID stri
 		props["total"] = json.Number("49.99")
 	}
 	maps.Copy(props, extra)
-	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, VisitorID: "lines-visitor", Action: action, Properties: props, DedupID: dedupID}
+	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, SubjectID: "lines-buyer", Action: action, Properties: props, DedupID: dedupID}
 	m := testhelper.Module[*orders.Module](env)
 	scoped := env.DB.Scoped(fixtures.AcmeID)
 	return env.Bus.WithinCollectionTx(t.Context(), scoped, func(ts *ent.Scoped) error {

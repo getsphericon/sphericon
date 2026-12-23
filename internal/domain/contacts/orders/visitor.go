@@ -19,9 +19,13 @@ import (
 // are known. An Order is the Visitor's when its Order Completed is one of the Visitor's Events,
 // now the Contact's: the order_id names one Order Completed only, since the intake publishes no
 // second one of an order_id it took (AcceptIn), so another Visitor cannot claim the guest's Order
-// by repeating it. An Order that has a Contact keeps it, and the move changes neither its
+// by repeating it. The tracker's Visitors have none: their order Events report no Order (Reports), so
+// one that names a guest's order_id gives nothing. An Order that has a Contact keeps it, and the move changes neither its
 // Movements nor its credit: an Order sent with no Contact took none (CanAttribute).
 func (m *Module) AttachVisitorIn(ctx context.Context, s *ent.Scoped, visitor events.VisitorRef, contactID int64) error {
+	if visitor.EventSourceID == nil {
+		return nil
+	}
 	completions, err := s.Event().Query().
 		Where(visitor.EventMatch(), event.Action(ActionCompleted), event.ContactID(contactID)).
 		Select(event.FieldProperties).

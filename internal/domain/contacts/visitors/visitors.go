@@ -174,9 +174,6 @@ func (m *Module) collect(ctx context.Context, s *ent.Scoped, evts []CollectEvent
 		if evt.ClientEventID != "" {
 			ev.DedupID = events.DedupKey(events.SourceCollect, s.WorkspaceID(), evt.ClientEventID)
 		}
-		if err := m.orders.Check(ctx, s, ev); err != nil {
-			return err
-		}
 		collected = append(collected, ev)
 	}
 	// A batch is mostly one device's: each Visitor is resolved once, by the batch's time, and its

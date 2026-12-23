@@ -9309,6 +9309,8 @@ const (
 	EventSourceGlobexSegmentDefaultName = "Default"
 	// EventSourceGlobexSegmentID is from fixtures/event_sources.
 	EventSourceGlobexSegmentID = 1
+	// EventSourceGuestOrdersSegmentID is from fixtures/event_sources.
+	EventSourceGuestOrdersSegmentID = 1120010
 	// EventSourceHushedRudderStackDefaultID is from fixtures/event_source_inputs.
 	EventSourceHushedRudderStackDefaultID = 904701
 	// EventSourceHushedRudderStackDefaultName is from fixtures/event_source_inputs.
@@ -10339,10 +10341,6 @@ const (
 	IdentitySecretGlobexID = 900
 	// IdentitySecretGlobexSecret is from fixtures/identity_secrets.
 	IdentitySecretGlobexSecret = "idsec_globex-fixture-identity-secret"
-	// IdentitySecretGuestOrdersID is from fixtures/identity_secrets.
-	IdentitySecretGuestOrdersID = 1120010
-	// IdentitySecretGuestOrdersSecret is from fixtures/identity_secrets.
-	IdentitySecretGuestOrdersSecret = "idsec_guestorders-fixture-identity-secret"
 	// IdentitySecretStarkID is from fixtures/identity_secrets.
 	IdentitySecretStarkID = 2785000
 	// IdentitySecretStarkSecret is from fixtures/identity_secrets.

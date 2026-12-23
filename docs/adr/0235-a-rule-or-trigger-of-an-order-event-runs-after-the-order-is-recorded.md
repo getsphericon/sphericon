@@ -9,6 +9,9 @@ build: [2467]
 > to every consumer, which run in any order) for the order Events, and serves
 > [[0162-a-condition-tests-a-contacts-orders-and-their-lines]] (the `order` test).
 
+> **Amended by [[0355-orders-are-read-only-from-what-the-shops-server-reports]]:** an order Event of
+> the tracker has no orders job, so its Rules and Triggers are queued at publish.
+
 ## Context
 
 An order Event (`Order Completed`, `Order Updated`, `Order Refunded`, `Order Cancelled`) is published

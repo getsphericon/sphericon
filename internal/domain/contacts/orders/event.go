@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -33,6 +34,11 @@ var actions = []string{ActionCompleted, ActionUpdated, ActionRefunded, ActionCan
 
 // IsOrderAction reports whether action names one of the four order Events.
 func IsOrderAction(action string) bool { return slices.Contains(actions, action) }
+
+// Reports reports whether ev is an order Event the Workspace's shop reported, which the Workspace's
+// Orders are read from. One of the tracker is not (ADR 0355): the collect key is public, so it is an
+// ordinary Event of the browser.
+func Reports(ev *events.CollectedEvent) bool { return IsOrderAction(ev.Action) && !ev.FromTracker() }
 
 // OrderIDProperty and CurrencyProperty name the required text properties of Order Completed.
 const (

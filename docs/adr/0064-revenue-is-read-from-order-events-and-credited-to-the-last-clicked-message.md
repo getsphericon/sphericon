@@ -2,6 +2,10 @@
 status: accepted
 ---
 
+> **Amended by [[0355-orders-are-read-only-from-what-the-shops-server-reports]]:** an order Event of
+> the tracker is an ordinary Event; Orders are read only from the external API, an Event source and a
+> Connection.
+
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:**
 > the denominator of a per-recipient figure is the tracked messages whose revenue it divides, not
 > the delivered ones.

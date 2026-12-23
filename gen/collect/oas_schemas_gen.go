@@ -48,15 +48,12 @@ type ClientEventID string
 // Ref: #/components/schemas/CollectEventInput
 type CollectEventInput struct {
 	VisitorID string `json:"visitorId"`
-	// The customer's own action; one in the namespace of a System event is refused.
+	// The customer's own action; one in the namespace of a System event is refused. An order event
+	// (`Order Completed` and the rest) is an ordinary Event here: the collect key is public, so Orders and
+	// revenue are read only from what the shop's server reports over the external API or an Event source.
 	Action string `json:"action"`
-	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace. A repeat of
-	// an Order Completed also matches by order_id, and an Order Refunded with a refund_id matches by
-	// order_id and refund_id, even without a clientEventId. A repeated financial identity must agree on
-	// the Order, action, amount, currency, any refund_id and, when both send a products list, the products
-	// (a repeat without products agrees with any). An explicit occurredAt must match the accepted time.
-	// Omitting it on a retry reuses that time. Conflicting financial input is refused. Other Events
-	// without an ID are recorded individually.
+	// Generate one ID per Event and reuse it on retries to this intake in the same Workspace: a repeat is
+	// not recorded again. Events without an ID are recorded individually.
 	ClientEventID OptNilClientEventID `json:"clientEventId"`
 	Properties    OptNilJSONObject    `json:"properties"`
 	OccurredAt    OptNilTimestamp     `json:"occurredAt"`

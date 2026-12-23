@@ -74,6 +74,12 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# GuestOrders: the Event source that forwards its shop's order Events.
+- id: 1120010 # fixture: EventSourceGuestOrdersSegment
+  platform: segment
+  workspace_id: 1120010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # A parent-only row lets the scoped Audit transaction test exercise deletion without dependents.
 - id: 19
   platform: example-cdp-audit
