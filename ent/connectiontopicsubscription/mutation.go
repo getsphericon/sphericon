@@ -29,7 +29,8 @@ type Mutation struct {
 	lease_ends_at      *time.Time
 	issue              *string
 	registered_at      *time.Time
-	callback_encrypted *string
+	callback_key       *string
+	callback_url       *string
 	clearedFields      map[string]struct{}
 	workspace          *int64
 	clearedworkspace   bool
@@ -370,23 +371,42 @@ func (m *Mutation) ResetRegisteredAt() {
 	m.registered_at = nil
 }
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (m *Mutation) SetCallbackEncrypted(s string) {
-	m.callback_encrypted = &s
+// SetCallbackKey sets the "callback_key" field.
+func (m *Mutation) SetCallbackKey(s string) {
+	m.callback_key = &s
 }
 
-// CallbackEncrypted returns the value of the "callback_encrypted" field in the mutation.
-func (m *Mutation) CallbackEncrypted() (r string, exists bool) {
-	v := m.callback_encrypted
+// CallbackKey returns the value of the "callback_key" field in the mutation.
+func (m *Mutation) CallbackKey() (r string, exists bool) {
+	v := m.callback_key
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetCallbackEncrypted resets all changes to the "callback_encrypted" field.
-func (m *Mutation) ResetCallbackEncrypted() {
-	m.callback_encrypted = nil
+// ResetCallbackKey resets all changes to the "callback_key" field.
+func (m *Mutation) ResetCallbackKey() {
+	m.callback_key = nil
+}
+
+// SetCallbackURL sets the "callback_url" field.
+func (m *Mutation) SetCallbackURL(s string) {
+	m.callback_url = &s
+}
+
+// CallbackURL returns the value of the "callback_url" field in the mutation.
+func (m *Mutation) CallbackURL() (r string, exists bool) {
+	v := m.callback_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCallbackURL resets all changes to the "callback_url" field.
+func (m *Mutation) ResetCallbackURL() {
+	m.callback_url = nil
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -477,7 +497,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -520,8 +540,11 @@ func (m *Mutation) Fields() []string {
 	if m.registered_at != nil {
 		fields = append(fields, FieldRegisteredAt)
 	}
-	if m.callback_encrypted != nil {
-		fields = append(fields, FieldCallbackEncrypted)
+	if m.callback_key != nil {
+		fields = append(fields, FieldCallbackKey)
+	}
+	if m.callback_url != nil {
+		fields = append(fields, FieldCallbackURL)
 	}
 	return fields
 }
@@ -559,8 +582,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Issue()
 	case FieldRegisteredAt:
 		return m.RegisteredAt()
-	case FieldCallbackEncrypted:
-		return m.CallbackEncrypted()
+	case FieldCallbackKey:
+		return m.CallbackKey()
+	case FieldCallbackURL:
+		return m.CallbackURL()
 	}
 	return nil, false
 }
@@ -675,12 +700,19 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetRegisteredAt(v)
 		return nil
-	case FieldCallbackEncrypted:
+	case FieldCallbackKey:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetCallbackEncrypted(v)
+		m.SetCallbackKey(v)
+		return nil
+	case FieldCallbackURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCallbackURL(v)
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionTopicSubscription field %s", name)
@@ -803,8 +835,11 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldRegisteredAt:
 		m.ResetRegisteredAt()
 		return nil
-	case FieldCallbackEncrypted:
-		m.ResetCallbackEncrypted()
+	case FieldCallbackKey:
+		m.ResetCallbackKey()
+		return nil
+	case FieldCallbackURL:
+		m.ResetCallbackURL()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionTopicSubscription field %s", name)

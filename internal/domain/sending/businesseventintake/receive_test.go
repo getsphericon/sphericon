@@ -2,7 +2,6 @@ package businesseventintake_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -23,7 +22,7 @@ import (
 
 // The direct hook accepts verified Business events and rejects unrelated receipt types.
 func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
-	hook, err := url.Parse(fmt.Sprintf("https://app.example.com/hooks/events/%d/fixture-order-key", fixtures.ConnectionAcmeSubscribedShopifyID))
+	hook, err := url.Parse("https://app.example.com/hooks/connections/fixture-order-key")
 	require.NoError(t, err)
 	for name, response := range map[string]*integrationv1.VerifyCallbackResponse{
 		"no result":        {},

@@ -7,6 +7,7 @@
 package hooks
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -22,7 +23,7 @@ import (
 // New serves callbacks and lets each adapter verify its request method.
 func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventintake.Module, publicOrigin origin.Origin) http.Handler {
 	mux := http.NewServeMux()
-	serve := func(w http.ResponseWriter, r *http.Request) {
+	receiveAt := func(w http.ResponseWriter, r *http.Request, receive func(context.Context, inboundfacts.Callback) (inboundfacts.Answer, error)) {
 		// Bounded to what the engine parses, so an oversized body is never held in memory.
 		body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, inboundfacts.MaxBodyBytes))
 		if _, tooBig := errors.AsType[*http.MaxBytesError](err); tooBig {
@@ -38,13 +39,7 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 			Key: r.PathValue("key"), URL: publicOrigin.String() + r.URL.RequestURI(),
 			Method: r.Method, Header: r.Header, Body: body,
 		}
-		var answer inboundfacts.Answer
-		if id := r.PathValue("eventConnection"); id != "" {
-			w.Header().Set("Cache-Control", "no-store")
-			answer, err = businessEvents.ReceiveDirect(r.Context(), id, callback)
-		} else {
-			answer, err = ingest.Receive(r.Context(), callback)
-		}
+		answer, err := receive(r.Context(), callback)
 		switch {
 		case err == nil:
 			if answer.ContentType != "" {
@@ -78,7 +73,12 @@ func New(ingest *callbackinterpretation.Receiver, businessEvents *businesseventi
 			problem.WriteDetail(r.Context(), w, http.StatusInternalServerError, "processing failed")
 		}
 	}
-	mux.HandleFunc(paths.HookEndpoint.Pattern(""), serve)
-	mux.HandleFunc(paths.BusinessEventHookEndpoint.Pattern(""), serve)
+	mux.HandleFunc(paths.HookEndpoint.Pattern(""), func(w http.ResponseWriter, r *http.Request) {
+		receiveAt(w, r, ingest.Receive)
+	})
+	mux.HandleFunc(paths.ConnectionHookEndpoint.Pattern(""), func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		receiveAt(w, r, businessEvents.ReceiveDirect)
+	})
 	return mux
 }

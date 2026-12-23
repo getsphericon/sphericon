@@ -22,7 +22,8 @@ stream, whatever is left of its window. Nothing records when a run started or wh
 ## Decisions
 
 - **One row for each subscription and each Import stream of a Connection.** It holds its settings, its
-  state and its position, and a subscription its own sealed key. The Connection keeps its name,
+  state and its position, and a subscription its own key (`callback_key`, kept like an Integration's `ingest_key`: it names
+  the Connection, and the adapter's signature is what authenticates). The Connection keeps its name,
   authorization, settings version and limits.
 - **One change of a subscription runs at a time.** The app asks the service with no transaction open, so a
   slow service holds no connection to the database and no lock. A second change of the same

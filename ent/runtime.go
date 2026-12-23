@@ -756,6 +756,14 @@ func init() {
 	connectiontopicsubscriptionDescDisplayName := connectiontopicsubscriptionFields[2].Descriptor()
 	// connectiontopicsubscription.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
 	connectiontopicsubscription.DisplayNameValidator = connectiontopicsubscriptionDescDisplayName.Validators[0].(func(string) error)
+	// connectiontopicsubscriptionDescCallbackKey is the schema descriptor for callback_key field.
+	connectiontopicsubscriptionDescCallbackKey := connectiontopicsubscriptionFields[11].Descriptor()
+	// connectiontopicsubscription.CallbackKeyValidator is a validator for the "callback_key" field. It is called by the builders before save.
+	connectiontopicsubscription.CallbackKeyValidator = connectiontopicsubscriptionDescCallbackKey.Validators[0].(func(string) error)
+	// connectiontopicsubscriptionDescCallbackURL is the schema descriptor for callback_url field.
+	connectiontopicsubscriptionDescCallbackURL := connectiontopicsubscriptionFields[12].Descriptor()
+	// connectiontopicsubscription.CallbackURLValidator is a validator for the "callback_url" field. It is called by the builders before save.
+	connectiontopicsubscription.CallbackURLValidator = connectiontopicsubscriptionDescCallbackURL.Validators[0].(func(string) error)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0

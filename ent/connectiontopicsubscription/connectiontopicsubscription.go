@@ -44,8 +44,10 @@ const (
 	FieldIssue = "issue"
 	// FieldRegisteredAt holds the string denoting the registered_at field in the database.
 	FieldRegisteredAt = "registered_at"
-	// FieldCallbackEncrypted holds the string denoting the callback_encrypted field in the database.
-	FieldCallbackEncrypted = "callback_encrypted"
+	// FieldCallbackKey holds the string denoting the callback_key field in the database.
+	FieldCallbackKey = "callback_key"
+	// FieldCallbackURL holds the string denoting the callback_url field in the database.
+	FieldCallbackURL = "callback_url"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
@@ -85,7 +87,8 @@ var Columns = []string{
 	FieldLeaseEndsAt,
 	FieldIssue,
 	FieldRegisteredAt,
-	FieldCallbackEncrypted,
+	FieldCallbackKey,
+	FieldCallbackURL,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -109,6 +112,10 @@ var (
 	TopicIDValidator func(string) error
 	// DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
 	DisplayNameValidator func(string) error
+	// CallbackKeyValidator is a validator for the "callback_key" field. It is called by the builders before save.
+	CallbackKeyValidator func(string) error
+	// CallbackURLValidator is a validator for the "callback_url" field. It is called by the builders before save.
+	CallbackURLValidator func(string) error
 )
 
 // SubscriptionStateValidator is a validator for the "subscription_state" field enum values. It is called by the builders before save.
@@ -194,9 +201,14 @@ func ByRegisteredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRegisteredAt, opts...).ToFunc()
 }
 
-// ByCallbackEncrypted orders the results by the callback_encrypted field.
-func ByCallbackEncrypted(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCallbackEncrypted, opts...).ToFunc()
+// ByCallbackKey orders the results by the callback_key field.
+func ByCallbackKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCallbackKey, opts...).ToFunc()
+}
+
+// ByCallbackURL orders the results by the callback_url field.
+func ByCallbackURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCallbackURL, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

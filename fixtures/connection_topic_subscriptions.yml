@@ -7,7 +7,8 @@
   active: true
   subscription_state: active
   registered_at: '{{daysAgo 1}}'
-  callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-order-key\",\"URL\":\"https://app.example.com/hooks/events/985007/fixture-order-key\"}" }}'
+  callback_key: fixture-order-key
+  callback_url: https://app.example.com/hooks/connections/fixture-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 - id: 100988202
@@ -19,7 +20,8 @@
   active: true
   subscription_state: active
   registered_at: '{{daysAgo 1}}'
-  callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-initech-order-key\",\"URL\":\"https://app.example.com/hooks/events/985009/fixture-initech-order-key\"}" }}'
+  callback_key: fixture-initech-order-key
+  callback_url: https://app.example.com/hooks/connections/fixture-initech-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # InRazedAll: the Workspace erasure test exercises ownership of subscription rows.
@@ -33,7 +35,8 @@
   subscription_state: failed
   issue: temporarily_unavailable
   registered_at: '{{daysAgo 1}}'
-  callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-erased-order-key\",\"URL\":\"https://app.example.com/hooks/events/985001/fixture-erased-order-key\"}" }}'
+  callback_key: fixture-erased-order-key
+  callback_url: https://app.example.com/hooks/connections/fixture-erased-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 # The Workspace isolation test: a row of Globex, on the store it keeps for that test.
@@ -47,6 +50,7 @@
   subscription_state: failed
   issue: temporarily_unavailable
   registered_at: '{{daysAgo 1}}'
-  callback_encrypted: '{{ encrypt "{\"Key\":\"fixture-globex-order-key\",\"URL\":\"https://app.example.com/hooks/events/985003/fixture-globex-order-key\"}" }}'
+  callback_key: fixture-globex-order-key
+  callback_url: https://app.example.com/hooks/connections/fixture-globex-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'

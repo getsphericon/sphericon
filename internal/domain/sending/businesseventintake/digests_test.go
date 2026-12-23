@@ -1,7 +1,6 @@
 package businesseventintake_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -25,7 +24,7 @@ import (
 // A delivery that arrives keeps the digest of each name it gives a person beside its operations while it
 // waits (ADR 0337), once however often it repeats: the paused fixture store keeps it waiting.
 func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
-	hook, err := url.Parse(fmt.Sprintf("https://app.example.com/hooks/events/%d/fixture-order-key", fixtures.ConnectionAcmeSubscribedShopifyID))
+	hook, err := url.Parse("https://app.example.com/hooks/connections/fixture-order-key")
 	require.NoError(t, err)
 	response := &integrationv1.VerifyCallbackResponse{
 		Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,

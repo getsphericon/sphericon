@@ -8,7 +8,6 @@ import (
 	"context"
 	"net/http"
 	"slices"
-	"strconv"
 	"strings"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -17,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -41,14 +41,22 @@ func New(client *ent.Unscoped, bus *events.Bus, deliveries *businesseventdeliver
 	return &Module{client: client, bus: bus, deliveries: deliveries, connections: accounts, recording: recording, callbacks: callbacks}
 }
 
-// ReceiveDirect verifies a callback bound to an app-issued address and its saved settings.
-func (m *Module) ReceiveDirect(ctx context.Context, rawID string, in inboundfacts.Callback) (inboundfacts.Answer, error) {
-	id, err := strconv.ParseInt(rawID, 10, 64)
-	if err != nil || id < 1 || in.Key == "" {
-		return inboundfacts.Answer{}, inboundfacts.ErrNoHook
+// connectionAt is the live Connection the key of an address names: its own key, or that of one of its topic
+// subscriptions.
+func (m *Module) connectionAt(ctx context.Context, key string) (*ent.Connection, error) {
+	live := func() *ent.ConnectionQuery {
+		return m.client.Connection.Query().Where(connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()))
 	}
-	row, err := m.client.Connection.Query().Where(connection.ID(id),
-		connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())).Only(ctx)
+	row, err := live().Where(connection.ReceptionKey(key)).Only(ctx)
+	if !ent.IsNotFound(err) {
+		return row, err
+	}
+	return live().Where(connection.HasTopicSubscriptionsWith(connectiontopicsubscription.CallbackKey(key))).Only(ctx)
+}
+
+// ReceiveDirect verifies a callback bound to an app-issued address and its saved settings.
+func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (inboundfacts.Answer, error) {
+	row, err := m.connectionAt(ctx, in.Key)
 	if ent.IsNotFound(err) {
 		return inboundfacts.Answer{}, inboundfacts.ErrNoHook
 	}

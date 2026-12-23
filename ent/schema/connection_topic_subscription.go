@@ -53,8 +53,11 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		field.String("issue").Optional(),
 		field.Time("registered_at").Immutable().
 			Annotations(Attribute("cutoff between imported history and live deliveries")),
-		// The callback key of the subscription and the address built over it, sealed.
-		field.String("callback_encrypted").Sensitive(),
+		// The key of the subscription's own address, /hooks/connections/{key}: like an ingest_key it
+		// names the Connection and is no authentication, which is the adapter's signature.
+		field.String("callback_key").NotEmpty().Unique().Immutable().Sensitive(),
+		// The address the Provider was given, which it goes on delivering to if the origin changes.
+		field.String("callback_url").NotEmpty().Immutable().Sensitive(),
 	}
 }
 

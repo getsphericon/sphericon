@@ -1414,7 +1414,7 @@ var (
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
-		{Name: "reception_key", Type: field.TypeString, Nullable: true},
+		{Name: "reception_key", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "reception_verification_encrypted", Type: field.TypeString, Nullable: true},
 		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
 		{Name: "authorization_encrypted", Type: field.TypeString},
@@ -1645,7 +1645,8 @@ var (
 		{Name: "lease_ends_at", Type: field.TypeTime, Nullable: true},
 		{Name: "issue", Type: field.TypeString, Nullable: true},
 		{Name: "registered_at", Type: field.TypeTime},
-		{Name: "callback_encrypted", Type: field.TypeString},
+		{Name: "callback_key", Type: field.TypeString, Unique: true},
+		{Name: "callback_url", Type: field.TypeString},
 		{Name: "connection_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -1657,13 +1658,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_topic_subscriptions_connections_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[14]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[15]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_topic_subscriptions_workspaces_connection_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[15]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[16]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1672,7 +1673,7 @@ var (
 			{
 				Name:    "connectiontopicsubscription_workspace_id_connection_id_topic_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[15], ConnectionTopicSubscriptionsColumns[14], ConnectionTopicSubscriptionsColumns[3]},
+				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[16], ConnectionTopicSubscriptionsColumns[15], ConnectionTopicSubscriptionsColumns[3]},
 			},
 		},
 	}

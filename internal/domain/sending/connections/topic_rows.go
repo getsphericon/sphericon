@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
 // What the app keeps of each topic subscription of a Connection (ADR 0350) lives in the
@@ -16,17 +15,9 @@ import (
 
 var _ = db.Declare(
 	db.Fault("connectiontopicsubscription_workspace_id_connection_id_topic_id", "a subscription's row is read and made under the Workspace lock"),
+	db.Fault("connection_topic_subscriptions_callback_key_key", "a callback key is random (credentials.GenerateIngestKey)"),
+	db.Fault("connections_reception_key_key", "a reception key is random (credentials.GenerateIngestKey)"),
 )
-
-// topicCallback is the sealed part of a subscription: its key and the address built over it.
-type topicCallback struct {
-	Key string
-	URL string
-}
-
-func openTopicCallback(cipher *secrets.Cipher, row *ent.ConnectionTopicSubscription) (topicCallback, error) {
-	return secrets.OpenJSON[topicCallback](cipher, row.CallbackEncrypted)
-}
 
 // topicRow is the stored row of a Connection's subscription of topic, nil when there is none.
 func topicRow(ctx context.Context, s *ent.Scoped, connectionID int64, topic string) (*ent.ConnectionTopicSubscription, error) {

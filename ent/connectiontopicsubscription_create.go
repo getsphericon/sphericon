@@ -147,9 +147,15 @@ func (_c *ConnectionTopicSubscriptionCreate) SetRegisteredAt(v time.Time) *Conne
 	return _c
 }
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (_c *ConnectionTopicSubscriptionCreate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionCreate {
-	_c.mutation.SetCallbackEncrypted(v)
+// SetCallbackKey sets the "callback_key" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetCallbackKey(v string) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetCallbackKey(v)
+	return _c
+}
+
+// SetCallbackURL sets the "callback_url" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetCallbackURL(v string) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetCallbackURL(v)
 	return _c
 }
 
@@ -261,8 +267,21 @@ func (_c *ConnectionTopicSubscriptionCreate) check() error {
 	if _, ok := _c.mutation.RegisteredAt(); !ok {
 		return &ValidationError{Name: "registered_at", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.registered_at"`)}
 	}
-	if _, ok := _c.mutation.CallbackEncrypted(); !ok {
-		return &ValidationError{Name: "callback_encrypted", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.callback_encrypted"`)}
+	if _, ok := _c.mutation.CallbackKey(); !ok {
+		return &ValidationError{Name: "callback_key", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.callback_key"`)}
+	}
+	if v, ok := _c.mutation.CallbackKey(); ok {
+		if err := connectiontopicsubscription.CallbackKeyValidator(v); err != nil {
+			return &ValidationError{Name: "callback_key", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.callback_key": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.CallbackURL(); !ok {
+		return &ValidationError{Name: "callback_url", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.callback_url"`)}
+	}
+	if v, ok := _c.mutation.CallbackURL(); ok {
+		if err := connectiontopicsubscription.CallbackURLValidator(v); err != nil {
+			return &ValidationError{Name: "callback_url", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.callback_url": %w`, err)}
+		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "ConnectionTopicSubscription.workspace"`)}
@@ -350,9 +369,13 @@ func (_c *ConnectionTopicSubscriptionCreate) createSpec() (*ConnectionTopicSubsc
 		_spec.SetField(connectiontopicsubscription.FieldRegisteredAt, field.TypeTime, value)
 		_node.RegisteredAt = value
 	}
-	if value, ok := _c.mutation.CallbackEncrypted(); ok {
-		_spec.SetField(connectiontopicsubscription.FieldCallbackEncrypted, field.TypeString, value)
-		_node.CallbackEncrypted = value
+	if value, ok := _c.mutation.CallbackKey(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldCallbackKey, field.TypeString, value)
+		_node.CallbackKey = value
+	}
+	if value, ok := _c.mutation.CallbackURL(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldCallbackURL, field.TypeString, value)
+		_node.CallbackURL = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

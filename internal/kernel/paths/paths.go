@@ -82,8 +82,8 @@ const Hooks = "/hooks/"
 // handler registers it.
 var HookEndpoint = applink.NewEndpoint(Hooks + "{key}")
 
-// BusinessEventHookEndpoint is a manually registered callback owned by one Connection.
-var BusinessEventHookEndpoint = applink.NewEndpoint(Hooks + "events/{eventConnection}/{key}")
+// ConnectionHookEndpoint is the address of one Connection, or of one of its topic subscriptions: the key names it.
+var ConnectionHookEndpoint = applink.NewEndpoint(Hooks + "connections/{key}")
 
 // Sources is the prefix of the Event sources' intake, each platform at its own path: Sources plus the platform's name (ADR 0236).
 const Sources = "/sources/"

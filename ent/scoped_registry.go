@@ -1987,7 +1987,7 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetProviderAccountID(src.ProviderAccountID)
 				}
 				if !reflect.ValueOf(src.ReceptionKey).IsZero() {
-					b.SetReceptionKey(src.ReceptionKey)
+					b.SetReceptionKey(src.ReceptionKey + "-replanted")
 				}
 				if !reflect.ValueOf(src.ReceptionVerificationEncrypted).IsZero() {
 					b.SetReceptionVerificationEncrypted(src.ReceptionVerificationEncrypted)
@@ -2387,7 +2387,8 @@ func ScopedEntities() []*ScopedEntity {
 					b.SetIssue(src.Issue)
 				}
 				b.SetRegisteredAt(src.RegisteredAt)
-				b.SetCallbackEncrypted(src.CallbackEncrypted)
+				b.SetCallbackKey(src.CallbackKey + "-replanted")
+				b.SetCallbackURL(src.CallbackURL)
 				switch via {
 				case ReplantBulk:
 					created, err := s.ConnectionTopicSubscription().CreateBulk(b).Save(ctx)

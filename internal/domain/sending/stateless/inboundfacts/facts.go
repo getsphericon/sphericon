@@ -45,7 +45,7 @@ var (
 	ErrNoHook = errors.New("inbound: no hook at this key")
 )
 
-// Callback is one request to an Ingest hook (ADR 0037), `/hooks/{key}` of an Integration or `/hooks/events/…` of a
+// Callback is one request to an Ingest hook (ADR 0037), `/hooks/{key}` of an Integration or `/hooks/connections/{key}` of a
 // Connection.
 type Callback struct {
 	// Key is the secret of the hook's address: it belongs to one Integration or Connection.

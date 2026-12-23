@@ -18,7 +18,7 @@ import (
 func TestRedactedPathKeepsTheRestOfThePath(t *testing.T) {
 	for path, want := range map[string]string{
 		"/e/u/signed.token":                               "/e/u/{redacted}",
-		"/hooks/events/7/key":                             "/hooks/{redacted}",
+		"/hooks/connections/key":                          "/hooks/{redacted}",
 		"/site/join-links/abc":                            "/site/join-links/{redacted}",
 		"/site/join-links/abc/accept":                     "/site/join-links/{redacted}/accept",
 		"/site/preferences/abc/opt-outs":                  "/site/preferences/{redacted}/opt-outs",

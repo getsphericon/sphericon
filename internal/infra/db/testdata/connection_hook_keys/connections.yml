@@ -1,0 +1,15 @@
+- id: 985007 # fixture: ConnectionAcmeSubscribedShopify
+  workspace_id: 1
+  name: Acme subscribed Shopify store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: shopify
+  external_account: acme-subscribed.myshopify.com
+  settings_version: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-subscribed-access\",\"RefreshToken\":\"fixture-subscribed-refresh\"}" }}'
+  reception_key: kept-reception-key
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

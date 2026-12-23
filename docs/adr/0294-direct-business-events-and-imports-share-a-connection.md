@@ -25,7 +25,9 @@ activatable. Use Shopify as the first full exercise of authorization, import, ma
 ## Intake
 
 The app receives public callbacks in both execution modes. Use a logical endpoint per Connection
-for business callbacks with extra routes where needed. Keep delivery reports and replies on the
+for business callbacks with extra routes where needed. The address is `/hooks/connections/{key}`: the
+key alone names the Connection, or one of its subscriptions, so the address shows no id of the
+database, as an Ingest hook's `/hooks/{key}` does not. Keep delivery reports and replies on the
 Sending integration's Ingest hook (ADR 0254). Give the adapter the method, original URL, required
 headers and raw body to verify and normalize. The adapter can propose a bounded status, headers
 and body for challenges and provider-specific responses. The app controls acknowledgment.

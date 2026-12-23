@@ -32497,13 +32497,21 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetRegisteredAt(v time.Time) *
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetRegisteredAt = RoleStep
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (x *ConnectionTopicSubscriptionScopedCreate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetCallbackEncrypted(v) })
+// SetCallbackKey sets the "callback_key" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetCallbackKey(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetCallbackKey(v) })
 	return x
 }
 
-const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetCallbackEncrypted = RoleStep
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetCallbackKey = RoleStep
+
+// SetCallbackURL sets the "callback_url" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetCallbackURL(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetCallbackURL(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetCallbackURL = RoleStep
 
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetConnection(v *Connection) *ConnectionTopicSubscriptionScopedCreate {
@@ -32805,24 +32813,6 @@ func (x *ConnectionTopicSubscriptionScopedUpdateOne) ClearIssue() *ConnectionTop
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_ClearIssue = RoleStep
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetCallbackEncrypted(v) })
-	return x
-}
-
-const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetCallbackEncrypted = RoleStep
-
-// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
-func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
-	if v != nil {
-		x.SetCallbackEncrypted(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableCallbackEncrypted = RoleStep
-
 // Save updates the ConnectionTopicSubscription.
 func (x *ConnectionTopicSubscriptionScopedUpdateOne) Save(ctx context.Context) (*ConnectionTopicSubscription, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -33082,24 +33072,6 @@ func (x *ConnectionTopicSubscriptionScopedUpdate) ClearIssue() *ConnectionTopicS
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdate_ClearIssue = RoleStep
-
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (x *ConnectionTopicSubscriptionScopedUpdate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetCallbackEncrypted(v) })
-	return x
-}
-
-const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetCallbackEncrypted = RoleStep
-
-// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
-func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionScopedUpdate {
-	if v != nil {
-		x.SetCallbackEncrypted(*v)
-	}
-	return x
-}
-
-const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableCallbackEncrypted = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ConnectionTopicSubscriptionScopedUpdate) build(s *Scoped) *ConnectionTopicSubscriptionUpdate {
