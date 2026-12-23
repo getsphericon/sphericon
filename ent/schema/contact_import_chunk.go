@@ -27,7 +27,6 @@ func (ContactImportChunk) Mixin() []ent.Mixin {
 
 func (ContactImportChunk) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("contact_import_id").
 			Immutable(),
 		// The chunk's place in the file, from 0.

@@ -26,7 +26,6 @@ func (EventSourceInput) Mixin() []ent.Mixin {
 
 func (EventSourceInput) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("event_source_id").Immutable(),
 		field.String("name").NotEmpty(),
 		field.Bool("is_default").Immutable().Annotations(Attribute(reasonFact)),

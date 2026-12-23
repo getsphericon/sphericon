@@ -38,7 +38,6 @@ func (EngagementTrackingConsent) Mixin() []ent.Mixin {
 
 func (EngagementTrackingConsent) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The Channel the consent is on.
 		field.Enum("channel").
 			GoType(channels.Channel("")).

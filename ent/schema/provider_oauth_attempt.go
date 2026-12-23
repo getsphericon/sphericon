@@ -23,10 +23,9 @@ func (ProviderOAuthAttempt) Mixin() []ent.Mixin {
 
 func (ProviderOAuthAttempt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("state_hash").NotEmpty().Unique().Immutable().Sensitive(),
 		field.String("actor_id").NotEmpty().Immutable(),
-		field.String("payload_encrypted").NotEmpty().Immutable().Sensitive().Annotations(Sensitive{}),
+		field.String("payload_encrypted").NotEmpty().Immutable().Sensitive(),
 		field.Time("expires_at").Immutable().Annotations(Attribute(reasonExpiry)),
 	}
 }

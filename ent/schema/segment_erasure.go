@@ -24,7 +24,6 @@ func (SegmentErasure) Mixin() []ent.Mixin {
 
 func (SegmentErasure) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The confirmed Segment, a key to it within the Workspace (ADR 0316): a Segment is archived, never deleted.
 		field.Int64("segment_id").Immutable(),
 		field.Int64("member_id").Immutable().Annotations(NoKey{Reason: "The initiating Membership is a snapshot and can be removed."}),

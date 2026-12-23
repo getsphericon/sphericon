@@ -31,7 +31,6 @@ func (Membership) Mixin() []ent.Mixin {
 
 func (Membership) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("user_id"),
 		// The Member may dismiss the Setup checklist independently of the Workspace (ADR 0298).
 		field.Time("setup_dismissed_at").

@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // SegmentAuthor is an Author of a Segment (ADR 0132, GLOSSARY: Author): who wrote a change to its
@@ -21,10 +20,4 @@ func (SegmentAuthor) Annotations() []schema.Annotation {
 
 func (SegmentAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "segment_authors"}, AuthorMixin{Of: Segment.Type}}
-}
-
-func (SegmentAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

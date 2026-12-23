@@ -23,7 +23,6 @@ func (TestSendReceipt) Mixin() []ent.Mixin {
 
 func (TestSendReceipt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("integration_id").Immutable(),
 		field.String("destination_digest").NotEmpty().Immutable(),
 		// Nil while the sender is waiting for the provider's acceptance.

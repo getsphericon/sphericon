@@ -30,11 +30,9 @@ func (IdentitySecret) Mixin() []ent.Mixin {
 
 func (IdentitySecret) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The HS256 key, encrypted at rest via internal/kernel/secrets.Cipher.
 		field.String("secret_encrypted").
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 	}
 }
 

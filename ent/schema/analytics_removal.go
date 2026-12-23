@@ -31,7 +31,6 @@ func (AnalyticsRemoval) Mixin() []ent.Mixin {
 
 func (AnalyticsRemoval) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64(WorkspaceColumn).
 			Immutable().
 			Annotations(

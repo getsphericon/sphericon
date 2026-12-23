@@ -30,7 +30,6 @@ func (OnsiteForm) Mixin() []ent.Mixin {
 
 func (OnsiteForm) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).NotEmpty(),
 		field.Enum("format").GoType(onsiteformdef.Format("")).Immutable(),
 	}
@@ -55,7 +54,6 @@ func (OnsiteFormVersion) Mixin() []ent.Mixin {
 
 func (OnsiteFormVersion) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.JSON("content", onsiteformdef.Content{}).Annotations(Authored{}),
 		field.JSON("display_rules", onsiteformdef.Rules{}).Annotations(Authored{}),
 		field.Time("published_at").Optional().Nillable().Annotations(Attribute("the clock of the publication that made the version available on the customer site")),

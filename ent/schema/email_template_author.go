@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // EmailTemplateAuthor is an Author of a Template (ADR 0132, GLOSSARY: Author): who wrote a change
@@ -21,10 +20,4 @@ func (EmailTemplateAuthor) Annotations() []schema.Annotation {
 
 func (EmailTemplateAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "email_template_authors"}, AuthorMixin{Of: EmailTemplate.Type}}
-}
-
-func (EmailTemplateAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

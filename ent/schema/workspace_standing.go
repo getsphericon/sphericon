@@ -31,7 +31,6 @@ func (WorkspaceStanding) Mixin() []ent.Mixin {
 
 func (WorkspaceStanding) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64(WorkspaceColumn).
 			Immutable().
 			Annotations(NotWorkspaceOwned{

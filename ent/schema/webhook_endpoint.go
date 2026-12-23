@@ -32,7 +32,6 @@ func (WebhookEndpoint) Mixin() []ent.Mixin {
 
 func (WebhookEndpoint) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The URL may carry a secret (a token in the path or query), so a diff records
 		// only that it changed, and the name snapshot drops the query and userinfo.
 		field.String("url").
@@ -40,15 +39,13 @@ func (WebhookEndpoint) Fields() []ent.Field {
 			Annotations(Sensitive{}),
 		// HMAC signing secret, encrypted at rest via internal/kernel/secrets.Cipher.
 		field.String("secret_encrypted").
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// The secret a Key rotation replaced, sealed like secret_encrypted: it signs beside the
 		// current one until previous_secret_expires_at (ADR 0345).
 		field.String("previous_secret_encrypted").
 			Optional().
 			Nillable().
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// When the latest Key rotation started; null until the first one.
 		field.Time("secret_rotated_at").
 			Optional().

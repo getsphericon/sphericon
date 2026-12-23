@@ -28,7 +28,6 @@ func (BroadcastRecipient) Mixin() []ent.Mixin {
 
 func (BroadcastRecipient) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("broadcast_id"),
 		// Cleared (NULL) when the Contact is erased (ADR 0021, ON DELETE SET NULL): the row
 		// stays as an anonymous delivery record.

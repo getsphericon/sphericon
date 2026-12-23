@@ -32,7 +32,6 @@ func (Notify) Mixin() []ent.Mixin {
 
 func (Notify) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The notify row dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
 		field.Int64("contact_id").
 			Immutable(),

@@ -28,7 +28,6 @@ func (PasskeyChallenge) Mixin() []ent.Mixin {
 
 func (PasskeyChallenge) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("challenge").
 			NotEmpty().
 			Unique().

@@ -31,7 +31,6 @@ func (ConnectionProviderState) Mixin() []ent.Mixin {
 
 func (ConnectionProviderState) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("connection_id").
 			Unique().
 			Immutable(),

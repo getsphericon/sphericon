@@ -39,7 +39,6 @@ type Broadcast struct {
 func (Broadcast) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "broadcasts"},
-		entsql.WithUpsert(true),
 		Audited{Action: "broadcast", NameField: NameColumn},
 	}
 }
@@ -50,7 +49,6 @@ func (Broadcast) Mixin() []ent.Mixin {
 
 func (Broadcast) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			Annotations(Authored{}).
 			NotEmpty(),

@@ -31,7 +31,6 @@ func (Hold) Mixin() []ent.Mixin {
 
 func (Hold) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The setter's key, unique within the setter's Workspace namespace.
 		field.String("key").
 			NotEmpty().

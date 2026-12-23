@@ -24,7 +24,6 @@ type APIToken struct {
 func (APIToken) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "api_tokens"},
-		entsql.WithUpsert(true),
 		Audited{Action: "api_token", NameField: NameColumn},
 	}
 }
@@ -35,7 +34,6 @@ func (APIToken) Mixin() []ent.Mixin {
 
 func (APIToken) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 		field.String("prefix").
@@ -44,8 +42,7 @@ func (APIToken) Fields() []ent.Field {
 			Immutable(),
 		field.String("secret_hash").
 			NotEmpty().
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		field.JSON("scopes", []string{}).
 			Default([]string{}),
 		// The version of the external API the credential pins (ADR 0222): the current one when it is

@@ -21,7 +21,6 @@ func (UserTombstone) Mixin() []ent.Mixin {
 
 func (UserTombstone) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The deleted User's id.
 		field.Int64("user_id").
 			Unique().

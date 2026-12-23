@@ -35,7 +35,6 @@ func (Integration) Mixin() []ent.Mixin {
 
 func (Integration) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 		// The Channel the sender sends on, stored for the per-Channel indexes; no default, so a writer
@@ -46,8 +45,7 @@ func (Integration) Fields() []ent.Field {
 			Immutable(),
 		// Encrypted JSON blob produced by internal/kernel/secrets.Cipher.
 		field.String("config_encrypted").
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// The Provider account authorized for this send route.
 		field.Int64("connection_id").Optional().Nillable(),
 		// The Inbound adapter this Integration's provider callbacks are read with (ADR 0254), by the
@@ -61,8 +59,7 @@ func (Integration) Fields() []ent.Field {
 		// secret that is rotating holding the current and the retiring value. Never returned by a read.
 		field.String("inbound_settings_encrypted").
 			Optional().
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// The secret key of this Integration's hook, POST /hooks/{ingest_key}: it names the
 		// Integration and so its Workspace. It is an address, not the authentication (the
 		// adapter's signature or secret is) and regenerating it revokes the old URL.

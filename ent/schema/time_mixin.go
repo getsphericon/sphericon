@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent/schema/mixin"
 )
 
-// TimeMixin gives every entity created_at and updated_at (ADR 0017), including
+// TimeMixin gives every entity its int64 id and created_at and updated_at (ADR 0017), including
 // append-only ones, for uniformity. The database default stamps a row written outside ent,
 // as the fixture loader writes them.
 type TimeMixin struct {
@@ -28,5 +28,6 @@ func (TimeMixin) Fields() []ent.Field {
 			Default(time.Now).
 			UpdateDefault(time.Now).
 			Annotations(entsql.Default("CURRENT_TIMESTAMP")),
+		field.Int64("id").Immutable(),
 	}
 }

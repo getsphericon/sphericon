@@ -32,7 +32,6 @@ func (SignupItem) Mixin() []ent.Mixin {
 
 func (SignupItem) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The item's address: its public page is served at a fixed path of the key.
 		field.String("key").
 			NotEmpty().

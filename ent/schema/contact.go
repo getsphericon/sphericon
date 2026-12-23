@@ -21,7 +21,6 @@ type Contact struct {
 func (Contact) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "contacts"},
-		entsql.WithUpsert(true),
 		Audited{Action: "contact", NamesOnly: true},
 	}
 }
@@ -32,7 +31,6 @@ func (Contact) Mixin() []ent.Mixin {
 
 func (Contact) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// Alias keys: subject_id (the customer's own user id), email, phone. Each is
 		// unique per workspace and ANY may be absent — an anonymous Contact has none.
 		// Identity is multi-key; the stable anchor is the internal id, not the email.

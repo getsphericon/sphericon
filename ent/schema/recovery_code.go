@@ -30,7 +30,6 @@ func (RecoveryCode) Mixin() []ent.Mixin {
 
 func (RecoveryCode) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("user_id").
 			Immutable(),
 		field.String("code_hash").

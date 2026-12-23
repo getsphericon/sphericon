@@ -27,7 +27,6 @@ func (IntegrationKeyRotation) Mixin() []ent.Mixin {
 
 func (IntegrationKeyRotation) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("integration_id").Immutable(),
 		// The hook key this rotation replaced. Like ingest_key it is an address, so one is never served
 		// for another Integration.
@@ -35,8 +34,7 @@ func (IntegrationKeyRotation) Fields() []ent.Field {
 			NotEmpty().
 			Unique().
 			Immutable().
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// When the rotation started: the new key took over then.
 		field.Time("started_at").
 			Immutable().

@@ -30,7 +30,6 @@ func (ConnectionTopicSubscription) Mixin() []ent.Mixin {
 
 func (ConnectionTopicSubscription) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("connection_id").Immutable(),
 		// The stable identifier of the topic in the adapter's manifest.
 		field.String("topic_id").NotEmpty().Immutable(),
@@ -55,7 +54,7 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		field.Time("registered_at").Immutable().
 			Annotations(Attribute("cutoff between imported history and live deliveries")),
 		// The callback key of the subscription and the address built over it, sealed.
-		field.String("callback_encrypted").Sensitive().Annotations(Sensitive{}),
+		field.String("callback_encrypted").Sensitive(),
 	}
 }
 

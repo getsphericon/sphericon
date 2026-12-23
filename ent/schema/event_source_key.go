@@ -24,10 +24,9 @@ func (EventSourceKey) Mixin() []ent.Mixin {
 
 func (EventSourceKey) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("event_source_input_id").Immutable(),
 		field.String("prefix").NotEmpty().Unique().Immutable(),
-		field.String("hash").NotEmpty().Immutable().Sensitive().Annotations(Sensitive{}),
+		field.String("hash").NotEmpty().Immutable().Sensitive(),
 		field.Time("issued_at").Immutable().Annotations(Attribute(reasonHistory)),
 		field.Time("expires_at").Optional().Nillable().Annotations(Attribute(reasonExpiry)),
 		field.Time("last_used_at").Optional().Nillable().Annotations(Attribute(reasonLatest)),

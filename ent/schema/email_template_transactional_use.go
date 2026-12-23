@@ -32,9 +32,6 @@ func (EmailTemplateTransactionalUse) Mixin() []ent.Mixin {
 
 func (EmailTemplateTransactionalUse) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").
-			StorageKey("id").
-			Immutable(),
 		// One per Template.
 		field.Int64("template_id").
 			Unique().

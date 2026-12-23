@@ -31,7 +31,6 @@ func (RecipientDomain) Annotations() []schema.Annotation {
 
 func (RecipientDomain) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The domain part of an Event's address as the Event stores it (lower case, after its
 		// "@"), so a read joins an Event to its row on that text alone.
 		field.String("domain").

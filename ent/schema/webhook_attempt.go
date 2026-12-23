@@ -29,7 +29,6 @@ func (WebhookAttempt) Mixin() []ent.Mixin {
 
 func (WebhookAttempt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("webhook_endpoint_id").Immutable(),
 		field.String("delivery_id").Immutable(),
 		field.String("event_type").Immutable(),

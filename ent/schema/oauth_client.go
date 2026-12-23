@@ -28,7 +28,6 @@ func (OAuthClient) Mixin() []ent.Mixin {
 
 func (OAuthClient) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// Public identifier handed to the client at registration.
 		field.String("client_id").
 			NotEmpty().

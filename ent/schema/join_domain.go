@@ -30,7 +30,6 @@ func (JoinDomain) Mixin() []ent.Mixin {
 
 func (JoinDomain) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The canonical domain: lower case, IDN as punycode, e.g. "acme.com".
 		field.String("domain").
 			NotEmpty(),

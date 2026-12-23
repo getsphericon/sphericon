@@ -30,7 +30,6 @@ func (ContactImportReportRow) Mixin() []ent.Mixin {
 
 func (ContactImportReportRow) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("contact_import_id").
 			Immutable(),
 		// The row's number below the header, from 1.

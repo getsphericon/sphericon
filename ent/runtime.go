@@ -164,23 +164,23 @@ func init() {
 	// apitoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	apitoken.UpdateDefaultUpdatedAt = apitokenDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// apitokenDescName is the schema descriptor for name field.
-	apitokenDescName := apitokenFields[1].Descriptor()
+	apitokenDescName := apitokenFields[0].Descriptor()
 	// apitoken.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	apitoken.NameValidator = apitokenDescName.Validators[0].(func(string) error)
 	// apitokenDescPrefix is the schema descriptor for prefix field.
-	apitokenDescPrefix := apitokenFields[2].Descriptor()
+	apitokenDescPrefix := apitokenFields[1].Descriptor()
 	// apitoken.PrefixValidator is a validator for the "prefix" field. It is called by the builders before save.
 	apitoken.PrefixValidator = apitokenDescPrefix.Validators[0].(func(string) error)
 	// apitokenDescSecretHash is the schema descriptor for secret_hash field.
-	apitokenDescSecretHash := apitokenFields[3].Descriptor()
+	apitokenDescSecretHash := apitokenFields[2].Descriptor()
 	// apitoken.SecretHashValidator is a validator for the "secret_hash" field. It is called by the builders before save.
 	apitoken.SecretHashValidator = apitokenDescSecretHash.Validators[0].(func(string) error)
 	// apitokenDescScopes is the schema descriptor for scopes field.
-	apitokenDescScopes := apitokenFields[4].Descriptor()
+	apitokenDescScopes := apitokenFields[3].Descriptor()
 	// apitoken.DefaultScopes holds the default value on creation for the scopes field.
 	apitoken.DefaultScopes = apitokenDescScopes.Default.([]string)
 	// apitokenDescAPIVersion is the schema descriptor for api_version field.
-	apitokenDescAPIVersion := apitokenFields[5].Descriptor()
+	apitokenDescAPIVersion := apitokenFields[4].Descriptor()
 	// apitoken.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	apitoken.APIVersionValidator = apitokenDescAPIVersion.Validators[0].(func(string) error)
 	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()
@@ -229,15 +229,15 @@ func init() {
 	// attentionitem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	attentionitem.UpdateDefaultUpdatedAt = attentionitemDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// attentionitemDescKind is the schema descriptor for kind field.
-	attentionitemDescKind := attentionitemFields[1].Descriptor()
+	attentionitemDescKind := attentionitemFields[0].Descriptor()
 	// attentionitem.KindValidator is a validator for the "kind" field. It is called by the builders before save.
 	attentionitem.KindValidator = attentionitemDescKind.Validators[0].(func(string) error)
 	// attentionitemDescObjectType is the schema descriptor for object_type field.
-	attentionitemDescObjectType := attentionitemFields[2].Descriptor()
+	attentionitemDescObjectType := attentionitemFields[1].Descriptor()
 	// attentionitem.ObjectTypeValidator is a validator for the "object_type" field. It is called by the builders before save.
 	attentionitem.ObjectTypeValidator = attentionitemDescObjectType.Validators[0].(func(string) error)
 	// attentionitemDescObjectID is the schema descriptor for object_id field.
-	attentionitemDescObjectID := attentionitemFields[3].Descriptor()
+	attentionitemDescObjectID := attentionitemFields[2].Descriptor()
 	// attentionitem.ObjectIDValidator is a validator for the "object_id" field. It is called by the builders before save.
 	attentionitem.ObjectIDValidator = attentionitemDescObjectID.Validators[0].(func(string) error)
 	auditentryMixin := schema.AuditEntry{}.Mixin()
@@ -256,15 +256,15 @@ func init() {
 	// auditentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	auditentry.UpdateDefaultUpdatedAt = auditentryDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// auditentryDescEntryKey is the schema descriptor for entry_key field.
-	auditentryDescEntryKey := auditentryFields[1].Descriptor()
+	auditentryDescEntryKey := auditentryFields[0].Descriptor()
 	// auditentry.EntryKeyValidator is a validator for the "entry_key" field. It is called by the builders before save.
 	auditentry.EntryKeyValidator = auditentryDescEntryKey.Validators[0].(func(string) error)
 	// auditentryDescAction is the schema descriptor for action field.
-	auditentryDescAction := auditentryFields[11].Descriptor()
+	auditentryDescAction := auditentryFields[10].Descriptor()
 	// auditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	auditentry.ActionValidator = auditentryDescAction.Validators[0].(func(string) error)
 	// auditentryDescTargetType is the schema descriptor for target_type field.
-	auditentryDescTargetType := auditentryFields[12].Descriptor()
+	auditentryDescTargetType := auditentryFields[11].Descriptor()
 	// auditentry.TargetTypeValidator is a validator for the "target_type" field. It is called by the builders before save.
 	auditentry.TargetTypeValidator = auditentryDescTargetType.Validators[0].(func(string) error)
 	authattemptMixin := schema.AuthAttempt{}.Mixin()
@@ -283,11 +283,11 @@ func init() {
 	// authattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	authattempt.UpdateDefaultUpdatedAt = authattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// authattemptDescEmail is the schema descriptor for email field.
-	authattemptDescEmail := authattemptFields[1].Descriptor()
+	authattemptDescEmail := authattemptFields[0].Descriptor()
 	// authattempt.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	authattempt.EmailValidator = authattemptDescEmail.Validators[0].(func(string) error)
 	// authattemptDescFailures is the schema descriptor for failures field.
-	authattemptDescFailures := authattemptFields[3].Descriptor()
+	authattemptDescFailures := authattemptFields[2].Descriptor()
 	// authattempt.DefaultFailures holds the default value on creation for the failures field.
 	authattempt.DefaultFailures = authattemptDescFailures.Default.(int)
 	automationMixin := schema.Automation{}.Mixin()
@@ -314,7 +314,7 @@ func init() {
 	// automation.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	automation.RevisionValidator = automationDescRevision.Validators[0].(func(int64) error)
 	// automationDescName is the schema descriptor for name field.
-	automationDescName := automationFields[1].Descriptor()
+	automationDescName := automationFields[0].Descriptor()
 	// automation.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	automation.NameValidator = automationDescName.Validators[0].(func(string) error)
 	automationauthorMixin := schema.AutomationAuthor{}.Mixin()
@@ -363,11 +363,11 @@ func init() {
 	// automationrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	automationrun.UpdateDefaultUpdatedAt = automationrunDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// automationrunDescBeganAt is the schema descriptor for began_at field.
-	automationrunDescBeganAt := automationrunFields[7].Descriptor()
+	automationrunDescBeganAt := automationrunFields[6].Descriptor()
 	// automationrun.DefaultBeganAt holds the default value on creation for the began_at field.
 	automationrun.DefaultBeganAt = automationrunDescBeganAt.Default.(func() time.Time)
 	// automationrunDescChain is the schema descriptor for chain field.
-	automationrunDescChain := automationrunFields[15].Descriptor()
+	automationrunDescChain := automationrunFields[14].Descriptor()
 	// automationrun.DefaultChain holds the default value on creation for the chain field.
 	automationrun.DefaultChain = automationrunDescChain.Default.([]int64)
 	automationskippedentryMixin := schema.AutomationSkippedEntry{}.Mixin()
@@ -422,7 +422,7 @@ func init() {
 	// automationversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	automationversion.VersionValidator = automationversionDescVersion.Validators[0].(func(int) error)
 	// automationversionDescExits is the schema descriptor for exits field.
-	automationversionDescExits := automationversionFields[7].Descriptor()
+	automationversionDescExits := automationversionFields[6].Descriptor()
 	// automationversion.DefaultExits holds the default value on creation for the exits field.
 	automationversion.DefaultExits = automationversionDescExits.Default.([]eventmatcher.Matcher)
 	bindingMixin := schema.Binding{}.Mixin()
@@ -441,11 +441,11 @@ func init() {
 	// binding.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	binding.UpdateDefaultUpdatedAt = bindingDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// bindingDescDestination is the schema descriptor for destination field.
-	bindingDescDestination := bindingFields[3].Descriptor()
+	bindingDescDestination := bindingFields[2].Descriptor()
 	// binding.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	binding.DestinationValidator = bindingDescDestination.Validators[0].(func(string) error)
 	// bindingDescChatID is the schema descriptor for chat_id field.
-	bindingDescChatID := bindingFields[4].Descriptor()
+	bindingDescChatID := bindingFields[3].Descriptor()
 	// binding.ChatIDValidator is a validator for the "chat_id" field. It is called by the builders before save.
 	binding.ChatIDValidator = bindingDescChatID.Validators[0].(func(string) error)
 	brandkitMixin := schema.BrandKit{}.Mixin()
@@ -472,11 +472,11 @@ func init() {
 	// brandkit.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	brandkit.RevisionValidator = brandkitDescRevision.Validators[0].(func(int64) error)
 	// brandkitDescLogoURL is the schema descriptor for logo_url field.
-	brandkitDescLogoURL := brandkitFields[6].Descriptor()
+	brandkitDescLogoURL := brandkitFields[5].Descriptor()
 	// brandkit.DefaultLogoURL holds the default value on creation for the logo_url field.
 	brandkit.DefaultLogoURL = brandkitDescLogoURL.Default.(string)
 	// brandkitDescWebsiteURL is the schema descriptor for website_url field.
-	brandkitDescWebsiteURL := brandkitFields[7].Descriptor()
+	brandkitDescWebsiteURL := brandkitFields[6].Descriptor()
 	// brandkit.DefaultWebsiteURL holds the default value on creation for the website_url field.
 	brandkit.DefaultWebsiteURL = brandkitDescWebsiteURL.Default.(string)
 	broadcastMixin := schema.Broadcast{}.Mixin()
@@ -503,11 +503,11 @@ func init() {
 	// broadcast.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	broadcast.RevisionValidator = broadcastDescRevision.Validators[0].(func(int64) error)
 	// broadcastDescName is the schema descriptor for name field.
-	broadcastDescName := broadcastFields[1].Descriptor()
+	broadcastDescName := broadcastFields[0].Descriptor()
 	// broadcast.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	broadcast.NameValidator = broadcastDescName.Validators[0].(func(string) error)
 	// broadcastDescLocalTime is the schema descriptor for local_time field.
-	broadcastDescLocalTime := broadcastFields[23].Descriptor()
+	broadcastDescLocalTime := broadcastFields[22].Descriptor()
 	// broadcast.LocalTimeValidator is a validator for the "local_time" field. It is called by the builders before save.
 	broadcast.LocalTimeValidator = broadcastDescLocalTime.Validators[0].(func(string) error)
 	broadcastauthorMixin := schema.BroadcastAuthor{}.Mixin()
@@ -556,15 +556,15 @@ func init() {
 	// capturedmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	capturedmessage.UpdateDefaultUpdatedAt = capturedmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// capturedmessageDescRecipient is the schema descriptor for recipient field.
-	capturedmessageDescRecipient := capturedmessageFields[7].Descriptor()
+	capturedmessageDescRecipient := capturedmessageFields[6].Descriptor()
 	// capturedmessage.RecipientValidator is a validator for the "recipient" field. It is called by the builders before save.
 	capturedmessage.RecipientValidator = capturedmessageDescRecipient.Validators[0].(func(string) error)
 	// capturedmessageDescFromEmail is the schema descriptor for from_email field.
-	capturedmessageDescFromEmail := capturedmessageFields[8].Descriptor()
+	capturedmessageDescFromEmail := capturedmessageFields[7].Descriptor()
 	// capturedmessage.FromEmailValidator is a validator for the "from_email" field. It is called by the builders before save.
 	capturedmessage.FromEmailValidator = capturedmessageDescFromEmail.Validators[0].(func(string) error)
 	// capturedmessageDescFromUnverified is the schema descriptor for from_unverified field.
-	capturedmessageDescFromUnverified := capturedmessageFields[15].Descriptor()
+	capturedmessageDescFromUnverified := capturedmessageFields[14].Descriptor()
 	// capturedmessage.DefaultFromUnverified holds the default value on creation for the from_unverified field.
 	capturedmessage.DefaultFromUnverified = capturedmessageDescFromUnverified.Default.(bool)
 	confirmationMixin := schema.Confirmation{}.Mixin()
@@ -583,7 +583,7 @@ func init() {
 	// confirmation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	confirmation.UpdateDefaultUpdatedAt = confirmationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// confirmationDescDestination is the schema descriptor for destination field.
-	confirmationDescDestination := confirmationFields[2].Descriptor()
+	confirmationDescDestination := confirmationFields[1].Descriptor()
 	// confirmation.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	confirmation.DestinationValidator = confirmationDescDestination.Validators[0].(func(string) error)
 	connectionMixin := schema.Connection{}.Mixin()
@@ -602,27 +602,27 @@ func init() {
 	// connection.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connection.UpdateDefaultUpdatedAt = connectionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// connectionDescName is the schema descriptor for name field.
-	connectionDescName := connectionFields[1].Descriptor()
+	connectionDescName := connectionFields[0].Descriptor()
 	// connection.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	connection.NameValidator = connectionDescName.Validators[0].(func(string) error)
 	// connectionDescProviderID is the schema descriptor for provider_id field.
-	connectionDescProviderID := connectionFields[2].Descriptor()
+	connectionDescProviderID := connectionFields[1].Descriptor()
 	// connection.ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
 	connection.ProviderIDValidator = connectionDescProviderID.Validators[0].(func(string) error)
 	// connectionDescSettingsVersion is the schema descriptor for settings_version field.
-	connectionDescSettingsVersion := connectionFields[3].Descriptor()
+	connectionDescSettingsVersion := connectionFields[2].Descriptor()
 	// connection.SettingsVersionValidator is a validator for the "settings_version" field. It is called by the builders before save.
 	connection.SettingsVersionValidator = connectionDescSettingsVersion.Validators[0].(func(int32) error)
 	// connectionDescPaused is the schema descriptor for paused field.
-	connectionDescPaused := connectionFields[4].Descriptor()
+	connectionDescPaused := connectionFields[3].Descriptor()
 	// connection.DefaultPaused holds the default value on creation for the paused field.
 	connection.DefaultPaused = connectionDescPaused.Default.(bool)
 	// connectionDescMaxPerSecond is the schema descriptor for max_per_second field.
-	connectionDescMaxPerSecond := connectionFields[9].Descriptor()
+	connectionDescMaxPerSecond := connectionFields[8].Descriptor()
 	// connection.MaxPerSecondValidator is a validator for the "max_per_second" field. It is called by the builders before save.
 	connection.MaxPerSecondValidator = connectionDescMaxPerSecond.Validators[0].(func(int) error)
 	// connectionDescMaxPerDay is the schema descriptor for max_per_day field.
-	connectionDescMaxPerDay := connectionFields[10].Descriptor()
+	connectionDescMaxPerDay := connectionFields[9].Descriptor()
 	// connection.MaxPerDayValidator is a validator for the "max_per_day" field. It is called by the builders before save.
 	connection.MaxPerDayValidator = connectionDescMaxPerDay.Validators[0].(func(int) error)
 	connectionimportstreamMixin := schema.ConnectionImportStream{}.Mixin()
@@ -641,15 +641,15 @@ func init() {
 	// connectionimportstream.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionimportstream.UpdateDefaultUpdatedAt = connectionimportstreamDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// connectionimportstreamDescStreamID is the schema descriptor for stream_id field.
-	connectionimportstreamDescStreamID := connectionimportstreamFields[2].Descriptor()
+	connectionimportstreamDescStreamID := connectionimportstreamFields[1].Descriptor()
 	// connectionimportstream.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
 	connectionimportstream.StreamIDValidator = connectionimportstreamDescStreamID.Validators[0].(func(string) error)
 	// connectionimportstreamDescDisplayName is the schema descriptor for display_name field.
-	connectionimportstreamDescDisplayName := connectionimportstreamFields[3].Descriptor()
+	connectionimportstreamDescDisplayName := connectionimportstreamFields[2].Descriptor()
 	// connectionimportstream.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
 	connectionimportstream.DisplayNameValidator = connectionimportstreamDescDisplayName.Validators[0].(func(string) error)
 	// connectionimportstreamDescRevision is the schema descriptor for revision field.
-	connectionimportstreamDescRevision := connectionimportstreamFields[9].Descriptor()
+	connectionimportstreamDescRevision := connectionimportstreamFields[8].Descriptor()
 	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
 	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
@@ -698,23 +698,23 @@ func init() {
 	// connectionsyncrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectionsyncrun.UpdateDefaultUpdatedAt = connectionsyncrunDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// connectionsyncrunDescStreamID is the schema descriptor for stream_id field.
-	connectionsyncrunDescStreamID := connectionsyncrunFields[2].Descriptor()
+	connectionsyncrunDescStreamID := connectionsyncrunFields[1].Descriptor()
 	// connectionsyncrun.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
 	connectionsyncrun.StreamIDValidator = connectionsyncrunDescStreamID.Validators[0].(func(string) error)
 	// connectionsyncrunDescCreated is the schema descriptor for created field.
-	connectionsyncrunDescCreated := connectionsyncrunFields[6].Descriptor()
+	connectionsyncrunDescCreated := connectionsyncrunFields[5].Descriptor()
 	// connectionsyncrun.DefaultCreated holds the default value on creation for the created field.
 	connectionsyncrun.DefaultCreated = connectionsyncrunDescCreated.Default.(int64)
 	// connectionsyncrunDescUpdated is the schema descriptor for updated field.
-	connectionsyncrunDescUpdated := connectionsyncrunFields[7].Descriptor()
+	connectionsyncrunDescUpdated := connectionsyncrunFields[6].Descriptor()
 	// connectionsyncrun.DefaultUpdated holds the default value on creation for the updated field.
 	connectionsyncrun.DefaultUpdated = connectionsyncrunDescUpdated.Default.(int64)
 	// connectionsyncrunDescSkipped is the schema descriptor for skipped field.
-	connectionsyncrunDescSkipped := connectionsyncrunFields[8].Descriptor()
+	connectionsyncrunDescSkipped := connectionsyncrunFields[7].Descriptor()
 	// connectionsyncrun.DefaultSkipped holds the default value on creation for the skipped field.
 	connectionsyncrun.DefaultSkipped = connectionsyncrunDescSkipped.Default.(int64)
 	// connectionsyncrunDescProcessed is the schema descriptor for processed field.
-	connectionsyncrunDescProcessed := connectionsyncrunFields[9].Descriptor()
+	connectionsyncrunDescProcessed := connectionsyncrunFields[8].Descriptor()
 	// connectionsyncrun.DefaultProcessed holds the default value on creation for the processed field.
 	connectionsyncrun.DefaultProcessed = connectionsyncrunDescProcessed.Default.(int64)
 	connectiontopicsubscriptionMixin := schema.ConnectionTopicSubscription{}.Mixin()
@@ -733,11 +733,11 @@ func init() {
 	// connectiontopicsubscription.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connectiontopicsubscription.UpdateDefaultUpdatedAt = connectiontopicsubscriptionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// connectiontopicsubscriptionDescTopicID is the schema descriptor for topic_id field.
-	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[2].Descriptor()
+	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[1].Descriptor()
 	// connectiontopicsubscription.TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
 	connectiontopicsubscription.TopicIDValidator = connectiontopicsubscriptionDescTopicID.Validators[0].(func(string) error)
 	// connectiontopicsubscriptionDescDisplayName is the schema descriptor for display_name field.
-	connectiontopicsubscriptionDescDisplayName := connectiontopicsubscriptionFields[3].Descriptor()
+	connectiontopicsubscriptionDescDisplayName := connectiontopicsubscriptionFields[2].Descriptor()
 	// connectiontopicsubscription.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
 	connectiontopicsubscription.DisplayNameValidator = connectiontopicsubscriptionDescDisplayName.Validators[0].(func(string) error)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
@@ -771,7 +771,7 @@ func init() {
 	// consentstamp.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	consentstamp.UpdateDefaultUpdatedAt = consentstampDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// consentstampDescDestination is the schema descriptor for destination field.
-	consentstampDescDestination := consentstampFields[2].Descriptor()
+	consentstampDescDestination := consentstampFields[1].Descriptor()
 	// consentstamp.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	consentstamp.DestinationValidator = consentstampDescDestination.Validators[0].(func(string) error)
 	contactMixin := schema.Contact{}.Mixin()
@@ -828,59 +828,59 @@ func init() {
 	// contactimport.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	contactimport.UpdateDefaultUpdatedAt = contactimportDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// contactimportDescOnlyAddNew is the schema descriptor for only_add_new field.
-	contactimportDescOnlyAddNew := contactimportFields[10].Descriptor()
+	contactimportDescOnlyAddNew := contactimportFields[9].Descriptor()
 	// contactimport.DefaultOnlyAddNew holds the default value on creation for the only_add_new field.
 	contactimport.DefaultOnlyAddNew = contactimportDescOnlyAddNew.Default.(bool)
 	// contactimportDescAsNewSignUps is the schema descriptor for as_new_sign_ups field.
-	contactimportDescAsNewSignUps := contactimportFields[11].Descriptor()
+	contactimportDescAsNewSignUps := contactimportFields[10].Descriptor()
 	// contactimport.DefaultAsNewSignUps holds the default value on creation for the as_new_sign_ups field.
 	contactimport.DefaultAsNewSignUps = contactimportDescAsNewSignUps.Default.(bool)
 	// contactimportDescCheckpointRow is the schema descriptor for checkpoint_row field.
-	contactimportDescCheckpointRow := contactimportFields[12].Descriptor()
+	contactimportDescCheckpointRow := contactimportFields[11].Descriptor()
 	// contactimport.DefaultCheckpointRow holds the default value on creation for the checkpoint_row field.
 	contactimport.DefaultCheckpointRow = contactimportDescCheckpointRow.Default.(int)
 	// contactimportDescCheckpointChunk is the schema descriptor for checkpoint_chunk field.
-	contactimportDescCheckpointChunk := contactimportFields[13].Descriptor()
+	contactimportDescCheckpointChunk := contactimportFields[12].Descriptor()
 	// contactimport.DefaultCheckpointChunk holds the default value on creation for the checkpoint_chunk field.
 	contactimport.DefaultCheckpointChunk = contactimportDescCheckpointChunk.Default.(int)
 	// contactimportDescCheckpointOffset is the schema descriptor for checkpoint_offset field.
-	contactimportDescCheckpointOffset := contactimportFields[14].Descriptor()
+	contactimportDescCheckpointOffset := contactimportFields[13].Descriptor()
 	// contactimport.DefaultCheckpointOffset holds the default value on creation for the checkpoint_offset field.
 	contactimport.DefaultCheckpointOffset = contactimportDescCheckpointOffset.Default.(int64)
 	// contactimportDescCheckpointContactFloor is the schema descriptor for checkpoint_contact_floor field.
-	contactimportDescCheckpointContactFloor := contactimportFields[15].Descriptor()
+	contactimportDescCheckpointContactFloor := contactimportFields[14].Descriptor()
 	// contactimport.DefaultCheckpointContactFloor holds the default value on creation for the checkpoint_contact_floor field.
 	contactimport.DefaultCheckpointContactFloor = contactimportDescCheckpointContactFloor.Default.(int64)
 	// contactimportDescRecoveries is the schema descriptor for recoveries field.
-	contactimportDescRecoveries := contactimportFields[16].Descriptor()
+	contactimportDescRecoveries := contactimportFields[15].Descriptor()
 	// contactimport.DefaultRecoveries holds the default value on creation for the recoveries field.
 	contactimport.DefaultRecoveries = contactimportDescRecoveries.Default.(int)
 	// contactimportDescProcessed is the schema descriptor for processed field.
-	contactimportDescProcessed := contactimportFields[17].Descriptor()
+	contactimportDescProcessed := contactimportFields[16].Descriptor()
 	// contactimport.DefaultProcessed holds the default value on creation for the processed field.
 	contactimport.DefaultProcessed = contactimportDescProcessed.Default.(int)
 	// contactimportDescCreated is the schema descriptor for created field.
-	contactimportDescCreated := contactimportFields[18].Descriptor()
+	contactimportDescCreated := contactimportFields[17].Descriptor()
 	// contactimport.DefaultCreated holds the default value on creation for the created field.
 	contactimport.DefaultCreated = contactimportDescCreated.Default.(int)
 	// contactimportDescUpdated is the schema descriptor for updated field.
-	contactimportDescUpdated := contactimportFields[19].Descriptor()
+	contactimportDescUpdated := contactimportFields[18].Descriptor()
 	// contactimport.DefaultUpdated holds the default value on creation for the updated field.
 	contactimport.DefaultUpdated = contactimportDescUpdated.Default.(int)
 	// contactimportDescRefused is the schema descriptor for refused field.
-	contactimportDescRefused := contactimportFields[20].Descriptor()
+	contactimportDescRefused := contactimportFields[19].Descriptor()
 	// contactimport.DefaultRefused holds the default value on creation for the refused field.
 	contactimport.DefaultRefused = contactimportDescRefused.Default.(int)
 	// contactimportDescDropped is the schema descriptor for dropped field.
-	contactimportDescDropped := contactimportFields[21].Descriptor()
+	contactimportDescDropped := contactimportFields[20].Descriptor()
 	// contactimport.DefaultDropped holds the default value on creation for the dropped field.
 	contactimport.DefaultDropped = contactimportDescDropped.Default.(int)
 	// contactimportDescOptedOut is the schema descriptor for opted_out field.
-	contactimportDescOptedOut := contactimportFields[22].Descriptor()
+	contactimportDescOptedOut := contactimportFields[21].Descriptor()
 	// contactimport.DefaultOptedOut holds the default value on creation for the opted_out field.
 	contactimport.DefaultOptedOut = contactimportDescOptedOut.Default.(int)
 	// contactimportDescSuppressed is the schema descriptor for suppressed field.
-	contactimportDescSuppressed := contactimportFields[23].Descriptor()
+	contactimportDescSuppressed := contactimportFields[22].Descriptor()
 	// contactimport.DefaultSuppressed holds the default value on creation for the suppressed field.
 	contactimport.DefaultSuppressed = contactimportDescSuppressed.Default.(int)
 	contactimportchunkMixin := schema.ContactImportChunk{}.Mixin()
@@ -929,7 +929,7 @@ func init() {
 	// controlgroupperiod.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	controlgroupperiod.UpdateDefaultUpdatedAt = controlgroupperiodDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// controlgroupperiodDescSalt is the schema descriptor for salt field.
-	controlgroupperiodDescSalt := controlgroupperiodFields[1].Descriptor()
+	controlgroupperiodDescSalt := controlgroupperiodFields[0].Descriptor()
 	// controlgroupperiod.SaltValidator is a validator for the "salt" field. It is called by the builders before save.
 	controlgroupperiod.SaltValidator = controlgroupperiodDescSalt.Validators[0].(func(string) error)
 	customfieldMixin := schema.CustomField{}.Mixin()
@@ -956,11 +956,11 @@ func init() {
 	// customfield.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	customfield.RevisionValidator = customfieldDescRevision.Validators[0].(func(int64) error)
 	// customfieldDescKey is the schema descriptor for key field.
-	customfieldDescKey := customfieldFields[1].Descriptor()
+	customfieldDescKey := customfieldFields[0].Descriptor()
 	// customfield.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	customfield.KeyValidator = customfieldDescKey.Validators[0].(func(string) error)
 	// customfieldDescName is the schema descriptor for name field.
-	customfieldDescName := customfieldFields[2].Descriptor()
+	customfieldDescName := customfieldFields[1].Descriptor()
 	// customfield.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	customfield.NameValidator = customfieldDescName.Validators[0].(func(string) error)
 	defaultsendcapMixin := schema.DefaultSendCap{}.Mixin()
@@ -979,7 +979,7 @@ func init() {
 	// defaultsendcap.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	defaultsendcap.UpdateDefaultUpdatedAt = defaultsendcapDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// defaultsendcapDescPerDay is the schema descriptor for per_day field.
-	defaultsendcapDescPerDay := defaultsendcapFields[1].Descriptor()
+	defaultsendcapDescPerDay := defaultsendcapFields[0].Descriptor()
 	// defaultsendcap.PerDayValidator is a validator for the "per_day" field. It is called by the builders before save.
 	defaultsendcap.PerDayValidator = defaultsendcapDescPerDay.Validators[0].(func(int) error)
 	downloadlinkMixin := schema.DownloadLink{}.Mixin()
@@ -998,11 +998,11 @@ func init() {
 	// downloadlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	downloadlink.UpdateDefaultUpdatedAt = downloadlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// downloadlinkDescTokenHash is the schema descriptor for token_hash field.
-	downloadlinkDescTokenHash := downloadlinkFields[2].Descriptor()
+	downloadlinkDescTokenHash := downloadlinkFields[1].Descriptor()
 	// downloadlink.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	downloadlink.TokenHashValidator = downloadlinkDescTokenHash.Validators[0].(func(string) error)
 	// downloadlinkDescSessionHash is the schema descriptor for session_hash field.
-	downloadlinkDescSessionHash := downloadlinkFields[3].Descriptor()
+	downloadlinkDescSessionHash := downloadlinkFields[2].Descriptor()
 	// downloadlink.SessionHashValidator is a validator for the "session_hash" field. It is called by the builders before save.
 	downloadlink.SessionHashValidator = downloadlinkDescSessionHash.Validators[0].(func(string) error)
 	emailchangerecoveryMixin := schema.EmailChangeRecovery{}.Mixin()
@@ -1044,19 +1044,19 @@ func init() {
 	// emailtemplate.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	emailtemplate.RevisionValidator = emailtemplateDescRevision.Validators[0].(func(int64) error)
 	// emailtemplateDescName is the schema descriptor for name field.
-	emailtemplateDescName := emailtemplateFields[1].Descriptor()
+	emailtemplateDescName := emailtemplateFields[0].Descriptor()
 	// emailtemplate.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	emailtemplate.NameValidator = emailtemplateDescName.Validators[0].(func(string) error)
 	// emailtemplateDescSubject is the schema descriptor for subject field.
-	emailtemplateDescSubject := emailtemplateFields[3].Descriptor()
+	emailtemplateDescSubject := emailtemplateFields[2].Descriptor()
 	// emailtemplate.DefaultSubject holds the default value on creation for the subject field.
 	emailtemplate.DefaultSubject = emailtemplateDescSubject.Default.(string)
 	// emailtemplateDescPreviewText is the schema descriptor for preview_text field.
-	emailtemplateDescPreviewText := emailtemplateFields[4].Descriptor()
+	emailtemplateDescPreviewText := emailtemplateFields[3].Descriptor()
 	// emailtemplate.DefaultPreviewText holds the default value on creation for the preview_text field.
 	emailtemplate.DefaultPreviewText = emailtemplateDescPreviewText.Default.(string)
 	// emailtemplateDescBody is the schema descriptor for body field.
-	emailtemplateDescBody := emailtemplateFields[6].Descriptor()
+	emailtemplateDescBody := emailtemplateFields[5].Descriptor()
 	// emailtemplate.DefaultBody holds the default value on creation for the body field.
 	emailtemplate.DefaultBody = emailtemplateDescBody.Default.(string)
 	emailtemplateauthorMixin := schema.EmailTemplateAuthor{}.Mixin()
@@ -1105,7 +1105,7 @@ func init() {
 	// engagementtrackingconsent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	engagementtrackingconsent.UpdateDefaultUpdatedAt = engagementtrackingconsentDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// engagementtrackingconsentDescDestination is the schema descriptor for destination field.
-	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[2].Descriptor()
+	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[1].Descriptor()
 	// engagementtrackingconsent.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	engagementtrackingconsent.DestinationValidator = engagementtrackingconsentDescDestination.Validators[0].(func(string) error)
 	eventMixin := schema.Event{}.Mixin()
@@ -1124,47 +1124,47 @@ func init() {
 	// event.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	event.UpdateDefaultUpdatedAt = eventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventDescAction is the schema descriptor for action field.
-	eventDescAction := eventFields[9].Descriptor()
+	eventDescAction := eventFields[8].Descriptor()
 	// event.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	event.ActionValidator = eventDescAction.Validators[0].(func(string) error)
 	// eventDescOccurredAt is the schema descriptor for occurred_at field.
-	eventDescOccurredAt := eventFields[11].Descriptor()
+	eventDescOccurredAt := eventFields[10].Descriptor()
 	// event.DefaultOccurredAt holds the default value on creation for the occurred_at field.
 	event.DefaultOccurredAt = eventDescOccurredAt.Default.(func() time.Time)
 	// eventDescEmailInComplaintRate is the schema descriptor for email_in_complaint_rate field.
-	eventDescEmailInComplaintRate := eventFields[13].Descriptor()
+	eventDescEmailInComplaintRate := eventFields[12].Descriptor()
 	// event.DefaultEmailInComplaintRate holds the default value on creation for the email_in_complaint_rate field.
 	event.DefaultEmailInComplaintRate = eventDescEmailInComplaintRate.Default.(bool)
 	// eventDescMachine is the schema descriptor for machine field.
-	eventDescMachine := eventFields[14].Descriptor()
+	eventDescMachine := eventFields[13].Descriptor()
 	// event.DefaultMachine holds the default value on creation for the machine field.
 	event.DefaultMachine = eventDescMachine.Default.(bool)
 	// eventDescCaptured is the schema descriptor for captured field.
-	eventDescCaptured := eventFields[15].Descriptor()
+	eventDescCaptured := eventFields[14].Descriptor()
 	// event.DefaultCaptured holds the default value on creation for the captured field.
 	event.DefaultCaptured = eventDescCaptured.Default.(bool)
 	// eventDescBackfill is the schema descriptor for backfill field.
-	eventDescBackfill := eventFields[21].Descriptor()
+	eventDescBackfill := eventFields[20].Descriptor()
 	// event.DefaultBackfill holds the default value on creation for the backfill field.
 	event.DefaultBackfill = eventDescBackfill.Default.(bool)
 	// eventDescSendLocked is the schema descriptor for send_locked field.
-	eventDescSendLocked := eventFields[22].Descriptor()
+	eventDescSendLocked := eventFields[21].Descriptor()
 	// event.DefaultSendLocked holds the default value on creation for the send_locked field.
 	event.DefaultSendLocked = eventDescSendLocked.Default.(bool)
 	// eventDescLinkedOnRecording is the schema descriptor for linked_on_recording field.
-	eventDescLinkedOnRecording := eventFields[23].Descriptor()
+	eventDescLinkedOnRecording := eventFields[22].Descriptor()
 	// event.DefaultLinkedOnRecording holds the default value on creation for the linked_on_recording field.
 	event.DefaultLinkedOnRecording = eventDescLinkedOnRecording.Default.(bool)
 	// eventDescReactionSuppressed is the schema descriptor for reaction_suppressed field.
-	eventDescReactionSuppressed := eventFields[24].Descriptor()
+	eventDescReactionSuppressed := eventFields[23].Descriptor()
 	// event.DefaultReactionSuppressed holds the default value on creation for the reaction_suppressed field.
 	event.DefaultReactionSuppressed = eventDescReactionSuppressed.Default.(bool)
 	// eventDescAnonymized is the schema descriptor for anonymized field.
-	eventDescAnonymized := eventFields[25].Descriptor()
+	eventDescAnonymized := eventFields[24].Descriptor()
 	// event.DefaultAnonymized holds the default value on creation for the anonymized field.
 	event.DefaultAnonymized = eventDescAnonymized.Default.(bool)
 	// eventDescRuleCaused is the schema descriptor for rule_caused field.
-	eventDescRuleCaused := eventFields[26].Descriptor()
+	eventDescRuleCaused := eventFields[25].Descriptor()
 	// event.DefaultRuleCaused holds the default value on creation for the rule_caused field.
 	event.DefaultRuleCaused = eventDescRuleCaused.Default.(bool)
 	eventjournalentryMixin := schema.EventJournalEntry{}.Mixin()
@@ -1183,15 +1183,15 @@ func init() {
 	// eventjournalentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventjournalentry.UpdateDefaultUpdatedAt = eventjournalentryDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventjournalentryDescEventID is the schema descriptor for event_id field.
-	eventjournalentryDescEventID := eventjournalentryFields[1].Descriptor()
+	eventjournalentryDescEventID := eventjournalentryFields[0].Descriptor()
 	// eventjournalentry.EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
 	eventjournalentry.EventIDValidator = eventjournalentryDescEventID.Validators[0].(func(string) error)
 	// eventjournalentryDescName is the schema descriptor for name field.
-	eventjournalentryDescName := eventjournalentryFields[2].Descriptor()
+	eventjournalentryDescName := eventjournalentryFields[1].Descriptor()
 	// eventjournalentry.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	eventjournalentry.NameValidator = eventjournalentryDescName.Validators[0].(func(string) error)
 	// eventjournalentryDescVersion is the schema descriptor for version field.
-	eventjournalentryDescVersion := eventjournalentryFields[3].Descriptor()
+	eventjournalentryDescVersion := eventjournalentryFields[2].Descriptor()
 	// eventjournalentry.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	eventjournalentry.VersionValidator = eventjournalentryDescVersion.Validators[0].(func(int) error)
 	eventreceiptMixin := schema.EventReceipt{}.Mixin()
@@ -1210,7 +1210,7 @@ func init() {
 	// eventreceipt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventreceipt.UpdateDefaultUpdatedAt = eventreceiptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventreceiptDescReceiptKey is the schema descriptor for receipt_key field.
-	eventreceiptDescReceiptKey := eventreceiptFields[1].Descriptor()
+	eventreceiptDescReceiptKey := eventreceiptFields[0].Descriptor()
 	// eventreceipt.ReceiptKeyValidator is a validator for the "receipt_key" field. It is called by the builders before save.
 	eventreceipt.ReceiptKeyValidator = eventreceiptDescReceiptKey.Validators[0].(func(string) error)
 	eventsourceMixin := schema.EventSource{}.Mixin()
@@ -1229,7 +1229,7 @@ func init() {
 	// eventsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventsource.UpdateDefaultUpdatedAt = eventsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventsourceDescPlatform is the schema descriptor for platform field.
-	eventsourceDescPlatform := eventsourceFields[1].Descriptor()
+	eventsourceDescPlatform := eventsourceFields[0].Descriptor()
 	// eventsource.PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
 	eventsource.PlatformValidator = eventsourceDescPlatform.Validators[0].(func(string) error)
 	eventsourceidentifyMixin := schema.EventSourceIdentify{}.Mixin()
@@ -1263,7 +1263,7 @@ func init() {
 	// eventsourceinput.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventsourceinput.UpdateDefaultUpdatedAt = eventsourceinputDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventsourceinputDescName is the schema descriptor for name field.
-	eventsourceinputDescName := eventsourceinputFields[2].Descriptor()
+	eventsourceinputDescName := eventsourceinputFields[1].Descriptor()
 	// eventsourceinput.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	eventsourceinput.NameValidator = eventsourceinputDescName.Validators[0].(func(string) error)
 	eventsourcekeyMixin := schema.EventSourceKey{}.Mixin()
@@ -1282,11 +1282,11 @@ func init() {
 	// eventsourcekey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	eventsourcekey.UpdateDefaultUpdatedAt = eventsourcekeyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// eventsourcekeyDescPrefix is the schema descriptor for prefix field.
-	eventsourcekeyDescPrefix := eventsourcekeyFields[2].Descriptor()
+	eventsourcekeyDescPrefix := eventsourcekeyFields[1].Descriptor()
 	// eventsourcekey.PrefixValidator is a validator for the "prefix" field. It is called by the builders before save.
 	eventsourcekey.PrefixValidator = eventsourcekeyDescPrefix.Validators[0].(func(string) error)
 	// eventsourcekeyDescHash is the schema descriptor for hash field.
-	eventsourcekeyDescHash := eventsourcekeyFields[3].Descriptor()
+	eventsourcekeyDescHash := eventsourcekeyFields[2].Descriptor()
 	// eventsourcekey.HashValidator is a validator for the "hash" field. It is called by the builders before save.
 	eventsourcekey.HashValidator = eventsourcekeyDescHash.Validators[0].(func(string) error)
 	frequencycapMixin := schema.FrequencyCap{}.Mixin()
@@ -1320,7 +1320,7 @@ func init() {
 	// frequencycount.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	frequencycount.UpdateDefaultUpdatedAt = frequencycountDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// frequencycountDescDestination is the schema descriptor for destination field.
-	frequencycountDescDestination := frequencycountFields[3].Descriptor()
+	frequencycountDescDestination := frequencycountFields[2].Descriptor()
 	// frequencycount.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	frequencycount.DestinationValidator = frequencycountDescDestination.Validators[0].(func(string) error)
 	heldordereventMixin := schema.HeldOrderEvent{}.Mixin()
@@ -1339,19 +1339,19 @@ func init() {
 	// heldorderevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	heldorderevent.UpdateDefaultUpdatedAt = heldordereventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// heldordereventDescOrderID is the schema descriptor for order_id field.
-	heldordereventDescOrderID := heldordereventFields[1].Descriptor()
+	heldordereventDescOrderID := heldordereventFields[0].Descriptor()
 	// heldorderevent.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	heldorderevent.OrderIDValidator = heldordereventDescOrderID.Validators[0].(func(string) error)
 	// heldordereventDescOriginKey is the schema descriptor for origin_key field.
-	heldordereventDescOriginKey := heldordereventFields[2].Descriptor()
+	heldordereventDescOriginKey := heldordereventFields[1].Descriptor()
 	// heldorderevent.DefaultOriginKey holds the default value on creation for the origin_key field.
 	heldorderevent.DefaultOriginKey = heldordereventDescOriginKey.Default.(string)
 	// heldordereventDescEventID is the schema descriptor for event_id field.
-	heldordereventDescEventID := heldordereventFields[5].Descriptor()
+	heldordereventDescEventID := heldordereventFields[4].Descriptor()
 	// heldorderevent.EventIDValidator is a validator for the "event_id" field. It is called by the builders before save.
 	heldorderevent.EventIDValidator = heldordereventDescEventID.Validators[0].(func(string) error)
 	// heldordereventDescSubmicroNanos is the schema descriptor for submicro_nanos field.
-	heldordereventDescSubmicroNanos := heldordereventFields[7].Descriptor()
+	heldordereventDescSubmicroNanos := heldordereventFields[6].Descriptor()
 	// heldorderevent.DefaultSubmicroNanos holds the default value on creation for the submicro_nanos field.
 	heldorderevent.DefaultSubmicroNanos = heldordereventDescSubmicroNanos.Default.(int16)
 	holdMixin := schema.Hold{}.Mixin()
@@ -1370,19 +1370,19 @@ func init() {
 	// hold.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	hold.UpdateDefaultUpdatedAt = holdDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// holdDescKey is the schema descriptor for key field.
-	holdDescKey := holdFields[1].Descriptor()
+	holdDescKey := holdFields[0].Descriptor()
 	// hold.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	hold.KeyValidator = holdDescKey.Validators[0].(func(string) error)
 	// holdDescReasonCode is the schema descriptor for reason_code field.
-	holdDescReasonCode := holdFields[2].Descriptor()
+	holdDescReasonCode := holdFields[1].Descriptor()
 	// hold.ReasonCodeValidator is a validator for the "reason_code" field. It is called by the builders before save.
 	hold.ReasonCodeValidator = holdDescReasonCode.Validators[0].(func(string) error)
 	// holdDescMessage is the schema descriptor for message field.
-	holdDescMessage := holdFields[3].Descriptor()
+	holdDescMessage := holdFields[2].Descriptor()
 	// hold.MessageValidator is a validator for the "message" field. It is called by the builders before save.
 	hold.MessageValidator = holdDescMessage.Validators[0].(func(string) error)
 	// holdDescSetBy is the schema descriptor for set_by field.
-	holdDescSetBy := holdFields[8].Descriptor()
+	holdDescSetBy := holdFields[7].Descriptor()
 	// hold.SetByValidator is a validator for the "set_by" field. It is called by the builders before save.
 	hold.SetByValidator = holdDescSetBy.Validators[0].(func(string) error)
 	idempotencykeyMixin := schema.IdempotencyKey{}.Mixin()
@@ -1401,21 +1401,21 @@ func init() {
 	// idempotencykey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	idempotencykey.UpdateDefaultUpdatedAt = idempotencykeyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// idempotencykeyDescKey is the schema descriptor for key field.
-	idempotencykeyDescKey := idempotencykeyFields[2].Descriptor()
+	idempotencykeyDescKey := idempotencykeyFields[1].Descriptor()
 	// idempotencykey.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	idempotencykey.KeyValidator = idempotencykeyDescKey.Validators[0].(func(string) error)
 	// idempotencykeyDescRequestHash is the schema descriptor for request_hash field.
-	idempotencykeyDescRequestHash := idempotencykeyFields[3].Descriptor()
+	idempotencykeyDescRequestHash := idempotencykeyFields[2].Descriptor()
 	// idempotencykey.RequestHashValidator is a validator for the "request_hash" field. It is called by the builders before save.
 	idempotencykey.RequestHashValidator = idempotencykeyDescRequestHash.Validators[0].(func(string) error)
 	// idempotencykeyDescGeneration is the schema descriptor for generation field.
-	idempotencykeyDescGeneration := idempotencykeyFields[4].Descriptor()
+	idempotencykeyDescGeneration := idempotencykeyFields[3].Descriptor()
 	// idempotencykey.DefaultGeneration holds the default value on creation for the generation field.
 	idempotencykey.DefaultGeneration = idempotencykeyDescGeneration.Default.(int)
 	// idempotencykey.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
 	idempotencykey.GenerationValidator = idempotencykeyDescGeneration.Validators[0].(func(int) error)
 	// idempotencykeyDescLeasedAt is the schema descriptor for leased_at field.
-	idempotencykeyDescLeasedAt := idempotencykeyFields[5].Descriptor()
+	idempotencykeyDescLeasedAt := idempotencykeyFields[4].Descriptor()
 	// idempotencykey.DefaultLeasedAt holds the default value on creation for the leased_at field.
 	idempotencykey.DefaultLeasedAt = idempotencykeyDescLeasedAt.Default.(func() time.Time)
 	identitysecretMixin := schema.IdentitySecret{}.Mixin()
@@ -1464,7 +1464,7 @@ func init() {
 	// instanceauditentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	instanceauditentry.UpdateDefaultUpdatedAt = instanceauditentryDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// instanceauditentryDescAction is the schema descriptor for action field.
-	instanceauditentryDescAction := instanceauditentryFields[2].Descriptor()
+	instanceauditentryDescAction := instanceauditentryFields[1].Descriptor()
 	// instanceauditentry.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	instanceauditentry.ActionValidator = instanceauditentryDescAction.Validators[0].(func(string) error)
 	instancestateMixin := schema.InstanceState{}.Mixin()
@@ -1483,7 +1483,7 @@ func init() {
 	// instancestate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	instancestate.UpdateDefaultUpdatedAt = instancestateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// instancestateDescInstanceID is the schema descriptor for instance_id field.
-	instancestateDescInstanceID := instancestateFields[2].Descriptor()
+	instancestateDescInstanceID := instancestateFields[1].Descriptor()
 	// instancestate.DefaultInstanceID holds the default value on creation for the instance_id field.
 	instancestate.DefaultInstanceID = instancestateDescInstanceID.Default.(func() string)
 	integrationMixin := schema.Integration{}.Mixin()
@@ -1510,15 +1510,15 @@ func init() {
 	// integration.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	integration.RevisionValidator = integrationDescRevision.Validators[0].(func(int64) error)
 	// integrationDescName is the schema descriptor for name field.
-	integrationDescName := integrationFields[1].Descriptor()
+	integrationDescName := integrationFields[0].Descriptor()
 	// integration.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	integration.NameValidator = integrationDescName.Validators[0].(func(string) error)
 	// integrationDescIngestKey is the schema descriptor for ingest_key field.
-	integrationDescIngestKey := integrationFields[7].Descriptor()
+	integrationDescIngestKey := integrationFields[6].Descriptor()
 	// integration.IngestKeyValidator is a validator for the "ingest_key" field. It is called by the builders before save.
 	integration.IngestKeyValidator = integrationDescIngestKey.Validators[0].(func(string) error)
 	// integrationDescIsDefault is the schema descriptor for is_default field.
-	integrationDescIsDefault := integrationFields[9].Descriptor()
+	integrationDescIsDefault := integrationFields[8].Descriptor()
 	// integration.DefaultIsDefault holds the default value on creation for the is_default field.
 	integration.DefaultIsDefault = integrationDescIsDefault.Default.(bool)
 	integrationkeyrotationMixin := schema.IntegrationKeyRotation{}.Mixin()
@@ -1537,7 +1537,7 @@ func init() {
 	// integrationkeyrotation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	integrationkeyrotation.UpdateDefaultUpdatedAt = integrationkeyrotationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// integrationkeyrotationDescPreviousIngestKey is the schema descriptor for previous_ingest_key field.
-	integrationkeyrotationDescPreviousIngestKey := integrationkeyrotationFields[2].Descriptor()
+	integrationkeyrotationDescPreviousIngestKey := integrationkeyrotationFields[1].Descriptor()
 	// integrationkeyrotation.PreviousIngestKeyValidator is a validator for the "previous_ingest_key" field. It is called by the builders before save.
 	integrationkeyrotation.PreviousIngestKeyValidator = integrationkeyrotationDescPreviousIngestKey.Validators[0].(func(string) error)
 	integrationproviderstateMixin := schema.IntegrationProviderState{}.Mixin()
@@ -1571,11 +1571,11 @@ func init() {
 	// invitation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	invitation.UpdateDefaultUpdatedAt = invitationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// invitationDescEmail is the schema descriptor for email field.
-	invitationDescEmail := invitationFields[1].Descriptor()
+	invitationDescEmail := invitationFields[0].Descriptor()
 	// invitation.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	invitation.EmailValidator = invitationDescEmail.Validators[0].(func(string) error)
 	// invitationDescTokenHash is the schema descriptor for token_hash field.
-	invitationDescTokenHash := invitationFields[3].Descriptor()
+	invitationDescTokenHash := invitationFields[2].Descriptor()
 	// invitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	invitation.TokenHashValidator = invitationDescTokenHash.Validators[0].(func(string) error)
 	invitationissueMixin := schema.InvitationIssue{}.Mixin()
@@ -1609,11 +1609,11 @@ func init() {
 	// joindomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	joindomain.UpdateDefaultUpdatedAt = joindomainDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// joindomainDescDomain is the schema descriptor for domain field.
-	joindomainDescDomain := joindomainFields[1].Descriptor()
+	joindomainDescDomain := joindomainFields[0].Descriptor()
 	// joindomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
 	joindomain.DomainValidator = joindomainDescDomain.Validators[0].(func(string) error)
 	// joindomainDescToken is the schema descriptor for token field.
-	joindomainDescToken := joindomainFields[2].Descriptor()
+	joindomainDescToken := joindomainFields[1].Descriptor()
 	// joindomain.TokenValidator is a validator for the "token" field. It is called by the builders before save.
 	joindomain.TokenValidator = joindomainDescToken.Validators[0].(func(string) error)
 	joinlinkMixin := schema.JoinLink{}.Mixin()
@@ -1632,7 +1632,7 @@ func init() {
 	// joinlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	joinlink.UpdateDefaultUpdatedAt = joinlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// joinlinkDescTokenHash is the schema descriptor for token_hash field.
-	joinlinkDescTokenHash := joinlinkFields[2].Descriptor()
+	joinlinkDescTokenHash := joinlinkFields[1].Descriptor()
 	// joinlink.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	joinlink.TokenHashValidator = joinlinkDescTokenHash.Validators[0].(func(string) error)
 	knownhostMixin := schema.KnownHost{}.Mixin()
@@ -1651,7 +1651,7 @@ func init() {
 	// knownhost.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	knownhost.UpdateDefaultUpdatedAt = knownhostDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// knownhostDescHost is the schema descriptor for host field.
-	knownhostDescHost := knownhostFields[1].Descriptor()
+	knownhostDescHost := knownhostFields[0].Descriptor()
 	// knownhost.HostValidator is a validator for the "host" field. It is called by the builders before save.
 	knownhost.HostValidator = knownhostDescHost.Validators[0].(func(string) error)
 	legaldocumentdraftMixin := schema.LegalDocumentDraft{}.Mixin()
@@ -1685,7 +1685,7 @@ func init() {
 	// legaldocumentversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	legaldocumentversion.UpdateDefaultUpdatedAt = legaldocumentversionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// legaldocumentversionDescLabel is the schema descriptor for label field.
-	legaldocumentversionDescLabel := legaldocumentversionFields[2].Descriptor()
+	legaldocumentversionDescLabel := legaldocumentversionFields[1].Descriptor()
 	// legaldocumentversion.LabelValidator is a validator for the "label" field. It is called by the builders before save.
 	legaldocumentversion.LabelValidator = func() func(string) error {
 		validators := legaldocumentversionDescLabel.Validators
@@ -1748,11 +1748,11 @@ func init() {
 	// oauthclient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	oauthclient.UpdateDefaultUpdatedAt = oauthclientDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// oauthclientDescClientID is the schema descriptor for client_id field.
-	oauthclientDescClientID := oauthclientFields[1].Descriptor()
+	oauthclientDescClientID := oauthclientFields[0].Descriptor()
 	// oauthclient.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
 	oauthclient.ClientIDValidator = oauthclientDescClientID.Validators[0].(func(string) error)
 	// oauthclientDescName is the schema descriptor for name field.
-	oauthclientDescName := oauthclientFields[2].Descriptor()
+	oauthclientDescName := oauthclientFields[1].Descriptor()
 	// oauthclient.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	oauthclient.NameValidator = oauthclientDescName.Validators[0].(func(string) error)
 	oauthcodeMixin := schema.OAuthCode{}.Mixin()
@@ -1771,19 +1771,19 @@ func init() {
 	// oauthcode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	oauthcode.UpdateDefaultUpdatedAt = oauthcodeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// oauthcodeDescCodeHash is the schema descriptor for code_hash field.
-	oauthcodeDescCodeHash := oauthcodeFields[1].Descriptor()
+	oauthcodeDescCodeHash := oauthcodeFields[0].Descriptor()
 	// oauthcode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
 	oauthcode.CodeHashValidator = oauthcodeDescCodeHash.Validators[0].(func(string) error)
 	// oauthcodeDescRedirectURI is the schema descriptor for redirect_uri field.
-	oauthcodeDescRedirectURI := oauthcodeFields[2].Descriptor()
+	oauthcodeDescRedirectURI := oauthcodeFields[1].Descriptor()
 	// oauthcode.RedirectURIValidator is a validator for the "redirect_uri" field. It is called by the builders before save.
 	oauthcode.RedirectURIValidator = oauthcodeDescRedirectURI.Validators[0].(func(string) error)
 	// oauthcodeDescCodeChallenge is the schema descriptor for code_challenge field.
-	oauthcodeDescCodeChallenge := oauthcodeFields[3].Descriptor()
+	oauthcodeDescCodeChallenge := oauthcodeFields[2].Descriptor()
 	// oauthcode.CodeChallengeValidator is a validator for the "code_challenge" field. It is called by the builders before save.
 	oauthcode.CodeChallengeValidator = oauthcodeDescCodeChallenge.Validators[0].(func(string) error)
 	// oauthcodeDescScopes is the schema descriptor for scopes field.
-	oauthcodeDescScopes := oauthcodeFields[4].Descriptor()
+	oauthcodeDescScopes := oauthcodeFields[3].Descriptor()
 	// oauthcode.DefaultScopes holds the default value on creation for the scopes field.
 	oauthcode.DefaultScopes = oauthcodeDescScopes.Default.([]string)
 	oauthrefreshtokenMixin := schema.OAuthRefreshToken{}.Mixin()
@@ -1802,7 +1802,7 @@ func init() {
 	// oauthrefreshtoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	oauthrefreshtoken.UpdateDefaultUpdatedAt = oauthrefreshtokenDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// oauthrefreshtokenDescTokenHash is the schema descriptor for token_hash field.
-	oauthrefreshtokenDescTokenHash := oauthrefreshtokenFields[1].Descriptor()
+	oauthrefreshtokenDescTokenHash := oauthrefreshtokenFields[0].Descriptor()
 	// oauthrefreshtoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	oauthrefreshtoken.TokenHashValidator = oauthrefreshtokenDescTokenHash.Validators[0].(func(string) error)
 	onsiteformMixin := schema.OnsiteForm{}.Mixin()
@@ -1829,7 +1829,7 @@ func init() {
 	// onsiteform.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	onsiteform.RevisionValidator = onsiteformDescRevision.Validators[0].(func(int64) error)
 	// onsiteformDescName is the schema descriptor for name field.
-	onsiteformDescName := onsiteformFields[1].Descriptor()
+	onsiteformDescName := onsiteformFields[0].Descriptor()
 	// onsiteform.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	onsiteform.NameValidator = onsiteformDescName.Validators[0].(func(string) error)
 	onsiteformauthorMixin := schema.OnsiteFormAuthor{}.Mixin()
@@ -1863,43 +1863,43 @@ func init() {
 	// onsiteformdailyfigures.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	onsiteformdailyfigures.UpdateDefaultUpdatedAt = onsiteformdailyfiguresDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// onsiteformdailyfiguresDescDay is the schema descriptor for day field.
-	onsiteformdailyfiguresDescDay := onsiteformdailyfiguresFields[3].Descriptor()
+	onsiteformdailyfiguresDescDay := onsiteformdailyfiguresFields[2].Descriptor()
 	// onsiteformdailyfigures.DayValidator is a validator for the "day" field. It is called by the builders before save.
 	onsiteformdailyfigures.DayValidator = onsiteformdailyfiguresDescDay.Validators[0].(func(string) error)
 	// onsiteformdailyfiguresDescViews is the schema descriptor for views field.
-	onsiteformdailyfiguresDescViews := onsiteformdailyfiguresFields[5].Descriptor()
+	onsiteformdailyfiguresDescViews := onsiteformdailyfiguresFields[4].Descriptor()
 	// onsiteformdailyfigures.DefaultViews holds the default value on creation for the views field.
 	onsiteformdailyfigures.DefaultViews = onsiteformdailyfiguresDescViews.Default.(int64)
 	// onsiteformdailyfigures.ViewsValidator is a validator for the "views" field. It is called by the builders before save.
 	onsiteformdailyfigures.ViewsValidator = onsiteformdailyfiguresDescViews.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescCloses is the schema descriptor for closes field.
-	onsiteformdailyfiguresDescCloses := onsiteformdailyfiguresFields[6].Descriptor()
+	onsiteformdailyfiguresDescCloses := onsiteformdailyfiguresFields[5].Descriptor()
 	// onsiteformdailyfigures.DefaultCloses holds the default value on creation for the closes field.
 	onsiteformdailyfigures.DefaultCloses = onsiteformdailyfiguresDescCloses.Default.(int64)
 	// onsiteformdailyfigures.ClosesValidator is a validator for the "closes" field. It is called by the builders before save.
 	onsiteformdailyfigures.ClosesValidator = onsiteformdailyfiguresDescCloses.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescClicks is the schema descriptor for clicks field.
-	onsiteformdailyfiguresDescClicks := onsiteformdailyfiguresFields[7].Descriptor()
+	onsiteformdailyfiguresDescClicks := onsiteformdailyfiguresFields[6].Descriptor()
 	// onsiteformdailyfigures.DefaultClicks holds the default value on creation for the clicks field.
 	onsiteformdailyfigures.DefaultClicks = onsiteformdailyfiguresDescClicks.Default.(int64)
 	// onsiteformdailyfigures.ClicksValidator is a validator for the "clicks" field. It is called by the builders before save.
 	onsiteformdailyfigures.ClicksValidator = onsiteformdailyfiguresDescClicks.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescSubmits is the schema descriptor for submits field.
-	onsiteformdailyfiguresDescSubmits := onsiteformdailyfiguresFields[8].Descriptor()
+	onsiteformdailyfiguresDescSubmits := onsiteformdailyfiguresFields[7].Descriptor()
 	// onsiteformdailyfigures.SubmitsValidator is a validator for the "submits" field. It is called by the builders before save.
 	onsiteformdailyfigures.SubmitsValidator = onsiteformdailyfiguresDescSubmits.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescNewContacts is the schema descriptor for new_contacts field.
-	onsiteformdailyfiguresDescNewContacts := onsiteformdailyfiguresFields[9].Descriptor()
+	onsiteformdailyfiguresDescNewContacts := onsiteformdailyfiguresFields[8].Descriptor()
 	// onsiteformdailyfigures.NewContactsValidator is a validator for the "new_contacts" field. It is called by the builders before save.
 	onsiteformdailyfigures.NewContactsValidator = onsiteformdailyfiguresDescNewContacts.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescEmailConfirmations is the schema descriptor for email_confirmations field.
-	onsiteformdailyfiguresDescEmailConfirmations := onsiteformdailyfiguresFields[10].Descriptor()
+	onsiteformdailyfiguresDescEmailConfirmations := onsiteformdailyfiguresFields[9].Descriptor()
 	// onsiteformdailyfigures.DefaultEmailConfirmations holds the default value on creation for the email_confirmations field.
 	onsiteformdailyfigures.DefaultEmailConfirmations = onsiteformdailyfiguresDescEmailConfirmations.Default.(int64)
 	// onsiteformdailyfigures.EmailConfirmationsValidator is a validator for the "email_confirmations" field. It is called by the builders before save.
 	onsiteformdailyfigures.EmailConfirmationsValidator = onsiteformdailyfiguresDescEmailConfirmations.Validators[0].(func(int64) error)
 	// onsiteformdailyfiguresDescSpam is the schema descriptor for spam field.
-	onsiteformdailyfiguresDescSpam := onsiteformdailyfiguresFields[11].Descriptor()
+	onsiteformdailyfiguresDescSpam := onsiteformdailyfiguresFields[10].Descriptor()
 	// onsiteformdailyfigures.DefaultSpam holds the default value on creation for the spam field.
 	onsiteformdailyfigures.DefaultSpam = onsiteformdailyfiguresDescSpam.Default.(int64)
 	// onsiteformdailyfigures.SpamValidator is a validator for the "spam" field. It is called by the builders before save.
@@ -1926,7 +1926,7 @@ func init() {
 	// onsiteformversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	onsiteformversion.VersionValidator = onsiteformversionDescVersion.Validators[0].(func(int) error)
 	// onsiteformversionDescSegmentVersion is the schema descriptor for segment_version field.
-	onsiteformversionDescSegmentVersion := onsiteformversionFields[7].Descriptor()
+	onsiteformversionDescSegmentVersion := onsiteformversionFields[6].Descriptor()
 	// onsiteformversion.SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
 	onsiteformversion.SegmentVersionValidator = onsiteformversionDescSegmentVersion.Validators[0].(func(int64) error)
 	orderMixin := schema.Order{}.Mixin()
@@ -1945,15 +1945,15 @@ func init() {
 	// order.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	order.UpdateDefaultUpdatedAt = orderDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// orderDescOrderID is the schema descriptor for order_id field.
-	orderDescOrderID := orderFields[1].Descriptor()
+	orderDescOrderID := orderFields[0].Descriptor()
 	// order.OrderIDValidator is a validator for the "order_id" field. It is called by the builders before save.
 	order.OrderIDValidator = orderDescOrderID.Validators[0].(func(string) error)
 	// orderDescOriginKey is the schema descriptor for origin_key field.
-	orderDescOriginKey := orderFields[2].Descriptor()
+	orderDescOriginKey := orderFields[1].Descriptor()
 	// order.DefaultOriginKey holds the default value on creation for the origin_key field.
 	order.DefaultOriginKey = orderDescOriginKey.Default.(string)
 	// orderDescCurrency is the schema descriptor for currency field.
-	orderDescCurrency := orderFields[4].Descriptor()
+	orderDescCurrency := orderFields[3].Descriptor()
 	// order.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	order.CurrencyValidator = orderDescCurrency.Validators[0].(func(string) error)
 	orderfactMixin := schema.OrderFact{}.Mixin()
@@ -1972,27 +1972,27 @@ func init() {
 	// orderfact.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	orderfact.UpdateDefaultUpdatedAt = orderfactDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// orderfactDescVersion is the schema descriptor for version field.
-	orderfactDescVersion := orderfactFields[1].Descriptor()
+	orderfactDescVersion := orderfactFields[0].Descriptor()
 	// orderfact.DefaultVersion holds the default value on creation for the version field.
 	orderfact.DefaultVersion = orderfactDescVersion.Default.(int)
 	// orderfactDescOrderKey is the schema descriptor for order_key field.
-	orderfactDescOrderKey := orderfactFields[2].Descriptor()
+	orderfactDescOrderKey := orderfactFields[1].Descriptor()
 	// orderfact.OrderKeyValidator is a validator for the "order_key" field. It is called by the builders before save.
 	orderfact.OrderKeyValidator = orderfactDescOrderKey.Validators[0].(func(string) error)
 	// orderfactDescCurrency is the schema descriptor for currency field.
-	orderfactDescCurrency := orderfactFields[5].Descriptor()
+	orderfactDescCurrency := orderfactFields[4].Descriptor()
 	// orderfact.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	orderfact.CurrencyValidator = orderfactDescCurrency.Validators[0].(func(string) error)
 	// orderfactDescSubmicroNanos is the schema descriptor for submicro_nanos field.
-	orderfactDescSubmicroNanos := orderfactFields[7].Descriptor()
+	orderfactDescSubmicroNanos := orderfactFields[6].Descriptor()
 	// orderfact.DefaultSubmicroNanos holds the default value on creation for the submicro_nanos field.
 	orderfact.DefaultSubmicroNanos = orderfactDescSubmicroNanos.Default.(int16)
 	// orderfactDescEventKey is the schema descriptor for event_key field.
-	orderfactDescEventKey := orderfactFields[8].Descriptor()
+	orderfactDescEventKey := orderfactFields[7].Descriptor()
 	// orderfact.EventKeyValidator is a validator for the "event_key" field. It is called by the builders before save.
 	orderfact.EventKeyValidator = orderfactDescEventKey.Validators[0].(func(string) error)
 	// orderfactDescRefundKey is the schema descriptor for refund_key field.
-	orderfactDescRefundKey := orderfactFields[10].Descriptor()
+	orderfactDescRefundKey := orderfactFields[9].Descriptor()
 	// orderfact.RefundKeyValidator is a validator for the "refund_key" field. It is called by the builders before save.
 	orderfact.RefundKeyValidator = orderfactDescRefundKey.Validators[0].(func(string) error)
 	orderfactidentityMixin := schema.OrderFactIdentity{}.Mixin()
@@ -2011,15 +2011,15 @@ func init() {
 	// orderfactidentity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	orderfactidentity.UpdateDefaultUpdatedAt = orderfactidentityDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// orderfactidentityDescIdentityKey is the schema descriptor for identity_key field.
-	orderfactidentityDescIdentityKey := orderfactidentityFields[1].Descriptor()
+	orderfactidentityDescIdentityKey := orderfactidentityFields[0].Descriptor()
 	// orderfactidentity.IdentityKeyValidator is a validator for the "identity_key" field. It is called by the builders before save.
 	orderfactidentity.IdentityKeyValidator = orderfactidentityDescIdentityKey.Validators[0].(func(string) error)
 	// orderfactidentityDescFingerprint is the schema descriptor for fingerprint field.
-	orderfactidentityDescFingerprint := orderfactidentityFields[2].Descriptor()
+	orderfactidentityDescFingerprint := orderfactidentityFields[1].Descriptor()
 	// orderfactidentity.FingerprintValidator is a validator for the "fingerprint" field. It is called by the builders before save.
 	orderfactidentity.FingerprintValidator = orderfactidentityDescFingerprint.Validators[0].(func(string) error)
 	// orderfactidentityDescOccurrenceTime is the schema descriptor for occurrence_time field.
-	orderfactidentityDescOccurrenceTime := orderfactidentityFields[5].Descriptor()
+	orderfactidentityDescOccurrenceTime := orderfactidentityFields[4].Descriptor()
 	// orderfactidentity.OccurrenceTimeValidator is a validator for the "occurrence_time" field. It is called by the builders before save.
 	orderfactidentity.OccurrenceTimeValidator = orderfactidentityDescOccurrenceTime.Validators[0].(func(string) error)
 	ordermovementMixin := schema.OrderMovement{}.Mixin()
@@ -2038,7 +2038,7 @@ func init() {
 	// ordermovement.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	ordermovement.UpdateDefaultUpdatedAt = ordermovementDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// ordermovementDescCurrency is the schema descriptor for currency field.
-	ordermovementDescCurrency := ordermovementFields[3].Descriptor()
+	ordermovementDescCurrency := ordermovementFields[2].Descriptor()
 	// ordermovement.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	ordermovement.CurrencyValidator = ordermovementDescCurrency.Validators[0].(func(string) error)
 	outboundmessageMixin := schema.OutboundMessage{}.Mixin()
@@ -2057,29 +2057,29 @@ func init() {
 	// outboundmessage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	outboundmessage.UpdateDefaultUpdatedAt = outboundmessageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// outboundmessageDescIdempotencyKey is the schema descriptor for idempotency_key field.
-	outboundmessageDescIdempotencyKey := outboundmessageFields[2].Descriptor()
+	outboundmessageDescIdempotencyKey := outboundmessageFields[1].Descriptor()
 	// outboundmessage.IdempotencyKeyValidator is a validator for the "idempotency_key" field. It is called by the builders before save.
 	outboundmessage.IdempotencyKeyValidator = outboundmessageDescIdempotencyKey.Validators[0].(func(string) error)
 	// outboundmessageDescClaimedAt is the schema descriptor for claimed_at field.
-	outboundmessageDescClaimedAt := outboundmessageFields[16].Descriptor()
+	outboundmessageDescClaimedAt := outboundmessageFields[15].Descriptor()
 	// outboundmessage.DefaultClaimedAt holds the default value on creation for the claimed_at field.
 	outboundmessage.DefaultClaimedAt = outboundmessageDescClaimedAt.Default.(func() time.Time)
 	// outboundmessageDescAttempt is the schema descriptor for attempt field.
-	outboundmessageDescAttempt := outboundmessageFields[17].Descriptor()
+	outboundmessageDescAttempt := outboundmessageFields[16].Descriptor()
 	// outboundmessage.DefaultAttempt holds the default value on creation for the attempt field.
 	outboundmessage.DefaultAttempt = outboundmessageDescAttempt.Default.(int)
 	// outboundmessage.AttemptValidator is a validator for the "attempt" field. It is called by the builders before save.
 	outboundmessage.AttemptValidator = outboundmessageDescAttempt.Validators[0].(func(int) error)
 	// outboundmessageDescCaptured is the schema descriptor for captured field.
-	outboundmessageDescCaptured := outboundmessageFields[31].Descriptor()
+	outboundmessageDescCaptured := outboundmessageFields[30].Descriptor()
 	// outboundmessage.DefaultCaptured holds the default value on creation for the captured field.
 	outboundmessage.DefaultCaptured = outboundmessageDescCaptured.Default.(bool)
 	// outboundmessageDescTracked is the schema descriptor for tracked field.
-	outboundmessageDescTracked := outboundmessageFields[32].Descriptor()
+	outboundmessageDescTracked := outboundmessageFields[31].Descriptor()
 	// outboundmessage.DefaultTracked holds the default value on creation for the tracked field.
 	outboundmessage.DefaultTracked = outboundmessageDescTracked.Default.(bool)
 	// outboundmessageDescAcceptedConnectionManaged is the schema descriptor for accepted_connection_managed field.
-	outboundmessageDescAcceptedConnectionManaged := outboundmessageFields[45].Descriptor()
+	outboundmessageDescAcceptedConnectionManaged := outboundmessageFields[44].Descriptor()
 	// outboundmessage.DefaultAcceptedConnectionManaged holds the default value on creation for the accepted_connection_managed field.
 	outboundmessage.DefaultAcceptedConnectionManaged = outboundmessageDescAcceptedConnectionManaged.Default.(bool)
 	passkeyMixin := schema.Passkey{}.Mixin()
@@ -2098,19 +2098,19 @@ func init() {
 	// passkey.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	passkey.UpdateDefaultUpdatedAt = passkeyDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// passkeyDescCredentialID is the schema descriptor for credential_id field.
-	passkeyDescCredentialID := passkeyFields[2].Descriptor()
+	passkeyDescCredentialID := passkeyFields[1].Descriptor()
 	// passkey.CredentialIDValidator is a validator for the "credential_id" field. It is called by the builders before save.
 	passkey.CredentialIDValidator = passkeyDescCredentialID.Validators[0].(func([]byte) error)
 	// passkeyDescPublicKey is the schema descriptor for public_key field.
-	passkeyDescPublicKey := passkeyFields[3].Descriptor()
+	passkeyDescPublicKey := passkeyFields[2].Descriptor()
 	// passkey.PublicKeyValidator is a validator for the "public_key" field. It is called by the builders before save.
 	passkey.PublicKeyValidator = passkeyDescPublicKey.Validators[0].(func([]byte) error)
 	// passkeyDescSignCount is the schema descriptor for sign_count field.
-	passkeyDescSignCount := passkeyFields[4].Descriptor()
+	passkeyDescSignCount := passkeyFields[3].Descriptor()
 	// passkey.DefaultSignCount holds the default value on creation for the sign_count field.
 	passkey.DefaultSignCount = passkeyDescSignCount.Default.(int64)
 	// passkeyDescName is the schema descriptor for name field.
-	passkeyDescName := passkeyFields[10].Descriptor()
+	passkeyDescName := passkeyFields[9].Descriptor()
 	// passkey.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	passkey.NameValidator = passkeyDescName.Validators[0].(func(string) error)
 	passkeychallengeMixin := schema.PasskeyChallenge{}.Mixin()
@@ -2129,7 +2129,7 @@ func init() {
 	// passkeychallenge.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	passkeychallenge.UpdateDefaultUpdatedAt = passkeychallengeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// passkeychallengeDescChallenge is the schema descriptor for challenge field.
-	passkeychallengeDescChallenge := passkeychallengeFields[1].Descriptor()
+	passkeychallengeDescChallenge := passkeychallengeFields[0].Descriptor()
 	// passkeychallenge.ChallengeValidator is a validator for the "challenge" field. It is called by the builders before save.
 	passkeychallenge.ChallengeValidator = passkeychallengeDescChallenge.Validators[0].(func(string) error)
 	pendingsignupMixin := schema.PendingSignup{}.Mixin()
@@ -2148,19 +2148,19 @@ func init() {
 	// pendingsignup.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	pendingsignup.UpdateDefaultUpdatedAt = pendingsignupDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// pendingsignupDescProvider is the schema descriptor for provider field.
-	pendingsignupDescProvider := pendingsignupFields[1].Descriptor()
+	pendingsignupDescProvider := pendingsignupFields[0].Descriptor()
 	// pendingsignup.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
 	pendingsignup.ProviderValidator = pendingsignupDescProvider.Validators[0].(func(string) error)
 	// pendingsignupDescSubject is the schema descriptor for subject field.
-	pendingsignupDescSubject := pendingsignupFields[2].Descriptor()
+	pendingsignupDescSubject := pendingsignupFields[1].Descriptor()
 	// pendingsignup.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	pendingsignup.SubjectValidator = pendingsignupDescSubject.Validators[0].(func(string) error)
 	// pendingsignupDescEmail is the schema descriptor for email field.
-	pendingsignupDescEmail := pendingsignupFields[3].Descriptor()
+	pendingsignupDescEmail := pendingsignupFields[2].Descriptor()
 	// pendingsignup.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	pendingsignup.EmailValidator = pendingsignupDescEmail.Validators[0].(func(string) error)
 	// pendingsignupDescName is the schema descriptor for name field.
-	pendingsignupDescName := pendingsignupFields[4].Descriptor()
+	pendingsignupDescName := pendingsignupFields[3].Descriptor()
 	// pendingsignup.DefaultName holds the default value on creation for the name field.
 	pendingsignup.DefaultName = pendingsignupDescName.Default.(string)
 	privaterelayrangeMixin := schema.PrivateRelayRange{}.Mixin()
@@ -2179,7 +2179,7 @@ func init() {
 	// privaterelayrange.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	privaterelayrange.UpdateDefaultUpdatedAt = privaterelayrangeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// privaterelayrangeDescCidr is the schema descriptor for cidr field.
-	privaterelayrangeDescCidr := privaterelayrangeFields[1].Descriptor()
+	privaterelayrangeDescCidr := privaterelayrangeFields[0].Descriptor()
 	// privaterelayrange.CidrValidator is a validator for the "cidr" field. It is called by the builders before save.
 	privaterelayrange.CidrValidator = privaterelayrangeDescCidr.Validators[0].(func(string) error)
 	provideroauthattemptMixin := schema.ProviderOAuthAttempt{}.Mixin()
@@ -2198,15 +2198,15 @@ func init() {
 	// provideroauthattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	provideroauthattempt.UpdateDefaultUpdatedAt = provideroauthattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// provideroauthattemptDescStateHash is the schema descriptor for state_hash field.
-	provideroauthattemptDescStateHash := provideroauthattemptFields[1].Descriptor()
+	provideroauthattemptDescStateHash := provideroauthattemptFields[0].Descriptor()
 	// provideroauthattempt.StateHashValidator is a validator for the "state_hash" field. It is called by the builders before save.
 	provideroauthattempt.StateHashValidator = provideroauthattemptDescStateHash.Validators[0].(func(string) error)
 	// provideroauthattemptDescActorID is the schema descriptor for actor_id field.
-	provideroauthattemptDescActorID := provideroauthattemptFields[2].Descriptor()
+	provideroauthattemptDescActorID := provideroauthattemptFields[1].Descriptor()
 	// provideroauthattempt.ActorIDValidator is a validator for the "actor_id" field. It is called by the builders before save.
 	provideroauthattempt.ActorIDValidator = provideroauthattemptDescActorID.Validators[0].(func(string) error)
 	// provideroauthattemptDescPayloadEncrypted is the schema descriptor for payload_encrypted field.
-	provideroauthattemptDescPayloadEncrypted := provideroauthattemptFields[3].Descriptor()
+	provideroauthattemptDescPayloadEncrypted := provideroauthattemptFields[2].Descriptor()
 	// provideroauthattempt.PayloadEncryptedValidator is a validator for the "payload_encrypted" field. It is called by the builders before save.
 	provideroauthattempt.PayloadEncryptedValidator = provideroauthattemptDescPayloadEncrypted.Validators[0].(func(string) error)
 	recipientdomainMixin := schema.RecipientDomain{}.Mixin()
@@ -2225,7 +2225,7 @@ func init() {
 	// recipientdomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	recipientdomain.UpdateDefaultUpdatedAt = recipientdomainDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// recipientdomainDescDomain is the schema descriptor for domain field.
-	recipientdomainDescDomain := recipientdomainFields[1].Descriptor()
+	recipientdomainDescDomain := recipientdomainFields[0].Descriptor()
 	// recipientdomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
 	recipientdomain.DomainValidator = recipientdomainDescDomain.Validators[0].(func(string) error)
 	recoverycodeMixin := schema.RecoveryCode{}.Mixin()
@@ -2244,7 +2244,7 @@ func init() {
 	// recoverycode.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	recoverycode.UpdateDefaultUpdatedAt = recoverycodeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// recoverycodeDescCodeHash is the schema descriptor for code_hash field.
-	recoverycodeDescCodeHash := recoverycodeFields[2].Descriptor()
+	recoverycodeDescCodeHash := recoverycodeFields[1].Descriptor()
 	// recoverycode.CodeHashValidator is a validator for the "code_hash" field. It is called by the builders before save.
 	recoverycode.CodeHashValidator = recoverycodeDescCodeHash.Validators[0].(func(string) error)
 	ruleMixin := schema.Rule{}.Mixin()
@@ -2271,7 +2271,7 @@ func init() {
 	// rule.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	rule.RevisionValidator = ruleDescRevision.Validators[0].(func(int64) error)
 	// ruleDescName is the schema descriptor for name field.
-	ruleDescName := ruleFields[1].Descriptor()
+	ruleDescName := ruleFields[0].Descriptor()
 	// rule.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	rule.NameValidator = ruleDescName.Validators[0].(func(string) error)
 	ruleauthorMixin := schema.RuleAuthor{}.Mixin()
@@ -2305,15 +2305,15 @@ func init() {
 	// rulefiring.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	rulefiring.UpdateDefaultUpdatedAt = rulefiringDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// rulefiringDescAction is the schema descriptor for action field.
-	rulefiringDescAction := rulefiringFields[3].Descriptor()
+	rulefiringDescAction := rulefiringFields[2].Descriptor()
 	// rulefiring.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	rulefiring.ActionValidator = rulefiringDescAction.Validators[0].(func(string) error)
 	// rulefiringDescSourceID is the schema descriptor for source_id field.
-	rulefiringDescSourceID := rulefiringFields[4].Descriptor()
+	rulefiringDescSourceID := rulefiringFields[3].Descriptor()
 	// rulefiring.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
 	rulefiring.SourceIDValidator = rulefiringDescSourceID.Validators[0].(func(string) error)
 	// rulefiringDescResults is the schema descriptor for results field.
-	rulefiringDescResults := rulefiringFields[7].Descriptor()
+	rulefiringDescResults := rulefiringFields[6].Descriptor()
 	// rulefiring.DefaultResults holds the default value on creation for the results field.
 	rulefiring.DefaultResults = rulefiringDescResults.Default.([]ruleaction.Result)
 	ruleversionMixin := schema.RuleVersion{}.Mixin()
@@ -2338,11 +2338,11 @@ func init() {
 	// ruleversion.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	ruleversion.VersionValidator = ruleversionDescVersion.Validators[0].(func(int) error)
 	// ruleversionDescCondition is the schema descriptor for condition field.
-	ruleversionDescCondition := ruleversionFields[1].Descriptor()
+	ruleversionDescCondition := ruleversionFields[0].Descriptor()
 	// ruleversion.DefaultCondition holds the default value on creation for the condition field.
 	ruleversion.DefaultCondition = ruleversionDescCondition.Default.(conditiontree.Rule)
 	// ruleversionDescActions is the schema descriptor for actions field.
-	ruleversionDescActions := ruleversionFields[2].Descriptor()
+	ruleversionDescActions := ruleversionFields[1].Descriptor()
 	// ruleversion.DefaultActions holds the default value on creation for the actions field.
 	ruleversion.DefaultActions = ruleversionDescActions.Default.([]ruleaction.Action)
 	ruleversiontriggerMixin := schema.RuleVersionTrigger{}.Mixin()
@@ -2361,7 +2361,7 @@ func init() {
 	// ruleversiontrigger.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	ruleversiontrigger.UpdateDefaultUpdatedAt = ruleversiontriggerDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// ruleversiontriggerDescAction is the schema descriptor for action field.
-	ruleversiontriggerDescAction := ruleversiontriggerFields[2].Descriptor()
+	ruleversiontriggerDescAction := ruleversiontriggerFields[1].Descriptor()
 	// ruleversiontrigger.ActionValidator is a validator for the "action" field. It is called by the builders before save.
 	ruleversiontrigger.ActionValidator = ruleversiontriggerDescAction.Validators[0].(func(string) error)
 	schemastateMixin := schema.SchemaState{}.Mixin()
@@ -2395,11 +2395,11 @@ func init() {
 	// secondfactor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	secondfactor.UpdateDefaultUpdatedAt = secondfactorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// secondfactorDescGeneration is the schema descriptor for generation field.
-	secondfactorDescGeneration := secondfactorFields[3].Descriptor()
+	secondfactorDescGeneration := secondfactorFields[2].Descriptor()
 	// secondfactor.GenerationValidator is a validator for the "generation" field. It is called by the builders before save.
 	secondfactor.GenerationValidator = secondfactorDescGeneration.Validators[0].(func(int64) error)
 	// secondfactorDescLastStep is the schema descriptor for last_step field.
-	secondfactorDescLastStep := secondfactorFields[5].Descriptor()
+	secondfactorDescLastStep := secondfactorFields[4].Descriptor()
 	// secondfactor.DefaultLastStep holds the default value on creation for the last_step field.
 	secondfactor.DefaultLastStep = secondfactorDescLastStep.Default.(int64)
 	segmentMixin := schema.Segment{}.Mixin()
@@ -2426,15 +2426,15 @@ func init() {
 	// segment.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	segment.RevisionValidator = segmentDescRevision.Validators[0].(func(int64) error)
 	// segmentDescName is the schema descriptor for name field.
-	segmentDescName := segmentFields[1].Descriptor()
+	segmentDescName := segmentFields[0].Descriptor()
 	// segment.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	segment.NameValidator = segmentDescName.Validators[0].(func(string) error)
 	// segmentDescCondition is the schema descriptor for condition field.
-	segmentDescCondition := segmentFields[2].Descriptor()
+	segmentDescCondition := segmentFields[1].Descriptor()
 	// segment.DefaultCondition holds the default value on creation for the condition field.
 	segment.DefaultCondition = segmentDescCondition.Default.(conditiontree.Segment)
 	// segmentDescVersion is the schema descriptor for version field.
-	segmentDescVersion := segmentFields[3].Descriptor()
+	segmentDescVersion := segmentFields[2].Descriptor()
 	// segment.VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	segment.VersionValidator = segmentDescVersion.Validators[0].(func(int64) error)
 	segmentauthorMixin := schema.SegmentAuthor{}.Mixin()
@@ -2468,29 +2468,29 @@ func init() {
 	// segmenterasure.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	segmenterasure.UpdateDefaultUpdatedAt = segmenterasureDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// segmenterasureDescSegmentVersion is the schema descriptor for segment_version field.
-	segmenterasureDescSegmentVersion := segmenterasureFields[5].Descriptor()
+	segmenterasureDescSegmentVersion := segmenterasureFields[4].Descriptor()
 	// segmenterasure.SegmentVersionValidator is a validator for the "segment_version" field. It is called by the builders before save.
 	segmenterasure.SegmentVersionValidator = segmenterasureDescSegmentVersion.Validators[0].(func(int64) error)
 	// segmenterasureDescBatch is the schema descriptor for batch field.
-	segmenterasureDescBatch := segmenterasureFields[7].Descriptor()
+	segmenterasureDescBatch := segmenterasureFields[6].Descriptor()
 	// segmenterasure.BatchValidator is a validator for the "batch" field. It is called by the builders before save.
 	segmenterasure.BatchValidator = segmenterasureDescBatch.Validators[0].(func(int) error)
 	// segmenterasureDescRecoveries is the schema descriptor for recoveries field.
-	segmenterasureDescRecoveries := segmenterasureFields[8].Descriptor()
+	segmenterasureDescRecoveries := segmenterasureFields[7].Descriptor()
 	// segmenterasure.DefaultRecoveries holds the default value on creation for the recoveries field.
 	segmenterasure.DefaultRecoveries = segmenterasureDescRecoveries.Default.(int)
 	// segmenterasure.RecoveriesValidator is a validator for the "recoveries" field. It is called by the builders before save.
 	segmenterasure.RecoveriesValidator = segmenterasureDescRecoveries.Validators[0].(func(int) error)
 	// segmenterasureDescTotal is the schema descriptor for total field.
-	segmenterasureDescTotal := segmenterasureFields[10].Descriptor()
+	segmenterasureDescTotal := segmenterasureFields[9].Descriptor()
 	// segmenterasure.TotalValidator is a validator for the "total" field. It is called by the builders before save.
 	segmenterasure.TotalValidator = segmenterasureDescTotal.Validators[0].(func(int) error)
 	// segmenterasureDescErased is the schema descriptor for erased field.
-	segmenterasureDescErased := segmenterasureFields[11].Descriptor()
+	segmenterasureDescErased := segmenterasureFields[10].Descriptor()
 	// segmenterasure.ErasedValidator is a validator for the "erased" field. It is called by the builders before save.
 	segmenterasure.ErasedValidator = segmenterasureDescErased.Validators[0].(func(int) error)
 	// segmenterasureDescKept is the schema descriptor for kept field.
-	segmenterasureDescKept := segmenterasureFields[12].Descriptor()
+	segmenterasureDescKept := segmenterasureFields[11].Descriptor()
 	// segmenterasure.KeptValidator is a validator for the "kept" field. It is called by the builders before save.
 	segmenterasure.KeptValidator = segmenterasureDescKept.Validators[0].(func(int) error)
 	segmenterasurecandidateMixin := schema.SegmentErasureCandidate{}.Mixin()
@@ -2524,11 +2524,11 @@ func init() {
 	// segmentversion.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	segmentversion.UpdateDefaultUpdatedAt = segmentversionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// segmentversionDescNumber is the schema descriptor for number field.
-	segmentversionDescNumber := segmentversionFields[2].Descriptor()
+	segmentversionDescNumber := segmentversionFields[1].Descriptor()
 	// segmentversion.NumberValidator is a validator for the "number" field. It is called by the builders before save.
 	segmentversion.NumberValidator = segmentversionDescNumber.Validators[0].(func(int64) error)
 	// segmentversionDescCondition is the schema descriptor for condition field.
-	segmentversionDescCondition := segmentversionFields[3].Descriptor()
+	segmentversionDescCondition := segmentversionFields[2].Descriptor()
 	// segmentversion.DefaultCondition holds the default value on creation for the condition field.
 	segmentversion.DefaultCondition = segmentversionDescCondition.Default.(conditiontree.Segment)
 	sendcaplimiterMixin := schema.SendCapLimiter{}.Mixin()
@@ -2562,15 +2562,15 @@ func init() {
 	// sendingdomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	sendingdomain.UpdateDefaultUpdatedAt = sendingdomainDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// sendingdomainDescDomain is the schema descriptor for domain field.
-	sendingdomainDescDomain := sendingdomainFields[1].Descriptor()
+	sendingdomainDescDomain := sendingdomainFields[0].Descriptor()
 	// sendingdomain.DomainValidator is a validator for the "domain" field. It is called by the builders before save.
 	sendingdomain.DomainValidator = sendingdomainDescDomain.Validators[0].(func(string) error)
 	// sendingdomainDescDkimSelector is the schema descriptor for dkim_selector field.
-	sendingdomainDescDkimSelector := sendingdomainFields[2].Descriptor()
+	sendingdomainDescDkimSelector := sendingdomainFields[1].Descriptor()
 	// sendingdomain.DkimSelectorValidator is a validator for the "dkim_selector" field. It is called by the builders before save.
 	sendingdomain.DkimSelectorValidator = sendingdomainDescDkimSelector.Validators[0].(func(string) error)
 	// sendingdomainDescDkimPublicKey is the schema descriptor for dkim_public_key field.
-	sendingdomainDescDkimPublicKey := sendingdomainFields[4].Descriptor()
+	sendingdomainDescDkimPublicKey := sendingdomainFields[3].Descriptor()
 	// sendingdomain.DkimPublicKeyValidator is a validator for the "dkim_public_key" field. It is called by the builders before save.
 	sendingdomain.DkimPublicKeyValidator = sendingdomainDescDkimPublicKey.Validators[0].(func(string) error)
 	sendingdomainenvelopeMixin := schema.SendingDomainEnvelope{}.Mixin()
@@ -2619,19 +2619,19 @@ func init() {
 	// servicecredential.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	servicecredential.UpdateDefaultUpdatedAt = servicecredentialDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// servicecredentialDescName is the schema descriptor for name field.
-	servicecredentialDescName := servicecredentialFields[1].Descriptor()
+	servicecredentialDescName := servicecredentialFields[0].Descriptor()
 	// servicecredential.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	servicecredential.NameValidator = servicecredentialDescName.Validators[0].(func(string) error)
 	// servicecredentialDescPrefix is the schema descriptor for prefix field.
-	servicecredentialDescPrefix := servicecredentialFields[2].Descriptor()
+	servicecredentialDescPrefix := servicecredentialFields[1].Descriptor()
 	// servicecredential.PrefixValidator is a validator for the "prefix" field. It is called by the builders before save.
 	servicecredential.PrefixValidator = servicecredentialDescPrefix.Validators[0].(func(string) error)
 	// servicecredentialDescSecretHash is the schema descriptor for secret_hash field.
-	servicecredentialDescSecretHash := servicecredentialFields[3].Descriptor()
+	servicecredentialDescSecretHash := servicecredentialFields[2].Descriptor()
 	// servicecredential.SecretHashValidator is a validator for the "secret_hash" field. It is called by the builders before save.
 	servicecredential.SecretHashValidator = servicecredentialDescSecretHash.Validators[0].(func(string) error)
 	// servicecredentialDescScopes is the schema descriptor for scopes field.
-	servicecredentialDescScopes := servicecredentialFields[4].Descriptor()
+	servicecredentialDescScopes := servicecredentialFields[3].Descriptor()
 	// servicecredential.DefaultScopes holds the default value on creation for the scopes field.
 	servicecredential.DefaultScopes = servicecredentialDescScopes.Default.([]string)
 	signupsettingMixin := schema.SignUpSetting{}.Mixin()
@@ -2665,7 +2665,7 @@ func init() {
 	// signupitem.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	signupitem.UpdateDefaultUpdatedAt = signupitemDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// signupitemDescKey is the schema descriptor for key field.
-	signupitemDescKey := signupitemFields[1].Descriptor()
+	signupitemDescKey := signupitemFields[0].Descriptor()
 	// signupitem.KeyValidator is a validator for the "key" field. It is called by the builders before save.
 	signupitem.KeyValidator = func() func(string) error {
 		validators := signupitemDescKey.Validators
@@ -2683,7 +2683,7 @@ func init() {
 		}
 	}()
 	// signupitemDescTitle is the schema descriptor for title field.
-	signupitemDescTitle := signupitemFields[2].Descriptor()
+	signupitemDescTitle := signupitemFields[1].Descriptor()
 	// signupitem.TitleValidator is a validator for the "title" field. It is called by the builders before save.
 	signupitem.TitleValidator = func() func(string) error {
 		validators := signupitemDescTitle.Validators
@@ -2701,7 +2701,7 @@ func init() {
 		}
 	}()
 	// signupitemDescMailingsConsent is the schema descriptor for mailings_consent field.
-	signupitemDescMailingsConsent := signupitemFields[5].Descriptor()
+	signupitemDescMailingsConsent := signupitemFields[4].Descriptor()
 	// signupitem.DefaultMailingsConsent holds the default value on creation for the mailings_consent field.
 	signupitem.DefaultMailingsConsent = signupitemDescMailingsConsent.Default.(bool)
 	signupsurveyresponseMixin := schema.SignupSurveyResponse{}.Mixin()
@@ -2720,19 +2720,19 @@ func init() {
 	// signupsurveyresponse.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	signupsurveyresponse.UpdateDefaultUpdatedAt = signupsurveyresponseDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// signupsurveyresponseDescRoleOtherText is the schema descriptor for role_other_text field.
-	signupsurveyresponseDescRoleOtherText := signupsurveyresponseFields[3].Descriptor()
+	signupsurveyresponseDescRoleOtherText := signupsurveyresponseFields[2].Descriptor()
 	// signupsurveyresponse.RoleOtherTextValidator is a validator for the "role_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.RoleOtherTextValidator = signupsurveyresponseDescRoleOtherText.Validators[0].(func(string) error)
 	// signupsurveyresponseDescCompanySizeOtherText is the schema descriptor for company_size_other_text field.
-	signupsurveyresponseDescCompanySizeOtherText := signupsurveyresponseFields[5].Descriptor()
+	signupsurveyresponseDescCompanySizeOtherText := signupsurveyresponseFields[4].Descriptor()
 	// signupsurveyresponse.CompanySizeOtherTextValidator is a validator for the "company_size_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.CompanySizeOtherTextValidator = signupsurveyresponseDescCompanySizeOtherText.Validators[0].(func(string) error)
 	// signupsurveyresponseDescMainGoalOtherText is the schema descriptor for main_goal_other_text field.
-	signupsurveyresponseDescMainGoalOtherText := signupsurveyresponseFields[7].Descriptor()
+	signupsurveyresponseDescMainGoalOtherText := signupsurveyresponseFields[6].Descriptor()
 	// signupsurveyresponse.MainGoalOtherTextValidator is a validator for the "main_goal_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.MainGoalOtherTextValidator = signupsurveyresponseDescMainGoalOtherText.Validators[0].(func(string) error)
 	// signupsurveyresponseDescHeardFromOtherText is the schema descriptor for heard_from_other_text field.
-	signupsurveyresponseDescHeardFromOtherText := signupsurveyresponseFields[9].Descriptor()
+	signupsurveyresponseDescHeardFromOtherText := signupsurveyresponseFields[8].Descriptor()
 	// signupsurveyresponse.HeardFromOtherTextValidator is a validator for the "heard_from_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.HeardFromOtherTextValidator = signupsurveyresponseDescHeardFromOtherText.Validators[0].(func(string) error)
 	staffinvitationMixin := schema.StaffInvitation{}.Mixin()
@@ -2751,11 +2751,11 @@ func init() {
 	// staffinvitation.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	staffinvitation.UpdateDefaultUpdatedAt = staffinvitationDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// staffinvitationDescEmail is the schema descriptor for email field.
-	staffinvitationDescEmail := staffinvitationFields[1].Descriptor()
+	staffinvitationDescEmail := staffinvitationFields[0].Descriptor()
 	// staffinvitation.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	staffinvitation.EmailValidator = staffinvitationDescEmail.Validators[0].(func(string) error)
 	// staffinvitationDescTokenHash is the schema descriptor for token_hash field.
-	staffinvitationDescTokenHash := staffinvitationFields[3].Descriptor()
+	staffinvitationDescTokenHash := staffinvitationFields[2].Descriptor()
 	// staffinvitation.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	staffinvitation.TokenHashValidator = staffinvitationDescTokenHash.Validators[0].(func(string) error)
 	staffmemberMixin := schema.StaffMember{}.Mixin()
@@ -2774,19 +2774,19 @@ func init() {
 	// staffmember.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	staffmember.UpdateDefaultUpdatedAt = staffmemberDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// staffmemberDescEmail is the schema descriptor for email field.
-	staffmemberDescEmail := staffmemberFields[1].Descriptor()
+	staffmemberDescEmail := staffmemberFields[0].Descriptor()
 	// staffmember.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	staffmember.EmailValidator = staffmemberDescEmail.Validators[0].(func(string) error)
 	// staffmemberDescPasswordHash is the schema descriptor for password_hash field.
-	staffmemberDescPasswordHash := staffmemberFields[4].Descriptor()
+	staffmemberDescPasswordHash := staffmemberFields[3].Descriptor()
 	// staffmember.PasswordHashValidator is a validator for the "password_hash" field. It is called by the builders before save.
 	staffmember.PasswordHashValidator = staffmemberDescPasswordHash.Validators[0].(func(string) error)
 	// staffmemberDescTotpLastStep is the schema descriptor for totp_last_step field.
-	staffmemberDescTotpLastStep := staffmemberFields[7].Descriptor()
+	staffmemberDescTotpLastStep := staffmemberFields[6].Descriptor()
 	// staffmember.DefaultTotpLastStep holds the default value on creation for the totp_last_step field.
 	staffmember.DefaultTotpLastStep = staffmemberDescTotpLastStep.Default.(int64)
 	// staffmemberDescSessionEpoch is the schema descriptor for session_epoch field.
-	staffmemberDescSessionEpoch := staffmemberFields[8].Descriptor()
+	staffmemberDescSessionEpoch := staffmemberFields[7].Descriptor()
 	// staffmember.DefaultSessionEpoch holds the default value on creation for the session_epoch field.
 	staffmember.DefaultSessionEpoch = staffmemberDescSessionEpoch.Default.(int64)
 	starttokenMixin := schema.StartToken{}.Mixin()
@@ -2805,7 +2805,7 @@ func init() {
 	// starttoken.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	starttoken.UpdateDefaultUpdatedAt = starttokenDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// starttokenDescTokenHash is the schema descriptor for token_hash field.
-	starttokenDescTokenHash := starttokenFields[4].Descriptor()
+	starttokenDescTokenHash := starttokenFields[3].Descriptor()
 	// starttoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	starttoken.TokenHashValidator = starttokenDescTokenHash.Validators[0].(func(string) error)
 	storeordereventMixin := schema.StoreOrderEvent{}.Mixin()
@@ -2839,7 +2839,7 @@ func init() {
 	// suppression.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	suppression.UpdateDefaultUpdatedAt = suppressionDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// suppressionDescDestination is the schema descriptor for destination field.
-	suppressionDescDestination := suppressionFields[2].Descriptor()
+	suppressionDescDestination := suppressionFields[1].Descriptor()
 	// suppression.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	suppression.DestinationValidator = suppressionDescDestination.Validators[0].(func(string) error)
 	tagMixin := schema.Tag{}.Mixin()
@@ -2858,11 +2858,11 @@ func init() {
 	// tag.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	tag.UpdateDefaultUpdatedAt = tagDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// tagDescName is the schema descriptor for name field.
-	tagDescName := tagFields[1].Descriptor()
+	tagDescName := tagFields[0].Descriptor()
 	// tag.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	tag.NameValidator = tagDescName.Validators[0].(func(string) error)
 	// tagDescNameKey is the schema descriptor for name_key field.
-	tagDescNameKey := tagFields[2].Descriptor()
+	tagDescNameKey := tagFields[1].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
 	testsendreceiptMixin := schema.TestSendReceipt{}.Mixin()
@@ -2881,11 +2881,11 @@ func init() {
 	// testsendreceipt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	testsendreceipt.UpdateDefaultUpdatedAt = testsendreceiptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// testsendreceiptDescDestinationDigest is the schema descriptor for destination_digest field.
-	testsendreceiptDescDestinationDigest := testsendreceiptFields[2].Descriptor()
+	testsendreceiptDescDestinationDigest := testsendreceiptFields[1].Descriptor()
 	// testsendreceipt.DestinationDigestValidator is a validator for the "destination_digest" field. It is called by the builders before save.
 	testsendreceipt.DestinationDigestValidator = testsendreceiptDescDestinationDigest.Validators[0].(func(string) error)
 	// testsendreceiptDescProviderIDDigest is the schema descriptor for provider_id_digest field.
-	testsendreceiptDescProviderIDDigest := testsendreceiptFields[3].Descriptor()
+	testsendreceiptDescProviderIDDigest := testsendreceiptFields[2].Descriptor()
 	// testsendreceipt.ProviderIDDigestValidator is a validator for the "provider_id_digest" field. It is called by the builders before save.
 	testsendreceipt.ProviderIDDigestValidator = testsendreceiptDescProviderIDDigest.Validators[0].(func(string) error)
 	topicMixin := schema.Topic{}.Mixin()
@@ -2912,7 +2912,7 @@ func init() {
 	// topic.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	topic.RevisionValidator = topicDescRevision.Validators[0].(func(int64) error)
 	// topicDescName is the schema descriptor for name field.
-	topicDescName := topicFields[1].Descriptor()
+	topicDescName := topicFields[0].Descriptor()
 	// topic.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	topic.NameValidator = topicDescName.Validators[0].(func(string) error)
 	trackedlinkMixin := schema.TrackedLink{}.Mixin()
@@ -2931,11 +2931,11 @@ func init() {
 	// trackedlink.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackedlink.UpdateDefaultUpdatedAt = trackedlinkDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackedlinkDescToken is the schema descriptor for token field.
-	trackedlinkDescToken := trackedlinkFields[2].Descriptor()
+	trackedlinkDescToken := trackedlinkFields[1].Descriptor()
 	// trackedlink.TokenValidator is a validator for the "token" field. It is called by the builders before save.
 	trackedlink.TokenValidator = trackedlinkDescToken.Validators[0].(func(string) error)
 	// trackedlinkDescURL is the schema descriptor for url field.
-	trackedlinkDescURL := trackedlinkFields[3].Descriptor()
+	trackedlinkDescURL := trackedlinkFields[2].Descriptor()
 	// trackedlink.URLValidator is a validator for the "url" field. It is called by the builders before save.
 	trackedlink.URLValidator = trackedlinkDescURL.Validators[0].(func(string) error)
 	trackingattemptMixin := schema.TrackingAttempt{}.Mixin()
@@ -2954,7 +2954,7 @@ func init() {
 	// trackingattempt.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackingattempt.UpdateDefaultUpdatedAt = trackingattemptDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackingattemptDescIdentityTokenPresent is the schema descriptor for identity_token_present field.
-	trackingattemptDescIdentityTokenPresent := trackingattemptFields[16].Descriptor()
+	trackingattemptDescIdentityTokenPresent := trackingattemptFields[15].Descriptor()
 	// trackingattempt.DefaultIdentityTokenPresent holds the default value on creation for the identity_token_present field.
 	trackingattempt.DefaultIdentityTokenPresent = trackingattemptDescIdentityTokenPresent.Default.(bool)
 	trackingdomainMixin := schema.TrackingDomain{}.Mixin()
@@ -2973,11 +2973,11 @@ func init() {
 	// trackingdomain.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackingdomain.UpdateDefaultUpdatedAt = trackingdomainDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackingdomainDescHost is the schema descriptor for host field.
-	trackingdomainDescHost := trackingdomainFields[1].Descriptor()
+	trackingdomainDescHost := trackingdomainFields[0].Descriptor()
 	// trackingdomain.HostValidator is a validator for the "host" field. It is called by the builders before save.
 	trackingdomain.HostValidator = trackingdomainDescHost.Validators[0].(func(string) error)
 	// trackingdomainDescOwnershipToken is the schema descriptor for ownership_token field.
-	trackingdomainDescOwnershipToken := trackingdomainFields[2].Descriptor()
+	trackingdomainDescOwnershipToken := trackingdomainFields[1].Descriptor()
 	// trackingdomain.OwnershipTokenValidator is a validator for the "ownership_token" field. It is called by the builders before save.
 	trackingdomain.OwnershipTokenValidator = trackingdomainDescOwnershipToken.Validators[0].(func(string) error)
 	trackinghostchangeMixin := schema.TrackingHostChange{}.Mixin()
@@ -2996,7 +2996,7 @@ func init() {
 	// trackinghostchange.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	trackinghostchange.UpdateDefaultUpdatedAt = trackinghostchangeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// trackinghostchangeDescHost is the schema descriptor for host field.
-	trackinghostchangeDescHost := trackinghostchangeFields[2].Descriptor()
+	trackinghostchangeDescHost := trackinghostchangeFields[1].Descriptor()
 	// trackinghostchange.HostValidator is a validator for the "host" field. It is called by the builders before save.
 	trackinghostchange.HostValidator = trackinghostchangeDescHost.Validators[0].(func(string) error)
 	unsubscribeMixin := schema.Unsubscribe{}.Mixin()
@@ -3015,7 +3015,7 @@ func init() {
 	// unsubscribe.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	unsubscribe.UpdateDefaultUpdatedAt = unsubscribeDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// unsubscribeDescDestination is the schema descriptor for destination field.
-	unsubscribeDescDestination := unsubscribeFields[2].Descriptor()
+	unsubscribeDescDestination := unsubscribeFields[1].Descriptor()
 	// unsubscribe.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	unsubscribe.DestinationValidator = unsubscribeDescDestination.Validators[0].(func(string) error)
 	usageMixin := schema.Usage{}.Mixin()
@@ -3034,11 +3034,11 @@ func init() {
 	// usage.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	usage.UpdateDefaultUpdatedAt = usageDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// usageDescMetric is the schema descriptor for metric field.
-	usageDescMetric := usageFields[2].Descriptor()
+	usageDescMetric := usageFields[1].Descriptor()
 	// usage.MetricValidator is a validator for the "metric" field. It is called by the builders before save.
 	usage.MetricValidator = usageDescMetric.Validators[0].(func(string) error)
 	// usageDescValue is the schema descriptor for value field.
-	usageDescValue := usageFields[3].Descriptor()
+	usageDescValue := usageFields[2].Descriptor()
 	// usage.DefaultValue holds the default value on creation for the value field.
 	usage.DefaultValue = usageDescValue.Default.(int64)
 	// usage.ValueValidator is a validator for the "value" field. It is called by the builders before save.
@@ -3059,27 +3059,27 @@ func init() {
 	// user.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	user.UpdateDefaultUpdatedAt = userDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// userDescName is the schema descriptor for name field.
-	userDescName := userFields[1].Descriptor()
+	userDescName := userFields[0].Descriptor()
 	// user.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	user.NameValidator = userDescName.Validators[0].(func(string) error)
 	// userDescEmail is the schema descriptor for email field.
-	userDescEmail := userFields[2].Descriptor()
+	userDescEmail := userFields[1].Descriptor()
 	// user.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	user.EmailValidator = userDescEmail.Validators[0].(func(string) error)
 	// userDescSessionEpoch is the schema descriptor for session_epoch field.
-	userDescSessionEpoch := userFields[6].Descriptor()
+	userDescSessionEpoch := userFields[5].Descriptor()
 	// user.DefaultSessionEpoch holds the default value on creation for the session_epoch field.
 	user.DefaultSessionEpoch = userDescSessionEpoch.Default.(int64)
 	// userDescTimezone is the schema descriptor for timezone field.
-	userDescTimezone := userFields[8].Descriptor()
+	userDescTimezone := userFields[7].Descriptor()
 	// user.TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
 	user.TimezoneValidator = userDescTimezone.Validators[0].(func(string) error)
 	// userDescRegionalFormat is the schema descriptor for regional_format field.
-	userDescRegionalFormat := userFields[9].Descriptor()
+	userDescRegionalFormat := userFields[8].Descriptor()
 	// user.RegionalFormatValidator is a validator for the "regional_format" field. It is called by the builders before save.
 	user.RegionalFormatValidator = userDescRegionalFormat.Validators[0].(func(string) error)
 	// userDescFeedPosition is the schema descriptor for feed_position field.
-	userDescFeedPosition := userFields[10].Descriptor()
+	userDescFeedPosition := userFields[9].Descriptor()
 	// user.DefaultFeedPosition holds the default value on creation for the feed_position field.
 	user.DefaultFeedPosition = userDescFeedPosition.Default.(int64)
 	useridentityMixin := schema.UserIdentity{}.Mixin()
@@ -3098,11 +3098,11 @@ func init() {
 	// useridentity.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	useridentity.UpdateDefaultUpdatedAt = useridentityDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// useridentityDescProvider is the schema descriptor for provider field.
-	useridentityDescProvider := useridentityFields[2].Descriptor()
+	useridentityDescProvider := useridentityFields[1].Descriptor()
 	// useridentity.ProviderValidator is a validator for the "provider" field. It is called by the builders before save.
 	useridentity.ProviderValidator = useridentityDescProvider.Validators[0].(func(string) error)
 	// useridentityDescSubject is the schema descriptor for subject field.
-	useridentityDescSubject := useridentityFields[3].Descriptor()
+	useridentityDescSubject := useridentityFields[2].Descriptor()
 	// useridentity.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
 	useridentity.SubjectValidator = useridentityDescSubject.Validators[0].(func(string) error)
 	usertombstoneMixin := schema.UserTombstone{}.Mixin()
@@ -3136,11 +3136,11 @@ func init() {
 	// visitor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	visitor.UpdateDefaultUpdatedAt = visitorDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// visitorDescVisitorID is the schema descriptor for visitor_id field.
-	visitorDescVisitorID := visitorFields[1].Descriptor()
+	visitorDescVisitorID := visitorFields[0].Descriptor()
 	// visitor.VisitorIDValidator is a validator for the "visitor_id" field. It is called by the builders before save.
 	visitor.VisitorIDValidator = visitorDescVisitorID.Validators[0].(func(string) error)
 	// visitorDescLastSeenAt is the schema descriptor for last_seen_at field.
-	visitorDescLastSeenAt := visitorFields[4].Descriptor()
+	visitorDescLastSeenAt := visitorFields[3].Descriptor()
 	// visitor.DefaultLastSeenAt holds the default value on creation for the last_seen_at field.
 	visitor.DefaultLastSeenAt = visitorDescLastSeenAt.Default.(func() time.Time)
 	webhookattemptMixin := schema.WebhookAttempt{}.Mixin()
@@ -3197,15 +3197,15 @@ func init() {
 	// webhookendpoint.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	webhookendpoint.RevisionValidator = webhookendpointDescRevision.Validators[0].(func(int64) error)
 	// webhookendpointDescURL is the schema descriptor for url field.
-	webhookendpointDescURL := webhookendpointFields[1].Descriptor()
+	webhookendpointDescURL := webhookendpointFields[0].Descriptor()
 	// webhookendpoint.URLValidator is a validator for the "url" field. It is called by the builders before save.
 	webhookendpoint.URLValidator = webhookendpointDescURL.Validators[0].(func(string) error)
 	// webhookendpointDescAPIVersion is the schema descriptor for api_version field.
-	webhookendpointDescAPIVersion := webhookendpointFields[6].Descriptor()
+	webhookendpointDescAPIVersion := webhookendpointFields[5].Descriptor()
 	// webhookendpoint.APIVersionValidator is a validator for the "api_version" field. It is called by the builders before save.
 	webhookendpoint.APIVersionValidator = webhookendpointDescAPIVersion.Validators[0].(func(string) error)
 	// webhookendpointDescHealthGeneration is the schema descriptor for health_generation field.
-	webhookendpointDescHealthGeneration := webhookendpointFields[9].Descriptor()
+	webhookendpointDescHealthGeneration := webhookendpointFields[8].Descriptor()
 	// webhookendpoint.HealthGenerationValidator is a validator for the "health_generation" field. It is called by the builders before save.
 	webhookendpoint.HealthGenerationValidator = webhookendpointDescHealthGeneration.Validators[0].(func(int64) error)
 	webhookendpointhealthMixin := schema.WebhookEndpointHealth{}.Mixin()
@@ -3247,103 +3247,103 @@ func init() {
 	// workspace.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	workspace.RevisionValidator = workspaceDescRevision.Validators[0].(func(int64) error)
 	// workspaceDescCollectKey is the schema descriptor for collect_key field.
-	workspaceDescCollectKey := workspaceFields[2].Descriptor()
+	workspaceDescCollectKey := workspaceFields[1].Descriptor()
 	// workspace.CollectKeyValidator is a validator for the "collect_key" field. It is called by the builders before save.
 	workspace.CollectKeyValidator = workspaceDescCollectKey.Validators[0].(func(string) error)
 	// workspaceDescRequireConfirmedOptIn is the schema descriptor for require_confirmed_opt_in field.
-	workspaceDescRequireConfirmedOptIn := workspaceFields[3].Descriptor()
+	workspaceDescRequireConfirmedOptIn := workspaceFields[2].Descriptor()
 	// workspace.DefaultRequireConfirmedOptIn holds the default value on creation for the require_confirmed_opt_in field.
 	workspace.DefaultRequireConfirmedOptIn = workspaceDescRequireConfirmedOptIn.Default.(bool)
 	// workspaceDescConfirmationFromEmail is the schema descriptor for confirmation_from_email field.
-	workspaceDescConfirmationFromEmail := workspaceFields[6].Descriptor()
+	workspaceDescConfirmationFromEmail := workspaceFields[5].Descriptor()
 	// workspace.ConfirmationFromEmailValidator is a validator for the "confirmation_from_email" field. It is called by the builders before save.
 	workspace.ConfirmationFromEmailValidator = workspaceDescConfirmationFromEmail.Validators[0].(func(string) error)
 	// workspaceDescConfirmationFromName is the schema descriptor for confirmation_from_name field.
-	workspaceDescConfirmationFromName := workspaceFields[7].Descriptor()
+	workspaceDescConfirmationFromName := workspaceFields[6].Descriptor()
 	// workspace.ConfirmationFromNameValidator is a validator for the "confirmation_from_name" field. It is called by the builders before save.
 	workspace.ConfirmationFromNameValidator = workspaceDescConfirmationFromName.Validators[0].(func(string) error)
 	// workspaceDescConfirmationSubject is the schema descriptor for confirmation_subject field.
-	workspaceDescConfirmationSubject := workspaceFields[8].Descriptor()
+	workspaceDescConfirmationSubject := workspaceFields[7].Descriptor()
 	// workspace.ConfirmationSubjectValidator is a validator for the "confirmation_subject" field. It is called by the builders before save.
 	workspace.ConfirmationSubjectValidator = workspaceDescConfirmationSubject.Validators[0].(func(string) error)
 	// workspaceDescConfirmationIntro is the schema descriptor for confirmation_intro field.
-	workspaceDescConfirmationIntro := workspaceFields[9].Descriptor()
+	workspaceDescConfirmationIntro := workspaceFields[8].Descriptor()
 	// workspace.ConfirmationIntroValidator is a validator for the "confirmation_intro" field. It is called by the builders before save.
 	workspace.ConfirmationIntroValidator = workspaceDescConfirmationIntro.Validators[0].(func(string) error)
 	// workspaceDescPostalCountry is the schema descriptor for postal_country field.
-	workspaceDescPostalCountry := workspaceFields[10].Descriptor()
+	workspaceDescPostalCountry := workspaceFields[9].Descriptor()
 	// workspace.PostalCountryValidator is a validator for the "postal_country" field. It is called by the builders before save.
 	workspace.PostalCountryValidator = workspaceDescPostalCountry.Validators[0].(func(string) error)
 	// workspaceDescPostalLine1 is the schema descriptor for postal_line1 field.
-	workspaceDescPostalLine1 := workspaceFields[11].Descriptor()
+	workspaceDescPostalLine1 := workspaceFields[10].Descriptor()
 	// workspace.PostalLine1Validator is a validator for the "postal_line1" field. It is called by the builders before save.
 	workspace.PostalLine1Validator = workspaceDescPostalLine1.Validators[0].(func(string) error)
 	// workspaceDescPostalLine2 is the schema descriptor for postal_line2 field.
-	workspaceDescPostalLine2 := workspaceFields[12].Descriptor()
+	workspaceDescPostalLine2 := workspaceFields[11].Descriptor()
 	// workspace.PostalLine2Validator is a validator for the "postal_line2" field. It is called by the builders before save.
 	workspace.PostalLine2Validator = workspaceDescPostalLine2.Validators[0].(func(string) error)
 	// workspaceDescPostalLine3 is the schema descriptor for postal_line3 field.
-	workspaceDescPostalLine3 := workspaceFields[13].Descriptor()
+	workspaceDescPostalLine3 := workspaceFields[12].Descriptor()
 	// workspace.PostalLine3Validator is a validator for the "postal_line3" field. It is called by the builders before save.
 	workspace.PostalLine3Validator = workspaceDescPostalLine3.Validators[0].(func(string) error)
 	// workspaceDescPostalSublocality is the schema descriptor for postal_sublocality field.
-	workspaceDescPostalSublocality := workspaceFields[14].Descriptor()
+	workspaceDescPostalSublocality := workspaceFields[13].Descriptor()
 	// workspace.PostalSublocalityValidator is a validator for the "postal_sublocality" field. It is called by the builders before save.
 	workspace.PostalSublocalityValidator = workspaceDescPostalSublocality.Validators[0].(func(string) error)
 	// workspaceDescPostalLocality is the schema descriptor for postal_locality field.
-	workspaceDescPostalLocality := workspaceFields[15].Descriptor()
+	workspaceDescPostalLocality := workspaceFields[14].Descriptor()
 	// workspace.PostalLocalityValidator is a validator for the "postal_locality" field. It is called by the builders before save.
 	workspace.PostalLocalityValidator = workspaceDescPostalLocality.Validators[0].(func(string) error)
 	// workspaceDescPostalRegion is the schema descriptor for postal_region field.
-	workspaceDescPostalRegion := workspaceFields[16].Descriptor()
+	workspaceDescPostalRegion := workspaceFields[15].Descriptor()
 	// workspace.PostalRegionValidator is a validator for the "postal_region" field. It is called by the builders before save.
 	workspace.PostalRegionValidator = workspaceDescPostalRegion.Validators[0].(func(string) error)
 	// workspaceDescPostalPostalCode is the schema descriptor for postal_postal_code field.
-	workspaceDescPostalPostalCode := workspaceFields[17].Descriptor()
+	workspaceDescPostalPostalCode := workspaceFields[16].Descriptor()
 	// workspace.PostalPostalCodeValidator is a validator for the "postal_postal_code" field. It is called by the builders before save.
 	workspace.PostalPostalCodeValidator = workspaceDescPostalPostalCode.Validators[0].(func(string) error)
 	// workspaceDescRetentionDays is the schema descriptor for retention_days field.
-	workspaceDescRetentionDays := workspaceFields[18].Descriptor()
+	workspaceDescRetentionDays := workspaceFields[17].Descriptor()
 	// workspace.RetentionDaysValidator is a validator for the "retention_days" field. It is called by the builders before save.
 	workspace.RetentionDaysValidator = workspaceDescRetentionDays.Validators[0].(func(int) error)
 	// workspaceDescTimezone is the schema descriptor for timezone field.
-	workspaceDescTimezone := workspaceFields[19].Descriptor()
+	workspaceDescTimezone := workspaceFields[18].Descriptor()
 	// workspace.TimezoneValidator is a validator for the "timezone" field. It is called by the builders before save.
 	workspace.TimezoneValidator = workspaceDescTimezone.Validators[0].(func(string) error)
 	// workspaceDescReportingCurrency is the schema descriptor for reporting_currency field.
-	workspaceDescReportingCurrency := workspaceFields[22].Descriptor()
+	workspaceDescReportingCurrency := workspaceFields[21].Descriptor()
 	// workspace.ReportingCurrencyValidator is a validator for the "reporting_currency" field. It is called by the builders before save.
 	workspace.ReportingCurrencyValidator = workspaceDescReportingCurrency.Validators[0].(func(string) error)
 	// workspaceDescAttributionWindowDays is the schema descriptor for attribution_window_days field.
-	workspaceDescAttributionWindowDays := workspaceFields[23].Descriptor()
+	workspaceDescAttributionWindowDays := workspaceFields[22].Descriptor()
 	// workspace.AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	workspace.AttributionWindowDaysValidator = workspaceDescAttributionWindowDays.Validators[0].(func(int) error)
 	// workspaceDescSendCap is the schema descriptor for send_cap field.
-	workspaceDescSendCap := workspaceFields[24].Descriptor()
+	workspaceDescSendCap := workspaceFields[23].Descriptor()
 	// workspace.SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
 	workspace.SendCapValidator = workspaceDescSendCap.Validators[0].(func(int) error)
 	// workspaceDescDomainJoinEnabled is the schema descriptor for domain_join_enabled field.
-	workspaceDescDomainJoinEnabled := workspaceFields[25].Descriptor()
+	workspaceDescDomainJoinEnabled := workspaceFields[24].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
 	// workspaceDescDomainJoinNotify is the schema descriptor for domain_join_notify field.
-	workspaceDescDomainJoinNotify := workspaceFields[27].Descriptor()
+	workspaceDescDomainJoinNotify := workspaceFields[26].Descriptor()
 	// workspace.DefaultDomainJoinNotify holds the default value on creation for the domain_join_notify field.
 	workspace.DefaultDomainJoinNotify = workspaceDescDomainJoinNotify.Default.(bool)
 	// workspaceDescRequireTrackerConsent is the schema descriptor for require_tracker_consent field.
-	workspaceDescRequireTrackerConsent := workspaceFields[28].Descriptor()
+	workspaceDescRequireTrackerConsent := workspaceFields[27].Descriptor()
 	// workspace.DefaultRequireTrackerConsent holds the default value on creation for the require_tracker_consent field.
 	workspace.DefaultRequireTrackerConsent = workspaceDescRequireTrackerConsent.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[29].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[28].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[30].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[29].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[39].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[38].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspacestandingMixin := schema.WorkspaceStanding{}.Mixin()
@@ -3362,7 +3362,7 @@ func init() {
 	// workspacestanding.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	workspacestanding.UpdateDefaultUpdatedAt = workspacestandingDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// workspacestandingDescFeedPosition is the schema descriptor for feed_position field.
-	workspacestandingDescFeedPosition := workspacestandingFields[2].Descriptor()
+	workspacestandingDescFeedPosition := workspacestandingFields[1].Descriptor()
 	// workspacestanding.DefaultFeedPosition holds the default value on creation for the feed_position field.
 	workspacestanding.DefaultFeedPosition = workspacestandingDescFeedPosition.Default.(int64)
 }

@@ -34,7 +34,6 @@ func (InstanceState) Mixin() []ent.Mixin {
 
 func (InstanceState) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// ActivityWorkspaceID is Staff's choice of destination for Instance activity (ADR 0225).
 		field.Int64("activity_workspace_id").Optional().Nillable(),
 		// InstanceID is derived from nothing: random bytes, generated once.

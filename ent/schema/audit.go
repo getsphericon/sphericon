@@ -30,9 +30,9 @@ func (Audited) Name() string { return "Audited" }
 
 var _ schema.Annotation = Audited{}
 
-// Sensitive marks a field of an Audited entity whose value must never reach the log
-// (token hashes, passwords, Integration credentials, webhook signing secrets): an
-// entry records only that it changed.
+// Sensitive marks a field of an Audited entity whose value must never reach the log (a URL or
+// key that is an address, a token a read serves): an entry records only that it changed. A field
+// whose builder is .Sensitive() (token hashes, passwords, sealed credentials) is one already.
 type Sensitive struct{}
 
 func (Sensitive) Name() string { return "Sensitive" }

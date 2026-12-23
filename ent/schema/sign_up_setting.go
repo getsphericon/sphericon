@@ -31,7 +31,6 @@ func (SignUpSetting) Mixin() []ent.Mixin {
 
 func (SignUpSetting) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// Choice is a Staff member's choice to open or close sign-up; `mode_default` follows the
 		// Mode (open in saas, closed in selfhosted).
 		field.Enum("choice").

@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // RuleAuthor is an Author of a Rule (ADR 0132, GLOSSARY: Author): who wrote a change to its draft
@@ -21,10 +20,4 @@ func (RuleAuthor) Annotations() []schema.Annotation {
 
 func (RuleAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "rule_authors"}, AuthorMixin{Of: Rule.Type}}
-}
-
-func (RuleAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

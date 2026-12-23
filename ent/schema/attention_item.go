@@ -14,7 +14,6 @@ func (AttentionItem) Mixin() []ent.Mixin {
 }
 func (AttentionItem) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("kind").Immutable().NotEmpty(),
 		field.String("object_type").Immutable().NotEmpty(),
 		field.String("object_id").Immutable().NotEmpty(),
