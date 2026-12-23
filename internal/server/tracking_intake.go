@@ -53,8 +53,8 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 	}
 	ctx, observation := trackingintake.Observe(req.Context, len(items))
 	req.SetContext(ctx)
-	response, err := next(req)
-	batch, _ := response.Type.(*externalapi.RecordEventsResult)
+	answer, err := next(req)
+	batch, _ := answer.Type.(*externalapi.RecordEventsResult)
 	for i, row := range rows {
 		result := events.AttemptResult{
 			Outcome: events.TrackingAccepted, Reason: observation.Items[i].Note, Verification: observation.Verification, ContactID: observation.Items[i].ContactID,
@@ -74,7 +74,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 			slog.WarnContext(ctx, "could not finish tracking attempt", "request_id", r.ID)
 		}
 	}
-	return response, err
+	return answer, err
 }
 
 // A syntactically valid batch can fail contract validation as a whole. Its items are
