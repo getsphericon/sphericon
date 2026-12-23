@@ -17,11 +17,7 @@ import (
 
 // KnownScopes is the scope vocabulary of the service contract, as the commands print it.
 func KnownScopes() string {
-	names := make([]string, len(servicecredentials.Scopes))
-	for i, s := range servicecredentials.Scopes {
-		names[i] = string(s)
-	}
-	return strings.Join(names, ", ")
+	return joinScopes(servicecredentials.Scopes, ", ")
 }
 
 // ParseScopes reads the `<scope>[,<scope>...]` argument of `service-credential create`; the
@@ -87,7 +83,7 @@ func ReportCredentials(w io.Writer, list []*ent.ServiceCredential, now time.Time
 
 func writeIssued(w io.Writer, c *servicecredentials.Issued) {
 	_, _ = fmt.Fprintf(w, "service credential %d created for %q\nscopes: %s\nexpires: %s\nvalue (shown once, only a hash is stored): %s\n",
-		c.ID, c.Name, joinScopes(c.Scopes), formatTime(c.ExpiresAt), c.Value)
+		c.ID, c.Name, joinScopes(c.Scopes, ","), formatTime(c.ExpiresAt), c.Value)
 }
 
 func formatTime(t *time.Time) string {
@@ -97,12 +93,12 @@ func formatTime(t *time.Time) string {
 	return t.UTC().Format(time.RFC3339)
 }
 
-func joinScopes(scopes []servicecredentials.Scope) string {
+func joinScopes(scopes []servicecredentials.Scope, separator string) string {
 	parts := make([]string, len(scopes))
 	for i, s := range scopes {
 		parts[i] = string(s)
 	}
-	return strings.Join(parts, ",")
+	return strings.Join(parts, separator)
 }
 
 // explainCredential says why a command on the credential id changed nothing.

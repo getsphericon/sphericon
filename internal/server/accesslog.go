@@ -53,7 +53,7 @@ func accessLevel(ctx context.Context, path string, status int) slog.Level {
 	switch {
 	case status >= http.StatusInternalServerError && !hungUp:
 		return slog.LevelError
-	case path == "/t.js" || strings.HasPrefix(path, paths.Forms+"/") || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
+	case isFormHostPath(path) || strings.HasPrefix(path, paths.LinkOpen) || isCollectPath(path):
 		return slog.LevelDebug
 	default:
 		return slog.LevelInfo

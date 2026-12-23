@@ -5,6 +5,9 @@ import (
 	"net/http"
 )
 
+// trackerScriptPath is where the Form host serves trackerScript.
+const trackerScriptPath = "/t.js"
+
 // trackerScript is the standalone browser SDK built from packages/analytics.
 // `mise run build:tracker` copies it here for the binary to serve on the Form host.
 //
@@ -16,18 +19,6 @@ var formDisplayScript []byte
 
 //go:embed assets/solver.js
 var formSolverScript []byte
-
-func trackerHandler() http.Handler {
-	return browserScriptHandler(trackerScript)
-}
-
-func formDisplayHandler() http.Handler {
-	return browserScriptHandler(formDisplayScript)
-}
-
-func formSolverHandler() http.Handler {
-	return browserScriptHandler(formSolverScript)
-}
 
 func browserScriptHandler(script []byte) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

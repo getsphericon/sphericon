@@ -9,8 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"text/template"
-
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // localeSentinel is the placeholder baked into index.html (see repo-root
@@ -51,13 +49,9 @@ func Handler(sub fs.FS, settings Settings) http.Handler {
 		// Serve a real, non-index file when it exists; everything else (deep
 		// links, refreshes, "/") returns the settings-injected app shell.
 		if name != "" && name != "index.html" {
-			if f, err := sub.Open(name); err == nil {
-				info, statErr := f.Stat()
-				cleanup.Close(f, "file")
-				if statErr == nil && !info.IsDir() {
-					fileServer.ServeHTTP(w, r)
-					return
-				}
+			if info, err := fs.Stat(sub, name); err == nil && !info.IsDir() {
+				fileServer.ServeHTTP(w, r)
+				return
 			}
 		}
 		if shell == nil {

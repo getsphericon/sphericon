@@ -49,7 +49,7 @@ func (c *Resolver) FromRequest(r *http.Request) string {
 	if host, _, err := net.SplitHostPort(peer); err == nil {
 		peer = host
 	}
-	if !c.trusts(peer) {
+	if !PeerIn(c.trusted, r.RemoteAddr) {
 		return peer
 	}
 	if ip := c.xff.ClientIP(r.Header, r.RemoteAddr); ip != "" {
@@ -58,13 +58,19 @@ func (c *Resolver) FromRequest(r *http.Request) string {
 	return peer
 }
 
-func (c *Resolver) trusts(host string) bool {
+// PeerIn reports whether the peer of a connection, its remoteAddr with or without a port, is inside
+// one of ranges.
+func PeerIn(ranges []netip.Prefix, remoteAddr string) bool {
+	host, _, err := net.SplitHostPort(remoteAddr)
+	if err != nil {
+		host = remoteAddr
+	}
 	ip, err := netip.ParseAddr(host)
 	if err != nil {
 		return false
 	}
 	ip = ip.Unmap()
-	return slices.ContainsFunc(c.trusted, func(p netip.Prefix) bool { return p.Contains(ip) })
+	return slices.ContainsFunc(ranges, func(p netip.Prefix) bool { return p.Contains(ip) })
 }
 
 // Middleware stores FromRequest and the User-Agent in the request context for
