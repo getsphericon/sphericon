@@ -1343,3 +1343,7 @@ run = "git ls-files -z -- . ':(exclude,attr:linguist-generated=true)' | xargs -0
 ["check:providers"]
 description = "Check handwritten sources for dependencies on concrete external Providers"
 run = "heavy -- go test ./internal/providerguard"
+
+[coupling]
+description = "Report the coupling between domain modules that no import shows: the hidden cycles (a module reads the table of a module that imports it) and the modules that change in the same commits; pass `-context <context>` after `--` for one domain context, `-since <date>` for the history (default 3 months). A report to read the code by, never a check"
+run = 'go run -C tools/analyzers ./cmd/coupling -root "$PWD"'
