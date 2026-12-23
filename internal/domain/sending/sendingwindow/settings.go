@@ -214,35 +214,23 @@ func Default(ch channels.Channel) *Setting {
 // WithDefaults is rows with the Channel's Default added for each Channel that has no own row among
 // them, in the order the rows are read in: the rules a Workspace holding rows has.
 func WithDefaults(rows []Setting) []Setting {
-	rows = slices.Clone(rows)
-	for _, ch := range channels.All() {
-		d := Default(ch)
-		if d == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
-			continue
-		}
-		rows = append(rows, *d)
-	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
-	return rows
+	return sendingrulekey.WithOwn(rows, Setting.Key, Default)
 }
 
 // WithoutFallback is rows with, for each Channel that has a Default and no own row among them, an
 // own row open all day: a replacement that leaves such a Channel out lifts the window there rather
 // than leaving the Default to apply.
 func WithoutFallback(rows []Setting) []Setting {
-	rows = slices.Clone(rows)
-	for _, ch := range channels.All() {
-		if Default(ch) == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
-			continue
+	return sendingrulekey.WithOwn(rows, Setting.Key, func(ch channels.Channel) *Setting {
+		if Default(ch) == nil {
+			return nil
 		}
 		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
 		for _, day := range localcalendar.Weekdays {
 			hours = append(hours, lo.Must(window.ParseHours(day, "00:00", "00:00")))
 		}
-		rows = append(rows, Setting{Channel: ch, Hours: hours})
-	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
-	return rows
+		return &Setting{Channel: ch, Hours: hours}
+	})
 }
 
 // Settings reads the windows of the scoped Workspace in the order Channel then country (the

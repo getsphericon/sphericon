@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,6 +36,21 @@ type sms struct {
 	ignore
 
 	out *outboundmessages.Module
+}
+
+// NoticeLockKeys locks the number of the message the report is about, which a report need not
+// name: it sets it as n's Destination, empty when no message has the report's id, and then there is
+// nothing to lock.
+func (t sms) NoticeLockKeys(ctx context.Context, s *ent.Scoped, integrationID int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
+	destination, err := t.out.FindSMSMessageDestination(ctx, s, integrationID, n.MessageID)
+	if err != nil {
+		return nil, err
+	}
+	n.Destination = destination
+	if destination == "" {
+		return nil, nil
+	}
+	return []int64{suppressions.DestinationLockKey(s, channels.SMS, destination)}, nil
 }
 
 // DeliveryNotice records a carrier's final observation. Only the first valid final

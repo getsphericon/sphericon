@@ -147,10 +147,6 @@ var deliveryMetadata = []string{
 
 // ReadDelivery reads one delivery of the scope's Workspace, with its operations, by its own id.
 func (m *OrderHooks) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
-	return readDelivery(ctx, s, deliveryID)
-}
-
-func readDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
 	delivery, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(deliveryID)).Select(deliveryMetadata...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errDeliveryNotFound
@@ -165,15 +161,7 @@ func (m *OrderHooks) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryI
 	var retried *ent.StoreOrderEvent
 	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
-		delivery, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(deliveryID)).Only(ctx)
-		if ent.IsNotFound(err) {
-			return errDeliveryNotFound
-		}
-		if err != nil {
-			return err
-		}
-		id := delivery.ConnectionID
-		account, err := m.connections.Get(ctx, ts, id)
+		account, delivery, err := m.settleable(ctx, ts, deliveryID)
 		if err != nil {
 			return err
 		}
@@ -195,14 +183,10 @@ func (m *OrderHooks) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryI
 		if err := q.Enqueue(ctx, connections.ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
 			return err
 		}
-		if err := events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: events.ActionConnectionOrderEventRetry,
-			TargetType: connection.Label, TargetID: strconv.FormatInt(id, 10), TargetName: account.Name,
-			Diff: map[string]any{"eventId": strconv.FormatInt(deliveryID, 10)},
-		}); err != nil {
+		if err := m.auditSettled(ctx, pub, ts, account, deliveryID, events.ActionConnectionOrderEventRetry); err != nil {
 			return err
 		}
-		retried, err = readDelivery(ctx, ts, deliveryID)
+		retried, err = m.ReadDelivery(ctx, ts, deliveryID)
 		return err
 	})
 	return retried, err
@@ -266,7 +250,7 @@ func (m *OrderHooks) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eve
 	})
 }
 
-// settleable reads a delivery by its own id, as a retry does, with the Connection it belongs to.
+// settleable reads a delivery by its own id, with the Connection it belongs to.
 func (m *OrderHooks) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.StoreOrderEvent, error) {
 	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -402,23 +386,23 @@ func (m *OrderHooks) markBusinessDeliveryFailed(ctx context.Context, s *ent.Scop
 
 var errStoreOrderPending = errors.New("store order processing could not finish")
 
-func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (storeorderprocessing.State, error) {
+func (m *OrderHooks) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (storeorderprocessing.OperationOutcome, error) {
 	account := connections.StableAccountID(row)
 	if account == "" {
-		return storeorderprocessing.Invalid, nil
+		return storeorderprocessing.OperationRefused, nil
 	}
 	worked, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
 		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: account}, Order: in.Operation.GetOrder(), Delivery: in,
 	})
 	switch {
 	case err == nil && !worked:
-		return storeorderprocessing.Ignored, nil
+		return storeorderprocessing.OperationIgnored, nil
 	case err == nil:
-		return storeorderprocessing.Applied, nil
+		return storeorderprocessing.OperationAccepted, nil
 	case errors.Is(err, orders.ErrConflictingFact):
-		return storeorderprocessing.Conflict, nil
+		return storeorderprocessing.OperationConflict, nil
 	case errors.Is(err, events.ErrRejected), validation.IsRefusal(err):
-		return storeorderprocessing.Invalid, nil
+		return storeorderprocessing.OperationRefused, nil
 	default:
 		return "", err
 	}

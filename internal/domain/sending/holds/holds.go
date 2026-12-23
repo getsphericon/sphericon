@@ -170,7 +170,7 @@ func (h *Holds) StandingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspa
 // holds it reads in one query for all of them (none when they are not honoured).
 func (h *Holds) StandingsWith(ctx context.Context, wss []*ent.Workspace) (map[int64]Standing, error) {
 	honoured := h.honoured()
-	staff := map[int64][]*ent.Hold{}
+	var staff map[int64][]*ent.Hold
 	if honoured && len(wss) > 0 {
 		rows, err := h.client.Hold.Query().
 			Where(enthold.WorkspaceIDIn(lo.Map(wss, func(ws *ent.Workspace, _ int) int64 { return ws.ID })...), ActiveAt(h.now())).
@@ -179,9 +179,7 @@ func (h *Holds) StandingsWith(ctx context.Context, wss []*ent.Workspace) (map[in
 		if err != nil {
 			return nil, err
 		}
-		for _, r := range rows {
-			staff[r.WorkspaceID] = append(staff[r.WorkspaceID], r)
-		}
+		staff = lo.GroupBy(rows, func(r *ent.Hold) int64 { return r.WorkspaceID })
 	}
 	return lo.SliceToMap(wss, func(ws *ent.Workspace) (int64, Standing) {
 		return ws.ID, standingOf(ws, staff[ws.ID], honoured)

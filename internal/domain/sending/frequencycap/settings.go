@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	entsql "entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	entcap "github.com/getsphericon/sphericon/ent/frequencycap"
@@ -68,31 +69,19 @@ func Default(ch channels.Channel) *Setting {
 // WithDefaults is rows with the Channel's Default added for each Channel that has no own row among
 // them, in the order the rows are read in: the rules a Workspace holding rows has.
 func WithDefaults(rows []Setting) []Setting {
-	rows = slices.Clone(rows)
-	for _, ch := range channels.All() {
-		d := Default(ch)
-		if d == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
-			continue
-		}
-		rows = append(rows, *d)
-	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
-	return rows
+	return sendingrulekey.WithOwn(rows, Setting.Key, Default)
 }
 
 // WithoutFallback is rows with, for each Channel that has a Default and no own row among them, an
 // own row with no cap: a replacement that leaves such a Channel out lifts the cap there rather than
 // leaving the Default to apply.
 func WithoutFallback(rows []Setting) []Setting {
-	rows = slices.Clone(rows)
-	for _, ch := range channels.All() {
-		if Default(ch) == nil || slices.ContainsFunc(rows, func(r Setting) bool { return r.Channel == ch && r.Country == nil }) {
-			continue
+	return sendingrulekey.WithOwn(rows, Setting.Key, func(ch channels.Channel) *Setting {
+		if Default(ch) == nil {
+			return nil
 		}
-		rows = append(rows, Setting{Channel: ch})
-	}
-	slices.SortFunc(rows, func(a, b Setting) int { return sendingrulekey.Compare(a.Key(), b.Key()) })
-	return rows
+		return &Setting{Channel: ch}
+	})
 }
 
 // settingOf is the setting a cap row holds.
@@ -108,10 +97,7 @@ func (m *Module) Settings(ctx context.Context, s *ent.Scoped) ([]Setting, error)
 	if err != nil {
 		return nil, fmt.Errorf("frequencycap: read the caps: %w", err)
 	}
-	out := make([]Setting, 0, len(rows))
-	for _, r := range rows {
-		out = append(out, settingOf(r))
-	}
+	out := lo.Map(rows, func(r *ent.FrequencyCap, _ int) Setting { return settingOf(r) })
 	return WithDefaults(out), nil
 }
 
@@ -121,12 +107,12 @@ func (m *Module) ReplaceIn(ctx context.Context, ts *ent.Scoped, caps []Setting) 
 	if _, err := ts.FrequencyCap().Delete().Exec(ctx); err != nil {
 		return fmt.Errorf("delete the frequency caps: %w", err)
 	}
-	for _, c := range caps {
-		err := ts.FrequencyCap().Create().SetChannel(c.Channel).SetNillableCountry(c.Country).
-			SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes).Exec(ctx)
-		if err != nil {
-			return fmt.Errorf("write a frequency cap: %w", err)
-		}
+	creates := lo.Map(caps, func(c Setting, _ int) *ent.FrequencyCapScopedCreate {
+		return ts.FrequencyCap().Create().SetChannel(c.Channel).SetNillableCountry(c.Country).
+			SetNillableMaxMessages(c.MaxMessages).SetNillablePeriodMinutes(c.PeriodMinutes)
+	})
+	if err := ts.FrequencyCap().CreateBulk(creates...).Exec(ctx); err != nil {
+		return fmt.Errorf("write a frequency cap: %w", err)
 	}
 	return nil
 }

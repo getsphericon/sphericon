@@ -6,6 +6,7 @@ package sendingrulekey
 
 import (
 	"cmp"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -79,4 +80,19 @@ func Of(ch channels.Channel, country *string) Key {
 // country's, the countries in order.
 func Compare(a, b Key) int {
 	return cmp.Or(cmp.Compare(a.Channel, b.Channel), cmp.Compare(a.Country, b.Country))
+}
+
+// WithOwn is rows, keyed by key, with the row own answers added for each Channel that has no own
+// row among them and for which it answers one, in the order the rows are read in.
+func WithOwn[R any](rows []R, key func(R) Key, own func(channels.Channel) *R) []R {
+	rows = slices.Clone(rows)
+	for _, ch := range channels.All() {
+		added := own(ch)
+		if added == nil || slices.ContainsFunc(rows, func(r R) bool { return key(r) == Key{Channel: ch} }) {
+			continue
+		}
+		rows = append(rows, *added)
+	}
+	slices.SortFunc(rows, func(a, b R) int { return Compare(key(a), key(b)) })
+	return rows
 }

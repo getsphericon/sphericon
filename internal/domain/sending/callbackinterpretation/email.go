@@ -9,11 +9,13 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliverynotice"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -24,6 +26,11 @@ type email struct {
 	ignore
 
 	out *outboundmessages.Module
+}
+
+// NoticeLockKeys locks the address the notice names.
+func (email) NoticeLockKeys(_ context.Context, s *ent.Scoped, _ int64, n *inboundfacts.DeliveryNotice) ([]int64, error) {
+	return []int64{suppressions.DestinationLockKey(s, channels.Email, n.Destination)}, nil
 }
 
 // DeliveryNotice publishes the notice as an email delivery Event, linked to the Contact with
