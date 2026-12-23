@@ -7,6 +7,10 @@ import type { FormDocument } from './formBlocks.tsx'
 import { FormClosedError, FormEmailRefusedError, honeypotInput } from './formSubmit.ts'
 import type { Filling, FormSubmission } from './formSubmit.ts'
 
+function emailField(form: HTMLFormElement | null) {
+  return form?.querySelector<HTMLInputElement>('input[name="email"]')
+}
+
 export function FormView({
   content,
   submission,
@@ -27,7 +31,7 @@ export function FormView({
   )
 
   function emailEdited(form: HTMLFormElement) {
-    const email = form.querySelector<HTMLInputElement>('input[name="email"]')?.value
+    const email = emailField(form)?.value
     if (warning && email !== warning.email) {
       setWarning(undefined)
     }
@@ -41,7 +45,7 @@ export function FormView({
 
   function chooseEmail(button: HTMLButtonElement, email: string) {
     const form = button.form
-    const field = form?.querySelector<HTMLInputElement>('input[name="email"]')
+    const field = emailField(form)
     if (!form || !field || field.value !== warning?.email) {
       return
     }
@@ -73,7 +77,7 @@ export function FormView({
     try {
       const result = await filling.submit({ answers, reviewedEmail: reviewedEmailRef.current })
       if (result && typeof email === 'string') {
-        if (form.querySelector<HTMLInputElement>('input[name="email"]')?.value === email) {
+        if (emailField(form)?.value === email) {
           setWarning({ email, suggestion: result.suggestedEmail })
         }
         setStatus('ready')

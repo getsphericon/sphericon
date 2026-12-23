@@ -2,12 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler, stubPointer } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
 import { formTestDocument, signupFields } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
-
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 
 test('a scheduled form uses the visit entry, opens from a touch teaser, and leaves preview untracked', async () => {
   const now = new Date()
@@ -48,13 +47,7 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     http.get('/forms/config', () =>
       HttpResponse.json({ requireTrackerConsent: false, forms: [scheduled, ready, closing] }),
     ),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', ({ request }) =>
       fetchContent(new URL(request.url).searchParams.get('id') ?? ''),
     ),
@@ -66,9 +59,7 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
   const referrer = vi
     .spyOn(document, 'referrer', 'get')
     .mockReturnValue('https://referrer.example/entry')
-  const pointer = matchMedia('(hover: hover) and (pointer: fine)')
-  const touch = vi.spyOn(pointer, 'matches', 'get').mockReturnValue(false)
-  const device = vi.spyOn(window, 'matchMedia').mockReturnValue(pointer)
+  stubPointer(false)
   const initialURL = location.href
   try {
     history.replaceState(history.state, '', '?utm_source=newsletter')
@@ -105,8 +96,6 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     await dialog.getByRole('button', { name: 'Close' }).click()
   } finally {
     history.replaceState(history.state, '', initialURL)
-    device.mockRestore()
-    touch.mockRestore()
     referrer.mockRestore()
     vi.useRealTimers()
   }

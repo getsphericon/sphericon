@@ -1,4 +1,5 @@
 import type { PublicForm } from './formDisplay.ts'
+import { read, write } from './storage.ts'
 
 const DAY_MS = 86_400_000
 const VISIT_IDLE_MS = 30 * 60_000
@@ -26,23 +27,6 @@ function visitKey(key: string): string {
   return `om_v_${key}`
 }
 
-function read<T>(storage: () => Storage, key: string, fallback: T): T {
-  try {
-    return JSON.parse(storage().getItem(key) ?? 'null') ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
-function write(storage: () => Storage, key: string, value: unknown): boolean {
-  try {
-    storage().setItem(key, JSON.stringify(value))
-    return true
-  } catch {
-    return false
-  }
-}
-
 export function clearGrantedFormHistory(key: string): void {
   try {
     localStorage.removeItem(historyKey(key))
@@ -55,12 +39,8 @@ export function clearGrantedFormHistory(key: string): void {
 export function recordVisitPage(key: string, previous?: Visit): Visit {
   const now = Date.now()
   const name = visitKey(key)
-  let last = previous
-  try {
-    last = JSON.parse(localStorage.getItem(name) ?? 'null') ?? previous
-  } catch {
-    // Keep counting page views in this document when storage is unavailable.
-  }
+  // Without storage, the page views in this document are still counted.
+  const last = read(() => localStorage, name, previous)
   const visit: Visit =
     last && now - last[1] < VISIT_IDLE_MS
       ? [last[0], now, last[2] + 1, last[3], last[4], last[5]]
@@ -72,11 +52,7 @@ export function recordVisitPage(key: string, previous?: Visit): Visit {
           location.search.match(/(?:^\?|&)utm_[^&]*/g)?.join('') ?? '',
           document.referrer,
         ]
-  try {
-    localStorage.setItem(name, JSON.stringify(visit))
-  } catch {
-    // This visit still has the in-memory page count.
-  }
+  write(() => localStorage, name, visit)
   return visit
 }
 

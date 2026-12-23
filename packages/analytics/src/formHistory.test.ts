@@ -2,11 +2,10 @@ import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
-
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 
 test('picks the highest-priority overlay and breaks ties by latest publication', async () => {
   const form = { audience: 'everyone', format: 'popup' }
@@ -43,13 +42,7 @@ test('picks the highest-priority overlay and breaks ties by latest publication',
         { headers: { Age: '59' } },
       )
     }),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams
       const id = query.get('id')

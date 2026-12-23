@@ -1,14 +1,13 @@
-import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
 import { formTestConfig } from './formTestConfig.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 const delayed: PublicForm = {
   id: '51',
   version: '82',
@@ -48,15 +47,7 @@ test('discovers new versions on a visible tab and keeps open content while a sto
     }),
   )
   vi.stubGlobal('fetch', mockFormFetch(fetchConfig, fetchContent))
-  worker.use(
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
-  )
+  worker.use(formDisplayHandler)
   try {
     initTracking({ collectKey: key, baseUrl: '', formUrl: location.origin })
     await vi.advanceTimersByTimeAsync(10_000)

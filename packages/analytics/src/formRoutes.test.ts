@@ -2,11 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
 
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 const form = {
   id: '51',
   version: '82',
@@ -39,13 +39,7 @@ test('reconsiders URL rules on pushState without refreshing fresh configuration'
   )
   worker.use(
     http.get('/forms/config', ({ request }) => fetchConfig(request.url)),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', fetchContent),
   )
   initTracking({ collectKey: key, baseUrl: '', formUrl: location.origin })

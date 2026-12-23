@@ -58,12 +58,15 @@ async function solveFormChallenge(
   { origin, key, id, version }: LiveFormSubmission,
   submissionId: string,
 ): Promise<SolvedChallenge> {
+  // Fetched beside the challenge; its failure is reported where it is awaited.
+  const solver = import('./formSolver.ts')
+  solver.catch(() => undefined)
   const response = await formClient(origin).formChallengeCreate({ key, id, version, submissionId })
   if (response.status !== 200) {
     throw new Error('Form challenge refused')
   }
   const receivedAt = Date.now()
-  const { solveChallenge } = await import('./formSolver.ts')
+  const { solveChallenge } = await solver
   const { parameters, signature, expiresIn } = response.data
   const challenge = { parameters, signature }
   const solution = await solveChallenge(challenge)
@@ -141,7 +144,7 @@ export function createFilling(submission: LiveFormSubmission) {
       }
       const response = await formClient(origin).formSubmissionCreate(body)
       if (response.status === 410) {
-        throw new FormClosedError('This form is no longer accepting submissions.')
+        throw new FormClosedError()
       }
       if (response.status === 400) {
         const refusal = response.data.errors?.find((error) => error.pointer === '/email')

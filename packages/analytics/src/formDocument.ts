@@ -39,10 +39,9 @@ export function isFormDocument(value: unknown): value is FormDocument {
   const { theme, capture, success } = value.root.props
   return (
     isRecord(theme) &&
-    typeof theme.background === 'string' &&
-    typeof theme.text === 'string' &&
-    typeof theme.accent === 'string' &&
-    typeof theme.accentText === 'string' &&
+    ['background', 'text', 'accent', 'accentText'].every(
+      (name) => typeof theme[name] === 'string',
+    ) &&
     Array.isArray(capture) &&
     capture.every((block) => isFormBlock(block)) &&
     Array.isArray(success) &&

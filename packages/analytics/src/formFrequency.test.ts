@@ -3,11 +3,10 @@ import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { answerOf } from '../../../src/test/answers.ts'
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formChallenge, formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
-
-const runtime = new URL('./formDisplay.ts', import.meta.url)
 
 test('respects close frequency across page views and suppresses forms after a successful submit', async () => {
   const start = Date.now()
@@ -41,13 +40,7 @@ test('respects close frequency across page views and suppresses forms after a su
   ])
   worker.use(
     http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: false, forms })),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/challenge', formChallenge),
     http.post('/forms/submissions', () => HttpResponse.json({ outcome: 'accepted' })),
     http.get('/forms/content', ({ request }) => {

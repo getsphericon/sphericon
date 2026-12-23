@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { formDisplayHandler, stubPointer } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
@@ -11,27 +12,14 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
     { id: '51', version: '82', audience: 'everyone', format: 'popup', rules: {} },
     { id: '52', version: '83', audience: 'everyone', format: 'popup', rules: {} },
   ]
-  const pointer = matchMedia('(hover: hover) and (pointer: fine)')
-  const touch = vi.spyOn(pointer, 'matches', 'get').mockReturnValue(false)
-  const device = vi.spyOn(window, 'matchMedia').mockReturnValue(pointer)
-  onTestFinished(() => {
-    device.mockRestore()
-    touch.mockRestore()
-  })
+  stubPointer(false)
   const refresh = vi.fn<(cache: RequestCache) => Response>(() =>
     HttpResponse.json({ requireTrackerConsent: true, forms }, { headers: { Age: '59' } }),
   )
   const observed: unknown[] = []
-  const runtime = new URL('./formDisplay.ts', import.meta.url)
   worker.use(
     http.get('/forms/config', ({ request }) => refresh(request.cache)),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams
       return HttpResponse.json({

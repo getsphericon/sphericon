@@ -1,4 +1,4 @@
-import { formClient } from './formClient.ts'
+import { formClient, readFormContent } from './formClient.ts'
 import { isFormDocument } from './formDocument.ts'
 import { renderForm } from './formPopup.ts'
 import type { FormPreview } from './formPreviewLink.ts'
@@ -30,14 +30,8 @@ async function readLive(
   if (!form) {
     return undefined
   }
-  const published = await client.formContentRead({ key, id, version: form.version }, previewRequest)
-  if (published.status !== 200) {
-    return undefined
-  }
-  const body = published.data
-  return body.id === id && body.version === form.version
-    ? { content: body.content, format: form.format }
-    : undefined
+  const content = await readFormContent(client, { key, id, version: form.version }, previewRequest)
+  return content === undefined ? undefined : { content, format: form.format }
 }
 
 export async function showFormPreview(
@@ -60,7 +54,7 @@ export async function showFormPreview(
   renderForm(
     previewContent.content,
     {
-      format: previewContent.format === 'embedded' ? 'popup' : previewContent.format,
+      format: previewContent.format,
       mount: document.body,
     },
     { preview: true },

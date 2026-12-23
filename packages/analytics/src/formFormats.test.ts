@@ -2,12 +2,12 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page } from 'vitest/browser'
 
+import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 test('bars and placements are available beside the winning overlay', async () => {
-  const runtime = new URL('./formDisplay.ts', import.meta.url)
   const form = { audience: 'everyone', publishedAt: '2026-12-01T00:00:00Z' }
   const forms = [
     { ...form, id: '1', version: '11', format: 'bar', rules: {} },
@@ -41,13 +41,7 @@ test('bars and placements are available beside the winning overlay', async () =>
   const requested: string[] = []
   worker.use(
     http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: true, forms })),
-    http.get(
-      '/forms/display.js',
-      () =>
-        new HttpResponse(`export { createFormDisplay } from ${JSON.stringify(runtime.href)}`, {
-          headers: { 'Content-Type': 'text/javascript' },
-        }),
-    ),
+    formDisplayHandler,
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams
       const id = query.get('id') ?? ''

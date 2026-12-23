@@ -3,6 +3,7 @@ import { assert, expect, onTestFinished, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
+import { testMount } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { renderForm } from './formPopup.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
@@ -223,9 +224,7 @@ test('carries a hidden field a person never meets and sends what a bot writes in
       return HttpResponse.json({ outcome: 'accepted' })
     }),
   )
-  const mount = document.createElement('div')
-  document.body.append(mount)
-  onTestFinished(() => mount.remove())
+  const mount = testMount()
   const element = renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount },
@@ -264,10 +263,7 @@ test('shows a final message when the displayed version is closed', async () => {
   )
   const onComplete = vi.fn<() => void>()
   renderForm(
-    formTestDocument('Sign up', [
-      { type: 'Email', props: { id: 'email', label: 'Email' } },
-      { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Submit' } },
-    ]),
+    formTestDocument('Sign up', signupFields),
     { format: 'popup', mount: document.body },
     { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82', onComplete },
   )
@@ -307,14 +303,9 @@ test('shows a refused email inline and submits the same filling once the address
     }),
   )
   const onComplete = vi.fn<() => void>()
-  const mount = document.createElement('div')
-  document.body.append(mount)
-  onTestFinished(() => mount.remove())
+  const mount = testMount()
   renderForm(
-    formTestDocument('Sign up', [
-      { type: 'Email', props: { id: 'email', label: 'Email' } },
-      { type: 'Button', props: { id: 'submit', action: 'submit', label: 'Submit' } },
-    ]),
+    formTestDocument('Sign up', signupFields),
     { format: 'popup', mount },
     { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82', onComplete },
   )
@@ -416,9 +407,7 @@ test.each([
     )
 
     const complete = vi.fn<() => void>()
-    const mount = document.createElement('div')
-    document.body.append(mount)
-    onTestFinished(() => mount.remove())
+    const mount = testMount()
     renderForm(
       formTestDocument('Review the email', [
         { type: 'FirstName', props: { id: 'first-name', label: 'First name' } },
