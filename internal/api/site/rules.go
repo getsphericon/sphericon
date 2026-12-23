@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -31,11 +32,7 @@ func (h *Handlers) SiteRulesCreate(ctx context.Context, req *siteapi.SiteCreateR
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 func (h *Handlers) SiteRulesGet(ctx context.Context, params siteapi.SiteRulesGetParams) (*siteapi.SiteRuleResource, error) {
@@ -45,11 +42,7 @@ func (h *Handlers) SiteRulesGet(ctx context.Context, params siteapi.SiteRulesGet
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateRuleInput, params siteapi.SiteRulesUpdateParams) (*siteapi.SiteRuleResource, error) {
@@ -63,11 +56,7 @@ func (h *Handlers) SiteRulesUpdate(ctx context.Context, req *siteapi.SiteUpdateR
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 // SiteRulesDelete removes a Rule: one with Firings is discarded so they stay as history.
@@ -85,11 +74,7 @@ func (h *Handlers) SiteRulesPublish(ctx context.Context, req *siteapi.RevisionIn
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 // SiteRulesRevert drops the Rule's draft: its live version is again the latest.
@@ -100,11 +85,7 @@ func (h *Handlers) SiteRulesRevert(ctx context.Context, params siteapi.SiteRules
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 // SiteRulesDeactivate makes the Rule inactive: it stops firing.
@@ -115,11 +96,7 @@ func (h *Handlers) SiteRulesDeactivate(ctx context.Context, params siteapi.SiteR
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RuleToResource(r)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.RuleToResource(r))
 }
 
 // SiteRulesCreateFiringPreview reports what a stored Event would do to the Rule, writing and running nothing.

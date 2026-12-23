@@ -6,9 +6,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 )
 
 // SiteIntegrationsList returns the workspace's sending-provider integrations
@@ -32,7 +32,7 @@ func (h *Handlers) SiteIntegrationsCreate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return h.senderResource(v, true)
+	return response.Answered(mapper.IntegrationToResource(v, true))
 }
 
 // SiteIntegrationsGet returns one integration with secrets redacted.
@@ -41,16 +41,7 @@ func (h *Handlers) SiteIntegrationsGet(ctx context.Context, params siteapi.SiteI
 	if err != nil {
 		return nil, err
 	}
-	return h.senderResource(v, canManageIntegrations(ctx))
-}
-
-// senderResource is a sender's View as the contract shows it.
-func (h *Handlers) senderResource(v integrations.View, canManage bool) (*siteapi.SiteIntegrationResource, error) {
-	res, err := mapper.IntegrationToResource(v, canManage)
-	if err != nil {
-		return nil, err
-	}
-	return &res, nil
+	return response.Answered(mapper.IntegrationToResource(v, canManageIntegrations(ctx)))
 }
 
 func canManageIntegrations(ctx context.Context) bool {
@@ -68,7 +59,7 @@ func (h *Handlers) SiteIntegrationsUpdate(ctx context.Context, req *siteapi.Site
 	if err != nil {
 		return nil, err
 	}
-	return h.senderResource(v, true)
+	return response.Answered(mapper.IntegrationToResource(v, true))
 }
 
 // SiteIntegrationsSaveCredentials updates the Connection and settings of an existing sender.
@@ -81,7 +72,7 @@ func (h *Handlers) SiteIntegrationsSaveCredentials(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return h.senderResource(v, true)
+	return response.Answered(mapper.IntegrationToResource(v, true))
 }
 
 func (h *Handlers) SiteIntegrationsInspectHook(ctx context.Context, params siteapi.SiteIntegrationsInspectHookParams) (*siteapi.HookStatus, error) {
@@ -107,7 +98,7 @@ func (h *Handlers) SiteIntegrationsCreateKeyRotation(ctx context.Context, params
 	if err != nil {
 		return nil, err
 	}
-	res, err := h.senderResource(rotation.View, true)
+	res, err := mapper.IntegrationToResource(rotation.View, true)
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +106,7 @@ func (h *Handlers) SiteIntegrationsCreateKeyRotation(ctx context.Context, params
 		ID:                   resources.EntityID(rotation.ID),
 		StartedAt:            siteapi.Timestamp(rotation.StartedAt),
 		PreviousKeyExpiresAt: siteapi.Timestamp(rotation.PreviousKeyExpiresAt),
-		Integration:          *res,
+		Integration:          res,
 	}, nil
 }
 

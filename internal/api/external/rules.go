@@ -36,7 +36,7 @@ func (h *Handlers) RulesCreate(ctx context.Context, req *externalapi.CreateRuleI
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleCreated(r))
+	return response.Answered(mapper.RuleCreated(r))
 }
 
 func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetParams) (*externalapi.RulesGetOKHeaders, error) {
@@ -44,7 +44,7 @@ func (h *Handlers) RulesGet(ctx context.Context, params externalapi.RulesGetPara
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleETagged(r))
+	return response.Answered(mapper.RuleETagged(r))
 }
 
 func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleInput, params externalapi.RulesUpdateParams) (*externalapi.RulesGetOKHeaders, error) {
@@ -56,7 +56,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleETagged(r))
+	return response.Answered(mapper.RuleETagged(r))
 }
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
@@ -75,7 +75,7 @@ func (h *Handlers) RulesPublish(ctx context.Context, params externalapi.RulesPub
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleETagged(r))
+	return response.Answered(mapper.RuleETagged(r))
 }
 
 // RulesRevert drops the Rule's draft, which changes nothing the Rule does: automations:write.
@@ -88,7 +88,7 @@ func (h *Handlers) RulesRevert(ctx context.Context, params externalapi.RulesReve
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleETagged(r))
+	return response.Answered(mapper.RuleETagged(r))
 }
 
 // RulesDeactivate only stops the Rule firing, so it is authoring: automations:write.
@@ -97,7 +97,7 @@ func (h *Handlers) RulesDeactivate(ctx context.Context, params externalapi.Rules
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.RuleETagged(r))
+	return response.Answered(mapper.RuleETagged(r))
 }
 
 // FiringPreviewsCreate reports what a stored Event would do to the Rule. It writes and runs nothing, so

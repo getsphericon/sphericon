@@ -132,11 +132,11 @@ func (h *Handlers) SiteWorkspacesUpdate(ctx context.Context, req *siteapi.SiteUp
 // SiteWorkspacesGetEngagementTrackingDefault reads the Workspace's Engagement tracking default
 // (every member, ADR 0120).
 func (h *Handlers) SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, _ siteapi.SiteWorkspacesGetEngagementTrackingDefaultParams) (*siteapi.SiteEngagementTrackingDefaultResource, error) {
-	v, err := h.callerView(ctx)
+	w, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.EngagementTrackingDefaultToResource(v)), nil
+	return new(mapper.EngagementTrackingDefaultToResource(w)), nil
 }
 
 // SiteWorkspacesSetEngagementTrackingDefault sets the Workspace's Engagement tracking default
@@ -146,17 +146,17 @@ func (h *Handlers) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Contex
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.EngagementTrackingDefaultToResource(v)), nil
+	return new(mapper.EngagementTrackingDefaultToResource(v.Summary.Workspace)), nil
 }
 
 // SiteWorkspacesGetTrackerConsent reads the Workspace's browser tracking policy (every member,
 // ADR 0296).
 func (h *Handlers) SiteWorkspacesGetTrackerConsent(ctx context.Context, _ siteapi.SiteWorkspacesGetTrackerConsentParams) (*siteapi.SiteTrackerConsentResource, error) {
-	v, err := h.callerView(ctx)
+	w, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TrackerConsentToResource(v)), nil
+	return new(mapper.TrackerConsentToResource(w)), nil
 }
 
 // SiteWorkspacesSetTrackerConsent changes the Workspace's browser tracking policy (ADR 0296).
@@ -165,17 +165,17 @@ func (h *Handlers) SiteWorkspacesSetTrackerConsent(ctx context.Context, req *sit
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.TrackerConsentToResource(v)), nil
+	return new(mapper.TrackerConsentToResource(v.Summary.Workspace)), nil
 }
 
 // SiteWorkspacesGetLinkIdentity reads the Workspace's Link identity token settings (every member,
 // ADR 0160).
 func (h *Handlers) SiteWorkspacesGetLinkIdentity(ctx context.Context, _ siteapi.SiteWorkspacesGetLinkIdentityParams) (*siteapi.SiteLinkIdentityResource, error) {
-	v, err := h.callerView(ctx)
+	w, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.LinkIdentityToResource(v)), nil
+	return new(mapper.LinkIdentityToResource(w)), nil
 }
 
 // SiteWorkspacesSetLinkIdentity sets the Workspace's Link identity token settings (Permission
@@ -185,7 +185,7 @@ func (h *Handlers) SiteWorkspacesSetLinkIdentity(ctx context.Context, req *sitea
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.LinkIdentityToResource(v)), nil
+	return new(mapper.LinkIdentityToResource(v.Summary.Workspace)), nil
 }
 
 // SiteWorkspaceDeletionsList lists the Workspaces in their deletion window where the caller's Role

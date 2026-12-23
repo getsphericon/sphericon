@@ -1525,7 +1525,7 @@ var usecasePackage = do.Package(
 			SecondFactors: do.MustInvoke[*secondfactors.Module](i),
 			Workspaces:    do.MustInvoke[*workspaces.Module](i),
 			Erasure:       do.MustInvoke[*contacterasure.UseCase](i),
-		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i)), nil
+		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
 	// after their Internal Contacts' Erasure.

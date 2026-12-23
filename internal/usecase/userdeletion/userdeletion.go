@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
@@ -41,6 +42,7 @@ type UseCase struct {
 	workspaces  *workspaces.Module
 	login       *login.Module[*ent.User]
 	erasure     *contacterasure.UseCase
+	now         func() time.Time
 }
 
 // DeletionOwners are the modules of a User's identity and the Workspaces the User leaves.
@@ -56,8 +58,8 @@ type DeletionOwners struct {
 
 // New builds the use case over the bus whose transaction it opens and the owners it coordinates.
 // A password is proven through the login module using the User's Login throttle and the hasher
-// the stored password was made with.
-func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, passwords *credentials.Hasher) *UseCase {
+// the stored password was made with, and the age of a session's proof is read on now.
+func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, passwords *credentials.Hasher, now func() time.Time) *UseCase {
 	return &UseCase{
 		bus:         bus,
 		users:       owners.Users,
@@ -70,6 +72,7 @@ func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, password
 		workspaces:  owners.Workspaces,
 		erasure:     owners.Erasure,
 		login:       login.New(login.Config[*ent.User]{Throttle: budget, Passwords: passwords}),
+		now:         now,
 	}
 }
 
@@ -132,9 +135,9 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 	return err
 }
 
-// Delete erases the User who asks at once and for good. The caller has checked the session's
-// fresh proof (users.IdentityProof.freshForDeletionAt): the proof is the session's, so nothing
-// is proven here.
+// Delete erases the User who asks at once and for good. It first refuses, before any read, a
+// session whose proof is not fresh (users.IdentityProof.RequireFreshForDeletion): the proof is the
+// session's, so nothing is proven here.
 //
 // The transaction opens the User's deletion on its locked row (usersunchecked.Module.DeletionIn).
 // It then locks the Owner rows of every Workspace the User belongs to, in ascending Workspace id
@@ -146,7 +149,10 @@ func (uc *UseCase) proveCode(ctx context.Context, u *ent.User, code string) erro
 // through its Workspace's scope with the User as actor of a `membership.delete` Audit entry, and
 // the User's Internal Contacts (ADR 0231) are erased in every Workspace that holds one, and the
 // deletion is applied, which publishes identityevents.UserDeleted.
-func (uc *UseCase) Delete(ctx context.Context, userID int64) error {
+func (uc *UseCase) Delete(ctx context.Context, userID int64, proof users.IdentityProof) error {
+	if err := proof.RequireFreshForDeletion(uc.now()); err != nil {
+		return err
+	}
 	u, err := uc.users.User(ctx, userID)
 	if err != nil {
 		return err

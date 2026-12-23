@@ -2,6 +2,7 @@ package userdeletion_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,7 +22,7 @@ func TestDeleteDeletesTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*userdeletion.UseCase](env).Delete(ctx, fixtures.SecondFactorSamID)
+	err := testhelper.Module[*userdeletion.UseCase](env).Delete(ctx, fixtures.SecondFactorSamID, users.IdentityProof{ProofAt: time.Now()})
 
 	require.NoError(t, err)
 	_, err = env.DB.User.Get(ctx, fixtures.SecondFactorSamID)
@@ -77,7 +78,7 @@ func TestTwoCoOwnersDeletingThemselvesAtOnceDeleteExactlyOne(t *testing.T) {
 	initech := env.DB.Scoped(fixtures.InitechID)
 	deletion := testhelper.Module[*userdeletion.UseCase](env)
 	deleteSelf := func(userID int64) func() error {
-		return func() error { return deletion.Delete(ctx, userID) }
+		return func() error { return deletion.Delete(ctx, userID, users.IdentityProof{ProofAt: time.Now()}) }
 	}
 
 	release := env.HoldOpen(t, initech, func(ts *ent.Scoped, _ events.Publisher) error {

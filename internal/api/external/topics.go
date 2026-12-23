@@ -7,6 +7,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
@@ -23,7 +24,7 @@ func (h *Handlers) TopicsCreate(ctx context.Context, req *externalapi.CreateTopi
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.TopicCreated(t))
+	return response.Answered(mapper.TopicCreated(t))
 }
 
 func (h *Handlers) TopicsGet(ctx context.Context, params externalapi.TopicsGetParams) (*externalapi.TopicsGetOKHeaders, error) {
@@ -31,7 +32,7 @@ func (h *Handlers) TopicsGet(ctx context.Context, params externalapi.TopicsGetPa
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.TopicETagged(t))
+	return response.Answered(mapper.TopicETagged(t))
 }
 
 func (h *Handlers) TopicsUpdate(ctx context.Context, req *externalapi.UpdateTopicInput, params externalapi.TopicsUpdateParams) (*externalapi.TopicsGetOKHeaders, error) {
@@ -43,7 +44,7 @@ func (h *Handlers) TopicsUpdate(ctx context.Context, req *externalapi.UpdateTopi
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.TopicETagged(t))
+	return response.Answered(mapper.TopicETagged(t))
 }
 
 // TopicsArchive archives a topic (ADR 0276).
@@ -52,7 +53,7 @@ func (h *Handlers) TopicsArchive(ctx context.Context, params externalapi.TopicsA
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.TopicETagged(t))
+	return response.Answered(mapper.TopicETagged(t))
 }
 
 // TopicsUnarchive restores an archived topic to the list; a name taken since refuses it with 409.
@@ -61,5 +62,5 @@ func (h *Handlers) TopicsUnarchive(ctx context.Context, params externalapi.Topic
 	if err != nil {
 		return nil, err
 	}
-	return answered(mapper.TopicETagged(t))
+	return response.Answered(mapper.TopicETagged(t))
 }

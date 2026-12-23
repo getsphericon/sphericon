@@ -6,15 +6,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
-
-// webhookResource maps the endpoint with its decrypted signing secret.
-func webhookResource(e webhookendpoints.Endpoint) (siteapi.SiteWebhookEndpointResource, error) {
-	return mapper.WebhookEndpointToResource(e)
-}
 
 func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebhooksListParams) (*siteapi.SiteWebhooksListOK, error) {
 	scoped := workspaceScope(ctx)
@@ -23,7 +18,7 @@ func (h *Handlers) SiteWebhooksList(ctx context.Context, params siteapi.SiteWebh
 	if err != nil {
 		return nil, err
 	}
-	listed, err := page.MapErr(webhookResource)
+	listed, err := page.MapErr(mapper.WebhookEndpointToResource)
 	if err != nil {
 		return nil, err
 	}
@@ -39,11 +34,7 @@ func (h *Handlers) SiteWebhooksCreate(ctx context.Context, req *siteapi.CreateWe
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(e)
-	if err != nil {
-		return nil, err
-	}
-	return &resource, nil
+	return response.Answered(mapper.WebhookEndpointToResource(e))
 }
 
 func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebhooksGetParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -54,11 +45,7 @@ func (h *Handlers) SiteWebhooksGet(ctx context.Context, params siteapi.SiteWebho
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(e)
-	if err != nil {
-		return nil, err
-	}
-	return &resource, nil
+	return response.Answered(mapper.WebhookEndpointToResource(e))
 }
 
 func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpdateWebhookInput, params siteapi.SiteWebhooksUpdateParams) (*siteapi.SiteWebhookEndpointResource, error) {
@@ -72,11 +59,7 @@ func (h *Handlers) SiteWebhooksUpdate(ctx context.Context, req *siteapi.SiteUpda
 	if err != nil {
 		return nil, err
 	}
-	resource, err := webhookResource(e)
-	if err != nil {
-		return nil, err
-	}
-	return &resource, nil
+	return response.Answered(mapper.WebhookEndpointToResource(e))
 }
 
 func (h *Handlers) SiteWebhooksDelete(ctx context.Context, params siteapi.SiteWebhooksDeleteParams) error {

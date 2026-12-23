@@ -39,8 +39,7 @@ func (h *Handlers) SiteOnsiteFormsCreate(ctx context.Context, req *siteapi.SiteO
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }
 
 func (h *Handlers) SiteOnsiteFormsUpdate(ctx context.Context, req *siteapi.SiteOnsiteFormInput, params siteapi.SiteOnsiteFormsUpdateParams) (*siteapi.SiteOnsiteFormDetail, error) {
@@ -64,8 +63,7 @@ func (h *Handlers) SiteOnsiteFormsPublish(ctx context.Context, req *siteapi.Revi
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }
 
 func (h *Handlers) SiteOnsiteFormsReview(ctx context.Context, params siteapi.SiteOnsiteFormsReviewParams) (*siteapi.SiteOnsiteFormReview, error) {
@@ -81,8 +79,7 @@ func (h *Handlers) SiteOnsiteFormsRevert(ctx context.Context, req *siteapi.Revis
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }
 
 func (h *Handlers) SiteOnsiteFormsDeactivate(ctx context.Context, params siteapi.SiteOnsiteFormsDeactivateParams) (*siteapi.SiteOnsiteFormResource, error) {
@@ -90,8 +87,7 @@ func (h *Handlers) SiteOnsiteFormsDeactivate(ctx context.Context, params siteapi
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }
 
 func (h *Handlers) SiteOnsiteFormsArchive(ctx context.Context, params siteapi.SiteOnsiteFormsArchiveParams) (*siteapi.SiteOnsiteFormResource, error) {
@@ -99,8 +95,7 @@ func (h *Handlers) SiteOnsiteFormsArchive(ctx context.Context, params siteapi.Si
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }
 
 func (h *Handlers) SiteOnsiteFormsUnarchive(ctx context.Context, params siteapi.SiteOnsiteFormsUnarchiveParams) (*siteapi.SiteOnsiteFormResource, error) {
@@ -108,6 +103,5 @@ func (h *Handlers) SiteOnsiteFormsUnarchive(ctx context.Context, params siteapi.
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.OnsiteFormToResource(form)
-	return &resource, nil
+	return new(mapper.OnsiteFormToResource(form)), nil
 }

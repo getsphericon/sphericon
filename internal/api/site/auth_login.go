@@ -3,10 +3,11 @@ package site
 import (
 	"context"
 	"fmt"
-	"net/http"
 
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 )
 
 // SiteAuthSessionCreate is the one route that starts a session (ADR 0020), by the User's Login
@@ -34,21 +35,21 @@ func (h *Handlers) SiteAuthSessionCreate(ctx context.Context, req *siteapi.SiteL
 			Challenge: siteapi.NewOptString(res.Challenge),
 		}}, nil
 	case login.Authenticated:
-		cookie, err := h.Sessions.Issue(res.Principal, res.Session)
-		if err != nil {
-			return nil, err
-		}
-		return sessionResult(cookie), nil
+		return h.startSession(res.Principal, res.Session)
 	}
 	return nil, fmt.Errorf("login: unhandled outcome %d", res.Outcome)
 }
 
-// sessionResult is the answer of a sign-in that started a session: its cookie.
-func sessionResult(cookie *http.Cookie) *siteapi.SiteLoginResultHeaders {
+// startSession issues the session of a sign-in and answers it: its cookie.
+func (h *Handlers) startSession(u *ent.User, session sessions.Session) (*siteapi.SiteLoginResultHeaders, error) {
+	cookie, err := h.Sessions.Issue(u, session)
+	if err != nil {
+		return nil, err
+	}
 	return &siteapi.SiteLoginResultHeaders{
 		SetCookie: siteapi.NewOptString(cookie.String()),
 		Response:  siteapi.SiteLoginResult{Outcome: siteapi.SiteLoginOutcomeSession},
-	}
+	}, nil
 }
 
 // SiteAuthSessionDelete ends the session on this browser by clearing its cookie. A token

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
@@ -45,11 +46,7 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(issued.User, auth.GetSiteAuth(ctx).Session)
-	if err != nil {
-		return nil, err
-	}
-	return &siteapi.SiteRecoveryCodesHeaders{SetCookie: cookie.String(), Response: siteapi.SiteRecoveryCodes{Codes: issued.RecoveryCodes}}, nil
+	return h.recoveryCodes(ctx, issued)
 }
 
 // SiteSecondFactorRegenerateRecoveryCodes replaces the Recovery codes after the
@@ -60,6 +57,11 @@ func (h *Handlers) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, 
 	if err != nil {
 		return nil, err
 	}
+	return h.recoveryCodes(ctx, issued)
+}
+
+// recoveryCodes answers the Recovery codes just issued and reissues the acting session.
+func (h *Handlers) recoveryCodes(ctx context.Context, issued *secondfactors.CodesIssued) (*siteapi.SiteRecoveryCodesHeaders, error) {
 	cookie, err := h.Sessions.Issue(issued.User, auth.GetSiteAuth(ctx).Session)
 	if err != nil {
 		return nil, err

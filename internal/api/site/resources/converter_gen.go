@@ -3595,21 +3595,11 @@ func (c *ConverterImpl) EngagementTrackingDecisionToResource(source trackingdeci
 	}
 	return siteapiEngagementTrackingDecision
 }
-func (c *ConverterImpl) EngagementTrackingDefaultToResource(source workspaceview.View) site.SiteEngagementTrackingDefaultResource {
+func (c *ConverterImpl) EngagementTrackingDefaultToResource(source *ent.Workspace) site.SiteEngagementTrackingDefaultResource {
 	var siteapiSiteEngagementTrackingDefaultResource site.SiteEngagementTrackingDefaultResource
-	var pTrackingdecisionDecision *trackingdecision.Decision
-	if source.Summary.Workspace != nil {
-		pTrackingdecisionDecision = &source.Summary.Workspace.EngagementTrackingDefault
-	}
-	if pTrackingdecisionDecision != nil {
-		siteapiSiteEngagementTrackingDefaultResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource(*pTrackingdecisionDecision)
-	}
-	var pInt64 *int64
-	if source.Summary.Workspace != nil {
-		pInt64 = &source.Summary.Workspace.Revision
-	}
-	if pInt64 != nil {
-		siteapiSiteEngagementTrackingDefaultResource.Revision = revision(*pInt64)
+	if source != nil {
+		siteapiSiteEngagementTrackingDefaultResource.EngagementTrackingDefault = c.EngagementTrackingDecisionToResource((*source).EngagementTrackingDefault)
+		siteapiSiteEngagementTrackingDefaultResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteEngagementTrackingDefaultResource
 }
@@ -4572,31 +4562,15 @@ func (c *ConverterImpl) LinkClicksToResource(source []linkclick.Clicks) []site.L
 	}
 	return siteapiLinkClicksList
 }
-func (c *ConverterImpl) LinkIdentityToResource(source workspaceview.View) site.SiteLinkIdentityResource {
+func (c *ConverterImpl) LinkIdentityToResource(source *ent.Workspace) site.SiteLinkIdentityResource {
 	var siteapiSiteLinkIdentityResource site.SiteLinkIdentityResource
-	var pBool *bool
-	if source.Summary.Workspace != nil {
-		pBool = &source.Summary.Workspace.LinkIdentityEnabled
-	}
-	if pBool != nil {
-		siteapiSiteLinkIdentityResource.LinkIdentityEnabled = *pBool
-	}
-	var pStringList *[]string
-	if source.Summary.Workspace != nil {
-		pStringList = &source.Summary.Workspace.LinkIdentityHosts
-	}
-	if pStringList != nil {
-		siteapiSiteLinkIdentityResource.LinkIdentityHosts = make([]string, len((*pStringList)))
-		for i := 0; i < len((*pStringList)); i++ {
-			siteapiSiteLinkIdentityResource.LinkIdentityHosts[i] = (*pStringList)[i]
+	if source != nil {
+		siteapiSiteLinkIdentityResource.LinkIdentityEnabled = (*source).LinkIdentityEnabled
+		siteapiSiteLinkIdentityResource.LinkIdentityHosts = make([]string, len((*source).LinkIdentityHosts))
+		for i := 0; i < len((*source).LinkIdentityHosts); i++ {
+			siteapiSiteLinkIdentityResource.LinkIdentityHosts[i] = (*source).LinkIdentityHosts[i]
 		}
-	}
-	var pInt64 *int64
-	if source.Summary.Workspace != nil {
-		pInt64 = &source.Summary.Workspace.Revision
-	}
-	if pInt64 != nil {
-		siteapiSiteLinkIdentityResource.Revision = revision(*pInt64)
+		siteapiSiteLinkIdentityResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteLinkIdentityResource
 }
@@ -8403,21 +8377,11 @@ func (c *ConverterImpl) TopicsListPage(source pagination.Page[topicreading.Liste
 	siteapiSiteTopicsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteTopicsListOK
 }
-func (c *ConverterImpl) TrackerConsentToResource(source workspaceview.View) site.SiteTrackerConsentResource {
+func (c *ConverterImpl) TrackerConsentToResource(source *ent.Workspace) site.SiteTrackerConsentResource {
 	var siteapiSiteTrackerConsentResource site.SiteTrackerConsentResource
-	var pBool *bool
-	if source.Summary.Workspace != nil {
-		pBool = &source.Summary.Workspace.RequireTrackerConsent
-	}
-	if pBool != nil {
-		siteapiSiteTrackerConsentResource.RequireTrackerConsent = *pBool
-	}
-	var pInt64 *int64
-	if source.Summary.Workspace != nil {
-		pInt64 = &source.Summary.Workspace.Revision
-	}
-	if pInt64 != nil {
-		siteapiSiteTrackerConsentResource.Revision = revision(*pInt64)
+	if source != nil {
+		siteapiSiteTrackerConsentResource.RequireTrackerConsent = (*source).RequireTrackerConsent
+		siteapiSiteTrackerConsentResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteTrackerConsentResource
 }

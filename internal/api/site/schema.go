@@ -17,8 +17,6 @@ func (h *Handlers) SiteSchemaApplyMigrations(ctx context.Context) error {
 	if h.Migrations == nil {
 		return errMigrationsNotOffered
 	}
-	if _, err := h.Migrations.Apply(ctx); err != nil {
-		return err
-	}
-	return nil
+	_, err := h.Migrations.Apply(ctx)
+	return err
 }

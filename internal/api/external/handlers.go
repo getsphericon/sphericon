@@ -77,11 +77,3 @@ var _ externalapi.Handler = (*Handlers)(nil)
 func (*Handlers) NewError(ctx context.Context, err error) *externalapi.ProblemDetailsStatusCodeWithHeaders {
 	return externalproblem.NewError(ctx, err)
 }
-
-// answered is a handler's answer from a mapper that can fail.
-func answered[T any](v T, err error) (*T, error) {
-	if err != nil {
-		return nil, err
-	}
-	return &v, nil
-}
