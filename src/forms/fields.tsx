@@ -5,13 +5,11 @@ import {
   FileInput,
   Input,
   MultiSelect,
-  NativeSelect,
   NumberInput,
   PhoneInput,
   Radio,
   SegmentedControl,
   Select,
-  Switch,
   TagsInput,
   Textarea,
   TextInput,
@@ -23,14 +21,12 @@ import type {
   FileInputProps,
   InputWrapperProps,
   MultiSelectProps,
-  NativeSelectProps,
   NumberInputProps,
   PasswordInputProps,
   PhoneInputProps,
   RadioGroupProps,
   SegmentedControlProps,
   SelectProps,
-  SwitchProps,
   TagsInputProps,
   TextareaProps,
   TextInputProps,
@@ -243,20 +239,6 @@ export function FileField(props: Bound<FileInputProps>) {
   )
 }
 
-// A native select's value is one of its options, which the page gives as the field's own values.
-export function NativeSelectField(props: Bound<NativeSelectProps>) {
-  const { field, error } = useBoundField<string>()
-  return (
-    <NativeSelect
-      {...props}
-      name={field.name}
-      value={field.state.value}
-      onChange={(event) => field.handleChange(event.currentTarget.value)}
-      error={error}
-    />
-  )
-}
-
 export function MultiSelectField(props: Bound<MultiSelectProps>) {
   const { field, error } = useBoundField<string[]>()
   return (
@@ -348,19 +330,6 @@ export function NumberField(props: Bound<NumberInputProps>) {
   )
 }
 
-export function SwitchField(props: Bound<Omit<SwitchProps, 'checked'>>) {
-  const { field, error } = useBoundField<boolean>()
-  return (
-    <Switch
-      {...props}
-      name={field.name}
-      checked={field.state.value}
-      onChange={(event) => field.handleChange(event.currentTarget.checked)}
-      error={error}
-    />
-  )
-}
-
 export function CheckboxField(props: Bound<Omit<CheckboxProps, 'checked'>>) {
   const { field, error } = useBoundField<boolean>()
   return (
@@ -383,6 +352,28 @@ export function RadioGroupField(props: Bound<RadioGroupProps>) {
       name={field.name}
       value={field.state.value}
       onChange={(value) => field.handleChange(value)}
+      error={error}
+    />
+  )
+}
+
+// A Radio.Group over values of the field that are not strings (a lifetime in days, or none), as
+// SelectOfField is a Select over them.
+export function RadioGroupOfField<TValue>({
+  toOption,
+  fromOption,
+  ...props
+}: Bound<RadioGroupProps> & {
+  toOption: (value: TValue) => string | null
+  fromOption: (option: string) => TValue
+}) {
+  const { field, error } = useBoundField<TValue>()
+  return (
+    <Radio.Group
+      {...props}
+      name={field.name}
+      value={toOption(field.state.value)}
+      onChange={(option) => field.handleChange(fromOption(option))}
       error={error}
     />
   )

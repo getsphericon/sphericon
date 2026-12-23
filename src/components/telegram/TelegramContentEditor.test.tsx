@@ -278,7 +278,7 @@ test('the unsubscribe button is part of the content and shows last in the previe
     <Harness initial={{ ...BASE, buttons: [{ label: 'Open', url: 'https://example.com/a' }] }} />,
   )
 
-  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
+  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
   await screen.getByLabelText('Unsubscribe button label').fill('Stop')
   await screen.getByRole('button', { name: 'Preview' }).click()
 

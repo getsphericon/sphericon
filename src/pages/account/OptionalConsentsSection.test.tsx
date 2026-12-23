@@ -25,7 +25,7 @@ const NEWS: SiteOptionalConsent = {
 }
 const OFFERS: SiteOptionalConsent = { key: 'offers', title: 'Partner offers', version: '2026-03' }
 
-test('shows each consent ticked only while given, and withdraws one at its version', async () => {
+test('shows each consent on only while given, and withdraws one at its version', async () => {
   let consents = [NEWS, OFFERS]
   const changes: { key: string; body: unknown }[] = []
   worker.use(
@@ -42,9 +42,9 @@ test('shows each consent ticked only while given, and withdraws one at its versi
   )
   const { screen } = await renderWithRouter(<OptionalConsentsSection />)
 
-  const news = screen.getByRole('checkbox', { name: 'News from us' })
+  const news = screen.getByRole('switch', { name: 'News from us' })
   await expect.element(news).toBeChecked()
-  await expect.element(screen.getByRole('checkbox', { name: 'Partner offers' })).not.toBeChecked()
+  await expect.element(screen.getByRole('switch', { name: 'Partner offers' })).not.toBeChecked()
   await expect
     .element(screen.getByRole('link', { name: 'Read the News from us' }))
     .toHaveAttribute('href', '/legal/news')

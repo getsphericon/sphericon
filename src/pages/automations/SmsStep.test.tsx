@@ -93,7 +93,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
   await text.fill('Your cart is waiting: ')
   await screen.getByText('Insert a merge tag').click()
   await screen.getByRole('menuitem', { name: 'unsubscribe_url' }).click()
-  await screen.getByRole('switch', { name: /^Track links/ }).click()
+  await screen.getByRole('checkbox', { name: /^Track links/ }).click()
   await save(screen)
 
   await expect

@@ -1,4 +1,4 @@
-import { NumberInput, Select, TextInput } from '@mantine/core'
+import { NumberInput, Radio, Stack, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useBoundField } from '../forms/useBoundField.ts'
@@ -33,18 +33,19 @@ export function SetFieldLiteralInput({
   }
   if (type === CustomFieldType.bool) {
     return (
-      <Select
+      <Radio.Group
         label={label}
+        withBlockChildren
         name={field.name}
-        allowDeselect={false}
-        data={[
-          { value: 'true', label: t(($) => $.rules.setField.literalTrue) },
-          { value: 'false', label: t(($) => $.rules.setField.literalFalse) },
-        ]}
         value={typeof value === 'boolean' ? String(value) : null}
-        onChange={(picked) => field.handleChange(picked === null ? undefined : picked === 'true')}
+        onChange={(picked) => field.handleChange(picked === 'true')}
         error={error}
-      />
+      >
+        <Stack gap="xs">
+          <Radio value="true" label={t(($) => $.rules.setField.literalTrue)} />
+          <Radio value="false" label={t(($) => $.rules.setField.literalFalse)} />
+        </Stack>
+      </Radio.Group>
     )
   }
   return (

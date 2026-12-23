@@ -224,7 +224,7 @@ test('adds a Telegram suppression by the user id', async () => {
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText('Channel').selectOptions('telegram')
+  await dialog.getByRole('radio', { name: 'Telegram' }).click()
   await expectAccessible()
   await dialog.getByLabelText(/^Telegram user id/).fill('123456789')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
@@ -245,7 +245,7 @@ test('adds an SMS suppression by the phone number', async () => {
 
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText('Channel').selectOptions('sms')
+  await dialog.getByRole('radio', { name: 'SMS' }).click()
   await dialog.getByLabelText(/^Phone number/).fill('+14155550132')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
 
@@ -330,7 +330,7 @@ test('a success that arrives after the person left does not pull them back', asy
   )
   const { screen, router, queryClient } = await renderSuppressions(NEW)
   const dialog = screen.getByRole('dialog', { name: 'Suppress' })
-  await dialog.getByLabelText(/^Email/).fill('ann@example.com')
+  await dialog.getByRole('textbox', { name: /^Email/ }).fill('ann@example.com')
   await dialog.getByRole('button', { name: 'Suppress' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
   expect(router.state.location.pathname).toBe('/elsewhere')

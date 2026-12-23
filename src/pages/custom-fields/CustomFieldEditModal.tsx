@@ -1,4 +1,4 @@
-import { Button, Modal, Skeleton, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Modal, Radio, Skeleton, Stack, Text, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -97,15 +97,17 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
           </form.AppField>
           <form.AppField name="type">
             {(field) => (
-              <field.SelectField
+              <field.RadioGroupField
                 label={t(($) => $.customFields.typeLabel)}
                 description={t(($) => $.customFields.typeHint)}
-                allowDeselect={false}
-                data={zCustomFieldType.options.map((type) => ({
-                  value: type,
-                  label: t(($) => $.customFields.types[type]),
-                }))}
-              />
+                withBlockChildren
+              >
+                <Stack gap="xs">
+                  {zCustomFieldType.options.map((type) => (
+                    <Radio key={type} value={type} label={t(($) => $.customFields.types[type])} />
+                  ))}
+                </Stack>
+              </field.RadioGroupField>
             )}
           </form.AppField>
           {candidate !== undefined && (

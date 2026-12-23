@@ -28,7 +28,7 @@ const noProps: { bound: BoundTags } = { bound: NOTHING_BOUND }
 // them with `fields={{ text: 'content.text', linkTracking: 'content.linkTracking' }}` (a Broadcast)
 // or at its own top level (an Automation step). One plain text with its actions in a row over it, as
 // an email's editor has them (EmailMessageEditor): the merge-tag picker and the Preview. Then the
-// switch that keeps its links as written. Nothing is appended to it, so an opt-out line is the
+// checkbox that keeps its links as written. Nothing is appended to it, so an opt-out line is the
 // author's to write, with `unsubscribe_url` if they want a link. A counter shows the text's
 // characters, encoding and segments as it goes out: each link of a tracked text counted as the
 // Workspace's short link (`shortLinkLength`, as written until the Workspace loads), red over what the
@@ -93,7 +93,7 @@ export const SmsContentEditor = withFieldGroup({
         </Group>
         <group.AppField name="linkTracking">
           {(field) => (
-            <field.SwitchField
+            <field.CheckboxField
               label={t(($) => $.smsEditor.linkTracking)}
               description={t(($) => $.smsEditor.linkTrackingHint)}
             />

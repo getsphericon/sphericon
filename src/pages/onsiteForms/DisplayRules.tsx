@@ -1,4 +1,13 @@
-import { Checkbox, Fieldset, NativeSelect, SimpleGrid, Stack, Text, TextInput } from '@mantine/core'
+import {
+  Checkbox,
+  Fieldset,
+  NativeSelect,
+  Radio,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { pickBy } from 'es-toolkit'
 import type { ReactNode } from 'react'
@@ -244,14 +253,10 @@ export function DisplayRules({
 
   return (
     <Stack>
-      <RuleSelect
+      <Radio.Group
         label={t(($) => $.onsiteForms.display.open)}
+        withBlockChildren
         value={mode}
-        options={[
-          { value: 'automatic', label: t(($) => $.onsiteForms.display.automatic) },
-          { value: 'selector', label: t(($) => $.onsiteForms.display.selector) },
-          { value: 'site', label: t(($) => $.onsiteForms.display.site) },
-        ]}
         onChange={(value) =>
           update({
             manual: value === 'automatic' ? undefined : true,
@@ -262,7 +267,13 @@ export function DisplayRules({
             event: undefined,
           })
         }
-      />
+      >
+        <Stack gap="xs">
+          <Radio value="automatic" label={t(($) => $.onsiteForms.display.automatic)} />
+          <Radio value="selector" label={t(($) => $.onsiteForms.display.selector)} />
+          <Radio value="site" label={t(($) => $.onsiteForms.display.site)} />
+        </Stack>
+      </Radio.Group>
       {mode === 'automatic' && (
         <Fieldset legend={t(($) => $.onsiteForms.display.triggers)}>
           <Stack>

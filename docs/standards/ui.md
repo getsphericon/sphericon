@@ -347,6 +347,32 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   part, the schema's and a refusal's alike, as `{ path, message }` with `useRefusals`, and shows each
   at the part it names.
 
+## Choosing a control
+
+[Selection](https://cloudscape.design/patterns/general/selection/).
+
+| The choice                                                          | The control                         |
+| ------------------------------------------------------------------- | ----------------------------------- |
+| One of 2 to 7 fixed options                                         | `RadioGroupField` (a `Radio.Group`) |
+| One of 8 or more, or of a list that grows with the Workspace's data | `SelectField` (a `Select`)          |
+| On or off, applied by the form's Save                               | `CheckboxField` (a `Checkbox`)      |
+| On or off, applied on the click or after a confirmation             | `Switch`                            |
+| Which view is shown, or which shape the form takes                  | `SegmentedControl`                  |
+
+- The options of a radio group are all in view, so the person compares them without opening
+  anything: the role of an Invitation (`InvitationsSection`), the type of a Custom field
+  (`CustomFieldEditModal`), an Automation's Entry policy (`EntryControls`).
+- A departure from Cloudscape, which counts the options only: a short choice in a row of fields side
+  by side or in a repeated row stays a `Select`, since a radio group is taller than the row and does
+  not fit it (a Rule Action's type, a Frequency cap's Channel). A filter over a list is in such a row.
+- A switch says that the change is already made, so a form that ends with Save has none: link
+  tracking of an SMS (`SmsContentEditor`) is a checkbox, and "Require confirmed opt-in"
+  (`ConfirmedOptInSection`), which is written without a Save, is a switch. The one exception is the
+  Condition builder's "Negate group", the switch its library draws (ADR 0252).
+- A `SegmentedControl` changes what is on screen: the figures of a report by step or by version
+  (`AutomationReport`), or the fields that follow it, as "Now" and "At a time" of a Broadcast's Send
+  (`BroadcastEditor`).
+
 ## Disabled actions
 
 When someone can enable an action, explain the next step beside the control. An action whose

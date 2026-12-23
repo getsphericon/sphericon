@@ -127,7 +127,7 @@ test('an SMS broadcast counts its links as short links and may keep them as writ
   await expect
     .element(screen.getByText(`${5 + WORKSPACE.shortLinkLength} characters · GSM-7 · 1 segment`))
     .toBeVisible()
-  await screen.getByRole('switch', { name: /^Track links/ }).click()
+  await screen.getByRole('checkbox', { name: /^Track links/ }).click()
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
   await screen.getByRole('button', { name: 'Save' }).click()
 

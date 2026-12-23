@@ -1191,7 +1191,6 @@ export default interface Resources {
         "telegram": "A message from your bot, with an image and link buttons"
       },
       "channelLabel": "Channel",
-      "channelPlaceholder": "Pick a channel",
       "channels": {
         "email": "Email",
         "sms": "SMS",
@@ -3310,7 +3309,7 @@ export default interface Resources {
       "changeEmailButton": "Send confirmation link",
       "changeEmailErrorTitle": "Could not change email",
       "changeEmailSuccess": "Check your new inbox for a confirmation link",
-      "consentsDescription": "What you agreed to receive. Untick a box to withdraw your consent.",
+      "consentsDescription": "What you agreed to receive. Turn one off to withdraw your consent.",
       "consentsErrorTitle": "Could not change your consent",
       "consentsSaved": "Your consent is saved",
       "consentsSectionTitle": "Consents",

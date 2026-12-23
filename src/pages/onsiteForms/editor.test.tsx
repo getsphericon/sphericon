@@ -490,7 +490,7 @@ test('saves and reopens Display rules while keeping the existing Segment', async
     .toHaveValue('2027-01-10T09:30')
   await expect.element(browser.getByRole('combobox', { name: 'Audience' })).toHaveValue('inSegment')
 
-  await browser.getByRole('combobox', { name: 'Open the popup' }).selectOptions('selector')
+  await browser.getByRole('radio', { name: 'On selector click' }).click()
   await browser.getByRole('textbox', { name: 'CSS selector' }).fill('[data-open-newsletter]')
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect
@@ -574,7 +574,7 @@ test('a Display rule switched on without its value blocks the save with its mess
     routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
   )
   await browser.getByText('Display rules', { exact: true }).click()
-  await browser.getByRole('combobox', { name: 'Open the popup' }).selectOptions('selector')
+  await browser.getByRole('radio', { name: 'On selector click' }).click()
   await browser.getByRole('textbox', { name: 'CSS selector' }).fill('   ')
   await browser.getByRole('combobox', { name: 'Include page URLs' }).selectOptions('startsWith')
   await browser.getByRole('checkbox', { name: 'Schedule display' }).click()

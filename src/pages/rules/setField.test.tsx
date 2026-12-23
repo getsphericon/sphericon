@@ -134,8 +134,7 @@ test('a set field action on a boolean field offers yes and no', async () => {
   await switchToSetField(screen)
   await screen.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'On trial' }).click()
-  await screen.getByRole('combobox', { name: 'Value' }).click()
-  await screen.getByRole('option', { name: 'No' }).click()
+  await screen.getByRole('radio', { name: 'No' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -151,8 +150,7 @@ test('a set field action clears its field', async () => {
   await switchToSetField(screen)
   await screen.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'Plan' }).click()
-  await screen.getByRole('combobox', { name: 'Write' }).click()
-  await screen.getByRole('option', { name: 'Clear the field' }).click()
+  await screen.getByRole('radio', { name: 'Clear the field' }).click()
   await expect.element(screen.getByRole('textbox', { name: 'Value' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Save' }).click()
 
@@ -169,8 +167,7 @@ test('a set field action copies a property of the event the rule fired on', asyn
   await switchToSetField(screen)
   await screen.getByRole('combobox', { name: 'Custom field' }).click()
   await screen.getByRole('option', { name: 'Plan' }).click()
-  await screen.getByRole('combobox', { name: 'Write' }).click()
-  await screen.getByRole('option', { name: 'A property of the event' }).click()
+  await screen.getByRole('radio', { name: 'A property of the event' }).click()
   await screen.getByRole('textbox', { name: 'Event property' }).fill('plan')
   await screen.getByRole('button', { name: 'Save' }).click()
 

@@ -46,8 +46,7 @@ async function renderBroadcasts(initialPath = NEW) {
 type Screen = Awaited<ReturnType<typeof renderWithRouter>>['screen']
 
 async function pickChannel(screen: Screen, name: RegExp) {
-  await screen.getByRole('combobox', { name: 'Channel' }).click()
-  await screen.getByRole('option', { name }).click()
+  await screen.getByRole('radiogroup', { name: 'Channel' }).getByRole('radio', { name }).click()
 }
 
 // The Workspace sends email and SMS; its Telegram bot is disabled.
@@ -168,13 +167,14 @@ test('no Channel is picked until the person picks one', async () => {
   )
   const { screen } = await renderBroadcasts()
 
-  await expect.element(screen.getByRole('combobox', { name: 'Channel' })).toHaveValue('')
+  const channels = screen.getByRole('radiogroup', { name: 'Channel' })
+  await expect.element(channels.getByRole('radio', { name: /^Email/ })).not.toBeChecked()
+  await expect.element(channels.getByRole('radio', { name: /^SMS/ })).not.toBeChecked()
+  await expect.element(channels.getByRole('radio', { name: /^Telegram/ })).not.toBeChecked()
   await screen.getByRole('textbox', { name: 'Name' }).fill('Spring')
   await screen.getByRole('button', { name: 'Create' }).click()
 
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Channel' }))
-    .toHaveAttribute('aria-invalid', 'true')
+  await expect.element(channels).toHaveAttribute('aria-invalid', 'true')
   expect(bodies).toEqual([])
 })
 

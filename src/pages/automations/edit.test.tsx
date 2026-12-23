@@ -211,8 +211,9 @@ test('the Trigger card sets the Entry policy and, under again, the cooldown in h
   const { screen, bodies } = await renderEditor(STORED)
   await nodeButton(screen, 'Trigger').click()
   await expect.element(screen.getByLabelText('Cooldown, hours')).not.toBeInTheDocument()
-  await screen.getByRole('combobox', { name: 'Enroll a contact' }).click()
-  await screen.getByRole('option', { name: 'Again after each enrollment ends' }).click()
+  const policy = screen.getByRole('radiogroup', { name: 'Enroll a contact' })
+  await expect.element(policy.getByRole('radio', { name: 'Once' })).toBeChecked()
+  await policy.getByRole('radio', { name: 'Again after each enrollment ends' }).click()
   await screen.getByLabelText('Cooldown, hours').fill('24')
   await save(screen)
 

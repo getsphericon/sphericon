@@ -108,12 +108,15 @@ test('switching the Trigger to a date hides the Entry policy, cooldown and key, 
 
   await nodeButton(screen, 'Trigger').click()
   const trigger = panelOf(screen, 'Trigger')
-  await expect.element(select(screen, 'Trigger', 'Enroll a contact')).toBeVisible()
+  const policy = trigger.getByRole('radiogroup', { name: 'Enroll a contact' })
+  await expect
+    .element(policy.getByRole('radio', { name: 'Again after each enrollment ends' }))
+    .toBeChecked()
   await expect.element(trigger.getByLabelText('Cooldown, hours')).toBeVisible()
   await expectAccessible()
   await trigger.getByText('A date').click()
 
-  await expect.element(select(screen, 'Trigger', 'Enroll a contact')).not.toBeInTheDocument()
+  await expect.element(policy).not.toBeInTheDocument()
   await expect.element(trigger.getByLabelText('Cooldown, hours')).not.toBeInTheDocument()
   await expect.element(trigger.getByLabelText('Enrollment key')).not.toBeInTheDocument()
   await expect.element(trigger.getByLabelText('Trigger event')).not.toBeInTheDocument()

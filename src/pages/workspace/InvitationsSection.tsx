@@ -1,4 +1,15 @@
-import { Alert, Button, Divider, EmptyState, List, Menu, Modal, Stack, Text } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  Divider,
+  EmptyState,
+  List,
+  Menu,
+  Modal,
+  Radio,
+  Stack,
+  Text,
+} from '@mantine/core'
 import { IconBan, IconSend } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { compact } from 'es-toolkit'
@@ -219,11 +230,13 @@ function InviteForm({
         </form.AppField>
         <form.AppField name="role">
           {(field) => (
-            <field.SelectField
-              label={t(($) => $.settings.members.roleLabel)}
-              allowDeselect={false}
-              data={INVITABLE_ROLES}
-            />
+            <field.RadioGroupField label={t(($) => $.settings.members.roleLabel)} withBlockChildren>
+              <Stack gap="xs">
+                {INVITABLE_ROLES.map((role) => (
+                  <Radio key={role} value={role} label={role} />
+                ))}
+              </Stack>
+            </field.RadioGroupField>
           )}
         </form.AppField>
         <Button type="submit" loading={mutation.isPending}>

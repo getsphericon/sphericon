@@ -70,15 +70,17 @@ test('a Telegram step round-trips: its bot and text load, an edit saves them bac
   await expect.poll(saved).toEqual([[{ ...STEP, text: 'Welcome' }]])
 })
 
-test('an image, buttons and the preview switch round-trip', async () => {
+test('an image, buttons and the preview checkbox round-trip', async () => {
   servePictureUploads()
   worker.use(getSiteTelegramPreviewCreateMockHandler({ text: 'Hello Alex' }))
   const { screen, saved } = await editing([{ ...STEP, text: 'Hello {{ first_name }}' }])
 
   await nodeButton(screen, 'Send Telegram message').click()
-  const previewSwitch = screen.getByRole('switch', { name: 'Show a preview of links in the text' })
-  await previewSwitch.click()
-  await expect.element(previewSwitch).not.toBeChecked()
+  const previewCheckbox = screen.getByRole('checkbox', {
+    name: 'Show a preview of links in the text',
+  })
+  await previewCheckbox.click()
+  await expect.element(previewCheckbox).not.toBeChecked()
   await pickPicture(screen, 'Add an image')
   await expect.element(screen.getByRole('button', { name: 'Replace image' })).toBeVisible()
   await screen.getByRole('button', { name: 'Add a button' }).click()
@@ -113,7 +115,7 @@ test('the unsubscribe button of a Telegram step is switched on with a label and 
   const { screen, saved } = await editing([STEP])
 
   await nodeButton(screen, 'Send Telegram message').click()
-  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
+  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
   const label = screen.getByRole('textbox', { name: 'Unsubscribe button label' })
   await expect.element(label).toHaveValue('Unsubscribe')
   await label.fill('Stop messages')
@@ -129,7 +131,7 @@ test('a Telegram step with an unsubscribe button loads its label, and switching 
   await expect
     .element(screen.getByRole('textbox', { name: 'Unsubscribe button label' }))
     .toHaveValue('Stop')
-  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
+  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
   await save(screen)
 
   await expect.poll(saved).toEqual([[{ ...STEP, unsubscribeButton: '' }]])

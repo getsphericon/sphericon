@@ -77,8 +77,9 @@ test('changes a field name and type when the member may manage custom fields', a
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Name/).fill('Renewal')
   await expectAccessible()
-  await dialog.getByRole('combobox', { name: 'Type' }).click()
-  await screen.getByRole('option', { name: 'Date and time' }).click()
+  const type = dialog.getByRole('radiogroup', { name: 'Type' })
+  await expect.element(type.getByRole('radio', { name: 'Text' })).toBeChecked()
+  await type.getByRole('radio', { name: 'Date and time' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   // The field is sent back as read with the edit: the server ignores what it does not take.
@@ -105,13 +106,12 @@ test('a type change the server refuses says why and keeps the edit', async () =>
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Edit' }).click()
   const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('combobox', { name: 'Type' }).click()
-  await screen.getByRole('option', { name: 'Number' }).click()
+  await dialog.getByRole('radio', { name: 'Number' }).click()
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(screen.getByText('The segment Ends soon tests this field')).toBeVisible()
   await expectAccessible()
-  await expect.element(dialog.getByRole('combobox', { name: 'Type' })).toHaveValue('Number')
+  await expect.element(dialog.getByRole('radio', { name: 'Number' })).toBeChecked()
   await expect.element(dialog.getByRole('button', { name: 'Save' })).toBeEnabled()
 })
 
@@ -149,8 +149,7 @@ test('the edit shows how many contacts the selected type does not read', async (
     .element(dialog.getByText('1 contact has a stored value this type does not read'))
     .toBeInTheDocument()
 
-  await dialog.getByRole('combobox', { name: 'Type' }).click()
-  await screen.getByRole('option', { name: 'Number' }).click()
+  await dialog.getByRole('radio', { name: 'Number' }).click()
   await expect
     .element(dialog.getByText('3 contacts have a stored value this type does not read'))
     .toBeInTheDocument()

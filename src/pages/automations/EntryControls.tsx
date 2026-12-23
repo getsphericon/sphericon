@@ -1,4 +1,4 @@
-import { Autocomplete, NumberInput, Select } from '@mantine/core'
+import { Autocomplete, NumberInput, Radio, Stack } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +11,6 @@ import type { EntryPolicy } from '../../generated/site-orval/models.ts'
 import { getSiteEventsPropertyKeysQueryOptions } from '../../generated/site-orval/site-events/site-events.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { boundsOf } from '../../utils/bounds.ts'
-import { entryPolicyOf } from './definition.ts'
 
 // The fewest and most whole hours the contract's cooldown holds.
 const HOURS = boundsOf(zEntryCooldownHours)
@@ -35,15 +34,20 @@ export function EntryPolicyControl({
   }
 
   return (
-    <Select
+    <Radio.Group
       label={t(($) => $.automations.entryPolicyLabel)}
       description={t(($) => $.automations.entryPolicyHint)}
-      allowDeselect={false}
+      withBlockChildren
       error={error}
-      data={zEntryPolicy.options.map((policy) => ({ value: policy, label: labels[policy] }))}
       value={value}
-      onChange={(policy) => onChange(entryPolicyOf(policy))}
-    />
+      onChange={onChange}
+    >
+      <Stack gap="xs">
+        {zEntryPolicy.options.map((policy) => (
+          <Radio key={policy} value={policy} label={labels[policy]} />
+        ))}
+      </Stack>
+    </Radio.Group>
   )
 }
 
