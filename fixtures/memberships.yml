@@ -1727,3 +1727,11 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# ImportFields: its owner.
+- id: 1130001 # fixture: ImportFieldsOwnerMembership
+  source: creator
+  user_id: 1130001
+  workspace_id: 1130001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

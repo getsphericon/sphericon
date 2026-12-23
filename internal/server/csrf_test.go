@@ -46,3 +46,28 @@ func TestCrossSiteLoginIsRejected(t *testing.T) {
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 	assert.Empty(t, rec.Result().Cookies())
 }
+
+// A page of another site cannot start a provider sign-in that joins a Workspace: the sign-in may end in
+// a Membership with no click of the person's. A plain sign-in and a start from the console are let through.
+func TestACrossSiteStartOfASignInThatJoinsAWorkspaceIsRefused(t *testing.T) {
+	const start = "/site/sign-in-providers/google/authorization"
+	for name, tc := range map[string]struct {
+		target, fetchSite string
+		refused           bool
+	}{
+		"a Join link from another site":     {start + "?join=token", "cross-site", true},
+		"an Invitation from another site":   {start + "?invitation=token", "cross-site", true},
+		"a plain sign-in from another site": {start, "cross-site", false},
+		"a Join link from the console":      {start + "?join=token", "same-origin", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, tc.target, http.NoBody)
+			req.Header.Set("Sec-Fetch-Site", tc.fetchSite)
+
+			rec := env.Serve(req)
+
+			assert.Equal(t, tc.refused, rec.Code == http.StatusForbidden, "got %d", rec.Code)
+		})
+	}
+}

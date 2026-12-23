@@ -46,6 +46,8 @@ var _ = db.Declare(
 var (
 	// ErrScopeEscalation: a token asked to mint a scope it does not hold itself.
 	ErrScopeEscalation = validation.Denied("apitokens: cannot grant a scope the minting token lacks", i18n.ErrorsTokenScopeEscalation)
+	// ErrExpiryEscalation: a token that expires asked to mint one that outlives it.
+	ErrExpiryEscalation = validation.Denied("apitokens: cannot outlive the minting token", i18n.ErrorsTokenExpiryEscalation)
 	// ErrNotFound: no such token in this Workspace (unknown or foreign); for Revoke and
 	// Rename, also one already revoked.
 	ErrNotFound = validation.NotFound("apitokens: token not found", i18n.ErrorsTokenNotFound)
@@ -149,14 +151,24 @@ func mint(ctx context.Context, s *ent.Scoped, t newToken) (Minted, error) {
 	return Minted{Token: token, Value: issued.Value}, nil
 }
 
+// Minter is the token that mints another: the scopes it holds and when it expires, nil for never.
+type Minter struct {
+	Scopes    []string
+	ExpiresAt *time.Time
+}
+
 // MintWithin is Mint for a token acting as minter: every requested scope must be
 // among the minter's own, so tokens:write cannot be turned into send or any other
-// power the minter does not already have.
-func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter []string, in Input) (Minted, error) {
+// power the minter does not already have, and the new token expires no later than a
+// minter that expires (ErrExpiryEscalation).
+func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter Minter, in Input) (Minted, error) {
 	for _, sc := range in.Scopes {
-		if !slices.Contains(minter, sc) {
+		if !slices.Contains(minter.Scopes, sc) {
 			return Minted{}, ErrScopeEscalation
 		}
+	}
+	if minter.ExpiresAt != nil && (in.ExpiresAt == nil || in.ExpiresAt.After(*minter.ExpiresAt)) {
+		return Minted{}, ErrExpiryEscalation
 	}
 	return m.Mint(ctx, s, in)
 }

@@ -61,11 +61,11 @@ func TestRunningAnImportThatCreatesACustomFieldNeedsCustomFieldsManage(t *testin
 	imports := testhelper.Module[*contactimports.Module](env)
 	importID := int64(fixtures.ContactImportFieldsReadyID)
 
-	_, refused := imports.Run(ctx, acme, importID, memberrole.Member)
+	_, refused := imports.Run(ctx, acme, importID, importFieldsRunner(t, env, memberrole.Member))
 	afterRefusal := visitsFields(t, env)
 	ready, err := imports.Get(ctx, acme, importID)
 	require.NoError(t, err)
-	ran, err := imports.Run(ctx, acme, importID, memberrole.Admin)
+	ran, err := imports.Run(ctx, acme, importID, importFieldsRunner(t, env, memberrole.Admin))
 	require.NoError(t, err)
 
 	require.ErrorIs(t, refused, memberships.Refusal(memberships.PermCustomFieldsManage))
@@ -89,7 +89,7 @@ func TestRunningAnImportRefusesANewCustomFieldWhoseKeyWasTakenSinceSaving(t *tes
 	_, err := testhelper.Module[*contacts.Module](env).EnsureCustomFields(ctx, acme, map[string]any{"visits": "many"})
 	require.NoError(t, err)
 
-	_, refused := imports.Run(ctx, acme, importID, memberrole.Owner)
+	_, refused := imports.Run(ctx, acme, importID, importFieldsRunner(t, env, memberrole.Owner))
 	field, err := acme.CustomField().Query().Where(customfield.Key("visits")).Only(ctx)
 	require.NoError(t, err)
 	ready, err := imports.Get(ctx, acme, importID)
@@ -142,4 +142,11 @@ func TestAnExportProposesDistinctCustomFieldKeysAndLeavesRepeatedHeadersUndecide
 		{Kind: csvimport.KindUndecided},
 		{Kind: csvimport.KindUndecided},
 	}, uploaded.Mapping.Columns)
+}
+
+// importFieldsRunner is the Membership of ImportFields' Owner, acting in role.
+func importFieldsRunner(t *testing.T, env *testhelper.TestEnv, role memberrole.Role) *ent.Membership {
+	t.Helper()
+	ola := runner(t, env, fixtures.ImportFieldsOwnerMembershipID)
+	return &ent.Membership{ID: ola.ID, UserID: ola.UserID, Role: role, Edges: ola.Edges}
 }

@@ -11,9 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestMCPPathPreviewUsesAutomationsReadAndWrapsRenderedContent(t *testing.T) {
+func TestMCPPathPreviewReadsTheContactAndWrapsRenderedContent(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead))
+	session := env.MCPClient(t, env.AgentConnectionBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead))
 	res := call(t, session, "automations_path_preview", map[string]any{
 		"automationId": testhelper.ID(fixtures.AutomationJobsEmailsThenTagID),
 		"contactId":    testhelper.ID(fixtures.ContactUnsubscribedEverythingID),

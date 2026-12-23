@@ -104,6 +104,26 @@ func link(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrows
 	return b.Get(t, fake.Authorize(t, providerURL(t, startLink(t, b, "google", password)), who))
 }
 
+// unlink asks to unlink the identity id of the browser's User, proving password (blank for a User with
+// none, whose provider login is the proof).
+func unlink(t *testing.T, b *testhelper.RedirectBrowser, id, password string) testhelper.Reply {
+	t.Helper()
+	return b.DeleteJSON(t, identitiesPath+"/"+id, `{"currentPassword":"`+password+`"}`)
+}
+
+// A session alone takes no way to sign in away: an unlink proves the password.
+func TestIdentitiesUnlinkingIsRefusedWithAWrongPassword(t *testing.T) {
+	env, fake := signinEnv(t)
+	b := signedIn(t, env, fake, mary)
+
+	resp := unlink(t, b, testhelper.ID(fixtures.MaryGoogleIdentityID), "wrong-password")
+
+	assert.Equal(t, http.StatusForbidden, resp.StatusCode)
+	left := listIdentities(t, b)
+	ids := left.ids()
+	assert.Equal(t, []string{testhelper.ID(fixtures.MaryGoogleIdentityID)}, ids)
+}
+
 func TestIdentitiesListShowsTheProvidersLinked(t *testing.T) {
 	env, fake := signinEnv(t)
 	b := signedIn(t, env, fake, mary)
@@ -303,7 +323,7 @@ func TestIdentitiesUnlinkingTheLastWayToSignInIsRefused(t *testing.T) {
 	ids := list.ids()
 	require.Equal(t, []string{originalID}, ids)
 
-	resp := b.Delete(t, identitiesPath+"/"+originalID)
+	resp := unlink(t, b, originalID, "")
 
 	assert.Equal(t, http.StatusConflict, resp.StatusCode)
 	after := listIdentities(t, b)
@@ -322,7 +342,7 @@ func TestIdentitiesUnlinkingWorksWhenAnotherWayRemainsAndEndsTheOtherSessions(t 
 	ids := list.ids()
 	require.ElementsMatch(t, []string{originalID, secondID}, ids)
 
-	resp := acting.Delete(t, identitiesPath+"/"+originalID)
+	resp := unlink(t, acting, originalID, "")
 
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 	after := listIdentities(t, acting)
@@ -342,7 +362,7 @@ func TestIdentitiesAPersonWithAPasswordCanUnlinkTheOnlyIdentity(t *testing.T) {
 	ids := list.ids()
 	require.Equal(t, []string{originalID}, ids)
 
-	resp := b.Delete(t, identitiesPath+"/"+originalID)
+	resp := unlink(t, b, originalID, fixtures.MemberMaryPassword)
 
 	assert.Equal(t, http.StatusNoContent, resp.StatusCode)
 	after := listIdentities(t, b)
@@ -355,7 +375,7 @@ func TestIdentitiesUnlinkingAnotherUsersIdentityIsNotFound(t *testing.T) {
 	sams, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(fixtures.SamGoogleIdentitySubject)).Only(t.Context())
 	require.NoError(t, err)
 
-	resp := b.Delete(t, identitiesPath+"/"+testhelper.ID(sams.ID))
+	resp := unlink(t, b, testhelper.ID(sams.ID), fixtures.MemberMaryPassword)
 
 	assert.Equal(t, http.StatusNotFound, resp.StatusCode)
 	still, err := env.DB.UserIdentity.Query().Where(useridentity.Subject(fixtures.SamGoogleIdentitySubject)).Exist(t.Context())

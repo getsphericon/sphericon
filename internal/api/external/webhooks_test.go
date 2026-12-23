@@ -153,18 +153,35 @@ func TestExternalWebhookSelectsAuditEntryOnlyUnderLicense(t *testing.T) {
 	ctx := t.Context()
 	auditTypes := []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("audit.entry")}
 
-	licensed := testhelper.Setup(t).ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	licensed := testhelper.Setup(t).ExternalScoped(t, apitokens.ScopeAuditRead, apitokens.ScopeWebhooksWrite)
 	_, err := licensed.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes}, externalapi.WebhooksCreateParams{})
 	require.NoError(t, err)
 
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeAuditRead, apitokens.ScopeWebhooksWrite)
 	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes}, externalapi.WebhooksCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
 	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{EventTypes: auditTypes},
 		externalapi.WebhooksUpdateParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID), IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(entityIDString(fixtures.WebhookCodebasicsID))))})
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+}
+
+// audit.entry carries the Audit log, so a token selects it, at creation or in an update, only with
+// audit:read.
+func TestExternalWebhookSelectsAuditEntryOnlyWithAuditRead(t *testing.T) {
+	ctx := t.Context()
+	auditTypes := []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("audit.entry")}
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	id := entityIDString(fixtures.WebhookCodebasicsID)
+
+	_, created := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://x.test/audit", EventTypes: auditTypes}, externalapi.WebhooksCreateParams{})
+	_, updated := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{EventTypes: auditTypes},
+		externalapi.WebhooksUpdateParams{WebhookID: id, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(id)))})
+
+	testhelper.ExternalRefusal(t, created, http.StatusForbidden)
+	testhelper.ExternalRefusal(t, updated, http.StatusForbidden)
 }
 
 func externalWebhookActions(selections []externalapi.WebhookEventSelection) []string {

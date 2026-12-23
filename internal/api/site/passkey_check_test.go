@@ -101,7 +101,7 @@ func TestAFreshPasskeyCheckLetsAUserWithNoPasswordRegenerateRecoveryCodes(t *tes
 	env := testhelper.Setup(t)
 	session := checkWithPegPasskey(t, env, pegSession(t, env))
 
-	rec := passkeyCall(t, env, http.MethodPost, "/site/me/second-factor/recovery-codes", session, "", `{}`)
+	rec := passkeyCall(t, env, http.MethodPost, "/site/me/second-factor/recovery-codes", session, "", `{"code":"123456"}`)
 
 	assert.Equal(t, http.StatusConflict, rec.Code, "past the proof: there is no Second factor to regenerate codes for")
 }

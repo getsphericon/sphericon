@@ -114,7 +114,7 @@ interface Segments
   @summary("Count the Contacts a Condition matches")
   @collectionAction(SegmentResource, "preview")
   @autoRoute
-  @requiresScopes(#[ApiTokenScope.segmentsRead])
+  @requiresScopes(#[ApiTokenScope.segmentsRead, ApiTokenScope.contactsRead])
   @effect(Effect.read)
   preview(
     ...ResourceCollectionParameters<SegmentResource>,

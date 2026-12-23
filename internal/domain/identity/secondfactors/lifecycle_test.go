@@ -33,8 +33,8 @@ func TestAPendingEnrollmentCannotVerifyRegenerateOrDisable(t *testing.T) {
 	code := enrollmentCode(t, enrollment.Secret, c.Now())
 
 	_, verified := verify(t, env, fixtures.OwnerJohnID, code)
-	_, regenerated := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), proof)
-	_, disabled := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.DisableInput{Proof: proof, Code: code})
+	_, regenerated := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.CodeInput{Proof: proof, Code: code})
+	_, disabled := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID), secondfactors.CodeInput{Proof: proof, Code: code})
 
 	require.ErrorIs(t, verified, secondfactors.ErrNotActive)
 	require.ErrorIs(t, regenerated, secondfactors.ErrNotActive)

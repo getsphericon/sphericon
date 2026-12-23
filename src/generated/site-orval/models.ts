@@ -16017,6 +16017,17 @@ export interface SiteIdentitySecretResource {
 }
 
 /**
+ * The proof of identity an unlink asks for
+ */
+export interface SiteIdentityUnlinkInput {
+  /**
+     * Current password. Left out or blank for a User with no password, who proves a provider or
+     * Passkey sign-in of the last few minutes instead (ADR 0048).
+     */
+  currentPassword?: string;
+}
+
+/**
  * An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the
  * permanent public address it is served at. A message shows it by that address.
  */
@@ -16251,12 +16262,12 @@ export interface SiteLinkedIdentity {
 }
 
 /**
- * The Linked identities of the authenticated User, and what proves the User for a link
+ * The Linked identities of the authenticated User, and what proves the User for a link or an unlink
  */
 export interface SiteLinkedIdentities {
   items: SiteLinkedIdentity[];
   /**
-     * Whether the User has a password. Without one, linking a provider asks for a fresh
+     * Whether the User has a password. Without one, linking or unlinking a provider asks for a fresh
      * sign-in with a Sign-in provider or a Passkey check instead.
      */
   passwordSet: boolean;
@@ -17598,7 +17609,7 @@ export interface SiteRecoveryCodes {
 }
 
 /**
- * Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes
+ * Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating Recovery codes
  */
 export interface SiteRecoveryCodesInput {
   /**
@@ -17606,6 +17617,11 @@ export interface SiteRecoveryCodesInput {
      * Passkey sign-in of the last few minutes instead (ADR 0048).
      */
   currentPassword?: string;
+  /**
+     * A current TOTP code, or an unused Recovery code
+     * @minLength 1
+     */
+  code: string;
 }
 
 /**

@@ -1771,7 +1771,7 @@
           "name": "automations_path_preview"
         },
         "x-effect": "read",
-        "x-required-scopes": ["automations:read"]
+        "x-required-scopes": ["automations:read", "contacts:read"]
       }
     },
     "/automations/{automationId}/publish": {
@@ -19092,7 +19092,7 @@
           }
         },
         "x-effect": "read",
-        "x-required-scopes": ["segments:read"]
+        "x-required-scopes": ["segments:read", "contacts:read"]
       }
     },
     "/segments/{segmentId}": {

@@ -20,14 +20,13 @@ import {
   useSiteIdentitiesLinksCreate,
 } from '../../generated/site-orval/site-linked-identities/site-linked-identities.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProofGate, ProofPasswordField } from './ProofGate.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
 
 // The account's Linked identities (ADR 0048): one row per Sign-in provider the Instance enabled,
 // with Connect while the User has no account of it linked and Disconnect once they have, and a
-// Disconnect row for an identity whose provider the Instance no longer offers. Connecting asks for
+// Disconnect row for an identity whose provider the Instance no longer offers. Both ask for
 // the same proof as adding a Passkey (ProofGate, ADR 0176). Nothing is shown on an Instance with no
 // provider and an account with no identity, so the title is part of what loads.
 interface LinkedIdentitiesProps {
@@ -45,8 +44,6 @@ export function LinkedIdentities({ linkError }: LinkedIdentitiesProps) {
 }
 
 function IdentityList({ linkError }: LinkedIdentitiesProps) {
-  const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
   // Both lists are fetched at once rather than one after the other.
   const [identities, providers] = useSuspenseQueries({
@@ -54,17 +51,6 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
       getSiteIdentitiesListSuspenseQueryOptions(),
       getSiteAuthSignInProvidersListSuspenseQueryOptions(),
     ],
-  })
-  const confirm = useConfirmation()
-  const unlink = useSiteIdentitiesUnlink({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.signin.linked.disconnected)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.signin.linked.disconnectErrorTitle),
-        ),
-    },
   })
 
   const { items } = identities.data
@@ -74,23 +60,7 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
   }
 
   const disconnect = (identity: SiteLinkedIdentity) => (
-    <SecurityRow key={identity.id} label={identity.displayName}>
-      <Button
-        variant="default"
-        size="compact-sm"
-        loading={unlink.isPending && unlink.variables.identityId === identity.id}
-        onClick={() =>
-          confirm({
-            title: t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
-            description: t(($) => $.signin.linked.disconnectDescription),
-            confirmLabel: t(($) => $.signin.linked.disconnect),
-            onConfirm: () => unlink.mutate({ identityId: identity.id }),
-          })
-        }
-      >
-        {t(($) => $.signin.linked.disconnect)}
-      </Button>
-    </SecurityRow>
+    <DisconnectRow key={identity.id} identity={identity} standing={identities.data} />
   )
 
   return (
@@ -114,6 +84,90 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
         ]}
       />
     </SecurityBlock>
+  )
+}
+
+// One Linked identity: Disconnect opens the proof in a modal, and ends the User's other sessions.
+function DisconnectRow({
+  identity,
+  standing,
+}: {
+  identity: SiteLinkedIdentity
+  standing: SiteLinkedIdentities
+}) {
+  const { t } = useTranslation()
+  const disconnect = useActionModal(
+    t(($) => $.signin.linked.disconnectTitle, { name: identity.displayName }),
+    (close) => (
+      <ProofGate standing={standing} hint={t(($) => $.signin.linked.disconnectProviderLoginHint)}>
+        {(passwordless) => (
+          <DisconnectForm identity={identity} passwordless={passwordless} onClose={close} />
+        )}
+      </ProofGate>
+    ),
+  )
+  return (
+    <SecurityRow label={identity.displayName}>
+      <Button variant="default" size="compact-sm" onClick={disconnect.open}>
+        {t(($) => $.signin.linked.disconnect)}
+      </Button>
+      {disconnect.modal}
+    </SecurityRow>
+  )
+}
+
+// DisconnectForm removes the Linked identity once the proof is given.
+function DisconnectForm({
+  identity,
+  passwordless,
+  onClose,
+}: {
+  identity: SiteLinkedIdentity
+  passwordless: boolean
+  onClose: () => void
+}) {
+  const actionFeedback = useMutationFeedback()
+
+  const { t } = useTranslation()
+  const form = useAppForm({
+    defaultValues: { currentPassword: '' },
+    validators: {
+      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
+        refusedBy(formApi, save(value)),
+    },
+  })
+  const unlink = useSiteIdentitiesUnlink({
+    mutation: {
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.signin.linked.disconnected))
+        return onClose()
+      },
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.signin.linked.disconnectErrorTitle),
+          form,
+        ),
+    },
+  })
+  async function save(body: typeof form.state.values) {
+    await unlink.mutateAsync({ identityId: identity.id, data: body })
+  }
+
+  return (
+    <SaveForm form={form} pending={unlink.isPending}>
+      <Stack>
+        <Text size="sm">{t(($) => $.signin.linked.disconnectDescription)}</Text>
+        <form.AppField name="currentPassword">
+          {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
+        <FormActions
+          submitLabel={t(($) => $.signin.linked.disconnect)}
+          loading={unlink.isPending}
+          onCancel={onClose}
+        />
+      </Stack>
+    </SaveForm>
   )
 }
 

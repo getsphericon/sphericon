@@ -43,7 +43,7 @@ expected to show what a send will do before it asks a person to approve it.
   `http.<name>` is empty unless the author gives a sample response.
 - **A send Step shows its message and its verdict**: the rendered content, and whether it would be sent
   or Skipped and why (Send-eligibility, the Frequency cap, the Sending window), without claiming any send.
-- **It is a read**: `automations:read`, on `/api`, `/site` and MCP, so an agent can show it to a person
+- **It is a read**: `automations:read` with `contacts:read` (the path tells what is known of the Contact), on `/api`, `/site` and MCP, so an agent can show it to a person
   before asking for a Publish. Contact data and a sample response in it are marked untrusted (ADR 0132).
 - **There is no test mode of an Automation.** Previewing before Publish is the Path preview; a run end to
   end without delivery is an Automation sending through a Test inbox (ADR 0058). A mode that switches

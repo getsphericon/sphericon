@@ -34,7 +34,7 @@ func (h *Handlers) WebhooksCreate(ctx context.Context, req *externalapi.CreateWe
 	// The signing secret is generated server-side and kept sealed; it is shown
 	// only in the app, never through /api.
 	in := inputs.WebhookCreate(req)
-	in.AuthorizeSuppressions = requireSuppressionSubscription(ctx)
+	in.Authority = webhookAuthority(ctx)
 	e, err := h.WebhookEditing.Create(ctx, auth.TokenScoped(ctx), in)
 	if err != nil {
 		return nil, err
@@ -67,7 +67,7 @@ func (h *Handlers) WebhooksUpdate(ctx context.Context, req *externalapi.UpdateWe
 	if err != nil {
 		return nil, err
 	}
-	in.AuthorizeSuppressions = requireSuppressionSubscription(ctx)
+	in.Authority = webhookAuthority(ctx)
 	e, err := h.WebhookEditing.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -85,8 +85,10 @@ func (h *Handlers) WebhooksDelete(ctx context.Context, params externalapi.Webhoo
 	return h.Webhooks.Delete(ctx, auth.TokenScoped(ctx), id)
 }
 
-// requireSuppressionSubscription is the check a subscription to Suppression events makes of the
-// request's token.
-func requireSuppressionSubscription(ctx context.Context) func() error {
-	return func() error { return auth.RequireTokenScopes(ctx, apitokens.ScopeSuppressionsWrite) }
+// webhookAuthority is what the scopes of the request's token let an endpoint it saves receive.
+func webhookAuthority(ctx context.Context) webhookendpoints.Authority {
+	needs := func(scope apitokens.Scope) func() error {
+		return func() error { return auth.RequireTokenScopes(ctx, scope) }
+	}
+	return webhookendpoints.Authority{Suppressions: needs(apitokens.ScopeSuppressionsWrite), Audit: needs(apitokens.ScopeAuditRead)}
 }

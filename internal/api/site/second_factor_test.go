@@ -197,11 +197,11 @@ func (s *secondFactorEnv) disable(t *testing.T, session, password, code string) 
 		`{"currentPassword":"`+password+`","code":"`+code+`"}`, nil)
 }
 
-func (s *secondFactorEnv) regenerate(t *testing.T, session, password string) (status int, codes []string, raw string) {
+func (s *secondFactorEnv) regenerate(t *testing.T, session, password, code string) (status int, codes []string, raw string) {
 	t.Helper()
 	var rc recoveryCodesRes
 	status, fresh := s.send(t, http.MethodPost, "/site/me/second-factor/recovery-codes", session,
-		`{"currentPassword":"`+password+`"}`, &rc)
+		`{"currentPassword":"`+password+`","code":"`+code+`"}`, &rc)
 	return status, rc.Codes, fresh
 }
 
@@ -221,11 +221,15 @@ func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
 	other := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
 	first := fixtures.SecondFactorSamRecoveryCode
 
-	status, _, fresh := s.regenerate(t, session, "wrong-password")
+	status, _, fresh := s.regenerate(t, session, "wrong-password", first)
 	assert.Equal(t, http.StatusForbidden, status, "the password is required")
 	assert.Empty(t, fresh)
 
-	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword)
+	status, _, fresh = s.regenerate(t, session, fixtures.SecondFactorSamPassword, "wrong-code")
+	assert.Equal(t, http.StatusBadRequest, status, "a current code is required")
+	assert.Empty(t, fresh)
+
+	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword, first)
 	require.Equal(t, http.StatusOK, status)
 	stored := storedRecoveryCodeHashes(t, s.env, fixtures.SecondFactorSamID)
 	shown := recoveryCodeHashes(second)

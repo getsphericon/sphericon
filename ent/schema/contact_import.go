@@ -30,15 +30,14 @@ func (ContactImport) Mixin() []ent.Mixin {
 
 func (ContactImport) Fields() []ent.Field {
 	return []ent.Field{
-		// The Membership of the Member who uploaded the file and runs it: the job acts as its
-		// User. Null once the Member left the Workspace (SET NULL), which stops a run.
+		// The Membership of the Member who uploaded the file and, once it runs, of the one who ran
+		// it: the job acts as its User. Null once the Member left the Workspace (SET NULL), which stops a run.
 		field.Int64("membership_id").
 			Optional().
 			Nillable(),
-		// A snapshot of that Member's name at upload, no reference: the contact.import Audit entry
+		// A snapshot of that Member's name, no reference: the contact.import Audit entry
 		// names the Member who ran the import after they left the Workspace (ADR 0138).
-		field.String("member_name").
-			Immutable(),
+		field.String("member_name"),
 		// uploaded until a mapping is saved, ready to run, running while its job writes the rows,
 		// then done; cancelled and failed end it early. Moved only by the module's machine.
 		field.Enum("progress_state").

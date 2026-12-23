@@ -598,7 +598,8 @@ func corsMiddleware(origins []string) func(http.Handler) http.Handler {
 // to Origin vs Host) on the cookie-authenticated paths with the stdlib's
 // http.CrossOriginProtection. This is why the session carries no XSRF
 // double-submit token: it would need a token round-trip in the generated client
-// for the same protection. Bearer and secret-key surfaces (collect, API, MCP, OAuth, hooks,
+// for the same protection. A safe request that joins a Workspace is refused the same way
+// (crossSiteJoin). Bearer and secret-key surfaces (collect, API, MCP, OAuth, hooks,
 // tracking) are cross-origin by design and pass through untouched.
 //
 // The app origin (SPHERICON_APP_URL, which may carry a path or trailing slash) and the
@@ -619,7 +620,7 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 		guarded := cop.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if siteRequest(r) {
-				if err := cop.Check(r); err != nil {
+				if err := cop.Check(r); err != nil || crossSiteJoin(r) {
 					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, "cross-origin request denied"))
 					return
 				}
@@ -633,6 +634,17 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 			next.ServeHTTP(w, r)
 		})
 	}, nil
+}
+
+// crossSiteJoin reports whether the request starts a sign-in with a provider that joins a Workspace,
+// from a page of another site. It is a GET, which http.CrossOriginProtection lets through, yet the
+// sign-in it starts makes a Membership, so only the console's own Join and Invitation pages start it.
+func crossSiteJoin(r *http.Request) bool {
+	if r.Header.Get("Sec-Fetch-Site") != "cross-site" || !strings.HasPrefix(r.URL.Path, paths.Site+"/sign-in-providers/") {
+		return false
+	}
+	query := r.URL.Query()
+	return query.Has("join") || query.Has("invitation")
 }
 
 // requestTimeout is how long a request may run before it is answered 504.

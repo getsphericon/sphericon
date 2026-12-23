@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -59,7 +60,7 @@ func TestARunReadsAFileOfSeveralChunksInBatches(t *testing.T) {
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
 	require.NoError(t, err)
-	_, err = imports.Run(ctx, acme, uploaded.Import.ID, memberrole.Owner)
+	_, err = imports.Run(ctx, acme, uploaded.Import.ID, runner(t, env, fixtures.AcmeOwnerMembershipID))
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t)
 	done, err := imports.Get(ctx, acme, uploaded.Import.ID)
@@ -84,14 +85,21 @@ func runningImport(t *testing.T, env *testhelper.TestEnv, file string, membershi
 	return runningImportMapped(t, env, file, membershipID, []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}})
 }
 
+// runner is the Membership membershipID with its User, as the site hands the Member who runs an import.
+func runner(t *testing.T, env *testhelper.TestEnv, membershipID int64) *ent.Membership {
+	t.Helper()
+	ms, err := env.Unscoped.Membership.Query().Where(membership.ID(membershipID)).WithUser().Only(t.Context())
+	require.NoError(t, err)
+	return ms
+}
+
 // runningImportMapped is runningImport with the columns of a file of several.
 func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, membershipID int64, columns []csvimport.Column) int64 {
 	t.Helper()
 	ctx := t.Context()
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	ms, err := env.Unscoped.Membership.Get(ctx, membershipID)
-	require.NoError(t, err)
+	ms := runner(t, env, membershipID)
 	// test writes: Upload makes the file whose run the callers assert: the rows are generated per test, a fixture cannot hold them
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file), MembershipID: membershipID})
 	require.NoError(t, err)
@@ -102,7 +110,7 @@ func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, mem
 	}})
 	require.NoError(t, err)
 	// test writes: Run is the operation under test: the callers assert its job, its pause and resumption, and its refusals
-	_, err = imports.Run(ctx, acme, uploaded.Import.ID, ms.Role)
+	_, err = imports.Run(ctx, acme, uploaded.Import.ID, ms)
 	require.NoError(t, err)
 	return uploaded.Import.ID
 }
@@ -348,7 +356,7 @@ func TestASecondImportIsNotRunWhileOneRuns(t *testing.T) {
 	}})
 	require.NoError(t, err)
 
-	_, err = imports.Run(t.Context(), acme, uploaded.Import.ID, memberrole.Owner)
+	_, err = imports.Run(t.Context(), acme, uploaded.Import.ID, runner(t, env, fixtures.AcmeOwnerMembershipID))
 
 	require.ErrorIs(t, err, contactimports.ErrAlreadyRunning)
 }
@@ -368,16 +376,16 @@ func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
 	require.NoError(t, err)
 	id := uploaded.Import.ID
 
-	_, unmapped := imports.Run(t.Context(), acme, id, memberrole.Owner)
+	_, unmapped := imports.Run(t.Context(), acme, id, runner(t, env, fixtures.AcmeOwnerMembershipID))
 	_, err = imports.SaveMapping(t.Context(), acme, id, mapping)
 	require.NoError(t, err)
-	_, err = imports.Run(t.Context(), acme, id, memberrole.Owner)
+	_, err = imports.Run(t.Context(), acme, id, runner(t, env, fixtures.AcmeOwnerMembershipID))
 	require.NoError(t, err)
 	_, remapRunning := imports.SaveMapping(t.Context(), acme, id, mapping)
-	_, rerunRunning := imports.Run(t.Context(), acme, id, memberrole.Owner)
+	_, rerunRunning := imports.Run(t.Context(), acme, id, runner(t, env, fixtures.AcmeOwnerMembershipID))
 	env.PerformEnqueuedJobs(t)
 	_, remapEnded := imports.SaveMapping(t.Context(), acme, id, mapping)
-	_, rerunEnded := imports.Run(t.Context(), acme, id, memberrole.Owner)
+	_, rerunEnded := imports.Run(t.Context(), acme, id, runner(t, env, fixtures.AcmeOwnerMembershipID))
 
 	require.ErrorIs(t, unmapped, contactimports.ErrNoMapping)
 	for _, err := range []error{remapRunning, rerunRunning, remapEnded, rerunEnded} {
@@ -464,4 +472,26 @@ func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 
 	require.ErrorIs(t, out.Err, refusal)
 	assert.Equal(t, csvimport.ProgressStateFailed, ended.Import.ProgressState)
+}
+
+// The Member who runs an import is the one it acts as and names, whoever uploaded its file.
+func TestAnImportIsItsRunnersWhoeverUploadedTheFile(t *testing.T) {
+	env := testhelper.Setup(t)
+	imports := testhelper.Module[*contactimports.Module](env)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nann@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
+	require.NoError(t, err)
+	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
+		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
+		DecimalSeparator: csvimport.DecimalPoint,
+	}})
+	require.NoError(t, err)
+	admin := runner(t, env, fixtures.AcmeAdminMembershipID)
+
+	ran, err := imports.Run(t.Context(), acme, uploaded.Import.ID, admin)
+
+	require.NoError(t, err)
+	assert.Equal(t, &admin.ID, ran.Import.MembershipID)
+	assert.Equal(t, admin.Edges.User.Name, ran.Import.MemberName)
+	assert.NotEqual(t, uploaded.Import.MemberName, ran.Import.MemberName)
 }

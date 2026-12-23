@@ -71,7 +71,8 @@ func (s *Store) advance(ctx context.Context, p *progress, horizon uint64, readAt
 	for _, ws := range p.live() {
 		next := p.metas[ws]
 		next.Horizon, next.ReadAt, next.Loaded = horizon, readAt, true
-		if err := s.write(ctx, ws, true, nil, p.file[ws], next); err != nil {
+		next, err := s.write(ctx, ws, true, nil, p.file[ws], next)
+		if err != nil {
 			p.fail(ws, err)
 			continue
 		}
@@ -109,7 +110,8 @@ func (s *Store) advanceStream(ctx context.Context, p *progress, st stream, horiz
 			}
 			next := p.metas[ws]
 			*st.cursor(&next) = ch.last
-			if err := s.write(ctx, ws, replace[ws], part, p.file[ws], next); err != nil {
+			next, err := s.write(ctx, ws, replace[ws], part, p.file[ws], next)
+			if err != nil {
 				p.fail(ws, err)
 				continue
 			}

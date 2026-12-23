@@ -68,7 +68,7 @@ func TestAMappingSavedWhileTheImportStartsIsUsedWholeOrRefused(t *testing.T) {
 					return err
 				}},
 				"run": {Name: "run", Run: func() error {
-					_, err := imports.Run(ctx, acme, uploaded.Import.ID, memberrole.Owner)
+					_, err := imports.Run(ctx, acme, uploaded.Import.ID, runner(t, env, fixtures.AcmeOwnerMembershipID))
 					return err
 				}},
 			}

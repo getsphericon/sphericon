@@ -78,3 +78,16 @@ func TestANULInTheBodyTheQueryOrThePathNeverReachesTheHandler(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, pathRec.Code)
 	assert.Empty(t, bodySeen+querySeen+pathSeen, "the handler is never reached")
 }
+
+// A body nested past what any Condition needs is refused before a decoder reads it, and one as deep as
+// a Condition may be passes.
+func TestAJSONBodyNestedTooDeepNeverReachesTheHandler(t *testing.T) {
+	nested := func(depth int) string { return strings.Repeat("[", depth) + strings.Repeat("]", depth) }
+
+	deep, seen := postThrough(t, "/service/tags", nested(201))
+	passed, _ := postThrough(t, "/service/tags", nested(200))
+
+	assert.Equal(t, http.StatusBadRequest, deep.Code)
+	assert.Empty(t, seen)
+	assert.Equal(t, http.StatusNoContent, passed.Code)
+}

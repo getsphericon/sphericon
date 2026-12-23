@@ -18,11 +18,11 @@ model SiteLinkedIdentity {
   createdAt: Timestamp;
 }
 
-/** The Linked identities of the authenticated User, and what proves the User for a link */
+/** The Linked identities of the authenticated User, and what proves the User for a link or an unlink */
 model SiteLinkedIdentities {
   items: SiteLinkedIdentity[];
 
-  /** Whether the User has a password. Without one, linking a provider asks for a fresh
+  /** Whether the User has a password. Without one, linking or unlinking a provider asks for a fresh
    * sign-in with a Sign-in provider or a Passkey check instead. */
   passwordSet: boolean;
 
@@ -43,6 +43,11 @@ model SiteIdentityLinkInput {
 /** Where to send the browser to link the provider account: the provider's authorization URL */
 model SiteIdentityLinkStarted {
   redirectUrl: string;
+}
+
+/** The proof of identity an unlink asks for */
+model SiteIdentityUnlinkInput {
+  ...SiteReauthentication;
 }
 
 // A link is a noun of its own, next to the identities it adds.
@@ -82,12 +87,14 @@ namespace SiteIdentities {
       }
     | SiteErrorResponse;
 
-  /** Unlink an identity. 409 when it would leave the User no way to sign in (no password
+  /** Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a
+   * link does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the
+   * Login throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would leave the User no way to sign in (no password
    * and no other identity). Every other session ends; the acting one continues under the
    * cookie set here. */
   @delete
   @route("/identities/{identityId}")
-  op unlink(@path identityId: EntityId):
+  op unlink(@path identityId: EntityId, @body body: SiteIdentityUnlinkInput):
     | {
         @statusCode statusCode: 204;
 

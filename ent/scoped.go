@@ -37862,6 +37862,24 @@ func (x *ContactImportScopedUpdateOne) ClearMembershipID() *ContactImportScopedU
 
 const RoleOf_ContactImportScopedUpdateOne_ClearMembershipID = RoleStep
 
+// SetMemberName sets the "member_name" field.
+func (x *ContactImportScopedUpdateOne) SetMemberName(v string) *ContactImportScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetMemberName(v) })
+	return x
+}
+
+const RoleOf_ContactImportScopedUpdateOne_SetMemberName = RoleStep
+
+// SetNillableMemberName sets the "member_name" field if the given value is not nil.
+func (x *ContactImportScopedUpdateOne) SetNillableMemberName(v *string) *ContactImportScopedUpdateOne {
+	if v != nil {
+		x.SetMemberName(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactImportScopedUpdateOne_SetNillableMemberName = RoleStep
+
 // SetProgressState sets the "progress_state" field.
 func (x *ContactImportScopedUpdateOne) SetProgressState(v csvimport.ProgressState) *ContactImportScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetProgressState(v) })
@@ -38553,6 +38571,24 @@ func (x *ContactImportScopedUpdate) ClearMembershipID() *ContactImportScopedUpda
 }
 
 const RoleOf_ContactImportScopedUpdate_ClearMembershipID = RoleStep
+
+// SetMemberName sets the "member_name" field.
+func (x *ContactImportScopedUpdate) SetMemberName(v string) *ContactImportScopedUpdate {
+	x.set = append(x.set, func(b *ContactImportUpdate) { b.SetMemberName(v) })
+	return x
+}
+
+const RoleOf_ContactImportScopedUpdate_SetMemberName = RoleStep
+
+// SetNillableMemberName sets the "member_name" field if the given value is not nil.
+func (x *ContactImportScopedUpdate) SetNillableMemberName(v *string) *ContactImportScopedUpdate {
+	if v != nil {
+		x.SetMemberName(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactImportScopedUpdate_SetNillableMemberName = RoleStep
 
 // SetProgressState sets the "progress_state" field.
 func (x *ContactImportScopedUpdate) SetProgressState(v csvimport.ProgressState) *ContactImportScopedUpdate {

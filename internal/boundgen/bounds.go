@@ -559,6 +559,7 @@ var transportReads = []TransportBound{
 	{Spec: site, Schema: "SiteLoginInput", Property: "password", Doc: signInBlankDoc},
 	{Spec: site, Schema: "SiteLoginSecondFactorInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: site, Schema: "SiteSecondFactorConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
+	{Spec: site, Schema: "SiteRecoveryCodesInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: site, Schema: "SiteSecondFactorDisableInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffActivationConfirmInput", Property: secondFactorCode, Doc: signInBlankDoc},
 	{Spec: staff, Schema: "StaffLoginInput", Property: email, Doc: signInBlankDoc},

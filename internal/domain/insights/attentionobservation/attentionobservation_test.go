@@ -202,10 +202,10 @@ func TestASubscriberLostWhileACreateIsUnderwayStartsTheNewSubscriptionSilent(t *
 	_, err := o.editing.Create(t.Context(), o.scope(), webhookendpoints.CreateInput{
 		URL:        "https://example.com/hook",
 		EventTypes: []string{orchestrationevents.NameAttentionResolved, contactevents.NameSuppressionAdded},
-		AuthorizeSuppressions: func() error {
+		Authority: webhookendpoints.Authority{Suppressions: func() error {
 			// test writes: the concurrent loss of the last subscriber, which the interleaving is about
 			return o.endpoints.Delete(t.Context(), o.scope(), o.subscribed().ID)
-		},
+		}},
 	})
 	require.NoError(t, err)
 	o.observe()

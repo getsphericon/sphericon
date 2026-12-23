@@ -1261,15 +1261,15 @@ func auditKeep(diff, before, after map[string]any, name string) {
 	}
 }
 
-// auditURLName reduces a URL to scheme, host and path for an entry's name snapshot: a
-// query string, a fragment and userinfo may carry a secret. An unparsable value yields
+// auditURLName reduces a URL to its origin for an entry's name snapshot: a path, a query
+// string, a fragment and userinfo may carry a secret. An unparsable value yields
 // no name at all rather than a raw copy.
 func auditURLName(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
 		return ""
 	}
-	return (&url.URL{Scheme: u.Scheme, Host: u.Host, Path: u.Path}).String()
+	return (&url.URL{Scheme: u.Scheme, Host: u.Host}).String()
 }
 
 // derefAudit returns the value a pointer field points at (nil for a nil pointer), so a

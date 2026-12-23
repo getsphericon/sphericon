@@ -213,3 +213,34 @@ func TestAValueOutsideTheContractNamesItsPath(t *testing.T) {
 		"/condition/entries/1/entries/1/attribute":     {"invalid value: password"},
 	}, fields)
 }
+
+// An answer names the first refused properties of a body with many, so its size is bounded.
+func TestABodyWithManyRefusedValuesNamesTheFirstOfThem(t *testing.T) {
+	bad := strings.TrimSuffix(strings.Repeat(`{"kind":"tag","name":"v","operator":"nope"},`, 80), ",")
+
+	status, fields := answerTo(segmentCreate, `{"name":"x","condition":{"kind":"group","combinator":"and","entries":[`+bad+`]}}`)
+
+	assert.Equal(t, http.StatusBadRequest, status)
+	want := map[string][]string{}
+	for i := range 50 {
+		want["/condition/entries/"+strconv.Itoa(i)+"/operator"] = []string{"invalid value: nope"}
+	}
+	assert.Equal(t, want, fields)
+}
+
+// The item search reads a bounded amount of a large body, however few decodes it takes: past it the
+// failure is named by its keys alone.
+func TestAFailureInALargeBodyNamesItsKeysOnceTheSearchHasReadEnough(t *testing.T) {
+	condition := `{"kind":"tag","bogus":true}`
+	path := "bogus"
+	for range 10 {
+		condition = `{"kind":"group","combinator":"and","entries":[` + condition + `]}`
+		path = "entries/" + path
+	}
+	body := `{"name":"` + strings.Repeat("x", 4<<20) + `","condition":` + condition + `}`
+
+	status, fields := answerTo(segmentCreate, body)
+
+	assert.Equal(t, http.StatusBadRequest, status)
+	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
+}

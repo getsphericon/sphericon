@@ -71,7 +71,7 @@ func TestExternalSegmentsWrite(t *testing.T) {
 func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, apitokens.ScopeSegmentsRead))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead))
 	paying := &externalapi.PreviewSegmentInput{
 		Condition: externalapi.NewOptSegmentConditionInput(testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"or","entries":[`+
 			`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}},`+
@@ -93,7 +93,7 @@ func TestExternalSegmentsPreviewCountsTheRecipientsOfABroadcast(t *testing.T) {
 // An event count leaf is evaluated, and one the Condition refuses (atLeast 0) is a 400.
 func TestExternalSegmentsPreviewCountsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead)
 	preview := func(leaf string) (*externalapi.PreviewSegmentResult, error) {
 		t.Helper()
 		// Liam did rule_url three times yesterday.
@@ -164,7 +164,7 @@ func TestExternalSegmentsStoreAnEventCountWithAListFilter(t *testing.T) {
 // courses_completed is a number and plan a string.
 func TestExternalSegmentsPreviewFitsNumberAndDateLeavesToTheFieldType(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeSegmentsRead)
 	preview := func(leaf string) error {
 		t.Helper()
 		_, err := c.SegmentsPreview(t.Context(), &externalapi.PreviewSegmentInput{
@@ -224,7 +224,7 @@ func TestExternalSegmentsWorkspaceIsolation(t *testing.T) {
 func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite, apitokens.ScopeContactsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` +
 		fixtures.ContactTexterEmail + `"}},{"kind":"channelState","channel":"sms","operator":"is","states":["may_receive"]}]}`
 	preview := func() *externalapi.PreviewSegmentResult {
@@ -250,7 +250,7 @@ func TestExternalSegmentsTakeTheCanBeTextedCondition(t *testing.T) {
 // (ADR 0123).
 func TestExternalSegmentsPreviewLeavesOutAContactWhoRefusedTracking(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSegmentsRead, apitokens.ScopeContactsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite, apitokens.ScopeSegmentsRead)
 	preview := func(not bool) *externalapi.PreviewSegmentResult {
 		t.Helper()
 		def := `{"kind":"group","combinator":"and","not":` + lo.Ternary(not, "true", "false") +

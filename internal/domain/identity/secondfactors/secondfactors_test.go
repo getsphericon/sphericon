@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -140,8 +141,8 @@ func TestTheUsersOwnStepsAreRefusedWithoutTheirPassword(t *testing.T) {
 	wrong := users.IdentityProof{Password: "wrong"}
 
 	_, start := testhelper.Module[*secondfactors.SelfService](env).StartEnrollment(t.Context(), john, wrong)
-	_, regenerate := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), sam, wrong)
-	_, disable := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), sam, secondfactors.DisableInput{Proof: wrong, Code: samCode(t, c)})
+	_, regenerate := testhelper.Module[*secondfactors.SelfService](env).RegenerateRecoveryCodes(t.Context(), sam, secondfactors.CodeInput{Proof: wrong, Code: samCode(t, c)})
+	_, disable := testhelper.Module[*secondfactors.SelfService](env).Disable(t.Context(), sam, secondfactors.CodeInput{Proof: wrong, Code: samCode(t, c)})
 
 	require.ErrorIs(t, start, login.ErrPasswordIncorrect)
 	require.ErrorIs(t, regenerate, login.ErrPasswordIncorrect)
@@ -153,6 +154,38 @@ func TestTheUsersOwnStepsAreRefusedWithoutTheirPassword(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, sams.Enabled, "nothing was disabled")
 	assert.Equal(t, sam.SessionEpoch, env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID).SessionEpoch)
+}
+
+// A wrong code at a step that takes one counts on the Login throttle like a wrong password (ADR 0025):
+// once its delay runs, the right password with a right code is not even checked.
+func TestWrongCodesOfTheUsersOwnStepsFeedTheLoginThrottle(t *testing.T) {
+	for name, step := range map[string]func(*secondfactors.SelfService, *ent.User, secondfactors.CodeInput) error{
+		"regenerate": func(self *secondfactors.SelfService, u *ent.User, in secondfactors.CodeInput) error {
+			_, err := self.RegenerateRecoveryCodes(t.Context(), u, in)
+			return err
+		},
+		"disable": func(self *secondfactors.SelfService, u *ent.User, in secondfactors.CodeInput) error {
+			_, err := self.Disable(t.Context(), u, in)
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, c := setup(t)
+			self := testhelper.Module[*secondfactors.SelfService](env)
+			sam := env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID)
+			proof := users.IdentityProof{Password: fixtures.SecondFactorSamPassword}
+
+			var refusals []error
+			for range 20 {
+				refusals = append(refusals, step(self, sam, secondfactors.CodeInput{Proof: proof, Code: "wrong-code"}))
+			}
+			right := step(self, sam, secondfactors.CodeInput{Proof: proof, Code: samCode(t, c)})
+
+			require.ErrorIs(t, refusals[0], secondfactors.ErrInvalidCode)
+			_, waits := errors.AsType[*ratelimit.WaitError](right)
+			assert.True(t, waits, "got %v", right)
+		})
+	}
 }
 
 // ADR 0048: a User with no password proves their identity with a fresh session proof instead.

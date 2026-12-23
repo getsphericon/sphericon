@@ -51,7 +51,7 @@ func undecodedProperty(ctx context.Context, err error) *FieldFailure {
 	}
 	body, isBody := errors.AsType[*ogenerrors.DecodeBodyError](err)
 	if decode := decoderOf(ctx, request.OperationName()); isBody && decode != nil {
-		if located, ok := locate(body.Body, failure{keys, reason}, decode); ok {
+		if located, ok := locate(ctx, body.Body, failure{keys, reason}, decode); ok {
 			steps = located
 		}
 	}
@@ -148,6 +148,10 @@ func invalidProperties(err error) []FieldFailure {
 	return collectInvalid(invalid, nil, nil)
 }
 
+// maxInvalidFields is how many refused properties an answer names at most: each carries its whole
+// path, and a client corrects the first of them before it sends the body again.
+const maxInvalidFields = 50
+
 // invalidParameter is the field of the query, path or header parameter a request's decoding or
 // validation refuses (a `pageSize` over its maximum, a `page` under its minimum), named by the
 // parameter's own name as the one step of its pointer (`/pageSize`): ogen's DecodeParamError
@@ -164,10 +168,13 @@ func invalidParameter(err error) []FieldFailure {
 	return []FieldFailure{{Path: Path{step{key: param.Name}}, Code: code, Detail: param.Err.Error()}}
 }
 
-// collectInvalid adds to out the field of every property invalid refuses, under the path steps
-// leads to it.
+// collectInvalid adds to out the field of each property invalid refuses, the first
+// maxInvalidFields of them, under the path steps leads to it.
 func collectInvalid(invalid *validate.Error, steps []step, out []FieldFailure) []FieldFailure {
 	for _, field := range invalid.Fields {
+		if len(out) >= maxInvalidFields {
+			return out
+		}
 		at := steps
 		if match := itemName.FindStringSubmatch(field.Name); match != nil {
 			index, err := strconv.Atoi(match[1])

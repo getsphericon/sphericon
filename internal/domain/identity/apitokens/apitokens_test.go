@@ -64,7 +64,7 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 	tokens := testhelper.Module[*apitokens.Module](env)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
-	minter := []string{"tokens:write", "contacts:read"}
+	minter := apitokens.Minter{Scopes: []string{"tokens:write", "contacts:read"}}
 
 	ok, err := tokens.MintWithin(ctx, s, minter, apitokens.Input{Name: "child", Scopes: []string{"contacts:read"}})
 	require.NoError(t, err)
@@ -78,6 +78,27 @@ func TestMintWithinNeverGrantsAScopeTheMinterLacks(t *testing.T) {
 	denied, err := s.APIToken().Query().Where(apitoken.Name("denied")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, denied, "a refused mint creates nothing")
+}
+
+// A token that expires mints none that outlives it: the new one names an expiry, no later than its own.
+func TestMintWithinNeverOutlivesTheMinter(t *testing.T) {
+	env := testhelper.Setup(t)
+	tokens := testhelper.Module[*apitokens.Module](env)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	ends := time.Now().Add(24 * time.Hour)
+	minter := apitokens.Minter{Scopes: []string{"tokens:write"}, ExpiresAt: &ends}
+	mint := func(expires *time.Time) error {
+		_, err := tokens.MintWithin(t.Context(), s, minter, apitokens.Input{Name: "child", Scopes: []string{"tokens:write"}, ExpiresAt: expires})
+		return err
+	}
+
+	never := mint(nil)
+	later := mint(new(ends.Add(time.Second)))
+	same := mint(&ends)
+
+	require.ErrorIs(t, never, apitokens.ErrExpiryEscalation)
+	require.ErrorIs(t, later, apitokens.ErrExpiryEscalation)
+	require.NoError(t, same)
 }
 
 func TestRevokeRetiresOnceAndIsWorkspaceScoped(t *testing.T) {

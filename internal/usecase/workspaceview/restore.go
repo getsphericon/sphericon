@@ -21,7 +21,8 @@ type RestoreInput struct {
 // it clears discarded_at, which lifts only the pending-deletion Hold (a suspension or Staff hold
 // stays). A Workspace whose User's Role does not hold workspace:delete (ADR 0061), or one that is
 // not deleted, is workspaces.ErrNotFound (memberships.Module.Restorable): a deleted Workspace is
-// not exposed to anyone else. A
+// not exposed to anyone else. An Owner whom its Two-factor requirement withholds is refused as in any
+// request to it (secondfactors.ErrSecondFactorRequired). A
 // Workspace past its window or already erased is ErrNotRestorable (a
 // lifecycle.ErrInvalidTransition). The restore's move, which records it as `workspace.restore` in
 // the same transaction, is the module's unchecked operation (workspacesunchecked.Module.RestoreIn, ADR 0110): it
@@ -30,12 +31,17 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	// An erased Workspace has no Memberships left (the erase removes them), so the lookup
 	// finds nothing and the API answers 404: no one can be authorized to restore it.
 	// workspaces.ErrNotRestorable of an erased row is only reachable through the table.
-	workspaceID, err := u.memberships.Restorable(ctx, in.UserID, in.WorkspaceID)
+	owner, err := u.memberships.Restorable(ctx, in.UserID, in.WorkspaceID)
 	if err != nil {
 		return View{}, err
 	}
+	if !in.StrongSession {
+		if err := u.secondFactors.CheckRequirement(ctx, owner, u.now()); err != nil {
+			return View{}, err
+		}
+	}
 	err = u.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		_, err := u.unchecked.RestoreIn(ctx, tx, workspaceID, in.Actor)
+		_, err := u.unchecked.RestoreIn(ctx, tx, owner.WorkspaceID, in.Actor)
 		return err
 	})
 	if err != nil {
@@ -46,5 +52,5 @@ func (u *UseCase) Restore(ctx context.Context, in RestoreInput) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return u.memberView(ctx, usr, workspaceID, in.StrongSession)
+	return u.memberView(ctx, usr, owner.WorkspaceID, in.StrongSession)
 }

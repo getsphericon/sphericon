@@ -110,13 +110,15 @@ type auditEntryData struct {
 
 // WebhookShape is the entry an endpoint receives, as the API's Audit log shows it: a staff actor
 // (a Staff member or a Service credential) masked as the customer-facing label, without the staff
-// id or credential, as on every surface that leaves the platform (ADR 0022). The stored entry keeps
+// id, credential, address or user agent, as on every surface that leaves the platform (ADR 0022). The stored entry keeps
 // the real identity.
 func (e *AuditEntry) WebhookShape() any {
 	actor := auditActorData{Kind: e.Actor.Kind, ID: TextOrNull(e.Actor.ID), Name: TextOrNull(e.Actor.Name)}
+	ip, userAgent := TextOrNull(e.IP), TextOrNull(e.UserAgent)
 	var credential *auditCredentialData
 	if IsStaff(e.Actor.Kind) {
 		actor = auditActorData{Kind: ActorStaff, Name: new(StaffLabel)}
+		ip, userAgent = nil, nil
 	} else if c := e.Actor.Credential; c.Kind != "" {
 		credential = &auditCredentialData{
 			Kind: string(c.Kind), TokenID: TextOrNull(c.TokenID), TokenName: TextOrNull(c.TokenName),
@@ -127,6 +129,6 @@ func (e *AuditEntry) WebhookShape() any {
 		Actor: actor, Credential: credential, Action: e.Action,
 		Target:    auditTargetData{Type: e.TargetType, ID: TextOrNull(e.TargetID), Name: TextOrNull(e.TargetName)},
 		Diff:      e.Diff,
-		RequestID: TextOrNull(e.RequestID), IP: TextOrNull(e.IP), UserAgent: TextOrNull(e.UserAgent),
+		RequestID: TextOrNull(e.RequestID), IP: ip, UserAgent: userAgent,
 	}
 }

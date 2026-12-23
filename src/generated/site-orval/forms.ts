@@ -9774,6 +9774,13 @@ export const SiteIdentitySecretResource = zod.object({
 export type SiteIdentitySecretResource = zod.input<typeof SiteIdentitySecretResource>;
 export type SiteIdentitySecretResourceOutput = zod.output<typeof SiteIdentitySecretResource>;
 
+export const SiteIdentityUnlinkInput = zod.object({
+  "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).')
+}).describe('The proof of identity an unlink asks for');
+
+export type SiteIdentityUnlinkInput = zod.input<typeof SiteIdentityUnlinkInput>;
+export type SiteIdentityUnlinkInputOutput = zod.output<typeof SiteIdentityUnlinkInput>;
+
 export const SiteImage = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "url": zod.string().describe('The public address the picture is served at, chosen at upload and never changed: it carries\nno Workspace id and no file name'),
@@ -9932,9 +9939,9 @@ export type SiteLinkedIdentityOutput = zod.output<typeof SiteLinkedIdentity>;
 
 export const SiteLinkedIdentities = zod.object({
   "items": zod.array(SiteLinkedIdentity),
-  "passwordSet": zod.boolean().describe('Whether the User has a password. Without one, linking a provider asks for a fresh\nsign-in with a Sign-in provider or a Passkey check instead.'),
+  "passwordSet": zod.boolean().describe('Whether the User has a password. Without one, linking or unlinking a provider asks for a fresh\nsign-in with a Sign-in provider or a Passkey check instead.'),
   "identityProofFresh": zod.boolean().describe('Whether the session holds a fresh proof that stands in for the password: a Sign-in\nprovider login or a Passkey check of the last few minutes (a User with a password always\nproves the password).')
-}).describe('The Linked identities of the authenticated User, and what proves the User for a link');
+}).describe('The Linked identities of the authenticated User, and what proves the User for a link or an unlink');
 
 export type SiteLinkedIdentities = zod.input<typeof SiteLinkedIdentities>;
 export type SiteLinkedIdentitiesOutput = zod.output<typeof SiteLinkedIdentities>;
@@ -10859,9 +10866,14 @@ export const SiteRecoveryCodes = zod.object({
 export type SiteRecoveryCodes = zod.input<typeof SiteRecoveryCodes>;
 export type SiteRecoveryCodesOutput = zod.output<typeof SiteRecoveryCodes>;
 
+export const siteRecoveryCodesInputCodeMin = 1;
+
+
+
 export const SiteRecoveryCodesInput = zod.object({
-  "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).')
-}).describe('Proof of the User\'s password (or a fresh provider login or Passkey check), for regenerating Recovery codes');
+  "currentPassword": zod.string().exactOptional().describe('Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048).'),
+  "code": zod.string().min(siteRecoveryCodesInputCodeMin).describe('A current TOTP code, or an unused Recovery code')
+}).describe('Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating Recovery codes');
 
 export type SiteRecoveryCodesInput = zod.input<typeof SiteRecoveryCodesInput>;
 export type SiteRecoveryCodesInputOutput = zod.output<typeof SiteRecoveryCodesInput>;
@@ -13051,13 +13063,17 @@ export const SiteIdentitiesListResponse = SiteLinkedIdentities
 
 
 /**
- * Unlink an identity. 409 when it would leave the User no way to sign in (no password
+ * Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a
+ * link does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the
+ * Login throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would leave the User no way to sign in (no password
  * and no other identity). Every other session ends; the acting one continues under the
  * cookie set here.
  */
 export const SiteIdentitiesUnlinkParams = zod.object({
   "identityId": EntityId
 })
+
+export const SiteIdentitiesUnlinkBody = SiteIdentityUnlinkInput
 
 export const SiteIdentitiesUnlinkResponse = zod.void()
 
@@ -13215,8 +13231,8 @@ export const SiteSecondFactorGetStatusResponse = SiteSecondFactorStatus
 /**
  * Disable the Second factor, proving the password and a current code. Every
  * other session ends; the acting one continues under the cookie set here. 403 on
- * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
- * on a wrong code, 409 without an active Second factor.
+ * a wrong password, 400 on a wrong code (both feed the Login throttle: 429 while its
+ * delay runs), 409 without an active Second factor.
  */
 export const SiteSecondFactorDisableBody = SiteSecondFactorDisableInput
 
@@ -13248,10 +13264,11 @@ export const SiteSecondFactorConfirmEnrollmentResponse = SiteRecoveryCodes
 
 
 /**
- * Replace the Recovery codes with a fresh set (the previous set stops working).
+ * Replace the Recovery codes with a fresh set (the previous set stops working), proving the
+ * password and a current code.
  * Every other session ends; the acting one continues under the cookie set here.
  * 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay
- * runs), 409 without an active Second factor.
+ * runs), 400 on a wrong code (it feeds the Login throttle too), 409 without an active Second factor.
  */
 export const SiteSecondFactorRegenerateRecoveryCodesBody = SiteRecoveryCodesInput
 

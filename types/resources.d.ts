@@ -5121,6 +5121,7 @@ export default interface Resources {
         "disconnect": "Disconnect",
         "disconnectDescription": "You can no longer sign in with this account. Connect it again at any time.",
         "disconnectErrorTitle": "Could not disconnect the provider",
+        "disconnectProviderLoginHint": "This account has no password, so disconnecting a sign-in provider needs a fresh check. Verify with one of your passkeys or sign in again with your provider, and you will come back here.",
         "disconnectTitle": "Disconnect {{name}}?",
         "disconnected": "Provider disconnected",
         "errorTitle": "Could not connect the account",

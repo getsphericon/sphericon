@@ -156,6 +156,23 @@ func TestOnlyAnOwnerRestoresAndOnlyInsideTheWindow(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a stranger cannot tell it exists")
 }
 
+// An Owner whom the Workspace's Two-factor requirement withholds restores it no more than they read it.
+func TestAWithheldOwnerDoesNotRestoreTheWorkspace(t *testing.T) {
+	c := testhelper.NewClock(ritaGraceEnds.Add(-time.Hour))
+	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
+	deleteWorkspace(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), fixtures.UmbrellaID)
+	c.Advance(2 * time.Hour)
+	rita := env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail)
+
+	_, err := rita.SiteWorkspaceDeletionsRestore(t.Context(), siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID)})
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	deleted, err := rita.SiteWorkspaceDeletionsList(t.Context())
+	require.NoError(t, err)
+	ids := lo.Map(deleted, func(w siteapi.SiteDeletedWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
+	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID)}, ids, "it stays deleted")
+}
+
 // Past the window the Workspace is no longer restorable: Razed is deleted past it and not erased yet.
 func TestAWorkspaceIsNotRestorablePastItsWindow(t *testing.T) {
 	env := testhelper.Setup(t)

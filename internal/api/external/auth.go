@@ -32,8 +32,9 @@ func (h *Handlers) TokensList(ctx context.Context, params externalapi.TokensList
 
 func (h *Handlers) TokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput, _ externalapi.TokensCreateParams) (*externalapi.CreateAPITokenResponseHeaders, error) {
 	// A token can only mint scopes it holds itself (tokens:write is not a way to
-	// gain send or any other power).
-	minted, err := h.Tokens.MintWithin(ctx, auth.TokenScoped(ctx), auth.GetTokenAuth(ctx).Scopes, inputs.ApiTokenCreate(req))
+	// gain send or any other power), and none that outlives it.
+	token := auth.GetTokenAuth(ctx)
+	minted, err := h.Tokens.MintWithin(ctx, auth.TokenScoped(ctx), apitokens.Minter{Scopes: token.Scopes, ExpiresAt: token.ExpiresAt}, inputs.ApiTokenCreate(req))
 	if err != nil {
 		return nil, fmt.Errorf("create token: %w", err)
 	}

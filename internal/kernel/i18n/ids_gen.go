@@ -196,6 +196,7 @@ var (
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
 	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}
+	ErrorsBusinessEventDeliverySendLocked                 = ID{key: "errors.business_event_delivery_send_locked"}
 	ErrorsCapturedMessageNotFound                         = ID{key: "errors.captured_message_not_found"}
 	ErrorsCheckFields                                     = ID{key: "errors.check_fields"}
 	ErrorsConfirmLinkBad                                  = ID{key: "errors.confirm_link_bad"}
@@ -584,6 +585,7 @@ var (
 	ErrorsTestSendOwnAddressOnly                          = ID{key: "errors.test_send_own_address_only"}
 	ErrorsTestSendRefused                                 = ID{key: "errors.test_send_refused"}
 	ErrorsTimezoneUnknown                                 = ID{key: "errors.timezone_unknown"}
+	ErrorsTokenExpiryEscalation                           = ID{key: "errors.token_expiry_escalation"}
 	ErrorsTokenInvalid                                    = ID{key: "errors.token_invalid"}
 	ErrorsTokenIssuedForMcp                               = ID{key: "errors.token_issued_for_mcp"}
 	ErrorsTokenNotFound                                   = ID{key: "errors.token_not_found"}
@@ -609,6 +611,7 @@ var (
 	ErrorsTransactionalProviderUnavailable                = ID{key: "errors.transactional_provider_unavailable"}
 	ErrorsTransactionalTemplateFooterTag                  = ID{key: "errors.transactional_template_footer_tag"}
 	ErrorsTransactionalTemplateMarketing                  = ID{key: "errors.transactional_template_marketing"}
+	ErrorsUnauthorized                                    = ID{key: "errors.unauthorized"}
 	ErrorsUnknownApiVersion                               = ID{key: "errors.unknown_api_version"}
 	ErrorsUnsubscribeLiftEmailOnly                        = ID{key: "errors.unsubscribe_lift_email_only"}
 	ErrorsUnsubscribeNotFound                             = ID{key: "errors.unsubscribe_not_found"}

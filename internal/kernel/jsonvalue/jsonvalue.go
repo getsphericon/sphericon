@@ -46,3 +46,25 @@ func HoldsNUL(doc []byte) bool {
 	}
 	return false
 }
+
+// DeeperThan reports whether the objects and arrays of a JSON document nest more than limit deep. It
+// reads the brackets outside strings and checks nothing else of the document.
+func DeeperThan(doc []byte, limit int) bool {
+	depth, quoted := 0, false
+	for i := 0; i < len(doc); i++ {
+		switch c := doc[i]; {
+		case quoted && c == '\\':
+			i++ // the escaped character, which may be a quote
+		case c == '"':
+			quoted = !quoted
+		case quoted:
+		case c == '{' || c == '[':
+			if depth++; depth > limit {
+				return true
+			}
+		case c == '}' || c == ']':
+			depth--
+		}
+	}
+	return false
+}

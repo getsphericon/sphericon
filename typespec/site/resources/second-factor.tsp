@@ -68,9 +68,13 @@ model SiteRecoveryCodes {
   codes: string[];
 }
 
-/** Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes */
+/** Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating Recovery codes */
 model SiteRecoveryCodesInput {
   ...SiteReauthentication;
+
+  /** A current TOTP code, or an unused Recovery code */
+  @minLength(1)
+  code: string;
 }
 
 /** Proof of password (or a fresh provider login or Passkey check) and possession, for disabling the Second factor */
@@ -127,10 +131,11 @@ namespace SiteSecondFactor {
       }
     | SiteErrorResponse;
 
-  /** Replace the Recovery codes with a fresh set (the previous set stops working).
+  /** Replace the Recovery codes with a fresh set (the previous set stops working), proving the
+   * password and a current code.
    * Every other session ends; the acting one continues under the cookie set here.
    * 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay
-   * runs), 409 without an active Second factor. */
+   * runs), 400 on a wrong code (it feeds the Login throttle too), 409 without an active Second factor. */
   @post
   @route("/recovery-codes")
   op regenerateRecoveryCodes(@body body: SiteRecoveryCodesInput):
@@ -146,8 +151,8 @@ namespace SiteSecondFactor {
 
   /** Disable the Second factor, proving the password and a current code. Every
    * other session ends; the acting one continues under the cookie set here. 403 on
-   * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
-   * on a wrong code, 409 without an active Second factor. */
+   * a wrong password, 400 on a wrong code (both feed the Login throttle: 429 while its
+   * delay runs), 409 without an active Second factor. */
   @delete
   op disable(@body body: SiteSecondFactorDisableInput):
     | {

@@ -64,7 +64,7 @@ func credentialOf(e *ent.AuditEntry) *Credential {
 }
 
 // ViewOf builds the customer-facing view of a stored entry: every platform staff identity, a
-// Service credential among them, as events.StaffLabel with no id.
+// Service credential among them, as events.StaffLabel with no id, address or user agent.
 func ViewOf(e *ent.AuditEntry) View {
 	v := View{
 		ID:         e.ID,
@@ -84,6 +84,7 @@ func ViewOf(e *ent.AuditEntry) View {
 	if events.IsStaff(string(e.ActorKind)) {
 		label := events.StaffLabel
 		v.ActorKind, v.ActorID, v.ActorName, v.Credential = events.ActorStaff, nil, &label, nil
+		v.IP, v.UserAgent = nil, nil
 	}
 	if len(e.Diff) > 0 {
 		v.Diff = make(map[string]jx.Raw, len(e.Diff))

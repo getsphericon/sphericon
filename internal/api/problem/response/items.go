@@ -77,12 +77,17 @@ func (f failure) equal(o failure) bool { return f.reason == o.reason && slices.E
 // the array cut to its first i+1 items still fails with it, and a binary search finds the
 // smallest such cut. Each array found is left cut to the item, so a later array of the same
 // path cannot answer for it. ok is false when the failure cannot be placed: decode does not fail
-// with it, a key on the way is not once in its object, or the decodes it takes are more than
-// locateBudget (a Condition nests without a bound, and a body is decoded again at every array).
-func locate(body []byte, f failure, decode bodyDecoder) (path []step, ok bool) {
-	budget := locateBudget
+// with it, a key on the way is not once in its object, the decodes it takes are more than
+// locateBudget or read more than locateBytes (a body is decoded again at every array), or the
+// request has ended.
+func locate(ctx context.Context, body []byte, f failure, decode bodyDecoder) (path []step, ok bool) {
+	budget, unread := locateBudget, locateBytes
 	fails := func(body []byte) bool {
 		budget--
+		unread -= len(body)
+		if unread < 0 || ctx.Err() != nil {
+			budget = -1
+		}
 		return budget >= 0 && failsWith(body, f, decode)
 	}
 	if !fails(body) {
@@ -142,6 +147,11 @@ func locate(body []byte, f failure, decode bodyDecoder) (path []step, ok bool) {
 // items in a few nested arrays or a Condition nested ten groups deep, and a bound on the work a
 // refused request costs.
 const locateBudget = 64
+
+// locateBytes is how much of a body locate decodes again at most, over all its decodes: enough for
+// the item search of a body at the default request cap in one array, and a bound on the work of a
+// large body, which locateBudget alone does not see.
+const locateBytes = 16 << 20
 
 // failsWith reports whether decoding body fails with f.
 func failsWith(body []byte, f failure, decode bodyDecoder) bool {

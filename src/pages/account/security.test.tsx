@@ -278,7 +278,7 @@ test('reports a wrong confirmation code and keeps the setup open', async () => {
   expect(saveYourRecoveryCodesMessage).toEqual([])
 })
 
-test('regenerates the recovery codes with the password', async () => {
+test('regenerates the recovery codes with the password and a code', async () => {
   const calls: Call[] = []
   serveSecurity(calls, on)
   const { screen } = await renderPage()
@@ -286,6 +286,7 @@ test('regenerates the recovery codes with the password', async () => {
   await expect.element(screen.getByText('3 left')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Generate new codes' }).click()
   await screen.getByLabelText(/^Current password/).fill('pw-123456')
+  await screen.getByLabelText(/^Code from the app/).fill('654321')
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
 
@@ -293,7 +294,9 @@ test('regenerates the recovery codes with the password', async () => {
     .element(screen.getByRole('dialog', { name: 'Save your recovery codes' }))
     .toBeInTheDocument()
   await expect.element(screen.getByText(codes[1])).toBeInTheDocument()
-  expect(calls).toEqual([{ op: 'regenerate', body: { currentPassword: 'pw-123456' } }])
+  expect(calls).toEqual([
+    { op: 'regenerate', body: { currentPassword: 'pw-123456', code: '654321' } },
+  ])
 })
 
 test('a refused password of new recovery codes shows under its field, with no toast', async () => {
@@ -308,6 +311,7 @@ test('a refused password of new recovery codes shows under its field, with no to
   const { screen } = await renderPage()
 
   await screen.getByRole('button', { name: 'Generate new codes' }).click()
+  await screen.getByLabelText(/^Code from the app/).fill('654321')
   await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
 
   await expect

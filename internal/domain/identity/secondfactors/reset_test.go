@@ -331,7 +331,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	ready, release := r.pause(t, endsSessions)
 	result := make(chan error, 1)
 	go func() {
-		_, err := r.self.RegenerateRecoveryCodes(t.Context(), r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID), users.IdentityProof{Password: fixtures.SecondFactorSamPassword})
+		_, err := r.self.RegenerateRecoveryCodes(t.Context(), r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID), secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
 		result <- err
 	}()
 	testhelper.Receive(t, ready, "regeneration checked the active factor")
