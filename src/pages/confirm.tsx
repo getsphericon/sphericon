@@ -92,13 +92,7 @@ function ConfirmLink({ token }: { token: string }) {
     <PublicBrand brand={brand}>
       <PageHeader title={t(($) => $.confirmSubscription.title)} />
       <Text ta="center">{t(($) => $.confirmSubscription.body, { workspace: workspaceName })}</Text>
-      {perform.isError ? (
-        <Alert color="red" title={t(($) => $.confirmSubscription.errorTitle)} w="100%">
-          {isRateLimitedError(perform.error)
-            ? t(($) => $.notifications.rateLimited)
-            : t(($) => $.confirmSubscription.errorBody)}
-        </Alert>
-      ) : null}
+      {perform.isError ? <ConfirmError error={perform.error} /> : null}
       <PublicBrandButton
         brand={brand}
         loading={perform.isPending}
@@ -107,6 +101,18 @@ function ConfirmLink({ token }: { token: string }) {
         {t(($) => $.confirmSubscription.confirm)}
       </PublicBrandButton>
     </PublicBrand>
+  )
+}
+
+// Why pressing a button of the page failed.
+function ConfirmError({ error }: { error: unknown }) {
+  const { t } = useTranslation()
+  return (
+    <Alert color="red" title={t(($) => $.confirmSubscription.errorTitle)} w="100%">
+      {isRateLimitedError(error)
+        ? t(($) => $.notifications.rateLimited)
+        : t(($) => $.confirmSubscription.errorBody)}
+    </Alert>
   )
 }
 
@@ -123,17 +129,18 @@ function ExpiredLink({
   const renew = useSitePublicConfirmationsCreateRenewal()
 
   if (renew.isSuccess) {
+    const alreadyConfirmed = renew.data.outcome === 'alreadyConfirmed'
     return (
       <PublicBrand brand={brand}>
         <PageHeader
           title={
-            renew.data.outcome === 'alreadyConfirmed'
+            alreadyConfirmed
               ? t(($) => $.confirmSubscription.alreadyConfirmedTitle)
               : t(($) => $.confirmSubscription.renewedTitle)
           }
         />
         <Text ta="center">
-          {renew.data.outcome === 'alreadyConfirmed'
+          {alreadyConfirmed
             ? t(($) => $.confirmSubscription.alreadyConfirmedBody, { workspace: workspaceName })
             : t(($) => $.confirmSubscription.renewedBody)}
         </Text>
@@ -146,13 +153,7 @@ function ExpiredLink({
       <Text ta="center">
         {t(($) => $.confirmSubscription.expiredBody, { workspace: workspaceName })}
       </Text>
-      {renew.isError ? (
-        <Alert color="red" title={t(($) => $.confirmSubscription.errorTitle)} w="100%">
-          {isRateLimitedError(renew.error)
-            ? t(($) => $.notifications.rateLimited)
-            : t(($) => $.confirmSubscription.errorBody)}
-        </Alert>
-      ) : null}
+      {renew.isError ? <ConfirmError error={renew.error} /> : null}
       <PublicBrandButton
         brand={brand}
         loading={renew.isPending}

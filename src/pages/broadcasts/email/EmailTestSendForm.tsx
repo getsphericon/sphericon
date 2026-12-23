@@ -1,4 +1,4 @@
-import { Box, Button, Group, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
@@ -12,6 +12,7 @@ import type { TestSendSender } from '../../../generated/site-orval/models.ts'
 import { useSiteEmailBroadcastsTestSend } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteUserGetMeSuspenseQueryOptions } from '../../../generated/site-orval/site-user/site-user.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { TestSendRow } from '../TestSendForm.tsx'
 
 type EmailTestSendValues = z.input<typeof zSiteTestSendEmailBroadcastInput>
 
@@ -50,11 +51,7 @@ export function EmailTestSendForm({
     },
   })
   async function send(value: EmailTestSendValues) {
-    await mutation.mutateAsync({
-      workspaceId: path.workspaceId,
-      broadcastId: path.broadcastId,
-      data: value,
-    })
+    await mutation.mutateAsync({ ...path, data: value })
   }
   const sentFrom: Record<TestSendSender, (from: string) => string> = {
     system: (from) => t(($) => $.broadcasts.testSendFromSystem, { from }),
@@ -69,12 +66,7 @@ export function EmailTestSendForm({
               type="email"
               label={t(($) => $.broadcasts.testSendEmailLabel)}
               inputContainer={(input) => (
-                <Group gap="xs" wrap="nowrap">
-                  <Box flex={1}>{input}</Box>
-                  <Button type="submit" variant="default" loading={mutation.isPending}>
-                    {t(($) => $.broadcasts.testSendButton)}
-                  </Button>
-                </Group>
+                <TestSendRow pending={mutation.isPending}>{input}</TestSendRow>
               )}
             />
           )}

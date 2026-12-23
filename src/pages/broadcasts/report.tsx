@@ -18,18 +18,14 @@ import type {
   SiteBroadcastFigures,
   SiteBroadcastState,
 } from '../../generated/site-orval/models.ts'
-import {
-  getSiteBroadcastLinksListQueryOptions,
-  useSiteBroadcastsArchive,
-  useSiteBroadcastsUnarchive,
-} from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
+import { getSiteBroadcastLinksListQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { shownSchedule } from '../../utils/broadcastSchedule.ts'
+import { isArchivable, useArchiveBroadcast } from './archiveBroadcast.ts'
 import { BroadcastFigureTable, BroadcastHeadline } from './BroadcastFigures.tsx'
 import type { ChannelFigures } from './BroadcastFigures.tsx'
 import { BroadcastReportHold } from './BroadcastHold.tsx'
@@ -95,8 +91,6 @@ export function BroadcastReportView({
   contentRefusals?: number | undefined
   contentHeldAt?: string | undefined
 }) {
-  const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const { scheduleText } = useScheduleText()
@@ -105,29 +99,8 @@ export function BroadcastReportView({
   const broadcastId = broadcast.id
   const cancelBroadcast = useCancelBroadcast(workspaceId)
   const unscheduleBroadcast = useUnscheduleBroadcast(workspaceId)
-  const archive = useSiteBroadcastsArchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastArchived)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.broadcastArchiveErrorTitle),
-        ),
-    },
-  })
-  const restore = useSiteBroadcastsUnarchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.broadcastRestored)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.broadcastRestoreErrorTitle),
-        ),
-    },
-  })
+  const { archive, restore } = useArchiveBroadcast()
 
-  // A scheduled or sending Broadcast is not archived, as in its row's menu.
-  const archivable = broadcast.sendState !== 'scheduled' && broadcast.sendState !== 'sending'
   const { edit } = broadcastRoutes[channel]
 
   return (
@@ -155,24 +128,24 @@ export function BroadcastReportView({
               Cancel, which stops a send for good, so it is never in view. Every send state has one
               of them. */}
           <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
-            {archivable && broadcast.archivedAt ? (
-              <Menu.Item
-                leftSection={<Icon icon={IconArchiveOff} />}
-                disabled={restore.isPending}
-                onClick={() => restore.mutate({ workspaceId, broadcastId })}
-              >
-                {t(($) => $.actions.unarchive)}
-              </Menu.Item>
-            ) : null}
-            {archivable && !broadcast.archivedAt ? (
-              <Menu.Item
-                leftSection={<Icon icon={IconArchive} />}
-                disabled={archive.isPending}
-                onClick={() => archive.mutate({ workspaceId, broadcastId })}
-              >
-                {t(($) => $.actions.archive)}
-              </Menu.Item>
-            ) : null}
+            {isArchivable(broadcast.sendState) &&
+              (broadcast.archivedAt ? (
+                <Menu.Item
+                  leftSection={<Icon icon={IconArchiveOff} />}
+                  disabled={restore.isPending}
+                  onClick={() => restore.mutate({ workspaceId, broadcastId })}
+                >
+                  {t(($) => $.actions.unarchive)}
+                </Menu.Item>
+              ) : (
+                <Menu.Item
+                  leftSection={<Icon icon={IconArchive} />}
+                  disabled={archive.isPending}
+                  onClick={() => archive.mutate({ workspaceId, broadcastId })}
+                >
+                  {t(($) => $.actions.archive)}
+                </Menu.Item>
+              ))}
             {broadcast.sendState === 'scheduled' ? (
               <Menu.Item
                 leftSection={<Icon icon={IconCalendarOff} />}

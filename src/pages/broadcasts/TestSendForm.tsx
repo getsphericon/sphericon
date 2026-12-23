@@ -1,4 +1,4 @@
-import { Button, Popover } from '@mantine/core'
+import { Box, Button, Group, Popover } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,5 +18,18 @@ export function TestSend({ disabled, children }: { disabled: boolean; children: 
       </Popover.Target>
       <Popover.Dropdown>{children}</Popover.Dropdown>
     </Popover>
+  )
+}
+
+// A test send form's field with its Send test button beside it, as the field's `inputContainer`.
+export function TestSendRow({ pending, children }: { pending: boolean; children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <Group gap="xs" wrap="nowrap">
+      <Box flex={1}>{children}</Box>
+      <Button type="submit" variant="default" loading={pending}>
+        {t(($) => $.broadcasts.testSendButton)}
+      </Button>
+    </Group>
   )
 }

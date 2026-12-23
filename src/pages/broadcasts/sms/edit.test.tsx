@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
+  SiteBroadcastReview,
   SiteUpdateSmsBroadcastInput,
   SiteTestSendSmsBroadcastInput,
   SiteScheduleBroadcastInput,
@@ -84,6 +85,18 @@ function serve(stored = smsBroadcast()) {
     ...broadcastReads(),
   )
   return saved
+}
+
+// What the review before a send answers: nothing to report but what the test names.
+function review(overrides: Partial<SiteBroadcastReview>) {
+  return getSiteBroadcastsReviewMockHandler({
+    revision: REVIEWED,
+    authors: [],
+    hosts: [],
+    refusals: [],
+    warnings: [],
+    ...overrides,
+  })
 }
 
 test('an SMS broadcast is written as a plain text and saved through its own endpoint', async () => {
@@ -188,14 +201,7 @@ test('scheduling an SMS broadcast shows the share its Sending window holds and w
   const asked: unknown[] = []
   serve()
   worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      recipients: 10,
-      refusals: [],
-      warnings: [],
-    }),
+    review({ recipients: 10 }),
     http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
       getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
@@ -229,14 +235,7 @@ test('scheduling an SMS broadcast for a local time asks the Sending window share
   const asked: unknown[] = []
   serve()
   worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      recipients: 10,
-      refusals: [],
-      warnings: [],
-    }),
+    review({ recipients: 10 }),
     http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
       getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 0, schedule: null }),
@@ -263,14 +262,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
   const asked: unknown[] = []
   serve()
   worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      recipients: 10,
-      refusals: [],
-      warnings: [],
-    }),
+    review({ recipients: 10 }),
     http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
       getSiteSendingWindowForecastsCreateUrl(':workspaceId'),
       recording(asked, { held: 4, reachedAt: '2030-05-07T12:00:00Z', schedule: null }),
@@ -293,15 +285,7 @@ test('Send now on an SMS broadcast shows the share its Sending window holds now'
 test('Send now on an SMS broadcast whose review refuses its text lists it and shows it at the text', async () => {
   const message = 'the text is empty: write what the message says first'
   serve()
-  worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      warnings: [],
-      refusals: [{ message, field: 'content.text' }],
-    }),
-  )
+  worker.use(review({ refusals: [{ message, field: 'content.text' }] }))
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('button', { name: 'Send now…' }).click()

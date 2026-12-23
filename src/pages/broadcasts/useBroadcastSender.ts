@@ -10,13 +10,13 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteConnectionsListQueryOptions } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { formatMailbox } from '../../utils/emailAddress.ts'
 
 // An actual integration ID pins the route. The default option is stored as null.
 export const DEFAULT_SENDER = 'workspace-default'
 
 function senderIdentity({ config }: SiteIntegrationResource) {
-  const fromName = config.values.fromName
-  return fromName ? `${fromName} <${config.address}>` : config.address
+  return formatMailbox(config.values.fromName, config.address)
 }
 
 export function useBroadcastSender(channel: BroadcastChannel, integrationId: string | null) {
