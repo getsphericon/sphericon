@@ -27,7 +27,7 @@ export function SecuritySection({ title, children }: { title: string; children: 
   )
 }
 
-// SecurityBlock is one section of the security page: its `order={4}` header, with the section's
+// SecurityBlock is one section of the security page: its `order={2}` header, with the section's
 // Add at its right when it has one, over its content (docs/standards/ui.md, "Page header"). The
 // header carries its own gap, so the block is a Box rather than a Stack that would add another.
 export function SecurityBlock({

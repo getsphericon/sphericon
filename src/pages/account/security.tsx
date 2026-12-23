@@ -27,9 +27,7 @@ import {
   useSiteSecondFactorStartEnrollment,
   useSiteSecondFactorDisable,
 } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
@@ -70,18 +68,13 @@ function useRecoveryCodes() {
 
   const { t } = useTranslation()
   const [codes, setCodes] = useState<string[] | null>(null)
-  const notify = useNotify()
   // Success belongs to the section. Only the submitting modal knows which fields
   // are still mounted when a refusal arrives.
   const confirm = useSiteSecondFactorConfirmEnrollment({
     mutation: {
       onSuccess: (data) => {
         setCodes(data.codes)
-        notify({
-          outcome: 'success',
-          title: t(($) => $.notifications.successTitle),
-          message: t(($) => $.security.enabledMessage),
-        })
+        actionFeedback.success(t(($) => $.security.enabledMessage))
       },
     },
   })
@@ -89,7 +82,7 @@ function useRecoveryCodes() {
     mutation: {
       onSuccess: (data) => setCodes(data.codes),
       onError: (error) => {
-        if (!(getSiteFieldErrors(error)?.currentPassword !== undefined)) {
+        if (getSiteFieldErrors(error)?.currentPassword === undefined) {
           actionFeedback.error(
             error,
             t(($) => $.security.regenerateErrorTitle),
@@ -120,9 +113,9 @@ function Enrollment({
   confirm: CodeMutations['confirm']
   onCancel: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   const form = useAppForm({
     defaultValues: { code: '' },
     validators: {
@@ -138,22 +131,14 @@ function Enrollment({
     try {
       await confirm.mutateAsync({ data: { ...proof, code, enrollmentId: enrollment.enrollmentId } })
     } catch (error) {
-      const { fields, unplaced, unplacedMessage } = placeRefusals(form, error)
-      if (fields.code) {
+      if (placeRefusals(form, error).fields.code) {
         form.setFieldValue('code', '', { dontValidate: true })
       }
-      if (unplaced) {
-        notify({
-          outcome: 'error',
-          title: t(($) => $.security.confirmErrorTitle),
-          message:
-            unplacedMessage ??
-            apiErrorMessage(
-              error,
-              t(($) => $.notifications.errorMessage),
-            ),
-        })
-      }
+      actionFeedback.error(
+        error,
+        t(($) => $.security.confirmErrorTitle),
+        form,
+      )
       throw error
     }
   }

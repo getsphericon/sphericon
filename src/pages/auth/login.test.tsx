@@ -30,6 +30,7 @@ import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -185,22 +186,21 @@ test('shows an error notification when login fails', async () => {
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
+// Nobody is signed in, and the login refuses the address until it is verified.
+const unverifiedUser = () => [
+  http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+  http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
+    siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
+  ),
+]
+
 test('sign-in on a new device directs an unverified user to email verification', async () => {
   const resendBodies: unknown[] = []
   worker.use(
-    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
-    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
-      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
-    ),
+    ...unverifiedUser(),
     http.post<PathParams, SiteResendVerificationInput>(
       getSiteAuthVerificationEmailsCreateUrl(),
-      async ({ request }) => {
-        resendBodies.push(await request.json())
-        return HttpResponse.json(
-          { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
-          { status: 202 },
-        )
-      },
+      recording(resendBodies, { nextRequestAt: new Date(Date.now() + 60_000).toISOString() }, 202),
     ),
   )
   const { screen, router } = await renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)
@@ -225,10 +225,7 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
   const deadline = '2026-03-01T15:02:00Z'
   const answer = Promise.withResolvers<Response>()
   worker.use(
-    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
-    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
-      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
-    ),
+    ...unverifiedUser(),
     http.post<PathParams, SiteResendVerificationInput>(
       getSiteAuthVerificationEmailsCreateUrl(),
       async () => answer.promise,
@@ -271,10 +268,7 @@ test('shows how long to wait when login is rate limited', async () => {
 
 test('shows a generic retry message when verification resend is rate limited by IP', async () => {
   worker.use(
-    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
-    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
-      siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
-    ),
+    ...unverifiedUser(),
     http.post<PathParams, SiteResendVerificationInput>(
       getSiteAuthVerificationEmailsCreateUrl(),
       () => siteRefusal(429, { fields: {}, retryAfter: 90 }),
@@ -352,15 +346,14 @@ test('shows an error and stays on the second step when the code is wrong', async
 })
 
 test('a code step abandoned by Start over fails late without touching the password view', async () => {
-  const codeAnswer = Promise.withResolvers<Response>()
-  const codeAsked = Promise.withResolvers<Request>()
+  const codeStep = requestGate()
   worker.use(
     getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
     http.post<PathParams, SiteLoginSecondFactorInput>(
       getSiteAuthSessionSecondFactorCreateUrl(),
-      async ({ request }) => {
-        codeAsked.resolve(request)
-        return codeAnswer.promise
+      async () => {
+        await codeStep.hold()
+        return siteRefusal(401, { fields: {}, form: 'the code is not valid' })
       },
     ),
   )
@@ -369,10 +362,10 @@ test('a code step abandoned by Start over fails late without touching the passwo
   await signInWithPassword(screen)
   await screen.getByLabelText(/^Authentication code/).fill('000000')
   await screen.getByRole('button', { name: 'Verify' }).click()
-  await codeAsked.promise
+  await codeStep.received
   await screen.getByRole('button', { name: 'Start over' }).click()
   await screen.getByLabelText(/^Password/).fill('typed-again')
-  codeAnswer.resolve(siteRefusal(401, { fields: {}, form: 'the code is not valid' }))
+  codeStep.release()
 
   // The late answer has been handled once no change is running.
   await idle()
@@ -384,15 +377,14 @@ test('a code step abandoned by Start over fails late without touching the passwo
 // A challenge is signed over its expiry in whole seconds, so a second login within the same second
 // is handed the very same string: the attempt is the code step, not the challenge it carries.
 test('a new code step with the same challenge ignores the code sent to the abandoned one', async () => {
-  const codeAnswer = Promise.withResolvers<Response>()
-  const codeAsked = Promise.withResolvers<Request>()
+  const codeStep = requestGate()
   worker.use(
     getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
     http.post<PathParams, SiteLoginSecondFactorInput>(
       getSiteAuthSessionSecondFactorCreateUrl(),
-      async ({ request }) => {
-        codeAsked.resolve(request)
-        return codeAnswer.promise
+      async () => {
+        await codeStep.hold()
+        return siteRefusal(401, { fields: {}, form: 'the code is not valid' })
       },
     ),
   )
@@ -401,13 +393,13 @@ test('a new code step with the same challenge ignores the code sent to the aband
   await signInWithPassword(screen)
   await screen.getByLabelText(/^Authentication code/).fill('000000')
   await screen.getByRole('button', { name: 'Verify' }).click()
-  await codeAsked.promise
+  await codeStep.received
   await screen.getByRole('button', { name: 'Start over' }).click()
   await signInWithPassword(screen)
   await screen.getByLabelText(/^Authentication code/).fill('123456')
 
   await expect.element(screen.getByRole('button', { name: 'Verify' })).toBeEnabled()
-  codeAnswer.resolve(siteRefusal(401, { fields: {}, form: 'the code is not valid' }))
+  codeStep.release()
   await idle()
   expect(screen.getByText('the code is not valid').query()).toBeNull()
   // The code typed on the new step is still in its boxes.
@@ -432,28 +424,24 @@ test('a sign-in whose navigation failed can be tried again', async () => {
 test('a Passkey from autofill that signs in after a password login leaves the page once', async () => {
   webauthn.autofill.mockResolvedValue(true)
   const ceremony = passkeyCeremony()
-  const finished = Promise.withResolvers<Response>()
-  const finishAsked = Promise.withResolvers<Request>()
+  const finish = requestGate()
   worker.use(
     getSiteAuthSessionCreateMockHandler({ outcome: 'session' }),
     getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
-    http.post<PathParams, SitePasskeyLoginInput>(
-      getSiteAuthSessionPasskeyCreateUrl(),
-      async ({ request }) => {
-        finishAsked.resolve(request)
-        return finished.promise
-      },
-    ),
+    http.post<PathParams, SitePasskeyLoginInput>(getSiteAuthSessionPasskeyCreateUrl(), async () => {
+      await finish.hold()
+      return HttpResponse.json({ outcome: 'session' })
+    }),
   )
   const { screen, router } = await renderLogin()
   const loginPage = router.history.location.href
 
   await ceremony.started
   ceremony.choose()
-  await finishAsked.promise
+  await finish.received
   await signInWithPassword(screen)
   await expect.poll(() => router.history.location.pathname).toBe(NEXT)
-  finished.resolve(HttpResponse.json({ outcome: 'session' }))
+  finish.release()
 
   await idle()
   router.history.back()
@@ -485,22 +473,21 @@ test('a challenge that lands while the autofill ceremony is still being prepared
   webauthn.autofill.mockResolvedValue(true)
   // Were the ceremony to start, the person would at once choose a Passkey.
   webauthn.authenticate.mockResolvedValue(ASSERTION)
-  const begun = Promise.withResolvers<Response>()
-  const beginAsked = Promise.withResolvers<Request>()
+  const begin = requestGate()
   worker.use(
     getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
-    http.post(getSiteAuthSessionPasskeyChallengeCreateUrl(), async ({ request }) => {
-      beginAsked.resolve(request)
-      return begun.promise
+    http.post(getSiteAuthSessionPasskeyChallengeCreateUrl(), async () => {
+      await begin.hold()
+      return HttpResponse.json({ options: OPTIONS })
     }),
     getSiteAuthSessionPasskeyCreateMockHandler({ outcome: 'session' }),
   )
   const { screen, router } = await renderLogin()
 
-  await beginAsked.promise
+  await begin.received
   await signInWithPassword(screen)
   await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
-  begun.resolve(HttpResponse.json({ options: OPTIONS }))
+  begin.release()
 
   await idle()
   expect(router.history.location.pathname).toBe(secondFactorRoute.to)

@@ -45,6 +45,7 @@ import type {
   SiteWorkspaceResource,
   SiteSecondFactorStatus,
   SiteUserResource,
+  SiteEventResource,
 } from '../generated/site-orval/models.ts'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff-orval/models.ts'
@@ -192,8 +193,8 @@ export const NO_CHANNEL_STATES = {
 } satisfies Partial<SiteContactListItem>
 
 // page wraps items in the paginated list envelope every list endpoint returns.
-export function page<T>(items: T[], totalItems = items.length) {
-  return { items, page: 1, pageSize: 25, totalItems, totalPages: Math.ceil(totalItems / 25) }
+export function page<T>(items: T[], totalItems = items.length, number = 1) {
+  return { items, page: number, pageSize: 25, totalItems, totalPages: Math.ceil(totalItems / 25) }
 }
 
 // The empty Condition a Segment or a Rule version holds when it tests nothing: it matches every
@@ -528,6 +529,27 @@ export function emailIntegration(
 
 // testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
 export const testId = (n: number) => String(n)
+
+// An Event as the feed answers it: anonymous, with nothing its row names resolved.
+export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResource {
+  return {
+    id: testId(1),
+    subjectId: 's',
+    email: null,
+    contactId: null,
+    emailSubject: null,
+    tag: null,
+    customField: null,
+    automation: null,
+    topic: null,
+    broadcast: null,
+    action: 'page_view',
+    properties: {},
+    occurredAt: '2026-01-02T00:00:00Z',
+    createdAt: '2026-01-02T00:00:00Z',
+    ...over,
+  }
+}
 
 // A Template as /site reads it (ADR 0218): its preview text, style and document, and the body the
 // server rendered from them.

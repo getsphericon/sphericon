@@ -44,21 +44,22 @@ function useFeedFilters() {
     ...getSiteAutomationsGetQueryOptions(workspaceId, automationId),
     enabled: automationId !== '',
   }).data?.name
-  const values = { broadcastId, automationId }
   const named = [
     {
       key: 'broadcastId',
+      id: broadcastId,
       label: t(($) => $.activity.broadcast),
       value: broadcastName ?? broadcastId,
     },
     {
       key: 'automationId',
+      id: automationId,
       label: t(($) => $.activity.automation),
       value: automationName ?? automationId,
     },
   ] as const
   const filters = named
-    .filter(({ key }) => values[key] !== '')
+    .filter(({ id }) => id !== '')
     .map(({ key, label, value }) => ({
       key,
       label: t(($) => $.table.activeFilter, { label, value }),

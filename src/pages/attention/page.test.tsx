@@ -46,6 +46,7 @@ function serveSenders(...ids: string[]) {
 }
 
 const accountPage = `/workspaces/101/settings/sending-providers/smtp/accounts/${sendingAccount.id}`
+const accountTarget = { path: accountPage, search: {} }
 
 test('nothing open says that nothing needs attention', async () => {
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
@@ -219,10 +220,7 @@ test('a refused connection links to the page that saves its credentials', async 
     .toBeInTheDocument()
   const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
+  expect(linkTarget(link.element())).toEqual(accountTarget)
 })
 
 // An item of the Connection 50 about one of the streams or topics its adapter no longer offers.
@@ -267,7 +265,7 @@ test('a stopped stream and a stopped topic each have a row naming them and their
   // The first row is open.
   const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toEqual({ path: accountPage, search: {} })
+  expect(linkTarget(link.element())).toEqual(accountTarget)
   await expectAccessible()
 })
 
@@ -334,10 +332,7 @@ test('a silent hook describes both causes and links to the inbound settings', as
     .toBeVisible()
   const link = screen.getByRole('link', { name: 'Check its inbound settings' })
   await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
+  expect(linkTarget(link.element())).toEqual(accountTarget)
   await expectAccessible()
 })
 
@@ -352,10 +347,7 @@ test('an integration without an inbound adapter links to its inbound settings', 
 
   const link = screen.getByRole('link', { name: 'Set its inbound adapter' })
   await expect.element(link).toBeInTheDocument()
-  expect(linkTarget(link.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
+  expect(linkTarget(link.element())).toEqual(accountTarget)
   await expectAccessible()
 })
 
@@ -372,14 +364,8 @@ test('integrations without an inbound adapter in one row each link to their own 
   const customSes = screen.getByRole('link', { name: 'Custom SES' })
   const ses = screen.getByRole('link', { name: 'Main SES' })
   await expect.element(customSes).toBeInTheDocument()
-  expect(linkTarget(customSes.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
-  expect(linkTarget(ses.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
+  expect(linkTarget(customSes.element())).toEqual(accountTarget)
+  expect(linkTarget(ses.element())).toEqual(accountTarget)
 })
 
 test('items of one kind are one row that names every object, with one link', async () => {
@@ -447,6 +433,16 @@ test('items of one kind are one row that names every object, with one link', asy
   await expect.element(screen.getByRole('link', { name: 'Open domains' })).toBeInTheDocument()
 })
 
+const reportHref = (
+  router: Awaited<ReturnType<typeof renderWithRouter>>['router'],
+  channel: BroadcastChannel,
+  broadcastId: string,
+) =>
+  router.buildLocation({
+    to: broadcastRoutes[channel].report,
+    params: { workspaceId: '101', broadcastId },
+  }).href
+
 test('grouped broadcasts link each by its name, and differ by what holds them', async () => {
   worker.use(
     getSiteAttentionGetMockHandler({
@@ -480,12 +476,6 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
   )
 
   const { screen, router } = await renderWithRouter(<AttentionPage />, mount)
-  const report = (id: string) =>
-    router.buildLocation({
-      to: broadcastRoutes.email.report,
-      params: { workspaceId: '101', broadcastId: id },
-    }).href
-
   await expect.element(screen.getByText('2 broadcasts are on hold', { exact: true })).toBeVisible()
   await expect
     .element(
@@ -506,7 +496,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
   await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
-    .toHaveAttribute('href', report(testId(14)))
+    .toHaveAttribute('href', reportHref(router, 'email', testId(14)))
 })
 
 test.each(Object.values(BroadcastChannel))(
@@ -528,11 +518,7 @@ test.each(Object.values(BroadcastChannel))(
 
     const { screen, router } = await renderWithRouter(<AttentionPage />, mount)
 
-    const report = (id: string) =>
-      router.buildLocation({
-        to: broadcastRoutes[channel].report,
-        params: { workspaceId: '101', broadcastId: id },
-      }).href
+    const report = (id: string) => reportHref(router, channel, id)
     await expect
       .element(screen.getByRole('link', { name: 'Spring launch' }))
       .toHaveAttribute('href', report(testId(1)))
@@ -665,10 +651,7 @@ test('a Connection that sent its Provider limit opens its page', async () => {
 
   const link = screen.getByRole('link', { name: 'Open the connection' })
   await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toEqual({
-    path: accountPage,
-    search: {},
-  })
+  expect(linkTarget(link.element())).toEqual(accountTarget)
 })
 
 // rejection is an item about a Sending domain that a Mailbox provider rejects the mail of.
@@ -736,12 +719,8 @@ test('quiet inputs link to their Automations and an unexplained trigger keeps it
       ].map((entry) =>
         siteProvider({
           ...entry,
-          logoHash: '',
-          description: '',
-          documentationUrl: '',
           categories: ['eventSources'],
           dataSource: FORWARDED_DATA_SOURCE,
-          accountSchema: '',
           maturity: 'stable',
           setup: 'eventSource',
         }),

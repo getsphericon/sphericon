@@ -77,7 +77,7 @@ test('tells how many minutes to wait when the 429 carries a retry time', async (
 test('with a site key the form waits for a token, sends it, and checks again after a refusal', async () => {
   widget.renders.length = 0
   widget.resets = 0
-  const bodies: { turnstileToken?: string }[] = []
+  const bodies: SiteForgotPasswordInput[] = []
   const answers = inTurn<Response>(
     () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
     () => new HttpResponse(null, { status: 202 }),
@@ -90,10 +90,7 @@ test('with a site key the form waits for a token, sends it, and checks again aft
     }),
     http.post<PathParams, SiteForgotPasswordInput>(
       getSiteAuthPasswordResetsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return answers()
-      },
+      recording(bodies, answers),
     ),
   )
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)
@@ -121,10 +118,7 @@ test('without a site key no widget is rendered and the request carries no token'
   worker.use(
     http.post<PathParams, SiteForgotPasswordInput>(
       getSiteAuthPasswordResetsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return new HttpResponse(null, { status: 202 })
-      },
+      recording(bodies, () => new HttpResponse(null, { status: 202 })),
     ),
   )
   const { screen } = await renderWithRouter(<ForgotPasswordPage />)

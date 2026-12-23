@@ -11,7 +11,7 @@ import { getSiteEventsListUrl } from '../../generated/site-orval/site-events/sit
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { eventActions, testId } from '../../test/payloads.ts'
+import { eventActions, page, siteEvent, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -21,23 +21,8 @@ import { ActivityPage } from './page.tsx'
 const WORKSPACE_ID = '101'
 const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 
-const event = (n: number, over: Partial<SiteEventResource> = {}): SiteEventResource => ({
-  id: testId(n),
-  subjectId: `anon:${n}`,
-  email: null,
-  contactId: null,
-  emailSubject: null,
-  tag: null,
-  customField: null,
-  automation: null,
-  topic: null,
-  broadcast: null,
-  action: 'page_view',
-  properties: {},
-  occurredAt: '2026-01-02T00:00:00Z',
-  createdAt: '2026-01-02T00:00:00Z',
-  ...over,
-})
+const event = (n: number, over: Partial<SiteEventResource> = {}) =>
+  siteEvent({ id: testId(n), subjectId: `anon:${n}`, ...over })
 
 interface Query {
   page: string | null
@@ -50,13 +35,7 @@ function serveEvents(queries: Query[], totalItems = 1) {
     http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
       const params = new URL(request.url).searchParams
       queries.push({ page: params.get('page'), action: params.get('action') })
-      return HttpResponse.json({
-        items: [event(1)],
-        page: Number(params.get('page') ?? 1),
-        pageSize: 25,
-        totalItems,
-        totalPages: Math.ceil(totalItems / 25),
-      })
+      return HttpResponse.json(page([event(1)], totalItems, Number(params.get('page') ?? 1)))
     }),
   )
 }
@@ -82,13 +61,7 @@ test('picking a System event by its name puts its action in the URL, on the firs
 test('history offers a System event before it occurs', async () => {
   worker.use(
     getSiteEventsActionsMockHandler(eventActions([])),
-    getSiteEventsListMockHandler({
-      items: [],
-      page: 1,
-      pageSize: 25,
-      totalItems: 0,
-      totalPages: 0,
-    }),
+    getSiteEventsListMockHandler(page([])),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
@@ -99,8 +72,8 @@ test('history offers a System event before it occurs', async () => {
 test('a redacted System event shows its Channel and only retained details', async () => {
   worker.use(
     getSiteEventsActionsMockHandler(eventActions([])),
-    getSiteEventsListMockHandler({
-      items: [
+    getSiteEventsListMockHandler(
+      page([
         event(1, {
           action: 'message.clicked',
           channel: 'email',
@@ -112,12 +85,8 @@ test('a redacted System event shows its Channel and only retained details', asyn
           },
           properties: { legacyField: 'Unretained detail' },
         }),
-      ],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
+      ]),
+    ),
   )
   const { screen } = await renderWithRouter(<ActivityPage />, mount)
 
@@ -159,19 +128,11 @@ test('shows an error alert when the feed fails to load', async () => {
   await expect.element(screen.getByText('Failed to load activity')).toBeInTheDocument()
 })
 
-const feedPage = (items: object[], pageNumber: number, totalItems: number) => ({
-  items,
-  page: pageNumber,
-  pageSize: 25,
-  totalItems,
-  totalPages: Math.ceil(totalItems / 25),
-})
-
 test('pages the feed through the route and a filter matching nothing offers Clear', async () => {
   const pages = new Map([
-    ['1|', feedPage([event(1)], 1, 60)],
-    ['2|', feedPage([event(2)], 2, 60)],
-    ['1|purchase', feedPage([], 1, 0)],
+    ['1|', page([event(1)], 60)],
+    ['2|', page([event(2)], 60, 2)],
+    ['1|purchase', page([])],
   ])
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['purchase'])),
@@ -210,7 +171,7 @@ test('live mode refetches the feed at its interval until it is switched off', as
       http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), () => {
         const served = reads.length + 1
         reads.push(served)
-        return HttpResponse.json(feedPage([event(served)], 1, 1))
+        return HttpResponse.json(page([event(served)]))
       }),
     )
     const { screen } = await renderWithRouter(<ActivityPage />, mount)
