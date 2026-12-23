@@ -59,11 +59,9 @@ type Edition struct {
 	eventSets condition.EventSets
 
 	staffSessions *staffmembers.Sessions
-	bus           *events.Bus
 	suspend       *suspension.Suspender
 	workspaces    *workspaces.Module
 	holds         *holds.Holds
-	now           func() time.Time
 }
 
 // Deps are the core services the Edition is built over, each the one the composition root
@@ -111,10 +109,8 @@ func New(deps Deps, staffCfg workspaceoversight.Config) (*Edition, error) {
 	e := &Edition{
 		lic:        lic,
 		client:     deps.Client,
-		bus:        deps.Bus,
 		suspend:    deps.Suspender,
 		workspaces: deps.Workspaces,
-		now:        now,
 		Audit:      auditLog,
 		Usage:      usage,
 

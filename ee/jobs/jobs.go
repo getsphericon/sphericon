@@ -77,11 +77,7 @@ func NewRetentionPruneWorker(retention *auditlogretention.UseCase) *RetentionPru
 }
 
 func (w *RetentionPruneWorker) Work(ctx context.Context, _ *river.Job[RetentionPruneArgs]) error {
-	due, err := w.retention.Due(ctx)
-	if err != nil {
-		return err
-	}
-	return jobextension.QueueEach(ctx, due, func(ws int64) river.JobArgs {
+	return jobextension.QueueDue(ctx, w.retention.Due, func(ws int64) river.JobArgs {
 		return WorkspaceRetentionPruneArgs{WorkspaceID: ws}
 	})
 }
@@ -135,11 +131,7 @@ func NewUsageRefreshWorker(usage *usages.Module) *UsageRefreshWorker {
 }
 
 func (w *UsageRefreshWorker) Work(ctx context.Context, _ *river.Job[UsageRefreshArgs]) error {
-	due, err := w.usage.Due(ctx)
-	if err != nil {
-		return err
-	}
-	return jobextension.QueueEach(ctx, due, func(ws int64) river.JobArgs {
+	return jobextension.QueueDue(ctx, w.usage.Due, func(ws int64) river.JobArgs {
 		return WorkspaceUsageRefreshArgs{WorkspaceID: ws}
 	})
 }
@@ -192,11 +184,7 @@ func NewAbuseDetectionWorker(detector *abusedetector.Detector) *AbuseDetectionWo
 }
 
 func (w *AbuseDetectionWorker) Work(ctx context.Context, _ *river.Job[AbuseDetectionArgs]) error {
-	due, err := w.detector.Due(ctx)
-	if err != nil {
-		return err
-	}
-	return jobextension.QueueEach(ctx, due, func(ws int64) river.JobArgs {
+	return jobextension.QueueDue(ctx, w.detector.Due, func(ws int64) river.JobArgs {
 		return WorkspaceAbuseDetectionArgs{WorkspaceID: ws}
 	})
 }

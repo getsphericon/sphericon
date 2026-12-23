@@ -76,11 +76,14 @@ type GetStaffHoldInput struct {
 // GetStaffHold is the active hold the Staff member in.By set under in.Key on the Workspace.
 // ErrHoldNotFound when there is none or it lapsed; ErrWorkspaceNotFound for an unknown Workspace.
 func (m *Module) GetStaffHold(ctx context.Context, workspaceID int64, in GetStaffHoldInput) (*ent.Hold, error) {
-	s, err := m.staffHoldScope(ctx, workspaceID, in.By.ID)
+	if err := m.licensed(); err != nil {
+		return nil, err
+	}
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
-	rows, err := m.holdsOf(ctx, s)
+	rows, err := m.holdsOf(ctx, w)
 	if err != nil {
 		return nil, err
 	}
@@ -145,18 +148,19 @@ func (m *Module) ActiveServiceHolds(ctx context.Context, workspaceID int64) ([]*
 	if err := m.licensed(); err != nil {
 		return nil, err
 	}
-	s, err := m.scopeOver(ctx, workspaceID)
+	w, err := m.workspace(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
-	rows, err := m.holdsOf(ctx, s)
+	rows, err := m.holdsOf(ctx, w)
 	return slices.DeleteFunc(rows, func(row *ent.Hold) bool { return row.StaffMemberID != nil }), err
 }
 
-// holdsOf lists the holds of the Workspace of s that are active now, by key. The module's holds are
-// the Edition's, which honour Staff holds under the `staff` license: every caller has checked it.
-func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped) ([]*ent.Hold, error) {
-	st, err := m.holds.Standing(ctx, s)
+// holdsOf lists the holds of the Workspace of the row w that are active now, by key. The module's
+// holds are the Edition's, which honour Staff holds under the `staff` license: every caller has
+// checked it.
+func (m *Module) holdsOf(ctx context.Context, w *ent.Workspace) ([]*ent.Hold, error) {
+	st, err := m.holds.StandingWith(ctx, m.ent.Scoped(w.ID), w)
 	if err != nil {
 		return nil, err
 	}

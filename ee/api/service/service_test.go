@@ -2,6 +2,7 @@ package service_test
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -40,8 +41,20 @@ func TestACredentialCannotActOutsideItsScopes(t *testing.T) {
 	require.ErrorIs(t, err, service.ErrScopeNotCovered, "an operation with no entry is refused to every credential")
 }
 
+// serviceOperations lists every operation the service endpoints serve, from the
+// generated handler contract. The contract's NewError, which answers the default Problem
+// response of every operation (ADR 0103), is a method of that handler but no operation.
+func serviceOperations() []serviceapi.OperationName {
+	t := reflect.TypeFor[serviceapi.Handler]()
+	names := make([]serviceapi.OperationName, 0, t.NumMethod())
+	for method := range t.Methods() {
+		names = append(names, method.Name)
+	}
+	return slices.DeleteFunc(names, func(name string) bool { return name == "NewError" })
+}
+
 func TestEveryServiceOperationDeclaresItsScopes(t *testing.T) {
-	for _, op := range service.ServiceOperations() {
+	for _, op := range serviceOperations() {
 		_, declared := service.ServiceOperationScopes[op]
 		assert.True(t, declared, "%s must have an entry in ServiceOperationScopes, even an empty one", op)
 	}
@@ -49,7 +62,7 @@ func TestEveryServiceOperationDeclaresItsScopes(t *testing.T) {
 
 func TestNoEndpointMintsOrChangesACredential(t *testing.T) {
 	surfaces := map[string][]string{
-		"service": service.ServiceOperations(),
+		"service": serviceOperations(),
 		"staff":   methodNames(reflect.TypeFor[staffeeapi.Handler]()),
 	}
 	for surface, ops := range surfaces {

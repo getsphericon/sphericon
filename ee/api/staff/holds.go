@@ -23,20 +23,12 @@ func (h *Handlers) StaffWorkspacesGetHold(ctx context.Context, params staffeeapi
 func (h *Handlers) StaffWorkspacesSetHold(ctx context.Context, req *staffeeapi.HoldInput, params staffeeapi.StaffWorkspacesSetHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.SetHold(req)
 	in.By, in.Key = auth.StaffMember(ctx), params.HoldKey
-	changed, err := h.module.SetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
-	if err != nil {
-		return nil, err
-	}
-	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
+	return changeResult(h.module.SetStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in))
 }
 
 // StaffWorkspacesClearHold clears the signed-in Staff member's hold, if present.
 func (h *Handlers) StaffWorkspacesClearHold(ctx context.Context, params staffeeapi.StaffWorkspacesClearHoldParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.ClearHold(params)
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.ClearStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
-	if err != nil {
-		return nil, err
-	}
-	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
+	return changeResult(h.module.ClearStaffHold(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in))
 }

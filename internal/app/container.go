@@ -703,7 +703,6 @@ var editionPackage = do.Package(
 			AnalyticsStore: analyticsclient.Config{URL: cfg.AnalyticsStoreURL, Token: cfg.AnalyticsStoreToken, Lag: cfg.AnalyticsStoreLag, Timeout: cfg.AnalyticsStoreTimeout},
 		}, workspaceoversight.Config{
 			Abuse:         abusedetector.LimitsFromPercent(cfg.AbuseVolumeFloor, cfg.AbuseFreezeComplaintPercent, cfg.AbuseFreezeBouncePercent),
-			SupportEmail:  cfg.SupportEmail,
 			HoldMaxExpiry: cfg.StaffHoldMaxExpiry,
 			Clock:         do.MustInvoke[Clock](i),
 			SendCaps:      do.MustInvoke[providerlimit.SendCaps](i),

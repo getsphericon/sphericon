@@ -37,3 +37,12 @@ func QueueEach[T any](ctx context.Context, rows []T, args func(T) river.JobArgs)
 	}
 	return InsertMany(ctx, river.ClientFromContext[*sql.Tx](ctx), params)
 }
+
+// QueueDue reads the rows due and queues one job for each (QueueEach).
+func QueueDue[T any](ctx context.Context, due func(context.Context) ([]T, error), args func(T) river.JobArgs) error {
+	rows, err := due(ctx)
+	if err != nil {
+		return err
+	}
+	return QueueEach(ctx, rows, args)
+}

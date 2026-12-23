@@ -59,9 +59,6 @@ type Config struct {
 	// Abuse are the abuse detector's limits (ADR 0026); the console shows rates under
 	// the same volume floor the detector judges by. Zero is abusedetector.DefaultLimits.
 	Abuse abusedetector.Limits
-	// SupportEmail is the support contact an owner is given with the abuse detector's
-	// warning (SPHERICON_SUPPORT_EMAIL).
-	SupportEmail string
 	// HoldMaxExpiry is how far ahead a Staff hold's expiry may be set
 	// (SPHERICON_STAFF_HOLD_MAX_EXPIRY); zero is holds.DefaultMaxExpiry. The Edition builds its
 	// Holds with it, which this module sets, clears and lists the holds through.

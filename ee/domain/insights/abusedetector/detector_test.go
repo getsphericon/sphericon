@@ -59,11 +59,9 @@ func (p *pass) Run(ctx context.Context, at time.Time) (outcomes, error) {
 	var errs []error
 	for _, ws := range due {
 		// test writes: Judge is the operation under test: every caller asserts which Workspaces the pass froze and what it left stored
-		outcome, err := p.detector.Judge(ctx, ws)
-		switch outcome {
-		case abusedetector.Frozen:
+		frozen, err := p.detector.Judge(ctx, ws)
+		if frozen {
 			sum.Frozen = append(sum.Frozen, ws)
-		case abusedetector.Unchanged:
 		}
 		errs = append(errs, err)
 	}
@@ -393,8 +391,8 @@ func TestAJobForAWorkspaceThatLeftTheDetectorsReachChangesNothing(t *testing.T) 
 	reason := env.DB.Workspace.GetX(t.Context(), fixtures.MonarchID).SuspensionReason
 	bluthSuspended := suspended(t, env, fixtures.BluthID)
 
-	assert.Equal(t, abusedetector.Unchanged, monarch)
+	assert.False(t, monarch)
 	assert.Equal(t, "chargeback", *reason)
-	assert.Equal(t, abusedetector.Unchanged, bluth)
+	assert.False(t, bluth)
 	assert.False(t, bluthSuspended)
 }
