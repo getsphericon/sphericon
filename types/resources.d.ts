@@ -3234,7 +3234,7 @@ export default interface Resources {
       "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
       "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
       "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
-      "sendingProviders": "A sending provider is the service that delivers your messages, such as Amazon SES",
+      "sendingProviders": "A sending provider is the service that delivers your messages, such as an email relay",
       "skippedEntries": "A skipped entry is a contact the automation did not enroll, with the reason",
       "suppressions": "An address on this list gets no messages, such as one that reported spam",
       "tags": "A tag is a label on a contact, such as \"VIP\"",

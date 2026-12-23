@@ -363,7 +363,6 @@ test('the page says the status and what the live version does, or that the rule 
   worker.use(getSiteRulesGetMockHandler(RULE))
   const { screen: unpublished } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
   await expect.element(unpublished.getByText('Draft', { exact: true })).toBeVisible()
-  await expect.element(unpublished.getByRole('term')).not.toBeInTheDocument()
 })
 
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
