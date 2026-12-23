@@ -15,7 +15,7 @@ export function ProviderLogo({
   workspaceId: string
   fallbackIcon?: TablerIcon
   // In pixels: a tile's and a header's by default, less in a table's row.
-  size?: number
+  size?: number | undefined
 }) {
   if (!entry?.logoHash && !FallbackIcon) {
     return null

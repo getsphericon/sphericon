@@ -27,6 +27,7 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -108,13 +109,7 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
   const { screen } = await mount([
     http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
       getSiteIntegrationsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        created.push(await request.json())
-        return new Response(JSON.stringify(saved), {
-          status: 201,
-          headers: { 'content-type': 'application/json' },
-        })
-      },
+      recording(created, saved, 201),
     ),
   ])
   // Each schema the Provider publishes is a Channel to choose.
@@ -175,13 +170,7 @@ test('draws no field the server fills (a read-only property) and sends none', as
     getSiteConnectionsCatalogMockHandler([withBotName]),
     http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
       getSiteIntegrationsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        created.push(await request.json())
-        return new Response(JSON.stringify(emailIntegration(testId(1), 'hello@example.com')), {
-          status: 201,
-          headers: { 'content-type': 'application/json' },
-        })
-      },
+      recording(created, emailIntegration(testId(1), 'hello@example.com'), 201),
     ),
   ])
   await expect.element(screen.getByRole('textbox', { name: 'From address' })).toBeVisible()

@@ -25,7 +25,8 @@ import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspace
 import { Route as newSourceRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources/new.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
-import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
+import { dataSourceLink } from '../../../utils/dataSourceLink.ts'
 import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 
@@ -84,7 +85,6 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
   const [{ data: summaries }, { data: catalog }] = useSuspenseQueries({
     queries: [summariesOptions, catalogOptions],
   })
-  const providers = new Map(catalog.map((entry) => [entry.providerId, entry]))
   const website: DataSource = {
     id: 'website',
     name: t(($) => $.settings.dataSources.website),
@@ -105,12 +105,11 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
     lastActivity: '-',
   }
   const services = summaries.map((summary): DataSource => {
-    const entry = providers.get(summary.providerId)
-    const kind = (entry && dataSourceKind(entry)) ?? 'adapter'
+    const entry = catalogEntry(catalog, summary.providerId)
     return {
       id: `provider-${summary.providerId}`,
       name: entry?.displayName ?? summary.providerId,
-      logo: <DataSourceLogo entry={entry} workspaceId={workspaceId} kind={kind} size={ROW_LOGO} />,
+      logo: <DataSourceLogo entry={entry} workspaceId={workspaceId} size={ROW_LOGO} />,
       link: dataSourceLink(workspaceId, summary.providerId),
       connectionCount: summary.connectionCount,
       status: <ServiceStatus summary={summary} />,

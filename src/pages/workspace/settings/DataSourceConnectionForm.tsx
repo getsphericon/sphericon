@@ -1,7 +1,8 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -96,14 +97,11 @@ export function DataSourceConnectionForm({
               )}
             </form.AppField>
           )}
-          <Group justify="end">
-            <Button variant="default" onClick={onCancel}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-            <Button type="submit" loading={create.isPending}>
-              {t(($) => $.settings.connections.save)}
-            </Button>
-          </Group>
+          <FormActions
+            onCancel={onCancel}
+            loading={create.isPending}
+            submitLabel={t(($) => $.settings.connections.save)}
+          />
         </Stack>
       </SaveForm>
       <form.AppForm>

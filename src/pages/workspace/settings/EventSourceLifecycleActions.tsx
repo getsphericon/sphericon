@@ -14,7 +14,7 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 
-export type { SiteEventSourcesEnableMutationVariables as EventSourceInputPath } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
+export type { EventSourceInputPath }
 
 interface LifecycleProps {
   path: EventSourceInputPath
@@ -35,10 +35,7 @@ export function RestoreEventSourceInput({ path }: Pick<LifecycleProps, 'path'>) 
     },
   })
   return (
-    <Button
-      loading={restore.isPending}
-      onClick={() => restore.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
-    >
+    <Button loading={restore.isPending} onClick={() => restore.mutate(path)}>
       {t(($) => $.settings.eventSources.restore)}
     </Button>
   )
@@ -94,8 +91,7 @@ export function EventSourceLifecycleActions({
               title: t(($) => $.settings.eventSources.disableTitle),
               description: t(($) => $.settings.eventSources.disableDescription),
               confirmLabel: t(($) => $.settings.eventSources.disable),
-              onConfirm: () =>
-                disable.mutate({ workspaceId: path.workspaceId, inputId: path.inputId }),
+              onConfirm: () => disable.mutate(path),
             })
           }
         >
@@ -105,7 +101,7 @@ export function EventSourceLifecycleActions({
         <Menu.Item
           leftSection={<Icon icon={IconPlayerPlay} />}
           disabled={pending}
-          onClick={() => enable.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
+          onClick={() => enable.mutate(path)}
         >
           {t(($) => $.settings.eventSources.enable)}
         </Menu.Item>
@@ -120,8 +116,7 @@ export function EventSourceLifecycleActions({
             description: t(($) => $.settings.eventSources.archiveDescription),
             confirmLabel: t(($) => $.settings.eventSources.archive),
             typedName: source.keyPrefix === null ? undefined : source.inputName,
-            onConfirm: () =>
-              archive.mutate({ workspaceId: path.workspaceId, inputId: path.inputId }),
+            onConfirm: () => archive.mutate(path),
           })
         }
       >

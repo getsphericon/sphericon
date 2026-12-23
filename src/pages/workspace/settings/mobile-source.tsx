@@ -11,7 +11,7 @@ import { can } from '../../../utils/permissions.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { collectEventCommand, useTrackerUrl } from './trackerUrl.ts'
+import { collectCommand, collectEventCommand, useTrackerUrl } from './trackerUrl.ts'
 
 const MOBILE_SAMPLE_ACTION = 'app.setup_test'
 
@@ -51,16 +51,10 @@ export function MobileSourcePage() {
 function MobileIdentity({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const trackerUrl = useTrackerUrl(workspace)
-  const body = JSON.stringify({
-    visitorId: 'app-user',
-    identityToken: '<the token your server signs>',
+  const command = collectCommand(trackerUrl, workspace.collectKey, {
+    path: 'identify',
+    payload: { visitorId: 'app-user', identityToken: '<the token your server signs>' },
   })
-  const command = [
-    `curl -X POST "${trackerUrl}/collect/identify" \\`,
-    `  -H "content-type: application/json" \\`,
-    `  -H "x-collect-key: ${workspace.collectKey}" \\`,
-    `  -d '${body}'`,
-  ].join('\n')
 
   return (
     <Stack gap="md">

@@ -601,13 +601,7 @@ function PlatformHeader({
           {t(($) => $.settings.dataSources.title)}
         </AnchorLink>
       }
-      leftSection={
-        <DataSourceLogo
-          entry={entry}
-          workspaceId={workspaceId}
-          kind={(entry && dataSourceKind(entry)) ?? 'adapter'}
-        />
-      }
+      leftSection={<DataSourceLogo entry={entry} workspaceId={workspaceId} />}
     >
       {children}
     </PageHeader>
