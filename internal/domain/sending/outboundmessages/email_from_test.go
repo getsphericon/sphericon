@@ -51,16 +51,24 @@ func TestEmailFromIsTheMessagesOwnElseItsIntegrations(t *testing.T) {
 	assert.Equal(t, "news@acme.com", got.String(), "the message's own From wins")
 }
 
-// An Integration whose sender cannot be built sends nothing: it has no From to check, and the lint
-// that asks never fails the save it runs in.
+// An Integration whose sender cannot be built sends nothing now, for its configuration or for an
+// account that is paused or gone: it has no From to check, and the lint that asks never fails the
+// save or the review it runs in.
 func TestEmailFromOfAnUnbuildableIntegrationIsNone(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := withSenders(env, senders{err: fmt.Errorf("%w: the configuration does not decrypt", messaging.ErrUnusableConfig)})
+	for name, err := range map[string]error{
+		"configuration": fmt.Errorf("%w: the configuration does not decrypt", messaging.ErrUnusableConfig),
+		"account":       messaging.ErrNoProvider,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			m := withSenders(env, senders{err: err})
 
-	got, err := m.EmailFrom(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, "")
+			got, err := m.EmailFrom(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, "")
 
-	require.NoError(t, err)
-	assert.Empty(t, got)
+			require.NoError(t, err)
+			assert.Empty(t, got)
+		})
+	}
 }
 
 // Any other failure to build the sender is a fault, never a message with no From.

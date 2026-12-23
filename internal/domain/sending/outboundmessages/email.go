@@ -43,11 +43,12 @@ func (EmailContent) Channel() channels.Channel { return channels.Email }
 // EmailFrom is the From address an email goes out with through the Integration integrationID names,
 // else the email Channel's default, enabled or not (integrations.Routes.Through): own when the message names
 // one, else the Integration's configured From (messaging.EffectiveFrom). It is "" when there is none
-// to read: no such Integration, one whose sender cannot be built from its configuration
-// (messaging.ErrUnusableConfig: it sends nothing, and its Send route is held), or one whose messages never
+// to read: no such Integration, one that sends nothing now because its account is paused or gone
+// (messaging.ErrNoProvider) or its sender cannot be built from its configuration
+// (messaging.ErrUnusableConfig), either of which holds its Send route, or one whose messages never
 // leave sphericon (a Test inbox), whose default From reaches no one. The email lint reads it as the
-// message's sender (ADR 0188), and a configuration the lint cannot read never fails the save it runs
-// in; any other failure to build the sender is the error.
+// message's sender (ADR 0188), and a sender the lint cannot read never fails the save or the review
+// it runs in; any other failure to build the sender is the error.
 func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *int64, own emailaddress.Address) (emailaddress.Address, error) {
 	if own != "" {
 		return own, nil
@@ -60,7 +61,7 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 		return "", fmt.Errorf("outbound: load integration: %w", err)
 	}
 	sender, err := m.senders.EmailSender(ctx, s, integ)
-	if errors.Is(err, messaging.ErrUnusableConfig) {
+	if errors.Is(err, messaging.ErrNoProvider) || errors.Is(err, messaging.ErrUnusableConfig) {
 		return "", nil
 	}
 	if err != nil {

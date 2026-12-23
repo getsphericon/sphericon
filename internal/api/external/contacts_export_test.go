@@ -33,23 +33,26 @@ import (
 
 // readExport reads the streamed body to the end and decodes it as the contract's
 // ContactExportDocument, so a missing member or a malformed value fails here. It
-// also returns the raw body for the checks a typed decode cannot make.
-func readExport(t *testing.T, res any) (doc externalapi.ContactExportDocument, raw []byte, contentType string) {
+// also returns the raw body for the checks a typed decode cannot make. The download names the
+// contract's one media type.
+func readExport(t *testing.T, res any) (doc externalapi.ContactExportDocument, raw []byte, disposition string) {
 	t.Helper()
 	var body io.Reader
+	var contentType string
 	switch ok := res.(type) {
-	case *externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders:
-		body, contentType = ok.Response, ok.ContentDisposition
-	case *externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders:
-		body, contentType = ok.Response, ok.ContentDisposition
+	case *externalapi.ContactDataExportsCreateOKHeaders:
+		body, disposition, contentType = ok.Response, ok.ContentDisposition, ok.ContentType
+	case *externalapi.PrivacyDataExportsCreateOKHeaders:
+		body, disposition, contentType = ok.Response, ok.ContentDisposition, ok.ContentType
 	default:
 		require.Failf(t, "not a Data export", "got %T", res)
 	}
+	assert.Equal(t, "application/json", contentType)
 	raw, err := io.ReadAll(body)
 	require.NoError(t, err)
 	require.NoError(t, doc.Decode(jx.DecodeBytes(raw)), string(raw))
 	require.NoError(t, doc.Validate())
-	return doc, raw, contentType
+	return doc, raw, disposition
 }
 
 func jsonOf(t *testing.T, v any) string {
@@ -212,7 +215,7 @@ func TestExternalContactsExportByEmailMatchesByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsExport)
 
-	res, err := c.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("Export.Subject@Example.com")}, externalapi.PrivacyDataExportsCreateParams{})
+	res, err := c.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("Export.Subject@Example.com")})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, res)
 
@@ -274,7 +277,7 @@ func TestExternalContactsExportIsWorkspaceScoped(t *testing.T) {
 	_, err := c.ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactGlobexID)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 
-	_, err = c.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactGlobexEmail)}, externalapi.PrivacyDataExportsCreateParams{})
+	_, err = c.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactGlobexEmail)})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }
 

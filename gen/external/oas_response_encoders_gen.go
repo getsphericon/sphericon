@@ -954,16 +954,7 @@ func encodeContactConsentsGetResponse(response *ContactConsent, w http.ResponseW
 
 func encodeContactDataExportsCreateResponse(response ContactDataExportsCreateRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
-	case *ContactExportDocumentHeaders:
-		if err := func() error {
-			if err := response.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrap(err, "validate")
-		}
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	case *ContactDataExportsCreateOKHeaders:
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
 		{
@@ -980,33 +971,16 @@ func encodeContactDataExportsCreateResponse(response ContactDataExportsCreateRes
 					return errors.Wrap(err, "encode Content-Disposition header")
 				}
 			}
-		}
-		w.WriteHeader(200)
-
-		e := new(jx.Encoder)
-		response.Response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *ContactDataExportsCreateOKApplicationOctetStreamHeaders:
-		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Content-Disposition" header.
+			// Encode "Content-Type" header.
 			{
 				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Content-Disposition",
+					Name:    "Content-Type",
 					Explode: false,
 				}
 				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					return e.EncodeValue(conv.StringToString(response.ContentDisposition))
+					return e.EncodeValue(conv.StringToString(response.ContentType))
 				}); err != nil {
-					return errors.Wrap(err, "encode Content-Disposition header")
+					return errors.Wrap(err, "encode Content-Type header")
 				}
 			}
 		}
@@ -1017,6 +991,26 @@ func encodeContactDataExportsCreateResponse(response ContactDataExportsCreateRes
 			defer closer.Close()
 		}
 		if _, err := io.Copy(writer, response.Response); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *ContactExportDocument:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(206)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
 
@@ -2390,16 +2384,7 @@ func encodePreferenceLinksCreateResponse(response *PreferenceLinkResource, w htt
 
 func encodePrivacyDataExportsCreateResponse(response PrivacyDataExportsCreateRes, w http.ResponseWriter, span trace.Span) error {
 	switch response := response.(type) {
-	case *ContactExportDocumentHeaders:
-		if err := func() error {
-			if err := response.Validate(); err != nil {
-				return err
-			}
-			return nil
-		}(); err != nil {
-			return errors.Wrap(err, "validate")
-		}
-		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	case *PrivacyDataExportsCreateOKHeaders:
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
 		// Encoding response headers.
 		{
@@ -2416,33 +2401,16 @@ func encodePrivacyDataExportsCreateResponse(response PrivacyDataExportsCreateRes
 					return errors.Wrap(err, "encode Content-Disposition header")
 				}
 			}
-		}
-		w.WriteHeader(200)
-
-		e := new(jx.Encoder)
-		response.Response.Encode(e)
-		if _, err := e.WriteTo(w); err != nil {
-			return errors.Wrap(err, "write")
-		}
-
-		return nil
-
-	case *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders:
-		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Access-Control-Expose-Headers", "Content-Disposition")
-		// Encoding response headers.
-		{
-			h := uri.NewHeaderEncoder(w.Header())
-			// Encode "Content-Disposition" header.
+			// Encode "Content-Type" header.
 			{
 				cfg := uri.HeaderParameterEncodingConfig{
-					Name:    "Content-Disposition",
+					Name:    "Content-Type",
 					Explode: false,
 				}
 				if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-					return e.EncodeValue(conv.StringToString(response.ContentDisposition))
+					return e.EncodeValue(conv.StringToString(response.ContentType))
 				}); err != nil {
-					return errors.Wrap(err, "encode Content-Disposition header")
+					return errors.Wrap(err, "encode Content-Type header")
 				}
 			}
 		}
@@ -2453,6 +2421,26 @@ func encodePrivacyDataExportsCreateResponse(response PrivacyDataExportsCreateRes
 			defer closer.Close()
 		}
 		if _, err := io.Copy(writer, response.Response); err != nil {
+			return errors.Wrap(err, "write")
+		}
+
+		return nil
+
+	case *ContactExportDocument:
+		if err := func() error {
+			if err := response.Validate(); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrap(err, "validate")
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(206)
+
+		e := new(jx.Encoder)
+		response.Encode(e)
+		if _, err := e.WriteTo(w); err != nil {
 			return errors.Wrap(err, "write")
 		}
 

@@ -996,7 +996,7 @@ func (UnimplementedHandler) PreferenceLinksCreate(ctx context.Context, req *Crea
 // data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 //
 // POST /privacy-data-exports
-func (UnimplementedHandler) PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (r PrivacyDataExportsCreateRes, _ error) {
+func (UnimplementedHandler) PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput) (r PrivacyDataExportsCreateRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

@@ -3,8 +3,8 @@
 package siteapi
 
 const (
-	MediaTypeApplicationJSON        string = "application/json"
-	MediaTypeApplicationOctetStream string = "application/octet-stream"
-	MediaTypeImagePNG               string = "image/png"
-	MediaTypeTextCsv                string = "text/csv"
+	MediaTypeApplicationAny  string = "application/*"
+	MediaTypeApplicationJSON string = "application/json"
+	MediaTypeImagePNG        string = "image/png"
+	MediaTypeTextCsv         string = "text/csv"
 )

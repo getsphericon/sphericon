@@ -150,7 +150,7 @@ var (
 		"GET": "Authorization",
 	}
 	rn51AllowedHeaders = map[string]string{
-		"POST": "Accept,Authorization",
+		"POST": "Authorization",
 	}
 	rn177AllowedHeaders = map[string]string{
 		"GET":  "Authorization",
@@ -272,7 +272,7 @@ var (
 		"POST": "Authorization,Content-Type,Idempotency-Key",
 	}
 	rn109AllowedHeaders = map[string]string{
-		"POST": "Accept,Authorization,Content-Type",
+		"POST": "Authorization,Content-Type",
 	}
 	rn111AllowedHeaders = map[string]string{
 		"POST": "Authorization,Content-Type,Idempotency-Key",

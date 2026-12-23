@@ -19,20 +19,22 @@ import (
 )
 
 // readSiteExport decodes the streamed body as the contract's ContactExportDocument,
-// which fails on a missing member or a malformed value.
+// which fails on a missing member or a malformed value. The download names the contract's one
+// media type.
 func readSiteExport(t *testing.T, res any) siteapi.ContactExportDocument {
 	t.Helper()
 	var body io.Reader
-	var disposition string
+	var disposition, contentType string
 	switch ok := res.(type) {
-	case *siteapi.SiteContactDataExportsCreateOKApplicationOctetStreamHeaders:
-		body, disposition = ok.Response, ok.ContentDisposition
-	case *siteapi.SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders:
-		body, disposition = ok.Response, ok.ContentDisposition
+	case *siteapi.SiteContactDataExportsCreateOKHeaders:
+		body, disposition, contentType = ok.Response, ok.ContentDisposition, ok.ContentType
+	case *siteapi.SitePrivacyDataExportsCreateOKHeaders:
+		body, disposition, contentType = ok.Response, ok.ContentDisposition, ok.ContentType
 	default:
 		require.Failf(t, "not a Data export", "got %T", res)
 	}
 	assert.Contains(t, disposition, "attachment")
+	assert.Equal(t, "application/json", contentType)
 	raw, err := io.ReadAll(body)
 	require.NoError(t, err)
 	var doc siteapi.ContactExportDocument

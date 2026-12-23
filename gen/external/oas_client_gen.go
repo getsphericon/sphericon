@@ -807,7 +807,7 @@ type Invoker interface {
 	// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 	//
 	// POST /privacy-data-exports
-	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, options ...RequestOption) (PrivacyDataExportsCreateRes, error)
+	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, options ...RequestOption) (PrivacyDataExportsCreateRes, error)
 	// PrivacyErasuresCreate invokes PrivacyErasures_create operation.
 	//
 	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
@@ -8460,20 +8460,6 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return params.Accept.EncodeURI(e)
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
 	}
 
 	{
@@ -16760,12 +16746,12 @@ func (c *Client) sendPreferenceLinksCreate(ctx context.Context, request *CreateP
 // data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 //
 // POST /privacy-data-exports
-func (c *Client) PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, options ...RequestOption) (PrivacyDataExportsCreateRes, error) {
-	res, err := c.sendPrivacyDataExportsCreate(ctx, request, params, options...)
+func (c *Client) PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, options ...RequestOption) (PrivacyDataExportsCreateRes, error) {
+	res, err := c.sendPrivacyDataExportsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyDataExportsCreateParams, requestOptions ...RequestOption) (res PrivacyDataExportsCreateRes, err error) {
+func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, requestOptions ...RequestOption) (res PrivacyDataExportsCreateRes, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("PrivacyDataExports_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -16823,20 +16809,6 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 	}
 	if err := encodePrivacyDataExportsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeHeaderParams"
-	h := uri.NewHeaderEncoder(r.Header)
-	{
-		cfg := uri.HeaderParameterEncodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
-			return params.Accept.EncodeURI(e)
-		}); err != nil {
-			return res, errors.Wrap(err, "encode header")
-		}
 	}
 
 	{

@@ -16,9 +16,10 @@ func (h *Handlers) SiteContactDataExportsCreate(ctx context.Context, params site
 		return nil, err
 	}
 
-	return &siteapi.SiteContactDataExportsCreateOKApplicationOctetStreamHeaders{
+	return &siteapi.SiteContactDataExportsCreateOKHeaders{
 		ContentDisposition: attachment.ContentDisposition(d.Filename),
-		Response: siteapi.SiteContactDataExportsCreateOKApplicationOctetStream{
+		ContentType:        siteapi.MediaTypeApplicationJSON,
+		Response: siteapi.SiteContactDataExportsCreateOK{
 			Data: seqreader.New(d.Chunks),
 		},
 	}, nil
@@ -32,9 +33,10 @@ func (h *Handlers) SitePrivacyDataExportsCreate(ctx context.Context, req *siteap
 		return nil, err
 	}
 
-	return &siteapi.SitePrivacyDataExportsCreateOKApplicationOctetStreamHeaders{
+	return &siteapi.SitePrivacyDataExportsCreateOKHeaders{
 		ContentDisposition: attachment.ContentDisposition(d.Filename),
-		Response: siteapi.SitePrivacyDataExportsCreateOKApplicationOctetStream{
+		ContentType:        siteapi.MediaTypeApplicationJSON,
+		Response: siteapi.SitePrivacyDataExportsCreateOK{
 			Data: seqreader.New(d.Chunks),
 		},
 	}, nil

@@ -18462,47 +18462,58 @@ func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
 }
 
-type ContactDataExportsCreateOKApplicationOctetStream struct {
+type ContactDataExportsCreateOK struct {
 	Data io.Reader
 }
 
 // Read reads data from the Data reader.
 //
 // Kept to satisfy the io.Reader interface.
-func (s ContactDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+func (s ContactDataExportsCreateOK) Read(p []byte) (n int, err error) {
 	if s.Data == nil {
 		return 0, io.EOF
 	}
 	return s.Data.Read(p)
 }
 
-// ContactDataExportsCreateOKApplicationOctetStreamHeaders wraps ContactDataExportsCreateOKApplicationOctetStream with response headers.
-type ContactDataExportsCreateOKApplicationOctetStreamHeaders struct {
+// ContactDataExportsCreateOKHeaders wraps ContactDataExportsCreateOK with response headers.
+type ContactDataExportsCreateOKHeaders struct {
 	ContentDisposition string
-	Response           ContactDataExportsCreateOKApplicationOctetStream
+	ContentType        string
+	Response           ContactDataExportsCreateOK
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+func (s *ContactDataExportsCreateOKHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
 }
 
+// GetContentType returns the value of ContentType.
+func (s *ContactDataExportsCreateOKHeaders) GetContentType() string {
+	return s.ContentType
+}
+
 // GetResponse returns the value of Response.
-func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() ContactDataExportsCreateOKApplicationOctetStream {
+func (s *ContactDataExportsCreateOKHeaders) GetResponse() ContactDataExportsCreateOK {
 	return s.Response
 }
 
 // SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+func (s *ContactDataExportsCreateOKHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
 }
 
+// SetContentType sets the value of ContentType.
+func (s *ContactDataExportsCreateOKHeaders) SetContentType(val string) {
+	s.ContentType = val
+}
+
 // SetResponse sets the value of Response.
-func (s *ContactDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val ContactDataExportsCreateOKApplicationOctetStream) {
+func (s *ContactDataExportsCreateOKHeaders) SetResponse(val ContactDataExportsCreateOK) {
 	s.Response = val
 }
 
-func (*ContactDataExportsCreateOKApplicationOctetStreamHeaders) contactDataExportsCreateRes() {}
+func (*ContactDataExportsCreateOKHeaders) contactDataExportsCreateRes() {}
 
 // The Engagement tracking consent a contact upsert item carries, per Destination of the contact.
 // Ref: #/components/schemas/ContactEngagementTrackingInput
@@ -18999,34 +19010,8 @@ func (s *ContactExportDocument) SetBroadcastRecipients(val []ContactExportBroadc
 	s.BroadcastRecipients = val
 }
 
-// ContactExportDocumentHeaders wraps ContactExportDocument with response headers.
-type ContactExportDocumentHeaders struct {
-	ContentDisposition string
-	Response           ContactExportDocument
-}
-
-// GetContentDisposition returns the value of ContentDisposition.
-func (s *ContactExportDocumentHeaders) GetContentDisposition() string {
-	return s.ContentDisposition
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactExportDocumentHeaders) GetResponse() ContactExportDocument {
-	return s.Response
-}
-
-// SetContentDisposition sets the value of ContentDisposition.
-func (s *ContactExportDocumentHeaders) SetContentDisposition(val string) {
-	s.ContentDisposition = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactExportDocumentHeaders) SetResponse(val ContactExportDocument) {
-	s.Response = val
-}
-
-func (*ContactExportDocumentHeaders) contactDataExportsCreateRes() {}
-func (*ContactExportDocumentHeaders) privacyDataExportsCreateRes() {}
+func (*ContactExportDocument) contactDataExportsCreateRes() {}
+func (*ContactExportDocument) privacyDataExportsCreateRes() {}
 
 // An event tracked for the contact or its visitors.
 // Ref: #/components/schemas/ContactExportEvent
@@ -50306,47 +50291,58 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 	return m
 }
 
-type PrivacyDataExportsCreateOKApplicationOctetStream struct {
+type PrivacyDataExportsCreateOK struct {
 	Data io.Reader
 }
 
 // Read reads data from the Data reader.
 //
 // Kept to satisfy the io.Reader interface.
-func (s PrivacyDataExportsCreateOKApplicationOctetStream) Read(p []byte) (n int, err error) {
+func (s PrivacyDataExportsCreateOK) Read(p []byte) (n int, err error) {
 	if s.Data == nil {
 		return 0, io.EOF
 	}
 	return s.Data.Read(p)
 }
 
-// PrivacyDataExportsCreateOKApplicationOctetStreamHeaders wraps PrivacyDataExportsCreateOKApplicationOctetStream with response headers.
-type PrivacyDataExportsCreateOKApplicationOctetStreamHeaders struct {
+// PrivacyDataExportsCreateOKHeaders wraps PrivacyDataExportsCreateOK with response headers.
+type PrivacyDataExportsCreateOKHeaders struct {
 	ContentDisposition string
-	Response           PrivacyDataExportsCreateOKApplicationOctetStream
+	ContentType        string
+	Response           PrivacyDataExportsCreateOK
 }
 
 // GetContentDisposition returns the value of ContentDisposition.
-func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetContentDisposition() string {
+func (s *PrivacyDataExportsCreateOKHeaders) GetContentDisposition() string {
 	return s.ContentDisposition
 }
 
+// GetContentType returns the value of ContentType.
+func (s *PrivacyDataExportsCreateOKHeaders) GetContentType() string {
+	return s.ContentType
+}
+
 // GetResponse returns the value of Response.
-func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) GetResponse() PrivacyDataExportsCreateOKApplicationOctetStream {
+func (s *PrivacyDataExportsCreateOKHeaders) GetResponse() PrivacyDataExportsCreateOK {
 	return s.Response
 }
 
 // SetContentDisposition sets the value of ContentDisposition.
-func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetContentDisposition(val string) {
+func (s *PrivacyDataExportsCreateOKHeaders) SetContentDisposition(val string) {
 	s.ContentDisposition = val
 }
 
+// SetContentType sets the value of ContentType.
+func (s *PrivacyDataExportsCreateOKHeaders) SetContentType(val string) {
+	s.ContentType = val
+}
+
 // SetResponse sets the value of Response.
-func (s *PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) SetResponse(val PrivacyDataExportsCreateOKApplicationOctetStream) {
+func (s *PrivacyDataExportsCreateOKHeaders) SetResponse(val PrivacyDataExportsCreateOK) {
 	s.Response = val
 }
 
-func (*PrivacyDataExportsCreateOKApplicationOctetStreamHeaders) privacyDataExportsCreateRes() {}
+func (*PrivacyDataExportsCreateOKHeaders) privacyDataExportsCreateRes() {}
 
 // PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
 type PrivacyErasuresCreateNoContent struct{}

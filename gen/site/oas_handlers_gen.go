@@ -21216,10 +21216,6 @@ func (s *Server) handleSiteContactDataExportsCreateRequest(args [2]string, argsE
 					Name: "contactId",
 					In:   "path",
 				}: params.ContactID,
-				{
-					Name: "Accept",
-					In:   "header",
-				}: params.Accept,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -45906,10 +45902,6 @@ func (s *Server) handleSitePrivacyDataExportsCreateRequest(args [1]string, argsE
 					Name: "workspaceId",
 					In:   "path",
 				}: params.WorkspaceID,
-				{
-					Name: "Accept",
-					In:   "header",
-				}: params.Accept,
 			},
 			ParamsStruct: params,
 			Raw:          r,

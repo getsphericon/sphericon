@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -160,4 +161,17 @@ func TestScheduleRequiresATime(t *testing.T) {
 		_, err := m.Schedule(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Schedule: schedule})
 		require.ErrorIs(t, err, broadcasts.ErrScheduleRequired)
 	}
+}
+
+// The account the email goes out through is paused or gone: the review has no From to check and
+// still answers.
+func TestTheReviewAnswersWhenTheAccountOfItsIntegrationCannotSend(t *testing.T) {
+	d := newDelivery(t, time.Now)
+	d.res.err = messaging.ErrNoProvider
+
+	r, err := d.broadcasts().Review(t.Context(), d.s, fixtures.BroadcastDraftID)
+
+	require.NoError(t, err)
+	revision := d.env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)
+	assert.Equal(t, revision, r.Revision)
 }

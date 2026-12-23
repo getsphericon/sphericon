@@ -74,11 +74,12 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   contact read access. The document is a typed model in the contract (`ContactExportDocument` and
   its members, declared once in `typespec/common/contact-export.tsp`), not the stored rows: each
   member is a goverter projection of its entity, so the ent JSON tags are never the public format.
-  ogen can only stream an `io.Reader` for a binary body, so the download is declared as
-  `application/octet-stream` and the same operation lists the `application/json` document variant
-  for typed clients; the server always streams the first, encoding each typed member as it reads
-  keyset pages. A test checks that every stored column of a member has a DTO field or is named as
-  deliberately left out, because goverter cannot notice a withheld column.
+  The contract answers `application/json` alone. ogen can only stream an `io.Reader` for a binary
+  body, so the server is generated from a copy of the contract (`sdks/ogen-data-export.jq`) whose
+  download is a binary body of a media range: the handler names `application/json` and streams the
+  document, encoding each typed member as it reads keyset pages. A test checks that every stored
+  column of a member has a DTO field or is named as deliberately left out, because goverter cannot
+  notice a withheld column.
 
 ## Considered options
 
