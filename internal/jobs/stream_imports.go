@@ -38,25 +38,14 @@ func (w *StreamReadWorker) Work(ctx context.Context, job *river.Job[connections.
 	return riverResult(w.connections.WorkStream(ctx, w.ent.Scoped(job.Args.WorkspaceID), target, w.now().Add(streamReadTry)))
 }
 
+// SweepStreamImportsArgs queues the job of every running import that has none: of a Connection
+// resumed, or one whose job is gone (connections.Module.ImportsDue).
 type SweepStreamImportsArgs struct{}
 
 func (SweepStreamImportsArgs) Kind() string { return "connection_stream_imports_sweep" }
 
-// SweepStreamImportsWorker queues the job of every running import that has none: of a Connection
-// resumed, or one whose job is gone (connections.Module.ImportsDue).
-type SweepStreamImportsWorker struct {
-	river.WorkerDefaults[SweepStreamImportsArgs]
-
-	unscoped    *ent.Unscoped
-	connections *connections.Module
-}
-
-func NewSweepStreamImportsWorker(unscoped *ent.Unscoped, accounts *connections.Module) *SweepStreamImportsWorker {
-	return &SweepStreamImportsWorker{unscoped: unscoped, connections: accounts}
-}
-
-func (w *SweepStreamImportsWorker) Work(ctx context.Context, _ *river.Job[SweepStreamImportsArgs]) error {
-	due, err := w.connections.ImportsDue(ctx, w.unscoped)
+func (SweepStreamImportsArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.Connections.ImportsDue(ctx, d.Unscoped)
 	if err != nil {
 		return err
 	}

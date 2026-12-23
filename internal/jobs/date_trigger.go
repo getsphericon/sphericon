@@ -14,28 +14,15 @@ import (
 
 // --- the date scheduler (ADR 0126): a tick every minute, a job per Automation ---
 
-// DateTickArgs is the scheduler's tick: every minute it queues the decision of each active
-// Automation whose live version has a date Trigger.
+// DateTickArgs is the scheduler's tick: every minute it lists the due Automations across
+// Workspaces and queues the decision of each active one whose live version has a date Trigger, one
+// DecideOccurrences job per Automation, as the Sending domains' re-check fans out.
 type DateTickArgs struct{}
 
 func (DateTickArgs) Kind() string { return "automation_date_tick" }
 
-// DateTickWorker lists the due Automations across Workspaces and queues one DecideOccurrences job
-// per Automation, as the Sending domains' re-check fans out.
-type DateTickWorker struct {
-	river.WorkerDefaults[DateTickArgs]
-
-	ent         *ent.Unscoped
-	automations *automations.Module
-}
-
-// NewDateTickWorker builds the tick over the access across Workspaces its read takes.
-func NewDateTickWorker(unscoped *ent.Unscoped, module *automations.Module) *DateTickWorker {
-	return &DateTickWorker{ent: unscoped, automations: module}
-}
-
-func (w *DateTickWorker) Work(ctx context.Context, _ *river.Job[DateTickArgs]) error {
-	due, err := w.automations.DateDue(ctx, w.ent)
+func (DateTickArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.Automations.DateDue(ctx, d.Unscoped)
 	if err != nil {
 		return err
 	}

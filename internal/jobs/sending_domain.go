@@ -102,25 +102,16 @@ func (w *ReadSendingDomainEnvelopeWorker) Work(ctx context.Context, job *river.J
 
 // --- periodic re-check of all domains (verified is a live property, ADR 0010) ---
 
+// RecheckSendingDomainsArgs is the periodic tick that queues a check of every Sending domain due
+// one.
 type RecheckSendingDomainsArgs struct{}
 
 func (RecheckSendingDomainsArgs) Kind() string { return "sending_domain_recheck" }
 
-type RecheckSendingDomainsWorker struct {
-	river.WorkerDefaults[RecheckSendingDomainsArgs]
-
-	schedule *sendingdomains.RecheckSchedule
-}
-
-// NewRecheckSendingDomainsWorker builds the worker that queues a check of every Sending domain due one.
-func NewRecheckSendingDomainsWorker(schedule *sendingdomains.RecheckSchedule) *RecheckSendingDomainsWorker {
-	return &RecheckSendingDomainsWorker{schedule: schedule}
-}
-
-// Work fans the periodic tick out into one VerifySendingDomain job per due domain, giving each
+// run fans the periodic tick out into one VerifySendingDomain job per due domain, giving each
 // check its own isolation and retry and reusing the path of the "Verify" button.
-func (w *RecheckSendingDomainsWorker) Work(ctx context.Context, _ *river.Job[RecheckSendingDomainsArgs]) error {
-	due, err := w.schedule.Due(ctx, recheckBatchSize)
+func (RecheckSendingDomainsArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.SendingDomainRechecks.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
 	}
@@ -162,25 +153,16 @@ func (w *VerifyTrackingDomainWorker) Work(ctx context.Context, job *river.Job[Ve
 	return w.mod.Recheck(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.TrackingDomainID)
 }
 
+// RecheckTrackingDomainsArgs is the periodic tick that queues a check of the verified tracking
+// hosts due one.
 type RecheckTrackingDomainsArgs struct{}
 
 func (RecheckTrackingDomainsArgs) Kind() string { return "tracking_domain_recheck" }
 
-type RecheckTrackingDomainsWorker struct {
-	river.WorkerDefaults[RecheckTrackingDomainsArgs]
-
-	mod *trackingdomains.Module
-}
-
-// NewRecheckTrackingDomainsWorker builds the worker that queues a check of the verified tracking hosts due one.
-func NewRecheckTrackingDomainsWorker(mod *trackingdomains.Module) *RecheckTrackingDomainsWorker {
-	return &RecheckTrackingDomainsWorker{mod: mod}
-}
-
-// Work fans the tick out into one VerifyTrackingDomain job per verified host, up to
+// run fans the tick out into one VerifyTrackingDomain job per verified host, up to
 // recheckBatchSize, least-recently-checked first.
-func (w *RecheckTrackingDomainsWorker) Work(ctx context.Context, _ *river.Job[RecheckTrackingDomainsArgs]) error {
-	due, err := w.mod.Due(ctx, recheckBatchSize)
+func (RecheckTrackingDomainsArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.TrackingDomains.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
 	}
@@ -224,25 +206,15 @@ func (w *VerifyJoinDomainWorker) Work(ctx context.Context, job *river.Job[Verify
 	return err
 }
 
+// RecheckJoinDomainsArgs is the periodic tick that queues a check of every Join domain due one.
 type RecheckJoinDomainsArgs struct{}
 
 func (RecheckJoinDomainsArgs) Kind() string { return "join_domain_recheck" }
 
-type RecheckJoinDomainsWorker struct {
-	river.WorkerDefaults[RecheckJoinDomainsArgs]
-
-	mod *joindomains.Module
-}
-
-// NewRecheckJoinDomainsWorker builds the worker that queues a check of every Join domain due one.
-func NewRecheckJoinDomainsWorker(mod *joindomains.Module) *RecheckJoinDomainsWorker {
-	return &RecheckJoinDomainsWorker{mod: mod}
-}
-
-// Work fans the tick out into one VerifyJoinDomain job per due domain, up to
+// run fans the tick out into one VerifyJoinDomain job per due domain, up to
 // recheckBatchSize, least-recently-checked first.
-func (w *RecheckJoinDomainsWorker) Work(ctx context.Context, _ *river.Job[RecheckJoinDomainsArgs]) error {
-	due, err := w.mod.Due(ctx, recheckBatchSize)
+func (RecheckJoinDomainsArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.JoinDomains.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
 	}

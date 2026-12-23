@@ -16,9 +16,9 @@ type EraseWorkspacesArgs struct{}
 
 func (EraseWorkspacesArgs) Kind() string { return "workspace_erasure" }
 
-// prune triggers the Workspace deletion use case's erase of the Workspaces whose deletion window
+// run triggers the Workspace deletion use case's erase of the Workspaces whose deletion window
 // has passed by its clock, and logs those it erased even when it fails.
-func (EraseWorkspacesArgs) prune(ctx context.Context, d Deps) error {
+func (EraseWorkspacesArgs) run(ctx context.Context, d Deps) error {
 	n, err := d.Deletion.EraseDue(ctx)
 	if n > 0 {
 		slog.InfoContext(ctx, "workspaces erased", "count", n)

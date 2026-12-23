@@ -11,8 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
-	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -37,14 +35,7 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 	bus := events.New(entclient.Core.New(pool), time.Now, registry)
 	mail := &testhelper.CapturingSender{}
 	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), jobs.Deps{
-		Ent: entClient, Bus: bus, Outbound: outboundmessages.New(
-			outboundmessages.NewRouting(nil, nil, nil, nil, nil, nil),
-			outboundmessages.NewLinks(messagetoken.New(testhelper.Cipher(t), "test-secret", "http://local", time.Now), nil, nil),
-			outboundmessages.NewClaims(bus, nil, nil, outboundmessages.Config{}, time.Now),
-			outboundmessages.NewRecipients(nil, nil, nil),
-			outboundmessages.NewTestDelivery(nil, nil, nil, time.Now),
-			outboundmessages.NewWorkspacePolicy(nil, nil, false, false),
-		),
+		Ent: entClient, Bus: bus,
 		SystemSender: mail, Clock: time.Now,
 		Workspaces: workspaces.New(entClient, bus, time.Now),
 	})

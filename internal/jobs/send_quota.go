@@ -6,7 +6,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 )
@@ -17,27 +16,16 @@ const quotaRefreshBatchSize = 100
 
 // --- hourly refresh of provider quotas (ADR 0023) ---
 
+// RefreshSendQuotasArgs is the hourly tick that queues a quota read of every Connection due one,
+// among those of the Providers that request periodic checks.
 type RefreshSendQuotasArgs struct{}
 
 func (RefreshSendQuotasArgs) Kind() string { return "send_quota_refresh" }
 
-type RefreshSendQuotasWorker struct {
-	river.WorkerDefaults[RefreshSendQuotasArgs]
-
-	ent         *ent.Unscoped
-	connections *connections.Module
-}
-
-// NewRefreshSendQuotasWorker builds the worker that queues a quota read of every Connection due one,
-// among those of the Providers that request periodic checks.
-func NewRefreshSendQuotasWorker(unscoped *ent.Unscoped, accounts *connections.Module) *RefreshSendQuotasWorker {
-	return &RefreshSendQuotasWorker{ent: unscoped, connections: accounts}
-}
-
-// Work fans the hourly tick out into one RefreshConnectionQuota job per Connection (ADR 0327), so
+// run fans the hourly tick out into one RefreshConnectionQuota job per Connection (ADR 0327), so
 // each lookup has its own isolation and retry (the Sending-domain recheck pattern).
-func (w *RefreshSendQuotasWorker) Work(ctx context.Context, _ *river.Job[RefreshSendQuotasArgs]) error {
-	due, err := w.connections.DueForQuotaRefresh(ctx, w.ent, quotaRefreshBatchSize)
+func (RefreshSendQuotasArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.Connections.DueForQuotaRefresh(ctx, d.Unscoped, quotaRefreshBatchSize)
 	if err != nil {
 		return err
 	}

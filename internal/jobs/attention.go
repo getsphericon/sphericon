@@ -6,7 +6,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -17,19 +16,8 @@ type AttentionTickArgs struct{}
 
 func (AttentionTickArgs) Kind() string { return "attention_tick" }
 
-type AttentionTickWorker struct {
-	river.WorkerDefaults[AttentionTickArgs]
-
-	endpoints *webhookendpoints.Module
-	unscoped  *ent.Unscoped
-}
-
-func NewAttentionTickWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *AttentionTickWorker {
-	return &AttentionTickWorker{unscoped: unscoped, endpoints: endpoints}
-}
-
-func (w *AttentionTickWorker) Work(ctx context.Context, _ *river.Job[AttentionTickArgs]) error {
-	ids, err := w.endpoints.AttentionDue(ctx, w.unscoped)
+func (AttentionTickArgs) run(ctx context.Context, d Deps) error {
+	ids, err := d.Endpoints.AttentionDue(ctx, d.Unscoped)
 	if err != nil {
 		return err
 	}

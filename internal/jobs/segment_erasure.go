@@ -6,7 +6,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/kernel/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -33,19 +32,8 @@ type RecoverSegmentErasuresArgs struct{}
 
 func (RecoverSegmentErasuresArgs) Kind() string { return "segment_erasure_recover" }
 
-type RecoverSegmentErasuresWorker struct {
-	river.WorkerDefaults[RecoverSegmentErasuresArgs]
-
-	ent      *ent.Unscoped
-	segments *segments.Module
-}
-
-func NewRecoverSegmentErasuresWorker(unscoped *ent.Unscoped, catalogue *segments.Module) *RecoverSegmentErasuresWorker {
-	return &RecoverSegmentErasuresWorker{ent: unscoped, segments: catalogue}
-}
-
-func (w *RecoverSegmentErasuresWorker) Work(ctx context.Context, _ *river.Job[RecoverSegmentErasuresArgs]) error {
-	active, err := w.segments.ActiveErasures(ctx, w.ent)
+func (RecoverSegmentErasuresArgs) run(ctx context.Context, d Deps) error {
+	active, err := d.Segments.ActiveErasures(ctx, d.Unscoped)
 	if err != nil {
 		return err
 	}

@@ -20,16 +20,10 @@ import (
 // Workspace than the job's is nil, nil too: stale or forged job args never act across Workspaces.
 func contactScope(ctx context.Context, unscoped *ent.Unscoped, contactID, workspaceID int64) (*ent.Scoped, error) {
 	c, err := unscoped.Contact.Query().Where(contact.ID(contactID)).Select(contact.FieldWorkspaceID).Only(ctx)
-	if ent.IsNotFound(err) {
+	if err == nil && c.WorkspaceID != workspaceID {
 		return nil, nil
 	}
-	if err != nil {
-		return nil, err
-	}
-	if c.WorkspaceID != workspaceID {
-		return nil, nil
-	}
-	return unscoped.Scoped(c.WorkspaceID), nil
+	return scopeOf(unscoped, c, err, func(r *ent.Contact) int64 { return r.WorkspaceID })
 }
 
 // scopeOf scopes to the Workspace of the row a lookup found, and to none (nil) when the row is gone:

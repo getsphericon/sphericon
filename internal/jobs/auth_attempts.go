@@ -13,8 +13,8 @@ type PurgeAuthAttemptsArgs struct{}
 
 func (PurgeAuthAttemptsArgs) Kind() string { return "auth_attempts_purge" }
 
-// prune purges the failed sign-in attempts past their window, by the Instance clock.
-func (PurgeAuthAttemptsArgs) prune(ctx context.Context, d Deps) error {
+// run purges the failed sign-in attempts past their window, by the Instance clock.
+func (PurgeAuthAttemptsArgs) run(ctx context.Context, d Deps) error {
 	_, err := throttle.NewAttempts(d.Ent, d.Clock).Purge(ctx)
 	return err
 }
