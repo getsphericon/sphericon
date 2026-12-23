@@ -6,7 +6,7 @@ terms: [Tracker consent]
 
 # The tracker waits for Tracker consent when asked, and forms show without it
 
-> **Amended by [[0357-the-visitor-cookie-is-the-sites-not-the-hosts]]:** the Visitor cookie is set on the
+> **Amended by [[0359-the-visitor-cookie-is-the-sites-not-the-hosts]]:** the Visitor cookie is set on the
 > site's registrable domain, and `denied` removes it for every subdomain.
 
 > **Amended by [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]]:**
