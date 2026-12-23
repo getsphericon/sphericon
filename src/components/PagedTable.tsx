@@ -99,12 +99,10 @@ interface PageHeaderSlots {
 // is the boundary's. The page, the order and the filters live in the route's search, so they are
 // linkable and Back returns to them; the grid holds none of its own. A link that changes the list
 // (a filter, the Archived chip) sets the first page, which the route leaves out of the URL.
-export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
-  collection,
-  pageHeader,
-  loadErrorTitle,
-  ...table
-}: PagedTableProps<TPage, TError, TKey>) {
+export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
+  props: PagedTableProps<TPage, TError, TKey>,
+) {
+  const { collection, pageHeader, loadErrorTitle } = props
   return (
     <Stack flex={1}>
       {pageHeader ? (
@@ -119,12 +117,7 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>({
       ) : null}
       {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
       <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
-        <PagedTableBody
-          {...table}
-          collection={collection}
-          pageHeader={pageHeader}
-          loadErrorTitle={loadErrorTitle}
-        />
+        <PagedTableBody {...props} />
       </QueryBoundary>
     </Stack>
   )

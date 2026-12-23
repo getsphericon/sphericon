@@ -9,25 +9,9 @@ interface Labelled {
   count: number
 }
 
-// The entries of a count by Skipped reason or Deferral cause that hold anything, labelled: the
-// closed lists name every reason and cause (ADR 0178), most of them at zero, which show nothing.
-function useLabelled(
-  skipped: SkippedReasonCount[] | undefined,
-  waiting: DeferralCauseCount[] | undefined,
-): { skipped: Labelled[]; waiting: Labelled[] } {
-  const { t } = useTranslation()
-  return {
-    skipped: (skipped ?? [])
-      .filter(({ count }) => count > 0)
-      .map(({ reason, count }) => ({ label: t(($) => $.outcomes.skippedReason[reason]), count })),
-    waiting: (waiting ?? [])
-      .filter(({ count }) => count > 0)
-      .map(({ cause, count }) => ({ label: t(($) => $.outcomes.deferralCause[cause]), count })),
-  }
-}
-
 // The non-zero counts of a figure by Skipped reason or by Deferral cause, one dimmed line each,
-// under the figure in a table cell; nothing while all are zero.
+// under the figure in a table cell; nothing while all are zero. The closed lists name every reason
+// and cause (ADR 0178), most of them at zero.
 export function OutcomeLines({
   skippedByReason,
   waitingByCause,
@@ -35,8 +19,21 @@ export function OutcomeLines({
   skippedByReason?: SkippedReasonCount[]
   waitingByCause?: DeferralCauseCount[]
 }) {
-  const { skipped, waiting } = useLabelled(skippedByReason, waitingByCause)
-  return <CountLines counts={[...skipped, ...waiting]} />
+  const { t } = useTranslation()
+  return (
+    <CountLines
+      counts={[
+        ...(skippedByReason ?? []).map(({ reason, count }) => ({
+          label: t(($) => $.outcomes.skippedReason[reason]),
+          count,
+        })),
+        ...(waitingByCause ?? []).map(({ cause, count }) => ({
+          label: t(($) => $.outcomes.deferralCause[cause]),
+          count,
+        })),
+      ]}
+    />
+  )
 }
 
 // Labelled counts as dimmed lines of a table cell; a zero count shows nothing.

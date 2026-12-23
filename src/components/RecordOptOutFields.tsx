@@ -11,6 +11,7 @@ import type { SiteRuleAction } from '../generated/site-orval/models.ts'
 import { getSiteAutomationsListQueryOptions } from '../generated/site-orval/site-automations/site-automations.ts'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
 import { takesNarrowSource } from '../utils/optOutChannels.ts'
+import { useChannelLabels } from './sending-setup/useChannelLabels.ts'
 
 const everythingOnEmail: Pick<
   SiteRuleAction,
@@ -64,11 +65,7 @@ export const RecordOptOutFields = withFieldGroup({
       })),
     ]
     // One name per value of the contract, so that a value it gains fails the type until it is named.
-    const channelNames: Record<ChannelStateChannel, string> = {
-      email: t(($) => $.rules.recordOptOut.channels.email),
-      sms: t(($) => $.rules.recordOptOut.channels.sms),
-      telegram: t(($) => $.rules.recordOptOut.channels.telegram),
-    }
+    const channelNames: Record<ChannelStateChannel, string> = useChannelLabels()
     const sourceNames: Record<SendingSourceKind, string> = {
       everything: t(($) => $.rules.recordOptOut.sources.everything),
       broadcasts: t(($) => $.rules.recordOptOut.sources.broadcasts),

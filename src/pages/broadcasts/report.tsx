@@ -47,7 +47,6 @@ function BroadcastLinks({
   return (
     <LinkClickTable
       links={links}
-      withTitle={false}
       refreshQueryKey={options.queryKey}
       emptyTitle={t(($) => $.broadcastReport.noClicks)}
     />

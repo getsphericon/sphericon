@@ -18,10 +18,15 @@ export function changeFrom(current: number, previous: number): number | null {
 // the caller: 20% to 30% is +10. A share of the earlier rate (+50%) would read as fifty points next
 // to a figure that is itself a percentage, and would have none from a rate of zero.
 export function formatPointChange(current: number, previous: number, locale: string): string {
+  return formatPoints((current - previous) * 100, locale)
+}
+
+// A difference already in percentage points, signed.
+export function formatPoints(points: number, locale: string): string {
   return numberFormat(locale, {
     maximumFractionDigits: 1,
     signDisplay: 'exceptZero',
-  }).format((current - previous) * 100)
+  }).format(points)
 }
 
 // The change from the previous period as a signed percentage, or null when it has no share.

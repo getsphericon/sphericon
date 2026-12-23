@@ -575,7 +575,7 @@ function ReportView({
               {t(($) => $.automations.report.noClicks)}
             </Text>
           ) : (
-            <LinkClickTable links={report.links} withTitle={false} />
+            <LinkClickTable links={report.links} />
           )}
         </Tabs.Panel>
         <Tabs.Panel value="enrollments" pt="md">

@@ -2,8 +2,8 @@ import { Stat } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { useFormat } from '../../hooks/useFormat.ts'
+import { formatPoints } from '../../utils/change.ts'
 import type { Change } from '../../utils/change.ts'
-import { numberFormat } from '../../utils/intlFormats.ts'
 import { formatPercent } from '../../utils/percent.ts'
 
 // A change from the period before as Mantine's `Stat.Diff`, inside a `Stat`: green while it is
@@ -24,8 +24,6 @@ export function ChangeDiff({
   if (change === null) {
     return null
   }
-  const signed = (value: number) =>
-    numberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(value)
   let positiveDirection: 'up' | 'down' | 'none' = adverse ? 'down' : 'up'
   if (neutral) {
     positiveDirection = 'none'
@@ -36,7 +34,7 @@ export function ChangeDiff({
       positiveDirection={positiveDirection}
       formatter={(value) =>
         change.points
-          ? t(($) => $.figureChange.points, { change: signed(value) })
+          ? t(($) => $.figureChange.points, { change: formatPoints(value, locale) })
           : formatPercent(value, locale, 'exceptZero')
       }
       labels={{

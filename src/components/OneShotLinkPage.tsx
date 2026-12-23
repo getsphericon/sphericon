@@ -21,8 +21,8 @@ interface OneShotLinkCopy {
 }
 
 interface OneShotLinkProps {
-  // The mutation key of the operation the link's token is sent to, which names the token.
   successRoute?: typeof loginRoute.to | typeof forgotPasswordRoute.to
+  // The key of the operation the link's token is sent to, which names the token.
   queryKey: QueryKey
   // Sends the token, throwing on a refusal.
   send: () => Promise<unknown>

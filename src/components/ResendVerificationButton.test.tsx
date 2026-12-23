@@ -1,11 +1,10 @@
 import { http, HttpResponse } from 'msw'
-import type { PathParams } from 'msw'
 import { expect, test, vi } from 'vitest'
 
-import type { SiteResendVerificationInput } from '../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListMockHandler } from '../generated/site-orval/site-auth/site-auth.msw.ts'
 import { getSiteAuthVerificationEmailsCreateUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import { inTurn } from '../test/answers.ts'
+import { recording } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { siteRefusal } from '../test/siteRefusal.ts'
 import { widget } from '../test/turnstileState.ts'
@@ -28,13 +27,7 @@ test('with a site key the button waits for a token, sends it, and checks again a
       signUpOpen: true,
       turnstileSiteKey: 'site-key',
     }),
-    http.post<PathParams, SiteResendVerificationInput>(
-      getSiteAuthVerificationEmailsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return answers()
-      },
-    ),
+    http.post(getSiteAuthVerificationEmailsCreateUrl(), recording(bodies, answers)),
   )
   const { screen } = await renderWithRouter(
     <ResendVerificationButton email="user@example.com" variant="default" />,
@@ -67,12 +60,9 @@ test('without a site key no widget is rendered and the request carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteResendVerificationInput>(
+    http.post(
       getSiteAuthVerificationEmailsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return new HttpResponse(null, { status: 202 })
-      },
+      recording(bodies, () => new HttpResponse(null, { status: 202 })),
     ),
   )
   const { screen } = await renderWithRouter(
