@@ -258,8 +258,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
             <DnsRecords domain={current} />
           </Stack>
         </Card>
-      ) : null}
-      {current ? null : (
+      ) : (
         <Stack gap="xs">
           <DataList>
             <Setting

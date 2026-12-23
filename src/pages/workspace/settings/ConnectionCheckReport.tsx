@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 
 import type {
   ConnectionCheck,
-  ConnectionCheckIssue,
   ConnectionCheckState,
   ConnectionHookState,
   ProviderCapability,
@@ -13,6 +12,7 @@ import { useFormat } from '../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../utils/intlFormats.ts'
 import { ACCOUNT_BALANCE_READ_PERMISSION } from '../../../utils/providerIds.ts'
 import { SettingItem } from './Setting.tsx'
+import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 function useCheckWords(report: ConnectionCheck) {
   const { t } = useTranslation()
@@ -23,13 +23,7 @@ function useCheckWords(report: ConnectionCheck) {
     unknown: t(($) => $.settings.connectionCheck.unknown),
   }
   const state = (value: ConnectionCheckState) => states[value]
-  const issues: Record<ConnectionCheckIssue, string> = {
-    invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
-    permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
-    setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
-    temporarilyUnavailable: t(($) => $.settings.connections.checkError),
-    unsupported: t(($) => $.settings.connectionCheck.unsupported),
-  }
+  const issues = useCheckIssueLabels()
   // Capabilities an account check reports have labels.
   const capabilities: Record<ProviderCapability, string | null> = {
     smsSend: t(($) => $.settings.providerCatalog.smsSend),

@@ -101,7 +101,6 @@ test('an owner turns link identity tokens on for their sites', async () => {
   const owner = { ...workspace, permissions: ['workspace:update'] satisfies Permission[] }
   let stored: SiteWorkspaceResource = owner
   const bodies: unknown[] = []
-  serveWorkspace(owner)
   worker.use(
     http.get(getSiteWorkspacesListUrl(), () => HttpResponse.json([stored])),
     http.get<{ workspaceId: string }>(getSiteWorkspacesGetUrl(':workspaceId'), () =>

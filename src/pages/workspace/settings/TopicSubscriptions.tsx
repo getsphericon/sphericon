@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -10,7 +11,6 @@ import { schemaDefaults, useSchemaParts } from '../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteTopicSubscriptionChange as zSiteTopicSubscriptionChange } from '../../../generated/site-orval/forms.ts'
 import type {
-  ConnectionCheckIssue,
   SiteTopicSubscription,
   SiteTopicSubscriptionChange,
 } from '../../../generated/site-orval/models.ts'
@@ -20,6 +20,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 interface ConnectionPath {
   workspaceId: string
@@ -59,6 +60,8 @@ function SubscriptionForm({
   const feedback = useMutationFeedback()
   const confirm = useConfirmation()
   const setup = useSchemaParts()
+  const issues = useCheckIssueLabels()
+  const path = { workspaceId, connectionId, topicId: topic.id }
   const initial = {
     active: true,
     parameters: { ...schemaDefaults(topic.parametersSchema), ...topic.parameters },
@@ -89,12 +92,7 @@ function SubscriptionForm({
     },
   })
   async function change(data: SiteTopicSubscriptionChange) {
-    return save.mutateAsync({
-      workspaceId,
-      connectionId,
-      topicId: topic.id,
-      data,
-    })
+    return save.mutateAsync({ ...path, data })
   }
 
   const statuses = {
@@ -102,13 +100,6 @@ function SubscriptionForm({
     active: t(($) => $.settings.topicSubscriptions.active),
     pending: t(($) => $.settings.topicSubscriptions.pending),
     failed: t(($) => $.settings.topicSubscriptions.failed),
-  }
-  const issues: Record<ConnectionCheckIssue, string> = {
-    invalidCredentials: t(($) => $.settings.connectionCheck.invalidCredentials),
-    permissionDenied: t(($) => $.settings.connectionCheck.permissionDenied),
-    setupRequired: t(($) => $.settings.connectionCheck.setupRequired),
-    temporarilyUnavailable: t(($) => $.settings.connections.checkError),
-    unsupported: t(($) => $.settings.connectionCheck.unsupported),
   }
   const incomplete = topic.state === 'failed' || topic.state === 'pending'
   let submitLabel: string = topic.active
@@ -139,7 +130,7 @@ function SubscriptionForm({
                 form.reset(initial)
                 open()
               } else {
-                save.mutate({ workspaceId, connectionId, topicId: topic.id, data: initial })
+                save.mutate({ ...path, data: initial })
               }
             }}
           >
@@ -153,14 +144,7 @@ function SubscriptionForm({
                     <field.SchemaField schema={topic.parametersSchema} parts={setup.parts} />
                   )}
                 </form.AppField>
-                <Group justify="end">
-                  <Button type="button" variant="default" onClick={close}>
-                    {t(($) => $.actions.cancel)}
-                  </Button>
-                  <Button type="submit" loading={save.isPending}>
-                    {t(($) => $.actions.save)}
-                  </Button>
-                </Group>
+                <FormActions onCancel={close} loading={save.isPending} />
               </Stack>
             </SaveForm>
           </Modal>
@@ -182,13 +166,7 @@ function SubscriptionForm({
                       topic: topic.displayName,
                     }),
                 confirmLabel: removeLabel,
-                onConfirm: () =>
-                  save.mutate({
-                    workspaceId,
-                    connectionId,
-                    topicId: topic.id,
-                    data: { active: false, parameters: {} },
-                  }),
+                onConfirm: () => save.mutate({ ...path, data: { active: false, parameters: {} } }),
               })
             }
           >

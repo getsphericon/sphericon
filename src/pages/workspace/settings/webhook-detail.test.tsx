@@ -22,7 +22,7 @@ import {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { eventActions, testId, TIMESTAMPS } from '../../../test/payloads.ts'
+import { eventActions, page, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -46,15 +46,10 @@ function attempt(over: Partial<SiteWebhookAttempt> = {}): SiteWebhookAttempt {
 
 function attempts(items: SiteWebhookAttempt[], over: { page?: number; totalPages?: number } = {}) {
   return getSiteWebhookAttemptsListMockHandler({
-    ...pageOf(items),
-    pageSize: 25,
+    ...page(items),
     totalPages: 1,
     ...over,
   })
-}
-
-function pageOf(items: SiteWebhookAttempt[]) {
-  return { items, page: 1, totalItems: items.length }
 }
 
 function endpointHandlers(id: string, over: Partial<SiteWebhookEndpointResource> = {}) {

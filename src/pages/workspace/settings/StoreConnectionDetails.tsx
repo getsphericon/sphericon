@@ -26,7 +26,7 @@ import { DirectReception } from './DirectReception.tsx'
 import { OAuthConnectionForm } from './OAuthConnectionForm.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
-import { useConnectionCheck } from './useAccountAccess.ts'
+import { importStreamUnavailable, useConnectionCheck } from './useAccountAccess.ts'
 
 interface StoreConnectionDetailsProps {
   workspace: SiteWorkspaceResource
@@ -42,7 +42,7 @@ export function StoreConnectionDetails(props: StoreConnectionDetailsProps) {
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.settings.connections.loadError)}
     >
-      <StoreDetails key={props.connectionId} {...props} />
+      <StoreDetails {...props} />
     </QueryBoundary>
   )
 }
@@ -66,6 +66,7 @@ function StoreDetails({
   const oauth = provider.setup === ProviderSetup.oauth
   const canManage = can(workspace, 'integrations:manage')
   const hasAccount = hasConnectionAccount(store, oauth)
+  const importStreams = provider.dataSource?.importStreams ?? []
   return (
     <Stack gap="xl">
       {hasAccount && (
@@ -90,14 +91,16 @@ function StoreDetails({
       {canManage && (
         <>
           <ConnectionReception workspaceId={workspaceId} store={store} provider={provider} />
-          <ConnectionTopics workspaceId={workspaceId} connectionId={store.id} provider={provider} />
+          {Boolean(provider.dataSource?.subscriptionTopics.length) && (
+            <TopicSubscriptions workspaceId={workspaceId} connectionId={store.id} />
+          )}
         </>
       )}
-      {(provider.dataSource?.importStreams.length ?? 0) > 0 && (
+      {importStreams.length > 0 && (
         <StoreSync
           workspace={workspace}
           store={store}
-          recordStreams={provider.dataSource?.importStreams ?? []}
+          recordStreams={importStreams}
           report={report}
         />
       )}
@@ -116,22 +119,6 @@ function StoreDetails({
 
 function hasConnectionAccount(store: ConnectionDetails, oauth: boolean) {
   return oauth || Boolean(store.oauthMetadata) || store.canChangeAuthorization
-}
-
-function ConnectionTopics({
-  workspaceId,
-  connectionId,
-  provider,
-}: {
-  workspaceId: string
-  connectionId: string
-  provider: SiteProviderCatalogEntry
-}) {
-  const source = provider.dataSource
-  if (!source?.subscriptionTopics.length) {
-    return null
-  }
-  return <TopicSubscriptions workspaceId={workspaceId} connectionId={connectionId} />
 }
 
 function ConnectionReception({
@@ -239,13 +226,7 @@ function StoreSync({
             can(workspace, 'integrations:manage') &&
             (stream.reader !== 'customers' || can(workspace, 'contacts:import'))
           }
-          unavailable={
-            store.paused ||
-            report?.access === 'unavailable' ||
-            report?.importStreams?.some(
-              ({ id, availability }) => id === stream.id && availability === 'unavailable',
-            ) === true
-          }
+          unavailable={store.paused || importStreamUnavailable(report, stream.id)}
         />
       ))}
     </Stack>

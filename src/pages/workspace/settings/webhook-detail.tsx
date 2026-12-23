@@ -32,19 +32,13 @@ import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/sett
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { webhookAttemptsListParams } from '../../../utils/listParams.ts'
+import { useDeliveryErrorText } from '../useDeliveryErrorText.ts'
 import { WebhookActions, WebhookEvents, WebhookStatus } from '../WebhooksSection.tsx'
+import { SettingItem } from './Setting.tsx'
 
 function AttemptResult({ attempt }: { attempt: SiteWebhookAttempt }) {
-  const { t } = useTranslation()
-  const errors = {
-    timeout: t(($) => $.settings.webhooks.errorTimeout),
-    blocked_address: t(($) => $.settings.webhooks.errorBlockedAddress),
-    network: t(($) => $.settings.webhooks.errorNetwork),
-  }
-  const result =
-    attempt.errorKind && attempt.errorKind !== 'http_status'
-      ? errors[attempt.errorKind]
-      : t(($) => $.settings.webhooks.errorHttpStatus, { status: attempt.httpStatus ?? 0 })
+  const errorText = useDeliveryErrorText()
+  const result = errorText(attempt.errorKind ?? 'http_status', attempt.httpStatus)
   return <StatusIndicator type={attempt.errorKind ? 'error' : 'success'}>{result}</StatusIndicator>
 }
 
@@ -185,26 +179,17 @@ function WebhookDetail() {
         />
       </PageHeader>
       <DataList>
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.settings.webhooks.urlLabel)}</DataList.ItemLabel>
-          <DataList.ItemValue>{data.url}</DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.settings.webhooks.eventsLabel)}</DataList.ItemLabel>
-          <DataList.ItemValue>
-            <WebhookEvents eventTypes={data.eventTypes} />
-          </DataList.ItemValue>
-        </DataList.Item>
-        <DataList.Item>
-          <DataList.ItemLabel>{t(($) => $.settings.webhooks.secret)}</DataList.ItemLabel>
-          <DataList.ItemValue>
-            <CopyTextButton
-              value={data.secret}
-              size="compact-sm"
-              label={t(($) => $.settings.webhooks.copySecret)}
-            />
-          </DataList.ItemValue>
-        </DataList.Item>
+        <SettingItem label={t(($) => $.settings.webhooks.urlLabel)}>{data.url}</SettingItem>
+        <SettingItem label={t(($) => $.settings.webhooks.eventsLabel)}>
+          <WebhookEvents eventTypes={data.eventTypes} />
+        </SettingItem>
+        <SettingItem label={t(($) => $.settings.webhooks.secret)}>
+          <CopyTextButton
+            value={data.secret}
+            size="compact-sm"
+            label={t(($) => $.settings.webhooks.copySecret)}
+          />
+        </SettingItem>
       </DataList>
       <Attempts workspaceId={workspaceId} webhookId={webhookId} />
     </Stack>
