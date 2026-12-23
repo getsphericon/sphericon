@@ -67,7 +67,7 @@ type Link struct {
 
 // Current is the Workspace's Join link while it stands, nil when it has none or its has ended.
 func (m *Module) Current(ctx context.Context, s *ent.Scoped) (*Link, error) {
-	row, err := s.JoinLink().Query().Where(m.unended()).WithCreator().Only(ctx)
+	row, err := s.JoinLink().Query().Where(m.unended()).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -134,21 +134,12 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 // Revoke ends the Workspace's Join link and records `join_link.revoke`. ErrNoJoinLink when it has
 // none.
 func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		row, err := ts.JoinLink().Query().Only(ctx)
-		if err != nil {
-			return db.NotFoundAs(err, ErrNoJoinLink)
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		ended, err := m.endIn(ctx, ts, actor)
+		if err == nil && !ended {
+			return ErrNoJoinLink
 		}
-		if err := ts.JoinLink().DeleteOneID(row.ID).Exec(ctx); err != nil {
-			return err
-		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: s.WorkspaceID(),
-			Actor:       actor,
-			Action:      events.ActionJoinLinkRevoke,
-			TargetType:  joinlink.Label,
-			TargetID:    strconv.FormatInt(row.ID, 10),
-		})
+		return err
 	})
 }
 
@@ -158,19 +149,26 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) 
 // is recorded for it. The member's Deactivation or removal (the teammembers use case) calls it in
 // the same transaction.
 func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
-	row, err := ts.JoinLink().Query().Where(joinlink.CreatedBy(userID)).Only(ctx)
+	_, err := m.endIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, joinlink.CreatedBy(userID))
+	return err
+}
+
+// endIn deletes the Workspace's Join link that which admits and records `join_link.revoke` by actor,
+// on the transaction ts is bound to; false, with nothing recorded, when there is none.
+func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, which ...predicate.JoinLink) (bool, error) {
+	row, err := ts.JoinLink().Query().Where(which...).Only(ctx)
 	if ent.IsNotFound(err) {
-		return nil
+		return false, nil
 	}
 	if err != nil {
-		return err
+		return false, err
 	}
 	if err := ts.JoinLink().DeleteOneID(row.ID).Exec(ctx); err != nil {
-		return err
+		return false, err
 	}
-	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
+	return true, m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(),
-		Actor:       events.Actor{Kind: events.ActorSystem},
+		Actor:       actor,
 		Action:      events.ActionJoinLinkRevoke,
 		TargetType:  joinlink.Label,
 		TargetID:    strconv.FormatInt(row.ID, 10),
@@ -216,8 +214,7 @@ func (m *Module) standing(ctx context.Context, u *ent.Unscoped, which predicate.
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrJoinLinkNotFound)
 	}
-	// A Workspace that is suspended or in its deletion window admits nobody.
-	if ws := row.Edges.Workspace; suspension.Is(ws) || ws.DiscardedAt != nil {
+	if suspension.AdmitsNobody(row.Edges.Workspace) {
 		return nil, ErrJoinLinkNotFound
 	}
 	return row, nil

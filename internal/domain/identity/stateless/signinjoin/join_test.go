@@ -30,18 +30,9 @@ func TestDecideJoinASwitchedOffWorkspaceAdmitsNobody(t *testing.T) {
 	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonSwitchOff}, got)
 }
 
-func TestDecideJoinASuspendedWorkspaceAdmitsNobody(t *testing.T) {
+func TestDecideJoinAWorkspaceThatAdmitsNobodyIsNotJoined(t *testing.T) {
 	facts := everythingAllows()
-	facts.Suspended = true
-
-	got := signinjoin.DecideJoin(facts)
-
-	assert.Equal(t, signinjoin.JoinDecision{Reason: signinjoin.JoinReasonWorkspaceFrozen}, got)
-}
-
-func TestDecideJoinAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
-	facts := everythingAllows()
-	facts.InDeletion = true
+	facts.AdmitsNobody = true
 
 	got := signinjoin.DecideJoin(facts)
 
@@ -73,7 +64,7 @@ func TestDecideJoinJoinsExactlyWhenEveryFactAllows(t *testing.T) {
 
 		got := signinjoin.DecideJoin(facts)
 
-		allows := facts.SwitchOn && !facts.Suspended && !facts.InDeletion && !facts.HasMembership
+		allows := facts.SwitchOn && !facts.AdmitsNobody && !facts.HasMembership
 		require.Equal(t, allows, got.Outcome == signinjoin.JoinAsMember)
 	})
 }
@@ -89,8 +80,7 @@ func TestDecideJoinNamesAReasonExactlyWhenItJoinsNothing(t *testing.T) {
 func drawJoinFacts(t *rapid.T) signinjoin.JoinFacts {
 	return signinjoin.JoinFacts{
 		SwitchOn:      rapid.Bool().Draw(t, "switchOn"),
-		Suspended:     rapid.Bool().Draw(t, "suspended"),
-		InDeletion:    rapid.Bool().Draw(t, "inDeletion"),
+		AdmitsNobody:  rapid.Bool().Draw(t, "admitsNobody"),
 		HasMembership: rapid.Bool().Draw(t, "hasMembership"),
 		Deactivated:   rapid.Bool().Draw(t, "deactivated"),
 	}

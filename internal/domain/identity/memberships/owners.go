@@ -23,11 +23,15 @@ func (ms *Module) Owners(ctx context.Context, s *ent.Scoped) ([]*ent.Membership,
 // oldest first, over the module's raw client. It is the paged form of Owners for callers that hold
 // no scope (a list over many Workspaces).
 func (ms *Module) OwnersOf(ctx context.Context, workspaceIDs ...int64) ([]*ent.Membership, error) {
+	return ms.ownersOf(workspaceIDs...).WithUser().All(ctx)
+}
+
+// ownersOf queries the owner Memberships of every Workspace in workspaceIDs, oldest first, over
+// the module's raw client.
+func (ms *Module) ownersOf(workspaceIDs ...int64) *ent.MembershipQuery {
 	return ms.unscoped.Membership.Query().
 		Where(membership.WorkspaceIDIn(workspaceIDs...), OwnerRole()).
-		WithUser().
-		Order(ent.Asc(membership.FieldID)).
-		All(ctx)
+		Order(ent.Asc(membership.FieldID))
 }
 
 // lockOwners locks the owner Memberships of the Workspace s for the transaction and returns
@@ -55,12 +59,6 @@ type SoleOwnership struct {
 // order makes two co-Owners leaving at once serialize on the Workspace: the later one reads the
 // earlier one's outcome.
 func (ms *Module) SoleOwnershipIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) (SoleOwnership, error) {
-	read := func() ([]*ent.Membership, error) {
-		return unscoped.Membership.Query().
-			Where(membership.UserID(userID)).
-			Order(ent.Asc(membership.FieldWorkspaceID)).
-			All(ctx)
-	}
 	owners := map[int64][]int64{}
 	lock := func(held []*ent.Membership) error {
 		for _, m := range held {
@@ -76,14 +74,14 @@ func (ms *Module) SoleOwnershipIn(ctx context.Context, unscoped *ent.Unscoped, u
 		return nil
 	}
 
-	first, err := read()
+	first, err := ms.OfUserIn(ctx, unscoped, userID)
 	if err != nil {
 		return SoleOwnership{}, err
 	}
 	if err := lock(first); err != nil {
 		return SoleOwnership{}, err
 	}
-	held, err := read()
+	held, err := ms.OfUserIn(ctx, unscoped, userID)
 	if err != nil {
 		return SoleOwnership{}, err
 	}

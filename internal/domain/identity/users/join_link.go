@@ -72,8 +72,7 @@ func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User,
 	// The link has no switch: it stands while the row does.
 	decision := signinjoin.DecideJoin(signinjoin.JoinFacts{
 		SwitchOn:      true,
-		Suspended:     suspension.Is(ws),
-		InDeletion:    ws.DiscardedAt != nil,
+		AdmitsNobody:  suspension.AdmitsNobody(ws),
 		HasMembership: existing != nil,
 		Deactivated:   access.IsDeactivated(existing),
 	})

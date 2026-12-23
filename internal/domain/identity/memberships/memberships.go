@@ -128,11 +128,14 @@ func (ms *Module) DescribeDeletion(ctx context.Context, ws *ent.Workspace) (Dele
 // withSoleOwnership pairs each Workspace with whether it has exactly one Owner. Asked of the
 // Workspaces a User owns, it names the ones that have no other Owner to restore them.
 func (ms *Module) withSoleOwnership(ctx context.Context, ws []*ent.Workspace) ([]DeletedWorkspace, error) {
-	owners, err := ms.OwnersOf(ctx, lo.Map(ws, func(w *ent.Workspace, _ int) int64 { return w.ID })...)
+	if len(ws) == 0 {
+		return []DeletedWorkspace{}, nil
+	}
+	owners, err := ms.ownersOf(lo.Map(ws, func(w *ent.Workspace, _ int) int64 { return w.ID })...).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	perWorkspace := lo.CountValues(lo.Map(owners, func(o *ent.Membership, _ int) int64 { return o.WorkspaceID }))
+	perWorkspace := lo.CountValuesBy(owners, func(o *ent.Membership) int64 { return o.WorkspaceID })
 	return lo.Map(ws, func(w *ent.Workspace, _ int) DeletedWorkspace {
 		return DeletedWorkspace{Workspace: w, OnlyOwner: perWorkspace[w.ID] == 1}
 	}), nil

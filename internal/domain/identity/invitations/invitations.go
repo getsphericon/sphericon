@@ -265,19 +265,15 @@ func normalizeEmails(raw []string) ([]emailaddress.Address, error) {
 	if err := validation.Items(fieldname.Emails, len(raw), invitationsbounds.InvitationEmailsMinItems, invitationsbounds.InvitationEmailsMaxItems); err != nil {
 		return nil, err
 	}
-	seen := make(map[emailaddress.Address]bool, len(raw))
 	emails := make([]emailaddress.Address, 0, len(raw))
 	for i, r := range raw {
 		email, err := validation.AccountEmail(fieldpath.Index(fieldname.Emails, i), r)
 		if err != nil {
 			return nil, err
 		}
-		if !seen[email] {
-			seen[email] = true
-			emails = append(emails, email)
-		}
+		emails = append(emails, email)
 	}
-	return emails, nil
+	return lo.Uniq(emails), nil
 }
 
 // requireRoom refuses a request for n more invitations when the Workspace has fewer left today.

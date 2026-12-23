@@ -156,9 +156,10 @@ func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client
 	if err := a.invitations.AcceptableOver(existing); err != nil {
 		return err
 	}
-	if existing != nil && memberships.IsMember(existing.Role) && memberships.IsAdmin(role) {
+	if existing != nil && memberships.IsAdmin(role) {
 		// An explicit Invitation raises a member to admin; it never lowers a Role.
-		if err := a.raiseToAdmin(ctx, ts, inv, actor, u, existing); err != nil {
+		existing.Edges.User = u
+		if err := a.members.RaiseToAdminIn(ctx, ts, actor, existing); err != nil {
 			return err
 		}
 	}
@@ -283,20 +284,4 @@ func (a *InvitedAccounts) ensureMembership(ctx context.Context, ts *ent.Scoped, 
 	}
 	// Created: nothing was there before, so no earlier Membership to compare with.
 	return nil, nil
-}
-
-// raiseToAdmin makes a member an admin and audits the change.
-func (a *InvitedAccounts) raiseToAdmin(ctx context.Context, ts *ent.Scoped, inv *ent.Invitation, actor events.Actor, u *ent.User, existing *ent.Membership) error {
-	if err := a.members.SetRoleIn(ctx, ts, existing.ID, memberrole.Admin); err != nil {
-		return err
-	}
-	return a.users.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
-		WorkspaceID: inv.WorkspaceID,
-		Actor:       actor,
-		Action:      events.ActionMembershipUpdate,
-		TargetType:  membership.Label,
-		TargetID:    strconv.FormatInt(existing.ID, 10),
-		TargetName:  u.Name,
-		Diff:        map[string]any{membership.FieldRole: events.Change(string(existing.Role), string(memberrole.Admin))},
-	})
 }

@@ -72,6 +72,19 @@ func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, 
 	return updated, err
 }
 
+// RaiseToAdminIn makes target, a member loaded with its User, an admin on behalf of actor, inside
+// the bus transaction ts is bound to, and records `membership.update`. A Membership of another Role
+// is left as it is: nothing is lowered and nothing recorded.
+func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, target *ent.Membership) error {
+	if !IsMember(target.Role) {
+		return nil
+	}
+	if err := ts.Membership().UpdateOneID(target.ID).SetRole(memberrole.Admin).Exec(ctx); err != nil {
+		return err
+	}
+	return ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), actor, events.ActionMembershipUpdate, target, string(memberrole.Admin)))
+}
+
 // DeactivateIn deactivates the Membership targetID of the Workspace ts on behalf of caller (ADR
 // 0318), inside the bus transaction ts is bound to, under the same Owner rules and locking as
 // ChangeRole: owners:manage for an Owner's, and the last Owner stays one. It records

@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
 
 const (
@@ -194,21 +193,13 @@ func (m *Module) Refresh(ctx context.Context, in RefreshInput) (*Issued, error) 
 // it ends with it, named after the client and naming it, which tells it apart from a Personal
 // token. The scopes are the consent's, which oauthclients checked against the User's Role.
 func issueAgentConnection(ctx context.Context, s *ent.Scoped, grant *ent.OAuthCode, expiresAt time.Time) (Minted, error) {
-	issued := credentials.APIToken.Generate()
-	token, err := s.APIToken().Create().
-		SetName(grant.Edges.Client.Name).
-		SetPrefix(issued.Prefix).
-		SetSecretHash(credentials.HashSecret(issued.Secret)).
-		SetScopes(grant.Scopes).
-		SetAPIVersion(apiversion.Current).
-		SetMembershipID(grant.MembershipID).
-		SetOauthClientID(grant.ClientID).
-		SetExpiresAt(expiresAt).
-		Save(ctx)
-	if err != nil {
-		return Minted{}, err
-	}
-	return Minted{Token: token, Value: issued.Value}, nil
+	return mint(ctx, s, newToken{
+		name:        grant.Edges.Client.Name,
+		scopes:      grant.Scopes,
+		expiresAt:   &expiresAt,
+		owner:       &grant.MembershipID,
+		oauthClient: &grant.ClientID,
+	})
 }
 
 // rotateAgentConnection gives the active Agent connection token of the Workspace s a fresh secret, scopes
@@ -243,13 +234,7 @@ func newRefreshToken(ctx context.Context, tx *ent.Unscoped, apiTokenID int64, no
 // revokeGrant revokes the grant's Agent connection unless it is revoked already (a rotated refresh token
 // was replayed, so the connector's credentials may be stolen, ADR 0016) and answers invalid_grant.
 func (m *Module) revokeGrant(ctx context.Context, token *ent.APIToken) error {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := m.ent.Scoped(token.WorkspaceID).APIToken().Update().
-			Where(apitoken.ID(token.ID), apitoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
-		return n > 0, err
-	})
+	err := m.revoke(ctx, m.ent.Scoped(token.WorkspaceID), apitoken.ID(token.ID))
 	// A grant revoked meanwhile is what this wanted.
 	if err != nil && !errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return err

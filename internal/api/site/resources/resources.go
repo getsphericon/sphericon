@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"slices"
 	"strconv"
 	"time"
 
@@ -3568,7 +3567,7 @@ func membershipPermissions(c Converter, m *ent.Membership) []siteapi.Permission 
 //
 // goverter:context instance
 func accountLinkAvailable(m *ent.Membership, instance Instance) bool {
-	return instance.AccountLink && slices.Contains(memberships.Permissions(m.Role), memberships.PermAccountLinkOpen)
+	return instance.AccountLink && memberships.Allows(m.Role, memberships.PermAccountLinkOpen)
 }
 
 // supportEmail is the address a suspended Workspace's owner appeals to, null while it can send or

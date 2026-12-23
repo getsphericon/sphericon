@@ -25,6 +25,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -100,7 +101,7 @@ func (m *Module) Mint(ctx context.Context, s *ent.Scoped, in Input) (Minted, err
 	if err != nil {
 		return Minted{}, err
 	}
-	return mint(ctx, s, name, scopes, in.ExpiresAt, nil)
+	return mint(ctx, s, newToken{name: name, scopes: scopes, expiresAt: in.ExpiresAt})
 }
 
 // checked is the name of in by the name rule (validation.Name) and its sorted, distinct scopes,
@@ -118,19 +119,29 @@ func checked(in Input) (name string, scopes []string, err error) {
 	return name, scopes, nil
 }
 
-// mint stores a token of name and scopes, the Workspace's when owner is nil and otherwise that
-// Membership's own, and returns it with its secret.
-func mint(ctx context.Context, s *ent.Scoped, name string, scopes []string, expiresAt *time.Time, owner *int64) (Minted, error) {
+// newToken is the row mint stores: the Workspace's when owner is nil and otherwise that
+// Membership's own, and an Agent connection's when it names the OAuth client approved.
+type newToken struct {
+	name        string
+	scopes      []string
+	expiresAt   *time.Time
+	owner       *int64
+	oauthClient *int64
+}
+
+// mint stores the token t and returns it with its secret.
+func mint(ctx context.Context, s *ent.Scoped, t newToken) (Minted, error) {
 	issued := credentials.APIToken.Generate()
 
 	create := s.APIToken().Create().
-		SetName(name).
+		SetName(t.name).
 		SetPrefix(issued.Prefix).
 		SetSecretHash(credentials.HashSecret(issued.Secret)).
-		SetScopes(scopes).
+		SetScopes(t.scopes).
 		SetAPIVersion(apiversion.Current).
-		SetNillableExpiresAt(expiresAt).
-		SetNillableMembershipID(owner)
+		SetNillableExpiresAt(t.expiresAt).
+		SetNillableMembershipID(t.owner).
+		SetNillableOauthClientID(t.oauthClient)
 	token, err := create.Save(ctx)
 	if err != nil {
 		return Minted{}, err
@@ -188,17 +199,24 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.APITok
 // belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is already
 // revoked is ErrNotFound.
 func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.APIToken().Update().
-			Where(apitoken.ID(id), isWorkspaceToken(), apitoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
-		return n > 0, err
-	})
+	err := m.revoke(ctx, s, apitoken.ID(id), isWorkspaceToken())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrNotFound
 	}
 	return err
+}
+
+// revoke retires now the active tokens of the Workspace s that which selects, and is
+// lifecycle.ErrInvalidTransition when there is none: what that means is the caller's to say.
+func (m *Module) revoke(ctx context.Context, s *ent.Scoped, which ...predicate.APIToken) error {
+	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
+		n, err := s.APIToken().Update().
+			Where(which...).
+			Where(apitoken.RevokedAtIsNil()).
+			SetRevokedAt(m.now()).
+			Save(ctx)
+		return n > 0, err
+	})
 }
 
 // Rename changes the name of an active API token and returns the updated row. A token that is

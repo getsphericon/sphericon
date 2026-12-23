@@ -110,9 +110,3 @@ func (ms *Module) AddByLinkIn(ctx context.Context, ts *ent.Scoped, userID int64)
 		Exec(ctx)
 	return db.Inserted(err)
 }
-
-// SetRoleIn sets the role of the Membership id in the scoped Workspace, inside the transaction ts
-// is bound to; the caller records the change.
-func (ms *Module) SetRoleIn(ctx context.Context, ts *ent.Scoped, id int64, role memberrole.Role) error {
-	return ts.Membership().UpdateOneID(id).SetRole(role).Exec(ctx)
-}
