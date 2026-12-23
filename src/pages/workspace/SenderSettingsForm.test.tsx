@@ -2,7 +2,6 @@ import { http } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
-  ConnectionDetails,
   SiteIntegrationResource,
   SiteSaveIntegrationCredentialsInput,
 } from '../../generated/site-orval/models.ts'
@@ -23,58 +22,36 @@ import {
   emailIntegration,
   genericEmailConfig,
   siteProvider,
-  noProviderLimit,
-  standing,
   testId,
   workspace,
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
+import { connection } from '../../test/sendingProviders.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SenderModal } from './settings/sending-sender.tsx'
 
-function connection(id: string, providerId: string, name: string): ConnectionDetails {
-  return {
-    id,
-    providerId,
-    name,
-    settingsVersion: 1,
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    needsAttention: false,
-    waitingOrderEvents: 0,
-  }
-}
-
-const smsAccount = connection(testId(47), 'twilio', 'SMS account')
-const relayAccount = connection(testId(44), 'smtp', 'Relay account')
+const smsAccount = connection(47, 'twilio', { name: 'SMS account' })
+const relayAccount = connection(44, 'smtp', { name: 'Relay account' })
 
 const sender = (over: Partial<SiteIntegrationResource>) =>
   emailIntegration(testId(1), 'Sender', { isDefault: true, ...over })
 
 // The sender as the API reads it, with the read-only keys of each kind.
-const senders = {
-  smtp: sender({
-    editableSettings: {
-      config: {
-        kind: 'generic',
-        providerId: 'smtp',
-        channel: 'email',
-        connectionId: relayAccount.id,
-        values: { from: 'a@acme.com', fromName: 'Acme' },
-      },
+const smtpSender = sender({
+  editableSettings: {
+    config: {
+      kind: 'generic',
+      providerId: 'smtp',
+      channel: 'email',
+      connectionId: relayAccount.id,
+      values: { from: 'a@acme.com', fromName: 'Acme' },
     },
-    config: genericEmailConfig(relayAccount.id, 'a@acme.com', 'Acme'),
-  }),
-}
+  },
+  config: genericEmailConfig(relayAccount.id, 'a@acme.com', 'Acme'),
+})
 
 async function open(
   integration: SiteIntegrationResource,
@@ -147,16 +124,16 @@ async function open(
       senderId: integration.id,
     }),
   )
-  return { screen, dialog: screen }
+  return screen
 }
 
 test("saves a generic email sender with the values of its Provider's use schema", async () => {
   const bodies: unknown[] = []
-  const { dialog } = await open(
-    senders.smtp,
+  const dialog = await open(
+    smtpSender,
     http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
       getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
-      recording(bodies, senders.smtp),
+      recording(bodies, smtpSender),
     ),
   )
 
@@ -204,7 +181,7 @@ test('saves an SMS sender with the choices its number depends on and none of the
       callbackSetup: 'registered' as const,
     },
   })
-  const { dialog } = await open(
+  const dialog = await open(
     sms,
     http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
       getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
@@ -231,8 +208,8 @@ test('saves an SMS sender with the choices its number depends on and none of the
 })
 
 test('marks the exact From field when the server refuses the address', async () => {
-  const { dialog } = await open(
-    senders.smtp,
+  const dialog = await open(
+    smtpSender,
     http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
       getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
       () =>

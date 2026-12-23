@@ -15,6 +15,7 @@ import { useAppForm } from '../../../forms/useAppForm.ts'
 import { SiteUpdateConfirmationEmailInput as zSiteUpdateConfirmationEmailInput } from '../../../generated/site-orval/forms.ts'
 import type {
   SiteConfirmationEmail,
+  SiteSetConfirmedOptInInput,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import {
@@ -170,11 +171,8 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
   const enabled = data.enabled
   const blocked = !enabled && !setUp
   const reasonId = useId()
-  const set = (on: boolean, statesConsent?: boolean) =>
-    mutation.mutate({
-      workspaceId: workspace.id,
-      data: statesConsent === undefined ? { enabled: on } : { enabled: on, statesConsent },
-    })
+  const set = (body: SiteSetConfirmedOptInInput) =>
+    mutation.mutate({ workspaceId: workspace.id, data: body })
 
   return (
     <Stack gap="lg">
@@ -200,27 +198,25 @@ function ConfirmedOptInSettings({ workspace }: { workspace: SiteWorkspaceResourc
           // Mantine's label holds that description: it would join the switch's name.
           aria-describedby={blocked ? reasonId : undefined}
           onChange={(event) => {
-            if (!event.currentTarget.checked) {
+            if (event.currentTarget.checked) {
+              confirm({
+                title: t(($) => $.settings.confirmedOptIn.affirmTitle),
+                description: t(($) => $.settings.confirmedOptIn.affirmDescription),
+                confirmLabel: t(($) => $.settings.confirmedOptIn.affirmConfirm),
+                onConfirm: () => set({ enabled: true }),
+              })
+            } else if (data.consentStatementRequiredWithoutConfirmedOptIn) {
               // Turning it off can make the Consent statement required (ADR 0268): the same
               // dialog states it, and only when it is needed.
-              if (data.consentStatementRequiredWithoutConfirmedOptIn) {
-                confirm({
-                  title: t(($) => $.settings.confirmedOptIn.stateTitle),
-                  description: t(($) => $.settings.confirmedOptIn.stateDescription),
-                  confirmLabel: t(($) => $.settings.confirmedOptIn.stateConfirm),
-                  onConfirm: () => set(false, true),
-                })
-                return
-              }
-              set(false)
-              return
+              confirm({
+                title: t(($) => $.settings.confirmedOptIn.stateTitle),
+                description: t(($) => $.settings.confirmedOptIn.stateDescription),
+                confirmLabel: t(($) => $.settings.confirmedOptIn.stateConfirm),
+                onConfirm: () => set({ enabled: false, statesConsent: true }),
+              })
+            } else {
+              set({ enabled: false })
             }
-            confirm({
-              title: t(($) => $.settings.confirmedOptIn.affirmTitle),
-              description: t(($) => $.settings.confirmedOptIn.affirmDescription),
-              confirmLabel: t(($) => $.settings.confirmedOptIn.affirmConfirm),
-              onConfirm: () => set(true),
-            })
           }}
         />
         {blocked ? (

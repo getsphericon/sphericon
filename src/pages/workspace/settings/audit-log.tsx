@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Route as auditLogRoute } from '../../../routes/workspaces/$workspaceId/settings/audit-log.tsx'
@@ -13,13 +12,11 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 export function AuditLogPage() {
   const { t } = useTranslation()
   const { workspaceId } = auditLogRoute.useParams()
-  const navigate = useNavigate()
-  const routeNavigate = auditLogRoute.useNavigate()
+  const navigate = auditLogRoute.useNavigate()
   // The Audit log filter rides in the route's search, validated by the route.
   const { page, ...auditFilter } = auditLogRoute.useSearch()
   // A new filter leaves the page out of the search, which starts again from the first.
-  const setAuditFilter = (filter: AuditFilter) =>
-    void navigate({ to: auditLogRoute.to, params: { workspaceId }, search: filter })
+  const setAuditFilter = (filter: AuditFilter) => void navigate({ search: filter })
 
   return (
     <SettingsFrame workspaceId={workspaceId} title={t(($) => $.settings.nav.auditLog)}>
@@ -30,7 +27,7 @@ export function AuditLogPage() {
             filter={auditFilter}
             page={page}
             onFilterChange={setAuditFilter}
-            onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
+            onPageChange={(next) => void navigate({ search: withPage(next) })}
             canConfigureRetention={can(workspace, 'audit:configure')}
           />
         ) : null

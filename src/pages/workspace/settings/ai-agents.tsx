@@ -95,7 +95,6 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
     confirmLabel: t(($) => $.settings.agentConnections.revoke),
     remove: (id) => revokeMutation.mutate({ workspaceId, agentConnectionId: id }),
   })
-  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
   return (
     <DataTable
@@ -128,7 +127,10 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => (
             <RowActionsMenu>
-              <Menu.Item leftSection={<Icon icon={IconBan} />} onClick={() => onRevoke(record)}>
+              <Menu.Item
+                leftSection={<Icon icon={IconBan} />}
+                onClick={() => revoke(record.id, record.name)}
+              >
                 {t(($) => $.settings.agentConnections.revoke)}
               </Menu.Item>
             </RowActionsMenu>

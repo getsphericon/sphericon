@@ -3932,7 +3932,6 @@
       "deleteError": "Failed to delete the connection",
       "edit": "Edit connection",
       "limit": {
-        "cancel": "Cancel",
         "changeOnConnection": "Change it on {{name}}",
         "description": "Set the limits of your provider account. Every sender through it shares them, so a large send does not trip them. Leave a field blank for no limit.",
         "edit": "Provider limit",
@@ -4253,7 +4252,6 @@
       "createError": "Failed to save provider",
       "credentials": {
         "attachAccount": "Choose the account this sender will use.",
-        "cancel": "Cancel",
         "save": "Save sender",
         "saved": "Sender saved",
         "saveError": "Failed to save the sender",

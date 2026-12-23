@@ -8,6 +8,7 @@ import { CopyTextButton } from '../../components/CopyTextButton.tsx'
 import { senderUseSchema } from '../../components/sending-setup/providerSetup.ts'
 import { isConnectedSms } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
+import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -69,11 +70,7 @@ export function SenderSettingsForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: CredentialsValues) {
-    await mutation.mutateAsync({
-      workspaceId: path.workspaceId,
-      integrationId: path.integrationId,
-      data: body,
-    })
+    await mutation.mutateAsync({ ...path, data: body })
   }
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
@@ -94,8 +91,7 @@ export function SenderSettingsForm({
       title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
       description: t(($) => $.settings.integrations.inbound.rotateUrlConfirm),
       confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
-      onConfirm: () =>
-        rotate.mutate({ workspaceId: path.workspaceId, integrationId: path.integrationId }),
+      onConfirm: () => rotate.mutate(path),
     })
   }
 
@@ -122,14 +118,11 @@ export function SenderSettingsForm({
               )}
             </form.AppField>
           )}
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.settings.integrations.credentials.cancel)}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.settings.integrations.credentials.save)}
-            </Button>
-          </Group>
+          <FormActions
+            submitLabel={t(($) => $.settings.integrations.credentials.save)}
+            loading={mutation.isPending}
+            onCancel={onClose}
+          />
         </Stack>
       </SaveForm>
       {isConnectedSms(sender) && (

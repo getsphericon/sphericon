@@ -3849,7 +3849,6 @@ export default interface Resources {
         "deleteError": "Failed to delete the connection",
         "edit": "Edit connection",
         "limit": {
-          "cancel": "Cancel",
           "changeOnConnection": "Change it on {{name}}",
           "description": "Set the limits of your provider account. Every sender through it shares them, so a large send does not trip them. Leave a field blank for no limit.",
           "edit": "Provider limit",
@@ -4169,7 +4168,6 @@ export default interface Resources {
         "createError": "Failed to save provider",
         "credentials": {
           "attachAccount": "Choose the account this sender will use.",
-          "cancel": "Cancel",
           "save": "Save sender",
           "saveError": "Failed to save the sender",
           "saved": "Sender saved",

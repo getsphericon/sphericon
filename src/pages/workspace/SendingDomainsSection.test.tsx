@@ -1,4 +1,5 @@
 import { createHashHistory } from '@tanstack/react-router'
+import type { RouterHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
@@ -45,11 +46,14 @@ const NEW = `${LIST}/new`
 async function renderDomains(
   permissions: Permission[] = ['sending_domains:manage'],
   initialPath = LIST,
+  history?: RouterHistory,
 ) {
   worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions })]))
   return renderWithRouter(<DomainsPage />, {
     ...routeMount(domainsRoute, { workspaceId: '101' }),
     initialPath,
+    // Absent, the render's own history in memory starts at `initialPath`.
+    ...(history && { history }),
     destinations: [{ route: newDomainRoute, ui: <NewSendingDomainModal /> }],
   })
 }
@@ -248,15 +252,8 @@ test('Back asks before a half-typed domain is left', async () => {
     history.destroy()
     window.history.replaceState(window.history.state, '', url)
   })
-  worker.use(
-    list([domain()]),
-    getSiteWorkspacesListMockHandler([workspace({ permissions: ['sending_domains:manage'] })]),
-  )
-  const { screen, router } = await renderWithRouter(<DomainsPage />, {
-    ...routeMount(domainsRoute, { workspaceId: '101' }),
-    history,
-    destinations: [{ route: newDomainRoute, ui: <NewSendingDomainModal /> }],
-  })
+  worker.use(list([domain()]))
+  const { screen, router } = await renderDomains(['sending_domains:manage'], LIST, history)
   const domainField = await halfType(screen)
 
   router.history.back()
@@ -313,8 +310,7 @@ test('waits for the check, then says the domain is verified', async () => {
   )
   const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Verify' }).click()
+  await chooseRowAction(screen, 'Verify')
 
   await expect.poll(() => verified).toBe(true)
   await expect.element(screen.getByText('Domain verified')).toBeInTheDocument()
@@ -330,16 +326,20 @@ test('says the domain is not verified yet when the check finds no record', async
   )
   const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Verify' }).click()
+  await chooseRowAction(screen, 'Verify')
 
   await expect.element(screen.getByText('Not verified yet')).toBeInTheDocument()
 })
 
+// An action of the listed domain's row menu.
+async function chooseRowAction(screen: Screen, name: string) {
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name }).click()
+}
+
 // The confirmation of the listed domain's delete, opened from its row.
 async function openDelete(screen: Screen) {
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Delete' }).click()
+  await chooseRowAction(screen, 'Delete')
   return screen.getByRole('dialog')
 }
 
@@ -678,15 +678,13 @@ test('a manager sets the default reply-to and clears it again', async () => {
   )
   const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  await chooseRowAction(screen, 'Edit reply-to')
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Default reply-to').fill('new@acme.com')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect.poll(() => bodies).toEqual([{ defaultReplyTo: 'new@acme.com' }])
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  await chooseRowAction(screen, 'Edit reply-to')
   await screen.getByRole('dialog').getByLabelText('Default reply-to').fill('')
   await screen.getByRole('dialog').getByRole('button', { name: 'Save' }).click()
   await expect
@@ -705,8 +703,7 @@ test('an address that is not valid shows the field’s error and sends nothing',
   )
   const { screen } = await renderDomains()
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Edit reply-to' }).click()
+  await chooseRowAction(screen, 'Edit reply-to')
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Default reply-to').fill('not an address')
   await dialog.getByRole('button', { name: 'Save' }).click()

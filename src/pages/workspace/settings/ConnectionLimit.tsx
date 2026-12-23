@@ -1,9 +1,10 @@
-import { Button, DataList, Group, Stack, Text } from '@mantine/core'
+import { DataList, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { ProviderLimitFields } from '../../../components/sending-setup/ProviderLimitFields.tsx'
+import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
@@ -95,14 +96,11 @@ function ConnectionLimitForm({
             form={form}
             fields={{ maxPerSecond: 'maxPerSecond', maxPerDay: 'maxPerDay' }}
           />
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.settings.connections.limit.cancel)}
-            </Button>
-            <Button type="submit" loading={mutation.isPending}>
-              {t(($) => $.settings.connections.limit.save)}
-            </Button>
-          </Group>
+          <FormActions
+            submitLabel={t(($) => $.settings.connections.limit.save)}
+            loading={mutation.isPending}
+            onCancel={onClose}
+          />
         </Stack>
       </SaveForm>
       <form.AppForm>
