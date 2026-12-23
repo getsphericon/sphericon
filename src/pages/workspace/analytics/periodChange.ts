@@ -47,7 +47,7 @@ export function clickRateChange(
 // usePeriodChange is how a figure of a report changed since the period before: a count by its
 // percentage, a rate by its percentage points, and nothing for a rate the previous period had none
 // of.
-function usePeriodChange() {
+export function usePeriodChange() {
   const { t } = useTranslation()
   const { formatChange, formatPointChange } = useFormat()
   return ({ current, previous, percent = false, comparable = true }: PeriodChange) => {

@@ -1,11 +1,8 @@
 import { BarChart } from '@mantine/charts'
 import { SimpleGrid, Stack, Table, Text, Title } from '@mantine/core'
-import { IconChartBar } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
-import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site-orval/models.ts'
@@ -15,6 +12,7 @@ import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
+import { ReportEmptyState } from './ReportEmptyState.tsx'
 
 // signed is a net with its sign spelled out, so a day that lost people reads at a glance.
 function signed(net: number) {
@@ -80,11 +78,7 @@ function ChannelSubscribersSection({
       <Stack gap="xs">
         <Title order={3}>{t(($) => $.analytics.subscribedPeople.flow)}</Title>
         {changedDays.length === 0 ? (
-          <CenteredEmptyState
-            height={260}
-            icon={<Icon icon={IconChartBar} />}
-            title={t(($) => $.analytics.subscribedPeople.empty)}
-          />
+          <ReportEmptyState title={t(($) => $.analytics.subscribedPeople.empty)} />
         ) : (
           <>
             <BarChart

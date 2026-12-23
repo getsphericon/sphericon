@@ -91,10 +91,13 @@ export function TopicModal({
   // isDirty stays once a field changed, even when it is typed back; this follows the values.
   const changed = useSelector(form.store, (state) => !state.isDefaultValue)
 
+  // Nothing closes the dialog while the write is pending or the discard question is up.
+  const locked = pending || confirmClose
+
   // A rename protects dirty edits on dismissal as well as on navigation. A dialog with an address
   // drops what was typed without asking (ADR 0348).
   const requestClose = () => {
-    if (pending || confirmClose) {
+    if (locked) {
       return
     }
     if (topic && changed) {
@@ -110,8 +113,8 @@ export function TopicModal({
         opened
         onClose={requestClose}
         title={topic ? t(($) => $.topics.renameTitle) : t(($) => $.topics.createTitle)}
-        closeOnEscape={!confirmClose && !pending}
-        closeOnClickOutside={!confirmClose && !pending}
+        closeOnEscape={!locked}
+        closeOnClickOutside={!locked}
         closeButtonProps={{
           disabled: pending,
           size: 'md',

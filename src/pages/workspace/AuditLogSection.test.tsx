@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw'
+import type { ComponentProps } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -18,8 +19,8 @@ import {
   getSiteAuditGetRetentionUrl,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
-import { requestTarget } from '../../test/recording.ts'
+import { page, testId } from '../../test/payloads.ts'
+import { recording, requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -44,6 +45,19 @@ function entry(over: Partial<AuditEntryResource> = {}): AuditEntryResource {
   }
 }
 
+// The section with the retention control and callbacks a test does not read; a test passes its own.
+async function renderSection(props: Partial<ComponentProps<typeof AuditLogSection>> = {}) {
+  return renderWithRouter(
+    <AuditLogSection
+      workspaceId={WORKSPACE_ID}
+      onFilterChange={vi.fn<() => void>()}
+      onPageChange={vi.fn<() => void>()}
+      canConfigureRetention
+      {...props}
+    />,
+  )
+}
+
 // With audit:configure the section reads the retention window; tests that care override it.
 beforeEach(() => {
   worker.use(
@@ -60,23 +74,8 @@ beforeEach(() => {
 })
 
 test('lists who changed what, with the change', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
   await expectAccessible()
@@ -89,12 +88,8 @@ test('lists who changed what, with the change', async () => {
 
 test('names the credential an agent or a script acted with beside its User', async () => {
   worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
+    getSiteAuditListMockHandler(
+      page([
         entry({
           id: testId(4),
           actor: { kind: 'user', id: testId(1), name: 'Mel' },
@@ -128,17 +123,10 @@ test('names the credential an agent or a script acted with beside its User', asy
             clientHost: null,
           },
         }),
-      ],
-    }),
+      ]),
+    ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect
     .element(screen.getByText('via Example Agent (agent.example)', { exact: true }))
@@ -152,23 +140,8 @@ test('names the credential an agent or a script acted with beside its User', asy
 })
 
 test('expands an entry to its before/after diff', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByText('admin', { exact: true })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Expand row' }).click()
@@ -178,23 +151,8 @@ test('expands an entry to its before/after diff', async () => {
 })
 
 test('shows a sensitive field as changed only', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [entry({ diff: { secret: 'changed' } })],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry({ diff: { secret: 'changed' } })])))
+  const { screen } = await renderSection()
 
   await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('secret', { exact: true })).toBeInTheDocument()
@@ -215,15 +173,7 @@ test('sends the applied filter to the list and to the export', async () => {
     }),
   )
   const filter = { targetType: 'integration', targetId: testId(5), ip: '10.0.0.1' }
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={filter}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({ filter })
 
   await expect
     .poll(() =>
@@ -243,25 +193,9 @@ test('sends the applied filter to the list and to the export', async () => {
 })
 
 test('choosing an actor or an action among those of the log applies it at once', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ ip: '10.0.0.1' }}
-      onFilterChange={onFilterChange}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({ filter: { ip: '10.0.0.1' }, onFilterChange })
 
   await screen.getByRole('combobox', { name: 'Actor' }).click()
   await screen.getByRole('option', { name: 'Jane' }).click()
@@ -277,24 +211,10 @@ test('choosing an actor or an action among those of the log applies it at once',
 })
 
 test('a filter the log no longer holds stays selected', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ actorKind: 'user', actorId: testId(9), action: 'contact.delete' }}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
+  const { screen } = await renderSection({
+    filter: { actorKind: 'user', actorId: testId(9), action: 'contact.delete' },
+  })
 
   await expect.element(screen.getByRole('combobox', { name: 'Actor' })).toHaveValue(testId(9))
   await expect
@@ -307,48 +227,16 @@ test('a filter the log no longer holds stays selected', async () => {
 })
 
 test('the system as the actor filter is named, though it has no id', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ actorKind: 'system' }}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
+  const { screen } = await renderSection({ filter: { actorKind: 'system' } })
 
   await expect.element(screen.getByRole('combobox', { name: 'Actor' })).toHaveValue('System')
 })
 
 test('a period preset narrows the log to its days', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ ip: '10.0.0.1' }}
-      onFilterChange={onFilterChange}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({ filter: { ip: '10.0.0.1' }, onFilterChange })
 
   await screen.getByRole('button', { name: 'Period' }).click()
   await screen.getByRole('button', { name: 'Last 7 days' }).click()
@@ -362,25 +250,12 @@ test('a period preset narrows the log to its days', async () => {
 })
 
 test('a chip removes its filter, and reset clears every filter', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ targetType: 'integration', targetId: testId(5) }}
-      onFilterChange={onFilterChange}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({
+    filter: { targetType: 'integration', targetId: testId(5) },
+    onFilterChange,
+  })
 
   await screen.getByRole('button', { name: `Remove Target #${testId(5)}` }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({ targetType: 'integration' })
@@ -390,25 +265,12 @@ test('a chip removes its filter, and reset clears every filter', async () => {
 })
 
 test('a value of an entry narrows the log to the entries sharing it', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [entry({ requestId: 'req-1', ip: '10.0.0.1' })],
-    }),
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry({ requestId: 'req-1', ip: '10.0.0.1' })])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      filter={{ action: 'membership.update' }}
-      onFilterChange={onFilterChange}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({
+    filter: { action: 'membership.update' },
+    onFilterChange,
+  })
 
   await screen.getByRole('button', { name: 'membership Mary' }).click()
   expect(onFilterChange).toHaveBeenLastCalledWith({
@@ -431,46 +293,22 @@ test.each([402, 403])('renders nothing when the API answers %i', async (status) 
       siteRefusal(status, { fields: {}, form: 'refused' }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Refresh' })).not.toBeInTheDocument()
 })
 
 test('shows the retention window and saves a new one', async () => {
-  let saved: unknown
+  const saved: unknown[] = []
   worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-    getSiteAuditGetRetentionMockHandler({ retentionDays: 90, revision: 1 }),
+    getSiteAuditListMockHandler(page([entry()])),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
-      async ({ request }) => {
-        saved = await request.json()
-        return HttpResponse.json({ retentionDays: null, revision: 1 })
-      },
+      recording(saved, { retentionDays: null, revision: 1 }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect
     .element(screen.getByText('Entries older than 90 days are removed automatically'))
@@ -482,67 +320,37 @@ test('shows the retention window and saves a new one', async () => {
   await expectAccessible()
   await input.fill('30')
   await userEvent.keyboard('{Enter}')
-  await expect.poll(() => saved).toEqual({ retentionDays: 30, revision: 1 })
+  await expect.poll(() => saved).toEqual([{ retentionDays: 30, revision: 1 }])
 })
 
 test('an empty retention window keeps the log forever', async () => {
-  let saved: unknown
+  const saved: unknown[] = []
   worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-    getSiteAuditGetRetentionMockHandler({ retentionDays: 90, revision: 1 }),
+    getSiteAuditListMockHandler(page([entry()])),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
-      async ({ request }) => {
-        saved = await request.json()
-        return HttpResponse.json({ retentionDays: null, revision: 1 })
-      },
+      recording(saved, { retentionDays: null, revision: 1 }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await screen.getByRole('button', { name: 'Change retention' }).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Keep the log for (days)').fill('')
   await userEvent.keyboard('{Enter}')
-  await expect.poll(() => saved).toEqual({ retentionDays: null, revision: 1 })
+  await expect.poll(() => saved).toEqual([{ retentionDays: null, revision: 1 }])
 })
 
 test('a failed retention save is reported', async () => {
   worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
+    getSiteAuditListMockHandler(page([entry()])),
     getSiteAuditGetRetentionMockHandler({ retentionDays: null, revision: 1 }),
     http.put<{ workspaceId: string }, SiteAuditRetentionInput>(
       getSiteAuditSetRetentionUrl(':workspaceId'),
       () => siteRefusal(400, { fields: {}, form: 'bad window' }),
     ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByText('Entries are kept forever')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Change retention' }).click()
@@ -555,13 +363,7 @@ test('a failed retention save is reported', async () => {
 test('the retention control is not offered without its license', async () => {
   const retentionRequests: string[] = []
   worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
+    getSiteAuditListMockHandler(page([entry()])),
     http.get<{ workspaceId: string }>(
       getSiteAuditGetRetentionUrl(':workspaceId'),
       ({ request }) => {
@@ -570,14 +372,7 @@ test('the retention control is not offered without its license', async () => {
       },
     ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByRole('combobox', { name: 'Action' })).toBeInTheDocument()
   await expect
@@ -589,23 +384,8 @@ test('the retention control is not offered without its license', async () => {
 })
 
 test('a change shows an empty side as empty and a number as written', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [entry({ diff: { note: { from: '', to: 42 } } })],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention={false}
-    />,
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry({ diff: { note: { from: '', to: 42 } } })])))
+  const { screen } = await renderSection({ canConfigureRetention: false })
 
   await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect.element(screen.getByText('empty', { exact: true })).toBeInTheDocument()
@@ -617,12 +397,8 @@ test('a change shows an empty side as empty and a number as written', async () =
 
 test('an entry without a diff or a name falls back gracefully', async () => {
   worker.use(
-    getSiteAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
+    getSiteAuditListMockHandler(
+      page([
         entry({
           id: testId(3),
           actor: { name: null, kind: 'api_token', id: testId(7) },
@@ -642,17 +418,10 @@ test('an entry without a diff or a name falls back gracefully', async () => {
         entry({ id: testId(6), actor: { id: null, name: null, kind: 'api_token' } }),
         entry({ id: testId(7), actor: { id: null, name: null, kind: 'user' } }),
         entry({ id: testId(8), actor: { kind: 'api_token', id: testId(12), name: 'CI deploy' } }),
-      ],
-    }),
+      ]),
+    ),
   )
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={vi.fn<() => void>()}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection()
 
   await expect.element(screen.getByText(`API token #${testId(7)}`)).toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'System' })).toBeInTheDocument()
@@ -672,24 +441,9 @@ test('an entry without a diff or a name falls back gracefully', async () => {
 })
 
 test('the action filter finds an action by its words or by its code, and filters by the code', async () => {
-  worker.use(
-    getSiteAuditListMockHandler({
-      items: [entry()],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
+  worker.use(getSiteAuditListMockHandler(page([entry()])))
   const onFilterChange = vi.fn<(filter: AuditFilter) => void>()
-  const { screen } = await renderWithRouter(
-    <AuditLogSection
-      workspaceId={WORKSPACE_ID}
-      onFilterChange={onFilterChange}
-      onPageChange={vi.fn<() => void>()}
-      canConfigureRetention
-    />,
-  )
+  const { screen } = await renderSection({ onFilterChange })
   const action = screen.getByRole('combobox', { name: 'Action' })
 
   await action.fill('role')

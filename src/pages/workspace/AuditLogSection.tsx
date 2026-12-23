@@ -1,19 +1,16 @@
 import {
   Anchor,
   Badge,
-  Box,
   Button,
   Code,
   DownloadTrigger,
   Group,
-  Modal,
   Stack,
   Text,
   VisuallyHidden,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
-import { useDisclosure } from '@mantine/hooks'
 import { IconHistory } from '@tabler/icons-react'
 import { useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useLocation } from '@tanstack/react-router'
@@ -56,6 +53,7 @@ import {
   getSiteAuditListQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
+import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
 import { useFormat, useTimeZone } from '../../hooks/useFormat.ts'
@@ -195,11 +193,11 @@ function DiffView({ diff }: { diff: Record<string, unknown> }) {
 // and client address it came from, each a value that narrows the log to its entries.
 function EntryDetails({
   entry,
-  diff,
   filter,
   onFilterChange,
-}: FilterProps & { entry: AuditEntryResource; diff: Record<string, unknown> | null }) {
+}: FilterProps & { entry: AuditEntryResource }) {
   const { t } = useTranslation()
+  const diff = entryDiff(entry)
   return (
     <Stack gap="xs">
       {diff ? <DiffView diff={diff} /> : null}
@@ -252,13 +250,7 @@ function hasDetails(entry: AuditEntryResource) {
 // under a boundary that holds the facets' first load. A filter or a page is a navigation, so the
 // rows shown stay until the next ones are in. A refusal of the log (no license, no permission)
 // shows nothing.
-function AuditEntries({
-  workspaceId,
-  filter,
-  page,
-  onFilterChange,
-  onPageChange,
-}: PageProps & { workspaceId: string }) {
+function AuditEntries(props: PageProps & { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -266,13 +258,7 @@ function AuditEntries({
       errorTitle={t(($) => $.settings.auditLog.loadError)}
       renderError={(error) => (isHidden(error) ? null : undefined)}
     >
-      <AuditTable
-        workspaceId={workspaceId}
-        filter={filter}
-        page={page}
-        onFilterChange={onFilterChange}
-        onPageChange={onPageChange}
-      />
+      <AuditTable {...props} />
     </QueryBoundary>
   )
 }
@@ -303,12 +289,7 @@ function AuditTable({
         expand: {
           canExpand: hasDetails,
           content: (entry) => (
-            <EntryDetails
-              entry={entry}
-              diff={entryDiff(entry)}
-              filter={filter}
-              onFilterChange={onFilterChange}
-            />
+            <EntryDetails entry={entry} filter={filter} onFilterChange={onFilterChange} />
           ),
         },
       }}
@@ -492,8 +473,14 @@ function RetentionForm({
 // nothing without the license.
 function RetentionControl({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
-  const [opened, { open, close }] = useDisclosure(false)
   const query = useQuery(getSiteAuditGetRetentionSuspenseQueryOptions(workspaceId))
+  const { open, modal } = useActionModal(
+    t(($) => $.settings.auditLog.retentionTitle),
+    (close) =>
+      query.data ? (
+        <RetentionForm workspaceId={workspaceId} retention={query.data} onClose={close} />
+      ) : null,
+  )
   if (!query.isSuccess) {
     return null
   }
@@ -509,11 +496,7 @@ function RetentionControl({ workspaceId }: { workspaceId: string }) {
       <Button variant="subtle" size="compact-sm" onClick={open}>
         {t(($) => $.settings.auditLog.retentionChange)}
       </Button>
-      <Modal opened={opened} onClose={close} title={t(($) => $.settings.auditLog.retentionTitle)}>
-        {opened && (
-          <RetentionForm workspaceId={workspaceId} retention={query.data} onClose={close} />
-        )}
-      </Modal>
+      {modal}
     </Group>
   )
 }
@@ -728,17 +711,15 @@ export function AuditLogSection({
   }
 
   return (
-    <Box>
-      <Stack>
-        {canConfigureRetention ? <RetentionControl workspaceId={workspaceId} /> : null}
-        <AuditEntries
-          workspaceId={workspaceId}
-          filter={filter}
-          page={page}
-          onFilterChange={onFilterChange}
-          onPageChange={onPageChange}
-        />
-      </Stack>
-    </Box>
+    <Stack>
+      {canConfigureRetention ? <RetentionControl workspaceId={workspaceId} /> : null}
+      <AuditEntries
+        workspaceId={workspaceId}
+        filter={filter}
+        page={page}
+        onFilterChange={onFilterChange}
+        onPageChange={onPageChange}
+      />
+    </Stack>
   )
 }

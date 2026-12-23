@@ -343,25 +343,8 @@ export function ApiKeysSection({
   )
 }
 
-// NewApiToken is the form of a new token, then its secret in the form's place.
-function NewApiToken({
-  workspaceId,
-  secret,
-  onCreated,
-}: {
-  workspaceId: string
-  secret: string | null
-  onCreated: (secret: string) => void
-}) {
-  const { t } = useTranslation()
-  if (secret) {
-    return <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={secret} />
-  }
-  return <TokenCreate workspaceId={workspaceId} onCreated={onCreated} />
-}
-
-// NewApiTokenModal is the form of a new API token over the page, at an address of its own
-// (ADR 0348). The secret is its own state, never the address or the history.
+// NewApiTokenModal is the form of a new API token over the page, then its secret in the form's
+// place, at an address of its own (ADR 0348). The secret is its own state, never the address or the history.
 export function NewApiTokenModal() {
   const { t } = useTranslation()
   const { workspaceId } = newRoute.useParams()
@@ -377,7 +360,13 @@ export function NewApiTokenModal() {
       pending={pending}
       sent={secret !== null}
     >
-      {() => <NewApiToken workspaceId={workspaceId} secret={secret} onCreated={setSecret} />}
+      {() =>
+        secret ? (
+          <OneTimeSecret title={t(($) => $.settings.tokens.secretNotice)} value={secret} />
+        ) : (
+          <TokenCreate workspaceId={workspaceId} onCreated={setSecret} />
+        )
+      }
     </RoutedDialog>
   )
 }
