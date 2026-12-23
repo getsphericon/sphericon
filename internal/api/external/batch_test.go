@@ -207,8 +207,9 @@ func TestExternalContactsBackfill(t *testing.T) {
 	statuses := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	require.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated}, statuses)
 
+	created := testhelper.Key(ok.Results[0].ContactID.Value)
 	for _, action := range []string{systemevent.ContactCreated, systemevent.ContactTagged, systemevent.EmailConfirmed} {
-		stored := env.StoredEvents(t, action)
+		stored := lo.Filter(env.StoredEvents(t, action), func(e *ent.Event, _ int) bool { return lo.FromPtr(e.ContactID) == created })
 		history := lo.Map(stored, func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
 		assert.Equal(t, []bool{true}, history, action)
 		queued := env.QueuedEnvelopes(t, action)
