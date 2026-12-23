@@ -3,6 +3,7 @@ package db
 import (
 	"context"
 	"database/sql"
+	"database/sql/driver"
 	"errors"
 	"fmt"
 
@@ -40,8 +41,34 @@ func openTracedSQLDB(url string) (*sql.DB, error) {
 		return nil, err
 	}
 	cfg.Tracer = newQueryTracer()
-	return stdlib.OpenDB(*cfg), nil
+	return sql.OpenDB(connector{stdlib.GetConnector(*cfg)}), nil
 }
+
+// connector is pgx's connector, whose connections tell the pool when they are closed (conn).
+type connector struct{ driver.Connector }
+
+func (c connector) Connect(ctx context.Context) (driver.Conn, error) {
+	dc, err := c.Connector.Connect(ctx)
+	if err != nil {
+		return nil, err
+	}
+	pgxConn, ok := dc.(*stdlib.Conn)
+	if !ok {
+		return nil, errors.Join(fmt.Errorf("db: pgx connected a %T, not its *stdlib.Conn", dc), dc.Close())
+	}
+	return conn{pgxConn}, nil
+}
+
+// conn is pgx's connection with the driver.Validator pgx leaves out. pgx closes the connection of a
+// query whose context ends, and database/sql keeps a connection that has no Validator: a request the
+// browser gave up on returned its closed connections to the pool, and a request beside it that drew
+// one on each of its three attempts failed with "driver: bad connection".
+type conn struct{ *stdlib.Conn }
+
+var _ driver.Validator = conn{}
+
+// IsValid reports whether the pool may keep the connection.
+func (c conn) IsValid() bool { return !c.Conn.Conn().IsClosed() }
 
 // OpenRiverDB opens the river pool: a database/sql pool of its own, capped at
 // SPHERICON_RIVER_DB_MAX_CONNS, so job workers can never starve the API's pool.
