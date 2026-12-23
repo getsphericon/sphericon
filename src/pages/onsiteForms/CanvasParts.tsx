@@ -46,13 +46,19 @@ export function BlockInput({
 
 export function CanvasLeaf({ block }: { block: FormBlock }) {
   const ref = useRef<HTMLDivElement>(null)
+  // Preact diffs each new block into the tree it drew before, which is taken down with the leaf.
   useEffect(() => {
     const mount = ref.current
-    if (!mount) {
-      return undefined
+    return () => {
+      if (mount) {
+        render(null, mount)
+      }
     }
-    render(h(FormBlockView, { block }), mount)
-    return () => render(null, mount)
+  }, [])
+  useEffect(() => {
+    if (ref.current) {
+      render(h(FormBlockView, { block }), ref.current)
+    }
   }, [block])
   // Puck handles selecting and moving blocks. The canvas controls are only visual.
   return <div ref={ref} inert />

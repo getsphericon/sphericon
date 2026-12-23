@@ -51,10 +51,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
 
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
-  const path = { workspaceId, customFieldId: id }
-  const { data } = useSuspenseQuery(
-    getSiteCustomFieldsGetSuspenseQueryOptions(path.workspaceId, path.customFieldId),
-  )
+  const { data } = useSuspenseQuery(getSiteCustomFieldsGetSuspenseQueryOptions(workspaceId, id))
   // The read field is the form's values as it is; it is typed as the values its fields edit.
   const values: CustomFieldValues = data
   const form = useAppForm({
@@ -81,11 +78,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(value: CustomFieldValues) {
-    await mutation.mutateAsync({
-      workspaceId: path.workspaceId,
-      customFieldId: path.customFieldId,
-      data: value,
-    })
+    await mutation.mutateAsync({ workspaceId, customFieldId: id, data: value })
   }
   const candidate = useSelector(form.store, (state) => state.values.type)
 
@@ -120,7 +113,7 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
               fallback={<Skeleton height={20} />}
               errorTitle={t(($) => $.alerts.customFieldUnreadCountErrorTitle)}
             >
-              <UnreadCount path={path} type={candidate} />
+              <UnreadCount workspaceId={workspaceId} customFieldId={id} type={candidate} />
             </QueryBoundary>
           )}
           <TextInput label={t(($) => $.customFields.keyLabel)} value={data.key} readOnly />
@@ -139,15 +132,17 @@ function CustomFieldEdit({ id, onClose }: { id: string; onClose: () => void }) {
 // How many Contacts hold a stored value the selected type does not read (ADR 0247): what the
 // retype leaves out of the field's tests. It is read again when the type changes.
 function UnreadCount({
-  path,
+  workspaceId,
+  customFieldId,
   type,
 }: {
-  path: { workspaceId: string; customFieldId: string }
+  workspaceId: string
+  customFieldId: string
   type: CustomFieldType
 }) {
   const { t } = useTranslation()
   const { data } = useSuspenseQuery(
-    getSiteCustomFieldsUnreadCountSuspenseQueryOptions(path.workspaceId, path.customFieldId, {
+    getSiteCustomFieldsUnreadCountSuspenseQueryOptions(workspaceId, customFieldId, {
       type,
     }),
   )

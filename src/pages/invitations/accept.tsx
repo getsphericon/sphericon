@@ -20,10 +20,7 @@ import {
   useSitePublicInvitationsAccept,
 } from '../../generated/site-orval/site-invitations/site-invitations.ts'
 import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
-import {
-  getSiteWorkspacesListSuspenseQueryOptions,
-  getSiteWorkspacesListQueryOptions,
-} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -98,7 +95,7 @@ function AcceptInvitation() {
   // page offers both ways in: set up an account, or join with the session of the account
   // that already holds the address. Probe the session to know which of the two to show. A
   // refused probe means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery({ ...getSiteWorkspacesListQueryOptions(), retry: false })
+  const session = useQuery(sessionOptions())
 
   // The Sign-up items in effect (ADR 0062), asked only of an invitee who sets up an account:
   // consent follows an existing User, so joining with a session answers none.

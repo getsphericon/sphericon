@@ -44,11 +44,7 @@ export function TrackingSection({ workspaceId, contactId }: Props) {
 
 function TrackingTable({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
-  const path = { workspaceId, contactId }
-  const consentOptions = getSiteContactConsentsGetSuspenseQueryOptions(
-    path.workspaceId,
-    path.contactId,
-  )
+  const consentOptions = getSiteContactConsentsGetSuspenseQueryOptions(workspaceId, contactId)
   const { channels } = useSuspenseQuery(consentOptions).data
   const destinations = channels.flatMap((channel) => channel.engagementTracking)
 
@@ -97,7 +93,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
             header: '',
             meta: { align: 'end' },
             cell: ({ row: { original: consent } }) => (
-              <TrackingActions consent={consent} path={path} />
+              <TrackingActions consent={consent} workspaceId={workspaceId} contactId={contactId} />
             ),
           },
         ]}
@@ -113,12 +109,10 @@ const STATE_TYPES: Record<EngagementTrackingConsent['state'], StatusType> = {
 }
 
 function TrackingActions({
-  path,
+  workspaceId,
+  contactId,
   consent,
-}: {
-  path: { workspaceId: string; contactId: string }
-  consent: EngagementTrackingConsent
-}) {
+}: Props & { consent: EngagementTrackingConsent }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -156,8 +150,7 @@ function TrackingActions({
       confirmLabel: t(($) => $.contacts.trackingRefuse),
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,
-      onConfirm: () =>
-        refuse.mutate({ workspaceId: path.workspaceId, contactId: path.contactId, data: body }),
+      onConfirm: () => refuse.mutate({ workspaceId, contactId, data: body }),
     })
 
   const denied = consent.state === 'denied'
@@ -168,8 +161,7 @@ function TrackingActions({
         <Text c="dimmed" size="sm">
           {t(($) => $.contacts.trackingOnlyThePerson)}
         </Text>
-      ) : null}
-      {denied ? null : (
+      ) : (
         <Button variant="default" size="compact-sm" loading={refuse.isPending} onClick={onRefuse}>
           {t(($) => $.contacts.trackingRefuse)}
         </Button>
@@ -180,9 +172,7 @@ function TrackingActions({
           size="compact-sm"
           disabled={denied}
           loading={grant.isPending}
-          onClick={() =>
-            grant.mutate({ workspaceId: path.workspaceId, contactId: path.contactId, data: body })
-          }
+          onClick={() => grant.mutate({ workspaceId, contactId, data: body })}
         >
           {t(($) => $.contacts.trackingGrant)}
         </Button>

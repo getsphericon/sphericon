@@ -39,8 +39,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
   const [consentOpened, { open: openConsent, close: closeConsent }] = useDisclosure(false)
-  const path = { workspaceId, contactId }
-  const consent = useQuery(getSiteContactConsentsGetQueryOptions(path.workspaceId, path.contactId))
+  const consent = useQuery(getSiteContactConsentsGetQueryOptions(workspaceId, contactId))
 
   const optOutVias = useOptOutVias()
 
@@ -101,7 +100,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         onClose={closeConsent}
         title={t(($) => $.contacts.smsRecordConsent)}
       >
-        <ConsentForm path={path} onDone={closeConsent} />
+        <ConsentForm workspaceId={workspaceId} contactId={contactId} onDone={closeConsent} />
       </Modal>
     </Stack>
   )
@@ -109,7 +108,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
 
 // ConsentForm records the evidence of a consent collected elsewhere, each part as typed: the server
 // trims it and refuses a part left blank (ADR 0206).
-function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
+function ConsentForm({ workspaceId, contactId, onDone }: Props & { onDone: () => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -137,11 +136,7 @@ function ConsentForm({ path, onDone }: { path: Props; onDone: () => void }) {
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: ConsentEvidence) {
-    await confirm.mutateAsync({
-      workspaceId: path.workspaceId,
-      contactId: path.contactId,
-      data: body,
-    })
+    await confirm.mutateAsync({ workspaceId, contactId, data: body })
   }
 
   return (

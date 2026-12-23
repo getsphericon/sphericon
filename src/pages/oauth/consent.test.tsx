@@ -18,6 +18,7 @@ import {
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -206,10 +207,7 @@ test('offers and sends only the scopes the role in the chosen workspace may gran
     }),
     http.post<PathParams, SiteOAuthApprovalInput>(
       getSiteOAuthApproveUrl(),
-      async ({ request: req }) => {
-        decisions.push(await req.json())
-        return HttpResponse.json({ redirectUrl: '#done' })
-      },
+      recording(decisions, { redirectUrl: '#done' }),
     ),
   )
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -289,6 +287,28 @@ test('denying never carries the setup opt-in', async () => {
   await expect.poll(() => decisions).toMatchObject([{ denied: true }])
 })
 
+test('the decision targets the workspace the user picked', async () => {
+  const decisions: unknown[] = []
+  worker.use(
+    getSiteWorkspacesListMockHandler([
+      workspacePayload({ id: '1', name: 'Acme', postalAddress: null }),
+      workspacePayload({ id: '102', name: 'Beta', postalAddress: null }),
+    ]),
+    describeHandler([]),
+    http.post<PathParams, SiteOAuthApprovalInput>(
+      getSiteOAuthApproveUrl(),
+      recording(decisions, { redirectUrl: '#done' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await screen.getByRole('combobox', { name: 'Workspace' }).click()
+  await screen.getByRole('option', { name: 'Beta' }).click()
+  await screen.getByRole('button', { name: 'Allow access' }).click()
+
+  await expect.poll(() => decisions).toMatchObject([{ workspaceId: '102' }])
+})
+
 test("warns beside contacts:read that Contacts' personal data reaches the agent", async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspace]), describeHandler([]))
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
@@ -324,17 +344,11 @@ test.each(['Allow access', 'Deny'])(
       describeHandler([]),
       http.post<PathParams, SiteOAuthApprovalInput>(
         getSiteOAuthApproveUrl(),
-        async ({ request: req }) => {
-          decisions.push(await req.json())
-          return HttpResponse.json({ redirectUrl: '#done' })
-        },
+        recording(decisions, { redirectUrl: '#done' }),
       ),
       http.post<PathParams, SiteOAuthDenialInput>(
         getSiteOAuthDenialsCreateUrl(),
-        async ({ request: req }) => {
-          decisions.push(await req.json())
-          return HttpResponse.json({ redirectUrl: '#done' })
-        },
+        recording(decisions, { redirectUrl: '#done' }),
       ),
     )
     const { screen } = await renderWithRouter(<OAuthConsent request={request} />)

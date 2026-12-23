@@ -5,6 +5,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
+import { union } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
 import { ContactCell } from '../../components/ContactCell.tsx'
@@ -22,11 +23,7 @@ import {
   ChannelState as zChannelState,
   ChannelStateChannel as zChannelStateChannel,
 } from '../../generated/site-orval/forms.ts'
-import type {
-  ChannelState,
-  ChannelStateChannel,
-  SiteContactListItem,
-} from '../../generated/site-orval/models.ts'
+import type { ChannelStateChannel, SiteContactListItem } from '../../generated/site-orval/models.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
@@ -65,7 +62,7 @@ function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: stri
     <DataGrid.SelectFilter
       column="tags"
       searchable
-      data={[...new Set([...picked, ...names])]}
+      data={union(picked, names)}
       popoverProps={{
         onChange: (next) => {
           if (next) {
@@ -144,19 +141,14 @@ function LeftTopicFilter({ workspaceId, picked }: { workspaceId: string; picked:
 // ChannelStates is a Contact's state on every Channel as a row of the Channels' icons, each in its
 // place and in its state's color, a Channel without a destination dimmed. The Channel and the state
 // name the icon, in its tooltip and, hidden, in the text: a color alone says no state.
-function ChannelStates({
-  record,
-  label,
-}: {
-  record: SiteContactListItem
-  label: (channel: ChannelStateChannel, state: ChannelState) => string
-}) {
+function ChannelStates({ record }: { record: SiteContactListItem }) {
+  const { t } = useTranslation()
   return (
     <Group gap={4} wrap="nowrap">
       {zChannelStateChannel.options.map((channel) => {
         const state = record[`${channel}State`]
         const Glyph = channelIcons[channel]
-        const name = label(channel, state)
+        const name = `${t(($) => $.broadcasts.channels[channel])}: ${t(($) => $.channelStates[state])}`
         return (
           <Tooltip key={channel} label={name}>
             <ThemeIcon
@@ -185,10 +177,9 @@ export function ContactsListPage() {
   // Importing a file is offered only with contacts:import (the API refuses everyone else).
   const { data: workspace } = useQuery(workspaceOptions(workspaceId))
   const contactActions = useContactActions(workspaceId)
-  const stateLabel = (state: ChannelState) => t(($) => $.channelStates[state])
   const stateOptions = zChannelState.options.map((state) => ({
     value: state,
-    label: stateLabel(state),
+    label: t(($) => $.channelStates[state]),
   }))
 
   return (
@@ -269,9 +260,9 @@ export function ContactsListPage() {
         // line, and the Channels column shows every state.
         columnVisibility={{
           tags: false,
-          emailState: false,
-          smsState: false,
-          telegramState: false,
+          ...Object.fromEntries(
+            zChannelStateChannel.options.map((channel) => [`${channel}State`, false]),
+          ),
           leftTopic: false,
         }}
         rowClick={{ link: (record) => contactProfile(workspaceId, record.id) }}
@@ -312,14 +303,7 @@ export function ContactsListPage() {
           {
             id: 'channels',
             header: t(($) => $.contacts.channelsTitle),
-            cell: ({ row: { original: record } }) => (
-              <ChannelStates
-                record={record}
-                label={(channel, state) =>
-                  `${t(($) => $.broadcasts.channels[channel])}: ${stateLabel(state)}`
-                }
-              />
-            ),
+            cell: ({ row: { original: record } }) => <ChannelStates record={record} />,
           },
           {
             accessorKey: 'createdAt',

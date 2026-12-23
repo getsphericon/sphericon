@@ -1,5 +1,4 @@
-import { Badge, Button, EmptyState, Menu, Stack } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { Badge, EmptyState, Menu, Stack } from '@mantine/core'
 import { IconPencil } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { functionalUpdate } from '@tanstack/react-table'
@@ -13,9 +12,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
-import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { useTableSearch } from '../../components/useTableSearch.tsx'
-import type { SiteCustomFieldResource } from '../../generated/site-orval/models.ts'
 import { getSiteCustomFieldsListSuspenseQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 import { Route as customFieldsRoute } from '../../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { can } from '../../utils/permissions.ts'
@@ -68,9 +65,9 @@ function CustomFieldsTable({
   onClearSearch: () => void
 }) {
   const { t } = useTranslation()
-  const records = useSuspenseQuery(getSiteCustomFieldsListSuspenseQueryOptions(workspaceId)).data
-    .items
-  const [editing, setEditing] = useState<SiteCustomFieldResource | null>(null)
+  const listOptions = getSiteCustomFieldsListSuspenseQueryOptions(workspaceId)
+  const records = useSuspenseQuery(listOptions).data.items
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   return (
     <>
@@ -83,31 +80,24 @@ function CustomFieldsTable({
           globalFilter: text.value,
           onGlobalFilterChange: (update) => text.change(functionalUpdate(update, text.value)),
         }}
+        refreshQueryKey={listOptions.queryKey}
+        searchPlaceholder={t(($) => $.table.searchField)}
+        noMatch={{ active: records.length > 0 && text.value !== '', onClear: onClearSearch }}
         emptyState={
-          records.length === 0 ? (
-            <EmptyState
-              title={t(($) => $.customFields.noRecords)}
-              description={t(($) => $.customFields.emptyState)}
-            />
-          ) : (
-            <EmptyState title={t(($) => $.table.noSearchResults)}>
-              <EmptyState.Actions>
-                <Button variant="default" onClick={onClearSearch}>
-                  {t(($) => $.table.clearFilter)}
-                </Button>
-              </EmptyState.Actions>
-            </EmptyState>
-          )
+          <EmptyState
+            title={t(($) => $.customFields.noRecords)}
+            description={t(($) => $.customFields.emptyState)}
+          />
         }
         // A Custom field is edited in its modal; a member who cannot manage it has nothing to open.
-        rowClick={canManage ? { open: (record) => setEditing(record) } : 'none'}
+        rowClick={canManage ? { open: (record) => setEditingId(record.id) } : 'none'}
         columns={[
           {
             accessorKey: 'name',
             header: t(($) => $.customFields.nameLabel),
             cell: ({ row: { original: record } }) =>
               canManage ? (
-                <RowButton onClick={() => setEditing(record)}>{record.name}</RowButton>
+                <RowButton onClick={() => setEditingId(record.id)}>{record.name}</RowButton>
               ) : (
                 record.name
               ),
@@ -130,7 +120,7 @@ function CustomFieldsTable({
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<Icon icon={IconPencil} />}
-                    onClick={() => setEditing(record)}
+                    onClick={() => setEditingId(record.id)}
                   >
                     {t(($) => $.actions.edit)}
                   </Menu.Item>
@@ -138,17 +128,8 @@ function CustomFieldsTable({
               ) : null,
           },
         ]}
-      >
-        <DataGrid.Toolbar>
-          <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchField)} />
-          <div data-toolbar-spacer />
-          <TableRefresh
-            queryKey={getSiteCustomFieldsListSuspenseQueryOptions(workspaceId).queryKey}
-            size="grid-toolbar"
-          />
-        </DataGrid.Toolbar>
-      </DataTable>
-      <CustomFieldEditModal id={editing?.id ?? null} onClose={() => setEditing(null)} />
+      />
+      <CustomFieldEditModal id={editingId} onClose={() => setEditingId(null)} />
     </>
   )
 }

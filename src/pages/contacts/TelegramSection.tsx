@@ -39,6 +39,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
   const integrations = useQuery(getSiteIntegrationsListQueryOptions(workspaceId))
   const bots = (integrations.data ?? []).filter((i) => i.channel === 'telegram' && i.enabled)
   const chats = bindings.data ?? []
+  const onlyBot = bots.length === 1 ? bots[0] : undefined
   const consent = useQuery(getSiteContactConsentsGetQueryOptions(workspaceId, contactId))
   const telegram = channelConsent(consent.data, 'telegram')
   const history = telegram?.history ?? []
@@ -68,11 +69,11 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
     <Stack>
       <PageHeader order={2} title={t(($) => $.contacts.telegramTitle)}>
         <Group gap="xs">
-          {bots.length === 1 ? (
+          {onlyBot ? (
             <Button
               variant="default"
               loading={issue.isPending}
-              onClick={() => copyLink(bots[0]?.id ?? '')}
+              onClick={() => copyLink(onlyBot.id)}
             >
               {t(($) => $.contacts.telegramCopyLink)}
             </Button>
