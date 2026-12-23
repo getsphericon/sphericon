@@ -1,4 +1,3 @@
-import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
@@ -15,6 +14,7 @@ import type {
 } from './generated/collect/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
 import { read, write } from './storage.ts'
+import { readVisitorCookie, removeVisitorCookie, writeVisitorCookie } from './visitorCookie.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
@@ -120,10 +120,6 @@ function findConfigInQueue(commands: QueueCommand[]): TrackerConfig | null {
   return null
 }
 
-function visitorCookieName(collectKey: string): string {
-  return `sph_vid_${collectKey}`
-}
-
 function eventQueueKey(collectKey: string): string {
   return `sph_q_${collectKey}`
 }
@@ -131,13 +127,13 @@ function eventQueueKey(collectKey: string): string {
 // newVisitorId starts a visitor of its own on this browser: a fresh id in the cookie.
 function newVisitorId(collectKey: string): string {
   const created = uuid()
-  Cookies.set(visitorCookieName(collectKey), created, { path: '/', expires: 365, sameSite: 'Lax' })
+  writeVisitorCookie(collectKey, created)
 
   return created
 }
 
 function getOrCreateVisitorId(collectKey: string): string {
-  const existing = Cookies.get(visitorCookieName(collectKey))
+  const existing = readVisitorCookie(collectKey)
 
   if (existing) {
     return existing
@@ -298,7 +294,7 @@ function applySiteChoice(state: TrackerConsent): void {
     resetOnResume = true
     removeLinkIdentityParam()
     if (trackerConfig) {
-      Cookies.remove(visitorCookieName(trackerConfig.collectKey), { path: '/' })
+      removeVisitorCookie(trackerConfig.collectKey)
       discardStoredEvents = !removeStoredEvents(eventQueueKey(trackerConfig.collectKey))
       clearGrantedFormHistory(trackerConfig.collectKey)
     }
