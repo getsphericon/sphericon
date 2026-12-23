@@ -1,6 +1,5 @@
 import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
-import { assign, createActor, createMachine, fromPromise } from 'xstate'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
 import { collectClient, submitEvents } from './collectClient.ts'
@@ -19,7 +18,7 @@ import { read, write } from './storage.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
-// The offline queue is sent whole in one request, so it holds at most what one request may carry.
+// The offline queue holds at most the Events one request may carry.
 const QUEUE_LIMIT = CollectEventsMaxItems
 
 // SSR guard: the package is imported on the server (Next/Remix/TanStack Start).
@@ -73,6 +72,9 @@ interface Runtime {
   visitorId: string
   requests: AbortController
   queueKey: string
+  /** The Events the collector has not settled, oldest first. */
+  pendingEvents: CollectEventInput[]
+  sending: boolean
 }
 
 declare global {
@@ -165,119 +167,32 @@ function cancelScheduledFlush(): void {
   flushPending = false
 }
 
-interface DeliveryContext {
-  runtime: Runtime | null
-  pendingEvents: CollectEventInput[]
-  batch: CollectEventInput[]
+function persistQueue({ queueKey, pendingEvents }: Runtime): void {
+  // When storage is full or blocked, the in-memory queue still retries.
+  write(() => localStorage, queueKey, pendingEvents)
 }
 
-type DeliveryEvent =
-  | { type: 'initialize'; runtime: Runtime; events: CollectEventInput[] }
-  | { type: 'track'; event: CollectEventInput }
-  | { type: 'reset'; visitorId: string }
-  | { type: 'flush' }
-
-interface Submission {
-  client: CollectClient
-  events: CollectEventInput[]
+// One batch is out at a time (ADR 0046). An Event tracked meanwhile joins the queue and waits for the
+// next one, and only the Events the collector settled leave the queue.
+async function sendBatch(runtime: Runtime): Promise<void> {
+  if (runtime.sending || runtime.pendingEvents.length === 0) {
+    return
+  }
+  const { signal } = runtime.requests
+  runtime.sending = true
+  const settled = await submitEvents(runtime.client, runtime.pendingEvents, signal)
+  runtime.sending = false
+  // A paused runtime has handed its queue over.
+  if (settled.length === 0 || signal.aborted) {
+    return
+  }
+  runtime.pendingEvents = runtime.pendingEvents.filter((event) => !settled.includes(event))
+  persistQueue(runtime)
+  flushSoon()
 }
 
-const deliveryTypes: { context?: DeliveryContext; events?: DeliveryEvent } = {}
-
-// Use the machine's built-in provider so the standalone tracker ships only the
-// XState features used by delivery.
-const deliveryMachine = createMachine({
-  types: deliveryTypes,
-  id: 'analyticsDelivery',
-  initial: 'uninitialized',
-  context: { runtime: null, pendingEvents: [], batch: [] },
-  states: {
-    uninitialized: {
-      on: {
-        initialize: {
-          target: 'running',
-          actions: assign(({ event }) => ({ runtime: event.runtime, pendingEvents: event.events })),
-        },
-      },
-    },
-    running: {
-      initial: 'idle',
-      on: {
-        // Targetless: appending never exits sending or restarts its invoked submission.
-        track: {
-          actions: [
-            assign(({ context, event }) => ({
-              pendingEvents: [...context.pendingEvents, event.event].slice(-QUEUE_LIMIT),
-            })),
-            'persistQueue',
-            'scheduleFlush',
-          ],
-        },
-        // Targetless as well: events queued before it keep the visitor they were made for.
-        reset: {
-          actions: assign(({ context, event }) => ({
-            runtime: context.runtime && { ...context.runtime, visitorId: event.visitorId },
-          })),
-        },
-      },
-      states: {
-        idle: {
-          on: {
-            flush: {
-              guard: ({ context }) => context.pendingEvents.length > 0,
-              target: 'sending',
-              actions: assign(({ context }) => ({ batch: [...context.pendingEvents] })),
-            },
-          },
-        },
-        sending: {
-          on: { flush: {} },
-          invoke: {
-            src: 'submitBatch',
-            input: ({ context }) => {
-              if (!context.runtime) {
-                throw new Error('analytics delivery has no initialized runtime')
-              }
-              return { client: context.runtime.client, events: context.batch }
-            },
-            onDone: [
-              {
-                // Final refusals intentionally discard this batch, unlike an unconfirmed result.
-                guard: ({ event }) => event.output,
-                target: 'idle',
-                actions: ['settleBatch', 'persistQueue', 'scheduleFlush'],
-              },
-              { target: 'idle', actions: 'releaseBatch' },
-            ],
-            onError: { target: 'idle', actions: 'releaseBatch' },
-          },
-        },
-      },
-    },
-  },
-}).provide({
-  actors: {
-    submitBatch: fromPromise<boolean, Submission>(async ({ input, signal }) => {
-      return submitEvents(input.client, { events: input.events }, signal)
-    }),
-  },
-  actions: {
-    settleBatch: assign(({ context }) => ({
-      pendingEvents: context.pendingEvents.filter((event) => !context.batch.includes(event)),
-      batch: [],
-    })),
-    releaseBatch: assign({ batch: () => [] }),
-    persistQueue: ({ context }) => {
-      if (context.runtime) {
-        // When storage is full or blocked, the in-memory queue still retries.
-        write(() => localStorage, context.runtime.queueKey, context.pendingEvents)
-      }
-    },
-    scheduleFlush: flushSoon,
-  },
-})
-
-let delivery = createActor(deliveryMachine).start()
+// The page's runtime while the tracker may send, null before it starts and while it is paused.
+let activeRuntime: Runtime | null = null
 let trackerConfig: TrackerConfig | null = null
 let siteChoice: TrackerConsent | undefined
 let previewPage = false
@@ -320,16 +235,14 @@ export function onTrackerConsentChange(callback: (state: TrackerConsent) => void
 }
 
 function pauseDelivery(): void {
-  const { runtime, pendingEvents } = delivery.getSnapshot().context
-  if (!runtime) {
+  if (!activeRuntime) {
     return
   }
-  suspendedEvents = pendingEvents
+  suspendedEvents = activeRuntime.pendingEvents
   cancelScheduledFlush()
   stopLinkInteraction?.()
-  delivery.stop()
-  runtime.requests.abort()
-  delivery = createActor(deliveryMachine).start()
+  activeRuntime.requests.abort()
+  activeRuntime = null
 }
 
 function applySiteChoice(state: TrackerConsent): void {
@@ -413,28 +326,28 @@ function resumeDelivery(): Runtime | null {
   if (!trackerConfig || !hasLiveGrant()) {
     return null
   }
-  const current = delivery.getSnapshot().context.runtime
-  if (current) {
-    return current
+  if (activeRuntime) {
+    return activeRuntime
   }
   const { collectKey } = trackerConfig
   const queueKey = eventQueueKey(collectKey)
-  const runtime = {
+  const runtime: Runtime = {
     client: collectClient(trackerConfig),
     visitorId: resetOnResume ? newVisitorId(collectKey) : getOrCreateVisitorId(collectKey),
     queueKey,
     requests: new AbortController(),
+    pendingEvents: discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey)),
+    sending: false,
   }
   if (resetOnResume) {
     resetOnResume = false
     removeLinkIdentityParam()
   }
-  const events = discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey))
   suspendedEvents = undefined
   if (discardStoredEvents) {
     discardStoredEvents = !removeStoredEvents(queueKey)
   }
-  delivery.send({ type: 'initialize', runtime, events })
+  activeRuntime = runtime
   flushSoon()
   presentLinkIdentityOnInteraction()
   return runtime
@@ -464,8 +377,8 @@ export async function subscribeToPush(): Promise<'unavailable'> {
 }
 
 function requestFlush(): void {
-  if (Date.now() < policyExpiresAt) {
-    delivery.send({ type: 'flush' })
+  if (activeRuntime && Date.now() < policyExpiresAt) {
+    void sendBatch(activeRuntime)
   }
 }
 
@@ -664,7 +577,7 @@ function presentLinkIdentityOnInteraction(): void {
       return
     }
     stopLinkInteraction?.()
-    const runtime = delivery.getSnapshot().context.runtime
+    const runtime = activeRuntime
     const token = linkIdentityToken
     linkIdentityToken = null
     if (!runtime || !token) {
@@ -758,7 +671,8 @@ export function reset(): void {
   }
   const runtime = resumeDelivery()
   if (runtime) {
-    delivery.send({ type: 'reset', visitorId: newVisitorId(trackerConfig.collectKey) })
+    // The Events queued before it keep the Visitor they were made for.
+    runtime.visitorId = newVisitorId(trackerConfig.collectKey)
     configObserver?.refreshAudience()
   } else {
     resetOnResume = true
@@ -774,7 +688,7 @@ export function reset(): void {
  * the Workspace has no enabled default Telegram bot, or the call failed.
  */
 export async function telegramStartLink(): Promise<string | null> {
-  const runtime = delivery.getSnapshot().context.runtime
+  const runtime = activeRuntime
   if (!runtime || Date.now() >= policyExpiresAt) {
     return null
   }
@@ -815,16 +729,16 @@ export function track(action: string, properties?: EventProperties): void {
   }
 
   configObserver?.track(action)
-  delivery.send({
-    type: 'track',
-    event: {
-      visitorId: runtime.visitorId,
-      action,
-      properties: properties ?? null,
-      occurredAt: new Date().toISOString(),
-      clientEventId: uuid(),
-    },
-  })
+  const event: CollectEventInput = {
+    visitorId: runtime.visitorId,
+    action,
+    properties: properties ?? null,
+    occurredAt: new Date().toISOString(),
+    clientEventId: uuid(),
+  }
+  runtime.pendingEvents = [...runtime.pendingEvents, event].slice(-QUEUE_LIMIT)
+  persistQueue(runtime)
+  flushSoon()
 }
 
 /**

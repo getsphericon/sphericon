@@ -83,7 +83,6 @@ minimumReleaseAgeExclude:
   - '@tanstack/router-generator@1.169.0'
   - '@tanstack/router-plugin@1.170.0'
   - '@tanstack/eslint-plugin-query@5.108.6'
-  - xstate@5.33.5
   - '@simplewebauthn/browser@14.2.0'
   - '@typespec/compiler@1.19.0'
   - '@typespec/http@1.19.0'

@@ -130,7 +130,6 @@ export default defineConfig({
       '@sphericon/analytics > preact/jsx-runtime',
       '@sphericon/analytics > preact/jsx-dev-runtime',
       '@sphericon/analytics > uuid',
-      '@sphericon/analytics > xstate',
       '@tanstack/react-form',
       '@tanstack/react-table',
       '@tiptap/core',
