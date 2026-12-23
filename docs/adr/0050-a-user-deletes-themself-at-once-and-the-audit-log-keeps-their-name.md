@@ -6,6 +6,9 @@ status: accepted
 
 > **Amended by [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]]:** removing another member is a Deactivation that keeps the
 > Membership; Leaving and User deletion still delete it, User deletion the deactivated ones too.
+>
+> **Amended by [[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]:** the
+> pending Invitations a User sent end with their deletion.
 
 A User could not leave a Workspace or delete themself: only an Owner removed a Membership, and the
 only deleted Users were Unverified ones. A person has to be able to take themself out of the

@@ -51,7 +51,9 @@ func (h *Handlers) SiteInvitationsCreate(ctx context.Context, req *siteapi.SiteC
 func (h *Handlers) SiteInvitationsResend(ctx context.Context, params siteapi.SiteInvitationsResendParams) (*siteapi.SiteIssuedInvitation, error) {
 	s := workspaceScope(ctx)
 	a := auth.GetSiteAuth(ctx)
-	issued, err := h.Invitations.Resend(ctx, s, h.actor(ctx), resources.EntityKey(params.InvitationID))
+	in := inputs.InvitationResend(params)
+	in.InvitedBy = a.User.ID
+	issued, err := h.Invitations.Resend(ctx, s, h.actor(ctx), in)
 	if err != nil {
 		return nil, err
 	}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -14,7 +15,7 @@ import (
 )
 
 // ErrInvalidToken is the refusal of a presented token that is malformed, unknown, of a Workspace that is not live,
-// revoked, expired, or its secret does not match: an unauthenticated request.
+// revoked, expired, of a Deactivated member, or its secret does not match: an unauthenticated request.
 var ErrInvalidToken = validation.Unauthorized("apitokens: invalid token", i18n.ErrorsTokenInvalid)
 
 // Authenticated is a token Authenticate accepted: its row, with its Membership (its User and
@@ -58,6 +59,9 @@ func (m *Module) Authenticate(ctx context.Context, presented string) (Authentica
 	ms := token.Edges.Membership
 	if ms == nil {
 		return Authenticated{Token: token, Actor: events.APITokenActor(tok)}, nil
+	}
+	if access.IsDeactivated(ms) {
+		return Authenticated{}, ErrInvalidToken
 	}
 	if err := m.admit.AdmitMembership(ctx, ms, now); err != nil {
 		return Authenticated{}, err

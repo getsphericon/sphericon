@@ -45,7 +45,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 
-# Pending invitation sent by Alice (an admin of Acme): it outlives her User deletion (ADR 0050).
+# Pending invitation sent by Alice (an admin of Acme): it ends when she may no longer invite (ADR 0354).
 - id: 902 # fixture: InvitationSentByAlice
   workspace_id: 1
   email: invited-by-alice@acme.test

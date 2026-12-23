@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -35,6 +36,7 @@ type UseCase struct {
 	users       *users.Module
 	removal     *usersunchecked.Module
 	memberships *memberships.Module
+	invitations *invitations.Module
 	joinLinks   *joinlinks.Module
 	leave       *membershipsunchecked.Module
 	links       *users.Links
@@ -49,6 +51,7 @@ type UseCase struct {
 type DeletionOwners struct {
 	Users         *users.Module
 	Memberships   *memberships.Module
+	Invitations   *invitations.Module
 	JoinLinks     *joinlinks.Module
 	Links         *users.Links
 	SecondFactors *secondfactors.Module
@@ -65,6 +68,7 @@ func New(bus *events.Bus, owners DeletionOwners, budget login.Throttle, password
 		users:       owners.Users,
 		removal:     usersunchecked.New(owners.Users, bus),
 		memberships: owners.Memberships,
+		invitations: owners.Invitations,
 		joinLinks:   owners.JoinLinks,
 		leave:       membershipsunchecked.New(owners.Memberships, bus),
 		links:       owners.Links,
@@ -190,12 +194,17 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if slices.Contains(owned.SoleOwned, m.WorkspaceID) {
 			err = uc.leave.LeaveDoomedWorkspaceIn(ctx, ts, userID)
 		} else {
-			// The Join link they made ends with their Membership (ADR 0325).
-			if err = uc.memberships.LeaveIn(ctx, ts, userID); err == nil {
-				err = uc.joinLinks.EndOfCreatorIn(ctx, ts, userID)
-			}
+			err = uc.memberships.LeaveIn(ctx, ts, userID)
 		}
 		if err != nil {
+			return err
+		}
+		// The Invitations and the Join link they made end with their Membership (ADR 0354), in a
+		// Workspace in its deletion window too: it may be restored.
+		if err := uc.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
+			return err
+		}
+		if err := uc.joinLinks.EndOfCreatorIn(ctx, ts, userID); err != nil {
 			return err
 		}
 	}

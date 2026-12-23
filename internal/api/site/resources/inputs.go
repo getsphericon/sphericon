@@ -722,6 +722,10 @@ type Inputs interface {
 	// The inviting User is the session's, not the request's: the handler sets it.
 	// goverter:ignore InvitedBy
 	InvitationCreate(source *siteapi.SiteCreateInvitationInput) invitations.InviteInput
+	// Who resends comes from the session, which the handler assigns.
+	// goverter:map InvitationID ID
+	// goverter:ignore InvitedBy
+	InvitationResend(source siteapi.SiteInvitationsResendParams) invitations.ResendInput
 	// The Membership changed is the path's, not the request's: the handler sets it.
 	// goverter:ignore ID
 	MembershipRoleChange(source *siteapi.SiteUpdateMembershipInput) memberships.ChangeRoleInput

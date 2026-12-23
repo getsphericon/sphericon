@@ -51630,7 +51630,7 @@
           },
           "hasJoinLink": {
             "type": "boolean",
-            "description": "Whether the member made the Workspace's standing Join link, which ends when they are Deactivated or removed (ADR 0325)"
+            "description": "Whether the member made the Workspace's standing Join link, which ends when they may no longer invite (ADR 0354)"
           }
         },
         "description": "A Membership — the join granting a User access to the workspace with a Role"

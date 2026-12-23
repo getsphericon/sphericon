@@ -2088,7 +2088,8 @@ _Avoid_: Quit, unjoin, self-removal (what an Owner or Admin does to another memb
 **Deactivation**:
 What an Owner or Admin does to remove another member from a Workspace (ADR 0318): the Membership
 stays, marked deactivated, and the member loses access at once, with their Personal tokens and
-Agent connections in the Workspace. The only Owner is never deactivated, and only a Role holding
+Agent connections in the Workspace, and with the pending Invitations and the Join link they made
+(ADR 0354). The only Owner is never deactivated, and only a Role holding
 `owners:manage` deactivates an Owner.
 _Avoid_: Removal, kick, ban, suspension (that is a Workspace's)
 
@@ -2107,8 +2108,8 @@ _Avoid_: Restore, unban, re-invite
 **User deletion**:
 A User's own immediate and irreversible removal of themself: their Memberships (deactivated ones included), Linked
 identities, Second factor, Recovery codes and Passkeys go, every session ends, and the address can sign up
-again as a new User. Refused while the User is the only Owner of any Workspace. Invitations the
-User sent stay valid without a sender; Audit entries that name the User keep the id and the name
+again as a new User. Refused while the User is the only Owner of any Workspace. The pending
+Invitations the User sent end (ADR 0354); Audit entries that name the User keep the id and the name
 snapshot, and no entry or accepted Invitation keeps their address. It first erases every Internal
 Contact of the User, with its Events, as an ordinary Erasure (ADR 0231).
 _Avoid_: Account deletion, closing an account, deactivation, Erasure (that is a Contact's)
@@ -2155,7 +2156,7 @@ _Avoid_: Auto-join, domain capture, domain-based signup
 One shared link of a Workspace that admits anyone who follows it as a `member` (ADR 0317), unlike
 an Invitation, which names one address. A Workspace has none until a member who manages the team
 creates it, and at most one at a time; it ends 30 days after it is created, or sooner when it is
-revoked or replaced, or when its creator is Deactivated or removed (ADR 0325). A person joins once their address is a Verified email, and the Membership's
+revoked or replaced, or when its creator may no longer invite: Deactivated, gone or given a Role without that right (ADR 0354). A person joins once their address is a Verified email, and the Membership's
 source is `link`; its creator gets a Notice of each join, if they ticked it when creating it. It
 admits no Deactivated member, opens a closed sign-up behind the bot check, and proves no address.
 _Avoid_: Invite link, invitation link (the link of one Invitation), share link, team link

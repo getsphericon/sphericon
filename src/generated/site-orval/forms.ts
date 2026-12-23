@@ -9947,7 +9947,7 @@ export const SiteMembershipResource = zod.object({
   "source": SiteMembershipSource.describe('How the member got in'),
   "createdAt": Timestamp.describe('When the member joined'),
   "deactivatedAt": zod.union([Timestamp,zod.null()]).describe('When an Owner or Admin deactivated the member (ADR 0318); null for a member with access'),
-  "hasJoinLink": zod.boolean().describe('Whether the member made the Workspace\'s standing Join link, which ends when they are Deactivated or removed (ADR 0325)')
+  "hasJoinLink": zod.boolean().describe('Whether the member made the Workspace\'s standing Join link, which ends when they may no longer invite (ADR 0354)')
 }).describe('A Membership — the join granting a User access to the workspace with a Role');
 
 export type SiteMembershipResource = zod.input<typeof SiteMembershipResource>;

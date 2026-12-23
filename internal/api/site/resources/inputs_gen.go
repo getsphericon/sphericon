@@ -1244,6 +1244,12 @@ func (c *InputsImpl) InvitationCreate(source *site.SiteCreateInvitationInput) in
 	}
 	return invitationsInviteInput
 }
+func (c *InputsImpl) InvitationResend(source site.SiteInvitationsResendParams) invitations.ResendInput {
+	var invitationsResendInput invitations.ResendInput
+	invitationsResendInput.ID = EntityKey(source.InvitationID)
+	// invitationsResendInput.InvitedBy: ignore
+	return invitationsResendInput
+}
 func (c *InputsImpl) JoinLinkCreate(source *site.SiteCreateJoinLinkInput) joinlinks.CreateInput {
 	var joinlinksCreateInput joinlinks.CreateInput
 	if source != nil {

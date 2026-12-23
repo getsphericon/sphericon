@@ -284,28 +284,6 @@ func TestADeletedAddressSignsUpAgainWhereSignupIsOpen(t *testing.T) {
 	assert.NotEqual(t, int64(fixtures.MemberMaryID), again.ID, "a new User, not the old one")
 }
 
-func TestAnInvitationSentByTheDeletedUserStaysValidWithoutASenderAndCanBeRevoked(t *testing.T) {
-	env := testhelper.Setup(t)
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.AdminAliceEmail), &deleteUserInput{
-		Email: fixtures.AdminAliceEmail, CurrentPassword: siteapi.NewOptString(fixtures.AdminAlicePassword),
-	})
-	require.NoError(t, err)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	items, err := john.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	sent, found := lo.Find(items, func(inv siteapi.SiteInvitationResource) bool {
-		return string(inv.Email) == fixtures.InvitationSentByAliceEmail
-	})
-	require.True(t, found)
-	assert.True(t, sent.InvitedByEmail.Null, "no sender is shown")
-
-	err = john.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: sent.ID,
-	})
-	require.NoError(t, err)
-}
-
 func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
 	env := testhelper.Setup(t)
 	staffBefore := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)

@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -291,7 +292,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	// test writes: the role change while the run goes on is the operation under test: the run must end cancelled
-	_, err := testhelper.Module[*memberships.Module](env).ChangeRole(ctx, acme,
+	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, acme,
 		memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{Role: memberrole.Owner}},
 		memberships.ChangeRoleInput{ID: fixtures.AcmeAdminMembershipID, Role: memberrole.Member})
 	require.NoError(t, err)
@@ -316,7 +317,7 @@ func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	// test writes: the Member leaving while the run goes on is the operation under test: the run must end cancelled
-	require.NoError(t, testhelper.Module[*memberships.Module](env).Leave(ctx, acme, fixtures.AdminAliceID))
+	require.NoError(t, testhelper.Module[*teammembers.UseCase](env).Leave(ctx, acme, fixtures.AdminAliceID))
 
 	out := imports.Work(ctx, acme, contactimports.WorkInput{ImportID: id, Attempt: firstTry})
 	require.NoError(t, out.Err)

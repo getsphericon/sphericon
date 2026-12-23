@@ -163,6 +163,19 @@
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
 
+# A Personal token of Lou, Deactivated in Initech (workspace 3), that was never revoked: her
+# Membership alone refuses it (ADR 0354).
+- id: 7603 # fixture: InitechLapsedLouPersonalToken
+  name: import script
+  prefix: initloupers1
+  secret_hash: '{{secretHash "initech-lapsed-lou-personal-secret-00000"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 3
+  membership_id: 1310001
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  api_version: "RAW='2026-12-10'"
+
 # Agent connections (ADR 0061): an API token of a Membership that the fixture OAuth client (id 1) was
 # approved for, named after it and expiring like an issued access token. Its refresh tokens are in
 # oauth_refresh_tokens.yml. Val's, Ada's and Mel's in Vehement, Rita's in Umbrella.

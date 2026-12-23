@@ -459,3 +459,28 @@ func TestDefaultGrantCoversTheAuthoringScopes(t *testing.T) {
 	assert.NotContains(t, got.Scopes, siteapi.GrantableScope("tokens:write"), "a connector never mints credentials")
 	assert.NotContains(t, got.Scopes, siteapi.GrantableScope("webhooks:write"), "a Webhook endpoint is a way out: a setup scope (ADR 0132)")
 }
+
+// An authorization code a member approved just before their Deactivation is worth nothing after it,
+// and a Reactivation does not bring it back (ADR 0354).
+func TestACodeOfADeactivatedMemberIsNotExchanged(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	mary := siteapi.SiteMembershipsDeactivateParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.AcmeMemberMembershipID),
+	}
+	code := consentAs(t, env, fixtures.MemberMaryEmail, approval("contacts:read", false)).Query().Get("code")
+	require.NotEmpty(t, code)
+
+	// test writes: the Deactivation between the approval and the exchange is the operation under test
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), mary)
+	require.NoError(t, err)
+	refused := exchange(t, env, tokenForm(code))
+	assert.Equal(t, http.StatusBadRequest, refused.Code)
+	assert.Contains(t, refused.Body.String(), "invalid_grant")
+
+	// test writes: the Reactivation must not bring the code back
+	_, err = owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(mary))
+	require.NoError(t, err)
+	refused = exchange(t, env, tokenForm(code))
+	assert.Equal(t, http.StatusBadRequest, refused.Code)
+}

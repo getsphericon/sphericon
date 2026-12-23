@@ -109,7 +109,8 @@ context gets a package of its own by the same test.
   - The subject is low and the operation must touch modules above it: `contacterasure` (the pending
     work of Broadcasts, Rules and Automations), `workspacedeletion` (the rows of every context),
     `unsubscriberecording` (the Broadcast's count, the Enrollment's exit) and
-    `visitoridentification` (the chats a Visitor started, in sending) (condition 1).
+    `visitoridentification` (the click token of a tracked link and the Telegram start link, two of the
+    three ways a browser is tied to a person, in sending) (condition 1).
   - Identity needs `instancestates`, the top context, for the Send cap a Workspace starts with:
     `signup` and `workspacecreation` (condition 1). (Amended by #1218: creating a Workspace is an
     operation of the Workspace view, `workspaceview`, see

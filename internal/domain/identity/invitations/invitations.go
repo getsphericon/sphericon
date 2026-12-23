@@ -234,22 +234,29 @@ func (m *Module) Invite(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	return out, nil
 }
 
+// ResendInput is the pending Invitation to renew and the User who renews it.
+type ResendInput struct {
+	ID        int64
+	InvitedBy int64
+}
+
 // Resend renews the pending Invitation id of the scoped Workspace as an invite of its address
-// does: a fresh link that ends the old one, a fresh expiry, the same Role and inviter, recorded as
-// `invitation.create` and mailed. It counts against the Workspace's daily number of invitations
+// does: a fresh link that ends the old one, a fresh expiry and the same Role, recorded as
+// `invitation.create` and mailed. It becomes the Invitation of whoever resends it, who holds the new
+// link (ADR 0354). It counts against the Workspace's daily number of invitations
 // (ErrInvitationLimit). ErrInvitationNotFound when the Invitation is not pending in the Workspace.
-func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) (Issued, error) {
+func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, in ResendInput) (Issued, error) {
 	var out Issued
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		inv, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
+		inv, err := ts.Invitation().Query().Where(invitation.ID(in.ID), invitation.AcceptedAtIsNil()).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)
 		}
 		if err := m.requireRoom(ctx, ts, 1); err != nil {
 			return err
 		}
-		issuance := issuance{module: m, actor: actor, role: inv.Role, invitedBy: lo.FromPtr(inv.InvitedBy)}
+		issuance := issuance{module: m, actor: actor, role: inv.Role, invitedBy: in.InvitedBy}
 		out, err = issuance.issue(ctx, ts, pub, lo.FromPtr(inv.Email))
 		return err
 	})
@@ -351,20 +358,48 @@ func (i issuance) issue(ctx context.Context, ts *ent.Scoped, pub events.Publishe
 // RevokeInvitation deletes a pending Invitation and records `invitation.revoke`.
 // ErrInvitationNotFound when the Invitation is not in the scoped Workspace.
 func (m *Module) RevokeInvitation(ctx context.Context, s *ent.Scoped, actor events.Actor, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		_, err := ts.Invitation().Query().Where(invitation.ID(id), invitation.AcceptedAtIsNil()).Only(ctx)
 		if err != nil {
 			return db.NotFoundAs(err, ErrInvitationNotFound)
 		}
-		if err := ts.Invitation().DeleteOneID(id).Where(invitation.AcceptedAtIsNil()).Exec(ctx); err != nil {
-			return db.NotFoundAs(err, lifecycle.ErrInvalidTransition)
+		return db.NotFoundAs(m.endIn(ctx, ts, actor, id), lifecycle.ErrInvalidTransition)
+	})
+}
+
+// EndOfInviterIn ends the Workspace's pending Invitations userID sent, on the transaction ts is bound
+// to (ADR 0354): a member who may no longer invite admits no one by a link they still hold. It records
+// `invitation.revoke` for each with the system as the actor. The change that takes the right away
+// (the teammembers and userdeletion use cases) calls it in the same transaction.
+func (m *Module) EndOfInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	ids, err := ts.Invitation().Query().
+		Where(invitation.InvitedBy(userID), invitation.AcceptedAtIsNil()).
+		Order(ent.Asc(invitation.FieldID)).
+		IDs(ctx)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		// One accepted or revoked meanwhile has ended already.
+		if err := m.endIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, id); err != nil && !ent.IsNotFound(err) {
+			return err
 		}
-		return events.RecordAudit(ctx, pub, &events.AuditEntry{
-			WorkspaceID: s.WorkspaceID(),
-			Actor:       actor,
-			Action:      events.ActionInvitationRevoke,
-			TargetType:  invitation.Label,
-			TargetID:    strconv.FormatInt(id, 10),
-		})
+	}
+	return nil
+}
+
+// endIn deletes the Invitation id while it is not accepted and records `invitation.revoke` by actor,
+// on the transaction ts is bound to; an ent NotFound error, with nothing recorded, when it is no
+// longer pending.
+func (m *Module) endIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, id int64) error {
+	if err := ts.Invitation().DeleteOneID(id).Where(invitation.AcceptedAtIsNil()).Exec(ctx); err != nil {
+		return err
+	}
+	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
+		WorkspaceID: ts.WorkspaceID(),
+		Actor:       actor,
+		Action:      events.ActionInvitationRevoke,
+		TargetType:  invitation.Label,
+		TargetID:    strconv.FormatInt(id, 10),
 	})
 }
