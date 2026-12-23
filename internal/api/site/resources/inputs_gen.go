@@ -1915,13 +1915,13 @@ func (c *InputsImpl) SecondFactorDisable(source *site.SiteSecondFactorDisableInp
 	}
 	return secondfactorsDisableInput
 }
-func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput {
-	var workspaceviewSetSecondFactorRequirementInput workspaceview.SetSecondFactorRequirementInput
+func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInput) workspaces.SetSecondFactorRequirementInput {
+	var workspacesSetSecondFactorRequirementInput workspaces.SetSecondFactorRequirementInput
 	if source != nil {
-		workspaceviewSetSecondFactorRequirementInput.Revision = noRevision((*source).Revision)
-		// workspaceviewSetSecondFactorRequirementInput.Required: ignore
+		workspacesSetSecondFactorRequirementInput.Revision = noRevision((*source).Revision)
+		// workspacesSetSecondFactorRequirementInput.Required: ignore
 	}
-	return workspaceviewSetSecondFactorRequirementInput
+	return workspacesSetSecondFactorRequirementInput
 }
 func (c *InputsImpl) SegmentContactsList(source site.SiteSegmentContactsListParams) segments.ContactsListInput {
 	var segmentsContactsListInput segments.ContactsListInput

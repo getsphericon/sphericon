@@ -11,12 +11,10 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // UseCase saves a Segment. Every call receives the Workspace-scoped client (ADR 0017) built by the
@@ -37,7 +35,7 @@ func New(bus *events.Bus, segs *segments.Module) *UseCase {
 // naming the path of the test). A Condition that does not decode names none, and the save refuses
 // it.
 func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in segments.CreateInput) (*ent.Segment, error) {
-	if err := u.checkSenders(ctx, s, in.Condition); err != nil {
+	if err := u.senders.RequireInSegment(ctx, s, in.Condition, segments.RefuseUnknownSender); err != nil {
 		return nil, err
 	}
 	return u.unchecked.Create(ctx, s, in)
@@ -47,24 +45,9 @@ func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in segments.CreateI
 // does.
 func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
 	if cond, ok := in.Condition.Get(); ok {
-		if err := u.checkSenders(ctx, s, &cond); err != nil {
+		if err := u.senders.RequireInSegment(ctx, s, &cond, segments.RefuseUnknownSender); err != nil {
 			return nil, err
 		}
 	}
 	return u.unchecked.Update(ctx, s, id, in)
-}
-
-// checkSenders refuses a Condition that names a sender the Workspace does not have; nil for none.
-func (u *UseCase) checkSenders(ctx context.Context, s *ent.Scoped, cond *conditiontree.Segment) error {
-	if cond == nil {
-		return nil
-	}
-	unknown, err := u.senders.Unknown(ctx, s, condition.NamedSenders(cond.Group))
-	if err != nil {
-		return err
-	}
-	if unknown != nil {
-		return segments.RefuseUnknownSender(*unknown)
-	}
-	return nil
 }

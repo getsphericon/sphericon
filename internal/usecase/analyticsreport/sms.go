@@ -136,14 +136,15 @@ func undeliveredCodes(ctx context.Context, s *ent.Scoped, days reportday.Window)
 		return pair[[]UndeliveredCode]{}, err
 	}
 	split := splitByDay(days, rows, func(r codeRow) string { return r.Day })
+	type codeKey struct {
+		code     string
+		reported bool
+	}
 	codesOf := func(rows []codeRow) []UndeliveredCode {
-		byCode := map[string]*UndeliveredCode{}
+		byCode := map[codeKey]*UndeliveredCode{}
 		codes := make([]UndeliveredCode, 0, len(rows))
 		for _, r := range rows {
-			key := lo.FromPtr(r.Code)
-			if r.Code == nil {
-				key = "\x00none" // a code the provider reported never holds a NUL
-			}
+			key := codeKey{code: lo.FromPtr(r.Code), reported: r.Code != nil}
 			if c, ok := byCode[key]; ok {
 				c.Messages += r.Messages
 				continue

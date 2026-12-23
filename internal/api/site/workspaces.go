@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/accountlink"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -88,7 +89,7 @@ func (h *Handlers) SiteWorkspacesRequireSecondFactor(ctx context.Context, req *s
 // Second factor is never locked out of lifting it.
 func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context, _ siteapi.SiteWorkspacesLiftSecondFactorRequirementParams) (*siteapi.SiteSecondFactorRequirementResource, error) {
 	// Lifting it takes nothing from a request and names no revision: the zero input.
-	var lift workspaceview.SetSecondFactorRequirementInput
+	var lift workspaces.SetSecondFactorRequirementInput
 	return h.switchSecondFactorRequirement(ctx, lift)
 }
 
@@ -96,7 +97,7 @@ func (h *Handlers) SiteWorkspacesLiftSecondFactorRequirement(ctx context.Context
 // on or off and answers it as it now reads. Switching it on tells the Users
 // without a Second factor (workspaces.Module.SetSecondFactorRequirement publishes it). Neither names
 // a revision (ADR 0205).
-func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaceview.SetSecondFactorRequirementInput) (*siteapi.SiteSecondFactorRequirementResource, error) {
+func (h *Handlers) switchSecondFactorRequirement(ctx context.Context, in workspaces.SetSecondFactorRequirementInput) (*siteapi.SiteSecondFactorRequirementResource, error) {
 	v, err := h.WorkspaceView.SetSecondFactorRequirement(ctx, workspaceScope(ctx), callerOf(ctx), in)
 	if err != nil {
 		return nil, err

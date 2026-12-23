@@ -30,6 +30,17 @@ const (
 	MetricBounce    Metric = "bounce"
 )
 
+// LimitBP is the warning's limit on the metric's rate, in basis points.
+func (m Metric) LimitBP() int {
+	switch m {
+	case MetricComplaint:
+		return WarningComplaintBP
+	case MetricBounce:
+		return WarningBounceBP
+	}
+	return 0
+}
+
 // Warning is a Sending domain whose Bounce rate or Complaint rate is over the warning's limit: the
 // rate as the counts behind it. Numerator over Denominator is hard bounces over sent, or complaints
 // over the deliveries to the providers that report them (ADR 0185).
@@ -64,10 +75,10 @@ func (m *Module) Warnings(ctx context.Context, s *ent.Scoped) ([]Warning, error)
 	}
 	var warnings []Warning
 	for _, r := range rates {
-		if r.Complaint.Rate != nil && reached(r.Complaint, WarningComplaintBP) {
+		if r.Complaint.Rate != nil && reached(r.Complaint, MetricComplaint.LimitBP()) {
 			warnings = append(warnings, Warning{Domain: r.Domain.Domain, Metric: MetricComplaint, Numerator: r.Complaint.Numerator, Denominator: r.Complaint.Denominator})
 		}
-		if r.Bounce.Numerator >= WarningMinBounces && reached(r.Bounce, WarningBounceBP) {
+		if r.Bounce.Numerator >= WarningMinBounces && reached(r.Bounce, MetricBounce.LimitBP()) {
 			warnings = append(warnings, Warning{Domain: r.Domain.Domain, Metric: MetricBounce, Numerator: r.Bounce.Numerator, Denominator: r.Bounce.Denominator})
 		}
 	}

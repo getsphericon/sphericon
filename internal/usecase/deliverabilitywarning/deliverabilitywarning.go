@@ -88,7 +88,6 @@ func (u *UseCase) Judge(ctx context.Context, workspaceID int64) (bool, error) {
 // warn starts the episode: the marker is set and the warning published in one transaction. It names
 // the first Sending domain over a limit; Needs attention lists them all.
 func (u *UseCase) warn(ctx context.Context, workspaceID int64, w reputation.Warning) error {
-	limit := map[reputation.Metric]int{reputation.MetricComplaint: reputation.WarningComplaintBP, reputation.MetricBounce: reputation.WarningBounceBP}[w.Metric]
 	names := map[reputation.Metric]i18n.ID{reputation.MetricComplaint: i18n.MetricComplaint, reputation.MetricBounce: i18n.MetricBounce}
 	err := u.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
 		if err := u.workspaces.MarkAbuseWarned(ctx, tx, workspaceID); err != nil {
@@ -96,7 +95,7 @@ func (u *UseCase) warn(ctx context.Context, workspaceID int64, w reputation.Warn
 		}
 		return pub.Publish(ctx, &identityevents.AbuseWarned{
 			WorkspaceID: workspaceID, Domain: w.Domain, Metric: i18n.T(names[w.Metric], nil),
-			Rate: reputation.Percent(w.Rate()), Limit: reputation.Percent(float64(limit) / 10000),
+			Rate: reputation.Percent(w.Rate()), Limit: reputation.Percent(float64(w.Metric.LimitBP()) / 10000),
 			Count: int64(w.Numerator), Total: int64(w.Denominator),
 		})
 	})

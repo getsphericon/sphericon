@@ -521,8 +521,7 @@ type Converter interface {
 	AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) siteapi.SiteAnalyticsSMSPeriod
 	// goverter:autoMap ChannelPeriod
 	AnalyticsTelegramPeriodToResource(source analyticsreport.TelegramPeriod) siteapi.SiteAnalyticsTelegramPeriod
-	// goverter:map Deliverability.Window WindowHours | windowHours
-	// goverter:map Deliverability.Domains Domains
+	// goverter:map Window WindowHours | windowHours
 	AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) siteapi.SiteAnalyticsDeliverabilityReport
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate

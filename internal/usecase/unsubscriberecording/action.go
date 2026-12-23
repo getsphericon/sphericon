@@ -4,8 +4,6 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -43,7 +41,8 @@ func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOu
 	// Each opt-out is its own transaction and idempotent, so a retry after a failure part way
 	// through a Contact's Telegram users records the rest.
 	for _, d := range destinations {
-		if err := u.optOutByAction(ctx, s, in.Channel, d, in.Source); err != nil {
+		optOut := OptOutInput{Channel: in.Channel, Destination: d, Source: in.Source, Via: events.UnsubscribedByAction}
+		if err := u.optOutOffered(ctx, s, optOut); err != nil {
 			return err
 		}
 	}
@@ -57,20 +56,4 @@ func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOp
 	case channels.SMS, channels.Telegram:
 	}
 	return u.checkSource(ctx, s, in.Source)
-}
-
-// optOutByAction records the opt-out of one Destination of the Channel as OptOutByAction says.
-func (u *Hand) optOutByAction(ctx context.Context, s *ent.Scoped, ch channels.Channel, destination string, source sendingsource.Source) error {
-	hand := channelstop.HandStop{Destination: destination, Source: source, Via: events.UnsubscribedByAction}
-	switch ch {
-	case channels.Telegram, channels.SMS:
-		_, err := u.stops.Unsubscribe(ctx, s, ch, hand)
-		return err
-	case channels.Email:
-	}
-	dest, err := unsubscribes.Destination(channels.Email, destination)
-	if err != nil {
-		return err
-	}
-	return u.unsubscribeChecked(ctx, s, dest, source, events.UnsubscribedByAction)
 }

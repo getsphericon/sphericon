@@ -43,12 +43,12 @@ func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) e
 // writes next.
 func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Target) error {
 	if t.Email != "" {
-		if err := u.eraseStampsOf(ctx, s, channels.Email, t.Email); err != nil {
+		if err := u.eraseStampsOf(ctx, s, channels.Email, t.Email, u.optOutStands(s, channels.Email, t.Email)); err != nil {
 			return err
 		}
 	}
 	for _, user := range t.TelegramUsers {
-		if err := u.eraseStampsOf(ctx, s, channels.Telegram, user); err != nil {
+		if err := u.eraseStampsOf(ctx, s, channels.Telegram, user, u.optOutStands(s, channels.Telegram, user)); err != nil {
 			return err
 		}
 	}
@@ -65,38 +65,34 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 			optOut, err := u.unsubs.SMSOptOut(ctx, s, number)
 			return optOut != nil, err
 		}
-		denied, err := u.trackingDenied(ctx, s, channels.SMS, number)
-		if err != nil {
-			return err
-		}
-		if err := u.stamps.Erase(ctx, s, consentstampsunchecked.EraseInput{
-			Channel: channels.SMS, Destination: number, Standing: standing, TrackingDenied: denied,
-		}); err != nil {
+		if err := u.eraseStampsOf(ctx, s, channels.SMS, number, standing); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// trackingDenied reports whether a tracking refusal of destination on channel stands, which the
-// Erasure keeps with its time. Each step that needs it reads it at its own turn: a refusal an
-// observation commits while the Erasure waits for its consent stamp (eraseConsentStamps) is one
-// withdrawRefused must still find.
-func (u *UseCase) trackingDenied(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (bool, error) {
-	return u.tracking.Refused(ctx, s, channel, destination)
-}
-
-// eraseStampsOf erases the stamps of destination on channel but the time of a stop whose opt-out,
-// kept by the Destination, still stands, and that of a tracking refusal the Erasure keeps.
-func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) error {
-	standing := func(ctx context.Context, source sendingsource.Source) (bool, error) {
+// optOutStands answers whether the opt-out of destination on channel from a source, kept by the
+// Destination, stands (email and Telegram).
+func (u *UseCase) optOutStands(s *ent.Scoped, channel channels.Channel, destination string) standingStop {
+	return func(ctx context.Context, source sendingsource.Source) (bool, error) {
 		_, err := u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channel, Destination: destination, Source: source})
 		if ent.IsNotFound(err) {
 			return false, nil
 		}
 		return err == nil, err
 	}
-	denied, err := u.trackingDenied(ctx, s, channel, destination)
+}
+
+// standingStop reports whether a stop from the source still stands.
+type standingStop = func(ctx context.Context, source sendingsource.Source) (bool, error)
+
+// eraseStampsOf erases the stamps of destination on channel but the time of a stop that standing
+// reports, and that of a tracking refusal the Erasure keeps. The refusal is read at this step's own
+// turn, as withdrawRefused reads it at its own: one an observation commits while the Erasure waits
+// for its consent stamp (eraseConsentStamps) is one withdrawRefused must still find.
+func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, standing standingStop) error {
+	denied, err := u.tracking.Refused(ctx, s, channel, destination)
 	if err != nil {
 		return err
 	}
@@ -116,7 +112,7 @@ func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel chan
 // refusals before eraseTracking rekeys a number's to its hash.
 func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target) error {
 	for _, d := range t.held() {
-		denied, err := u.trackingDenied(ctx, s, d.channel, d.address)
+		denied, err := u.tracking.Refused(ctx, s, d.channel, d.address)
 		if err != nil {
 			return err
 		}

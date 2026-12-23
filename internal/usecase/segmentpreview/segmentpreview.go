@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/messagesenders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -34,14 +33,8 @@ func New(segs *segments.Module) *UseCase { return &UseCase{segments: segs} }
 
 // Run counts the Contacts that match the Condition and, for a Broadcast, the eligible recipients.
 func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in Input) (segments.Counts, error) {
-	if in.Condition != nil {
-		unknown, err := messagesenders.New().Unknown(ctx, s, condition.NamedSenders(in.Condition.Group))
-		if err != nil {
-			return segments.Counts{}, err
-		}
-		if unknown != nil {
-			return segments.Counts{}, segments.RefuseUnknownSender(*unknown)
-		}
+	if err := messagesenders.New().RequireInSegment(ctx, s, in.Condition, segments.RefuseUnknownSender); err != nil {
+		return segments.Counts{}, err
 	}
 	match := segments.PreviewInput{Condition: in.Condition, Channel: in.Channel, TopicID: lo.FromPtr(in.TopicID)}
 	if in.Channel != nil {
