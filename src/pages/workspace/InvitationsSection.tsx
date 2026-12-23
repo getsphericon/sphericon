@@ -1,6 +1,7 @@
 import { Alert, Button, Divider, EmptyState, List, Menu, Modal, Stack, Text } from '@mantine/core'
 import { IconBan, IconSend } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
+import { compact } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -52,8 +53,7 @@ const INVITABLE_ROLES = zSiteInvitableRole.options
 // trims and judges each address (ADR 0206, 0317).
 const ADDRESS_SEPARATORS = /[\s,]+/
 
-const addressesOf = (typed: string) =>
-  typed.split(ADDRESS_SEPARATORS).filter((address) => address !== '')
+const addressesOf = (typed: string) => compact(typed.split(ADDRESS_SEPARATORS))
 
 // An issue of the split list about one address comes out at `emails[i]`, a name no field renders,
 // so it would show nowhere: it is read back onto the field itself, naming the address by its
@@ -105,25 +105,14 @@ export function NewInvitationModal() {
       // Once sent, closing replaces the entry: Back does not return to the form.
       sent={result !== null}
     >
-      {() => <Invite workspaceId={workspaceId} result={result} onInvited={setResult} />}
+      {() =>
+        result ? (
+          <InviteResult result={result} />
+        ) : (
+          <InviteForm workspaceId={workspaceId} onInvited={setResult} />
+        )
+      }
     </RoutedDialog>
-  )
-}
-
-// Invite is the form until it is sent, then what it created.
-function Invite({
-  workspaceId,
-  result,
-  onInvited,
-}: {
-  workspaceId: string
-  result: SiteCreateInvitationsResponse | null
-  onInvited: (result: SiteCreateInvitationsResponse) => void
-}) {
-  return result ? (
-    <InviteResult result={result} />
-  ) : (
-    <InviteForm workspaceId={workspaceId} onInvited={onInvited} />
   )
 }
 
@@ -251,47 +240,20 @@ function InviteForm({
 }
 
 export function InvitationsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <InvitationsTable workspace={workspace} />
+    </QueryBoundary>
+  )
+}
+
+function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const actionFeedback = useMutationFeedback()
 
   const workspaceId = workspace.id
   const { t } = useTranslation()
   const canManage = can(workspace, 'members:manage')
-
-  const onRevokeMutation = useSiteInvitationsDelete({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.revoked)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.members.revokeError),
-        ),
-    },
-  })
-  const onRevoke = useDeleteResource({
-    title: t(($) => $.settings.members.revokeConfirmTitle),
-    consequence: t(($) => $.settings.members.revokeConfirmDescription),
-    remove: (id) => onRevokeMutation.mutate({ workspaceId, invitationId: id }),
-  })
-
-  return (
-    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
-      <InvitationsTable workspaceId={workspaceId} canManage={canManage} onRevoke={onRevoke} />
-    </QueryBoundary>
-  )
-}
-
-function InvitationsTable({
-  workspaceId,
-  canManage,
-  onRevoke,
-}: {
-  workspaceId: string
-  canManage: boolean
-  onRevoke: (id: string) => void
-}) {
-  const actionFeedback = useMutationFeedback()
-
-  const { t } = useTranslation()
   const { formatDate } = useFormat()
   const listOptions = getSiteInvitationsListSuspenseQueryOptions(workspaceId)
   const { data: invites } = useSuspenseQuery(listOptions)
@@ -306,6 +268,22 @@ function InvitationsTable({
         ),
     },
   })
+  const revokeMutation = useSiteInvitationsDelete({
+    mutation: {
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.members.revoked)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.settings.members.revokeError),
+        ),
+    },
+  })
+  const onRevoke = useDeleteResource({
+    title: t(($) => $.settings.members.revokeConfirmTitle),
+    consequence: t(($) => $.settings.members.revokeConfirmDescription),
+    remove: (id) => revokeMutation.mutate({ workspaceId, invitationId: id }),
+  })
+
   return (
     <>
       <Modal

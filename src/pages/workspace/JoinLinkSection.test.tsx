@@ -12,10 +12,9 @@ import {
   getSiteJoinLinkRevokeUrl,
 } from '../../generated/site-orval/site-join-link/site-join-link.ts'
 import { getSiteMembershipsListMockHandler } from '../../generated/site-orval/site-memberships/site-memberships.msw.ts'
-import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
+import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -30,6 +29,11 @@ const link: SiteJoinLinkResource = {
   notifyMe: true,
 }
 const none: SiteJoinLinkResource = {}
+const recordCreate = (bodies: unknown[]) =>
+  http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
+    getSiteJoinLinkCreateUrl(':workspaceId'),
+    recording(bodies, link, 201),
+  )
 
 test('shows the link with its expiry to copy, and Create new link and Revoke', async () => {
   worker.use(getSiteJoinLinkGetMockHandler(link))
@@ -48,13 +52,7 @@ test('shows the link with its expiry to copy, and Create new link and Revoke', a
 
 test('offers Create link while there is none, asking to be told when someone joins, ticked', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    getSiteJoinLinkGetMockHandler(none),
-    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
-      getSiteJoinLinkCreateUrl(':workspaceId'),
-      recording(bodies, link, 201),
-    ),
-  )
+  worker.use(getSiteJoinLinkGetMockHandler(none), recordCreate(bodies))
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
   await expect
@@ -67,13 +65,7 @@ test('offers Create link while there is none, asking to be told when someone joi
 
 test('sends the unticked choice when the link is made', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    getSiteJoinLinkGetMockHandler(none),
-    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
-      getSiteJoinLinkCreateUrl(':workspaceId'),
-      recording(bodies, link, 201),
-    ),
-  )
+  worker.use(getSiteJoinLinkGetMockHandler(none), recordCreate(bodies))
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
   await screen.getByRole('checkbox', { name: /^Tell me when someone joins/ }).click()
@@ -84,13 +76,7 @@ test('sends the unticked choice when the link is made', async () => {
 
 test('replaces the link after confirmation', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    getSiteJoinLinkGetMockHandler(link),
-    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
-      getSiteJoinLinkCreateUrl(':workspaceId'),
-      recording(bodies, link, 201),
-    ),
-  )
+  worker.use(getSiteJoinLinkGetMockHandler(link), recordCreate(bodies))
   const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
 
   await screen.getByRole('button', { name: 'Create new link' }).click()
@@ -127,25 +113,18 @@ const managing = workspacePayload({
   permissions: ['members:manage'],
   role: 'admin',
 })
-const ME = {
-  id: testId(10),
-  name: 'Ann',
-  email: 'ann@example.com',
-  emailVerified: true,
-  timezone: null,
-  regionalFormat: null,
-  signupSurveyDue: false,
-  createdAt: '2026-01-01T00:00:00Z',
+// The Team page as a manager of the members opens it, with the Join link given.
+function serveTeam(joinLink: SiteJoinLinkResource) {
+  worker.use(
+    getSiteWorkspacesListMockHandler([managing]),
+    getSiteMembershipsListMockHandler([]),
+    getSiteInvitationsListMockHandler([]),
+    getSiteJoinLinkGetMockHandler(joinLink),
+  )
 }
 
 test('the Access tab holds the Join link for who manages members', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([managing]),
-    getSiteUserGetMeMockHandler(ME),
-    getSiteMembershipsListMockHandler([]),
-    getSiteInvitationsListMockHandler([]),
-    getSiteJoinLinkGetMockHandler(link),
-  )
+  serveTeam(link)
   const { screen } = await renderTeam(`${TEAM}/access`)
 
   await expect.element(screen.getByRole('heading', { name: 'Join link' })).toBeVisible()
@@ -155,13 +134,7 @@ test('the Access tab holds the Join link for who manages members', async () => {
 })
 
 test('the invite dialog shows the Join link to copy below the addresses', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([managing]),
-    getSiteUserGetMeMockHandler(ME),
-    getSiteMembershipsListMockHandler([]),
-    getSiteInvitationsListMockHandler([]),
-    getSiteJoinLinkGetMockHandler(link),
-  )
+  serveTeam(link)
   const { screen } = await renderTeam(`${TEAM}/invitations/new`)
 
   const dialog = screen.getByRole('dialog')
@@ -173,17 +146,8 @@ test('the invite dialog shows the Join link to copy below the addresses', async 
 
 test('the invite dialog offers Create link while there is none', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    getSiteWorkspacesListMockHandler([managing]),
-    getSiteUserGetMeMockHandler(ME),
-    getSiteMembershipsListMockHandler([]),
-    getSiteInvitationsListMockHandler([]),
-    getSiteJoinLinkGetMockHandler(none),
-    http.post<{ workspaceId: string }, SiteCreateJoinLinkInput>(
-      getSiteJoinLinkCreateUrl(':workspaceId'),
-      recording(bodies, link, 201),
-    ),
-  )
+  serveTeam(none)
+  worker.use(recordCreate(bodies))
   const { screen } = await renderTeam(`${TEAM}/invitations/new`)
   const notifyMe = screen
     .getByRole('dialog')

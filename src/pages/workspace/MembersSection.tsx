@@ -12,7 +12,6 @@ import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { SiteMembershipRole as zSiteMembershipRole } from '../../generated/site-orval/forms.ts'
 import type {
   SiteMembershipResource,
-  SiteMembershipRole,
   SiteWorkspaceResource,
 } from '../../generated/site-orval/models.ts'
 import {
@@ -29,7 +28,17 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { can } from '../../utils/permissions.ts'
 
 const MEMBER_ROLES = zSiteMembershipRole.options
+
 export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
+      <MembersTable workspace={workspace} />
+    </QueryBoundary>
+  )
+}
+
+function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const actionFeedback = useMutationFeedback()
 
   const workspaceId = workspace.id
@@ -37,6 +46,10 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
   const confirm = useConfirmation()
   const canManage = can(workspace, 'members:manage')
   const canResetSecondFactor = can(workspace, 'second_factor:manage')
+  const listOptions = getSiteMembershipsListSuspenseQueryOptions(workspaceId)
+  const [{ data: me }, { data: members }] = useSuspenseQueries({
+    queries: [getSiteUserGetMeSuspenseQueryOptions(), listOptions],
+  })
 
   const roleMutation = useSiteMembershipsUpdate({
     mutation: {
@@ -128,59 +141,6 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
     })
 
   return (
-    <QueryBoundary fallback={<TableSkeleton />} errorTitle={t(($) => $.settings.members.loadError)}>
-      <MembersTable
-        workspaceId={workspaceId}
-        canManage={canManage}
-        canResetSecondFactor={canResetSecondFactor}
-        roleChange={
-          roleMutation.isPending
-            ? {
-                id: roleMutation.variables.membershipId,
-                role: roleMutation.variables.data.role,
-              }
-            : null
-        }
-        onChangeRole={(id, role) =>
-          roleMutation.mutate({ workspaceId, membershipId: id, data: { role } })
-        }
-        onResetSecondFactor={onResetSecondFactor}
-        onDeactivate={onDeactivate}
-        onReactivate={(id) => reactivateMutation.mutate({ workspaceId, membershipId: id })}
-        onDeleteForGood={onDeleteForGood}
-      />
-    </QueryBoundary>
-  )
-}
-function MembersTable({
-  workspaceId,
-  canManage,
-  canResetSecondFactor,
-  roleChange,
-  onChangeRole,
-  onResetSecondFactor,
-  onDeactivate,
-  onReactivate,
-  onDeleteForGood,
-}: {
-  workspaceId: string
-  canManage: boolean
-  canResetSecondFactor: boolean
-  // The Role change being saved, if any.
-  roleChange: { id: string; role: SiteMembershipRole } | null
-  onChangeRole: (id: string, role: SiteMembershipRole) => void
-  onResetSecondFactor: (id: string) => void
-  onDeactivate: (member: SiteMembershipResource) => void
-  onReactivate: (id: string) => void
-  onDeleteForGood: (member: SiteMembershipResource) => void
-}) {
-  const { t } = useTranslation()
-  const listOptions = getSiteMembershipsListSuspenseQueryOptions(workspaceId)
-  const [{ data: me }, { data: members }] = useSuspenseQueries({
-    queries: [getSiteUserGetMeSuspenseQueryOptions(), listOptions],
-  })
-
-  return (
     <DataTable
       searchPlaceholder={t(($) => $.contacts.searchNameOrEmail)}
       refreshQueryKey={listOptions.queryKey}
@@ -215,7 +175,8 @@ function MembersTable({
               return record.role
             }
             // While the change is saved the row shows the chosen Role, locked, with a loader.
-            const changing = roleChange?.id === record.id
+            const changing =
+              roleMutation.isPending && roleMutation.variables.membershipId === record.id
             return (
               <Select
                 size="xs"
@@ -223,12 +184,16 @@ function MembersTable({
                 aria-label={t(($) => $.settings.members.roleLabel)}
                 allowDeselect={false}
                 data={MEMBER_ROLES}
-                value={changing ? roleChange.role : record.role}
+                value={changing ? roleMutation.variables.data.role : record.role}
                 disabled={changing}
                 loading={changing}
                 onChange={(value) => {
                   if (value && value !== record.role) {
-                    onChangeRole(record.id, value)
+                    roleMutation.mutate({
+                      workspaceId,
+                      membershipId: record.id,
+                      data: { role: value },
+                    })
                   }
                 }}
               />
@@ -251,7 +216,9 @@ function MembersTable({
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<Icon icon={IconUserCheck} />}
-                    onClick={() => onReactivate(record.id)}
+                    onClick={() =>
+                      reactivateMutation.mutate({ workspaceId, membershipId: record.id })
+                    }
                   >
                     {t(($) => $.settings.members.reactivate)}
                   </Menu.Item>

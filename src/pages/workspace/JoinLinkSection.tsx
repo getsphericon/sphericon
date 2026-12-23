@@ -16,11 +16,12 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 
 // useJoinLinkCreate makes (or replaces) the Join link with the creator's answer to "Tell me when
-// someone joins", asked wherever a link is made (ADR 0317).
+// someone joins", asked wherever a link is made and ticked by default (ADR 0317).
 function useJoinLinkCreate(workspaceId: string) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const [notifyMe, setNotifyMe] = useState(true)
   const mutation = useSiteJoinLinkCreate({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.joinLink.created)),
@@ -33,8 +34,28 @@ function useJoinLinkCreate(workspaceId: string) {
   })
   return {
     pending: mutation.isPending,
-    create: (notifyMe: boolean) => mutation.mutate({ workspaceId, data: { notifyMe } }),
+    notifyMe,
+    setNotifyMe,
+    create: () => mutation.mutate({ workspaceId, data: { notifyMe } }),
   }
+}
+
+function NotifyMeCheckbox({
+  checked,
+  onChange,
+}: {
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <Checkbox
+      label={t(($) => $.joinLink.notifyMe)}
+      description={t(($) => $.joinLink.notifyMeDescription)}
+      checked={checked}
+      onChange={(event) => onChange(event.currentTarget.checked)}
+    />
+  )
 }
 
 // JoinLinkField is the Join link to copy, or Create link while the Workspace has none, which the
@@ -42,8 +63,7 @@ function useJoinLinkCreate(workspaceId: string) {
 export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   const link = useQuery(getSiteJoinLinkGetQueryOptions(workspaceId))
-  const { create, pending } = useJoinLinkCreate(workspaceId)
-  const [notifyMe, setNotifyMe] = useState(true)
+  const { notifyMe, setNotifyMe, create, pending } = useJoinLinkCreate(workspaceId)
 
   if (!link.isSuccess) {
     return null
@@ -57,19 +77,8 @@ export function JoinLinkField({ workspaceId }: { workspaceId: string }) {
   ) : (
     <Stack gap="xs">
       <Text size="sm">{t(($) => $.joinLink.dialogNone)}</Text>
-      <Checkbox
-        label={t(($) => $.joinLink.notifyMe)}
-        description={t(($) => $.joinLink.notifyMeDescription)}
-        checked={notifyMe}
-        onChange={(event) => setNotifyMe(event.currentTarget.checked)}
-      />
-      <Button
-        type="button"
-        variant="default"
-        loading={pending}
-        onClick={() => create(notifyMe)}
-        w="fit-content"
-      >
+      <NotifyMeCheckbox checked={notifyMe} onChange={setNotifyMe} />
+      <Button type="button" variant="default" loading={pending} onClick={create} w="fit-content">
         {t(($) => $.joinLink.create)}
       </Button>
     </Stack>
@@ -88,8 +97,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
   const { formatDate } = useFormat()
   const confirm = useConfirmation()
   const link = useQuery(getSiteJoinLinkGetQueryOptions(workspaceId))
-  const { create, pending } = useJoinLinkCreate(workspaceId)
-  const [notifyMe, setNotifyMe] = useState(true)
+  const { notifyMe, setNotifyMe, create, pending } = useJoinLinkCreate(workspaceId)
   const revoke = useSiteJoinLinkRevoke({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.joinLink.revoked)),
@@ -121,12 +129,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
             ) : null}
           </>
         ) : null}
-        <Checkbox
-          label={t(($) => $.joinLink.notifyMe)}
-          description={t(($) => $.joinLink.notifyMeDescription)}
-          checked={notifyMe}
-          onChange={(event) => setNotifyMe(event.currentTarget.checked)}
-        />
+        <NotifyMeCheckbox checked={notifyMe} onChange={setNotifyMe} />
         <Group>
           {link.isSuccess && link.data.url ? (
             <>
@@ -138,7 +141,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
                     title: t(($) => $.joinLink.replaceConfirmTitle),
                     description: t(($) => $.joinLink.replaceConfirmDescription),
                     confirmLabel: t(($) => $.joinLink.replace),
-                    onConfirm: () => create(notifyMe),
+                    onConfirm: create,
                   })
                 }
               >
@@ -160,12 +163,7 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
               </Button>
             </>
           ) : (
-            <Button
-              variant="default"
-              loading={pending}
-              disabled={!link.isSuccess}
-              onClick={() => create(notifyMe)}
-            >
+            <Button variant="default" loading={pending} disabled={!link.isSuccess} onClick={create}>
               {t(($) => $.joinLink.create)}
             </Button>
           )}

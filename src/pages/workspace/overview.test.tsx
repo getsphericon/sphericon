@@ -47,6 +47,7 @@ import {
   workspace,
 } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
@@ -152,9 +153,6 @@ const broadcast = (
     ...b,
   })
 
-// The overview as its link opens it: no period in the URL, so the default one.
-const mount = base
-
 beforeEach(() => {
   worker.use(
     getSiteBroadcastsListMockHandler(page([])),
@@ -180,9 +178,10 @@ const pendingSender = {
 
 const pending = { completedAt: null, dismissed: false, senders: [pendingSender] }
 
-test('Continue setup on Overview opens the account page of a pending sender', async () => {
+// The unfinished checklist of a Member who may set up sending, over the sender given.
+function servePendingSender(accountId: string | undefined) {
   const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: genericEmailConfig(testId(10), 'news@acme.com'),
+    config: genericEmailConfig(accountId, 'news@acme.com'),
   })
   worker.use(
     getSiteSetupChecklistGetMockHandler(pending),
@@ -192,8 +191,13 @@ test('Continue setup on Overview opens the account page of a pending sender', as
     getSiteIntegrationsListMockHandler([sender]),
     getSiteConnectionsListMockHandler([]),
   )
+  return sender
+}
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+test('Continue setup on Overview opens the account page of a pending sender', async () => {
+  servePendingSender(testId(10))
+
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.element(screen.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible()
   await expect.element(screen.getByText('Set up sending')).toBeVisible()
@@ -215,23 +219,16 @@ test('Continue setup on Overview opens the account page of a pending sender', as
 })
 
 test('Continue setup links to the account page from its first render', async () => {
-  const sender = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: genericEmailConfig(testId(10), 'news@acme.com'),
-  })
+  const sender = servePendingSender(testId(10))
   worker.use(
-    getSiteSetupChecklistGetMockHandler(pending),
-    getSiteWorkspacesListMockHandler([
-      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
-    ]),
     // The senders arrive after the checklist: the link must not first point at the list.
     http.get<{ workspaceId: string }>(getSiteIntegrationsListUrl(':workspaceId'), async () => {
       await delay(300)
       return HttpResponse.json([sender])
     }),
-    getSiteConnectionsListMockHandler([]),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const link = screen.getByRole('link', { name: 'Continue setup' })
   await expect.element(link).toBeVisible()
@@ -241,19 +238,9 @@ test('Continue setup links to the account page from its first render', async () 
 })
 
 test('a sender with no Connection has no account page: Continue setup opens the Provider page', async () => {
-  const bare = emailIntegration(pendingSender.id, pendingSender.name, {
-    config: genericEmailConfig(undefined, 'news@acme.com'),
-  })
-  worker.use(
-    getSiteSetupChecklistGetMockHandler(pending),
-    getSiteWorkspacesListMockHandler([
-      workspace({ permissions: ['integrations:manage', 'sending_domains:manage'] }),
-    ]),
-    getSiteConnectionsListMockHandler([]),
-    getSiteIntegrationsListMockHandler([bare]),
-  )
+  servePendingSender(undefined)
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const link = screen.getByRole('link', { name: 'Continue setup' })
   await expect
@@ -284,7 +271,7 @@ test('a done sending step shows no senders, a Transactional route alone completi
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.element(screen.getByText('Set up sending')).toBeVisible()
   await expect.element(screen.getByText('Done', { exact: true })).toBeVisible()
@@ -308,7 +295,7 @@ test('a Member dismisses their unfinished checklist', async () => {
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
   await expect.element(screen.getByRole('heading', { name: 'Set up your workspace' })).toBeVisible()
   await screen.getByRole('button', { name: 'Dismiss setup checklist' }).click()
   await expect
@@ -319,12 +306,19 @@ test('a Member dismisses their unfinished checklist', async () => {
 test('a finished checklist is not shown', async () => {
   worker.use(getSiteSetupChecklistGetMockHandler(finished))
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.element(screen.getByText('Nothing sent yet', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Set up your workspace')).not.toBeInTheDocument()
   await expect.element(screen.getByText('Last 30 days')).not.toBeInTheDocument()
 })
+
+// The first cell of each table row, null for a row without cells.
+const firstCells = (rows: Element[]) =>
+  rows.map((tr) => tr.querySelector('td')?.textContent.trim() ?? null)
+
+const cellsOf = (tr: Element | undefined) =>
+  [...(tr?.querySelectorAll('td') ?? [])].map((td) => td.textContent.trim())
 
 test('one table lists what is going out soonest first, then what went out last with its click rate', async () => {
   const asked: string[] = []
@@ -351,18 +345,37 @@ test('one table lists what is going out soonest first, then what went out last w
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const rows = screen.getByRole('row')
   // The header row, then the Broadcasts: sending, scheduled, sent.
   await expect
-    .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
+    .poll(() => firstCells(rows.elements()))
     .toEqual([null, 'Flash sale', 'Autumn sale', 'Spring launch'])
-  const cells = (index: number) =>
-    [...(rows.elements()[index]?.querySelectorAll('td') ?? [])].map((td) => td.textContent.trim())
-  expect(cells(1)).toEqual(['Flash sale', 'Email', 'Sending', '-', '100 of 100', '-'])
-  expect(cells(2)).toEqual(['Autumn sale', 'Email', 'Scheduled', expect.any(String), '-', '-'])
-  expect(cells(3)).toEqual(['Spring launch', 'Email', 'Sent', expect.any(String), '100', '12%'])
+  expect(cellsOf(rows.elements()[1])).toEqual([
+    'Flash sale',
+    'Email',
+    'Sending',
+    '-',
+    '100 of 100',
+    '-',
+  ])
+  expect(cellsOf(rows.elements()[2])).toEqual([
+    'Autumn sale',
+    'Email',
+    'Scheduled',
+    expect.any(String),
+    '-',
+    '-',
+  ])
+  expect(cellsOf(rows.elements()[3])).toEqual([
+    'Spring launch',
+    'Email',
+    'Sent',
+    expect.any(String),
+    '100',
+    '12%',
+  ])
   await expectAccessible()
   expect(asked.toSorted()).toEqual(['sending+scheduled by scheduledSoonest', 'sent by sentLatest'])
 })
@@ -394,7 +407,7 @@ test("a Broadcast scheduled for a local time shows it as the recipient's local t
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect
     .element(
@@ -430,16 +443,19 @@ test('a Broadcast sending to an audience not counted yet shows no count, and a h
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const rows = screen.getByRole('row')
-  await expect
-    .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
-    .toEqual([null, 'Flash sale', 'Held sale'])
-  const cells = (index: number) =>
-    [...(rows.elements()[index]?.querySelectorAll('td') ?? [])].map((td) => td.textContent.trim())
-  expect(cells(1)).toEqual(['Flash sale', 'Email', 'Sending', '-', '-', '-'])
-  expect(cells(2)).toEqual(['Held sale', 'Email', 'SendingOn hold', '-', '-', '-'])
+  await expect.poll(() => firstCells(rows.elements())).toEqual([null, 'Flash sale', 'Held sale'])
+  expect(cellsOf(rows.elements()[1])).toEqual(['Flash sale', 'Email', 'Sending', '-', '-', '-'])
+  expect(cellsOf(rows.elements()[2])).toEqual([
+    'Held sale',
+    'Email',
+    'SendingOn hold',
+    '-',
+    '-',
+    '-',
+  ])
 })
 
 test('a Broadcast going or gone out links to the report of its Channel, whichever it is', async () => {
@@ -477,7 +493,7 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
     }),
   )
 
-  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
 
   const report = (channel: BroadcastChannel, id: string) =>
     router.buildLocation({
@@ -503,7 +519,7 @@ test('setup from an empty Workspace links to the catalog of sending providers', 
     getSiteIntegrationsListMockHandler([]),
   )
 
-  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
   const start = screen.getByRole('link', { name: 'Start setup' })
   await expect
     .element(start)
@@ -536,7 +552,7 @@ const sentByEmailAndSMS: SiteAnalyticsOverview = {
 test('the period shows a row per Channel, each figure with the previous period and the change since', async () => {
   worker.use(getSiteAnalyticsOverviewMockHandler(sentByEmailAndSMS))
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const email = screen.getByRole('row', { name: /^Email/ })
   const sms = screen.getByRole('row', { name: /^SMS/ })
@@ -625,7 +641,7 @@ test('the Contacts card shows the new Contacts by source and links to the report
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const label = screen.getByText('New contacts', { exact: true })
   await expect.element(label).toBeVisible()
@@ -648,7 +664,7 @@ test('revenue shows the total, the credited share and the orders against the pre
     ),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.element(screen.getByText('$1,234.56')).toBeInTheDocument()
   await expect.element(screen.getByText('25%')).toBeInTheDocument()
@@ -725,7 +741,7 @@ test('the Channels show the revenue credited through each, with the previous per
     }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const email = screen.getByRole('row', { name: /^Email/ })
   const sms = screen.getByRole('row', { name: /^SMS/ })
@@ -755,7 +771,7 @@ test('a Workspace that never sent an Order has no revenue column and no revenue 
     getSiteAnalyticsRevenueMockHandler({ ...revenue, firstOrderAt: null }),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   const email = screen.getByRole('row', { name: /^Email/ })
   await expect.element(email).toBeInTheDocument()
@@ -768,24 +784,25 @@ test('a Workspace that never sent an Order has no revenue column and no revenue 
 })
 
 test('a new period keeps the figures on screen until its own are in', async () => {
-  const held = Promise.withResolvers<undefined>()
+  const held = requestGate()
   worker.use(
-    // The overview of the default period answers at once, the one of 90 days once held is resolved.
+    // The overview of the default period answers at once, the one of 90 days once held is released.
     http.get<{ workspaceId: string }>(
       getSiteAnalyticsOverviewUrl(':workspaceId'),
       async ({ request }) => {
-        await answerOf(
+        const wait = answerOf(
           new Map([
-            ['30d', Promise.resolve(undefined)],
-            ['90d', held.promise],
+            ['30d', async () => delay(0)],
+            ['90d', held.hold],
           ]),
           new URL(request.url).searchParams.get('range'),
         )
+        await wait()
         return HttpResponse.json(sentByEmailAndSMS)
       },
     ),
   )
-  const { screen, router } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
   await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
 
   await screen.getByText('Last 90 days').click()
@@ -793,7 +810,7 @@ test('a new period keeps the figures on screen until its own are in', async () =
   // The page does not fall back to the skeleton, which would shrink it and lose the scroll.
   await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
   await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
-  held.resolve(undefined)
+  held.release()
   await expect
     .element(screen.getByText('Under each figure: the previous 90 days and the change since'))
     .toBeInTheDocument()
@@ -815,13 +832,13 @@ test('the period of the URL is the one sent to the server', async () => {
 
 test('the page reads one overview for its period, and the new people with it, not after it', async () => {
   const reads: string[] = []
-  const held = Promise.withResolvers<undefined>()
+  const held = requestGate()
   worker.use(
     http.get<{ workspaceId: string }>(
       getSiteAnalyticsOverviewUrl(':workspaceId'),
       async ({ request }) => {
         reads.push(`overview ${new URL(request.url).searchParams.get('range')}`)
-        await held.promise
+        await held.hold()
         return HttpResponse.json({ ...overview, contacts: { total: 3 } })
       },
     ),
@@ -835,7 +852,7 @@ test('the page reads one overview for its period, and the new people with it, no
 
   // While the overview is still out, the independent read of the new people has started.
   await expect.poll(() => reads).toContain('new people')
-  held.resolve(undefined)
+  held.release()
   await expect.element(screen.getByText('New contacts', { exact: true })).toBeVisible()
   expect(reads.filter((read) => read.startsWith('overview'))).toEqual(['overview 7d'])
 })
@@ -868,7 +885,7 @@ test('orders in another currency are named with the way to change the currency',
     ),
   )
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect
     .element(screen.getByText(/3 orders in EUR are not counted: revenue is summed in USD/))
@@ -881,7 +898,7 @@ test('orders in another currency are named with the way to change the currency',
 test('revenue is shown beside an unfinished checklist too', async () => {
   worker.use(getSiteSetupChecklistGetMockHandler(pending))
 
-  const { screen } = await renderWithRouter(<OverviewPage />, mount)
+  const { screen } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.element(screen.getByText('Set up your workspace')).toBeInTheDocument()
   await expect.element(screen.getByText('Revenue', { exact: true })).toBeInTheDocument()

@@ -82,8 +82,7 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
       hookUrl: record.hookUrl,
       type: 'warning',
     })
-  }
-  if (feedback && feedback.warning !== 'smsCallbacks') {
+  } else if (feedback) {
     issues.push({
       title: t(($) => $.settings.integrations.feedback.missing),
       body:
