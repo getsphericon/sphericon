@@ -149,7 +149,7 @@ func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday
 	if err != nil {
 		return nil, err
 	}
-	counts, err := channelCounts[ChannelRow](ctx, s, all, both(days))
+	counts, err := channelCounts[ChannelRow](ctx, s, all, days.WithPrevious())
 	if err != nil {
 		return nil, err
 	}

@@ -133,39 +133,40 @@ func (c *Cipher) sweep(ctx context.Context, s Sweep) (Count, error) {
 		}
 		for _, r := range rows {
 			after = r.ID
-			if s.Rewrite != nil {
-				outcome, err := s.Rewrite(ctx, c, r.ID)
-				if err != nil {
-					return n, fmt.Errorf("row %d: %w", r.ID, err)
-				}
-				n.add(outcome)
+			var outcome Outcome
+			switch {
+			case s.Rewrite != nil:
+				outcome, err = s.Rewrite(ctx, c, r.ID)
+			case r.Value == "":
 				continue
+			default:
+				outcome, err = c.swapRow(ctx, s, r)
 			}
-			if r.Value == "" {
-				continue
-			}
-			next, changed, err := c.Rewrap(r.Value)
 			if err != nil {
 				return n, fmt.Errorf("row %d: %w", r.ID, err)
 			}
-			if !changed {
-				n.Current++
-				continue
-			}
-			swapped, err := s.Swap(ctx, r.ID, r.Value, next)
-			if err != nil {
-				return n, fmt.Errorf("row %d: %w", r.ID, err)
-			}
-			if swapped {
-				n.Rewritten++
-			} else {
-				n.Raced++
-			}
+			n.add(outcome)
 		}
 		if len(rows) < sweepPageSize {
 			return n, nil
 		}
 	}
+}
+
+// swapRow rewraps the value of a row under the primary key and compares and swaps it in.
+func (c *Cipher) swapRow(ctx context.Context, s Sweep, r Stored) (Outcome, error) {
+	next, changed, err := c.Rewrap(r.Value)
+	if err != nil || !changed {
+		return RowCurrent, err
+	}
+	swapped, err := s.Swap(ctx, r.ID, r.Value, next)
+	if err != nil {
+		return RowCurrent, err
+	}
+	if !swapped {
+		return RowRaced, nil
+	}
+	return RowRewritten, nil
 }
 
 // add counts one row's outcome.

@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -72,7 +73,7 @@ func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmat
 	out := make([]eventmatcher.Matcher, 0, len(in))
 	for i := range in {
 		t := in[i]
-		at := fmt.Sprintf("%s[%d]", fieldname.TriggerEvents, i)
+		at := fieldpath.Index(fieldname.TriggerEvents, i)
 		selection := t.Selection()
 		if selection.Kind == eventmatcher.SelectionCustomer {
 			t.Action = strings.TrimSpace(t.Action)

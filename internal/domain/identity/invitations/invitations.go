@@ -9,7 +9,6 @@ package invitations
 
 import (
 	"context"
-	"fmt"
 	"strconv"
 	"time"
 
@@ -33,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -268,7 +268,7 @@ func normalizeEmails(raw []string) ([]emailaddress.Address, error) {
 	seen := make(map[emailaddress.Address]bool, len(raw))
 	emails := make([]emailaddress.Address, 0, len(raw))
 	for i, r := range raw {
-		email, err := validation.AccountEmail(fmt.Sprintf("%s[%d]", fieldname.Emails, i), r)
+		email, err := validation.AccountEmail(fieldpath.Index(fieldname.Emails, i), r)
 		if err != nil {
 			return nil, err
 		}

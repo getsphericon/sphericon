@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -272,12 +273,8 @@ func (h hooked) refusal(issue integrationv1.CheckIssue, code int32) error {
 
 // valuesOf is the values of the sender a sealed or stored generic config holds.
 func (m *Module) valuesOf(sealed string) (map[string]string, error) {
-	plaintext, err := m.cipher.Decrypt(sealed)
+	stored, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, sealed)
 	if err != nil {
-		return nil, err
-	}
-	var stored messaging.GenericSenderConfig
-	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return nil, err
 	}
 	return stored.Values, nil

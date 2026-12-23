@@ -46,16 +46,20 @@ func ownCountryName(code string) string {
 		return address.GetCountryNames()[code]
 	}
 	if base, conf := language.Make("und-" + code).Base(); conf != language.No {
-		if namer := display.Regions(language.Make(base.String())); namer != nil {
-			if name := namer.Name(region); name != "" {
-				return name
-			}
-		}
-	}
-	if namer := display.Regions(language.Make(i18n.Locale())); namer != nil {
-		if name := namer.Name(region); name != "" {
+		if name := regionName(display.Regions(language.Make(base.String())), region); name != "" {
 			return name
 		}
 	}
+	if name := regionName(display.Regions(language.Make(i18n.Locale())), region); name != "" {
+		return name
+	}
 	return address.GetCountryNames()[code]
+}
+
+// regionName is the region's name in the namer's language, "" when the language data has none.
+func regionName(namer display.Namer, region language.Region) string {
+	if namer == nil {
+		return ""
+	}
+	return namer.Name(region)
 }

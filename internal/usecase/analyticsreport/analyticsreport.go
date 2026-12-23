@@ -120,7 +120,7 @@ func handedOverIn(since, until time.Time) predicate.OutboundMessage {
 // it has, for each period of days in one read over both. An open can arrive after the period in
 // which the message was sent.
 func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[int], error) {
-	w := both(days)
+	w := days.WithPrevious()
 	log := sql.Table(event.Table)
 	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
 		sql.EQ(log.C(event.FieldWorkspaceID), s.WorkspaceID()),

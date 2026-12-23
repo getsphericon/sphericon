@@ -64,7 +64,7 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 		return nil, err
 	}
 	own := []ownCount{{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}}
-	rows, err := channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, both(days), own...)
+	rows, err := channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, days.WithPrevious(), own...)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ type listHygiene struct {
 
 // listHygieneIn reads the stamps of each period of days in one read over both.
 func listHygieneIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[listHygiene], error) {
-	w := both(days)
+	w := days.WithPrevious()
 	type dayRow struct {
 		Day        string `sql:"day"`
 		Bounced    int    `sql:"bounced"`

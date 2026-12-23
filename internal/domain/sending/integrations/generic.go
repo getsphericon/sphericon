@@ -188,15 +188,7 @@ func (m *Module) keepUnknown(ctx context.Context, row *ent.Integration, in Gener
 
 // storedGeneric opens the stored config of a generic sender.
 func storedGeneric(cipher *secrets.Cipher, row *ent.Integration) (messaging.GenericSenderConfig, error) {
-	plaintext, err := cipher.Decrypt(row.ConfigEncrypted)
-	if err != nil {
-		return messaging.GenericSenderConfig{}, err
-	}
-	var stored messaging.GenericSenderConfig
-	if err := json.Unmarshal(plaintext, &stored); err != nil {
-		return messaging.GenericSenderConfig{}, err
-	}
-	return stored, nil
+	return secrets.OpenJSON[messaging.GenericSenderConfig](cipher, row.ConfigEncrypted)
 }
 
 // requireAccountVersion refuses, on the transaction that saves a sender, values encoded for a

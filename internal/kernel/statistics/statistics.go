@@ -77,12 +77,6 @@ func Proportion(n, successes int) Arm {
 	return Arm{N: n, Successes: successes, Mean: float64(successes) / float64(n), Variance: variance}
 }
 
-// Sample is the arm of n samples with the given mean and sample variance, of which successes count
-// towards the minimum.
-func Sample(n, successes int, mean, variance float64) Arm {
-	return Arm{N: n, Successes: successes, Mean: mean, Variance: variance}
-}
-
 // Moments is the arm of n samples known by their sum and the sum of their squares, of which
 // successes count towards the minimum: the mean and the sample variance follow from the two sums,
 // so a caller that cannot hold every sample (a message's revenue, zero for most) still gives an

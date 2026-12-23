@@ -193,7 +193,7 @@ func Check(text string) error {
 // misnested ones). Inside code and pre nothing but text is kept, as Telegram nests nothing there.
 // Flattening unsupported block elements must not expose nested anchors in the output.
 func Sanitize(markup string) string {
-	nodes, err := html.ParseFragment(strings.NewReader(markup), &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body})
+	nodes, err := parseBody(markup)
 	if err != nil {
 		return stdhtml.EscapeString(markup)
 	}
@@ -202,6 +202,11 @@ func Sanitize(markup string) string {
 		write(&b, n, renderState{})
 	}
 	return b.String()
+}
+
+// parseBody parses markup as the content of a body element.
+func parseBody(markup string) ([]*html.Node, error) {
+	return html.ParseFragment(strings.NewReader(markup), &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body})
 }
 
 type renderState struct{ flat, linked bool }

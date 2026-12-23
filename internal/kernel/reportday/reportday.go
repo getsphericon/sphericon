@@ -5,9 +5,11 @@
 package reportday
 
 import (
+	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
@@ -48,6 +50,13 @@ func (w Window) Previous() Window {
 	return span(w.Loc, y, m, d-days, days)
 }
 
+// WithPrevious is the window covering w and the one before it: what a report that shows both
+// periods reads once.
+func (w Window) WithPrevious() Window {
+	prev := w.Previous()
+	return Window{Loc: w.Loc, Since: prev.Since, Until: w.Until, Dates: slices.Concat(prev.Dates, w.Dates)}
+}
+
 // First is the label of w's first Report day, the one a report names its period from.
 func (w Window) First() string { return w.Dates[0] }
 
@@ -57,11 +66,7 @@ func (w Window) Last() string { return w.Dates[len(w.Dates)-1] }
 // Fill lists one point per Report day of w, oldest first: point builds each from its day's value
 // of byDay, the zero value on a day with none, so a series has every day of its window.
 func Fill[V, P any](w Window, byDay map[string]V, point func(day string, v V) P) []P {
-	points := make([]P, 0, len(w.Dates))
-	for _, day := range w.Dates {
-		points = append(points, point(day, byDay[day]))
-	}
-	return points
+	return lo.Map(w.Dates, func(day string, _ int) P { return point(day, byDay[day]) })
 }
 
 // span is the days Report days in loc from the calendar date y-m-first on; time.Date normalizes a
