@@ -125,6 +125,13 @@ func TestAProvidersReasonIsCutByCharacters(t *testing.T) {
 	assert.Equal(t, strings.Repeat("é", 500), got.Reason)
 }
 
+func TestAReasonCutAfterAWordEndsWithTheWord(t *testing.T) {
+	got, err := inboundfacts.NormalizeNotice(bounce(func(n *inboundfacts.DeliveryNotice) { n.Reason = strings.Repeat("x", 499) + " more" }))
+
+	require.NoError(t, err)
+	assert.Equal(t, strings.Repeat("x", 499), got.Reason)
+}
+
 func TestABouncesStatusCodeIsTheAdaptersElseTheDiagnostics(t *testing.T) {
 	tests := []struct {
 		name   string

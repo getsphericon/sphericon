@@ -109,7 +109,8 @@ func NormalizeNotice(n DeliveryNotice) (DeliveryNotice, error) {
 	if !utf8.ValidString(n.Reason) {
 		return DeliveryNotice{}, errors.New("reason is not valid UTF-8")
 	}
-	n.Reason = lo.Substring(strings.TrimSpace(n.Reason), 0, MaxReasonChars)
+	// Trimmed again: the cut may fall right after a space.
+	n.Reason = strings.TrimSpace(lo.Substring(strings.TrimSpace(n.Reason), 0, MaxReasonChars))
 	return n, nil
 }
 
