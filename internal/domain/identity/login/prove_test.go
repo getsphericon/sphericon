@@ -19,7 +19,6 @@ import (
 func (r rig) proveErr(t *testing.T, address, hash, password string) error {
 	t.Helper()
 	err := r.module.ProvePassword(t.Context(), login.ProvePasswordInput{Address: address, PasswordHash: hash, Password: password})
-	require.Error(t, err)
 	return err
 }
 

@@ -44,6 +44,6 @@ func TestStoredRulesWithAValueOutsideAnEnumAreRefused(t *testing.T) {
 	} {
 		var got onsiteformdef.Rules
 
-		assert.Error(t, json.Unmarshal([]byte(stored), &got), name)
+		assert.ErrorContains(t, json.Unmarshal([]byte(stored), &got), "is no onsiteformdef.", name)
 	}
 }

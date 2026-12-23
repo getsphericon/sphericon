@@ -42,7 +42,7 @@ func TestAShareOutsideTheBoundsIsRefusedAndChangesNothing(t *testing.T) {
 	for _, share := range []int{0, 21} {
 		_, err := change(t, env, fixtures.InitechID, eligibility.SetControlGroupInput{Enabled: new(true), Share: new(share)})
 
-		require.Error(t, err)
+		require.ErrorIs(t, err, validation.ErrOutOfRange)
 		assert.True(t, validation.IsRefusal(err), "share %d: %v", share, err)
 	}
 	after, err := testhelper.Module[*eligibility.ControlGroups](env).ControlGroup(t.Context(), settingScope(env, fixtures.InitechID))

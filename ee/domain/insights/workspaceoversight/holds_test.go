@@ -221,12 +221,12 @@ func TestHoldsNeedTheWriteHoldsScope(t *testing.T) {
 	h := newHarness(t)
 
 	_, err := h.env.ServiceClient(t, readOnly).ServiceHoldsList(t.Context(), serviceapi.ServiceHoldsListParams{WorkspaceID: acme})
-	require.Error(t, err, "a credential without the scope is refused")
+	require.ErrorContains(t, err, "scopes do not allow this operation", "a credential without the scope is refused")
 	// test writes: the hold set with a read-only credential is the operation under test, refused for its scope
 	_, err = h.env.ServiceClient(t, readOnly).ServiceHoldsSet(t.Context(), &serviceapi.HoldInput{
 		ReasonCode: "r", Message: "m", ExpiresAt: serviceapi.Timestamp(h.clock.Now().Add(time.Hour)),
 	}, serviceapi.ServiceHoldsSetParams{WorkspaceID: acme, HoldKey: "k"})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "scopes do not allow this operation")
 	stored := h.env.Unscoped.Hold.Query().Where(enthold.Key("k")).AllX(t.Context())
 	assert.Empty(t, stored)
 }

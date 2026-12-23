@@ -67,7 +67,7 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 		_, err := m.Create(t.Context(), s, automations.CreateInput{
 			Name: "Invalid delivery", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: delivered, Channels: selection}},
 		})
-		require.Error(t, err)
+		require.ErrorContains(t, err, "the selected Channels do not all allow this action")
 	}
 
 	// test writes: the Create under test: it accepts sms.delivered and sms.undelivered as a Trigger, an exit and a goal

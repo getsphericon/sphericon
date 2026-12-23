@@ -109,7 +109,7 @@ func TestGenuineProviderFailureStillFailsTheMessage(t *testing.T) {
 
 	env.CustomerMail.SetErr(errors.New("554 mailbox does not exist"))
 	_, err := m.Send(ctx, acme(env), marketing(t, env, "bc:perm", fixtures.ContactAliceID))
-	require.Error(t, err, "a real failure is still an error, not a Deferral")
+	require.ErrorContains(t, err, "mailbox does not exist", "a real failure is still an error, not a Deferral")
 
 	c.Advance(time.Millisecond)
 	_, err = m.MarkFailed(ctx, acme(env), "bc:perm", err)

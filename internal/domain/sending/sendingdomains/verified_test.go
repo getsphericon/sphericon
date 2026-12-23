@@ -83,7 +83,7 @@ func TestDKIMKeysQueryError(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 	_, err := testhelper.Module[*sendingdomains.Module](env).DKIMKey(ctx, env.DB.Scoped(fixtures.AcmeID), "hi@mail.acme.com")
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func TestDKIMKeysBrokenKeyMaterial(t *testing.T) {

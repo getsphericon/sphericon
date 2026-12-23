@@ -44,7 +44,7 @@ func workRedelivery(t *testing.T, endpointID int64, status int) (*rivertest.Work
 // that stops it before the attempt (here a secret that cannot sign) is retried (ADR 0345).
 func TestRedeliverWebhookRetriesAnErrorOfOursButNotTheReceiversFailure(t *testing.T) {
 	res, err := workRedelivery(t, fixtures.WebhookAcmeUnsignableID, http.StatusNoContent)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "unable to create webhook")
 	assert.Contains(t, []rivertype.JobState{rivertype.JobStateRetryable, rivertype.JobStateAvailable}, res.Job.State, "an error of ours is retried")
 
 	res, err = workRedelivery(t, fixtures.WebhookCodebasicsID, http.StatusServiceUnavailable)

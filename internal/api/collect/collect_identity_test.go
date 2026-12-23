@@ -96,7 +96,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	ctx := t.Context()
 
 	err := env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{VisitorID: "dev-anon-only"})
-	require.Error(t, err, "nothing to identify the visitor by")
+	require.ErrorContains(t, err, "subject_id, email or phone is required", "nothing to identify the visitor by")
 
 	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-anon-only")).IDs(ctx)
 	require.NoError(t, err)
@@ -105,7 +105,7 @@ func TestCollectIdentifyWithoutAnAliasKeyIsRefused(t *testing.T) {
 	err = env.CollectAcme(t).CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
 		VisitorID: "   ", Email: collectapi.NewOptNilEmailAddress("blank@example.com"),
 	})
-	require.Error(t, err, "a blank visitor id")
+	require.ErrorContains(t, err, "visitorId is required", "a blank visitor id")
 	exists, err := env.Unscoped.Contact.Query().Where(contact.Email("blank@example.com")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
@@ -149,5 +149,5 @@ func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),
 		&collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{{VisitorID: "dev", ClientEventID: "evt-1", Action: "x"}}},
 	)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 }

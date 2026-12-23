@@ -160,7 +160,7 @@ func TestWrapJSONRewritesTheTextKeepingNumbersAndMarkup(t *testing.T) {
 func TestWrapJSONRefusesTextThatIsNotJSON(t *testing.T) {
 	_, err := untrusted.WrapJSON([]byte("not json"), plain())
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "invalid character")
 }
 
 // jsonValue draws a decoded JSON value: a string, a bool, a number, or an array or object of them,

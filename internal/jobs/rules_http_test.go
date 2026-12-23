@@ -146,7 +146,7 @@ func TestAnHTTPActionRetriesAServerErrorWithoutRecordingIt(t *testing.T) {
 	recoverAfterFirstCall(h.rcv)
 	w := h.allowing()
 
-	require.Error(t, h.attempt(w, 1), "river retries the job")
+	require.ErrorContains(t, h.attempt(w, 1), "status 503", "river retries the job")
 	retrying := h.reload().Results
 	assert.Equal(t, ruleaction.Pending, retrying[0].Status)
 
@@ -165,7 +165,7 @@ func TestAnHTTPActionThatKeepsFailingIsRecordedFailedWithTheStatusAndTheAnswerOn
 	h.rcv.respond(http.StatusInternalServerError, "boom", "")
 	w := h.allowing()
 
-	require.Error(t, h.attempt(w, h.lastAttempt()-1))
+	require.ErrorContains(t, h.attempt(w, h.lastAttempt()-1), "status 500")
 	require.NoError(t, h.attempt(w, h.lastAttempt()))
 
 	f := h.reload()

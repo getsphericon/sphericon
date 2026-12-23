@@ -134,7 +134,7 @@ func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 		Tokens: apitokens.New(testhelper.UnscopedOf(testhelper.ClosedClient(t)), nil, nil, nil, "", time.Now),
 	})
 	_, err := h.Authenticate(t.Context(), credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	assert.NotErrorIs(t, err, auth.ErrUnauthorized, "a database outage is a 500, not a 401 for a valid token")
 }
 
@@ -155,7 +155,7 @@ func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
 	}
 
 	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).Authenticate(t.Context(), fixtures.AcmeCollectKey)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 
@@ -205,7 +205,7 @@ func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
 	}
 
 	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), testhelper.Module[*users.Joining](env), time.Now), time.Now).Authenticate(t.Context(), good)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	require.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 

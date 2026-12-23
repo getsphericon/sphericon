@@ -266,20 +266,23 @@ func TestProjectRefusesInvalidSpecs(t *testing.T) {
 	op := func(paths string) []byte {
 		return []byte(`{"components":{"parameters":{}},"paths":` + paths + `}`)
 	}
-	for name, spec := range map[string][]byte{
-		"missing write effect":     op(`{"/a":{"post":{"operationId":"A_b"}}}`),
-		"unknown effect":           op(`{"/a":{"post":{"operationId":"A_b","x-effect":"deliver"}}}`),
-		"invalid read effect":      op(`{"/a":{"get":{"operationId":"A_b","x-effect":false}}}`),
-		"not json":                 []byte(`{`),
-		"no operation id or name":  op(`{"/a":{"get":{"responses":{}}}}`),
-		"duplicate tool names":     op(`{"/a":{"get":{"operationId":"X_y"}},"/b":{"get":{"operationId":"X_y"}}}`),
-		"unresolved parameter ref": op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"$ref":"#/components/parameters/Nope"}]}}}`),
-		"non-json body":            op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","requestBody":{"content":{"text/plain":{"schema":{"type":"string"}}}}}}}`),
-		"parameter and body clash": op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","parameters":[{"name":"name","in":"query","schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`),
-		"duplicate parameter":      op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"name":"p","in":"query"},{"name":"p","in":"query"}]}}}`),
+	for name, c := range map[string]struct {
+		spec []byte
+		want string
+	}{
+		"missing write effect":     {op(`{"/a":{"post":{"operationId":"A_b"}}}`), "post /a: unknown or missing x-effect"},
+		"unknown effect":           {op(`{"/a":{"post":{"operationId":"A_b","x-effect":"deliver"}}}`), `unknown or missing x-effect "deliver"`},
+		"invalid read effect":      {op(`{"/a":{"get":{"operationId":"A_b","x-effect":false}}}`), "get /a: unknown or missing x-effect"},
+		"not json":                 {[]byte(`{`), "parse OpenAPI document"},
+		"no operation id or name":  {op(`{"/a":{"get":{"responses":{}}}}`), "no operationId or x-mcp name"},
+		"duplicate tool names":     {op(`{"/a":{"get":{"operationId":"X_y"}},"/b":{"get":{"operationId":"X_y"}}}`), "is used by both get /a and get /b"},
+		"unresolved parameter ref": {op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"$ref":"#/components/parameters/Nope"}]}}}`), `"Nope" not found`},
+		"non-json body":            {op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","requestBody":{"content":{"text/plain":{"schema":{"type":"string"}}}}}}}`), "request body is not application/json"},
+		"parameter and body clash": {op(`{"/a":{"post":{"operationId":"A_b","x-effect":"create","parameters":[{"name":"name","in":"query","schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"type":"object","properties":{"name":{"type":"string"}}}}}}}}}`), `argument "name" is declared twice`},
+		"duplicate parameter":      {op(`{"/a":{"get":{"operationId":"A_b","parameters":[{"name":"p","in":"query"},{"name":"p","in":"query"}]}}}`), `argument "p" is declared twice`},
 	} {
-		_, err := mcpserver.Project(spec)
-		assert.Error(t, err, name)
+		_, err := mcpserver.Project(c.spec)
+		assert.ErrorContains(t, err, c.want, name)
 	}
 }
 

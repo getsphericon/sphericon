@@ -75,16 +75,16 @@ func TestBothPathsOfAWaitForEventRejoinAfterIt(t *testing.T) {
 // A stored Wait for event is closed: a field it does not hold, a field its kind of awaiting does not
 // hold and a kind nobody knows are refused.
 func TestAStoredWaitForEventRefusesAFieldItDoesNotHold(t *testing.T) {
-	for name, doc := range map[string]string{
-		"an unknown field": `{"type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"event","matchers":[{"action":"x"}]},"arrived":{"id":"","steps":[]},"timedOut":{"id":"","steps":[]},"seconds":3}`,
-		"an awaited field": `{"type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"event","matchers":[{"action":"x"}],"step":"y"},"arrived":{"id":"","steps":[]},"timedOut":{"id":"","steps":[]}}`,
-		"an unknown kind":  `{"type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"reply"},"arrived":{"id":"","steps":[]},"timedOut":{"id":"","steps":[]}}`,
-		"nothing awaited":  `{"type":"wait_for_event","name":"a","timeoutSeconds":1,"arrived":{"id":"","steps":[]},"timedOut":{"id":"","steps":[]}}`,
+	for name, c := range map[string]struct{ doc, want string }{
+		"an unknown field": {`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b00","type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"event","matchers":[{"action":"x"}]},"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[]},"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","steps":[]},"seconds":3}`, `step wait_for_event: json: unknown field "seconds"`},
+		"an awaited field": {`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b00","type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"event","matchers":[{"action":"x"}],"step":"y"},"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[]},"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","steps":[]}}`, `unknown field "step"`},
+		"an unknown kind":  {`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b00","type":"wait_for_event","name":"a","timeoutSeconds":1,"awaits":{"kind":"reply"},"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[]},"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","steps":[]}}`, `"reply"`},
+		"nothing awaited":  {`{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b00","type":"wait_for_event","name":"a","timeoutSeconds":1,"arrived":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01","steps":[]},"timedOut":{"id":"6a0c6a52-4f0e-4f65-9a70-0d4a1c0e1b02","steps":[]}}`, `await`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var st automationstep.Step
-			err := json.Unmarshal([]byte(doc), &st)
-			assert.Error(t, err)
+			err := json.Unmarshal([]byte(c.doc), &st)
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 }

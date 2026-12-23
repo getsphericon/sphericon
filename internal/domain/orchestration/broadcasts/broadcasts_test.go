@@ -99,7 +99,7 @@ func TestSendLeavesTheBroadcastADraftWhenTheQueueAndTheRequestFailTogether(t *te
 
 	_, err := testhelper.Module[*broadcasts.Module](env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "queue is down")
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
 	assert.Equal(t, sendstate.Draft, got.SendState, "a Broadcast whose job was never queued must not stay claimed")
 }

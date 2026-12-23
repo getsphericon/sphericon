@@ -70,7 +70,6 @@ func (r rig) passkey(t *testing.T, response string) login.PasskeyResult[*ent.Use
 func (r rig) passkeyErr(t *testing.T, response string) error {
 	t.Helper()
 	_, err := r.module.Passkey(t.Context(), login.PasskeyAssertion{Response: []byte(response)})
-	require.Error(t, err)
 	return err
 }
 

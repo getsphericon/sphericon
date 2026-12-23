@@ -60,7 +60,7 @@ func TestConnectionFailureNeverExposesTheToken(t *testing.T) {
 	require.NotContains(t, report.String(), token)
 
 	_, err = bot.SendMessage(t.Context(), messaging.TelegramMessage{ChatID: "42", Text: "hi"})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "provider connection failed")
 	require.NotContains(t, err.Error(), token)
 
 	release, err := executor.ConfigureHook(t.Context(), &v1.ConfigureHookRequest{
@@ -137,7 +137,7 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 	t.Run("a refused connection is not ambiguous", func(t *testing.T) {
 		bot, _ := unreachableBot(t)
 		_, err := bot.SendMessage(t.Context(), msg)
-		require.Error(t, err)
+		require.ErrorContains(t, err, "provider connection failed")
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})
 
@@ -151,7 +151,7 @@ func TestSendMessageClassifiesTransportErrorsByWhetherTheRequestWasWritten(t *te
 		t.Cleanup(srv.Close)
 		bot, _ := fixtureBot(t, srv.URL, token, nil)
 		_, err := bot.SendMessage(t.Context(), msg)
-		require.Error(t, err)
+		require.ErrorContains(t, err, "chat_not_found")
 		assert.NotErrorIs(t, err, messaging.ErrAmbiguous)
 	})
 }

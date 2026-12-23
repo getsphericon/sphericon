@@ -97,7 +97,7 @@ func TestAnEditThatIsRolledBackCountsNoContactWrite(t *testing.T) {
 		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, acme, fixtures.ContactAliceID)),
 		FirstName: patch.Set("Renamed"), Tags: patch.Set([]string{strings.Repeat("t", 1000)}),
 	})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "name is too long")
 
 	writes := contactWrites(t)
 	assert.Zero(t, writes("updated", "manual"))
@@ -110,5 +110,5 @@ func TestAnEditWithoutAnOriginIsRefused(t *testing.T) {
 
 	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, contacts.UpdateInput{FirstName: patch.Set("Renamed")})
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "names the origin it came through")
 }

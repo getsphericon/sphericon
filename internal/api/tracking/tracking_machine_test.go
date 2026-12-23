@@ -291,12 +291,12 @@ func TestRefreshReplacesTheRangesAndAFailedRefreshKeepsThem(t *testing.T) {
 
 	env.PrivateRelay.Fail(errors.New("apple is down"))
 	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
-	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
+	require.ErrorContains(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()), "apple is down")
 	machineHit(relayAddr, true, "a failed fetch keeps the old ranges")
 
 	env.PrivateRelay.Publish("not a range\n\n")
 	// test writes: the refresh of the ranges is the operation under test: a failed fetch keeps the old ones
-	require.Error(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()))
+	require.ErrorContains(t, testhelper.Module[*privaterelayranges.Detector](env).Refresh(t.Context()), "holds no range")
 	machineHit(relayAddr, true, "a list with no range keeps the old ranges")
 
 	env.PrivateRelay.Publish(publishedRowCSV)

@@ -31,14 +31,14 @@ func TestGenerateExternalIdempotentListsThePostsThatCreateOrAct(t *testing.T) {
 
 func TestGenerateExternalIdempotentRefusesAnOperationThatDisagreesWithItsEffect(t *testing.T) {
 	key := `"parameters":[{"$ref":"#/components/parameters/IdempotencyKeyHeader"}]`
-	for name, op := range map[string]string{
-		"a POST that acts takes none": `"post":{"operationId":"Contacts_create","x-effect":"create"}`,
-		"a read takes one":            `"post":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`,
-		"a GET takes one":             `"get":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`,
-		"an open operation takes one": `"post":{"operationId":"Contacts_create","x-effect":"create","security":[{}],` + key + `}`,
+	for name, c := range map[string]struct{ op, want string }{
+		"a POST that acts takes none": {`"post":{"operationId":"Contacts_create","x-effect":"create"}`, "takes no Idempotency-Key"},
+		"a read takes one":            {`"post":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`, "only reads and takes an Idempotency-Key"},
+		"a GET takes one":             {`"get":{"operationId":"Contacts_create","x-effect":"read",` + key + `}`, "is not a POST"},
+		"an open operation takes one": {`"post":{"operationId":"Contacts_create","x-effect":"create","security":[{}],` + key + `}`, "takes no token"},
 	} {
-		_, err := idempotentTable(t, `"/contacts":{`+op+`}`)
+		_, err := idempotentTable(t, `"/contacts":{`+c.op+`}`)
 
-		require.Error(t, err, name)
+		require.ErrorContains(t, err, c.want, name)
 	}
 }

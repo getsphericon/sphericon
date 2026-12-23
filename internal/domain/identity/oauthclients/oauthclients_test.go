@@ -59,7 +59,7 @@ func TestDescribeValidatesClientRedirectAndScope(t *testing.T) {
 	assert.NotEmpty(t, req.Scopes, "no scope asked means the default grant")
 
 	_, err = newModule(env, testhelper.ClosedClient(t)).Describe(t.Context(), oauthclients.Authorization{ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	assert.NotErrorIs(t, err, oauthclients.ErrUnknownClient, "an outage is not an unknown client")
 }
 
@@ -162,7 +162,7 @@ func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {
 	assert.NotContains(t, target, stored.CodeHash, "only the hash is stored")
 
 	_, err = newModule(env, testhelper.ClosedClient(t)).Decide(t.Context(), good)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database is closed")
 	assert.NotErrorIs(t, err, oauthclients.ErrUnknownClient)
 }
 

@@ -44,16 +44,16 @@ func TestAStoredPathRoundTripsWithItsIDsAndKinds(t *testing.T) {
 // A stored Step is closed: a field its kind does not hold, another kind's included, and a kind
 // nobody knows are refused rather than dropped.
 func TestAStoredStepRefusesAFieldOfAnotherKindAndAnUnknownKind(t *testing.T) {
-	for name, doc := range map[string]string{
-		"another kind's field": `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"wait","seconds":60,"tag":"vip"}`,
-		"an unknown field":     `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"apply_tag","tag":"vip","nope":1}`,
-		"an unknown kind":      `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"fax"}`,
-		"no kind":              `{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","seconds":60}`,
+	for name, c := range map[string]struct{ doc, want string }{
+		"another kind's field": {`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"wait","seconds":60,"tag":"vip"}`, `step wait: json: unknown field "tag"`},
+		"an unknown field":     {`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"apply_tag","tag":"vip","nope":1}`, `step apply_tag: json: unknown field "nope"`},
+		"an unknown kind":      {`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","type":"fax"}`, `step type "fax" is unknown`},
+		"no kind":              {`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a02","seconds":60}`, "step type:"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var st automationstep.Step
-			err := json.Unmarshal([]byte(doc), &st)
-			assert.Error(t, err)
+			err := json.Unmarshal([]byte(c.doc), &st)
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 }
@@ -109,7 +109,7 @@ func TestAStoredEndHoldsNoFieldsOfItsOwn(t *testing.T) {
 
 	assert.Equal(t, automationstep.KindEnd, st.Kind())
 	assert.JSONEq(t, stored, string(written))
-	assert.Error(t, refused)
+	assert.ErrorContains(t, refused, `unknown field "seconds"`)
 }
 
 // An Enroll names its target by id (ADR 0125): it is stored as such and read back, and a field
@@ -125,7 +125,7 @@ func TestAStoredEnrollHoldsTheTargetAutomationAndNothingElse(t *testing.T) {
 
 	assert.Equal(t, automationstep.Enroll{AutomationID: 42}, st.Payload)
 	assert.JSONEq(t, stored, string(written))
-	assert.Error(t, refused)
+	assert.ErrorContains(t, refused, `unknown field "seconds"`)
 }
 
 // A Set field and a Notify are stored beside their Step's id and kind (ADR 0125), with the members the
@@ -147,7 +147,7 @@ func TestAStoredSetFieldAndNotifyRoundTripAndRefuseAnotherKindsField(t *testing.
 	assert.Equal(t, automationstep.Notify{MembershipIDs: []int64{3, 4}, Text: "A lead"}, note.Payload)
 	assert.JSONEq(t, setField, string(setWritten))
 	assert.JSONEq(t, notify, string(noteWritten))
-	assert.Error(t, refused)
+	assert.ErrorContains(t, refused, `unknown field "tag"`)
 }
 
 // A Wait until is stored with its moment as a union by form (ADR 0126): the time-of-day form keeps
@@ -171,15 +171,15 @@ func TestAStoredWaitUntilRoundTripsWithItsForm(t *testing.T) {
 // A Wait until's moment is closed as the Step is: a form nobody knows, no form, and a field its
 // form does not hold are refused rather than dropped.
 func TestAStoredWaitUntilRefusesAnUnknownFormOrField(t *testing.T) {
-	for name, until := range map[string]string{
-		"an unknown form":  `{"form":"lunar","localTime":"09:00"}`,
-		"no form":          `{"localTime":"09:00"}`,
-		"an unknown field": `{"form":"time_of_day","localTime":"09:00","weekdays":[],"offsetDays":3}`,
+	for name, c := range map[string]struct{ until, want string }{
+		"an unknown form":  {`{"form":"lunar","localTime":"09:00"}`, `until form "lunar" is unknown`},
+		"no form":          {`{"localTime":"09:00"}`, "until form:"},
+		"an unknown field": {`{"form":"time_of_day","localTime":"09:00","weekdays":[],"offsetDays":3}`, `unknown field "offsetDays"`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var st automationstep.Step
-			err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_until","until":`+until+`}`), &st)
-			assert.Error(t, err)
+			err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a03","type":"wait_until","until":`+c.until+`}`), &st)
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 }
@@ -208,7 +208,7 @@ func TestAStoredWaitUntilOnADateRefusesAnUnknownField(t *testing.T) {
 	err := json.Unmarshal([]byte(`{"id":"5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1a04","type":"wait_until","until":`+
 		`{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00","weekdays":[]}}`), &st)
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, `unknown field "weekdays"`)
 }
 
 // A Record opt-out is stored beside its Step's id and kind (ADR 0277), with the member the Rule Action of
@@ -225,5 +225,5 @@ func TestAStoredRecordOptOutRoundTripsAndRefusesAnotherKindsField(t *testing.T) 
 	assert.Equal(t, automationstep.KindOptOut, st.Kind())
 	assert.Equal(t, automationstep.OptOut{Channel: channels.Email, SendingSource: sendingsource.Automation(7)}, st.Payload)
 	assert.JSONEq(t, stored, string(written))
-	assert.Error(t, refused)
+	assert.ErrorContains(t, refused, `unknown field "tag"`)
 }

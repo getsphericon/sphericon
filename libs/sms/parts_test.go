@@ -146,6 +146,6 @@ func TestCheckLengthCountsTheShortLinks(t *testing.T) {
 	asWritten := sms.CheckLength(text, limit, 0)
 	shortened := sms.CheckLength(text, limit, 25)
 
-	require.Error(t, asWritten, "as written the text is 402 characters")
+	require.ErrorContains(t, asWritten, "it may take 306 characters", "as written the text is 402 characters")
 	assert.NoError(t, shortened, "with its link short it is 306")
 }

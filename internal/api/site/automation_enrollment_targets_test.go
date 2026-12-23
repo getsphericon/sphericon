@@ -84,7 +84,6 @@ func TestSiteEnrollmentTargetsResolveSavedReference(t *testing.T) {
 		WorkspaceID: workspace,
 		TargetID:    idStr(fixtures.AutomationDuffArchivedID),
 	})
-	require.Error(t, err)
 	var problem *siteapi.SiteErrorStatusCodeWithHeaders
 	require.ErrorAs(t, err, &problem)
 	assert.Equal(t, http.StatusNotFound, problem.StatusCode)

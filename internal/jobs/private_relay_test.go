@@ -32,7 +32,7 @@ func TestRefreshPrivateRelayJobReplacesTheRangesAndKeepsThemOnFailure(t *testing
 	require.NotEmpty(t, before)
 
 	env.PrivateRelay.Fail(errors.New("apple is down"))
-	require.Error(t, w.Work(t.Context(), job))
+	require.ErrorContains(t, w.Work(t.Context(), job), "apple is down")
 	assert.ElementsMatch(t, before, stored())
 
 	env.PrivateRelay.Publish("203.0.113.0/24,US,US-CA,Los Angeles,\n2001:db8:2::/48,US,US-CA,Los Angeles,\n203.0.113.0/24,US,US-CA,Los Angeles,\n")

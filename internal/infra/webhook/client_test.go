@@ -44,7 +44,7 @@ func TestClientRefusesLoopbackWithoutAllowlist(t *testing.T) {
 
 	for _, target := range []string{srv.URL, byName} {
 		err := webhook.Post(t.Context(), webhook.NewClient(2*time.Second), webhook.Call{URL: target, Secret: testSecret, ID: "msg_1", Body: []byte(`{}`), At: time.Now()})
-		require.Error(t, err, target)
+		require.ErrorContains(t, err, "not found in allowlist", target)
 	}
 }
 
@@ -87,7 +87,7 @@ func TestAllowlistNamesThePortToo(t *testing.T) {
 	require.NoError(t, err)
 
 	err = webhook.Post(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), webhook.Call{URL: srv.URL, Secret: testSecret, ID: "msg_1", Body: []byte(`{}`), At: time.Now()})
-	require.Error(t, err)
+	require.ErrorContains(t, err, "not found in allowlist")
 }
 
 // A redirect is surfaced, never followed, even from an allowlisted host.
@@ -111,9 +111,14 @@ func TestSendErrorsOnNon2xx(t *testing.T) {
 }
 
 func TestParseAllowlistRejectsMalformedValues(t *testing.T) {
-	for _, bad := range []string{"n8n", "n8n:", "n8n:0", "n8n:70000", "n8n:http", ":5678", "*.lan:5678", "10.0.0.0/8:80", "n8n:5678,oops"} {
+	const noPort, badPort, badHost = "is not host:port", "is not a valid port", "the host must be a name or an IP address"
+	for bad, want := range map[string]string{
+		"n8n": noPort, "n8n:5678,oops": noPort,
+		"n8n:": badPort, "n8n:0": badPort, "n8n:70000": badPort, "n8n:http": badPort,
+		":5678": badHost, "*.lan:5678": badHost, "10.0.0.0/8:80": badHost,
+	} {
 		_, err := webhook.ParseAllowlist(bad)
-		assert.Error(t, err, bad)
+		assert.ErrorContains(t, err, want, bad)
 	}
 }
 

@@ -85,7 +85,7 @@ func TestAFailedEnrollmentRecordsOneNonreactiveOutcome(t *testing.T) {
 	runID := int64(fixtures.AutomationRunQuahogHookID)
 	h.rcv.respond(http.StatusNotFound, "gone", "")
 
-	require.Error(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
+	require.ErrorContains(t, h.attempt(h.worker(h.rcv.allow), runID, 1), "status 404")
 	recorded := enrollmentEvents(t, h.TestEnv, fixtures.AutomationQuahogHookID, fixtures.ContactQuahogQuinnID)
 
 	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 2))

@@ -84,8 +84,7 @@ func TestCustomFieldMustBeInTheWorkspaceCatalogue(t *testing.T) {
 		"injection that nobody declared": "x' IS NOT NULL AND (SELECT count(*) FROM users)>0 AND 'a",
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), ws, segmentOf(customField(key, text("eq", "a"))))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), "unknown custom field", name)
+		require.ErrorContains(t, err, "unknown custom field", name)
 	}
 }
 
@@ -114,8 +113,7 @@ func TestCompileRefusesWhatTheTreeDoesNotAllow(t *testing.T) {
 		"not set on a Custom field":       {customField("plan", presence("notSet")), `takes no presence test "notSet"`},
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(tc.leaf))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), tc.msg, name)
+		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
 }
@@ -148,8 +146,7 @@ func TestCompileRefusesAnEventLeafOutOfRange(t *testing.T) {
 		"a negative window":        {eventLeaf("signup", "atLeast", 1, -1), "withinDays must be at least 1"},
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), segmentOf(tc.leaf))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), tc.msg, name)
+		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
 }
@@ -204,10 +201,10 @@ func TestCompileRefusesInvalidConditions(t *testing.T) {
 	ws := env.DB.Scoped(fixtures.AcmeID)
 
 	_, err := condition.New(time.Now).Compile(ctx, ws, testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`))
-	require.Error(t, err)
+	require.ErrorContains(t, err, `unknown custom field "nope"`)
 
 	_, err = condition.New(time.Now).Compile(ctx, ws, conditiontree.Segment{})
-	require.Error(t, err, "a document that is no group")
+	require.ErrorContains(t, err, "unknown group kind", "a document that is no group")
 
 	p, err := condition.New(time.Now).Compile(ctx, ws, conditiontree.Segment{Group: conditiontree.Empty()})
 	require.NoError(t, err)

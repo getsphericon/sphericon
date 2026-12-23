@@ -174,7 +174,7 @@ func TestAMessageSkippedAfterItsClaimFreesItsPlace(t *testing.T) {
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:skipped-claim", fixtures.ContactAliceID))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "smtp unavailable")
 	held := counted(t, env, fixtures.AcmeID, channels.Email, fixtures.ContactAliceEmail)
 	// The transition under test: the Contact opts out between the failed attempt and its retry.
 	// test writes: the opt-out is the step under test: a message skipped after its claim must free its place
@@ -200,7 +200,7 @@ func TestAClaimTakenOverDoesNotCountTwice(t *testing.T) {
 
 	env.CustomerMail.SetErr(errors.New("smtp unavailable"))
 	_, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:retry", fixtures.ContactAliceID))
-	require.Error(t, err)
+	require.ErrorContains(t, err, "smtp unavailable")
 	env.CustomerMail.SetErr(nil)
 	res, err := m.Send(t.Context(), acme(env), marketing(t, env, "count:retry", fixtures.ContactAliceID))
 

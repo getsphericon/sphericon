@@ -81,7 +81,7 @@ func TestAnAddressWhoseLookupTimesOutOrWhoseLocalPartIsARoleSignsUp(t *testing.T
 func TestARefusedAddressSpendsNoVerificationBudget(t *testing.T) {
 	env, dns := addressCheckEnv(t, true)
 	refusal := trySignUpWithPassword(t, env, "Ada", "ada@gone.test", formPassword)
-	require.Error(t, refusal)
+	testhelper.SiteRefusal(t, refusal, http.StatusBadRequest)
 
 	dns.Serve("gone.test", "mx.gone.test")
 	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{

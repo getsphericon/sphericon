@@ -347,8 +347,7 @@ func TestAnEventFilterHoldsPropertyTestsOnly(t *testing.T) {
 	} {
 		_, err := condition.CompileEventFilter(filteredAction, filterOf(prop("ok", presence("set")), opsGroup(tc.entry)))
 
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), "entry 1: entry 0: "+tc.msg, name)
+		require.ErrorContains(t, err, "entry 1: entry 0: "+tc.msg, name)
 	}
 }
 
@@ -414,19 +413,19 @@ func TestASentByTestIsRefusedOutsideAMessagesEvent(t *testing.T) {
 }
 
 func TestALineFilterRefusesWhatALineHasNoValueFor(t *testing.T) {
-	cases := map[string]string{
-		"a sent-by test":      `{"kind":"sentBy","sender":"broadcast","id":"1"}`,
-		"a test of a Contact": `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`,
-		"a subject":           `{"kind":"property","of":{"kind":"trigger"},"key":"sku","test":{"kind":"text","operator":"eq","value":"x"}}`,
+	cases := map[string]struct{ entry, want string }{
+		"a sent-by test":      {`{"kind":"sentBy","sender":"broadcast","id":"1"}`, `unknown entry kind "sentBy"`},
+		"a test of a Contact": {`{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"x"}}`, `unknown entry kind "attribute"`},
+		"a subject":           {`{"kind":"property","of":{"kind":"trigger"},"key":"sku","test":{"kind":"text","operator":"eq","value":"x"}}`, "names no subject"},
 	}
-	for name, entry := range cases {
+	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
 			var f conditiontree.LineFilter
-			require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[`+entry+`]}`), &f))
+			require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[`+c.entry+`]}`), &f))
 
 			_, err := condition.CompileLineFilter(f)
 
-			assert.Error(t, err)
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 }

@@ -32,7 +32,7 @@ func TestAnIntakeThatFailsWithNoRefusalIsCountedFailed(t *testing.T) {
 
 	err := eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 3, func(context.Context) error { return errors.New("database down") })
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "database down")
 	value := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.InDelta(t, 3, value("ingest_events_received_total", trackerLabels), 0)
 	assert.InDelta(t, 3, value("ingest_refusals_total", trackerRefusals("failed")), 0)
@@ -44,7 +44,7 @@ func TestAnIntakeThatIsRefusedIsCountedUnderTheReasonOfTheRefusal(t *testing.T) 
 	metricstest.StartMetrics(t)
 
 	for _, err := range []error{eventintake.Reject("no"), eventintake.CheckAction("message.sent"), validation.Items(fieldname.Events, 0, 1, 10)} {
-		require.Error(t, eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }))
+		require.ErrorIs(t, eventintake.Intake(t.Context(), intakemetrics.TrackerEntry, 1, func(context.Context) error { return err }), err)
 	}
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
@@ -83,7 +83,7 @@ func TestAnEventIsCountedWrittenOnlyOnceItsTransactionCommitted(t *testing.T) {
 		})
 	}
 
-	require.Error(t, publish("rolled back", errors.New("later step failed")))
+	require.ErrorContains(t, publish("rolled back", errors.New("later step failed")), "later step failed")
 	written := metricstest.ScrapeMetrics(t).Reader(t)
 	assert.Zero(t, written("ingest_events_written_total", trackerLabels), "a rollback counts nothing")
 

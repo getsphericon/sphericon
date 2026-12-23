@@ -157,7 +157,7 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	refused := lo.Map(verdicts.Items, func(it batch.Item[[]contacts.Warning], _ int) bool { return it.Err != nil })
 	require.Equal(t, []bool{true, true, false}, refused, "one verdict per row, in order")
 	require.ErrorIs(t, verdicts.Items[0].Err, contacts.ErrIdentityRequired)
-	require.Error(t, verdicts.Items[1].Err)
+	require.ErrorContains(t, verdicts.Items[1].Err, "invalid email")
 	require.NoError(t, verdicts.Items[2].Err)
 	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, verdicts.Items[2].Value)
 	assert.Nil(t, unwritten)

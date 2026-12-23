@@ -55,7 +55,7 @@ func TestAnErasureOfAnUnknownKindOfRequesterIsRefused(t *testing.T) {
 	// test writes: Erase is the operation under test
 	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.InitechID), contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, contacterasure.Requester{Kind: "robot"})
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, `no origin for a requester of kind "robot"`)
 	kept := contactExists(t, env, fixtures.ContactErasableID)
 	assert.True(t, kept)
 }

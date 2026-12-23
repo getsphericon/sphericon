@@ -27,7 +27,7 @@ func staffSessions(t *testing.T) *staffmembers.Sessions {
 func TestTheStaffLicenseNeedsTheStaffSignIn(t *testing.T) {
 	_, err := ee.New(ee.Deps{License: testhelper.License(t, licensekey.FeatureStaff)}, workspaceoversight.Config{Clock: time.Now})
 
-	require.Error(t, err, "the Enterprise sections take the Staff member's sessions")
+	require.ErrorContains(t, err, "SPHERICON_STAFF_JWT_SECRET is required", "the Enterprise sections take the Staff member's sessions")
 }
 
 func TestOnlyTheStaffLicenseServesTheEnterpriseSections(t *testing.T) {

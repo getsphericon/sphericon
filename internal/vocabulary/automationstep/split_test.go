@@ -91,7 +91,7 @@ func TestAStoredSplitRoundTrips(t *testing.T) {
 
 	assert.JSONEq(t, string(stored), string(again))
 	assert.Contains(t, string(stored), steptest.Doc(`{"id":"v","weight":30,"steps":[`))
-	require.Error(t, refused)
+	require.ErrorContains(t, refused, `unknown field "otherwise"`)
 }
 
 // A draw of 0 to 99 lands on the path whose share of the running total holds it: of 30 and 70,

@@ -174,7 +174,7 @@ func TestCheckDraftsOfASliceWaitsForWhatItsParentSpecWaitsFor(t *testing.T) {
 	fakeTracker(t)
 	paths := writeDrafts(t, draftFile{"slice.md", "# 03: Window form\n\nExtends ADR 0126.\n"})
 	out, err := checkDrafts(t, 0, paths...)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "not ready for an agent")
 	require.Contains(t, out, paths[0]+": 03: Window form\n  ADR 0126 is not built yet: #1400 builds it\n")
 	_, err = checkDrafts(t, 1500, paths...)
 	require.NoError(t, err)

@@ -85,7 +85,7 @@ func TestHTTPExecutionKeepsTemporaryFailuresActiveUntilRecovery(t *testing.T) {
 	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusServiceUnavailable}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	require.Error(t, decision.Err)
+	require.ErrorContains(t, decision.Err, "status 503")
 	require.NoError(t, decision.Cancel)
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
@@ -116,7 +116,7 @@ func TestHTTPExecutionRecordsPermanentRefusalsAndCancels(t *testing.T) {
 	decision, err := httpExecution(env, env.Cipher, executionNow, httpResponse{status: http.StatusNotFound, body: "gone"}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: executionAttempt()})
 
 	require.NoError(t, err)
-	require.Error(t, decision.Cancel)
+	require.ErrorContains(t, decision.Cancel, "status 404")
 	require.NoError(t, decision.Err)
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), runID)
@@ -235,7 +235,7 @@ func TestHTTPExecutionThatFailsBeforeTheCallOnItsLastAttemptFailsTheEnrollment(t
 
 	_, err = httpExecution(env, otherKey, executionNow, httpResponse{status: http.StatusOK}).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: runID, StepID: env.StepIDAt(t, runID, 0), Attempt: last})
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "decryption failed")
 	run, err := s.AutomationRun().Get(t.Context(), runID)
 	require.NoError(t, err)
 	assert.Equal(t, runstate.ProgressStateFailed, run.ProgressState)
@@ -270,7 +270,7 @@ func TestHTTPExecutionStopsWhenTheResponseCrossesTheRateLimitHorizon(t *testing.
 	decision, err := httpExecution(env, env.Cipher, func() time.Time { return now }, response).ExecuteHTTP(t.Context(), s, automations.ExecuteHTTPInput{RunID: fixtures.AutomationRunHTTPPendingID, StepID: env.StepIDAt(t, fixtures.AutomationRunHTTPPendingID, 0), Attempt: attempt})
 
 	require.NoError(t, err)
-	require.Error(t, decision.Cancel)
+	require.ErrorContains(t, decision.Cancel, "status 429")
 	assert.Zero(t, decision.Wait)
 	run, err := s.AutomationRun().Get(t.Context(), fixtures.AutomationRunHTTPPendingID)
 	require.NoError(t, err)

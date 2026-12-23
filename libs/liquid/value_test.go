@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
@@ -23,8 +22,7 @@ func TestAnErrorDoesNotQuoteTheValue(t *testing.T) {
 	} {
 		t.Run(tmpl, func(t *testing.T) {
 			_, err := liquid.Render(tmpl, bindings)
-			require.Error(t, err)
-			assert.Equal(t, want, err.Error())
+			assert.EqualError(t, err, want)
 		})
 	}
 }

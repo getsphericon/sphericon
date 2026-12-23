@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -74,36 +75,36 @@ func TestInertTokensAreRefusedElsewhere(t *testing.T) {
 	unsub := tokenOf(t, mustString(t)(tr.InertUnsubscribeURL(fixtures.AcmeID)), "/e/u/")
 
 	_, err := tr.ReadClick(open)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 	_, err = tr.ReadUnsub(open)
-	require.Error(t, err)
+	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 	_, err = tr.ReadOpen(click)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 	_, err = tr.ReadUnsub(click)
-	require.Error(t, err)
+	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 	_, err = tr.ReadOpen(unsub)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 	_, err = tr.ReadClick(unsub)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 
 	// The live readers refuse every inert token.
 	_, err = tr.Decode(open)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 	_, _, err = tr.DecodeClick(click)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "missing mid or ws claim")
 	_, err = tr.DecodeUnsub(unsub)
-	require.Error(t, err)
+	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 
 	// And a live token is no inert one: the inert readers do not take it for one.
 	live, err := tr.Token(msg7)
 	require.NoError(t, err)
 	_, err = tr.ReadUnsub(live)
-	require.Error(t, err)
+	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 
 	_, err = tr.ReadClick(click + "x")
-	require.Error(t, err)
+	require.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 	_, err = messagetoken.New(testCipher(t), "other", "https://app.test", time.Now).ReadClick(click)
-	require.Error(t, err)
+	require.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 }
 
 func mustString(t *testing.T) func(string, error) string {

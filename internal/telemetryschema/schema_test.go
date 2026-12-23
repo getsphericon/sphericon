@@ -60,7 +60,7 @@ func TestReportWithExactCountIsRejected(t *testing.T) {
 	fields["contacts"] = "137"
 
 	err := validate(t, fields)
-	require.Error(t, err)
+	require.ErrorContains(t, err, `Error at "/contacts"`)
 }
 
 func TestReportWithUnlistedFieldIsRejected(t *testing.T) {
@@ -68,7 +68,7 @@ func TestReportWithUnlistedFieldIsRejected(t *testing.T) {
 	fields["workspaceName"] = "Acme"
 
 	err := validate(t, fields)
-	require.Error(t, err)
+	require.ErrorContains(t, err, `property "workspaceName" is unsupported`)
 }
 
 func TestReportMissingFieldIsRejected(t *testing.T) {
@@ -76,9 +76,9 @@ func TestReportMissingFieldIsRejected(t *testing.T) {
 	delete(fields, "instanceId")
 
 	err := validate(t, fields)
-	require.Error(t, err)
+	require.ErrorContains(t, err, `property "instanceId" is missing`)
 }
 
 func TestNonJSONIsRejected(t *testing.T) {
-	require.Error(t, telemetryschema.Validate([]byte("not json")))
+	require.ErrorContains(t, telemetryschema.Validate([]byte("not json")), "telemetry report is not JSON")
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -64,11 +65,11 @@ func TestEveryOtherReaderRefusesTheNarrowingLink(t *testing.T) {
 	_, _, err = tr.VerifyConfirmation(token)
 	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 	_, err = tr.DecodeLinkIdentity(token)
-	require.Error(t, err)
+	require.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 	_, err = tr.ReadOpen(token)
-	require.Error(t, err)
+	require.ErrorIs(t, err, jwt.ErrTokenMalformed)
 	_, err = tr.ReadClick(token)
-	require.Error(t, err)
+	require.ErrorIs(t, err, jwt.ErrTokenMalformed)
 }
 
 // No other kind of Destination token opens as the link of the external API.

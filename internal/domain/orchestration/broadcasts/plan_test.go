@@ -186,7 +186,7 @@ func TestPlanFailsTheWholeBroadcastOnABrokenTemplate(t *testing.T) {
 
 	_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelayDraftBrokenID)
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "content does not render")
 	require.NotErrorIs(t, err, outboundmessages.ErrInProgress)
 	b := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelayDraftBrokenID)
 	assert.Equal(t, sendstate.Failed, b.SendState)
@@ -205,7 +205,6 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 		// test writes: the write is under test: the database refuses a Segment of another Workspace, whatever client writes it.
 		err := d.env.Unscoped.Broadcast.UpdateOneID(fixtures.BroadcastDraftID).SetSegmentID(fixtures.SegmentGlobexID).Exec(d.t.Context())
 
-		require.Error(t, err)
 		assert.True(t, ent.IsConstraintError(err), "a foreign key refuses it: %v", err)
 	})
 
@@ -214,7 +213,7 @@ func TestPlanFailsOnABrokenSegment(t *testing.T) {
 
 		_, err := d.del.Plan(d.t.Context(), d.s, fixtures.BroadcastBcRelaySendingNoConditionID)
 
-		require.Error(t, err)
+		require.ErrorContains(t, err, "the audience of the broadcast cannot be resolved")
 		status := d.env.Unscoped.Broadcast.GetX(d.t.Context(), fixtures.BroadcastBcRelaySendingNoConditionID).SendState
 		assert.Equal(t, sendstate.Failed, status)
 	})

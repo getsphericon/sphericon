@@ -34,5 +34,5 @@ func TestAStoredSelectionIsReadBackAsItsKind(t *testing.T) {
 func TestAnUnreadableStoredSelectionIsRefused(t *testing.T) {
 	_, err := (&resources.ConverterImpl{}).WebhookEndpointToResource(endpointOf(systemevent.EmailOpened + ":email,fax"))
 
-	assert.Error(t, err)
+	assert.ErrorContains(t, err, "the selection is unreadable")
 }

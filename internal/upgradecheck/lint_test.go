@@ -150,7 +150,7 @@ func TestGeneratedRiverMigrationsAreSkipped(t *testing.T) {
 func TestFindingsRejectsGarbage(t *testing.T) {
 	_, err := upgradecheck.Findings([]byte("not json"))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "read squawk output")
 }
 
 func TestOnlyTheUpSectionIsLinted(t *testing.T) {

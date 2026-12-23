@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -34,7 +35,7 @@ func TestParseRejectsWrongPurpose(t *testing.T) {
 	require.NoError(t, err)
 
 	_, _, err = s.Parse(tok, authtoken.PurposePasswordReset, constBinding(""))
-	assert.Error(t, err, "a verify token must not validate as a reset token")
+	assert.ErrorContains(t, err, "purpose mismatch", "a verify token must not validate as a reset token")
 }
 
 func TestParseRejectsChangedBinding(t *testing.T) {
@@ -49,7 +50,7 @@ func TestParseRejectsChangedBinding(t *testing.T) {
 
 	// once the password is reset (hash changes), the same token no longer verifies
 	_, _, err = s.Parse(tok, authtoken.PurposePasswordReset, constBinding("hash-v2"))
-	assert.Error(t, err, "token must be single-use once the binding changes")
+	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid, "token must be single-use once the binding changes")
 }
 
 func TestParseRejectsEmptyBindingTampered(t *testing.T) {
@@ -66,7 +67,7 @@ func TestParseRejectsExpired(t *testing.T) {
 	tok, err := s.Mint(authtoken.PurposeEmailVerify, 1, "", -time.Minute, nil)
 	require.NoError(t, err)
 	_, _, err = s.Parse(tok, authtoken.PurposeEmailVerify, constBinding(""))
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenExpired)
 }
 
 func TestParsePropagatesBindingError(t *testing.T) {
@@ -76,12 +77,12 @@ func TestParsePropagatesBindingError(t *testing.T) {
 
 	sentinel := errors.New("user not found")
 	_, _, err = s.Parse(tok, authtoken.PurposePasswordReset, func(int64) (string, error) { return "", sentinel })
-	assert.Error(t, err, "a missing user (binding lookup fails) invalidates the token")
+	assert.ErrorIs(t, err, sentinel, "a missing user (binding lookup fails) invalidates the token")
 }
 
 func TestParseRejectsWrongSecret(t *testing.T) {
 	tok, err := authtoken.New(secret, time.Now).Mint(authtoken.PurposeEmailVerify, 1, "", time.Hour, nil)
 	require.NoError(t, err)
 	_, _, err = authtoken.New("other-secret", time.Now).Parse(tok, authtoken.PurposeEmailVerify, constBinding(""))
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 }

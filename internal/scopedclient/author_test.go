@@ -46,7 +46,7 @@ func TestAUserWithTheWorkspaceAPITokenGivesNoAuthor(t *testing.T) {
 
 	_, err := s.Author()
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "acts only as itself")
 }
 
 // A job acting for a User, with no credential, records the User.

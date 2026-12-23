@@ -62,8 +62,8 @@ func TestListIsNewestFirstAndWorkspaceScoped(t *testing.T) {
 func TestCreateReportsErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: Create is the operation under test: its store fails and it reports the error.
-	_, err := testhelper.Module[*broadcasts.Module](env).Create(canceled(), env.DB.Scoped(fixtures.AcmeID), broadcasts.CreateInput{})
-	assert.Error(t, err)
+	_, err := testhelper.Module[*broadcasts.Module](env).Create(canceled(), env.DB.Scoped(fixtures.AcmeID), broadcasts.CreateInput{Name: new("N"), Content: broadcasts.EmailContentInput{Subject: new("S")}})
+	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func TestCreateMakesADraftWithTheGivenFields(t *testing.T) {
@@ -136,7 +136,7 @@ func TestUpdateOnlyEditsDraftsAndKeepsUnsetFields(t *testing.T) {
 	_, err = m.UpdateOn(ctx, env.DB.Scoped(fixtures.GlobexID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(ctx, t, env.DB.Scoped(fixtures.GlobexID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
 	_, err = m.UpdateOn(canceled(), env.DB.Scoped(fixtures.AcmeID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Revision: new(testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)), Content: broadcasts.EmailContentPatch{Subject: patch.Set(subject)}})
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, context.Canceled)
 }
 
 func TestSetSegment(t *testing.T) {
@@ -161,9 +161,9 @@ func TestSetSegment(t *testing.T) {
 	require.ErrorIs(t, err, broadcasts.ErrNotDraft)
 
 	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: seg})
-	require.Error(t, err, "segment lookup failure")
+	require.ErrorIs(t, err, context.Canceled, "segment lookup failure")
 	_, err = m.SetSegment(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.SetSegmentInput{Revision: testhelper.BroadcastRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID), SegmentID: seg})
-	assert.Error(t, err, "update failure")
+	assert.ErrorIs(t, err, context.Canceled, "update failure")
 }
 
 func TestReport(t *testing.T) {
@@ -206,7 +206,7 @@ func TestGetUnknownAndErrors(t *testing.T) {
 	_, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), 987654)
 	require.ErrorIs(t, err, broadcasts.ErrNotFound)
 	_, err = m.Get(canceled(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)
-	require.Error(t, err)
+	require.ErrorIs(t, err, context.Canceled)
 	assert.NotErrorIs(t, err, broadcasts.ErrNotFound)
 }
 

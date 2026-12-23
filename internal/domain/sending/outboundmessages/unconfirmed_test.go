@@ -217,7 +217,7 @@ func TestAFailureRecordingATargetAfterAnUnansweredOneKeepsTheHandOverMark(t *tes
 
 	_, err := toTiaThrough(t, env, bot, "tx:several:kept")
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "uncount message")
 	row := byKeyIn(t, env, fixtures.LacunaID, "tx:several:kept")
 	assert.Equal(t, deliverystate.Pending, row.DeliveryState)
 	assert.NotNil(t, row.HandedOverAt, "a claim whose message may have gone out stays marked")

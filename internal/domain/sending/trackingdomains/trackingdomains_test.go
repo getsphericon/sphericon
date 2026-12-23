@@ -412,7 +412,7 @@ func TestAResolverFailureChangesNothing(t *testing.T) {
 	})
 
 	_, err := m.Verify(t.Context(), env.DB.Scoped(fixtures.InitechID), fixtures.TrackingDomainDNSVerifiedID)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "servfail")
 	row := get(t, env, fixtures.TrackingDomainDNSVerifiedID)
 	assert.Equal(t, trackinghost.DNSVerified, row.ServingState)
 	assert.False(t, clock.Equal(*row.CheckedAt))
@@ -547,7 +547,7 @@ func TestATXTResolverFailureChangesNothing(t *testing.T) {
 	})
 
 	_, err := m.Verify(t.Context(), env.DB.Scoped(fixtures.UmbrellaID), fixtures.TrackingDomainServingID)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "servfail")
 	serving := get(t, env, fixtures.TrackingDomainServingID)
 	assert.Equal(t, trackinghost.Serving, serving.ServingState)
 }

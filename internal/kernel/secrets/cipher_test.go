@@ -52,7 +52,7 @@ func TestJSONRoundTrip(t *testing.T) {
 		Host     int    `json:"host"`
 	}
 	partial, err := secrets.OpenJSON[numericHost](c, sealed)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "cannot unmarshal string")
 	require.NotErrorIs(t, err, secrets.ErrCiphertext)
 	assert.NotContains(t, err.Error(), "s3cret")
 	assert.Zero(t, partial)
@@ -86,13 +86,13 @@ func TestSealedTokenAuthenticatesItsPurpose(t *testing.T) {
 
 func TestNewCipherRejectsBadKeyset(t *testing.T) {
 	_, err := secrets.NewCipher("")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "there is no encryption keyset")
 
 	_, err = secrets.NewCipher("not-base64!!!")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "decode encryption keyset")
 
 	_, err = secrets.NewCipher("aGVsbG8td29ybGQ=") // valid base64, not a keyset
-	require.Error(t, err)
+	require.ErrorContains(t, err, "invalid keyset")
 }
 
 func TestDecryptRejectsTamperedOrForeign(t *testing.T) {

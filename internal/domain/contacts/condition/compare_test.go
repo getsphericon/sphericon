@@ -178,8 +178,7 @@ func TestCompileRefusesANumberTestThatDoesNotFit(t *testing.T) {
 		"an unknown field": {"nobody", "unknown custom field"},
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(customField(tc.key, number("gt", 1))))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), tc.msg, name)
+		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
 }
@@ -218,8 +217,7 @@ func TestCompileRefusesAMomentTestThatDoesNotFit(t *testing.T) {
 		"a window of negative days": {customField(seenAt, withinLast(-1)), "days must be at least 1"},
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(tc.leaf))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), tc.msg, name)
+		require.ErrorContains(t, err, tc.msg, name)
 		assert.Contains(t, err.Error(), "entry 0", "%s: the error names the offending entry", name)
 	}
 }
@@ -240,8 +238,7 @@ func TestCompileRefusesATestOperatorThatDoesNotFitTheCustomFieldType(t *testing.
 		"not set on a number":    {customField(score, presence("notSet")), `takes no presence test "notSet"`},
 	} {
 		_, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.WonkaID), segmentOf(tc.leaf))
-		require.Error(t, err, name)
-		assert.Contains(t, err.Error(), tc.msg, name)
+		require.ErrorContains(t, err, tc.msg, name)
 	}
 }
 

@@ -286,11 +286,11 @@ func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	h.rcv.respond(http.StatusServiceUnavailable, strings.Repeat("x", 3000), "")
 	w := h.worker(h.rcv.allow)
 
-	require.Error(t, h.attempt(w, runID, 1))
+	require.ErrorContains(t, h.attempt(w, runID, 1), "status 503")
 	assert.Equal(t, runstate.ProgressStateActive, h.run(runID).status, "a retry is still to come")
 
 	err := h.attempt(w, runID, automations.RunHTTPStepArgs{}.InsertOpts().MaxAttempts)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "status 503")
 	var cancelled *rivertype.JobCancelError
 	assert.NotErrorAs(t, err, &cancelled, "the spent attempt returns its retry to river")
 	r := h.run(runID)

@@ -31,7 +31,7 @@ func TestALinkIdentityTokenNamesItsContactForSevenDaysFromTheSend(t *testing.T) 
 	stale, err := tr.LinkIdentityToken(recipient, now.Add(-8*24*time.Hour))
 	require.NoError(t, err)
 	_, err = tr.DecodeLinkIdentity(stale)
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenExpired)
 }
 
 // An unsubscribe or a confirmation link names a Contact too, and the unsubscribe one never
@@ -52,7 +52,7 @@ func TestNoOtherLinkTokenOfTheContactIsALinkIdentityToken(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := tr.DecodeLinkIdentity(token)
-			assert.Error(t, err)
+			assert.ErrorIs(t, err, messagetoken.ErrLinkInvalid)
 		})
 	}
 }
@@ -80,19 +80,22 @@ func TestDecodeLinkIdentityRejectsMalformedClaims(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, messagetoken.LinkIdentity{WorkspaceID: 1, ContactID: 2}, got)
 
-	for name, claims := range map[string]jwt.MapClaims{
-		"missing aud": with("aud", nil),
-		"other aud":   with("aud", "unsubscribe"),
-		"missing exp": with("exp", nil),
-		"missing ws":  with("ws", nil),
-		"missing cid": with("cid", nil),
-		"bad cid":     with("cid", "x"),
+	for name, c := range map[string]struct {
+		claims jwt.MapClaims
+		want   string
+	}{
+		"missing aud": {with("aud", nil), "aud claim is required"},
+		"other aud":   {with("aud", "unsubscribe"), "invalid audience"},
+		"missing exp": {with("exp", nil), "exp claim is required"},
+		"missing ws":  {with("ws", nil), "missing ws or cid claim"},
+		"missing cid": {with("cid", nil), "missing ws or cid claim"},
+		"bad cid":     {with("cid", "x"), "Claims.cid of type int64"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := tr.DecodeLinkIdentity(signed(t, claims))
-			assert.Error(t, err)
+			_, err := tr.DecodeLinkIdentity(signed(t, c.claims))
+			assert.ErrorContains(t, err, c.want)
 		})
 	}
 	_, err = messagetoken.New(testCipher(t), "other-secret", "https://app.test", time.Now).DecodeLinkIdentity(signed(t, with("aud", "link-identity")))
-	assert.Error(t, err)
+	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 }

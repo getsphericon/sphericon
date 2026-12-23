@@ -58,7 +58,7 @@ func TestStaffCreateBootstrapsTheFirstStaffMember(t *testing.T) {
 	require.NoError(t, err)
 
 	out, err = runStaffCLI(t, binary, "create", "another@example.test")
-	require.Error(t, err)
+	require.ErrorContains(t, err, "exit status 1")
 	require.Contains(t, out, "already bootstrapped")
 	require.NotContains(t, out, "password (shown once)")
 }

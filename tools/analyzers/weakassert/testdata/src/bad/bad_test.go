@@ -1,6 +1,7 @@
 package bad
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -40,4 +41,13 @@ func TestWrongReason(t *testing.T) {
 	p := page{}
 	// weak assert:
 	assert.GreaterOrEqual(t, p.TotalItems, 3) // want `rule 11`
+}
+
+func TestAnyError(t *testing.T) {
+	err := errors.New("x")
+	assert.Error(t, err)               // want `rule 11: a test asserts Error, which any failure passes`
+	require.Error(t, err, "is denied") // want `rule 11: a test asserts Error, which any failure passes`
+	assert.Errorf(t, err, "%d", 1)     // want `rule 11: a test asserts Errorf, which any failure passes`
+	// weak assert:
+	assert.Error(t, err) // want `rule 11`
 }

@@ -40,7 +40,7 @@ func TestCheckFailsWhenGitHubDoes(t *testing.T) {
 
 	_, err := upgrade.New(gh, upgrade.Seams{}).CheckLatest(t.Context(), "v0.2.0")
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "releases/latest: 404")
 }
 
 // A check changes nothing, so it takes none of the options of an install (the command refuses

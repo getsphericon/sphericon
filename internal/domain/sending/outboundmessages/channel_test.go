@@ -41,6 +41,6 @@ func TestAMessageThatNamesNoChannelIsRefused(t *testing.T) {
 	err := env.Unscoped.OutboundMessage.Create().SetWorkspaceID(fixtures.AcmeID).SetKind(messagekind.Transactional).
 		SetDeliveryState(deliverystate.Pending).SetIdempotencyKey("tx:no-channel").SetDestination("a@example.com").Exec(t.Context())
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, `missing required field "OutboundMessage.channel"`)
 	assert.False(t, env.Unscoped.OutboundMessage.Query().Where(outboundmessage.IdempotencyKey("tx:no-channel")).ExistX(t.Context()))
 }

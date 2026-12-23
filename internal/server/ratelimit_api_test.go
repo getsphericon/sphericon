@@ -186,7 +186,7 @@ func TestMCPAnswers429WhenTheWorkspaceBudgetIsSpent(t *testing.T) {
 
 	rec := spendBudget(t, env, 20)
 	require.Equal(t, http.StatusTooManyRequests, rec.Code)
-	require.Error(t, whoami(session))
+	require.ErrorContains(t, whoami(session), "Too Many Requests")
 }
 
 func TestFailedBearerAuthenticationsArePerIPLimitedAndSuccessesAreNotCounted(t *testing.T) {

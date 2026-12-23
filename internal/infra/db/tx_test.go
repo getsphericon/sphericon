@@ -168,7 +168,7 @@ func TestWorkAfterTheCommitDoesNotRunForARolledBackTransaction(t *testing.T) {
 	appTx(t, failed).BeforeCommit("key", func() db.PreCommit { return &work{err: errors.New("work failed")} })
 
 	require.NoError(t, rolledBack.Rollback())
-	require.Error(t, failed.Commit())
+	require.ErrorContains(t, failed.Commit(), "work failed")
 
 	assert.False(t, ran)
 }

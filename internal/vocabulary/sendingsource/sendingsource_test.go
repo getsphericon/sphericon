@@ -119,5 +119,5 @@ func TestADocumentKeepsTheTextFormOfASource(t *testing.T) {
 		require.NoError(t, json.Unmarshal(raw, &back))
 		assert.Equal(t, s, back.Source)
 	}
-	assert.Error(t, json.Unmarshal([]byte(`{"source":"nonsense"}`), &doc{}))
+	assert.ErrorContains(t, json.Unmarshal([]byte(`{"source":"nonsense"}`), &doc{}), "invalid Sending source")
 }

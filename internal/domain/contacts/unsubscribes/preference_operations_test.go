@@ -39,7 +39,7 @@ func TestPreferenceSourceReturnRequiresAnOfferedSourceAndFreshProof(t *testing.T
 	in.Offered = func(context.Context, *ent.Scoped) ([]sendingsource.Source, error) {
 		return []sendingsource.Source{key.Source}, nil
 	}
-	require.Error(t, attempt(in, destinationproof.Proof{}))
+	require.ErrorContains(t, attempt(in, destinationproof.Proof{}), "a fresh link is required")
 
 	// test writes: returning to the offered source deletes its existing opt-out and records the return.
 	require.NoError(t, attempt(in, proof))

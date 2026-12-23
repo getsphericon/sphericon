@@ -169,7 +169,7 @@ func TestLookupDMARCSurfacesAResolverFailure(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			got, err := sendingdomains.NewDNS(dnstest.Resolver(t, zones).LookupTXT).LookupDMARC(t.Context(), "mail.acme.com")
 
-			require.Error(t, err)
+			require.ErrorContains(t, err, "server misbehaving")
 			require.False(t, got)
 		})
 	}

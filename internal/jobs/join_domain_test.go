@@ -93,7 +93,7 @@ func TestVerifyJoinDomainWorkerKeepsStateOnAResolverFailureAndRetries(t *testing
 	err := jobs.NewVerifyJoinDomainWorker(env.Unscoped, mod).
 		Work(ctx, job(jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID}))
 
-	require.Error(t, err, "a failing resolver fails the job so river retries it")
+	require.ErrorContains(t, err, "server misbehaving", "a failing resolver fails the job so river retries it")
 	assert.NotNil(t, env.Unscoped.JoinDomain.GetX(ctx, fixtures.JoinDomainJtJoinVerifiedID).VerifiedAt)
 	assert.Empty(t, env.SystemMail.Messages())
 }

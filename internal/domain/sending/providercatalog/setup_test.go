@@ -43,7 +43,7 @@ func TestAccountSetupValidatesFieldsFromVariantManifest(t *testing.T) {
 	setup, err := catalog.SMSSetup(t.Context(), vonage.ID)
 	require.NoError(t, err)
 	values := map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"}
-	require.Error(t, setup.Account.Validate(values))
+	require.ErrorContains(t, setup.Account.Validate(values), "refused fields region")
 	values["region"] = "eu"
 	require.NoError(t, setup.Account.Validate(values))
 }
@@ -158,6 +158,6 @@ func TestCatalogLogo(t *testing.T) {
 		require.NoError(t, err)
 		require.Empty(t, entries[0].LogoHash)
 		_, err = catalog.Logo(t.Context(), hash)
-		require.Error(t, err)
+		require.ErrorContains(t, err, "provider logo not found")
 	}
 }

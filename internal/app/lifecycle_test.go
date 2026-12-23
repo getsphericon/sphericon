@@ -123,7 +123,7 @@ func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
 	a, err := app.New("test", app.WithListener(ln))
 	require.NoError(t, err)
 
-	require.Error(t, a.Start(t.Context()))
+	require.ErrorContains(t, a.Start(t.Context()), "address already in use")
 
 	served := answers(t, "http://"+ln.Addr().String()+"/healthz")
 	assert.False(t, served, "nothing serves after a failed Start")
@@ -193,6 +193,6 @@ func TestNewThatFailsClosesItsListener(t *testing.T) {
 
 	_, err := app.New("test", app.WithListener(ln))
 
-	require.Error(t, err)
+	require.ErrorContains(t, err, "decode encryption keyset")
 	assert.ErrorIs(t, ln.Close(), net.ErrClosed, "the failed New closed the listener it was given")
 }

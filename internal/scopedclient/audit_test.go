@@ -103,7 +103,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	// A failed audited write (unique name) leaves no entry.
 	// test writes: a failed audited create through the scoped wrapper leaves no entry
 	_, err := s.Tag().Create().SetName("vip").SetNameKey("vip").Save(ctx)
-	require.Error(t, err)
+	require.ErrorContains(t, err, "violates unique constraint")
 	entries := auditEntries(t, env)
 	assert.Empty(t, entries)
 
