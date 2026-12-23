@@ -14507,14 +14507,15 @@ type ConnectionDetails struct {
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
+	// Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its
+	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
+	// through it needs is not counted, nor is a quota that could not be read.
+	NeedsAttention bool `json:"needsAttention"`
 	// Present for a Connection tied to an OAuth account.
 	OAuthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
 	// How many store order deliveries a paused Connection keeps to process when it is resumed; zero while
 	// it is not paused.
 	WaitingOrderEvents int64 `json:"waitingOrderEvents"`
-	// Whether a Member should look at this account (ADR 0305), as the server decides it: any sender
-	// through it needs attention (SiteIntegrationResource.needsAttention).
-	NeedsAttention bool `json:"needsAttention"`
 }
 
 // GetID returns the value of ID.
@@ -14582,6 +14583,11 @@ func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 	return s.Standing
 }
 
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *ConnectionDetails) GetNeedsAttention() bool {
+	return s.NeedsAttention
+}
+
 // GetOAuthMetadata returns the value of OAuthMetadata.
 func (s *ConnectionDetails) GetOAuthMetadata() OptConnectionOAuthMetadata {
 	return s.OAuthMetadata
@@ -14590,11 +14596,6 @@ func (s *ConnectionDetails) GetOAuthMetadata() OptConnectionOAuthMetadata {
 // GetWaitingOrderEvents returns the value of WaitingOrderEvents.
 func (s *ConnectionDetails) GetWaitingOrderEvents() int64 {
 	return s.WaitingOrderEvents
-}
-
-// GetNeedsAttention returns the value of NeedsAttention.
-func (s *ConnectionDetails) GetNeedsAttention() bool {
-	return s.NeedsAttention
 }
 
 // SetID sets the value of ID.
@@ -14662,6 +14663,11 @@ func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 	s.Standing = val
 }
 
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *ConnectionDetails) SetNeedsAttention(val bool) {
+	s.NeedsAttention = val
+}
+
 // SetOAuthMetadata sets the value of OAuthMetadata.
 func (s *ConnectionDetails) SetOAuthMetadata(val OptConnectionOAuthMetadata) {
 	s.OAuthMetadata = val
@@ -14670,11 +14676,6 @@ func (s *ConnectionDetails) SetOAuthMetadata(val OptConnectionOAuthMetadata) {
 // SetWaitingOrderEvents sets the value of WaitingOrderEvents.
 func (s *ConnectionDetails) SetWaitingOrderEvents(val int64) {
 	s.WaitingOrderEvents = val
-}
-
-// SetNeedsAttention sets the value of NeedsAttention.
-func (s *ConnectionDetails) SetNeedsAttention(val bool) {
-	s.NeedsAttention = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -14988,6 +14989,10 @@ type ConnectionResource struct {
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
+	// Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its
+	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
+	// through it needs is not counted, nor is a quota that could not be read.
+	NeedsAttention bool `json:"needsAttention"`
 }
 
 // GetID returns the value of ID.
@@ -15055,6 +15060,11 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 	return s.Standing
 }
 
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *ConnectionResource) GetNeedsAttention() bool {
+	return s.NeedsAttention
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
@@ -15118,6 +15128,11 @@ func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetStanding sets the value of Standing.
 func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 	s.Standing = val
+}
+
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *ConnectionResource) SetNeedsAttention(val bool) {
+	s.NeedsAttention = val
 }
 
 // Ref: #/components/schemas/ConnectionResourceAccess
@@ -95575,12 +95590,12 @@ type SiteUpdateConnectionInput struct {
 	ProviderLimit jx.Raw `json:"providerLimit"`
 	// The resource's `standing` as read: taken and ignored.
 	Standing jx.Raw `json:"standing"`
+	// The resource's `needsAttention` as read: taken and ignored.
+	NeedsAttention jx.Raw `json:"needsAttention"`
 	// The resource's `oauthMetadata` as read: taken and ignored.
 	OAuthMetadata jx.Raw `json:"oauthMetadata"`
 	// The resource's `waitingOrderEvents` as read: taken and ignored.
 	WaitingOrderEvents jx.Raw `json:"waitingOrderEvents"`
-	// The resource's `needsAttention` as read: taken and ignored.
-	NeedsAttention jx.Raw `json:"needsAttention"`
 }
 
 // GetName returns the value of Name.
@@ -95653,6 +95668,11 @@ func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 	return s.Standing
 }
 
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *SiteUpdateConnectionInput) GetNeedsAttention() jx.Raw {
+	return s.NeedsAttention
+}
+
 // GetOAuthMetadata returns the value of OAuthMetadata.
 func (s *SiteUpdateConnectionInput) GetOAuthMetadata() jx.Raw {
 	return s.OAuthMetadata
@@ -95661,11 +95681,6 @@ func (s *SiteUpdateConnectionInput) GetOAuthMetadata() jx.Raw {
 // GetWaitingOrderEvents returns the value of WaitingOrderEvents.
 func (s *SiteUpdateConnectionInput) GetWaitingOrderEvents() jx.Raw {
 	return s.WaitingOrderEvents
-}
-
-// GetNeedsAttention returns the value of NeedsAttention.
-func (s *SiteUpdateConnectionInput) GetNeedsAttention() jx.Raw {
-	return s.NeedsAttention
 }
 
 // SetName sets the value of Name.
@@ -95738,6 +95753,11 @@ func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 	s.Standing = val
 }
 
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *SiteUpdateConnectionInput) SetNeedsAttention(val jx.Raw) {
+	s.NeedsAttention = val
+}
+
 // SetOAuthMetadata sets the value of OAuthMetadata.
 func (s *SiteUpdateConnectionInput) SetOAuthMetadata(val jx.Raw) {
 	s.OAuthMetadata = val
@@ -95746,11 +95766,6 @@ func (s *SiteUpdateConnectionInput) SetOAuthMetadata(val jx.Raw) {
 // SetWaitingOrderEvents sets the value of WaitingOrderEvents.
 func (s *SiteUpdateConnectionInput) SetWaitingOrderEvents(val jx.Raw) {
 	s.WaitingOrderEvents = val
-}
-
-// SetNeedsAttention sets the value of NeedsAttention.
-func (s *SiteUpdateConnectionInput) SetNeedsAttention(val jx.Raw) {
-	s.NeedsAttention = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A

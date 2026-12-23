@@ -90,7 +90,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(13);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
         deserializerMap.put("canChangeAuthorization", (n) -> { this.setCanChangeAuthorization(n.getBooleanValue()); });
         deserializerMap.put("canDelete", (n) -> { this.setCanDelete(n.getBooleanValue()); });
         deserializerMap.put("canSetPause", (n) -> { this.setCanSetPause(n.getBooleanValue()); });
@@ -99,6 +99,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("maxPerDay", (n) -> { this.setMaxPerDay(n.getObjectValue(ConnectionResourceMaxPerDay::createFromDiscriminatorValue)); });
         deserializerMap.put("maxPerSecond", (n) -> { this.setMaxPerSecond(n.getObjectValue(ConnectionResourceMaxPerSecond::createFromDiscriminatorValue)); });
         deserializerMap.put("name", (n) -> { this.setName(n.getStringValue()); });
+        deserializerMap.put("needsAttention", (n) -> { this.setNeedsAttention(n.getBooleanValue()); });
         deserializerMap.put("paused", (n) -> { this.setPaused(n.getBooleanValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
@@ -145,6 +146,14 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public String getName() {
         return this.backingStore.get("name");
+    }
+    /**
+     * Gets the needsAttention property value. Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getNeedsAttention() {
+        return this.backingStore.get("needsAttention");
     }
     /**
      * Gets the paused property value. Whether this Connection suspends every attached use.
@@ -200,6 +209,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeObjectValue("maxPerDay", this.getMaxPerDay());
         writer.writeObjectValue("maxPerSecond", this.getMaxPerSecond());
         writer.writeStringValue("name", this.getName());
+        writer.writeBooleanValue("needsAttention", this.getNeedsAttention());
         writer.writeBooleanValue("paused", this.getPaused());
         writer.writeStringValue("providerId", this.getProviderId());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
@@ -277,6 +287,13 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setName(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("name", value);
+    }
+    /**
+     * Sets the needsAttention property value. Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
+     * @param value Value to set for the needsAttention property.
+     */
+    public void setNeedsAttention(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("needsAttention", value);
     }
     /**
      * Sets the paused property value. Whether this Connection suspends every attached use.

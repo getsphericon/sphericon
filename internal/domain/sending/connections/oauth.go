@@ -124,9 +124,9 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 
 // CompleteOAuth saves the account a Member authorized: a new Connection, or new credentials of one
 // it names, which clear what the provider said of the old ones (RenewCredentials).
-func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {
+func (m *Module) CompleteOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (Account, error) {
 	row, err := m.completeOAuth(ctx, s, callbackQuery)
-	return m.withStandingOrError(ctx, s, row, err)
+	return m.accountOrError(ctx, s, row, err)
 }
 
 func (m *Module) completeOAuth(ctx context.Context, s *ent.Scoped, callbackQuery string) (*ent.Connection, error) {

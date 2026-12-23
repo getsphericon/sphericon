@@ -414,7 +414,7 @@ test('an account the server says needs attention shows it in place of a working 
   await expect
     .element(
       screen.getByText(
-        'A setup step of this account is not done, or one of its senders needs a look.',
+        'The provider has limited or stopped this account. The notice on this page says what to do.',
       ),
     )
     .toBeVisible()

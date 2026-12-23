@@ -37,6 +37,8 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     max_per_second: Optional[ConnectionResource_maxPerSecond] = None
     # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
     name: Optional[str] = None
+    # Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
+    needs_attention: Optional[bool] = None
     # Whether this Connection suspends every attached use.
     paused: Optional[bool] = None
     # The stable Provider identifier.
@@ -83,6 +85,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
             "maxPerDay": lambda n : setattr(self, 'max_per_day', n.get_object_value(ConnectionResource_maxPerDay)),
             "maxPerSecond": lambda n : setattr(self, 'max_per_second', n.get_object_value(ConnectionResource_maxPerSecond)),
             "name": lambda n : setattr(self, 'name', n.get_str_value()),
+            "needsAttention": lambda n : setattr(self, 'needs_attention', n.get_bool_value()),
             "paused": lambda n : setattr(self, 'paused', n.get_bool_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
@@ -107,6 +110,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("maxPerDay", self.max_per_day)
         writer.write_object_value("maxPerSecond", self.max_per_second)
         writer.write_str_value("name", self.name)
+        writer.write_bool_value("needsAttention", self.needs_attention)
         writer.write_bool_value("paused", self.paused)
         writer.write_str_value("providerId", self.provider_id)
         writer.write_object_value("providerLimit", self.provider_limit)

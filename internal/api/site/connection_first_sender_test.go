@@ -162,8 +162,8 @@ func TestSiteAccountOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
 }
 
 // The server decides what needs a Member's attention, so the console does not: a sender with an
-// unfinished setup step reports it, on the sender and on its account, and a healthy one does not.
-func TestSiteSenderAndAccountReportWhatNeedsAttention(t *testing.T) {
+// unfinished setup step reports it, and its account, which has nothing wrong of its own, does not.
+func TestSiteSenderReportsWhatNeedsAttentionAndItsAccountDoesNot(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
@@ -197,6 +197,6 @@ func TestSiteSenderAndAccountReportWhatNeedsAttention(t *testing.T) {
 		require.NoError(t, err)
 		return got.NeedsAttention
 	}
-	assert.True(t, details(unfinished))
+	assert.False(t, details(unfinished), "what one sender lacks is not the account's")
 	assert.False(t, details(healthy))
 }

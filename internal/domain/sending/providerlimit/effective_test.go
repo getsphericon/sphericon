@@ -265,3 +265,17 @@ func integ(set ent.Connection, state ent.ConnectionProviderState) *ent.Integrati
 	set.Edges.ProviderState = &state
 	return &ent.Integration{ConnectionID: new(int64(1)), Edges: ent.IntegrationEdges{Connection: &set}}
 }
+
+// A Member should look at an account that holds its senders or that its provider reviews or keeps in a
+// sandbox; a quota that could not be read stops nothing.
+func TestAStandingNeedsAttentionForWhatTheProviderSaysOfTheAccount(t *testing.T) {
+	refused := time.Date(2026, time.March, 1, 12, 0, 0, 0, time.UTC)
+
+	assert.False(t, providerlimit.Standing{}.NeedsAttention())
+	assert.False(t, providerlimit.Standing{QuotaUnavailable: true, QuotaFailedAt: &refused}.NeedsAttention())
+	assert.True(t, providerlimit.Standing{SettingsFault: providers.SettingsUnreadable}.NeedsAttention())
+	assert.True(t, providerlimit.Standing{Enforcement: providers.EnforcementShutdown}.NeedsAttention())
+	assert.True(t, providerlimit.Standing{RefusedAt: &refused}.NeedsAttention())
+	assert.True(t, providerlimit.Standing{Enforcement: providers.EnforcementProbation}.NeedsAttention())
+	assert.True(t, providerlimit.Standing{Sandbox: true}.NeedsAttention())
+}

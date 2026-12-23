@@ -908,18 +908,20 @@ type Converter interface {
 	AutomationHttpHeaderToResource(source automations.HeaderName) siteapi.AutomationHTTPHeader
 	TelegramButtonToResource(source telegram.Button) siteapi.TelegramButton
 
-	// goverter:map . Standing | connectionStanding
-	// goverter:map . ProviderLimit | connectionProviderLimit
-	// goverter:context usage
-	ConnectionToResource(source *ent.Connection, usage map[int64]int) siteapi.ConnectionResource
-
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
+	// goverter:map . Standing | connectionStanding
+	// goverter:map . NeedsAttention | connectionNeedsAttention
+	// goverter:map . ProviderLimit | connectionProviderLimit
+	ConnectionToResource(source connections.Account) siteapi.ConnectionResource
+
+	// goverter:autoMap Account.Connection
+	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
-	// goverter:map Connection Standing | connectionStanding
-	// goverter:map Connection ProviderLimit | connectionProviderLimit
-	// goverter:context usage
-	ConnectionDetailsToResource(source connections.Details, usage map[int64]int) siteapi.ConnectionDetails
+	// goverter:map Account Standing | connectionStanding
+	// goverter:map Account NeedsAttention | connectionNeedsAttention
+	// goverter:map Account ProviderLimit | connectionProviderLimit
+	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
@@ -993,8 +995,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) siteapi.StoreOrderEventOutcome
 	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
-	// goverter:context usage
-	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []siteapi.ConnectionResource
+	ConnectionsToResources(source []connections.Account) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
@@ -2016,18 +2017,17 @@ func nilInt32(v *int) siteapi.NilInt32 {
 	return siteapi.NewNilInt32FromPtr(convert.Int32Ptr(v))
 }
 
-// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327), of a
-// row read with its provider state.
-//
-// goverter:context usage
-func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int) siteapi.ProviderLimitStatus {
-	return c.ProviderLimitToStatus(providerlimit.StatusOf(v, usage[v.ID]))
+// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327).
+func connectionProviderLimit(c Converter, v connections.Account) siteapi.ProviderLimitStatus {
+	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
 
-// connectionStanding is what the provider says about a Connection's account (ADR 0327), of a row read
-// with its provider state.
-func connectionStanding(c Converter, v *ent.Connection) siteapi.ConnectionStanding {
-	standing := providerlimit.StandingOf(v)
+// connectionNeedsAttention says a Member should look at the account (ADR 0305).
+func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
+
+// connectionStanding is what the provider says about a Connection's account (ADR 0327).
+func connectionStanding(c Converter, v connections.Account) siteapi.ConnectionStanding {
+	standing := v.Standing()
 	return siteapi.ConnectionStanding{
 		SettingsFault:         nilSettingsFault(standing.SettingsFault),
 		SettingsStoppedAt:     nilTimestamp(standing.SettingsStoppedAt),

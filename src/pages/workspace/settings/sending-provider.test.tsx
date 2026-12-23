@@ -127,6 +127,33 @@ test('shows the accounts of a made-up Provider by its noun, each with its sender
   await expectAccessible()
 })
 
+test('a sender that needs a look says so beside its address, and its account stays fine', async () => {
+  const main = connection(10, 'fixture-sender', { name: 'Main workspace' })
+  const { screen } = await renderProvider('fixture-sender', {
+    connections: [main],
+    senders: [
+      genericSender(
+        1,
+        { providerId: 'fixture-sender', connectionId: main.id, address: 'news@example.com' },
+        { needsAttention: true },
+      ),
+    ],
+  })
+
+  const row = screen.getByRole('row', { name: /Main workspace/ })
+  await expect.element(row.getByText('Needs attention')).toBeVisible()
+  await expect.element(row.getByText('OK')).toBeVisible()
+})
+
+test('an account the server flags says so in its status', async () => {
+  const main = connection(10, 'fixture-sender', { name: 'Main workspace', needsAttention: true })
+  const { screen } = await renderProvider('fixture-sender', { connections: [main] })
+
+  const row = screen.getByRole('row', { name: /Main workspace/ })
+  await expect.element(row.getByText('Needs attention')).toBeVisible()
+  await expect.element(row.getByText('OK')).not.toBeInTheDocument()
+})
+
 test('a Provider that takes one sender per account shows the sender in the account row', async () => {
   const bot = connection(12, 'fixture-bot', { name: 'News bot' })
   const { screen } = await renderProvider('fixture-bot', {

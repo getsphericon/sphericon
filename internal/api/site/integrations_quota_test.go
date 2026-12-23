@@ -86,6 +86,7 @@ func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testin
 	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited}, status.Warnings)
 	assert.Equal(t, []siteapi.ConnectionStandingWarning{siteapi.ConnectionStandingWarningProviderQuotaUnavailable}, standing.Warnings,
 		"the failed read warns on the Connection")
+	assert.False(t, account.NeedsAttention, "sending goes on without the quota")
 	assert.True(t, status.PerSecond.Limit.Null)
 
 	// A manual value takes over as the only ceiling, and the warning stays.
@@ -137,6 +138,7 @@ func TestSiteConnectionReportsTheProviderAccountStanding(t *testing.T) {
 		siteapi.ConnectionStandingWarningProviderStopped, siteapi.ConnectionStandingWarningProviderSandbox,
 	}, standing.Warnings)
 	assert.Equal(t, siteapi.NewNilProviderEnforcement(siteapi.ProviderEnforcementShutdown), standing.Enforcement)
+	assert.True(t, account.NeedsAttention)
 	assert.True(t, standing.Sandbox)
 	assert.Equal(t, siteapi.NewNilInt32(200), standing.ReportedMaxPerDay)
 	assert.Equal(t, siteapi.NewNilInt32(1), standing.ReportedMaxPerSecond)

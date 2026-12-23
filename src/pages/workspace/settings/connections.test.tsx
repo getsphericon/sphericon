@@ -98,6 +98,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
     canSetPause: true,
     canDelete: true,
   }
@@ -172,6 +173,7 @@ test('pauses an account and shows senders that block deletion', async () => {
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
     canSetPause: true,
     canDelete: true,
   }
@@ -225,6 +227,7 @@ const reviewedAccount: ConnectionResource = {
 
   ...noProviderLimit(),
   standing: standing(),
+  needsAttention: false,
   canSetPause: true,
   canDelete: true,
 }
@@ -334,6 +337,7 @@ test('shows account access separately from a feature that needs setup', async ()
 
         ...noProviderLimit(),
         standing: standing(),
+        needsAttention: false,
         canSetPause: true,
         canDelete: true,
       },
@@ -381,6 +385,7 @@ test('opens credential replacement when account access has been revoked', async 
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
     canSetPause: true,
     canDelete: true,
   }
@@ -422,6 +427,7 @@ test('shows operator management and only permits the controls granted to the wor
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
     canSetPause: false,
     canDelete: false,
   }

@@ -21,11 +21,11 @@ func (h *Handlers) ProvidersList(ctx context.Context) (*externalapi.ProviderCata
 }
 
 func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.ConnectionsListParams) (*externalapi.ConnectionPage, error) {
-	page, err := h.SenderAttention.AccountList(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.Connections.AccountPage(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionPage(page.Value, page.Usage)), nil
+	return new(mapper.ConnectionPage(page)), nil
 }
 
 func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.CreateConnectionInput, _ externalapi.ConnectionsCreateParams) (*externalapi.ConnectionResourceHeaders, error) {
@@ -37,29 +37,29 @@ func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.Creat
 		}
 		sender = &in
 	}
-	row, err := h.SenderAttention.CreateAccount(ctx, auth.TokenScoped(ctx), inputs.ConnectionCreate(req), sender)
+	account, err := h.Integrations.CreateAccount(ctx, auth.TokenScoped(ctx), inputs.ConnectionCreate(req), sender)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return new(mapper.ConnectionCreated(resource)), nil
 }
 
 func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.ConnectionsGetParams) (*externalapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.Connection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
+	account, err := h.Connections.Account(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 
 func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
+	account, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 
@@ -72,11 +72,11 @@ func (h *Handlers) ConnectionsResume(ctx context.Context, params externalapi.Con
 }
 
 func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityID, paused bool) (*externalapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
+	account, err := h.Connections.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 

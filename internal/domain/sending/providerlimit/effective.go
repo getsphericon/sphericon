@@ -144,6 +144,13 @@ func (s Standing) Hold() holdreason.Reason {
 	return ""
 }
 
+// NeedsAttention says a Member should look at the account (ADR 0305): it holds its senders, or its
+// provider has put it on probation or in its sandbox. A quota that could not be read is a warning
+// only: sending goes on.
+func (s Standing) NeedsAttention() bool {
+	return s.Hold() != "" || s.Enforcement == providers.EnforcementProbation || s.Sandbox
+}
+
 // connectionOf is the Connection integ sends through, read with its provider state and its Provider
 // limit (WithConnection with WithProviderState); nil for a sender with no Connection (a Built-in
 // provider's) or whose Connection is deleted. An edge not loaded is a reader's bug and panics, as

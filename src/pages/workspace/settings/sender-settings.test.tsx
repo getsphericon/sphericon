@@ -136,6 +136,7 @@ function senderConnection(id: string, providerId: string, name: string): Connect
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
   }
 }
 

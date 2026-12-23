@@ -48,6 +48,9 @@ model ConnectionResource {
 
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
+
+  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
+  needsAttention: boolean;
 }
 
 /** A per-second Provider limit the caller may set */
@@ -546,6 +549,7 @@ const exampleConnection: ConnectionResource = #{
     hold: null,
     warnings: #[],
   },
+  needsAttention: false,
 };
 
 /** Where a stream's import stands. */

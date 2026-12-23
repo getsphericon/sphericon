@@ -136,6 +136,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
   }
   const sender = emailIntegration(testId(30), 'Newsletter', {
     isDefault: true,

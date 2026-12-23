@@ -1693,9 +1693,9 @@ func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookSt
 	}
 	return externalapiConnectionHookState
 }
-func (c *ConverterImpl) ConnectionPage(source pagination.Page[*ent.Connection], context map[int64]int) external.ConnectionPage {
+func (c *ConverterImpl) ConnectionPage(source pagination.Page[connections.Account]) external.ConnectionPage {
 	var externalapiConnectionPage external.ConnectionPage
-	externalapiConnectionPage.Items = c.ConnectionsToResources(source.Items, context)
+	externalapiConnectionPage.Items = c.ConnectionsToResources(source.Items)
 	externalapiConnectionPage.TotalItems = count(source.TotalItems)
 	externalapiConnectionPage.TotalPages = count(source.TotalPages)
 	return externalapiConnectionPage
@@ -1724,30 +1724,91 @@ func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit
 	}
 	return externalapiConnectionStandingWarning
 }
-func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map[int64]int) external.ConnectionResource {
+func (c *ConverterImpl) ConnectionToResource(source connections.Account) external.ConnectionResource {
 	var externalapiConnectionResource external.ConnectionResource
-	if source != nil {
-		externalapiConnectionResource.ID = EntityID((*source).ID)
-		externalapiConnectionResource.Name = external.Name((*source).Name)
-		externalapiConnectionResource.ProviderID = providerIDOut((*source).ProviderID)
-		externalapiConnectionResource.SettingsVersion = (*source).SettingsVersion
-		externalapiConnectionResource.Paused = (*source).Paused
-		externalapiConnectionResource.Managed = (*source).Managed
-		externalapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
-		externalapiConnectionResource.CanSetPause = (*source).CanSetPause
-		externalapiConnectionResource.CanDelete = (*source).CanDelete
-		externalapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
-		externalapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
-		externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
-		externalapiConnectionResource.Standing = connectionStanding(c, source)
+	var pInt64 *int64
+	if source.Connection != nil {
+		pInt64 = &source.Connection.ID
 	}
+	if pInt64 != nil {
+		externalapiConnectionResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Connection != nil {
+		pString = &source.Connection.Name
+	}
+	if pString != nil {
+		externalapiConnectionResource.Name = external.Name(*pString)
+	}
+	var pProvidersID *providers.ID
+	if source.Connection != nil {
+		pProvidersID = &source.Connection.ProviderID
+	}
+	if pProvidersID != nil {
+		externalapiConnectionResource.ProviderID = providerIDOut(*pProvidersID)
+	}
+	var pInt32 *int32
+	if source.Connection != nil {
+		pInt32 = &source.Connection.SettingsVersion
+	}
+	if pInt32 != nil {
+		externalapiConnectionResource.SettingsVersion = *pInt32
+	}
+	var pBool *bool
+	if source.Connection != nil {
+		pBool = &source.Connection.Paused
+	}
+	if pBool != nil {
+		externalapiConnectionResource.Paused = *pBool
+	}
+	var pBool2 *bool
+	if source.Connection != nil {
+		pBool2 = &source.Connection.Managed
+	}
+	if pBool2 != nil {
+		externalapiConnectionResource.Managed = *pBool2
+	}
+	var pBool3 *bool
+	if source.Connection != nil {
+		pBool3 = &source.Connection.CanChangeAuthorization
+	}
+	if pBool3 != nil {
+		externalapiConnectionResource.CanChangeAuthorization = *pBool3
+	}
+	var pBool4 *bool
+	if source.Connection != nil {
+		pBool4 = &source.Connection.CanSetPause
+	}
+	if pBool4 != nil {
+		externalapiConnectionResource.CanSetPause = *pBool4
+	}
+	var pBool5 *bool
+	if source.Connection != nil {
+		pBool5 = &source.Connection.CanDelete
+	}
+	if pBool5 != nil {
+		externalapiConnectionResource.CanDelete = *pBool5
+	}
+	var pInt *int
+	if source.Connection != nil {
+		pInt = source.Connection.MaxPerSecond
+	}
+	externalapiConnectionResource.MaxPerSecond = nilInt32(pInt)
+	var pInt2 *int
+	if source.Connection != nil {
+		pInt2 = source.Connection.MaxPerDay
+	}
+	externalapiConnectionResource.MaxPerDay = nilInt32(pInt2)
+	externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
+	externalapiConnectionResource.Standing = connectionStanding(c, source)
+	externalapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
 	return externalapiConnectionResource
 }
-func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection, context map[int64]int) []external.ConnectionResource {
+func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []external.ConnectionResource {
 	var externalapiConnectionResourceList []external.ConnectionResource
 	externalapiConnectionResourceList = make([]external.ConnectionResource, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i], context)
+		externalapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
 	}
 	return externalapiConnectionResourceList
 }

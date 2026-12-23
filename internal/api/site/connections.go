@@ -35,11 +35,11 @@ func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteC
 }
 
 func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnectionsListParams) ([]siteapi.ConnectionResource, error) {
-	rows, err := h.SenderAttention.Accounts(ctx, workspaceScope(ctx))
+	accounts, err := h.Connections.Accounts(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ConnectionsToResources(rows.Value, rows.Usage), nil
+	return mapper.ConnectionsToResources(accounts), nil
 }
 
 func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteCreateConnectionInput, _ siteapi.SiteConnectionsCreateParams) (*siteapi.ConnectionResource, error) {
@@ -51,32 +51,29 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 		}
 		sender = &in
 	}
-	row, err := h.SenderAttention.CreateAccount(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req), sender)
+	account, err := h.Integrations.CreateAccount(ctx, workspaceScope(ctx), inputs.ConnectionCreate(req), sender)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 
 func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionDetails, error) {
-	details, err := h.SenderAttention.Account(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	details, err := h.Connections.Details(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionDetailsToResource(details.Value, details.Usage)
-	// The provider's word about the account is the Connection's own (ADR 0327): a hold or a warning on
-	// it needs a Member as much as a sender through it does.
-	resource.NeedsAttention = resource.NeedsAttention || !resource.Standing.Hold.Null || len(resource.Standing.Warnings) > 0
+	resource := mapper.ConnectionDetailsToResource(details)
 	return &resource, nil
 }
 
 func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.SiteUpdateConnectionInput, params siteapi.SiteConnectionsUpdateParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
+	account, err := h.Integrations.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 
@@ -89,11 +86,11 @@ func (h *Handlers) SiteConnectionsResume(ctx context.Context, params siteapi.Sit
 }
 
 func (h *Handlers) setPaused(ctx context.Context, connectionID siteapi.EntityID, paused bool) (*siteapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
+	account, err := h.Connections.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 
@@ -154,11 +151,11 @@ func (h *Handlers) SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *s
 }
 
 func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *siteapi.SiteCompleteConnectionOAuthInput, _ siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams) (*siteapi.ConnectionResource, error) {
-	row, err := h.SenderAttention.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
+	account, err := h.Connections.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.ConnectionToResource(row.Value, row.Usage)
+	resource := mapper.ConnectionToResource(account)
 	return &resource, nil
 }
 

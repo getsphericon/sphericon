@@ -83,15 +83,6 @@ func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]View, error) {
 	return m.views(ctx, s, rows)
 }
 
-// OfConnection reads the kept senders that send through the Connection as Views, ascending by id.
-func (m *Module) OfConnection(ctx context.Context, s *ent.Scoped, connectionID int64) ([]View, error) {
-	rows, err := withState(s).Where(integration.ConnectionIDEQ(connectionID)).Order(ent.Asc(integration.FieldID)).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return m.views(ctx, s, rows)
-}
-
 // List reads one page of the Workspace's kept Integrations as Views, ascending by id.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[View], error) {
 	page, err := pagination.List(ctx, p, withState(s).Order(ent.Asc(integration.FieldID)))

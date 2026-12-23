@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/connectionbounds"
@@ -30,7 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -58,14 +58,15 @@ type Module struct {
 	bus      *events.Bus
 	now      func() time.Time
 	executor providerexec.Executor
+	limits   *providerlimit.Module
 
 	people    *contacts.Intake
 	recording *eventrecording.Module
 	stops     *channelstop.Module
 }
 
-// Deps is what the module is built over. People, Recording and Stops apply the records of an Import
-// stream.
+// Deps is what the module is built over. Limits counts the sends through an account; People, Recording
+// and Stops apply the records of an Import stream.
 type Deps struct {
 	Cipher    *secrets.Cipher
 	Catalog   *providercatalog.Module
@@ -73,6 +74,7 @@ type Deps struct {
 	Now       func() time.Time
 	AppURL    origin.Origin
 	Executor  providerexec.Executor
+	Limits    *providerlimit.Module
 	People    *contacts.Intake
 	Recording *eventrecording.Module
 	Stops     *channelstop.Module
@@ -80,8 +82,8 @@ type Deps struct {
 
 func New(deps Deps) *Module {
 	return &Module{
-		appURL: deps.AppURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now, executor: deps.Executor,
-		people: deps.People, recording: deps.Recording, stops: deps.Stops,
+		appURL: deps.AppURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
+		executor: deps.Executor, limits: deps.Limits, people: deps.People, recording: deps.Recording, stops: deps.Stops,
 	}
 }
 
@@ -91,10 +93,10 @@ type CreateInput struct {
 	Authorization map[string]string
 }
 
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (*ent.Connection, error) {
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (Account, error) {
 	prepared, err := m.prepareCreate(ctx, input)
 	if err != nil {
-		return nil, err
+		return Account{}, err
 	}
 	// An account that is its Provider's only sender holds its identity across the Instance: the check
 	// and the write take the one lock of that identity, so two Workspaces cannot both pass it.
@@ -112,7 +114,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 		row, err = saveAccount(ctx, ts, prepared)
 		return err
 	})
-	return m.withStandingOrError(ctx, s, row, err)
+	return m.accountOrError(ctx, s, row, err)
 }
 
 type preparedCreate struct {
@@ -200,31 +202,6 @@ func (m *Module) sealEdited(setup providercatalog.Setup, authorization, changes 
 	return secrets.SealJSON(m.cipher, authorization)
 }
 
-// All reads the Connections of the Workspace in name order.
-func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]*ent.Connection, error) {
-	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
-		Select(metadataFields...).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return rows, m.WithStanding(ctx, s, rows...)
-}
-
-// List reads one page of Connection metadata ascending by id, with the exact totals (ADR 0342). Like All it selects the metadata only, which pagination.List cannot do.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Connection], error) {
-	total, err := s.Connection().Query().Count(ctx)
-	if err != nil {
-		return pagination.Page[*ent.Connection]{}, err
-	}
-	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldID)).
-		Limit(p.PageSize).Offset(p.Offset()).Select(metadataFields...).All(ctx)
-	if err != nil {
-		return pagination.Page[*ent.Connection]{}, err
-	}
-	page := pagination.NewPage(rows, p, total)
-	return page, m.WithStanding(ctx, s, page.Items...)
-}
-
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
 	row, err := readConnection(ctx, s, id, metadataFields)
 	return m.withStandingOrError(ctx, s, row, err)
@@ -235,22 +212,20 @@ var oauthMetadataFields = append(slices.Clone(metadataFields),
 
 // Details holds a Connection and the safe metadata for its OAuth grant.
 type Details struct {
-	Connection    *ent.Connection
+	Account       Account
 	OAuthMetadata *OAuthMetadata
 	// WaitingOrderEvents is how many store deliveries a paused Connection keeps for its resume.
 	WaitingOrderEvents int64
-	// NeedsAttention is set by the use case that reads the account's senders (senderattention): the
-	// account holds none of what says so.
-	NeedsAttention bool
 }
 
-// GetWithOAuthMetadata reads the Connection and the last recorded grant from the same row.
-func (m *Module) GetWithOAuthMetadata(ctx context.Context, s *ent.Scoped, id int64) (Details, error) {
+// Details reads the account and the last recorded grant from the same row.
+func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details, error) {
 	row, err := readConnection(ctx, s, id, oauthMetadataFields)
 	if err != nil {
 		return Details{}, err
 	}
-	if err := m.WithStanding(ctx, s, row); err != nil {
+	account, err := m.accountOrError(ctx, s, row, nil)
+	if err != nil {
 		return Details{}, err
 	}
 	metadata, err := m.oauthMetadata(row)
@@ -265,7 +240,7 @@ func (m *Module) GetWithOAuthMetadata(ctx context.Context, s *ent.Scoped, id int
 			return Details{}, err
 		}
 	}
-	return Details{Connection: row, OAuthMetadata: metadata, WaitingOrderEvents: int64(waiting)}, nil
+	return Details{Account: account, OAuthMetadata: metadata, WaitingOrderEvents: int64(waiting)}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
@@ -542,9 +517,9 @@ var metadataFields = []string{
 	connection.FieldCreatedAt,
 }
 
-func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
+func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (Account, error) {
 	row, err := m.setPaused(ctx, s, id, paused)
-	return m.withStandingOrError(ctx, s, row, err)
+	return m.accountOrError(ctx, s, row, err)
 }
 
 func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {

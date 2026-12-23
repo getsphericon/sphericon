@@ -6737,12 +6737,12 @@ export interface ConnectionDetails {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
+  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
+  needsAttention: boolean;
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
   /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
   waitingOrderEvents: number;
-  /** Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention). */
-  needsAttention: boolean;
 }
 
 export interface ConnectionOption {
@@ -6810,6 +6810,8 @@ export interface ConnectionResource {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
+  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
+  needsAttention: boolean;
 }
 
 /**
@@ -19206,12 +19208,12 @@ export interface SiteUpdateConnectionInput {
   providerLimit?: unknown;
   /** The resource's `standing` as read: taken and ignored */
   standing?: unknown;
+  /** The resource's `needsAttention` as read: taken and ignored */
+  needsAttention?: unknown;
   /** The resource's `oauthMetadata` as read: taken and ignored */
   oauthMetadata?: unknown;
   /** The resource's `waitingOrderEvents` as read: taken and ignored */
   waitingOrderEvents?: unknown;
-  /** The resource's `needsAttention` as read: taken and ignored */
-  needsAttention?: unknown;
 }
 
 /**

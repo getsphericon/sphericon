@@ -602,6 +602,7 @@ test('identical senders can be distinguished by account, including a paused acco
 
     ...noProviderLimit(),
     standing: standing(),
+    needsAttention: false,
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
   const newsletters = emailIntegration(testId(61), 'Acme', {

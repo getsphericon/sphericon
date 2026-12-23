@@ -109,6 +109,7 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             'maxPerDay' => fn(ParseNode $n) => $o->setMaxPerDay($n->getObjectValue([ConnectionResource_maxPerDay::class, 'createFromDiscriminatorValue'])),
             'maxPerSecond' => fn(ParseNode $n) => $o->setMaxPerSecond($n->getObjectValue([ConnectionResource_maxPerSecond::class, 'createFromDiscriminatorValue'])),
             'name' => fn(ParseNode $n) => $o->setName($n->getStringValue()),
+            'needsAttention' => fn(ParseNode $n) => $o->setNeedsAttention($n->getBooleanValue()),
             'paused' => fn(ParseNode $n) => $o->setPaused($n->getBooleanValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
@@ -175,6 +176,18 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'name'");
+    }
+
+    /**
+     * Gets the needsAttention property value. Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
+     * @return bool|null
+    */
+    public function getNeedsAttention(): ?bool {
+        $val = $this->getBackingStore()->get('needsAttention');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'needsAttention'");
     }
 
     /**
@@ -250,6 +263,7 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('maxPerDay', $this->getMaxPerDay());
         $writer->writeObjectValue('maxPerSecond', $this->getMaxPerSecond());
         $writer->writeStringValue('name', $this->getName());
+        $writer->writeBooleanValue('needsAttention', $this->getNeedsAttention());
         $writer->writeBooleanValue('paused', $this->getPaused());
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
@@ -336,6 +350,14 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setName(?string $value): void {
         $this->getBackingStore()->set('name', $value);
+    }
+
+    /**
+     * Sets the needsAttention property value. Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
+     * @param bool|null $value Value to set for the needsAttention property.
+    */
+    public function setNeedsAttention(?bool $value): void {
+        $this->getBackingStore()->set('needsAttention', $value);
     }
 
     /**

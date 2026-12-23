@@ -110,6 +110,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("name", value); }
         }
 #endif
+        /// <summary>Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.</summary>
+        public bool? NeedsAttention
+        {
+            get { return BackingStore?.Get<bool?>("needsAttention"); }
+            set { BackingStore?.Set("needsAttention", value); }
+        }
         /// <summary>Whether this Connection suspends every attached use.</summary>
         public bool? Paused
         {
@@ -204,6 +210,7 @@ namespace Sphericon.Generated.Models
                 { "maxPerDay", n => { MaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay>(global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay.CreateFromDiscriminatorValue); } },
                 { "maxPerSecond", n => { MaxPerSecond = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond>(global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond.CreateFromDiscriminatorValue); } },
                 { "name", n => { Name = n.GetStringValue(); } },
+                { "needsAttention", n => { NeedsAttention = n.GetBoolValue(); } },
                 { "paused", n => { Paused = n.GetBoolValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
@@ -226,6 +233,7 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerDay>("maxPerDay", MaxPerDay);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionResource.ConnectionResource_maxPerSecond>("maxPerSecond", MaxPerSecond);
             writer.WriteStringValue("name", Name);
+            writer.WriteBoolValue("needsAttention", NeedsAttention);
             writer.WriteBoolValue("paused", Paused);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);

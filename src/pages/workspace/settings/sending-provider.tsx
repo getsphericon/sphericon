@@ -287,6 +287,12 @@ function AccountsTable({
                         {channelLabels[sender.channel]}
                       </Text>
                     )}
+                    {/* A held account says so once, in its status (ADR 0327). */}
+                    {sender.needsAttention && sender.connectionHold === null && (
+                      <StatusIndicator type="warning">
+                        {t(($) => $.settings.sendingProviders.status.needsAttention)}
+                      </StatusIndicator>
+                    )}
                   </Group>
                 ))}
               </Stack>
@@ -315,7 +321,8 @@ function AccountsTable({
 }
 
 // The account's one status: what needs the Member first wins (docs/standards/ui.md, "Status and
-// its details"): the hold of its provider, then paused, then what the server flags on its senders.
+// its details"): the hold of its provider, then paused, then what the server flags on the account. A
+// sender that needs a look says so beside its own address.
 function AccountStatus({ account }: { account: ProviderAccount }) {
   const { t } = useTranslation()
   const { hold } = account.connection.standing
@@ -335,7 +342,7 @@ function AccountStatus({ account }: { account: ProviderAccount }) {
       <StatusIndicator type="stopped">{t(($) => $.settings.connections.paused)}</StatusIndicator>
     )
   }
-  if (account.attention) {
+  if (account.connection.needsAttention) {
     return (
       <StatusIndicator type="warning">
         {t(($) => $.settings.sendingProviders.status.needsAttention)}
