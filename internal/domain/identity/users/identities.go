@@ -37,8 +37,8 @@ type ProviderLogin struct {
 	// JoinLink is the Join link the sign-in began from, nil for none (ADR 0317). It opens a closed
 	// sign-up, and a User the sign-in creates or takes over joins its Workspace with the proof.
 	JoinLink *ent.JoinLink
-	// SurveyDue marks a User this sign-in creates as owing the Sign-up survey (the Instance asks
-	// it). An Invitation sign-in never marks it, nor does a sign-in that creates nobody.
+	// SurveyDue: the Instance asks the Sign-up survey, so a User this sign-in creates owes it,
+	// unless an Invitation or a Join link admits them.
 	SurveyDue bool
 	// SignupItemsInEffect: the Instance asks Sign-up items, so a sign-in that would create a User
 	// keeps a pending sign-up instead (ADR 0062).
@@ -226,7 +226,7 @@ func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin,
 			SetEmailVerifiedAt(now).
 			SetEmailProvenAt(now).
 			SetNillablePendingJoinLinkID(linkID(in)).
-			SetNillableSignupSurveyDueAt(surveyDueAt(in.SurveyDue, now)).
+			SetNillableSignupSurveyDueAt(surveyDueAt(in.SurveyDue && in.Invitation == nil && in.JoinLink == nil, now)).
 			Save(ctx)
 		if err != nil {
 			return err

@@ -8,17 +8,16 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 )
 
 var (
-	terms  = signupitems.Document{VersionID: 11, Key: "terms", Title: "Terms of service", Kind: signupitemkind.RequiredAcceptance, Label: "v2"}
-	news   = signupitems.Document{VersionID: 21, Key: "news", Title: "News", Kind: signupitemkind.OptionalConsent, Label: "v1"}
-	notice = signupitems.Document{VersionID: 31, Key: "notice", Title: "Notice", Kind: signupitemkind.Notice, Label: "v1"}
-	items  = []signupitems.Document{terms, news, notice}
+	terms  = consentanswers.Document{VersionID: 11, Key: "terms", Title: "Terms of service", Kind: signupitemkind.RequiredAcceptance, Label: "v2"}
+	news   = consentanswers.Document{VersionID: 21, Key: "news", Title: "News", Kind: signupitemkind.OptionalConsent, Label: "v1"}
+	notice = consentanswers.Document{VersionID: 31, Key: "notice", Title: "Notice", Kind: signupitemkind.Notice, Label: "v1"}
+	items  = []consentanswers.Document{terms, news, notice}
 )
 
 // answered is a current answer to the news item.

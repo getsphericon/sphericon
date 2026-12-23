@@ -12,7 +12,8 @@ type NewUser struct {
 	Name         string
 	Email        emailaddress.Address
 	PasswordHash string
-	// SurveyDue marks the User as owing the Sign-up survey.
+	// SurveyDue: the Instance asks the Sign-up survey, so the User owes it, unless a Join link
+	// admits them (JoinLinkID).
 	SurveyDue bool
 	Consents  consentrecords.Consents
 	// JoinLinkID is the Join link the Sign-up came from (ADR 0317), nil for none: the User joins

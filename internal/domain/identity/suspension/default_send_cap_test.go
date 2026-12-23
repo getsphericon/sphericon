@@ -98,13 +98,13 @@ func TestAnInstanceWithoutSendCapsHasNoDefaultSendCap(t *testing.T) {
 	d := suspension.NewDefaultSendCap(env.DB, false)
 
 	sendCap := startingCap(t, env.DB, d)
-	shown, getErr := d.Get(t.Context())
+	available := d.Available()
+	_, currentErr := d.Current(t.Context())
 	change, setErr := d.SetIn(t.Context(), env.DB, new(700))
 
 	assert.Nil(t, sendCap)
-	require.NoError(t, getErr)
-	assert.False(t, shown.SendCaps)
-	assert.Nil(t, shown.PerDay)
+	assert.False(t, available)
+	require.ErrorIs(t, currentErr, suspension.ErrNoSendCaps)
 	require.ErrorIs(t, setErr, suspension.ErrNoSendCaps)
 	assert.False(t, change.Changed)
 }

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -1564,8 +1565,8 @@ type Converter interface {
 	// The Sign-up items in effect and their Legal documents (ADR 0062): the contract calls the
 	// current version's label the item's version.
 	// goverter:map Label Version
-	SignupItemToSite(source signupitems.Document) siteapi.SiteSignupItem
-	SignupItemsToSite(source []signupitems.Document) []siteapi.SiteSignupItem
+	SignupItemToSite(source consentanswers.Document) siteapi.SiteSignupItem
+	SignupItemsToSite(source []consentanswers.Document) []siteapi.SiteSignupItem
 	// goverter:map Label Version
 	LegalDocumentToSite(source signupitems.Document) siteapi.SiteLegalDocument
 	// The optional consents of account settings with the User's current answer (ADR 0062).
@@ -1610,7 +1611,7 @@ type Converter interface {
 	BroadcastsListPage(source pagination.Page[siteapi.SiteBroadcastSummary]) *siteapi.SiteBroadcastsListOK
 	AttentionListPage(source pagination.Page[needsattentionreport.Item]) *siteapi.SiteAttentionList
 	BroadcastLinkClicksListPage(source pagination.Page[linkclick.Clicks]) *siteapi.SiteBroadcastLinkClicksList
-	SignupItemListPage(source pagination.Page[signupitems.Document]) *siteapi.SiteSignupItemList
+	SignupItemListPage(source pagination.Page[consentanswers.Document]) *siteapi.SiteSignupItemList
 	OptionalConsentListPage(source pagination.Page[consentrecords.OptionalConsent]) *siteapi.SiteOptionalConsentList
 	PostalAddressCountriesPage(source pagination.Page[postaladdress.Country]) *siteapi.PostalAddressCountries
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *siteapi.SegmentUseList

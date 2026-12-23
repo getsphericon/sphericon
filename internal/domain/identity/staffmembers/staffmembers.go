@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -170,27 +169,18 @@ func (m *Module) Create(ctx context.Context, email string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	tx, err := m.ent.Tx(ctx)
+	err = m.withAccessTx(ctx, func(tx *ent.Client) error {
+		exists, err := tx.StaffMember.Query().Exist(ctx)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return ErrAlreadyBootstrapped
+		}
+		return tx.StaffMember.Create().SetEmail(address).SetPasswordHash(hash).
+			SetPermissions(staffpermission.Initial()).Exec(ctx)
+	})
 	if err != nil {
-		return "", err
-	}
-	defer func() { _ = tx.Rollback() }()
-	if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
-		return "", fmt.Errorf("staff access lock: %w", err)
-	}
-	exists, err := tx.StaffMember.Query().Exist(ctx)
-	if err != nil {
-		return "", err
-	}
-	if exists {
-		return "", ErrAlreadyBootstrapped
-	}
-	err = tx.StaffMember.Create().SetEmail(address).SetPasswordHash(hash).
-		SetPermissions(staffpermission.Initial()).Exec(ctx)
-	if err != nil {
-		return "", err
-	}
-	if err := tx.Commit(); err != nil {
 		return "", err
 	}
 	return password, nil
@@ -234,32 +224,23 @@ func (m *Module) ResetTOTP(ctx context.Context, email string) error {
 	if err != nil {
 		return ErrNotFound
 	}
-	tx, err := m.ent.Tx(ctx)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-	if err := postgres.LockTx(ctx, tx, AccessLockKey); err != nil {
-		return fmt.Errorf("staff access lock: %w", err)
-	}
-	op, err := tx.StaffMember.Query().Where(entstaffmember.Email(address)).ForUpdate().Only(ctx)
-	if err != nil {
-		return db.NotFoundAs(err, ErrNotFound)
-	}
-	machine := enrolmentMachine(op, lifecycle.Storage[enrolment]{
-		Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
-			n, err := tx.StaffMember.Update().
-				Where(entstaffmember.ID(op.ID), enrolledAs(from)).
-				ClearTotpSecretEncrypted().
-				ClearTotpConfirmedAt().
-				SetTotpLastStep(0).
-				AddSessionEpoch(1).
-				Save(ctx)
-			return n == 1, err
-		},
+	return m.withAccessTx(ctx, func(tx *ent.Client) error {
+		op, err := tx.StaffMember.Query().Where(entstaffmember.Email(address)).ForUpdate().Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, ErrNotFound)
+		}
+		machine := enrolmentMachine(op, lifecycle.Storage[enrolment]{
+			Write: func(ctx context.Context, from, _ enrolment) (bool, error) {
+				n, err := tx.StaffMember.Update().
+					Where(entstaffmember.ID(op.ID), enrolledAs(from)).
+					ClearTotpSecretEncrypted().
+					ClearTotpConfirmedAt().
+					SetTotpLastStep(0).
+					AddSessionEpoch(1).
+					Save(ctx)
+				return n == 1, err
+			},
+		})
+		return machine.FireCtx(ctx, triggerReset)
 	})
-	if err := machine.FireCtx(ctx, triggerReset); err != nil {
-		return err
-	}
-	return tx.Commit()
 }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strconv"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	entstaffmember "github.com/getsphericon/sphericon/ent/staffmember"
@@ -49,11 +50,7 @@ func (m *Module) StartAuthenticatorReplacement(op *ent.StaffMember) (*totp.Key, 
 	if !Enrolled(op) {
 		return nil, "", ErrUnauthorized
 	}
-	key, err := totp.New(Issuer, op.Email.String())
-	if err != nil {
-		return nil, "", err
-	}
-	sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+	key, sealed, err := m.newKey(op.Email.String())
 	if err != nil {
 		return nil, "", err
 	}
@@ -84,11 +81,7 @@ func (m *Module) ReplaceAuthenticator(ctx context.Context, op *ent.StaffMember, 
 		return err
 	}
 	sealed := extra["key"]
-	raw, err := m.cipher.Decrypt(sealed)
-	if err != nil {
-		return err
-	}
-	step, ok, err := totp.Match(string(raw), in.NewCode, m.now(), 0)
+	_, step, ok, err := m.matchCode(sealed, in.NewCode, m.now(), 0)
 	if err != nil {
 		return err
 	}
@@ -110,11 +103,7 @@ func (m *Module) proveCredentials(ctx context.Context, op *ent.StaffMember, pass
 		}
 		return 0, err
 	}
-	raw, err := m.cipher.Decrypt(op.TotpSecretEncrypted)
-	if err != nil {
-		return 0, err
-	}
-	step, ok, err := totp.Match(string(raw), code, m.now(), op.TotpLastStep)
+	_, step, ok, err := m.matchCode(op.TotpSecretEncrypted, code, m.now(), op.TotpLastStep)
 	if err != nil {
 		return 0, err
 	}
@@ -129,6 +118,27 @@ func (m *Module) rejectCode(ctx context.Context, email, field string) error {
 		return err
 	}
 	return validation.Fields(errInvalidCode.On(field))
+}
+
+// newKey is a new authenticator key of account and its secret sealed for storage.
+func (m *Module) newKey(account string) (*totp.Key, string, error) {
+	key, err := totp.New(Issuer, account)
+	if err != nil {
+		return nil, "", err
+	}
+	sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+	return key, sealed, err
+}
+
+// matchCode opens the sealed secret and matches code against it at now, past the step after
+// (totp.Match). It returns the opened secret too.
+func (m *Module) matchCode(sealed, code string, now time.Time, after int64) (raw []byte, step int64, ok bool, err error) {
+	raw, err = m.cipher.Decrypt(sealed)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	step, ok, err = totp.Match(string(raw), code, now, after)
+	return raw, step, ok, err
 }
 
 // A credential change can only commit against the authenticated session and the TOTP step it

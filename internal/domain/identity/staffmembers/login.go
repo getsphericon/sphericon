@@ -127,11 +127,7 @@ func (m *Module) mintChallenge(ctx context.Context, op *ent.StaffMember) (string
 // prepareEnrolment supplies one pending key to concurrent password steps for the same
 // session epoch. A concurrent credential reset ends the authority of the password check.
 func (m *Module) prepareEnrolment(ctx context.Context, op *ent.StaffMember) error {
-	key, err := totp.New(Issuer, op.Email.String())
-	if err != nil {
-		return err
-	}
-	sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+	_, sealed, err := m.newKey(op.Email.String())
 	if err != nil {
 		return err
 	}
@@ -224,11 +220,7 @@ func (m *Module) verify(ctx context.Context, tx *ent.Tx, id int64, held, code st
 	if op.DisabledAt != nil || op.TotpSecretEncrypted == "" || binding(op) != held {
 		return login.ChallengeGone, nil
 	}
-	raw, err := m.cipher.Decrypt(op.TotpSecretEncrypted)
-	if err != nil {
-		return 0, err
-	}
-	step, ok, err := totp.Match(string(raw), code, m.now(), op.TotpLastStep)
+	_, step, ok, err := m.matchCode(op.TotpSecretEncrypted, code, m.now(), op.TotpLastStep)
 	if err != nil {
 		return 0, err
 	}

@@ -3,11 +3,13 @@ package staffmembers
 import (
 	"context"
 	"crypto/rand"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/totp"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -27,14 +29,20 @@ type ActivationStart struct {
 
 // InvitationRecipient identifies the address fixed by a valid invitation.
 func (m *Module) InvitationRecipient(ctx context.Context, token string) (string, error) {
-	row, err := m.ent.StaffInvitation.Query().Where(
-		staffinvitation.TokenHash(invitationTokenHash(token)),
-		staffinvitation.ExpiresAtGT(m.now()),
-	).Only(ctx)
+	row, err := pendingInvitation(ctx, m.ent, token, m.now())
 	if err != nil {
-		return "", db.NotFoundAs(err, errInvitationInvalid)
+		return "", err
 	}
 	return row.Email.String(), nil
+}
+
+// pendingInvitation is the invitation of the link's token that has not expired at now.
+func pendingInvitation(ctx context.Context, client *ent.Client, token string, now time.Time) (*ent.StaffInvitation, error) {
+	row, err := client.StaffInvitation.Query().Where(
+		staffinvitation.TokenHash(credentials.HashSecret(token)),
+		staffinvitation.ExpiresAtGT(now),
+	).Only(ctx)
+	return row, db.NotFoundAs(err, errInvitationInvalid)
 }
 
 // StartActivation stores a new attempt and returns its key. Starting again replaces
@@ -51,28 +59,21 @@ func (m *Module) StartActivation(ctx context.Context, in ActivationInput) (Activ
 	if err != nil {
 		return ActivationStart{}, err
 	}
-	key, err := totp.New(Issuer, email)
-	if err != nil {
-		return ActivationStart{}, err
-	}
-	sealed, err := m.cipher.Encrypt([]byte(key.Secret))
+	key, sealed, err := m.newKey(email)
 	if err != nil {
 		return ActivationStart{}, err
 	}
 	challenge := rand.Text()
 	err = m.withAccessTx(ctx, func(tx *ent.Client) error {
 		now := m.now()
-		row, err := tx.StaffInvitation.Query().Where(
-			staffinvitation.TokenHash(invitationTokenHash(in.Token)),
-			staffinvitation.ExpiresAtGT(now),
-		).Only(ctx)
+		row, err := pendingInvitation(ctx, tx, in.Token, now)
 		if err != nil {
-			return db.NotFoundAs(err, errInvitationInvalid)
+			return err
 		}
 		return tx.StaffInvitation.UpdateOneID(row.ID).
 			SetPasswordHash(passwordHash).
 			SetTotpSecretEncrypted(sealed).
-			SetChallengeHash(invitationTokenHash(challenge)).
+			SetChallengeHash(credentials.HashSecret(challenge)).
 			SetChallengeExpiresAt(now.Add(ChallengeLifetime)).
 			Exec(ctx)
 	})
@@ -117,7 +118,7 @@ func (m *Module) activationQuery(client *ent.Client, hash string) *ent.StaffInvi
 }
 
 func (m *Module) parseActivation(ctx context.Context, challenge string) (login.Pending[*activationAttempt], error) {
-	hash := invitationTokenHash(challenge)
+	hash := credentials.HashSecret(challenge)
 	row, err := m.activationQuery(m.ent, hash).Only(ctx)
 	if err != nil {
 		return login.Pending[*activationAttempt]{}, db.NotFoundAs(err, login.ErrNoChallenge)
@@ -141,12 +142,8 @@ func (m *Module) verifyActivation(ctx context.Context, pending login.Pending[*ac
 		if err != nil {
 			return err
 		}
-		raw, err := m.cipher.Decrypt(row.TotpSecretEncrypted)
-		if err != nil {
-			return err
-		}
 		now := m.now()
-		step, valid, err := totp.Match(string(raw), code, now, 0)
+		raw, step, valid, err := m.matchCode(row.TotpSecretEncrypted, code, now, 0)
 		if err != nil {
 			return err
 		}

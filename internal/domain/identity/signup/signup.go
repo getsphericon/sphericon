@@ -169,8 +169,13 @@ func (m *Registration) SignUp(ctx context.Context, in SignUpInput) (SignUpResult
 	if err := m.checkAddress(ctx, email); err != nil {
 		return SignUpResult{}, err
 	}
+	newUser := users.NewUser{Name: name, Email: email, SurveyDue: m.enrollment.surveyDue(), Consents: consents, JoinLinkID: joinLinkID}
 	if !cfg.RequireVerification {
-		return m.signUpVerified(ctx, users.NewUser{Name: name, Email: email, SurveyDue: m.enrollment.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID}, in.Password)
+		if newUser.PasswordHash, err = m.passwords.Hash(in.Password); err != nil {
+			return SignUpResult{}, err
+		}
+		_, err = m.SignUpVerified(ctx, newUser)
+		return SignUpResult{}, err
 	}
 
 	schedule, err := cfg.Budget.TakeVerification(ctx, email.String())
@@ -179,11 +184,10 @@ func (m *Registration) SignUp(ctx context.Context, in SignUpInput) (SignUpResult
 	}
 	// Hashed whatever the address is, so the work does not say whether it is Taken; a
 	// Verified User's hash is dropped unused.
-	hash, err := m.passwords.Hash(in.Password)
-	if err != nil {
+	if newUser.PasswordHash, err = m.passwords.Hash(in.Password); err != nil {
 		return SignUpResult{}, err
 	}
-	usr, err := m.signUpUser(ctx, users.NewUser{Name: name, Email: email, PasswordHash: hash, SurveyDue: m.enrollment.surveyDue() && joinLinkID == nil, Consents: consents, JoinLinkID: joinLinkID})
+	usr, err := m.signUpUser(ctx, newUser)
 	if err != nil {
 		return SignUpResult{}, err
 	}
@@ -225,12 +229,17 @@ func (m *Registration) requireOpenOrLink(ctx context.Context, tx *ent.Client, n 
 	return err
 }
 
-// requireOpenFirst is requireOpen as the first step of a Sign-up, in a transaction of its own: a
+// requireOpenFirst is requireOpen as the first step of a Sign-up, outside any transaction: a
 // read that decides nothing but the refusal, which the creating transaction confirms.
 func (m *Registration) requireOpenFirst(ctx context.Context) error {
-	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		return m.enrollment.requireOpen(ctx, tx)
-	})
+	open, err := m.enrollment.signUpSwitch.Open(ctx)
+	if err != nil {
+		return err
+	}
+	if !open {
+		return ErrSignupClosed
+	}
+	return nil
 }
 
 // checkAddress is the address check of ADR 0117 for a password Sign-up: a disposable domain and a
@@ -299,24 +308,6 @@ func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*
 	return created, err
 }
 
-// signUpVerified is a Sign-up on an Instance that does not require email verification: the
-// User is Verified with its first Workspace at once, and the Sign-up completes as it does after
-// a verification link (identityevents.UserSignedUp, which welcomes the User). No session starts; the
-// User signs in next. An address that belongs to a User is users.ErrEmailTaken, and nothing is
-// created: with no mail to tell the owner, the Taken address is the answer (ADR 0031's one
-// exception).
-func (m *Registration) signUpVerified(ctx context.Context, n users.NewUser, password string) (SignUpResult, error) {
-	hash, err := m.passwords.Hash(password)
-	if err != nil {
-		return SignUpResult{}, err
-	}
-	n.PasswordHash = hash
-	if _, err := m.SignUpVerified(ctx, n); err != nil {
-		return SignUpResult{}, err
-	}
-	return SignUpResult{}, nil
-}
-
 // newBrowser draws the random value that marks one Sign-up browser and returns it with the
 // hash that goes into the verification token.
 func newBrowser() (value, hash string) {
@@ -328,8 +319,9 @@ func newBrowser() (value, hash string) {
 // 0030): in one transaction it creates a User that is Verified at once with its password and the
 // Consent records of its answers (ADR 0062), and the first Workspace (users.FirstWorkspaceName),
 // exactly as VerifyEmail does. A taken address is users.ErrEmailTaken. SurveyDue marks the User as
-// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which
-// welcomes the User (ADR 0105).
+// owing the Sign-up survey. A closed sign-up is ErrSignupClosed, nothing created. The Sign-up is
+// complete, so it publishes identityevents.UserSignedUp, which welcomes the User (ADR 0105). No
+// session starts; the User signs in next.
 func (m *Registration) SignUpVerified(ctx context.Context, n users.NewUser) (*ent.User, error) {
 	// Verification is off: the address is recorded as verified, never proven, so nothing joins.
 	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {

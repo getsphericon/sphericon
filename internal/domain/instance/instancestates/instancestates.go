@@ -218,16 +218,14 @@ func (m *Settings) State(ctx context.Context) (State, error) {
 		LatestRelease:      lo.EmptyableToPtr(m.env.releasePolicy().Newer(row.LatestRelease)),
 		TelemetrySchemaURL: m.env.SchemaURL,
 	}
-	if m.defaultSendCap == nil {
+	if !m.defaultSendCap.Available() {
 		return s, nil
 	}
-	setting, err := m.defaultSendCap.Get(ctx)
+	perDay, err := m.defaultSendCap.Current(ctx)
 	if err != nil {
 		return State{}, err
 	}
-	if setting.SendCaps {
-		s.DefaultSendCap = &DefaultSendCap{PerDay: setting.PerDay}
-	}
+	s.DefaultSendCap = &DefaultSendCap{PerDay: perDay}
 	return s, nil
 }
 

@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -46,7 +45,7 @@ type OptionalConsent struct {
 // already; withdrawing records it withdrawn when it is given (at any version), and nothing
 // otherwise. ErrNotInEffect for an item not in effect, ErrNotOptional for a required acceptance or
 // a notice, ErrStaleVersion for a version that is not the current one.
-func ChangeOptional(inEffect []signupitems.Document, current []Record, key, version string, accepted bool) (*consentanswers.Entry, error) {
+func ChangeOptional(inEffect []consentanswers.Document, current []Record, key, version string, accepted bool) (*consentanswers.Entry, error) {
 	d, ok := documentOf(inEffect, key)
 	switch {
 	case !ok:
@@ -68,8 +67,8 @@ func ChangeOptional(inEffect []signupitems.Document, current []Record, key, vers
 	return nil, nil
 }
 
-func documentOf(docs []signupitems.Document, key string) (signupitems.Document, bool) {
-	return lo.Find(docs, func(d signupitems.Document) bool { return d.Key == key })
+func documentOf(docs []consentanswers.Document, key string) (consentanswers.Document, bool) {
+	return lo.Find(docs, func(d consentanswers.Document) bool { return d.Key == key })
 }
 
 func recordOf(records []Record, key string) (Record, bool) {
@@ -130,7 +129,7 @@ func (m *Module) SetOptionalConsent(ctx context.Context, userID int64, in SetOpt
 }
 
 // state is the items in effect and the User's current answers.
-func (m *Module) state(ctx context.Context, userID int64) ([]signupitems.Document, []Record, error) {
+func (m *Module) state(ctx context.Context, userID int64) ([]consentanswers.Document, []Record, error) {
 	inEffect, err := m.items.InEffect(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -142,7 +141,7 @@ func (m *Module) state(ctx context.Context, userID int64) ([]signupitems.Documen
 	return inEffect, current, nil
 }
 
-func optionalConsent(d signupitems.Document, current []Record) OptionalConsent {
+func optionalConsent(d consentanswers.Document, current []Record) OptionalConsent {
 	c := OptionalConsent{Key: d.Key, Title: d.Title, Version: d.Label}
 	if r, ok := recordOf(current, d.Key); ok {
 		c.Decision = &r.Decision

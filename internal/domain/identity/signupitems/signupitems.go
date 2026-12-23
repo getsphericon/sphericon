@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/legaldocumentversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -111,11 +112,8 @@ type Version struct {
 	PublishedBy *ent.StaffMember
 }
 
-// Document is a Sign-up item in effect with its current version: what a visitor is asked and
-// reads.
+// Document is a Sign-up item in effect with its current version and text: what a visitor reads.
 type Document struct {
-	// VersionID is the id of the current version, the one a decision is recorded on.
-	VersionID   int64
 	Key         string
 	Title       string
 	Kind        signupitemkind.Kind
@@ -308,28 +306,27 @@ func inEffect() predicate.SignupItem {
 }
 
 // InEffect is what the sign-up form asks: the items that are not deleted and have a published
-// version, each with its current version, in the order of the form. Named kinds keep only the
-// items of those kinds: the required acceptances are what a User must have accepted to use the
-// app (ADR 0062). With no item it reads no version.
-func (m *Module) InEffect(ctx context.Context, kinds ...signupitemkind.Kind) ([]Document, error) {
-	where := []predicate.SignupItem{inEffect()}
-	if len(kinds) > 0 {
-		where = append(where, signupitem.KindIn(kinds...))
-	}
+// version, each at its current version, in the order of the form, without the text (Document has
+// it). With no item it reads no version.
+func (m *Module) InEffect(ctx context.Context) ([]consentanswers.Document, error) {
 	rows, err := m.ent.SignupItem.Query().
-		Where(where...).
+		Where(inEffect()).
 		Order(formOrder...).
 		All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	current, err := m.currentVersions(ctx, m.ent.LegalDocumentVersion.Query(), rows)
+	versions := m.ent.LegalDocumentVersion.Query()
+	// Not the versions' full text.
+	versions.Select(legaldocumentversion.FieldItemID, legaldocumentversion.FieldLabel)
+	current, err := m.currentVersions(ctx, versions, rows)
 	if err != nil {
 		return nil, err
 	}
-	docs := make([]Document, len(rows))
+	docs := make([]consentanswers.Document, len(rows))
 	for i, row := range rows {
-		docs[i] = document(row, current[row.ID])
+		v := current[row.ID]
+		docs[i] = consentanswers.Document{VersionID: v.ID, Key: row.Key, Title: row.Title, Kind: row.Kind, Label: v.Label}
 	}
 	return docs, nil
 }
@@ -397,7 +394,6 @@ func version(row *ent.LegalDocumentVersion) Version {
 // document is an item in effect with its current version.
 func document(row *ent.SignupItem, current *ent.LegalDocumentVersion) Document {
 	return Document{
-		VersionID:   current.ID,
 		Key:         row.Key,
 		Title:       row.Title,
 		Kind:        row.Kind,
@@ -434,7 +430,7 @@ type UpdateInput struct {
 // title, ErrMailingsKind and ErrMailingsTaken for a mailings consent the item cannot hold.
 func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item, error) {
 	id := u.ID
-	row, err := m.inUse(ctx, id)
+	row, err := m.inUse(ctx, m.ent, id)
 	if err != nil {
 		return Item{}, err
 	}
@@ -456,9 +452,9 @@ func (m *Module) Update(ctx context.Context, staffID int64, u UpdateInput) (Item
 			return err
 		}
 		// An item deleted in between is not changed.
-		was, err := tx.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).Only(ctx)
+		was, err := m.inUse(ctx, tx, id)
 		if err != nil {
-			return db.NotFoundAs(err, ErrNotFound)
+			return err
 		}
 		err = constraints.Write(ctx, tx, func() error {
 			return tx.SignupItem.UpdateOneID(id).
@@ -531,8 +527,8 @@ func (m *Module) Delete(ctx context.Context, staffID, id int64) error {
 
 // inUse is the item with this id that a Staff member can still change: a deleted one is read-only
 // (ADR 0100). ErrNotFound for an unknown or a deleted id.
-func (m *Module) inUse(ctx context.Context, id int64) (*ent.SignupItem, error) {
-	row, err := m.ent.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).Only(ctx)
+func (m *Module) inUse(ctx context.Context, client *ent.Client, id int64) (*ent.SignupItem, error) {
+	row, err := client.SignupItem.Query().Where(signupitem.ID(id), signupitem.DiscardedAtIsNil()).Only(ctx)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -581,7 +577,7 @@ func reorder(ctx context.Context, tx *ent.Client, ids []int64) error {
 	if err != nil {
 		return err
 	}
-	if len(ids) != len(existing) || len(lo.Uniq(ids)) != len(ids) || len(lo.Intersect(existing, ids)) != len(existing) {
+	if !lo.ElementsMatch(existing, ids) {
 		return ErrOrder
 	}
 	for i, id := range ids {
@@ -628,7 +624,7 @@ func (m *Module) SaveDraft(ctx context.Context, id int64, markdown string) (Item
 	if err := validation.MaxLength(fieldname.Draft, markdown, legaldocumentdraftbounds.LegalDocumentMarkdownMaxLength); err != nil {
 		return Item{}, err
 	}
-	if _, err := m.inUse(ctx, id); err != nil {
+	if _, err := m.inUse(ctx, m.ent, id); err != nil {
 		return Item{}, err
 	}
 	err := m.ent.LegalDocumentDraft.Create().
