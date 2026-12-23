@@ -1253,7 +1253,7 @@ var sendingPackage = do.Package(
 		return connections.New(connections.Deps{
 			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), AppURL: do.MustInvoke[*config.Config](i).AppURL,
-			Executor: do.MustInvoke[providerexec.Executor](i), People: do.MustInvoke[*contacts.Intake](i),
+			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i), People: do.MustInvoke[*contacts.Intake](i),
 			Recording: do.MustInvoke[*eventrecording.Module](i), Stops: do.MustInvoke[*channelstop.Module](i),
 		}), nil
 	}),
@@ -1548,7 +1548,7 @@ var usecasePackage = do.Package(
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
-		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*outboundmessages.Module](i), do.MustInvoke[*providerlimit.Module](i)), nil
+		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil

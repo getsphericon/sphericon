@@ -34,9 +34,6 @@ model ConnectionDetails {
 
   /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
   waitingOrderEvents: int64;
-
-  /** Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention). */
-  needsAttention: boolean;
 }
 
 /** The first business rule preventing a Connection from being deleted. */

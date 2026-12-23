@@ -2110,86 +2110,86 @@ func (c *ConverterImpl) ConnectionDependenciesToResource(source connections.Depe
 	siteapiSiteConnectionDependencies.DeleteBlockedBy = connectionDeleteBlocker(c, source.DeleteBlockedBy)
 	return &siteapiSiteConnectionDependencies
 }
-func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details, context map[int64]int) site.ConnectionDetails {
+func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) site.ConnectionDetails {
 	var siteapiConnectionDetails site.ConnectionDetails
 	var pInt64 *int64
-	if source.Connection != nil {
-		pInt64 = &source.Connection.ID
+	if source.Account.Connection != nil {
+		pInt64 = &source.Account.Connection.ID
 	}
 	if pInt64 != nil {
 		siteapiConnectionDetails.ID = EntityID(*pInt64)
 	}
 	var pString *string
-	if source.Connection != nil {
-		pString = &source.Connection.Name
+	if source.Account.Connection != nil {
+		pString = &source.Account.Connection.Name
 	}
 	if pString != nil {
 		siteapiConnectionDetails.Name = site.Name(*pString)
 	}
 	var pProvidersID *providers.ID
-	if source.Connection != nil {
-		pProvidersID = &source.Connection.ProviderID
+	if source.Account.Connection != nil {
+		pProvidersID = &source.Account.Connection.ProviderID
 	}
 	if pProvidersID != nil {
 		siteapiConnectionDetails.ProviderID = providerIDOut(*pProvidersID)
 	}
 	var pInt32 *int32
-	if source.Connection != nil {
-		pInt32 = &source.Connection.SettingsVersion
+	if source.Account.Connection != nil {
+		pInt32 = &source.Account.Connection.SettingsVersion
 	}
 	if pInt32 != nil {
 		siteapiConnectionDetails.SettingsVersion = *pInt32
 	}
 	var pBool *bool
-	if source.Connection != nil {
-		pBool = &source.Connection.Paused
+	if source.Account.Connection != nil {
+		pBool = &source.Account.Connection.Paused
 	}
 	if pBool != nil {
 		siteapiConnectionDetails.Paused = *pBool
 	}
 	var pBool2 *bool
-	if source.Connection != nil {
-		pBool2 = &source.Connection.Managed
+	if source.Account.Connection != nil {
+		pBool2 = &source.Account.Connection.Managed
 	}
 	if pBool2 != nil {
 		siteapiConnectionDetails.Managed = *pBool2
 	}
 	var pBool3 *bool
-	if source.Connection != nil {
-		pBool3 = &source.Connection.CanChangeAuthorization
+	if source.Account.Connection != nil {
+		pBool3 = &source.Account.Connection.CanChangeAuthorization
 	}
 	if pBool3 != nil {
 		siteapiConnectionDetails.CanChangeAuthorization = *pBool3
 	}
 	var pBool4 *bool
-	if source.Connection != nil {
-		pBool4 = &source.Connection.CanSetPause
+	if source.Account.Connection != nil {
+		pBool4 = &source.Account.Connection.CanSetPause
 	}
 	if pBool4 != nil {
 		siteapiConnectionDetails.CanSetPause = *pBool4
 	}
 	var pBool5 *bool
-	if source.Connection != nil {
-		pBool5 = &source.Connection.CanDelete
+	if source.Account.Connection != nil {
+		pBool5 = &source.Account.Connection.CanDelete
 	}
 	if pBool5 != nil {
 		siteapiConnectionDetails.CanDelete = *pBool5
 	}
 	var pInt *int
-	if source.Connection != nil {
-		pInt = source.Connection.MaxPerSecond
+	if source.Account.Connection != nil {
+		pInt = source.Account.Connection.MaxPerSecond
 	}
 	siteapiConnectionDetails.MaxPerSecond = nilInt32(pInt)
 	var pInt2 *int
-	if source.Connection != nil {
-		pInt2 = source.Connection.MaxPerDay
+	if source.Account.Connection != nil {
+		pInt2 = source.Account.Connection.MaxPerDay
 	}
 	siteapiConnectionDetails.MaxPerDay = nilInt32(pInt2)
-	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Connection, context)
-	siteapiConnectionDetails.Standing = connectionStanding(c, source.Connection)
+	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
+	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
+	siteapiConnectionDetails.NeedsAttention = connectionNeedsAttention(source.Account)
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
 	siteapiConnectionDetails.WaitingOrderEvents = source.WaitingOrderEvents
-	siteapiConnectionDetails.NeedsAttention = source.NeedsAttention
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
@@ -2257,30 +2257,91 @@ func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit
 	}
 	return siteapiConnectionStandingWarning
 }
-func (c *ConverterImpl) ConnectionToResource(source *ent.Connection, context map[int64]int) site.ConnectionResource {
+func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.ConnectionResource {
 	var siteapiConnectionResource site.ConnectionResource
-	if source != nil {
-		siteapiConnectionResource.ID = EntityID((*source).ID)
-		siteapiConnectionResource.Name = site.Name((*source).Name)
-		siteapiConnectionResource.ProviderID = providerIDOut((*source).ProviderID)
-		siteapiConnectionResource.SettingsVersion = (*source).SettingsVersion
-		siteapiConnectionResource.Paused = (*source).Paused
-		siteapiConnectionResource.Managed = (*source).Managed
-		siteapiConnectionResource.CanChangeAuthorization = (*source).CanChangeAuthorization
-		siteapiConnectionResource.CanSetPause = (*source).CanSetPause
-		siteapiConnectionResource.CanDelete = (*source).CanDelete
-		siteapiConnectionResource.MaxPerSecond = nilInt32((*source).MaxPerSecond)
-		siteapiConnectionResource.MaxPerDay = nilInt32((*source).MaxPerDay)
-		siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source, context)
-		siteapiConnectionResource.Standing = connectionStanding(c, source)
+	var pInt64 *int64
+	if source.Connection != nil {
+		pInt64 = &source.Connection.ID
 	}
+	if pInt64 != nil {
+		siteapiConnectionResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Connection != nil {
+		pString = &source.Connection.Name
+	}
+	if pString != nil {
+		siteapiConnectionResource.Name = site.Name(*pString)
+	}
+	var pProvidersID *providers.ID
+	if source.Connection != nil {
+		pProvidersID = &source.Connection.ProviderID
+	}
+	if pProvidersID != nil {
+		siteapiConnectionResource.ProviderID = providerIDOut(*pProvidersID)
+	}
+	var pInt32 *int32
+	if source.Connection != nil {
+		pInt32 = &source.Connection.SettingsVersion
+	}
+	if pInt32 != nil {
+		siteapiConnectionResource.SettingsVersion = *pInt32
+	}
+	var pBool *bool
+	if source.Connection != nil {
+		pBool = &source.Connection.Paused
+	}
+	if pBool != nil {
+		siteapiConnectionResource.Paused = *pBool
+	}
+	var pBool2 *bool
+	if source.Connection != nil {
+		pBool2 = &source.Connection.Managed
+	}
+	if pBool2 != nil {
+		siteapiConnectionResource.Managed = *pBool2
+	}
+	var pBool3 *bool
+	if source.Connection != nil {
+		pBool3 = &source.Connection.CanChangeAuthorization
+	}
+	if pBool3 != nil {
+		siteapiConnectionResource.CanChangeAuthorization = *pBool3
+	}
+	var pBool4 *bool
+	if source.Connection != nil {
+		pBool4 = &source.Connection.CanSetPause
+	}
+	if pBool4 != nil {
+		siteapiConnectionResource.CanSetPause = *pBool4
+	}
+	var pBool5 *bool
+	if source.Connection != nil {
+		pBool5 = &source.Connection.CanDelete
+	}
+	if pBool5 != nil {
+		siteapiConnectionResource.CanDelete = *pBool5
+	}
+	var pInt *int
+	if source.Connection != nil {
+		pInt = source.Connection.MaxPerSecond
+	}
+	siteapiConnectionResource.MaxPerSecond = nilInt32(pInt)
+	var pInt2 *int
+	if source.Connection != nil {
+		pInt2 = source.Connection.MaxPerDay
+	}
+	siteapiConnectionResource.MaxPerDay = nilInt32(pInt2)
+	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
+	siteapiConnectionResource.Standing = connectionStanding(c, source)
+	siteapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
 	return siteapiConnectionResource
 }
-func (c *ConverterImpl) ConnectionsToResources(source []*ent.Connection, context map[int64]int) []site.ConnectionResource {
+func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []site.ConnectionResource {
 	var siteapiConnectionResourceList []site.ConnectionResource
 	siteapiConnectionResourceList = make([]site.ConnectionResource, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i], context)
+		siteapiConnectionResourceList[i] = c.ConnectionToResource(source[i])
 	}
 	return siteapiConnectionResourceList
 }

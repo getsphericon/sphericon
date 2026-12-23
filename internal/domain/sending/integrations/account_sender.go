@@ -16,23 +16,23 @@ import (
 // Provider before anything is written, then it and the sender are inserted in one transaction, so a
 // refusal of either, or a crash between them, leaves nothing saved. A Provider that does not send
 // takes no sender (nil); one that sends refuses an account without its first sender.
-func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account connections.CreateInput, first *CreateInput) (*ent.Connection, error) {
+func (m *Module) CreateAccount(ctx context.Context, s *ent.Scoped, account connections.CreateInput, first *CreateInput) (connections.Account, error) {
 	if first == nil {
 		if err := m.requireFirstSender(ctx, account.ProviderID); err != nil {
-			return nil, err
+			return connections.Account{}, err
 		}
 		return m.connections.Create(ctx, s, account)
 	}
 	sender := *first
 	prepared, err := m.connections.PrepareAccount(ctx, account)
 	if err != nil {
-		return nil, err
+		return connections.Account{}, err
 	}
 	view, err := m.createOnAccount(ctx, s, sender, prepared)
 	if err != nil {
-		return nil, underSender(err)
+		return connections.Account{}, underSender(err)
 	}
-	return m.connections.Get(ctx, s, *view.Config.Generic.ConnectionID)
+	return m.connections.Account(ctx, s, *view.Config.Generic.ConnectionID)
 }
 
 // requireFirstSender refuses to save an account of a Provider that sends without its first sender:

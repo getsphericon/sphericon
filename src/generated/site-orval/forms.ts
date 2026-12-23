@@ -3963,9 +3963,9 @@ export const ConnectionDetails = zod.object({
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
+  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
-  "waitingOrderEvents": zod.int().describe('How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.'),
-  "needsAttention": zod.boolean().describe('Whether a Member should look at this account (ADR 0305), as the server decides it: any sender through it needs attention (SiteIntegrationResource.needsAttention).')
+  "waitingOrderEvents": zod.int().describe('How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
 });
 
 export type ConnectionDetails = zod.input<typeof ConnectionDetails>;
@@ -4026,7 +4026,8 @@ export const ConnectionResource = zod.object({
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
-  "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.')
+  "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
+  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.')
 }).describe('A named authorization to use a Provider account in this Workspace.');
 
 export type ConnectionResource = zod.input<typeof ConnectionResource>;
@@ -11867,9 +11868,9 @@ export const SiteUpdateConnectionInput = zod.object({
   "canDelete": zod.unknown().exactOptional().describe('The resource\'s `canDelete` as read: taken and ignored'),
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
+  "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
-  "waitingOrderEvents": zod.unknown().exactOptional().describe('The resource\'s `waitingOrderEvents` as read: taken and ignored'),
-  "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored')
+  "waitingOrderEvents": zod.unknown().exactOptional().describe('The resource\'s `waitingOrderEvents` as read: taken and ignored')
 }).describe('Request body for updating a Connection from the console. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateConnectionInput = zod.input<typeof SiteUpdateConnectionInput>;

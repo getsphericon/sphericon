@@ -50,6 +50,7 @@ const created: ConnectionResource = {
 
   ...noProviderLimit(),
   standing: standing(),
+  needsAttention: false,
   canSetPause: true,
   canDelete: true,
 }

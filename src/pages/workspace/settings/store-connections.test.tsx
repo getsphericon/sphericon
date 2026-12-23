@@ -130,6 +130,7 @@ test.each([
 
         ...noProviderLimit(),
         standing: standing(),
+        needsAttention: false,
       },
     ]),
   )

@@ -29,9 +29,9 @@ func createState(ctx context.Context, s *ent.Scoped, id int64) error {
 	return s.ConnectionProviderState().Create().SetConnectionID(id).SetProviderSandbox(false).Exec(ctx)
 }
 
-// WithStanding loads the provider state onto the Connection rows, which a read or a write that returned
+// withStanding loads the provider state onto the Connection rows, which a read or a write that returned
 // them did not, as the contract shows it.
-func (m *Module) WithStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
+func (m *Module) withStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
 	if len(rows) == 0 {
 		return nil
 	}
@@ -62,7 +62,7 @@ func (m *Module) withStandingOrError(ctx context.Context, s *ent.Scoped, row *en
 	if err != nil {
 		return nil, err
 	}
-	if err := m.WithStanding(ctx, s, row); err != nil {
+	if err := m.withStanding(ctx, s, row); err != nil {
 		return nil, err
 	}
 	return row, nil

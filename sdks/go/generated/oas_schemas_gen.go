@@ -20136,6 +20136,10 @@ type ConnectionResource struct {
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
+	// Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its
+	// Integrations, or its provider has put it on probation or in its sandbox. What one Integration
+	// through it needs is not counted, nor is a quota that could not be read.
+	NeedsAttention bool `json:"needsAttention"`
 }
 
 // GetID returns the value of ID.
@@ -20203,6 +20207,11 @@ func (s *ConnectionResource) GetStanding() ConnectionStanding {
 	return s.Standing
 }
 
+// GetNeedsAttention returns the value of NeedsAttention.
+func (s *ConnectionResource) GetNeedsAttention() bool {
+	return s.NeedsAttention
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionResource) SetID(val EntityID) {
 	s.ID = val
@@ -20266,6 +20275,11 @@ func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 // SetStanding sets the value of Standing.
 func (s *ConnectionResource) SetStanding(val ConnectionStanding) {
 	s.Standing = val
+}
+
+// SetNeedsAttention sets the value of NeedsAttention.
+func (s *ConnectionResource) SetNeedsAttention(val bool) {
+	s.NeedsAttention = val
 }
 
 // ConnectionResourceHeaders wraps ConnectionResource with response headers.

@@ -486,10 +486,12 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend attentionWebhookEndpointType
 // goverter:extend attentionEventSourceType
 type Converter interface {
+	// goverter:autoMap Connection
+	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
+	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
-	// goverter:context usage
-	ConnectionToResource(source *ent.Connection, usage map[int64]int) externalapi.ConnectionResource
+	ConnectionToResource(source connections.Account) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
@@ -552,8 +554,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	StoreOrderDeliveryOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderDeliveryOutcome
 	StoreOrderDeliveriesToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderDeliveryResource
-	// goverter:context usage
-	ConnectionsToResources(source []*ent.Connection, usage map[int64]int) []externalapi.ConnectionResource
+	ConnectionsToResources(source []connections.Account) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
 	// goverter:map Maturity | optProviderMaturity
@@ -564,8 +565,7 @@ type Converter interface {
 	ProviderCatalogToResources(source []providercatalog.Entry) []externalapi.ProviderCatalogEntry
 	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
-	// goverter:context usage
-	ConnectionPage(source pagination.Page[*ent.Connection], usage map[int64]int) externalapi.ConnectionPage
+	ConnectionPage(source pagination.Page[connections.Account]) externalapi.ConnectionPage
 	// A page of a Connection's order deliveries read by number (ADR 0342).
 	StoreOrderDeliveryPage(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderDeliveryPage
 	// A Confirmation request's status as the contract words its outcome.
@@ -1649,18 +1649,17 @@ func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 	return externalapi.NewNilInt64FromPtr(convert.WholeSeconds(d))
 }
 
-// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327), of a
-// row read with its provider state.
-//
-// goverter:context usage
-func connectionProviderLimit(c Converter, v *ent.Connection, usage map[int64]int) externalapi.ProviderLimitStatus {
-	return c.ProviderLimitToStatus(providerlimit.StatusOf(v, usage[v.ID]))
+// connectionProviderLimit is the Provider limit a Connection's Integrations are held to (ADR 0327).
+func connectionProviderLimit(c Converter, v connections.Account) externalapi.ProviderLimitStatus {
+	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
 
-// connectionStanding is what the provider says about a Connection's account (ADR 0327), of a row read
-// with its provider state.
-func connectionStanding(c Converter, v *ent.Connection) externalapi.ConnectionStanding {
-	standing := providerlimit.StandingOf(v)
+// connectionNeedsAttention says a Member should look at the account (ADR 0305).
+func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
+
+// connectionStanding is what the provider says about a Connection's account (ADR 0327).
+func connectionStanding(c Converter, v connections.Account) externalapi.ConnectionStanding {
+	standing := v.Standing()
 	return externalapi.ConnectionStanding{
 		SettingsFault:         nilSettingsFault(standing.SettingsFault),
 		SettingsStoppedAt:     nilTimestamp(standing.SettingsStoppedAt),

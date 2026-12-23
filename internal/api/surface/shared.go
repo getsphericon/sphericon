@@ -132,7 +132,7 @@ type Shared struct {
 	Integrations        *integrations.Module
 	StartLinks          *integrations.StartLinks
 	IntegrationDeletion *integrationdeletion.UseCase
-	// SenderAttention reads and writes senders and accounts with the setup attention the Workspace decides.
+	// SenderAttention reads and writes senders with the setup attention the Workspace decides.
 	SenderAttention       *senderattention.UseCase
 	SendingDomains        *sendingdomains.Module
 	SendingDomainDeletion *sendingdomaindeletion.UseCase

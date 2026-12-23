@@ -31513,9 +31513,13 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		e.FieldStart("standing")
 		s.Standing.Encode(e)
 	}
+	{
+		e.FieldStart("needsAttention")
+		e.Bool(s.NeedsAttention)
+	}
 }
 
-var jsonFieldsNameOfConnectionResource = [13]string{
+var jsonFieldsNameOfConnectionResource = [14]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -31529,6 +31533,7 @@ var jsonFieldsNameOfConnectionResource = [13]string{
 	10: "maxPerDay",
 	11: "providerLimit",
 	12: "standing",
+	13: "needsAttention",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -31684,6 +31689,18 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
+		case "needsAttention":
+			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				v, err := d.Bool()
+				s.NeedsAttention = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"needsAttention\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -31695,7 +31712,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

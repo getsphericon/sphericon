@@ -1,0 +1,86 @@
+package connections
+
+import (
+	"context"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+)
+
+// Account is a Connection as the APIs show it: its row with the provider state, and the messages sent
+// through it over the last 24 hours, which count against its Provider limit (ADR 0327).
+type Account struct {
+	Connection *ent.Connection
+	Sent24h    int
+}
+
+// Standing is what the provider last said about the account.
+func (a Account) Standing() providerlimit.Standing { return providerlimit.StandingOf(a.Connection) }
+
+// Accounts reads the accounts of the Workspace in name order.
+func (m *Module) Accounts(ctx context.Context, s *ent.Scoped) ([]Account, error) {
+	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
+		Select(metadataFields...).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return m.accountsOf(ctx, s, rows)
+}
+
+// AccountPage reads one page of accounts ascending by id, with the exact totals (ADR 0342).
+// It selects the metadata only, which pagination.List cannot do.
+func (m *Module) AccountPage(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[Account], error) {
+	total, err := s.Connection().Query().Count(ctx)
+	if err != nil {
+		return pagination.Page[Account]{}, err
+	}
+	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldID)).
+		Limit(p.PageSize).Offset(p.Offset()).Select(metadataFields...).All(ctx)
+	if err != nil {
+		return pagination.Page[Account]{}, err
+	}
+	accounts, err := m.accountsOf(ctx, s, rows)
+	if err != nil {
+		return pagination.Page[Account]{}, err
+	}
+	return pagination.NewPage(accounts, p, total), nil
+}
+
+// Account reads one account. An unknown id is ErrNotFound.
+func (m *Module) Account(ctx context.Context, s *ent.Scoped, id int64) (Account, error) {
+	row, err := readConnection(ctx, s, id, metadataFields)
+	return m.accountOrError(ctx, s, row, err)
+}
+
+// accountOrError is the account of the row a read or a write returned, or its error.
+func (m *Module) accountOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (Account, error) {
+	if err != nil {
+		return Account{}, err
+	}
+	accounts, err := m.accountsOf(ctx, s, []*ent.Connection{row})
+	if err != nil {
+		return Account{}, err
+	}
+	return accounts[0], nil
+}
+
+// accountsOf loads what the rows of a read or a write lack of their accounts.
+func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Connection) ([]Account, error) {
+	accounts := make([]Account, len(rows))
+	if len(rows) == 0 {
+		return accounts, nil
+	}
+	if err := m.withStanding(ctx, s, rows...); err != nil {
+		return nil, err
+	}
+	sent, err := m.limits.Usage(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	for i, row := range rows {
+		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID]}
+	}
+	return accounts, nil
+}

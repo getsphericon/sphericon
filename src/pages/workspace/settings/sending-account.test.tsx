@@ -86,6 +86,7 @@ const account: ConnectionResource = {
 
   ...noProviderLimit(),
   standing: standing(),
+  needsAttention: false,
 }
 
 const catalog = getSiteConnectionsCatalogMockHandler([
