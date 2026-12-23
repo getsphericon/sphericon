@@ -40,12 +40,11 @@ type UseCase struct {
 	unchecked  *workspacesunchecked.Module
 	// analytics records the removal the Analytics store applies to its copy (ADR 0347).
 	analytics *analyticsstore.Module
-	now       func() time.Time
 }
 
 // New returns the use case over the Workspaces, which list the ones due for erase, and the image
 // library, which deletes the stored files of their Images; now is the Instance clock the window is
 // measured on, which the unchecked operations it builds (workspacesunchecked.New) read too.
 func New(client *ent.Client, bus *events.Bus, ws *workspaces.Module, imgs *images.Module, now func() time.Time) *UseCase {
-	return &UseCase{client: client, bus: bus, workspaces: ws, images: imgs, unchecked: workspacesunchecked.New(bus, now), analytics: analyticsstore.New(bus, now), now: now}
+	return &UseCase{client: client, bus: bus, workspaces: ws, images: imgs, unchecked: workspacesunchecked.New(bus, now), analytics: analyticsstore.New(bus, now)}
 }

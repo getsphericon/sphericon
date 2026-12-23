@@ -6,6 +6,8 @@ package topicreading
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -50,10 +52,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, 
 
 // belongingTo reads the Automations and the Broadcasts of the Topics, each keyed by the Topic's id.
 func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (autos map[int64][]*ent.Automation, bcasts map[int64][]*ent.Broadcast, err error) {
-	ids := make([]int64, len(rows))
-	for i, t := range rows {
-		ids[i] = t.ID
-	}
+	ids := lo.Map(rows, func(t *ent.Topic, _ int) int64 { return t.ID })
 	autos, err = u.automations.InTopics(ctx, s, ids)
 	if err != nil {
 		return nil, nil, err

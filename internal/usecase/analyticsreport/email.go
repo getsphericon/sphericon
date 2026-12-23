@@ -51,7 +51,7 @@ type emailRow struct {
 
 // Email computes the email report for the Workspace behind s over the window.
 func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailReport, error) {
-	days, err := daysAt(ctx, s, w, m.now())
+	days, err := m.days(ctx, s, w)
 	if err != nil {
 		return nil, err
 	}

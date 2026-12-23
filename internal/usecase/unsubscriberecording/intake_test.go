@@ -25,20 +25,30 @@ func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 
-	_, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, s, "  ", sendingsource.Broadcasts())
+	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: "  ", Source: sendingsource.Broadcasts(),
+	})
 	require.ErrorIs(t, err, unsubscribes.ErrDestinationEmpty)
-	_, err = testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Source{})
+	_, err = testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Source{},
+	})
 	require.ErrorIs(t, err, validation.ErrSendingSourceInvalid)
-	_, err = testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Automation(999999))
+	_, err = testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Automation(999999),
+	})
 	require.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation)
 
-	first, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, s, "Alice@Example.com", sendingsource.Broadcasts())
+	first, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: "Alice@Example.com", Source: sendingsource.Broadcasts(),
+	})
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, first.Destination)
 	assert.Equal(t, sendingsource.KindBroadcasts, first.SendingSource)
 	assert.Nil(t, first.AutomationID)
 
-	again, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, s, fixtures.ContactAliceEmail, sendingsource.Broadcasts())
+	again, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Broadcasts(),
+	})
 	require.NoError(t, err)
 	assert.Equal(t, first.ID, again.ID, "a repeat is a no-op")
 }
@@ -48,13 +58,17 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 	ctx := t.Context()
 	source := sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)
 
-	got, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceEmail, source)
+	got, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: source,
+	})
 	require.NoError(t, err)
 	gotSource, err := unsubscribes.SourceOf(got)
 	require.NoError(t, err)
 	assert.Equal(t, source, gotSource)
 
-	_, err = testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.ContactAliceEmail, source)
+	_, err = testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, env.DB.Scoped(fixtures.GlobexID), unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: source,
+	})
 	assert.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation, "another Workspace's Automation is unknown")
 }
 
@@ -81,8 +95,9 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		fixtures.ContactAliceEmail, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))
+	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Automation(fixtures.AutomationWelcomeSeriesID),
+	})
 	require.NoError(t, err)
 	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
 

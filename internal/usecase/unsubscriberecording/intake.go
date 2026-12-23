@@ -54,11 +54,11 @@ type OptOutInput struct {
 }
 
 // OptOut records by hand, now, that the destination opted out on the Channel from a sending
-// source: on email Unsubscribe, on telegram the Channel stops' TelegramUnsubscribe, on sms their
-// SMSUnsubscribe. The zero source is `everything` on telegram and sms, where a person stops all of
-// the Workspace's messages. On email it has no default: `broadcasts` is too little for a caller who
-// means all marketing and `everything` too much for one who means a newsletter, so the zero source
-// is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
+// source: on email the Channel stops' email effects, on telegram their TelegramUnsubscribe, on sms
+// their SMSUnsubscribe. The zero source is `everything` on telegram and sms, where a person stops
+// all of the Workspace's messages. On email it has no default: `broadcasts` is too little for a
+// caller who means all marketing and `everything` too much for one who means a newsletter, so the
+// zero source is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
 func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
 	hand := channelstop.HandStop{
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: cmp.Or(in.Via, events.UnsubscribedByManual),
@@ -71,15 +71,9 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 	return u.unsubscribeAs(ctx, s, in.Destination, in.Source, cmp.Or(in.Via, events.UnsubscribedByManual))
 }
 
-// Unsubscribe records by hand, now, an opt-out of an email address from a sending source (OptOut on
-// email), with the same effects as the unsubscribe link (RecordLink): the Channel stops' email
-// effects (which attribute the event to the Contact whose address it is),
+// unsubscribeAs is OptOut on email, with the same effects as the unsubscribe link (RecordLink): the
+// Channel stops' email effects (which attribute the event to the Contact whose address it is),
 // atomically and idempotently. The address is checked first, then the source.
-func (u *Hand) Unsubscribe(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source) (*ent.Unsubscribe, error) {
-	return u.unsubscribeAs(ctx, s, destination, source, events.UnsubscribedByManual)
-}
-
-// unsubscribeAs is Unsubscribe for an opt-out that reached the Workspace the way via says.
 func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Email, destination)
 	if err != nil {
@@ -94,7 +88,7 @@ func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination str
 	return u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channels.Email, Destination: dest, Source: source})
 }
 
-// unsubscribeChecked records Unsubscribe's opt-out of dest, an address in its stored form, from a
+// unsubscribeChecked records an email opt-out of dest, an address in its stored form, from a
 // source its caller has checked, made the way via says.
 func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
 	in := channelstop.HandStop{Destination: dest, Source: source, Via: via}

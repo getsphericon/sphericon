@@ -274,10 +274,10 @@ func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Conta
 }
 func (c *ConverterImpl) AnalyticsDeliverabilityReportToResource(source analyticsreport.DeliverabilityReport) site.SiteAnalyticsDeliverabilityReport {
 	var siteapiSiteAnalyticsDeliverabilityReport site.SiteAnalyticsDeliverabilityReport
-	siteapiSiteAnalyticsDeliverabilityReport.WindowHours = windowHours(source.Deliverability.Window)
-	siteapiSiteAnalyticsDeliverabilityReport.Domains = make([]site.SiteSendingDomainRates, len(source.Deliverability.Domains))
-	for i := 0; i < len(source.Deliverability.Domains); i++ {
-		siteapiSiteAnalyticsDeliverabilityReport.Domains[i] = c.AnalyticsDomainRatesToResource(source.Deliverability.Domains[i])
+	siteapiSiteAnalyticsDeliverabilityReport.WindowHours = windowHours(source.Window)
+	siteapiSiteAnalyticsDeliverabilityReport.Domains = make([]site.SiteSendingDomainRates, len(source.Domains))
+	for i := 0; i < len(source.Domains); i++ {
+		siteapiSiteAnalyticsDeliverabilityReport.Domains[i] = c.AnalyticsDomainRatesToResource(source.Domains[i])
 	}
 	siteapiSiteAnalyticsDeliverabilityReport.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
 	for j := 0; j < len(source.MailboxProviders); j++ {

@@ -57,6 +57,19 @@ func (m *Module) Unknown(ctx context.Context, s *ent.Scoped, named []condition.N
 	return nil, nil
 }
 
+// RequireInSegment refuses a Segment's Condition whose event test names a sender the Workspace of s
+// does not have (Unknown), with refuse, the Segment's own words; a nil Condition names none.
+func (m *Module) RequireInSegment(ctx context.Context, s *ent.Scoped, cond *conditiontree.Segment, refuse func(condition.NamedSender) error) error {
+	if cond == nil {
+		return nil
+	}
+	unknown, err := m.Unknown(ctx, s, condition.NamedSenders(cond.Group))
+	if err != nil || unknown == nil {
+		return err
+	}
+	return refuse(*unknown)
+}
+
 // KnownAutomations is the ids among ids of the Automations the Workspace of s has, archived ones
 // included: the existence check of an Automation a Rule's Action names (a Record opt-out's Sending
 // source).

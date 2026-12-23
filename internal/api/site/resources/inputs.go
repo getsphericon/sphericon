@@ -315,7 +315,7 @@ type Inputs interface {
 	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
 	// Switching the requirement on: the caller sets Required.
 	// goverter:ignore Required
-	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaceview.SetSecondFactorRequirementInput
+	SecondFactorRequire(source *siteapi.SiteRequireSecondFactorInput) workspaces.SetSecondFactorRequirementInput
 	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
 	// goverter:ignore Browser
 	VerifyEmailLink(source *siteapi.SiteVerifyEmailInput) signup.VerifyEmailLinkInput

@@ -6,6 +6,8 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -45,16 +47,8 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	if err != nil {
 		return nil, err
 	}
-	stalledIDs := make(map[int64]bool, len(stalled))
-	for i := range stalled {
-		stalledIDs[stalled[i].InputID] = true
-	}
-
-	available := make(map[providers.ID]bool, len(catalog))
-	for i := range catalog {
-		entry := &catalog[i]
-		available[entry.ProviderID] = entry.EventSourceAvailable()
-	}
+	stalledIDs := lo.SliceToMap(stalled, func(in eventsources.InputView) (int64, bool) { return in.InputID, true })
+	available := lo.SliceToMap(catalog, func(e providercatalog.Entry) (providers.ID, bool) { return e.ProviderID, e.EventSourceAvailable() })
 	grouped := make(map[providers.ID]Summary)
 	for i := range inputs {
 		input := &inputs[i]
@@ -81,10 +75,5 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		grouped[connection.ProviderID] = summary
 	}
 
-	sorted := slices.Sorted(maps.Keys(grouped))
-	result := make([]Summary, 0, len(sorted))
-	for _, id := range sorted {
-		result = append(result, grouped[id])
-	}
-	return result, nil
+	return lo.Map(slices.Sorted(maps.Keys(grouped)), func(id providers.ID, _ int) Summary { return grouped[id] }), nil
 }

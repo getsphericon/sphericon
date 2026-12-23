@@ -85,15 +85,11 @@ func New(m Modules, now func() time.Time) *UseCase {
 // days is the trailing Report-day window of w days for the Workspace behind s, read in its
 // time zone; every report of the use case cuts its window here.
 func (m *UseCase) days(ctx context.Context, s *ent.Scoped, w Window) (reportday.Window, error) {
-	return daysAt(ctx, s, w, m.now())
-}
-
-func daysAt(ctx context.Context, s *ent.Scoped, w Window, now time.Time) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	return reportday.TrailingIn(now, ws.Timezone, int(w))
+	return reportday.TrailingIn(m.now(), ws.Timezone, int(w))
 }
 
 // sentIn matches the Outbound messages sent in [since, until), through every surface. The send

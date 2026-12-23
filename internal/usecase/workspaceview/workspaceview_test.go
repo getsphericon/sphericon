@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -96,7 +97,7 @@ func TestSwitchingTheRequirementOnStartsTheCallersGrace(t *testing.T) {
 
 	revision := env.DB.Workspace.GetX(t.Context(), fixtures.InitechID).Revision
 	v, err := testhelper.Module[*workspaceview.UseCase](env).SetSecondFactorRequirement(t.Context(), s, memberships.Caller{Membership: m},
-		workspaceview.SetSecondFactorRequirementInput{Revision: &revision, Required: true})
+		workspaces.SetSecondFactorRequirementInput{Revision: &revision, Required: true})
 
 	require.NoError(t, err)
 	require.NotNil(t, v.Summary.Workspace.SecondFactorRequiredAt)

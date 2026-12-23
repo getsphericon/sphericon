@@ -101,7 +101,9 @@ func TestARecordOptOutStepOfItsOwnAutomationCompletesAndAdvancesTheEnrollment(t 
 func optedOutByHand(t *testing.T, env *testhelper.TestEnv, address string, source sendingsource.Source) {
 	t.Helper()
 	// test writes: an opt-out that stands before the step runs
-	_, err := testhelper.Module[*unsubscriberecording.Hand](env).Unsubscribe(t.Context(), env.DB.Scoped(fixtures.AcmeID), address, source)
+	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+		Channel: channels.Email, Destination: address, Source: source,
+	})
 	require.NoError(t, err)
 }
 

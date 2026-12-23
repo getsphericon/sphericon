@@ -1,6 +1,7 @@
 package unsubscriberecording
 
 import (
+	"cmp"
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -59,8 +60,8 @@ func (u *Hand) OptOutContact(ctx context.Context, s *ent.Scoped, in ContactOptOu
 	return nil
 }
 
-// optOutOffered records OptOut's opt-out of a source checkOffered let through: an email one is
-// not checked again, nor read back.
+// optOutOffered records OptOut's opt-out of a source its caller has checked (checkOffered,
+// checkActionSource): an email one is not checked again, nor read back.
 func (u *Hand) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput) error {
 	switch in.Channel {
 	case channels.SMS, channels.Telegram:
@@ -72,7 +73,7 @@ func (u *Hand) optOutOffered(ctx context.Context, s *ent.Scoped, in OptOutInput)
 	if err != nil {
 		return err
 	}
-	return u.unsubscribeChecked(ctx, s, dest, in.Source, events.UnsubscribedByManual)
+	return u.unsubscribeChecked(ctx, s, dest, in.Source, cmp.Or(in.Via, events.UnsubscribedByManual))
 }
 
 // checkOffered holds a source to what the Contact's page offers: never the zero Source, and on email

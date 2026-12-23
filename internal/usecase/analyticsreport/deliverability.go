@@ -24,17 +24,13 @@ type DomainRates struct {
 	ComplaintCoverage ratio.Rate
 }
 
-// Deliverability is the Sending domains' rates over a window.
-type Deliverability struct {
-	Window  time.Duration
-	Domains []DomainRates
-}
-
 // DeliverabilityReport is the Deliverability report, a page of the email report: the Sending
 // domains' rates, and the email messages sent in the window split by the Mailbox provider of their
 // recipient domain (ADR 0185).
 type DeliverabilityReport struct {
-	Deliverability
+	// Window is the length of the window the Sending domains' rates are over.
+	Window  time.Duration
+	Domains []DomainRates
 
 	// MailboxProviders is a send cohort, read from the messages sent in the window and their
 	// stamps, as a Broadcast's report reads its own: not from the Events the domains' rates count.
@@ -51,23 +47,11 @@ func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, w Window) (
 	if err != nil {
 		return nil, err
 	}
-	domains, err := m.deliverability(ctx, s, reputation.Window{Since: days.Since, Until: days.Until}, time.Duration(w)*24*time.Hour)
+	rates, err := m.rates.Rates(ctx, s, reputation.Window{Since: days.Since, Until: days.Until})
 	if err != nil {
 		return nil, err
 	}
-	providers, err := m.split.Of(ctx, s, outboundmessage.And(outboundmessage.SentAtGTE(days.Since), outboundmessage.SentAtLT(days.Until)))
-	if err != nil {
-		return nil, err
-	}
-	return &DeliverabilityReport{Deliverability: *domains, MailboxProviders: providers}, nil
-}
-
-func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputation.Window, length time.Duration) (*Deliverability, error) {
-	rates, err := m.rates.Rates(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
-	out := &Deliverability{Window: length, Domains: make([]DomainRates, 0, len(rates))}
+	out := &DeliverabilityReport{Window: time.Duration(w) * 24 * time.Hour, Domains: make([]DomainRates, 0, len(rates))}
 	for _, r := range rates {
 		// A domain with no traffic in the window is left out. A counted complaint or a bounce of
 		// mail sent before the window is traffic too: it is listed, with its rate undefined. A
@@ -83,6 +67,10 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, w reputatio
 			Bounce:            r.Bounce,
 			SenderRejection:   r.SenderRejection,
 		})
+	}
+	out.MailboxProviders, err = m.split.Of(ctx, s, outboundmessage.And(outboundmessage.SentAtGTE(days.Since), outboundmessage.SentAtLT(days.Until)))
+	if err != nil {
+		return nil, err
 	}
 	return out, nil
 }

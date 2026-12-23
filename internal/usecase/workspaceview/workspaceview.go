@@ -125,13 +125,6 @@ type SetLinkIdentityInput struct {
 	LinkIdentityHosts   []string
 }
 
-// SetSecondFactorRequirementInput switches the Two-factor requirement on (Required) or off, made on
-// Revision (ADR 0119); nil names none (ADR 0205).
-type SetSecondFactorRequirementInput struct {
-	Revision *int64
-	Required bool
-}
-
 // UseCase reads the Workspace view, and makes the changes of a Workspace that answer with it.
 type UseCase struct {
 	bus             *events.Bus
@@ -318,10 +311,8 @@ func (u *UseCase) SetLinkIdentity(ctx context.Context, s *ent.Scoped, c membersh
 // SetSecondFactorRequirement switches the Two-factor requirement of the Workspace of s on, from
 // now, or off (workspaces.Module.SetSecondFactorRequirement, which tells the Users without a
 // Second factor when it goes on) and answers its View for the caller, whose grace starts with it.
-func (u *UseCase) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetSecondFactorRequirementInput) (View, error) {
-	ws, err := u.workspaces.SetSecondFactorRequirement(ctx, s, workspaces.SetSecondFactorRequirementInput{
-		Revision: in.Revision, Required: in.Required,
-	})
+func (u *UseCase) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, c memberships.Caller, in workspaces.SetSecondFactorRequirementInput) (View, error) {
+	ws, err := u.workspaces.SetSecondFactorRequirement(ctx, s, in)
 	if err != nil {
 		return View{}, err
 	}
