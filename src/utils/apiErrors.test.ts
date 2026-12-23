@@ -6,7 +6,6 @@ import {
   getSiteFieldErrors,
   getStaffFieldErrors,
   getRateLimitWait,
-  isEmailVerificationRequiredError,
   isForbiddenError,
   isRateLimitedError,
   isSecondFactorRequiredError,
@@ -73,27 +72,16 @@ test.each([
   {
     response: { status: 403, code: 'second_factor_required' },
     enrollment: true,
-    verification: false,
   },
-  {
-    response: { status: 403, code: 'email_verification_required' },
-    enrollment: false,
-    verification: true,
-  },
-  { response: { status: 403 }, enrollment: false, verification: false },
-  {
-    response: { status: 409, code: 'second_factor_required' },
-    enrollment: false,
-    verification: false,
-  },
-])('matches the recovery flow for $response', ({ response, enrollment, verification }) => {
+  { response: { status: 403 }, enrollment: false },
+  { response: { status: 409, code: 'second_factor_required' }, enrollment: false },
+])('matches the recovery flow for $response', ({ response, enrollment }) => {
   const error = requestError(response.status, {
     code: response.code,
     fields: {},
-    form: 'You must set up two-factor authentication or verify your email address',
+    form: 'You must set up two-factor authentication',
   })
   expect(isSecondFactorRequiredError(error)).toBe(enrollment)
-  expect(isEmailVerificationRequiredError(error)).toBe(verification)
 })
 
 describe('field refusals', () => {

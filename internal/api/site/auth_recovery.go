@@ -24,9 +24,10 @@ func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.Site
 // SiteAuthEmailVerificationsCreate completes a Sign-up from its link (ADR 0030, the Sign-up module signup): the
 // token proves the address, so it stamps the Verified email, ends every earlier session,
 // creates the User's first Workspace and welcomes the User, then starts the session through
-// the login issuer. The password stored at Sign-up stays only when the request carries the
-// Sign-up browser cookie the token was minted for; any other browser must send a password,
-// which replaces it.
+// the login issuer. The stored password stays only when the request carries the Sign-up browser
+// cookie of that password (ADR 0358); any other browser must send a password, which replaces it.
+// The cookie is SameSite=Strict: the browser withholds it on the cross-site click from the mail,
+// but sends it on the page's own request that follows (same site), which carries the token.
 func (h *Handlers) SiteAuthEmailVerificationsCreate(ctx context.Context, req *siteapi.SiteVerifyEmailInput, params siteapi.SiteAuthEmailVerificationsCreateParams) (*siteapi.SiteVerifyEmailResultHeaders, error) {
 	link := inputs.VerifyEmailLink(req)
 	link.Browser = params.SIGNUPBROWSER.Or("")

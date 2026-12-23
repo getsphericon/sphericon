@@ -30,7 +30,7 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 	ctx := logging.WithRequestID(t.Context(), "request-with-private-data@example.com")
 	for _, fact := range []events.DomainEvent{
 		&identityevents.InvitationCreated{WorkspaceID: fixtures.AcmeID, Email: "invitee@example.com", Token: "secret-invitation-token"},
-		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "account@example.com", BrowserHash: "private-browser"},
+		&identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: "account@example.com"},
 	} {
 		require.NoError(t, bus.Publish(ctx, fact), "no consumer and no queue are needed to retain a publication")
 	}
@@ -47,7 +47,7 @@ func TestJournalKeepsUnconsumedFactsAndInstanceFactsWithoutTheirPersonalPayload(
 		assert.True(t, at.Equal(row.RecordedAt))
 		assert.Empty(t, row.Inputs)
 		encoded := row.String()
-		for _, secret := range []string{"@example.com", "secret-invitation-token", "private-browser", "request-with-private-data"} {
+		for _, secret := range []string{"@example.com", "secret-invitation-token", "request-with-private-data"} {
 			assert.NotContains(t, encoded, secret)
 		}
 	}

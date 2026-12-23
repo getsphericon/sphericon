@@ -180,7 +180,7 @@ func TestASignUpFailingEveryFieldNamesThemAllInItsDetail(t *testing.T) {
 	assert.Equal(t, "check the name, email and password", testhelper.SiteMessage(problem))
 }
 
-func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) {
+func TestLoginSendsAnUnverifiedUserToVerifyWithoutASession(t *testing.T) {
 	env := testhelper.Setup(t)
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
@@ -190,22 +190,22 @@ func TestLoginRefusesAnUnverifiedUserWithATypedAnswerAndNoSession(t *testing.T) 
 
 	rec := postLogin(t, env, "grace@example.com", formPassword)
 
-	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
-	var body siteapi.SiteError
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var body siteapi.SiteLoginResult
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-	assert.Equal(t, siteapi.SiteErrorCodeEmailVerificationRequired, body.Code.Value)
+	assert.Equal(t, siteapi.SiteLoginOutcomeUnverified, body.Outcome)
 	assert.Nil(t, sessionCookie(rec.Result()))
 }
 
 // The pre-hijacking shape: the User exists with a password the attacker knows. The
 // gate refuses a session and a second-factor challenge even with the right password.
-func TestLoginRefusesAnUnverifiedUserEvenWithAPasswordAndASecondFactor(t *testing.T) {
+func TestLoginGivesAnUnverifiedUserWithASecondFactorNoChallenge(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	rec := postLogin(t, env, fixtures.UnverifiedUmaEmail, fixtures.UnverifiedUmaPassword)
 
-	require.Equal(t, http.StatusForbidden, rec.Code, rec.Body.String())
-	assert.NotContains(t, rec.Body.String(), "challenge")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.JSONEq(t, `{"outcome":"unverified"}`, rec.Body.String())
 	assert.Nil(t, sessionCookie(rec.Result()))
 }
 
@@ -270,8 +270,7 @@ func TestTheVerifyLinkRefusesBadInput(t *testing.T) {
 	signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
 	testhelper.SiteRefusal(t, tryVerify(t, env, "garbage", "grace-password-1"), http.StatusBadRequest)
-	login := loginStatus(t, env, "grace@example.com", formPassword)
-	assert.Equal(t, http.StatusForbidden, login, "a refused link leaves the User unverified")
+	signInUnverified(t, env.SiteAnonymous(t), "grace@example.com", formPassword)
 }
 
 func TestAnOldLinkNeverVerifiesAChangedAddress(t *testing.T) {
@@ -503,7 +502,7 @@ func resend(t *testing.T, env *testhelper.TestEnv, email string) error {
 	t.Helper()
 	// test writes: the resend of the verification mail is the operation under test: every caller asserts the fresh link or the activity it records
 	_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(),
-		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+		&siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)})
 	return err
 }
 
@@ -654,7 +653,7 @@ func TestVerificationAndPasswordRecoveryKeepSeparateRequestBudgets(t *testing.T)
 
 	err := signUpQuiet(t, env, "Someone", email)
 	require.NoError(t, err)
-	_, err = client.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+	_, err = client.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email})
 	refused := verificationRefusal(t, err)
 	require.NotNil(t, refused)
 	err = client.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: email})
@@ -688,7 +687,7 @@ func TestSigningUpAndResendingAtTheSameTimeShareOneSlot(t *testing.T) {
 	}()
 	go func() {
 		<-begin
-		_, err := resendBrowser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+		_, err := resendBrowser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email})
 		resendResult <- err
 	}()
 	close(begin)
@@ -798,7 +797,7 @@ func TestAVerificationMailWaitIsSharedAcrossBrowsersAndPreservesTheOriginalSignU
 	token := tokenFromEmail(t, body)
 
 	clock.Advance(20 * time.Second)
-	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: "GRACE@example.com"}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: "GRACE@example.com"})
 	refused := verificationRefusal(t, err)
 	assertNextRequestAt(t, "2026-01-01T14:01:00Z", refused.Response.NextRequestAt)
 	assert.Equal(t, siteapi.NewOptInt32(40), refused.RetryAfter)
@@ -863,7 +862,7 @@ func TestTheDefaultVerificationBudgetReopensAnHourAfterTheLastAcceptedRequest(t 
 	assert.Equal(t, "1", limited.Header().Get("Retry-After"))
 	assertRefusedAt(t, "2026-01-01T15:02:01Z", limited)
 	assert.Empty(t, limited.Header().Get("Set-Cookie"))
-	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+	_, err = second.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: email})
 	refused := verificationRefusal(t, err)
 	assertNextRequestAt(t, "2026-01-01T15:02:01Z", refused.Response.NextRequestAt)
 	assert.Equal(t, siteapi.NewOptInt32(1), refused.RetryAfter)
@@ -999,8 +998,7 @@ func TestSigningUpAVerifiedAddressSetsTheSameCookieAndStoresNothing(t *testing.T
 func resendIn(t *testing.T, env *testhelper.TestEnv, browser *siteapi.Client, email string) string {
 	t.Helper()
 	// test writes: the resend from a browser is the operation under test: both callers assert the link it gives
-	_, err := browser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)},
-		siteapi.SiteAuthVerificationEmailsCreateParams{})
+	_, err := browser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{Email: siteapi.EmailAddress(email)})
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	return tokenFromEmail(t, body)
@@ -1031,6 +1029,60 @@ func TestResendFromABrowserWithoutTheCookieGivesALinkThatAsksForAPassword(t *tes
 	err := tryVerifyIn(t, browser, resent, "grace-password-2")
 	require.NoError(t, err)
 	login := loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusUnauthorized, login)
+}
+
+// signInUnverified enters the address and the password in browser and is sent to verify the address.
+func signInUnverified(t *testing.T, browser *siteapi.Client, email, password string) {
+	t.Helper()
+	// test writes: the sign-in that marks the browser is the operation under test
+	res, err := browser.SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: email, Password: password})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.SiteLoginOutcomeUnverified, res.Response.Outcome)
+}
+
+// ADR 0358: the password entered at a sign-in stays when the link is opened in that browser,
+// the link mailed at Sign-up included.
+func TestTheLinkOpenedWhereAnUnverifiedUserSignedInKeepsThePassword(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := signUpIn(t, env, env.SiteBrowser(t), "Grace Hopper", "grace@example.com", formPassword)
+	second := env.SiteBrowser(t)
+	signInUnverified(t, second, "grace@example.com", formPassword)
+
+	session := sessionOf(t, verifyIn(t, second, token, ""))
+
+	landsInFirstWorkspace(t, env, session)
+	login := loginStatus(t, env, "grace@example.com", formPassword)
+	assert.Equal(t, http.StatusOK, login)
+}
+
+func TestSigningInWhereTheUserSignedUpKeepsTheFirstLinkWorkingThere(t *testing.T) {
+	env := testhelper.Setup(t)
+	browser := env.SiteBrowser(t)
+	token := signUpIn(t, env, browser, "Grace Hopper", "grace@example.com", formPassword)
+	signInUnverified(t, browser, "grace@example.com", formPassword)
+
+	err := tryVerifyIn(t, browser, token, "")
+
+	assert.NoError(t, err)
+}
+
+// ADR 0358: a browser stands for the password entered in it. Once another Sign-up of the address
+// replaces that password, the link asks this browser for one too.
+func TestABrowserDoesNotVouchForAPasswordAnotherSignUpStored(t *testing.T) {
+	clock, env := setupWithClock(t)
+	owner := env.SiteBrowser(t)
+	signUpIn(t, env, owner, "Grace Hopper", "grace@example.com", formPassword)
+	signInUnverified(t, owner, "grace@example.com", formPassword)
+	clock.Advance(time.Minute)
+	signUpIn(t, env, env.SiteBrowser(t), "Mallory", "grace@example.com", "mallory-password-1")
+	clock.Advance(time.Minute)
+	resent := resendIn(t, env, owner, "grace@example.com")
+
+	testhelper.SiteRefusal(t, tryVerifyIn(t, owner, resent, ""), http.StatusPreconditionRequired)
+	verifyIn(t, owner, resent, "grace-password-2")
+
+	login := loginStatus(t, env, "grace@example.com", "mallory-password-1")
 	assert.Equal(t, http.StatusUnauthorized, login)
 }
 

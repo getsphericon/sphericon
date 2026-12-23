@@ -51,13 +51,12 @@ func TestAPasswordResetIsPublishedForEveryAddressAndDeliveredOnlyToAUser(t *test
 	}, queued, "the second request of the address is past its budget")
 }
 
-// The verification link is sent again only to an Unverified User, trusting the Sign-up browser of
-// the request.
+// The verification link is sent again only to an Unverified User.
 func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
 	r := requests(env)
 
-	_, err := r.Verification(t.Context(), users.ResendInput{Email: fixtures.FreshUnverifiedUserEmail, Browser: "browser-1"})
+	_, err := r.Verification(t.Context(), users.ResendInput{Email: fixtures.FreshUnverifiedUserEmail})
 	require.NoError(t, err)
 	_, err = r.Verification(t.Context(), users.ResendInput{Email: fixtures.OwnerJohnEmail})
 	require.NoError(t, err)
@@ -66,11 +65,10 @@ func TestAVerificationIsDeliveredOnlyToAnUnverifiedUser(t *testing.T) {
 	assert.Equal(t, []events.DomainEvent{
 		&identityevents.LinkRequested{
 			Action: identityevents.NameUserVerificationRequested, UserID: fixtures.FreshUnverifiedUserID, Email: fixtures.FreshUnverifiedUserEmail,
-			BrowserHash: users.BrowserHash("browser-1"), Deliver: true,
+			Deliver: true,
 		},
 		&identityevents.LinkRequested{
 			Action: identityevents.NameUserVerificationRequested, UserID: fixtures.OwnerJohnID, Email: fixtures.OwnerJohnEmail,
-			BrowserHash: users.BrowserHash(""),
 		},
 	}, queued, "a Verified User's request is not delivered")
 }

@@ -234,11 +234,12 @@ type Invoker interface {
 	// Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
 	// email, ends every earlier session, creates the User's first Workspace, sends the welcome email and
 	// starts the session (the cookie is issued after the epoch bump, as login does, ADR 0020). When the
-	// request carries the Sign-up browser cookie the link was minted for, the password from Sign-up stays;
-	// otherwise the request must carry a password, which replaces it, and without one the answer is 428
-	// and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
-	// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-	// address it was sent to. Rate limited by the human-endpoint limit.
+	// request carries the Sign-up browser cookie, set where the stored password was entered (at Sign-up or
+	// at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
+	// replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
+	// scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
+	// too. A link is single use and scoped to the address it was sent to. Rate limited by the
+	// human-endpoint limit.
 	//
 	// POST /email-verifications
 	SiteAuthEmailVerificationsCreate(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams, options ...RequestOption) (*SiteVerifyEmailResultHeaders, error)
@@ -300,7 +301,8 @@ type Invoker interface {
 	// second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
 	// feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
 	// 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
-	// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
+	// User (ADR 0030) gets outcome `unverified`, with no challenge or session, and makes this browser the
+	// Sign-up browser (ADR 0358).
 	//
 	// POST /session
 	SiteAuthSessionCreate(ctx context.Context, request *SiteLoginInput, options ...RequestOption) (*SiteLoginResultHeaders, error)
@@ -402,7 +404,7 @@ type Invoker interface {
 	// `nextRequestAt`.
 	//
 	// POST /verification-emails
-	SiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthVerificationEmailsCreateParams, options ...RequestOption) (*SiteVerificationRequestAccepted, error)
+	SiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, options ...RequestOption) (*SiteVerificationRequestAccepted, error)
 	// SiteAutomationEnrollmentTargetsGet invokes SiteAutomationEnrollmentTargets_get operation.
 	//
 	// Read a saved target independently of suggestions, with its current availability.
@@ -6934,11 +6936,12 @@ func (c *Client) sendSiteAuthEmailChangeReversalsCreate(ctx context.Context, req
 // Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
 // email, ends every earlier session, creates the User's first Workspace, sends the welcome email and
 // starts the session (the cookie is issued after the epoch bump, as login does, ADR 0020). When the
-// request carries the Sign-up browser cookie the link was minted for, the password from Sign-up stays;
-// otherwise the request must carry a password, which replaces it, and without one the answer is 428
-// and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
-// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-// address it was sent to. Rate limited by the human-endpoint limit.
+// request carries the Sign-up browser cookie, set where the stored password was entered (at Sign-up or
+// at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
+// replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
+// scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
+// too. A link is single use and scoped to the address it was sent to. Rate limited by the
+// human-endpoint limit.
 //
 // POST /email-verifications
 func (c *Client) SiteAuthEmailVerificationsCreate(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams, options ...RequestOption) (*SiteVerifyEmailResultHeaders, error) {
@@ -7755,7 +7758,8 @@ func (c *Client) sendSiteAuthPendingSignUpGet(ctx context.Context, params SiteAu
 // second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
 // feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
 // 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
-// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
+// User (ADR 0030) gets outcome `unverified`, with no challenge or session, and makes this browser the
+// Sign-up browser (ADR 0358).
 //
 // POST /session
 func (c *Client) SiteAuthSessionCreate(ctx context.Context, request *SiteLoginInput, options ...RequestOption) (*SiteLoginResultHeaders, error) {
@@ -8971,12 +8975,12 @@ func (c *Client) sendSiteAuthSignUpsCreate(ctx context.Context, request *SiteSig
 // `nextRequestAt`.
 //
 // POST /verification-emails
-func (c *Client) SiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthVerificationEmailsCreateParams, options ...RequestOption) (*SiteVerificationRequestAccepted, error) {
-	res, err := c.sendSiteAuthVerificationEmailsCreate(ctx, request, params, options...)
+func (c *Client) SiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, options ...RequestOption) (*SiteVerificationRequestAccepted, error) {
+	res, err := c.sendSiteAuthVerificationEmailsCreate(ctx, request, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, params SiteAuthVerificationEmailsCreateParams, requestOptions ...RequestOption) (res *SiteVerificationRequestAccepted, err error) {
+func (c *Client) sendSiteAuthVerificationEmailsCreate(ctx context.Context, request *SiteResendVerificationInput, requestOptions ...RequestOption) (res *SiteVerificationRequestAccepted, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_verificationEmailsCreate"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -9034,25 +9038,6 @@ func (c *Client) sendSiteAuthVerificationEmailsCreate(ctx context.Context, reque
 	}
 	if err := encodeSiteAuthVerificationEmailsCreateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
-	}
-
-	stage = "EncodeCookieParams"
-	cookie := uri.NewCookieEncoder(r)
-	{
-		// Encode "SIGN_UP_BROWSER" parameter.
-		cfg := uri.CookieParameterEncodingConfig{
-			Name:    "SIGN_UP_BROWSER",
-			Explode: false,
-		}
-
-		if err := cookie.EncodeParam(cfg, func(e uri.Encoder) error {
-			if val, ok := params.SIGNUPBROWSER.Get(); ok {
-				return e.EncodeValue(conv.StringToString(val))
-			}
-			return nil
-		}); err != nil {
-			return res, errors.Wrap(err, "encode cookie")
-		}
 	}
 
 	if err := c.onRequest(ctx, r); err != nil {

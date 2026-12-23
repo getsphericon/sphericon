@@ -86,3 +86,22 @@ func TestParseRejectsWrongSecret(t *testing.T) {
 	_, _, err = authtoken.New("other-secret", time.Now).Parse(tok, authtoken.PurposeEmailVerify, constBinding(""))
 	assert.ErrorIs(t, err, jwt.ErrTokenSignatureInvalid)
 }
+
+func TestAProofStandsForItsBindingPurposeAndSecretOnly(t *testing.T) {
+	s := authtoken.New(secret, time.Now)
+	own, err := s.Proof(authtoken.PurposeSignUpBrowser, "hash-1")
+	require.NoError(t, err)
+
+	again, err := s.Proof(authtoken.PurposeSignUpBrowser, "hash-1")
+	require.NoError(t, err)
+	assert.Equal(t, own, again)
+	otherBinding, err := s.Proof(authtoken.PurposeSignUpBrowser, "hash-2")
+	require.NoError(t, err)
+	assert.NotEqual(t, own, otherBinding)
+	otherPurpose, err := s.Proof(authtoken.PurposeEmailVerify, "hash-1")
+	require.NoError(t, err)
+	assert.NotEqual(t, own, otherPurpose)
+	otherSecret, err := authtoken.New("another-secret", time.Now).Proof(authtoken.PurposeSignUpBrowser, "hash-1")
+	require.NoError(t, err)
+	assert.NotEqual(t, own, otherSecret)
+}

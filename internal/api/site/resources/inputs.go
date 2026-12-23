@@ -319,8 +319,6 @@ type Inputs interface {
 	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
 	// goverter:ignore Browser
 	VerifyEmailLink(source *siteapi.SiteVerifyEmailInput) signup.VerifyEmailLinkInput
-	// The Sign-up browser is the request's cookie, a parameter the handler assigns.
-	// goverter:ignore Browser
 	// goverter:map TurnstileToken BotToken
 	ResendVerification(source *siteapi.SiteResendVerificationInput) users.ResendInput
 	EmailChange(source *siteapi.SiteEmailChangeInput) users.EmailChangeInput

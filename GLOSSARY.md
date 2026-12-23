@@ -2130,8 +2130,10 @@ proves the address is the one who sets the password.
 _Avoid_: Confirmed email, activated account
 
 **Sign-up browser**:
-The browser that submitted a Sign-up. It holds a random value that the verify link also
-carries (hashed), so the link can tell it is being opened where the Sign-up happened.
+The browser where the stored password of an Unverified User was entered, at the Sign-up or at a
+sign-in that sends the User to verify the address. It holds a value derived from that password, so
+the verify link can tell that the person who opens it knows the password, and the value is worth
+nothing once another password replaces it.
 _Avoid_: Registration browser, same device, trusted browser
 
 **Join domain**:

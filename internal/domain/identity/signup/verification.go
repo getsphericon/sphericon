@@ -40,8 +40,8 @@ type VerifyEmailInput struct {
 	PasswordHash *string
 }
 
-// VerifyEmailLinkInput is a followed verification link: its token, the hash of the Sign-up
-// browser the request carries, and the password a request from another browser must send.
+// VerifyEmailLinkInput is a followed verification link: its token, the Sign-up browser cookie the
+// request carries, and the password a request from another browser must send.
 type VerifyEmailLinkInput struct {
 	Token    string
 	Browser  string
@@ -87,7 +87,7 @@ func (m *Verification) VerifyEmailLink(ctx context.Context, in VerifyEmailLinkIn
 	if err != nil {
 		return nil, err
 	}
-	verified, err := m.VerifyEmail(ctx, VerifyEmailInput{UserID: read.UserID, PasswordHash: read.PasswordHash})
+	verified, err := m.VerifyEmail(ctx, VerifyEmailInput{UserID: read.UserID, PasswordHash: &read.PasswordHash})
 	return verified, users.LinkUsed(err)
 }
 

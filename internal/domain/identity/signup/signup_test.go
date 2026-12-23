@@ -52,12 +52,12 @@ func (q requests) published(t *testing.T) []events.DomainEvent {
 	return out
 }
 
-// verificationRequested is the request of a verification link for the User id at email that
-// trusts the Sign-up browser of the answer res at the registration's session epoch.
-func verificationRequested(id int64, email string, res signup.SignUpResult, epoch int64) *identityevents.LinkRequested {
+// verificationRequested is the request of a verification link for the User id at email, at the
+// registration's session epoch.
+func verificationRequested(id int64, email string, epoch int64) *identityevents.LinkRequested {
 	return &identityevents.LinkRequested{
 		Action: identityevents.NameUserVerificationRequested, UserID: id, Email: email,
-		BrowserHash: users.BrowserHash(res.Browser), SessionEpoch: epoch, Deliver: true,
+		SessionEpoch: epoch, Deliver: true,
 	}
 }
 
@@ -138,14 +138,14 @@ func build(t *testing.T, env *testhelper.TestEnv, budget int, opts ...option) ri
 	clock := testhelper.NewClock(time.Now())
 	attempts := throttle.NewAttempts(client, clock.Now, throttle.WithRule(throttle.KindSignUp, throttle.ResetRule(budget)))
 	q := requests{env: env}
+	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
 	cfg := registrationConfig{
-		signUp:       signup.SignUpConfig{Budget: attempts, RequireVerification: true},
+		signUp:       signup.SignUpConfig{Links: links, Budget: attempts, RequireVerification: true},
 		signUpSwitch: testhelper.Module[*signupswitch.Module](env),
 	}
 	for _, o := range opts {
 		o(&cfg)
 	}
-	links := users.NewLinks(acc, authtoken.New("secret", time.Now))
 	members := memberships.New(testhelper.UnscopedOf(client), bus, workspaces.New(client, bus, time.Now), time.Now)
 	enrollment := signup.NewEnrollment(bus, acc, members, suspension.NewDefaultSendCap(client, false), cfg.signUpSwitch, nil)
 	module := signup.NewRegistration(bus, acc, consents, testhelper.Passwords(), enrollment, cfg.signUp)
@@ -189,9 +189,13 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 	unverified := r.signUp(t, "Mallory", fixtures.FreshUnverifiedUserEmail, password)
 	verified := r.signUp(t, "Mallory", fixtures.OwnerJohnEmail, password)
 
-	assert.NotEmpty(t, fresh.Browser)
 	assert.NotEmpty(t, unverified.Browser)
-	assert.NotEmpty(t, verified.Browser)
+	const cookie = `^[0-9a-f]{64}$`
+	assert.Regexp(t, cookie, fresh.Browser)
+	assert.Regexp(t, cookie, verified.Browser, "the taken address's cookie looks like a new one's")
+	johns, err := r.links.SignUpBrowser(john.PasswordHash)
+	require.NoError(t, err)
+	assert.NotEqual(t, johns, verified.Browser, "and stands for no stored password")
 	taken := r.budgetTaken(t, "grace@example.com")
 	assert.True(t, taken)
 	taken = r.budgetTaken(t, fixtures.FreshUnverifiedUserEmail)
@@ -201,8 +205,8 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 	grace := r.user(t, "grace@example.com")
 	published := r.queue.published(t)
 	assert.Equal(t, []events.DomainEvent{
-		verificationRequested(grace.ID, "grace@example.com", fresh, 0),
-		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, unverified, 1),
+		verificationRequested(grace.ID, "grace@example.com", 0),
+		verificationRequested(fixtures.FreshUnverifiedUserID, fixtures.FreshUnverifiedUserEmail, 1),
 		&identityevents.AddressClaimed{Email: fixtures.OwnerJohnEmail, Deliver: true},
 	}, published, "one event each, and the taken address's asks for no link")
 	after := r.user(t, fixtures.OwnerJohnEmail)
@@ -213,15 +217,15 @@ func TestEverySignUpDoesTheSameWorkWhateverTheAddress(t *testing.T) {
 func TestASignUpOfANewAddressCreatesAnUnverifiedUserAndMailsItsLink(t *testing.T) {
 	r := newRig(t, 5)
 
-	res := r.signUp(t, "  Grace  ", "  grace@example.com ", password)
+	r.signUp(t, "  Grace  ", "  grace@example.com ", password)
 
 	u := r.user(t, "grace@example.com")
 	assert.Equal(t, "Grace", u.Name)
 	assert.Nil(t, u.EmailVerifiedAt)
 	assert.True(t, credentials.VerifyPassword(u.PasswordHash, password))
 	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", res, 0)}, published,
-		"the link is the User's and trusts the Sign-up browser of the answer")
+	assert.Equal(t, []events.DomainEvent{verificationRequested(u.ID, "grace@example.com", 0)}, published,
+		"the link is the User's")
 }
 
 // ADR 0030: a repeated Sign-up of an Unverified address replaces its password, which ends
@@ -249,7 +253,7 @@ func TestASignUpThatLosesARaceEndsAsARepeatedSignUpOfTheWinner(t *testing.T) {
 	winner := r.user(t, fixtures.FreshUnverifiedUserEmail)
 	assert.True(t, credentials.VerifyPassword(winner.PasswordHash, password), "the loser replaced the winner's password")
 	published := r.queue.published(t)
-	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, res, 1)}, published)
+	assert.Equal(t, []events.DomainEvent{verificationRequested(winner.ID, fixtures.FreshUnverifiedUserEmail, 1)}, published)
 }
 
 func TestAClosedSignUpRefusesBeforeTheFormOrTheBudgetIsTouched(t *testing.T) {
@@ -307,17 +311,17 @@ func TestWithVerificationOffATakenAddressIsTheAnswer(t *testing.T) {
 	assert.Equal(t, john.PasswordHash, stored.PasswordHash)
 }
 
-func TestTheSignUpBrowserIsTheOneWhoseHashTheLinkCarries(t *testing.T) {
+func TestTheSignUpBrowserStandsForThePasswordStoredLast(t *testing.T) {
 	r := newRig(t, 5)
-	res := r.signUp(t, "Grace", "grace@example.com", password)
-	other := r.signUp(t, "Alan", "alan@example.com", password)
+	first := r.signUp(t, "Grace", "grace@example.com", password)
+	r.clock.Advance(time.Minute)
+	latest := r.signUp(t, "Grace", "grace@example.com", password)
 
-	hash := users.BrowserHash(res.Browser)
+	own, err := r.links.SignUpBrowser(r.user(t, "grace@example.com").PasswordHash)
 
-	assert.True(t, users.SameBrowser(hash, res.Browser))
-	assert.False(t, users.SameBrowser(hash, other.Browser))
-	assert.False(t, users.SameBrowser("", res.Browser), "a link minted without a browser trusts none")
-	assert.False(t, users.SameBrowser(hash, ""))
+	require.NoError(t, err)
+	assert.Equal(t, own, latest.Browser)
+	assert.NotEqual(t, own, first.Browser, "the same password typed again is stored anew")
 }
 
 // A Sign-up without verification asks the switch in the transaction that creates the User (ADR

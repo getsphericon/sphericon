@@ -25,6 +25,7 @@ type rig struct {
 	env    *testhelper.TestEnv
 	module *userlogin.Module
 	users  *users.Module
+	links  *users.Links
 }
 
 func newRig(t *testing.T) rig {
@@ -34,8 +35,10 @@ func newRig(t *testing.T) rig {
 	party, err := passkeys.NewRelyingParty("https://app.example", "secret")
 	require.NoError(t, err)
 	keys := passkeys.New(env.DB, env.Bus, acc, testhelper.Module[*users.Profile](env), party, time.Now)
+	links := testhelper.Module[*users.Links](env)
 	module := userlogin.New(userlogin.Config{
 		Users:               acc,
+		Links:               links,
 		SecondFactors:       testhelper.Module[*secondfactors.Module](env),
 		Passkeys:            keys,
 		Throttle:            throttle.NewAttempts(env.DB, time.Now).For(throttle.KindLogin),
@@ -44,7 +47,7 @@ func newRig(t *testing.T) rig {
 		Now:                 time.Now,
 		RequireVerification: true,
 	})
-	return rig{env: env, module: module, users: acc}
+	return rig{env: env, module: module, users: acc, links: links}
 }
 
 // logins are the methods of the `user.login` entries of the User, one per Workspace entry.
@@ -124,12 +127,19 @@ func TestAProvidersChallengeCarriesItsMethodAndTimeToTheSecondStep(t *testing.T)
 	assert.Equal(t, map[int64]any{fixtures.GlobexID: "google", fixtures.UmbrellaID: "google"}, logins)
 }
 
-// ADR 0030: an Unverified User is refused by the gate, and nothing is recorded.
-func TestTheVerificationGateRefusesAnUnverifiedUser(t *testing.T) {
+// ADR 0030: an Unverified User is stopped by the gate, and nothing is recorded. ADR 0358: the
+// browser is given the value that stands for the password entered.
+func TestTheVerificationGateStopsAnUnverifiedUserAndMarksTheBrowser(t *testing.T) {
 	r := newRig(t)
-	_, err := r.module.Password(t.Context(), fixtures.VictimGmailSquatterEmail, fixtures.VictimGmailSquatterPassword)
+	res, err := r.module.Password(t.Context(), fixtures.VictimGmailSquatterEmail, fixtures.VictimGmailSquatterPassword)
 
-	require.ErrorIs(t, err, users.ErrEmailNotVerified)
+	require.NoError(t, err)
+	assert.Equal(t, login.Gated, res.Outcome)
+	squatter, err := r.users.User(t.Context(), fixtures.VictimGmailSquatterID)
+	require.NoError(t, err)
+	own, err := r.links.SignUpBrowser(squatter.PasswordHash)
+	require.NoError(t, err)
+	assert.Equal(t, own, res.Browser)
 	logins := r.logins(t, fixtures.VictimGmailSquatterID)
 	assert.Empty(t, logins)
 }

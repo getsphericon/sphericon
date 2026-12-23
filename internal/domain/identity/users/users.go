@@ -89,18 +89,12 @@ func canonicalRegionalFormat(typed string) (string, error) {
 }
 
 // ErrEmailNotVerified refuses a User whose email is not proven yet (ADR 0030): creating a
-// Workspace, so sign-up verification is not bypassed by creating Workspaces first, and the
-// verification gate of the password login.
+// Workspace, so sign-up verification is not bypassed by creating Workspaces first.
 var ErrEmailNotVerified = validation.Denied("users: the email is not verified", i18n.ErrorsEmailVerificationRequired).Coded(validation.CodeEmailVerificationRequired)
 
-// RequireVerified is the refusal of a User who may not sign in yet because the address is not
-// proven (ADR 0030): ErrEmailNotVerified, and nil for a Verified User. It is the login's gate.
-func RequireVerified(u *ent.User) error {
-	if u.EmailVerifiedAt == nil {
-		return ErrEmailNotVerified
-	}
-	return nil
-}
+// Verified reports whether the address of u is proven, so u may sign in (ADR 0030). It is the
+// login's gate.
+func Verified(u *ent.User) bool { return u.EmailVerifiedAt != nil }
 
 // VerifiedIn loads the User id in the caller's transaction, refused with ErrEmailNotVerified while
 // it is Unverified: a Verified User's later Workspace is created on the transaction that loads it.

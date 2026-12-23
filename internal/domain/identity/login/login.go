@@ -47,6 +47,9 @@ const (
 	// Authenticated: the password is right and nothing else is needed. The counter is
 	// reset; the adapter issues the session.
 	Authenticated
+	// Gated: the password is right and the account may not sign in yet (Config.Gate). There is no
+	// challenge and no session, and the counter stays as it is.
+	Gated
 )
 
 // The refusals of signing in. Every surface answers them alike (review rule 15).
@@ -159,10 +162,10 @@ type Config[P any] struct {
 	// Passwords hashes the decoy a password is checked against when no account matches: the
 	// hasher the stored passwords were made with, so the check costs the same.
 	Passwords *credentials.Hasher
-	// Gate, when set, is the refusal of an account that may not sign in yet (an Unverified
-	// User, ADR 0030), in its owner's words, and nil for one that may. The password step
-	// consults it after the password is proven and before minting a challenge or authenticating.
-	Gate func(P) error
+	// Gate, when set, reports whether an account may sign in: an Unverified User may not yet
+	// (ADR 0030). The password step consults it after the password is proven and before minting
+	// a challenge or authenticating.
+	Gate func(P) bool
 	// Challenge mints the second step's token for an account with a second factor.
 	Challenge func(ctx context.Context, principal P) (string, error)
 	// Parse turns a challenge token into its Pending, or returns ErrNoChallenge when it does not
@@ -226,7 +229,7 @@ func (m *Module[P]) resetCounter(ctx context.Context, address string) {
 
 // Password runs the first step for an address and a password as typed. A refusal is its
 // error: the running delay (*ratelimit.WaitError), ErrInvalidCredentials for an unknown
-// account or wrong password, or users.ErrEmailNotVerified for a proven password on a gated account.
+// account or wrong password. A proven password on a gated account is the outcome Gated.
 func (m *Module[P]) Password(ctx context.Context, address, password string) (Result[P], error) {
 	if err := m.cfg.Throttle.Check(ctx, address); err != nil {
 		return Result[P]{}, err
@@ -244,10 +247,8 @@ func (m *Module[P]) Password(ctx context.Context, address, password string) (Res
 		}
 		return Result[P]{}, ErrInvalidCredentials
 	}
-	if m.cfg.Gate != nil {
-		if err := m.cfg.Gate(acc.Principal); err != nil {
-			return Result[P]{}, err
-		}
+	if m.cfg.Gate != nil && !m.cfg.Gate(acc.Principal) {
+		return Result[P]{Outcome: Gated, Principal: acc.Principal}, nil
 	}
 	if acc.SecondFactor {
 		challenge, err := m.cfg.Challenge(ctx, acc.Principal)
@@ -321,7 +322,7 @@ func (m *Module[P]) Passkey(ctx context.Context, a PasskeyAssertion) (PasskeyRes
 	if err := m.cfg.Throttle.Check(ctx, p.Address); err != nil {
 		return PasskeyResult[P]{}, err
 	}
-	if m.cfg.Gate != nil && m.cfg.Gate(p.Principal) != nil {
+	if m.cfg.Gate != nil && !m.cfg.Gate(p.Principal) {
 		// The same refusal as any other: a Passkey login does not tell that the address waits.
 		return PasskeyResult[P]{}, ErrPasskeyFailed
 	}

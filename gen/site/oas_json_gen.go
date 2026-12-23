@@ -133450,6 +133450,8 @@ func (s *SiteLoginOutcome) Decode(d *jx.Decoder) error {
 		*s = SiteLoginOutcomeSession
 	case SiteLoginOutcomeChallenge:
 		*s = SiteLoginOutcomeChallenge
+	case SiteLoginOutcomeUnverified:
+		*s = SiteLoginOutcomeUnverified
 	default:
 		*s = SiteLoginOutcome(v)
 	}

@@ -82058,13 +82058,16 @@ func (s *SiteLoginInput) SetPassword(val string) {
 
 // What a login granted (ADR 0020). `session`: the session cookie is set. `challenge`: the password was
 // right but the User has a Second factor; no session exists yet, and the `challenge` goes with a code
-// to `/session/second-factor`.
+// to `/session/second-factor`. `unverified`: the password was right but the address is not verified
+// (ADR 0030); no session exists, and the verification link opened in this browser keeps the password
+// (ADR 0358).
 // Ref: #/components/schemas/SiteLoginOutcome
 type SiteLoginOutcome string
 
 const (
-	SiteLoginOutcomeSession   SiteLoginOutcome = "session"
-	SiteLoginOutcomeChallenge SiteLoginOutcome = "challenge"
+	SiteLoginOutcomeSession    SiteLoginOutcome = "session"
+	SiteLoginOutcomeChallenge  SiteLoginOutcome = "challenge"
+	SiteLoginOutcomeUnverified SiteLoginOutcome = "unverified"
 )
 
 // AllValues returns all SiteLoginOutcome values.
@@ -82072,6 +82075,7 @@ func (SiteLoginOutcome) AllValues() []SiteLoginOutcome {
 	return []SiteLoginOutcome{
 		SiteLoginOutcomeSession,
 		SiteLoginOutcomeChallenge,
+		SiteLoginOutcomeUnverified,
 	}
 }
 
@@ -82081,6 +82085,8 @@ func (s SiteLoginOutcome) MarshalText() ([]byte, error) {
 	case SiteLoginOutcomeSession:
 		return []byte(s), nil
 	case SiteLoginOutcomeChallenge:
+		return []byte(s), nil
+	case SiteLoginOutcomeUnverified:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -82095,6 +82101,9 @@ func (s *SiteLoginOutcome) UnmarshalText(data []byte) error {
 		return nil
 	case SiteLoginOutcomeChallenge:
 		*s = SiteLoginOutcomeChallenge
+		return nil
+	case SiteLoginOutcomeUnverified:
+		*s = SiteLoginOutcomeUnverified
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

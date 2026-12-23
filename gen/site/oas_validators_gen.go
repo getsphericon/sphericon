@@ -35825,6 +35825,8 @@ func (s SiteLoginOutcome) Validate() error {
 		return nil
 	case "challenge":
 		return nil
+	case "unverified":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"strconv"
 	"time"
@@ -28,8 +29,7 @@ const (
 )
 
 // VerificationLinkTTL is how long an email verification link works; the Sign-up browser's
-// cookie lives as long, so the link opened in that browser keeps the password it was signed up
-// with.
+// cookie lives as long, so the link opened in that browser keeps the password entered there.
 const VerificationLinkTTL = 24 * time.Hour
 
 // The refusals of a mailed link that does not stand (KindInvalidReference). A link whose binding
@@ -58,7 +58,7 @@ var (
 )
 
 // ErrVerifyPasswordNeeded is a verification link opened outside the Sign-up browser without a
-// password: that browser must set one, which replaces the one stored at Sign-up, and nothing
+// password: that browser must set one, which replaces the stored one, and nothing
 // changes until it does (the link stays valid, so a mail scanner consumes nothing).
 var ErrVerifyPasswordNeeded = validation.Incomplete("users: a password is needed outside the sign-up browser", i18n.ErrorsVerifyPasswordNeeded)
 
@@ -66,8 +66,6 @@ var ErrVerifyPasswordNeeded = validation.Incomplete("users: a password is needed
 const (
 	// claimEmail is the address a verification link was sent to.
 	claimEmail = "email"
-	// claimBrowser is the hash of the Sign-up browser a verification link trusts.
-	claimBrowser = "sign_up_browser"
 	// claimNewEmail is the address an email change link asks for.
 	claimNewEmail = "new"
 	// claimRecovery names the single-use record of a confirmed email change.
@@ -186,17 +184,37 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 }
 
 // VerificationLink mints the token of the email verification link mailed to u (ADR 0030),
-// bound to the password stored at Sign-up and carrying the address it is sent to and
-// browserHash, the hash of the Sign-up browser it trusts (empty for none). A nil u (an address
-// that holds no User) gets a throwaway token over the same work.
-func (l *Links) VerificationLink(u *ent.User, browserHash string) (string, error) {
+// bound to the stored password and carrying the address it is sent to. A nil u (an address that
+// holds no User) gets a throwaway token over the same work.
+func (l *Links) VerificationLink(u *ent.User) (string, error) {
 	var uid int64
 	var binding, email string
 	if u != nil {
 		uid, binding, email = u.ID, u.PasswordHash, u.Email.String()
 	}
 	return l.tokens.Mint(authtoken.PurposeEmailVerify, uid, binding, VerificationLinkTTL,
-		map[string]string{claimEmail: email, claimBrowser: browserHash})
+		map[string]string{claimEmail: email})
+}
+
+// SignUpBrowser is the value a browser keeps once the password behind passwordHash was entered in
+// it (the Sign-up browser, ADR 0358): Verification keeps that password when the link is opened
+// there. It is derived from the hash, so it stands for this password only and ends when another one
+// replaces it.
+func (l *Links) SignUpBrowser(passwordHash string) (string, error) {
+	return l.tokens.Proof(authtoken.PurposeSignUpBrowser, passwordHash)
+}
+
+// signUpBrowser reports whether the cookie value of a request is the one of the password stored for
+// u. No cookie, or no stored password, is no Sign-up browser.
+func (l *Links) signUpBrowser(u *ent.User, cookie string) (bool, error) {
+	if cookie == "" || u.PasswordHash == "" {
+		return false, nil
+	}
+	own, err := l.SignUpBrowser(u.PasswordHash)
+	if err != nil {
+		return false, err
+	}
+	return subtle.ConstantTimeCompare([]byte(own), []byte(cookie)) == 1, nil
 }
 
 // ErrVerifyLinkExpired is a signed email verification link past its lifetime (KindGone): its page
@@ -225,12 +243,9 @@ func (l *Links) CheckVerificationNotice(ctx context.Context, in VerificationNoti
 	if u.EmailVerifiedAt != nil {
 		return ErrVerifyLinkUsed
 	}
-	id, _, err := l.verificationClaims(in.Token, func(int64) (*ent.User, error) {
+	_, err = l.verificationHolder(in.Token, func(int64) (*ent.User, error) {
 		return u, nil
 	})
-	if err == nil && id != u.ID {
-		return ErrVerifyLinkInvalid
-	}
 	return err
 }
 
@@ -242,30 +257,34 @@ type VerificationInput struct {
 	Password string
 }
 
-// VerificationLinkRead is a read verification link: the User it names and the password hash to set,
-// nil to keep the one stored at Sign-up.
+// VerificationLinkRead is a read verification link: the User it names and the password hash that
+// goes live, the stored one the browser stands for or the one of the password it sent.
 type VerificationLinkRead struct {
 	UserID       int64
-	PasswordHash *string
+	PasswordHash string
 }
 
 // Verification reads a verification link (ADR 0030) for the completion of its Sign-up
-// (internal/domain/identity/signup): the User it names and the password hash to set, nil to
-// keep the one stored at Sign-up. in.Browser is the Sign-up browser cookie the request carries, ""
-// for none: the Sign-up browser keeps the password stored at Sign-up, and any other browser must
-// send in.Password, which replaces it. The link is single use and scoped to the address it was sent
-// to. Refusals: ErrVerifyLinkInvalid, ErrVerifyLinkExpired, ErrVerifyLinkUsed, ErrVerifyLinkStale,
+// (internal/domain/identity/signup): the User it names and the password hash to set. in.Browser is
+// the Sign-up browser cookie the request carries, "" for none: the browser the stored password was
+// entered in keeps it (SignUpBrowser), and any other browser must send in.Password, which replaces
+// it. The kept hash is returned too, so a Sign-up that replaces it meanwhile does not go live. The
+// link is single use and scoped to the address it was sent to. Refusals: ErrVerifyLinkInvalid, ErrVerifyLinkExpired, ErrVerifyLinkUsed, ErrVerifyLinkStale,
 // ErrVerifyPasswordNeeded, and a *validation.FieldsError for a password the rule refuses (the
 // link stays valid for a better one).
 func (l *Links) Verification(ctx context.Context, in VerificationInput) (VerificationLinkRead, error) {
-	uid, extra, err := l.verificationClaims(in.Token, func(id int64) (*ent.User, error) {
+	u, err := l.verificationHolder(in.Token, func(id int64) (*ent.User, error) {
 		return l.users.User(ctx, id)
 	})
 	if err != nil {
 		return VerificationLinkRead{}, err
 	}
-	if SameBrowser(extra[claimBrowser], in.Browser) {
-		return VerificationLinkRead{UserID: uid}, nil
+	own, err := l.signUpBrowser(u, in.Browser)
+	if err != nil {
+		return VerificationLinkRead{}, err
+	}
+	if own {
+		return VerificationLinkRead{UserID: u.ID, PasswordHash: u.PasswordHash}, nil
 	}
 	if in.Password == "" {
 		return VerificationLinkRead{}, ErrVerifyPasswordNeeded
@@ -274,13 +293,14 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 	if err != nil {
 		return VerificationLinkRead{}, err
 	}
-	return VerificationLinkRead{UserID: uid, PasswordHash: &replacement}, nil
+	return VerificationLinkRead{UserID: u.ID, PasswordHash: replacement}, nil
 }
 
-// verificationClaims validates the signed credential against the User and email it names.
-func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, error)) (userID int64, claims map[string]string, err error) {
+// verificationHolder validates the signed credential against the User and email it names, and
+// returns that User.
+func (l *Links) verificationHolder(token string, holder func(int64) (*ent.User, error)) (*ent.User, error) {
 	var u *ent.User
-	userID, claims, err = l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
+	id, claims, err := l.tokens.Parse(token, authtoken.PurposeEmailVerify, func(id int64) (string, error) {
 		var err error
 		u, err = holder(id)
 		if err != nil {
@@ -290,17 +310,17 @@ func (l *Links) verificationClaims(token string, holder func(int64) (*ent.User, 
 	})
 	switch {
 	case lookupFailed(err):
-		return 0, nil, err
+		return nil, err
 	case authtoken.Expired(err):
-		return 0, nil, ErrVerifyLinkExpired
-	case err != nil:
-		return 0, nil, ErrVerifyLinkInvalid
+		return nil, ErrVerifyLinkExpired
+	case err != nil, id != u.ID:
+		return nil, ErrVerifyLinkInvalid
 	case u.EmailVerifiedAt != nil:
-		return 0, nil, ErrVerifyLinkUsed
+		return nil, ErrVerifyLinkUsed
 	case claims[claimEmail] != u.Email.String():
-		return 0, nil, ErrVerifyLinkStale
+		return nil, ErrVerifyLinkStale
 	}
-	return userID, claims, nil
+	return u, nil
 }
 
 // emailChange is what an email change link asks: the User and the address to change to.

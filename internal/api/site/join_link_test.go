@@ -299,7 +299,7 @@ func resendLena(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	// test writes: the resend is how she gets a verification mail, whose link is the operation under test
 	_, err := env.SiteAnonymous(t).SiteAuthVerificationEmailsCreate(t.Context(),
-		&siteapi.SiteResendVerificationInput{Email: fixtures.LinkedUnverifiedLenaEmail}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+		&siteapi.SiteResendVerificationInput{Email: fixtures.LinkedUnverifiedLenaEmail})
 	require.NoError(t, err)
 }
 

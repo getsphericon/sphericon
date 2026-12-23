@@ -100,8 +100,8 @@ change through, as the default Send cap; a closed one is `ErrSignupClosed` befor
 form or the address, and the transaction that creates the User asks again), then the form, then the same work for every address (a mail budget slot, the hash, the
 lookup, one write and exactly one published event, ADR 0105) so a Taken address is not learnable, the recovery
 from a race on the unique email, the replaced password of an Unverified User, and the Sign-up
-browser's value (drawn here; its hash is `users.BrowserHash` and the verification link checks it
-with `users.SameBrowser`). The Sign-up items' answers (ADR 0062) are checked with the form, before
+browser's value (`users.Links.SignUpBrowser`, derived from the stored password hash, which a sign-in stopped by
+the verification gate gives too and `users.Links.Verification` checks, ADR 0358). The Sign-up items' answers (ADR 0062) are checked with the form, before
 any work, by the Consent records module `signup.NewRegistration` takes (`consentrecords.Module.Check`): a required acceptance not
 ticked, an item not in effect or a stale version is a field of the same refusal, and the Consent
 records are written by `users` in the transaction that creates the User (or replaces an Unverified

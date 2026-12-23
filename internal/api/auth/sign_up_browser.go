@@ -8,18 +8,18 @@ import (
 )
 
 // SignUpBrowserCookie is the name of the cookie that makes a browser the Sign-up browser
-// (ADR 0030): a Sign-up sets it, and the verification link trusts the password from the form
-// only when it comes back with it. Its value is drawn by the signup module.
+// (ADR 0030, ADR 0358): a Sign-up and the sign-in of an Unverified User set it, and the
+// verification link keeps the stored password only when it comes back with it. Its value is
+// users.Links.SignUpBrowser's.
 const SignUpBrowserCookie = "SIGN_UP_BROWSER"
 
-// signUpBrowserCookiePath is the `/site` prefix shared by the two operations that read the
-// cookie, verify and resend; a narrower path would hide it from one of them. The cookie
-// is httpOnly and SameSite=Strict, so the browser still sends it to nothing else.
+// signUpBrowserCookiePath is the `/site` prefix: the operations that set the cookie and the one
+// that reads it (verify) share no narrower one. The cookie is httpOnly and SameSite=Strict, so the
+// browser still sends it to nothing else.
 const signUpBrowserCookiePath = paths.Site
 
 // SignUpBrowser is the cookie that carries a Sign-up browser's value (httpOnly,
-// SameSite=Strict, scoped to `/site`, living for ttl). The value itself never leaves
-// the browser; the verification token carries only its hash.
+// SameSite=Strict, scoped to `/site`, living for ttl).
 func (s *Sessions) SignUpBrowser(value string, ttl time.Duration) *http.Cookie {
 	return s.cookie(SignUpBrowserCookie, value, signUpBrowserCookiePath, int(ttl.Seconds()), http.SameSiteStrictMode)
 }

@@ -47,6 +47,8 @@ type Config struct {
 	Passkeys *passkeys.Module
 	// Throttle is the Users' Login throttle (throttle.KindLogin, ADR 0025).
 	Throttle login.Throttle
+	// Links gives the browser of an Unverified User's sign-in its cookie value (ADR 0358).
+	Links *users.Links
 	// Passwords is the hasher the stored passwords were made with.
 	Passwords *credentials.Hasher
 	// Challenges signs the second step's challenge.
@@ -60,6 +62,7 @@ type Config struct {
 // Module is the Login of a User.
 type Module struct {
 	users      *users.Module
+	links      *users.Links
 	factors    *secondfactors.Module
 	passkeys   *passkeys.Module
 	challenges *authtoken.Signer
@@ -67,12 +70,14 @@ type Module struct {
 	now        func() time.Time
 }
 
-// PasswordResult is the answer of the password step: the login module's, and the Session an
-// Authenticated outcome starts.
+// PasswordResult is the answer of the password step: the login module's, the Session an
+// Authenticated outcome starts, and the Sign-up browser's value a Gated one gives the browser the
+// password was entered in, so the verification link keeps the password there (ADR 0358).
 type PasswordResult struct {
 	login.Result[*ent.User]
 
 	Session sessions.Session
+	Browser string
 }
 
 // SecondResult is the answer of the second step and the Session it starts: a Second factor
@@ -95,7 +100,7 @@ func New(cfg Config) *Module {
 	if cfg.Now == nil {
 		panic("userlogin: the Login needs the Instance clock")
 	}
-	m := &Module{now: cfg.Now, users: cfg.Users, factors: cfg.SecondFactors, passkeys: cfg.Passkeys, challenges: cfg.Challenges}
+	m := &Module{now: cfg.Now, users: cfg.Users, links: cfg.Links, factors: cfg.SecondFactors, passkeys: cfg.Passkeys, challenges: cfg.Challenges}
 	lc := login.Config[*ent.User]{
 		Throttle:      cfg.Throttle,
 		Store:         store{m},
@@ -107,20 +112,29 @@ func New(cfg Config) *Module {
 		PasskeyVerify: m.verifyPasskey,
 	}
 	if cfg.RequireVerification {
-		lc.Gate = users.RequireVerified
+		lc.Gate = users.Verified
 	}
 	m.login = login.New(lc)
 	return m
 }
 
 // Password is the first step for an address and a password as typed (login.Module.Password). An
-// Authenticated result is recorded as `user.login` by password.
+// Authenticated result is recorded as `user.login` by password; a Gated one carries the Sign-up
+// browser's value.
 func (m *Module) Password(ctx context.Context, address, password string) (PasswordResult, error) {
 	res, err := m.login.Password(ctx, address, password)
-	if err == nil && res.Outcome == login.Authenticated {
-		m.users.RecordLogin(ctx, res.Principal, users.LoginPassword)
+	if err != nil {
+		return PasswordResult{}, err
 	}
-	return PasswordResult{Result: res, Session: sessions.Password()}, err
+	out := PasswordResult{Result: res, Session: sessions.Password()}
+	switch res.Outcome {
+	case login.Authenticated:
+		m.users.RecordLogin(ctx, res.Principal, users.LoginPassword)
+	case login.Gated:
+		out.Browser, err = m.links.SignUpBrowser(res.Principal.PasswordHash)
+	case login.SecondFactor:
+	}
+	return out, err
 }
 
 // SecondFactor is the second step for a challenge and a code as typed (login.Module.SecondFactor).
