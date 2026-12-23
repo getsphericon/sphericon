@@ -23,10 +23,11 @@ type Item struct {
 
 // delivery is one authenticated Event source request.
 type delivery struct {
-	Input   *ent.EventSourceInput
-	KeyID   int64
-	Attempt events.TrackingRequest
-	Items   iter.Seq2[Item, error]
+	Input    *ent.EventSourceInput
+	Platform eventsources.Platform
+	KeyID    int64
+	Attempt  events.TrackingRequest
+	Items    iter.Seq2[Item, error]
 }
 
 // receiveDelivery settles each item in input order. A temporary failure stops
@@ -35,7 +36,7 @@ func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d deliver
 	var firstRefusal error
 	accepted := false
 	for item, decodeErr := range d.Items {
-		in := Input{SourceInput: d.Input, KeyID: d.KeyID, Message: item.Message}
+		in := Input{SourceInput: d.Input, Platform: d.Platform, KeyID: d.KeyID, Message: item.Message}
 		if decodeErr != nil || item.Message.Kind == Ignore || item.Message.Kind == Refusal {
 			if err := u.checkAdmission(ctx, s, in); err != nil {
 				return Answer{}, err
@@ -96,7 +97,7 @@ func (u *Messages) receiveItem(ctx context.Context, s *ent.Scoped, in Input, att
 	// Record delivery after intake settles so a financial Event ignored by its order rules
 	// leaves live activity unchanged. A failure to record activity cannot undo an applied item.
 	if settled.Outcome == events.TrackingAccepted || settled.Outcome == events.TrackingDuplicate {
-		if deliveryErr := u.sources.RecordDelivery(ctx, s, in.SourceInput.ID); deliveryErr != nil {
+		if deliveryErr := u.sources.RecordDelivery(ctx, s, in.SourceInput); deliveryErr != nil {
 			slog.WarnContext(ctx, "could not record the delivery of an Event source", "event_source_input_id", in.SourceInput.ID, "error", deliveryErr)
 		}
 	}

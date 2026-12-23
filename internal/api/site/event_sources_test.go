@@ -100,14 +100,15 @@ func TestIssuingAKeyAgainCannotReplaceTheActiveKey(t *testing.T) {
 	sources := testhelper.Module[*eventsources.Module](env)
 	first := issueKey(t, c, "segment")
 
-	got, err := sources.Resolve(t.Context(), first.Key)
+	key, err := sources.ResolveOn(t.Context(), "segment", first.Key)
 	require.NoError(t, err)
+	got := key.Edges.EventSourceInput.Edges.EventSource
 	assert.Equal(t, testhelper.Key(first.Resource.ID), got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 
 	_, err = c.SiteEventSourcesCreateKey(t.Context(), siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = sources.Resolve(t.Context(), first.Key)
+	_, err = sources.ResolveOn(t.Context(), "segment", first.Key)
 	require.NoError(t, err)
 	segments := lo.Filter(listEventSources(t, c), func(it siteapi.SiteEventSourceResource, _ int) bool {
 		return it.Platform == "segment"
@@ -125,7 +126,7 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 
 	revokeKey(t, c, issued.Resource.InputID)
 
-	_, err = sources.Resolve(t.Context(), issued.Key)
+	_, err = sources.ResolveOn(t.Context(), "segment", issued.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid, "a revoked Key opens no door")
 	segment := segmentSource(t, c)
 	assert.True(t, segment.KeyPrefix.Null)
@@ -136,7 +137,7 @@ func TestRevokingTheKeyDisconnectsTheEventSourceAndIssuingOneReopensIt(t *testin
 	again := issueKey(t, c, "segment")
 	assert.Equal(t, issued.Resource.ID, again.Resource.ID)
 	assert.Equal(t, issued.Resource.InputID, again.Resource.InputID)
-	_, err = sources.Resolve(t.Context(), again.Key)
+	_, err = sources.ResolveOn(t.Context(), "segment", again.Key)
 	require.NoError(t, err)
 }
 

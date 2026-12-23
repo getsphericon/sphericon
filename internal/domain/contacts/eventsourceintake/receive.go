@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
@@ -80,9 +81,11 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 			slog.WarnContext(ctx, "could not store tracking attempts", "request_id", attempt.ID)
 		}
 	}
+	// A live request whose body could not be read as a message has none to receive: it counts as
+	// received, and refused as invalid.
 	countUnreadable := func() {
 		if req.Mode == Live {
-			countUnreadableRequest(ctx)
+			eventintake.Unread(ctx, intakemetrics.SourceEntry, 1)
 		}
 	}
 
@@ -113,16 +116,13 @@ func (u *Module) Receive(ctx context.Context, s *ent.Scoped, req Request) (Answe
 	items := iter.Seq2[Item, error](func(yield func(Item, error) bool) {
 		for _, normalized := range results {
 			message, err := toMessage(normalized)
-			if err != nil {
-				err = errNormalization
-			}
 			in := Item{Message: message, Call: callOf(normalized), Payload: payloadOf(message)}
 			if !yield(in, err) {
 				return
 			}
 		}
 	})
-	d := delivery{Input: req.Input, KeyID: req.KeyID, Attempt: attempt, Items: items}
+	d := delivery{Input: req.Input, Platform: platform, KeyID: req.KeyID, Attempt: attempt, Items: items}
 	if req.Mode == Sample {
 		return Answer{}, u.messages.sampleDelivery(ctx, s, d)
 	}

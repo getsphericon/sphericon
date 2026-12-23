@@ -275,8 +275,9 @@ func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceAcmeRudderStackDefaultID)
 	require.NoError(t, err)
 	delivery := eventrecording.SourceDelivery{
-		Input: input,
-		Admit: func(context.Context, *ent.Scoped) error { return nil },
+		Input:    input,
+		Platform: "rudderstack",
+		Admit:    func(context.Context, *ent.Scoped) error { return nil },
 	}
 	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), scope, delivery, eventrecording.AnonymousInput{
 		VisitorID: "rs-anonymous",

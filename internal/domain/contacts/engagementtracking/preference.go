@@ -13,9 +13,9 @@ import (
 // RefuseFromPreference records the person's refusal from a live Preference link of any age.
 func (m *Module) RefuseFromPreference(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
 	return m.withPreferenceWorkspace(ctx, s, target, func(sc *ent.Scoped) error {
-		_, err := m.RecordIn(ctx, sc, RecordInput{
+		_, err := m.record(ctx, sc, RecordInput{
 			Channel: target.Channel, Destination: target.Destination, State: Denied, Provenance: Page,
-		})
+		}, nil)
 		return err
 	})
 }
@@ -23,7 +23,10 @@ func (m *Module) RefuseFromPreference(ctx context.Context, s *ent.Scoped, target
 // GrantFromPreference grants tracking for a verified Preference page Destination.
 func (m *Module) GrantFromPreference(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
 	return m.withPreferenceWorkspace(ctx, s, target, func(sc *ent.Scoped) error {
-		return m.grantFromPageIn(ctx, sc, pageGrantInput{Channel: target.Channel, Destination: target.Destination}, proof)
+		_, err := m.record(ctx, sc, RecordInput{
+			Channel: target.Channel, Destination: target.Destination, State: Granted, Provenance: Page,
+		}, &proof)
+		return err
 	})
 }
 

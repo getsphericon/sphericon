@@ -6,7 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
-	"github.com/getsphericon/sphericon/internal/kernel/phone"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -78,18 +78,12 @@ func ownChats(outer *sql.Selector) *sql.Selector {
 }
 
 // recordedOf selects the consent rows of state on channel of the Destination in destination (a
-// column of the outer query holding its stored form) in the Workspace in workspace. On sms a
-// refusal is kept by the number or, once its Contact was erased, by the number's hash
-// (phone.KeyedBy, as the eligibility layers match an opt-out), so it holds when the number comes back.
+// column of the outer query holding its stored form) in the Workspace in workspace, matched as the
+// eligibility layers match an opt-out (destkey.Match).
 func recordedOf(workspace, destination string, channel channels.Channel, state State) *sql.Selector {
 	consents := sql.Table(engagementtrackingconsent.Table)
-	sameDestination := sql.ColumnsEQ(consents.C(engagementtrackingconsent.FieldDestination), destination)
-	switch channel {
-	case channels.SMS:
-		sameDestination = phone.KeyedBy(func() string { return consents.C(engagementtrackingconsent.FieldDestination) },
-			func(b *sql.Builder) { b.WriteString(destination) })
-	case channels.Email, channels.Telegram: // Match the destination column directly.
-	}
+	sameDestination := destkey.Match(channel, func() string { return consents.C(engagementtrackingconsent.FieldDestination) },
+		func(b *sql.Builder) { b.Ident(destination) })
 	return sql.Select(consents.C(engagementtrackingconsent.FieldID)).From(consents).Where(sql.And(
 		// Every Workspace-owned table names its Workspace in the same column (WorkspaceMixin).
 		sql.ColumnsEQ(consents.C(engagementtrackingconsent.FieldWorkspaceID), workspace),
