@@ -173,7 +173,11 @@ func unclaimed() predicate.BroadcastRecipient { return withoutMessage("claimed",
 func withoutMessage(alias string, also func(m *sql.SelectTable) []*sql.Predicate) predicate.BroadcastRecipient {
 	return func(sel *sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As(alias)
-		where := []*sql.Predicate{sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID))}
+		// The Workspace leads the index of the messages by recipient.
+		where := []*sql.Predicate{
+			sql.ColumnsEQ(m.C(outboundmessage.FieldWorkspaceID), sel.C(broadcastrecipient.FieldWorkspaceID)),
+			sql.ColumnsEQ(m.C(outboundmessage.FieldBroadcastRecipientID), sel.C(broadcastrecipient.FieldID)),
+		}
 		if also != nil {
 			where = append(where, also(m)...)
 		}
