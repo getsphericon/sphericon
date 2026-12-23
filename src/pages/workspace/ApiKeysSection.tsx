@@ -301,6 +301,7 @@ export function ApiKeysSection({
       <PageHeader order={2} title={t(($) => $.settings.tokens.title)}>
         {canManage ? (
           <AddButtonLink
+            variant="default"
             label={t(($) => $.settings.tokens.add)}
             to={newRoute.to}
             params={{ workspaceId }}

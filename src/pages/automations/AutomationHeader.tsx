@@ -46,16 +46,22 @@ function LiveVersionLine({ version }: { version: AutomationVersion }) {
 // its live version does and when it last changed (docs/standards/ui.md, "Page header").
 export function AutomationHeader({
   automation,
+  editing = false,
   children,
 }: {
   automation: SiteAutomationResource
+  // The builder: its title says it is the edit page.
+  editing?: boolean
   children?: ReactNode
 }) {
   const { t } = useTranslation()
   const kind = useResourceKind('automation')
   return (
     <>
-      <PageHeader title={automation.name} kind={kind}>
+      <PageHeader
+        title={editing ? t(($) => $.actions.editNamed, { name: automation.name }) : automation.name}
+        kind={kind}
+      >
         {children}
       </PageHeader>
       <StatusLine

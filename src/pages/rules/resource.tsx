@@ -243,7 +243,7 @@ function RuleEdit() {
           acts on the saved draft, so it waits while the form holds changes or a write is pending.
           A draft is pending above a live version; Publish makes it live, or resumes an inactive
           live version (ADR 0065). */}
-      <PageHeader title={data.name} kind={kind}>
+      <PageHeader title={t(($) => $.actions.editNamed, { name: data.name })} kind={kind}>
         <DraftActions
           pending={hasLive && data.draft !== null}
           decision={data.publicationDecision}

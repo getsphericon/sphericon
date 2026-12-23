@@ -80,7 +80,6 @@ export function StandingRefusals({
     <DataTable
       refreshQueryKey={refreshQueryKey}
       rowClick="none"
-      striped
       data={rows}
       columns={[
         { accessorKey: 'refusal', header: t(($) => $.settings.privacy.refusalColumn) },

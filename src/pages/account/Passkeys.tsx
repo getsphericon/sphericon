@@ -141,7 +141,13 @@ function PasskeyList() {
   return (
     <SecurityBlock
       title={t(($) => $.security.passkeys.title)}
-      action={<AddButton label={t(($) => $.security.passkeys.addButton)} onClick={add.open} />}
+      action={
+        <AddButton
+          variant="default"
+          label={t(($) => $.security.passkeys.addButton)}
+          onClick={add.open}
+        />
+      }
     >
       {data.items.length === 0 ? (
         <Text size="sm" c="dimmed">

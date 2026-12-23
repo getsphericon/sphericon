@@ -401,7 +401,7 @@ export function AutomationBuilder({
       {publishReview.modal}
       <Stack gap={0} h="100dvh">
         <Box p="md">
-          <AutomationHeader automation={automation}>
+          <AutomationHeader automation={automation} editing>
             <AutomationSettings
               workspaceId={workspaceId}
               automationId={automation.id}

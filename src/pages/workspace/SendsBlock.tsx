@@ -1,5 +1,5 @@
 import { Button, EmptyState, Group, Menu, Stack, Text } from '@mantine/core'
-import { IconBolt, IconChevronDown, IconPlus, IconSpeakerphone } from '@tabler/icons-react'
+import { IconBolt, IconChevronDown, IconSpeakerphone } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -71,8 +71,6 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
     <Stack gap="sm">
       {(records.length > 0 || empty) && (
         <DataTable<SiteBroadcastSummary>
-          // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
-          striped
           rowClick={{ link: broadcastReport }}
           data={records}
           emptyState={
@@ -162,11 +160,7 @@ export function SendsBlock({
       <PageHeader order={2} title={t(($) => $.overview.sends.title)}>
         <Menu position="bottom-end">
           <Menu.Target>
-            <Button
-              variant="default"
-              leftSection={<Icon icon={IconPlus} />}
-              rightSection={<Icon icon={IconChevronDown} />}
-            >
+            <Button variant="default" rightSection={<Icon icon={IconChevronDown} />}>
               {t(($) => $.overview.sends.create)}
             </Button>
           </Menu.Target>

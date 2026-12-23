@@ -1,6 +1,6 @@
 import { Button, Menu, Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconBan, IconChevronDown } from '@tabler/icons-react'
+import { IconChevronDown } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,8 +25,6 @@ interface Props {
   // The section's entry of the Contact's consent read, undefined while that read loads.
   entry: ChannelConsent | undefined
 }
-
-const banIcon = <Icon icon={IconBan} />
 
 // RecordOptOut records, from a Channel section's header, an opt-out the person made by another
 // route (a call, a reply), after a confirmation that says only the person can undo it (ADR 0121):
@@ -73,7 +71,6 @@ export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
   const everything = (description: string) => (
     <Button
       variant="default"
-      leftSection={banIcon}
       loading={optOut.isPending}
       onClick={() => record({ kind: 'everything' }, description)}
     >
@@ -131,7 +128,6 @@ function EmailScopes({
         <Menu.Target>
           <Button
             variant="default"
-            leftSection={banIcon}
             rightSection={<Icon icon={IconChevronDown} />}
             loading={pending}
           >

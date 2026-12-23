@@ -115,7 +115,9 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   await create.getByRole('textbox', { name: 'Name' }).fill(detail.name)
   await create.getByRole('button', { name: 'Continue' }).click()
 
-  await expect.element(browser.getByRole('heading', { name: 'Newsletter signup' })).toBeVisible()
+  await expect
+    .element(browser.getByRole('heading', { name: 'Edit Newsletter signup' }))
+    .toBeVisible()
   await expect.element(browser.getByRole('button', { name: 'Publish', exact: true })).toBeVisible()
   await expect.element(browser.getByRole('link', { name: 'View', exact: true })).toBeVisible()
   const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))

@@ -185,7 +185,7 @@ function TemplateEdit() {
     <Stack>
       {/* The header names the Template and what it is (docs/standards/ui.md, "Page header"). */}
       <PageHeader
-        title={data.name}
+        title={t(($) => $.actions.editNamed, { name: data.name })}
         kind={kind}
         rightSection={<Badge variant="light">{t(($) => $.templates.purposes[data.purpose])}</Badge>}
       />

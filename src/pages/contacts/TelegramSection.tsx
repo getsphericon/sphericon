@@ -1,6 +1,6 @@
 import { Button, Group, Menu, Stack, EmptyState } from '@mantine/core'
 import { useClipboard } from '@mantine/hooks'
-import { IconChevronDown, IconCopy } from '@tabler/icons-react'
+import { IconChevronDown } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -18,8 +18,6 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
-
-const copyIcon = <Icon icon={IconCopy} />
 
 interface Props {
   workspaceId: string
@@ -73,7 +71,6 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
           {bots.length === 1 ? (
             <Button
               variant="default"
-              leftSection={copyIcon}
               loading={issue.isPending}
               onClick={() => copyLink(bots[0]?.id ?? '')}
             >
@@ -86,7 +83,6 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
               <Menu.Target>
                 <Button
                   variant="default"
-                  leftSection={copyIcon}
                   rightSection={<Icon icon={IconChevronDown} />}
                   loading={issue.isPending}
                 >

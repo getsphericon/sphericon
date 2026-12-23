@@ -1,6 +1,6 @@
 import { Box, Button, Center, Divider, Flex, Group, Menu, Text, Title } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
-import { IconChevronDown, IconPlus } from '@tabler/icons-react'
+import { IconChevronDown } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
@@ -85,21 +85,30 @@ function Kind({ order, icon, label }: { order: TitleOrder; icon: ReactNode; labe
   )
 }
 
-// The add control reads what it adds ("Add contact"), as the empty state's button does, with its
-// plus at the left like every header control's icon.
-const addIcon = <Icon icon={IconPlus} />
+// The add control reads what it adds ("Add contact"), as the empty state's button does. It is the
+// filled button of its page; a section's passes `variant="default"`, as a page has one filled button
+// at most (docs/standards/ui.md, "Page header").
+type AddVariant = 'filled' | 'default'
 
 // Adds in one way: opens a modal.
-export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function AddButton({
+  label,
+  variant = 'filled',
+  onClick,
+}: {
+  label: string
+  variant?: AddVariant
+  onClick: () => void
+}) {
   return (
-    <Button variant="default" leftSection={addIcon} onClick={onClick}>
+    <Button variant={variant} onClick={onClick}>
       {label}
     </Button>
   )
 }
 
 // AddButtonLink's own props beside the link's, as the component type ValidateLinkOptions reads.
-type AddLinkProps = (props: { label: string }) => ReactNode
+type AddLinkProps = (props: { label: string; variant?: AddVariant }) => ReactNode
 
 // Adds in one way: opens the create page. The overload keeps the router's inference of `to` and
 // `params` for each caller (TanStack Router's ValidateLinkOptions).
@@ -108,12 +117,13 @@ export function AddButtonLink<TRouter extends RegisteredRouter, TOptions>(
 ): ReactElement
 export function AddButtonLink({
   label,
+  variant = 'filled',
   ...link
 }: ValidateLinkOptions<RegisteredRouter, unknown, string, AddLinkProps>): ReactElement {
   return (
     // Most Adds open a dialog over this page, which stays where it was scrolled; a link to a
     // create page passes `resetScroll`.
-    <ButtonLink resetScroll={false} {...link} variant="default" leftSection={addIcon}>
+    <ButtonLink resetScroll={false} {...link} variant={variant}>
       {label}
     </ButtonLink>
   )
@@ -159,7 +169,7 @@ export function AddSplitButton({
   children?: ReactNode
 }): ReactElement {
   const main = (
-    <ButtonLink resetScroll={false} {...link} variant="default" leftSection={addIcon}>
+    <ButtonLink resetScroll={false} {...link}>
       {label}
     </ButtonLink>
   )
@@ -171,7 +181,7 @@ export function AddSplitButton({
       {main}
       <Menu position="bottom-end">
         <Menu.Target>
-          <Button variant="default" px={8} aria-label={moreLabel}>
+          <Button px={8} aria-label={moreLabel}>
             <Icon icon={IconChevronDown} />
           </Button>
         </Menu.Target>

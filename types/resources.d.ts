@@ -40,6 +40,7 @@ export default interface Resources {
       "create": "Create",
       "delete": "Delete",
       "edit": "Edit",
+      "editNamed": "Edit {{name}}",
       "more": "More actions",
       "report": "Report",
       "retry": "Try again",

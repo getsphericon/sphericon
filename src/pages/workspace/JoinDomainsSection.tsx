@@ -232,6 +232,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
     <Box>
       <PageHeader order={2} title={t(($) => $.joinDomains.title)}>
         <AddButtonLink
+          variant="default"
           label={t(($) => $.joinDomains.add)}
           to={newRoute.to}
           params={{ workspaceId }}
