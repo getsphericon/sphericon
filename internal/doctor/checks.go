@@ -274,7 +274,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	}
 	r.add(name, Warn, fmt.Sprintf("%d of the last %d sent messages carry links on %s, but SPHERICON_APP_URL is %s",
 		stale, len(origins), strings.Join(other, ", "), current),
-		"Unsubscribe, confirm and tracking links in mail already delivered still point at the old origin: keep a redirect from it to the new one at the reverse proxy, or restore SPHERICON_APP_URL (ADR 0036).")
+		"Links in mail already delivered, and the hook addresses given to providers, still point at the old origin: have the reverse proxy go on passing its requests to the Instance (a redirect loses the POST of a callback or a one-click unsubscribe), or restore SPHERICON_APP_URL (ADR 0036).")
 }
 
 func isLoopback(host string) bool {
