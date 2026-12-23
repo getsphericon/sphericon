@@ -67,6 +67,7 @@ function firstCall() {
 let fetchStub: FetchStub
 
 beforeEach(() => {
+  localStorage.clear()
   vi.useFakeTimers()
   fetchStub = vi.fn<typeof fetch>(async () => Promise.resolve(new Response(null, { status: 204 })))
   sentRequests = []
@@ -288,10 +289,6 @@ function collector(...responses: Promise<Response>[]) {
     nextFinished: nextFinished.promise,
   }
 }
-
-beforeEach(() => {
-  localStorage.clear()
-})
 
 test('every event carries a clientEventId, generated once and reused on a retry', async () => {
   fetchStub.mockRejectedValueOnce(new TypeError('Failed to fetch'))
