@@ -74,27 +74,31 @@ func (r *Reads) OwnTelegramUsersOf(ctx context.Context, s *ent.Scoped, contactID
 // their own Bindings, in the order the Bindings were made: the first is the one Contact an Event of
 // the user names.
 func (r *Reads) TelegramUserContacts(ctx context.Context, s *ent.Scoped, user string) ([]int64, error) {
-	rows, err := s.Binding().Query().
-		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.Destination(user), binding.ContactIDNotNil()).
-		Order(binding.ByBoundAt(), binding.ByID()).
-		All(ctx)
-	if err != nil {
+	var ids []int64
+	if err := telegramUserBindings(s, user).Select(binding.FieldContactID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
-	return lo.Uniq(lo.Map(rows, func(b *ent.Binding, _ int) int64 { return lo.FromPtr(b.ContactID) })), nil
+	return lo.Uniq(ids), nil
 }
 
 // TelegramRecipient reads the oldest Binding of a Contact for user, optionally limited to one bot.
 // It returns nil if the Destination has no Contact on the selected bots.
 func (r *Reads) TelegramRecipient(ctx context.Context, s *ent.Scoped, user string, integrationID int64) (*ent.Binding, error) {
-	q := s.Binding().Query().
-		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.Destination(user), binding.ContactIDNotNil())
+	q := telegramUserBindings(s, user)
 	if integrationID != 0 {
 		q.Where(binding.IntegrationID(integrationID))
 	}
-	row, err := q.Order(binding.ByBoundAt(), binding.ByID()).First(ctx)
+	row, err := q.First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	return row, err
+}
+
+// telegramUserBindings queries the Bindings of a Telegram user to Contacts, on any bot of the
+// Workspace, the oldest first.
+func telegramUserBindings(s *ent.Scoped, user string) *ent.BindingQuery {
+	return s.Binding().Query().
+		Where(binding.ChannelEQ(bindingchannel.Telegram), binding.Destination(user), binding.ContactIDNotNil()).
+		Order(binding.ByBoundAt(), binding.ByID())
 }

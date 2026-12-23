@@ -100,7 +100,8 @@ func (m *Module) ResolveCollectKey(ctx context.Context, key string, host int64) 
 	if key == "" {
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
-	ws, err := m.client.Workspace.Query().Where(workspace.CollectKey(key), Live()).Only(ctx)
+	ws, err := m.client.Workspace.Query().Where(workspace.CollectKey(key), Live()).
+		Select(workspace.FieldRequireTrackerConsent).Only(ctx)
 	if ent.IsNotFound(err) {
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
@@ -367,9 +368,8 @@ func (m *Module) SetSecondFactorRequirement(ctx context.Context, s *ent.Scoped, 
 		switch {
 		case !in.Required:
 			upd.ClearSecondFactorRequiredAt()
-		case before.SecondFactorRequiredAt != nil:
-			upd.SetSecondFactorRequiredAt(*before.SecondFactorRequiredAt)
-		default:
+		case before.SecondFactorRequiredAt == nil:
+			// One already on keeps its start: the edit sets nothing and only checks the revision.
 			upd.SetSecondFactorRequiredAt(now)
 		}
 		updated, err = upd.Save(ctx)

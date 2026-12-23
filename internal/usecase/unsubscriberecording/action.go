@@ -63,11 +63,8 @@ func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOp
 func (u *Hand) optOutByAction(ctx context.Context, s *ent.Scoped, ch channels.Channel, destination string, source sendingsource.Source) error {
 	hand := channelstop.HandStop{Destination: destination, Source: source, Via: events.UnsubscribedByAction}
 	switch ch {
-	case channels.Telegram:
-		_, err := u.stops.TelegramUnsubscribe(ctx, s, hand)
-		return err
-	case channels.SMS:
-		_, err := u.stops.SMSUnsubscribe(ctx, s, hand)
+	case channels.Telegram, channels.SMS:
+		_, err := u.stops.Unsubscribe(ctx, s, ch, hand)
 		return err
 	case channels.Email:
 	}

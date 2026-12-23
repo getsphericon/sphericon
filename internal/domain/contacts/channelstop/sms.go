@@ -140,6 +140,14 @@ type HandStop struct {
 	At time.Time
 }
 
+// occurredAt is At, or now() for the zero time.
+func (h HandStop) occurredAt(now func() time.Time) time.Time {
+	if h.At.IsZero() {
+		return now()
+	}
+	return h.At
+}
+
 // AcceptsHand reports whether an opt-out of source on channel may reach the Workspace by another
 // route, made the way via names (HandStop): of `everything` on every Channel; of `broadcasts` on email, and
 // on Telegram from an import, which keeps the scope a link recorded in the Workspace it came from
@@ -192,10 +200,7 @@ func (m *Module) SMSUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop)
 	if !AcceptsHand(channels.SMS, in.Source, in.Via) {
 		return nil, ErrSMSSource
 	}
-	stop := smsStop{Phone: number, Via: in.Via, At: in.At}
-	if stop.At.IsZero() {
-		stop.At = m.now()
-	}
+	stop := smsStop{Phone: number, Via: in.Via, At: in.occurredAt(m.now)}
 	if err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return m.recordSMSStop(ctx, ts, stop)
 	}); err != nil {
