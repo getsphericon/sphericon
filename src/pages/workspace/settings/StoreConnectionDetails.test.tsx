@@ -241,11 +241,11 @@ test('starts live order delivery independently and resumes a failed historical i
     .element(screen.getByRole('dialog', { name: 'Test store' }).getByText('Subscribed'))
     .toBeVisible()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await expect.element(screen.getByText('12 orders processed.')).toBeVisible()
 
   await screen.getByRole('button', { name: 'Resume import' }).click()
   await expect.element(screen.getByText('Import complete')).toBeVisible()
-  await expect.element(screen.getByText('16 orders processed')).toBeVisible()
+  await expect.element(screen.getByText('16 orders processed.')).toBeVisible()
   await expectAccessible()
   await userEvent.keyboard('{Escape}')
   await expect
@@ -266,7 +266,7 @@ test("a Member sees how far a store's import is and cannot drive it", async () =
   const { screen } = await openStore()
   await screen.getByRole('button', { name: 'Orders', exact: true }).click()
   const dialog = screen.getByRole('dialog', { name: 'Orders' })
-  await expect.element(dialog.getByText('12 orders processed')).toBeVisible()
+  await expect.element(dialog.getByText('12 orders processed.')).toBeVisible()
   await expect.element(dialog.getByRole('button', { name: 'Pause import' })).not.toBeInTheDocument()
   await expectAccessible()
 })
