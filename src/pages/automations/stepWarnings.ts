@@ -1,6 +1,6 @@
 import type { AutomationStepWarnings } from '../../generated/site-orval/models.ts'
 import type { FlowStep } from './definition.ts'
-import { messageSubject } from './messageSteps.ts'
+import { messageName, messageSubject } from './messageSteps.ts'
 
 // A step's lint warnings under the name the Publish review shows them by.
 export type NamedStepWarnings = AutomationStepWarnings & { label: string }
@@ -16,9 +16,10 @@ export function namedStepWarnings(
   return warnings
     .map((entry) => {
       const step = steps.find((candidate) => candidate.id === entry.stepId)
-      const subject = step === undefined ? '' : messageSubject(step)
       const label =
-        step !== undefined && subject !== '' ? `${names.kind(step)}: ${subject}` : names.fallback
+        step !== undefined && messageSubject(step) !== ''
+          ? messageName(names.kind(step), step)
+          : names.fallback
       const place = step === undefined ? steps.length : steps.indexOf(step)
       return { entry: { ...entry, label }, place }
     })

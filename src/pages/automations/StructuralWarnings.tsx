@@ -8,7 +8,7 @@ import type {
   AutomationWarningSetting,
 } from '../../generated/site-orval/models.ts'
 import type { FlowStep } from './definition.ts'
-import { messageSubject } from './messageSteps.ts'
+import { messageName } from './messageSteps.ts'
 import { useStepInfo } from './stepKinds.ts'
 
 export function StructuralWarnings({
@@ -37,11 +37,8 @@ export function StructuralWarnings({
     if (onOpenStep !== undefined && stepId !== undefined && step === undefined) {
       return null
     }
-    const subject = step === undefined ? '' : messageSubject(step)
     const label =
-      step === undefined
-        ? undefined
-        : `${index + 1}. ${stepInfo(step).label}${subject === '' ? '' : `: ${subject}`}`
+      step === undefined ? undefined : `${index + 1}. ${messageName(stepInfo(step).label, step)}`
     const title = setting === undefined ? label : titles[setting]
     return (
       <Alert

@@ -67,11 +67,11 @@ function waitForEventSchema(texts: WaitForEventTexts, messageSteps: AwaitableSte
     })
     .superRefine((draft, context) => {
       const issue = (path: keyof WaitForEventDraft, message?: string) =>
-        context.addIssue(
-          message === undefined
-            ? { code: 'custom', path: [path], input: '' }
-            : { code: 'custom', path: [path], message },
-        )
+        context.addIssue({
+          code: 'custom',
+          path: [path],
+          ...(message === undefined ? { input: '' } : { message }),
+        })
       if (draft.form === 'message') {
         // A send Step that can come before the wait; an open only of a message whose opens are
         // tracked, an email's.

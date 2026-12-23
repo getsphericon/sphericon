@@ -68,12 +68,17 @@ const INTEGRATIONS = [
   }),
 ]
 
-test('an SMS step round-trips: its Integration and text load, an edit saves them back', async () => {
-  const { screen, bodies } = await renderEditor(
+// Renders the editor over STEP with the Workspace's Integrations.
+async function editing() {
+  return renderEditor(
     draftAutomation([STEP], { trigger: eventTrigger('cart_abandoned'), name: 'Cart reminder' }),
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     getSiteWorkspacesListMockHandler([WORKSPACE]),
   )
+}
+
+test('an SMS step round-trips: its Integration and text load, an edit saves them back', async () => {
+  const { screen, bodies } = await editing()
 
   await nodeButton(screen, 'Send SMS').click()
   const picker = screen.getByRole('combobox', { name: 'Integration' })
@@ -112,11 +117,7 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
 // A message the server refuses at one of the step's fields shows under that field of its panel.
 test("a refusal of an SMS step's text shows under its field", async () => {
   const refusal = 'the text takes more segments than the provider sends'
-  const { screen } = await renderEditor(
-    draftAutomation([STEP], { trigger: eventTrigger('cart_abandoned'), name: 'Cart reminder' }),
-    getSiteIntegrationsListMockHandler(INTEGRATIONS),
-    getSiteWorkspacesListMockHandler([WORKSPACE]),
-  )
+  const { screen } = await editing()
   worker.use(
     http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
       getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),

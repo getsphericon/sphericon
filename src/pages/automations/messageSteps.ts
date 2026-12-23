@@ -23,6 +23,12 @@ export function messageSubject(step: FlowStep): string {
   return ''
 }
 
+// A Step's name from its kind's label, with an email's subject when it has one.
+export function messageName(kind: string, step: FlowStep): string {
+  const subject = messageSubject(step)
+  return subject === '' ? kind : `${kind}: ${subject}`
+}
+
 // messageStepsOf are the send Steps whose message the Step of the id may test (a Branch) or await
 // (a Wait for event): those an Enrollment may have passed when it reaches it (ADR 0122), each named
 // by its place on the canvas, its kind (infoOf) and an email's subject. An email's message is
@@ -35,14 +41,9 @@ export function messageStepsOf(
   const places = allSteps(root).map((step) => step.id)
   return stepsBefore(root, id)
     .filter((step) => sendsMessage(step))
-    .map((step) => {
-      const kind = infoOf(step).label
-      const subject = messageSubject(step)
-      const named = subject === '' ? kind : `${kind}: ${subject}`
-      return {
-        id: step.id,
-        label: `${places.indexOf(step.id) + 1}. ${named}`,
-        opens: MATCHES_OPENS[step.kind],
-      }
-    })
+    .map((step) => ({
+      id: step.id,
+      label: `${places.indexOf(step.id) + 1}. ${messageName(infoOf(step).label, step)}`,
+      opens: MATCHES_OPENS[step.kind],
+    }))
 }

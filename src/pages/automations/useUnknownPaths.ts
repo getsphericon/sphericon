@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 
 import type {
   BranchConditionInput,
-  BranchUnknownPathResult as SiteAutomationsCreateUnknownPathCheckResponse,
+  BranchUnknownPathResult,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationsCreateUnknownPathCheckQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { allSteps, branchConditionOf } from './definition.ts'
@@ -45,7 +45,7 @@ export function useUnknownPaths({
         conditions: conditions ?? [],
       }),
       enabled: conditions !== null,
-      select: (data: SiteAutomationsCreateUnknownPathCheckResponse) => data.needed,
+      select: (data: BranchUnknownPathResult) => data.needed,
       staleTime: Number.POSITIVE_INFINITY,
     })),
   })
