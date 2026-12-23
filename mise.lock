@@ -1099,6 +1099,53 @@ checksum_source = "mise-versions"
 url = "https://github.com/coredns/coredns/releases/download/v1.15.0/coredns_1.15.0_windows_amd64.zip"
 url_api = "https://api.github.com/repos/coredns/coredns/releases/assets/661218355"
 
+[[tools.docker-compose]]
+version = "5.8.1"
+backend = "github:docker/compose"
+specifiers = ["latest"]
+
+[tools.docker-compose."platforms.linux-arm64"]
+checksum = "sha256:e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558438"
+
+[tools.docker-compose."platforms.linux-arm64-musl"]
+checksum = "sha256:e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558438"
+
+[tools.docker-compose."platforms.linux-x64"]
+checksum = "sha256:cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558424"
+
+[tools.docker-compose."platforms.linux-x64-musl"]
+checksum = "sha256:cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558424"
+
+[tools.docker-compose."platforms.macos-arm64"]
+checksum = "sha256:775ddf9cfad37b21a29dd83707481d3806c2a83ed2139bc5f19543857d341d81"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-aarch64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558432"
+
+[tools.docker-compose."platforms.macos-x64"]
+checksum = "sha256:59ddcb7f6a077b2b11b361fca4c62a1de20fd44054ec6c98188c9bb993db4fbb"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-x86_64"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558431"
+
+[tools.docker-compose."platforms.windows-x64"]
+checksum = "sha256:7a0e8c884521adfb5dbf7c6250f89172cd7f5cb68ce284c401cc3fe1a116f988"
+checksum_source = "mise-versions"
+url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-windows-x86_64.exe"
+url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558413"
+
 [[tools.dotnet]]
 version = "10.0.405"
 backend = "core:dotnet"

@@ -1160,7 +1160,7 @@ mise run release:chart -- 9.9.9
 '''
 
 ["check:compose"]
-description = "compose.yaml resolves with only the variables of compose.env.example, without a warning, with the analytics-store profile off and on (docker compose config: no image, no container, no daemon)"
+description = "compose.yaml resolves with only the variables of compose.env.example, without a warning, with the analytics-store profile off and on (docker-compose config: no image, no container, no Docker)"
 # Compose interpolates the whole file before it applies profiles, so a variable one optional service
 # requires is asked of every installation. The environment is emptied (env -i): a variable mise or the
 # shell sets would hide one the example does not list.
@@ -1168,12 +1168,12 @@ run = '''
 set -eu
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-sed 's/^\([A-Z_]*\)=$/\1=filled/' compose.env.example >"$tmp/env"
+sed 's/^\([A-Z0-9_]*\)=$/\1=filled/' compose.env.example >"$tmp/env"
 for profile in '' analytics-store; do
   if ! out=$(env -i PATH="$PATH" HOME="$HOME" COMPOSE_PROFILES="$profile" \
-    docker compose --env-file "$tmp/env" -f compose.yaml config -q 2>&1) || [ -n "$out" ]; then
+    docker-compose --env-file "$tmp/env" -f compose.yaml config -q 2>&1) || [ -n "$out" ]; then
     printf '%s\n' "$out"
-    echo "error: compose.yaml does not resolve cleanly with the variables of compose.env.example alone (profile: ${profile:-none})"; exit 1
+    echo "error: compose.yaml does not resolve cleanly with the variables of compose.env.example alone (profile: ${profile:-none}): give a variable only some installations need a default, \${VAR:-}"; exit 1
   fi
 done
 '''
