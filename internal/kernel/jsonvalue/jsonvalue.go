@@ -1,8 +1,10 @@
-// Package jsonvalue compares documents as the JSON values they encode to, the way a jsonb column
-// holds them (ADR 0169): key order and spacing, which jsonb does not keep, make no difference.
+// Package jsonvalue reads documents as the JSON values they encode to, the way a jsonb column holds
+// them (ADR 0169): key order and spacing, which jsonb does not keep, make no difference, and a NUL
+// character, which it cannot store, is found however it is spelled.
 package jsonvalue
 
 import (
+	"bytes"
 	"encoding/json"
 	"reflect"
 )
@@ -25,4 +27,22 @@ func decoded(v any) (any, bool) {
 	var out any
 	err = json.Unmarshal(raw, &out)
 	return out, err == nil
+}
+
+// HoldsNUL reports whether a JSON document holds a NUL byte or the escape \u0000, in a key or a
+// value at any depth. A backslash pairs with the character after it, so the text \\u0000 (an
+// escaped backslash, then u0000) is not an escape.
+func HoldsNUL(doc []byte) bool {
+	for i := 0; i < len(doc); i++ {
+		switch doc[i] {
+		case 0:
+			return true
+		case '\\':
+			if bytes.HasPrefix(doc[i+1:], []byte("u0000")) {
+				return true
+			}
+			i++ // the escaped character, so a pair of backslashes is skipped as one
+		}
+	}
+	return false
 }
