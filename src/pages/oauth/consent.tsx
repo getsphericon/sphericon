@@ -202,6 +202,10 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
               {t(($) => $.oauthConsent.clientHost, { host: info.clientHost })}
             </Text>
           ) : null}
+          {/* A client names itself, so where the User is sent back is what tells who is asking. */}
+          <Text size="sm">
+            {t(($) => $.oauthConsent.redirectHost, { host: new URL(info.redirectUri).host })}
+          </Text>
 
           {info.localRedirect ? (
             <Alert color="yellow" title={t(($) => $.oauthConsent.localhostTitle)}>

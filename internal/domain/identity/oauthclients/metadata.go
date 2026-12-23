@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -41,6 +42,8 @@ type metadataDocument struct {
 	ClientName              string   `json:"client_name"`
 	RedirectURIs            []string `json:"redirect_uris"`
 	TokenEndpointAuthMethod string   `json:"token_endpoint_auth_method"`
+	// The methods the client can use, where it names more than the one it prefers.
+	TokenEndpointAuthMethodsSupported []string `json:"token_endpoint_auth_methods_supported"`
 }
 
 // IsMetadataClientID reports whether a client_id is a URL (a Client ID Metadata Document)
@@ -143,19 +146,24 @@ func (s *Module) fetchMetadata(ctx context.Context, clientID string) (*metadataD
 	return &doc, cacheTTL(resp.Header.Get("Cache-Control")), nil
 }
 
+// validate refuses a document this server cannot serve, and leaves it the redirect URIs it takes,
+// as a registration does.
 func (d *metadataDocument) validate(clientID string) error {
+	methods := d.TokenEndpointAuthMethodsSupported
+	if len(methods) == 0 && d.TokenEndpointAuthMethod != "" {
+		methods = []string{d.TokenEndpointAuthMethod}
+	}
 	switch {
 	case d.ClientID != clientID:
 		return ErrInvalidRequest.With("client_id in the metadata document does not match its URL")
 	case len(d.RedirectURIs) == 0 || len(d.RedirectURIs) > MaxRedirectURIs:
 		return ErrInvalidRequest.With(fmt.Sprintf("the metadata document needs between 1 and %d redirect_uris", MaxRedirectURIs))
-	case d.TokenEndpointAuthMethod != "" && d.TokenEndpointAuthMethod != AuthMethodNone:
+	case len(methods) > 0 && !slices.Contains(methods, AuthMethodNone):
 		return ErrInvalidRequest.With("only token_endpoint_auth_method none is supported")
 	}
-	for _, u := range d.RedirectURIs {
-		if !ValidRedirectURI(u) {
-			return ErrInvalidRequest.With("redirect_uris must be https URLs (or http on a loopback host) without a fragment")
-		}
+	d.RedirectURIs = acceptedRedirectURIs(d.RedirectURIs)
+	if len(d.RedirectURIs) == 0 {
+		return ErrInvalidRequest.With("redirect_uris must be https URLs (or http on a loopback host) without a fragment")
 	}
 	return nil
 }

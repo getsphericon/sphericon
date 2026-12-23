@@ -219,7 +219,8 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 }
 
 // Client loads a registered client, or the client a metadata client_id names, and checks
-// redirectURI against its exact registered list (never a prefix or pattern match).
+// redirectURI against its registered list: an exact match, never a prefix or pattern, but for the
+// port of an http loopback URI (redirectURIMatches).
 // ErrUnknownClient for a client_id never registered, ErrInvalidRequest for a redirect URI it
 // does not list.
 func (s *Module) Client(ctx context.Context, clientID, redirectURI string) (*ent.OAuthClient, error) {
@@ -233,10 +234,42 @@ func (s *Module) Client(ctx context.Context, clientID, redirectURI string) (*ent
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrUnknownClient)
 	}
-	if !slices.Contains(c.RedirectUris, redirectURI) {
+	registered := slices.ContainsFunc(c.RedirectUris, func(u string) bool { return redirectURIMatches(u, redirectURI) })
+	if !registered {
 		return nil, ErrInvalidRequest.With("redirect_uri is not registered for this client")
 	}
 	return c, nil
+}
+
+// redirectURIMatches reports whether requested is the registered redirect URI: the same string, or,
+// for http on a loopback host, the same but for the port, which a native client takes from whatever
+// is free when it starts to listen (RFC 8252 section 7.3, OAuth 2.1).
+func redirectURIMatches(registered, requested string) bool {
+	if registered == requested {
+		return true
+	}
+	want, loopback := withoutLoopbackPort(registered)
+	got, _ := withoutLoopbackPort(requested)
+	return loopback && got == want
+}
+
+// withoutLoopbackPort is raw without its port, and whether raw is http on 127.0.0.1, [::1] or
+// localhost. It cuts the string rather than parse and print it again, so the rest is compared as
+// written.
+func withoutLoopbackPort(raw string) (string, bool) {
+	for _, origin := range []string{"http://127.0.0.1", "http://[::1]", "http://localhost"} {
+		rest, ok := strings.CutPrefix(raw, origin)
+		if !ok {
+			continue
+		}
+		if port, ok := strings.CutPrefix(rest, ":"); ok {
+			rest = strings.TrimLeft(port, "0123456789")
+		}
+		if rest == "" || rest[0] == '/' || rest[0] == '?' {
+			return origin + rest, true
+		}
+	}
+	return "", false
 }
 
 // RedirectWith is redirectURI with params and, when set, state added to its query: where the
@@ -345,22 +378,22 @@ var (
 )
 
 // Register stores a client of dynamic client registration (RFC 7591) under a fresh client_id:
-// named name, trimmed and bounded (a blank name is "MCP client"), and allowed exactly
-// redirectURIs: one to MaxRedirectURIs of them, each one ValidRedirectURI accepts
-// (ErrRedirectURIsCount, ErrRedirectURIInvalid).
+// named name, trimmed and bounded (a blank name is "MCP client"), and allowed those of
+// redirectURIs that ValidRedirectURI accepts, which the stored client lists (RFC 7591 section 3.2.1
+// lets the server replace requested values). One to MaxRedirectURIs are sent, and one at least is
+// accepted (ErrRedirectURIsCount, ErrRedirectURIInvalid).
 func (s *Module) Register(ctx context.Context, name string, redirectURIs []string) (*ent.OAuthClient, error) {
 	if len(redirectURIs) == 0 || len(redirectURIs) > MaxRedirectURIs {
 		return nil, ErrRedirectURIsCount.Args(map[string]any{"Max": MaxRedirectURIs})
 	}
-	for _, u := range redirectURIs {
-		if !ValidRedirectURI(u) {
-			return nil, ErrRedirectURIInvalid
-		}
+	accepted := acceptedRedirectURIs(redirectURIs)
+	if len(accepted) == 0 {
+		return nil, ErrRedirectURIInvalid
 	}
 	return s.ent.OAuthClient.Create().
 		SetClientID(rand.Text()).
 		SetName(clientName(name)).
-		SetRedirectUris(redirectURIs).
+		SetRedirectUris(accepted).
 		Save(ctx)
 }
 
@@ -427,6 +460,11 @@ func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c Code
 func (s *Module) EndCodesOfUser(ctx context.Context, scoped *ent.Scoped, userID int64) error {
 	_, err := scoped.OAuthCode().Delete().Where(oauthcode.HasMembershipWith(membership.UserID(userID))).Exec(ctx)
 	return err
+}
+
+// acceptedRedirectURIs are those of uris that ValidRedirectURI accepts, in their order.
+func acceptedRedirectURIs(uris []string) []string {
+	return lo.Filter(uris, func(u string, _ int) bool { return ValidRedirectURI(u) })
 }
 
 // ValidRedirectURI accepts https URLs and http on a loopback host, with no fragment (RFC 6749

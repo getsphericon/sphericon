@@ -59,6 +59,17 @@ func TestEveryOtherPathIsTheShellWithTheLocale(t *testing.T) {
 	}
 }
 
+// No page of another site may frame the console, the consent screen among its pages.
+func TestTheShellRefusesToBeFramed(t *testing.T) {
+	h := spa.Handler(frontend(`<html></html>`), en)
+
+	for _, path := range []string{"/", "/oauth/consent"} {
+		rec := get(t, h, path)
+
+		assert.Equal(t, "frame-ancestors 'none'", rec.Header().Get("Content-Security-Policy"), path)
+	}
+}
+
 func TestAFrontendWithoutAnIndexIsAnError(t *testing.T) {
 	rec := get(t, spa.Handler(fstest.MapFS{"assets/app.js": {Data: []byte("x")}}, en), "/deep/link")
 

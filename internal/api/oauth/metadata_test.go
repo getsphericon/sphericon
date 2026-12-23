@@ -117,6 +117,9 @@ func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
 		"confidential client": func(id string) string {
 			return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],"token_endpoint_auth_method":"client_secret_basic"}`
 		},
+		"supported methods without none": func(id string) string {
+			return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],"token_endpoint_auth_methods_supported":["private_key_jwt"]}`
+		},
 		"not json": func(string) string { return "nope" },
 		"too large": func(id string) string {
 			return `{"client_id":"` + id + `","client_name":"` + strings.Repeat("x", 20<<10) + `"}`
@@ -135,6 +138,37 @@ func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
 			assert.Empty(t, storedIDs, "a refused document is not stored")
 		})
 	}
+}
+
+// A document may prefer an authentication this server does not offer and still take none: the list
+// of the methods it supports says so.
+func TestMetadataDocumentClientThatAlsoSupportsNoAuthenticationIsAccepted(t *testing.T) {
+	m := newMetadataServer(t, "", func(id string) string {
+		return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],` +
+			`"token_endpoint_auth_method":"private_key_jwt","token_endpoint_auth_methods_supported":["none","private_key_jwt"]}`
+	})
+	env := setupWithFetcher(t, m)
+
+	rec := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+
+	assert.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
+}
+
+func TestMetadataDocumentClientKeepsTheAcceptableRedirectURIs(t *testing.T) {
+	const custom = "cursor://anysphere.cursor-mcp/oauth/callback"
+	m := newMetadataServer(t, "", func(id string) string {
+		return `{"client_id":"` + id + `","redirect_uris":["` + custom + `","` + metadataRedirectURI + `"]}`
+	})
+	env := setupWithFetcher(t, m)
+
+	kept := metadataAuthorize(t, env, m.ClientID, metadataRedirectURI)
+	dropped := metadataAuthorize(t, env, m.ClientID, custom)
+
+	assert.Equal(t, http.StatusFound, kept.Code, kept.Body.String())
+	assert.Equal(t, http.StatusBadRequest, dropped.Code, dropped.Body.String())
+	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(m.ClientID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{metadataRedirectURI}, stored.RedirectUris)
 }
 
 func TestMetadataDocumentClientIsRefusedForAnUnlistedRedirectURI(t *testing.T) {

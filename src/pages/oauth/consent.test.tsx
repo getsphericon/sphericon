@@ -105,7 +105,17 @@ test('names the host of a metadata-document client and warns about a localhost r
   await expect.element(screen.getByText('This app connects through localhost')).toBeInTheDocument()
 })
 
-test('shows no host and no localhost warning for an ordinary registered client', async () => {
+// A registered client names itself, so the host the User is sent back to is shown for every client.
+test('names the host the user is sent back to', async () => {
+  mockConsentApi(vi.fn<() => void>())
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect
+    .element(screen.getByText('After you decide, you are sent back to connector.example'))
+    .toBeInTheDocument()
+})
+
+test('shows no app host and no localhost warning for an ordinary registered client', async () => {
   mockConsentApi(vi.fn<() => void>())
   const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
 

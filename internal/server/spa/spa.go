@@ -59,6 +59,9 @@ func Handler(sub fs.FS, settings Settings) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		// No page may frame the console: a framed consent screen or delete button can be clicked
+		// through an overlay (RFC 9700 section 4.16).
+		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
 		_, _ = w.Write(shell)
 	})
 }
