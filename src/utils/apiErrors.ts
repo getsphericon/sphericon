@@ -1,13 +1,10 @@
-import { z } from 'zod'
+import { groupBy, mapValues } from 'es-toolkit'
 
 import { SiteError as zSiteError } from '../generated/site-orval/forms.ts'
 import { SiteErrorCode } from '../generated/site-orval/models.ts'
 import type { SiteReviewRefusal, SiteError } from '../generated/site-orval/models.ts'
 import { ProblemDetails as zStaffProblem } from '../generated/staff-orval/forms.ts'
 import { ProblemDetails as zStaffEEProblem } from '../generated/staffee-orval/forms.ts'
-
-// The Site clients keep the HTTP status alongside the parsed body.
-const zSiteFailure = zSiteError.extend({ status: z.number().optional() })
 
 function httpStatus(error: unknown) {
   if (error instanceof Error && 'status' in error && typeof error.status === 'number') {
@@ -20,14 +17,12 @@ function responseBody(error: unknown) {
   return error instanceof Error && 'info' in error ? error.info : undefined
 }
 
+// A refused request carries its HTTP status and the parsed body; a refusal without a status (a
+// review's, refusedAtFields) is the body itself.
 export function getSiteError(error: unknown) {
   const status = httpStatus(error)
-  if (status !== undefined) {
-    const parsed = zSiteError.safeParse(responseBody(error))
-    return parsed.success ? { ...parsed.data, status } : undefined
-  }
-  const parsed = zSiteFailure.safeParse(error)
-  return parsed.success ? parsed.data : undefined
+  const parsed = zSiteError.safeParse(status === undefined ? error : responseBody(error))
+  return parsed.success ? { ...parsed.data, status } : undefined
 }
 
 export function getStaffProblem(error: unknown) {
@@ -48,13 +43,9 @@ function getConsoleStaffProblem(error: unknown) {
   return getStaffEEProblem(error) ?? getStaffProblem(error)
 }
 
-export function hasStaffErrorStatus(error: unknown, statuses: readonly number[]) {
-  return statuses.includes(httpStatus(error) ?? 0)
-}
-
-// Match the HTTP status recorded by the Site client, including on an unreadable response body.
+// Match the HTTP status recorded by a generated client, including on an unreadable response body.
 export function hasErrorStatus(error: unknown, statuses: readonly number[]) {
-  return statuses.includes(httpStatus(error) ?? getSiteError(error)?.status ?? 0)
+  return statuses.includes(httpStatus(error) ?? 0)
 }
 
 export function isForbiddenError(error: unknown) {
@@ -192,12 +183,10 @@ export function getStaffFieldErrors(error: unknown) {
   if (listed === undefined || listed.length === 0) {
     return undefined
   }
-  const byField: Record<string, string[]> = {}
-  for (const { pointer, detail } of listed) {
-    const name = fieldNameOf(pointer)
-    byField[name] = [...(byField[name] ?? []), detail]
-  }
-  return byField
+  return mapValues(
+    groupBy(listed, ({ pointer }) => fieldNameOf(pointer)),
+    (problems) => problems.map(({ detail }) => detail),
+  )
 }
 
 // The form's name of the field a JSON Pointer (RFC 6901) points at: `/entries/1/name` is

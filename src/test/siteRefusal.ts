@@ -13,6 +13,11 @@ export function siteFields(byField: Record<string, readonly string[]>) {
   )
 }
 
+// What the generated client throws for a refused request: the HTTP status and the parsed body.
+export function requestError(status: number, info: object) {
+  return Object.assign(new Error('Request failed'), { status, info })
+}
+
 export async function refusedWith(byField: Record<string, string[]>): Promise<never> {
-  return await Promise.reject({ status: 400, fields: siteFields(byField) })
+  return await Promise.reject(requestError(400, { fields: siteFields(byField) }))
 }

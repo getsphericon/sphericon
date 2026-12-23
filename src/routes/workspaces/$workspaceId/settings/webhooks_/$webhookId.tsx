@@ -1,5 +1,4 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
-import { z } from 'zod'
 
 import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../../../generated/site-orval/forms.ts'
 import {
@@ -7,15 +6,14 @@ import {
   getSiteWebhooksGetQueryOptions,
 } from '../../../../../generated/site-orval/site-webhooks/site-webhooks.ts'
 import { i18n } from '../../../../../i18n.ts'
-import { pageParam, PAGED_DEFAULTS } from '../../../../../searchSchemas.ts'
+import { PAGED_DEFAULTS, pagedSearch } from '../../../../../searchSchemas.ts'
 import { webhookAttemptsListParams } from '../../../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 import { preload } from '../../../../../utils/preload.ts'
 
 export const Route = createFileRoute('/workspaces/$workspaceId/settings/webhooks_/$webhookId')({
   // The endpoint's attempts: their page and the outcome picked.
-  validateSearch: z.object({
-    page: pageParam,
+  validateSearch: pagedSearch.extend({
     outcome: zWebhookAttemptOutcome.optional().catch(undefined),
   }),
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },

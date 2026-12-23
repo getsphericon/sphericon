@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
+import { requestError } from '../test/siteRefusal.ts'
 import {
   getApiErrorMessage,
   getSiteFieldErrors,
@@ -26,39 +27,43 @@ describe('getApiErrorMessage', () => {
 
 describe('isRateLimitedError', () => {
   test('is true only for a 429 response', () => {
-    expect(isRateLimitedError({ fields: {}, status: 429, form: 'rate limit exceeded' })).toBe(true)
-    expect(isRateLimitedError({ fields: {}, status: 403 })).toBe(false)
+    expect(isRateLimitedError(requestError(429, { fields: {}, form: 'rate limit exceeded' }))).toBe(
+      true,
+    )
+    expect(isRateLimitedError(requestError(403, { fields: {} }))).toBe(false)
     expect(isRateLimitedError(null)).toBe(false)
   })
 })
 
 describe('getRateLimitWait', () => {
   test('counts whole minutes (rounded up) from a minute and seconds below', () => {
-    expect(getRateLimitWait({ fields: {}, status: 429, retryAfter: 3600 })).toEqual({
+    expect(getRateLimitWait(requestError(429, { fields: {}, retryAfter: 3600 }))).toEqual({
       unit: 'minutes',
       count: 60,
     })
-    expect(getRateLimitWait({ fields: {}, status: 429, retryAfter: 61 })).toEqual({
+    expect(getRateLimitWait(requestError(429, { fields: {}, retryAfter: 61 }))).toEqual({
       unit: 'minutes',
       count: 2,
     })
-    expect(getRateLimitWait({ fields: {}, status: 429, retryAfter: 45 })).toEqual({
+    expect(getRateLimitWait(requestError(429, { fields: {}, retryAfter: 45 }))).toEqual({
       unit: 'seconds',
       count: 45,
     })
   })
 
   test('is undefined without a 429 or without a wait', () => {
-    expect(getRateLimitWait({ fields: {}, status: 429 })).toBeUndefined()
-    expect(getRateLimitWait({ fields: {}, status: 403, retryAfter: 30 })).toBeUndefined()
+    expect(getRateLimitWait(requestError(429, { fields: {} }))).toBeUndefined()
+    expect(getRateLimitWait(requestError(403, { fields: {}, retryAfter: 30 }))).toBeUndefined()
     expect(getRateLimitWait(null)).toBeUndefined()
   })
 })
 
 describe('isForbiddenError', () => {
   test('is true only for a 403 response', () => {
-    expect(isForbiddenError({ fields: {}, status: 403, form: 'insufficient role' })).toBe(true)
-    expect(isForbiddenError({ fields: {}, status: 400 })).toBe(false)
+    expect(isForbiddenError(requestError(403, { fields: {}, form: 'insufficient role' }))).toBe(
+      true,
+    )
+    expect(isForbiddenError(requestError(400, { fields: {} }))).toBe(false)
     expect(isForbiddenError({ fields: {}, form: 'no status' })).toBe(false)
     expect(isForbiddenError(null)).toBe(false)
   })
@@ -82,11 +87,11 @@ test.each([
     verification: false,
   },
 ])('matches the recovery flow for $response', ({ response, enrollment, verification }) => {
-  const error = {
-    ...response,
+  const error = requestError(response.status, {
+    code: response.code,
     fields: {},
     form: 'You must set up two-factor authentication or verify your email address',
-  }
+  })
   expect(isSecondFactorRequiredError(error)).toBe(enrollment)
   expect(isEmailVerificationRequiredError(error)).toBe(verification)
 })

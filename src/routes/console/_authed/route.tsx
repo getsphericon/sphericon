@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { StaffLicenseFeature } from '../../../generated/staff-orval/models.ts'
 import { clearStaffQueries } from '../../../queryClient.ts'
-import { hasStaffErrorStatus } from '../../../utils/apiErrors.ts'
+import { hasErrorStatus } from '../../../utils/apiErrors.ts'
 import { Route as consoleLoginRoute } from '../sign-in.tsx'
 
 export const Route = createFileRoute('/console/_authed')({
@@ -23,7 +23,7 @@ export const Route = createFileRoute('/console/_authed')({
       context.queryClient.query({ ...getStaffMeGetQueryOptions(), retry: false }),
       context.queryClient.query({ ...getStaffInstanceGetLicenseQueryOptions(), retry: false }),
     ]).catch((error: unknown) => {
-      if (hasStaffErrorStatus(error, [401, 404])) {
+      if (hasErrorStatus(error, [401, 404])) {
         clearStaffQueries(context.queryClient)
       }
       throw redirect({ to: consoleLoginRoute.to })

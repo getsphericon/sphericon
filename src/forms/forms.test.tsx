@@ -8,7 +8,7 @@ import {
   SiteUpdateContactInput as zSiteUpdateContactInput,
 } from '../generated/site-orval/forms.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
-import { siteFields } from '../test/siteRefusal.ts'
+import { siteFields, requestError, refusedWith } from '../test/siteRefusal.ts'
 import { placeRefusals, refusedBy } from './refusals.ts'
 import { SaveForm } from './SaveForm.tsx'
 import { submitForm } from './submitForm.ts'
@@ -21,14 +21,6 @@ const READ = { firstName: 'Ada', locale: '' }
 // The buttons' labels: a test's own words, not the app's catalog.
 const SAVE = 'Save'
 const PLACE = 'Place'
-
-async function refuse(refusal: Record<string, string[]>) {
-  // The generated client rejects with the problem body itself.
-  return await Promise.reject({
-    status: 400,
-    fields: siteFields(refusal),
-  })
-}
 
 // The server's answers to the writes of the form's submits, one per submit; none is an accepted
 // write.
@@ -63,7 +55,7 @@ function Probe({ sent, writes }: { sent: unknown[]; writes: Write[] }) {
 
 test('a refused Save shows under its field, and Save sends the same values again', async () => {
   const sent: unknown[] = []
-  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const writes: Write[] = [async () => refusedWith({ firstName: ['Taken'] })]
   const screen = await renderWithProviders(<Probe sent={sent} writes={writes} />)
   await screen.getByRole('button', { name: SAVE }).click()
 
@@ -76,7 +68,7 @@ test('a refused Save shows under its field, and Save sends the same values again
 })
 
 test("a refusal's next change of its field takes it away", async () => {
-  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const writes: Write[] = [async () => refusedWith({ firstName: ['Taken'] })]
   const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
   await screen.getByRole('button', { name: SAVE }).click()
   await expect.element(screen.getByText('Taken')).toBeVisible()
@@ -87,7 +79,7 @@ test("a refusal's next change of its field takes it away", async () => {
 })
 
 test('a refusal stays under its field when the focus leaves it unchanged', async () => {
-  const writes: Write[] = [async () => refuse({ firstName: ['Taken'] })]
+  const writes: Write[] = [async () => refusedWith({ firstName: ['Taken'] })]
   const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
   const name = screen.getByLabelText('First name')
   await screen.getByRole('button', { name: SAVE }).click()
@@ -102,7 +94,7 @@ test('a refusal stays under its field when the focus leaves it unchanged', async
 
 test('a refusal that names a path no field renders still shows the messages of the fields that are', async () => {
   const writes: Write[] = [
-    async () => refuse({ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }),
+    async () => refusedWith({ firstName: ['Taken'], 'entries[1].name': ['Unknown'] }),
   ]
   const screen = await renderWithProviders(<Probe sent={[]} writes={writes} />)
 
@@ -140,7 +132,7 @@ function Place({
 test('a problem that names no field comes back whole for the toast', async () => {
   const unplaced: unknown[] = []
   const screen = await renderWithProviders(
-    <Place problem={{ status: 400, fields: {} }} unplaced={unplaced} />,
+    <Place problem={requestError(400, { fields: {} })} unplaced={unplaced} />,
   )
 
   await screen.getByRole('button', { name: PLACE }).click()
@@ -152,7 +144,7 @@ test('the messages of paths no field renders come back as the server wrote them'
   const unplaced: unknown[] = []
   const refusal = { 'entries[1].name': ['Unknown'], firstName: ['Taken'] }
   const screen = await renderWithProviders(
-    <Place problem={{ status: 400, fields: siteFields(refusal) }} unplaced={unplaced} />,
+    <Place problem={requestError(400, { fields: siteFields(refusal) })} unplaced={unplaced} />,
   )
   await screen.getByRole('button', { name: PLACE }).click()
 
@@ -200,7 +192,7 @@ function EntriesForm({
 
 test('a refused list is saved again once one of its rows changed', async () => {
   const sent: unknown[] = []
-  const writes: Write[] = [async () => refuse({ entries: ['Too few'] })]
+  const writes: Write[] = [async () => refusedWith({ entries: ['Too few'] })]
   const screen = await renderWithProviders(
     <EntriesForm
       defaultValues={{ entries: [{ name: 'Ada' }] }}
@@ -227,7 +219,7 @@ test('a refusal of a part of a list no field renders shows under the list', asyn
   const screen = await renderWithProviders(
     <EntriesForm
       defaultValues={{ entries: [{ name: 'Ada', email: '' }] }}
-      write={async () => refuse({ 'entries[0].email': ['Enter a valid email address.'] })}
+      write={async () => refusedWith({ 'entries[0].email': ['Enter a valid email address.'] })}
     />,
   )
   await screen.getByRole('button', { name: SAVE }).click()
