@@ -685,7 +685,7 @@ var UserScopes = Table{
 
 // declarer renders declarations from a document: an Enum or a set of Discriminators.
 type declarer interface {
-	Decls(Document) (string, error)
+	Decls(doc Document) (string, error)
 }
 
 // joined is the Decls of a file that declares the declarations of several parts of one document,

@@ -35,7 +35,7 @@ type Hooks struct {
 }
 
 // StartHooks opens the receiver and returns it with its stop function.
-func StartHooks() (*Hooks, func()) {
+func StartHooks() (hooks *Hooks, stop func()) {
 	h := &Hooks{calls: map[string][]HookCall{}}
 	h.srv = httptest.NewServer(http.HandlerFunc(h.record))
 	return h, h.srv.Close

@@ -19,5 +19,5 @@ func (h *Handlers) SiteAuthSessionSecondFactorCreate(ctx context.Context, req *s
 	if err != nil {
 		return nil, err
 	}
-	return h.startSession(res.Principal, res.Session)
+	return sessionResult(h.Sessions.Issue(res.Principal, res.Session))
 }
