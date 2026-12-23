@@ -166,7 +166,7 @@ func diff(old, now *entclient.TrackingDomain) []change {
 	if Serves(old) && !Serves(now) {
 		out = append(out, change{workspaceID: old.WorkspaceID, host: old.Host, state: trackinghost.Removed})
 	}
-	if Serves(now) && (!Serves(old) || now.ServingState != old.ServingState) {
+	if Serves(now) && now.ServingState != old.ServingState {
 		if state, ok := enteredState(now.ServingState); ok {
 			out = append(out, change{workspaceID: now.WorkspaceID, host: now.Host, state: state})
 		}

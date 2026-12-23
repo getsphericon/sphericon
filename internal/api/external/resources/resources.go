@@ -60,6 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -435,7 +436,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend optTrackingReason
 // goverter:extend nilSkippedReason
 // goverter:extend nilMailboxProvider
-// goverter:extend nilMailboxProviderRate
+// goverter:extend nilRate
 // goverter:extend optDeferralCause
 // goverter:extend optEnrollmentExitReason
 // goverter:extend auditDiff
@@ -1469,7 +1470,7 @@ type Converter interface {
 	// goverter:map SenderRejection SenderRejectionRate
 	// goverter:map WindowDays | windowDaysOf
 	SendingDomainRatesToResource(source reputation.DomainRates, windowDays int32) externalapi.SendingDomainRatesResource
-	RateToTriple(source reputation.Rate) externalapi.RateTriple
+	RateToTriple(source ratio.Rate) externalapi.RateTriple
 	// A row of the split by Mailbox provider (ADR 0185): the complaint rate is null where the
 	// provider reports none.
 	// goverter:map Complained ComplainedCount
@@ -1478,7 +1479,6 @@ type Converter interface {
 	// A report off email answers null, not an empty list (the contract's `mailboxProviders` is `| null`).
 	// goverter:useEmptyOnNil:slice no
 	MailboxProvidersToResources(source []mailboxproviders.Figures) []externalapi.MailboxProviderFigures
-	MailboxProviderRateToResource(source mailboxproviders.Rate) externalapi.RateTriple
 	// goverter:enum:transform value
 	MailboxProviderToResource(source mailboxproviders.Provider) externalapi.MailboxProvider
 
@@ -2123,9 +2123,9 @@ func nilMailboxProvider(c Converter, v *mailboxproviders.Provider) externalapi.N
 	return convert.NilVia[externalapi.NilMailboxProvider](v, c.MailboxProviderToResource)
 }
 
-// nilMailboxProviderRate is null on the row of a provider that reports no complaints.
-func nilMailboxProviderRate(c Converter, v *mailboxproviders.Rate) externalapi.NilRateTriple {
-	return convert.NilVia[externalapi.NilRateTriple](v, c.MailboxProviderRateToResource)
+// nilRate is null on the row of a provider that reports no complaints.
+func nilRate(c Converter, v *ratio.Rate) externalapi.NilRateTriple {
+	return convert.NilVia[externalapi.NilRateTriple](v, c.RateToTriple)
 }
 
 // messageDeliveryState is where the message is in its delivery, which the Outbound messages module decides.

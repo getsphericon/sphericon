@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
 
 // The deliverability warning's limits (ADR 0273), the core's and fixed: no setting changes them,
@@ -74,6 +75,6 @@ func (m *Module) Warnings(ctx context.Context, s *ent.Scoped) ([]Warning, error)
 }
 
 // reached reports whether the rate's counts are at or over bp basis points, exactly.
-func reached(r Rate, bp int) bool {
+func reached(r ratio.Rate, bp int) bool {
 	return r.Denominator > 0 && r.Numerator*10000 >= bp*r.Denominator
 }

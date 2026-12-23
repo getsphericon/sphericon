@@ -3,7 +3,7 @@ package abusedetector
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
 
 // DomainRates are the Complaint and Bounce rates of one Sending domain over the window: the
@@ -13,9 +13,9 @@ import (
 type DomainRates struct {
 	SendingDomainID   int64
 	Domain            string
-	Complaint         reputation.Rate
-	ComplaintCoverage reputation.Rate
-	Bounce            reputation.Rate
+	Complaint         ratio.Rate
+	ComplaintCoverage ratio.Rate
+	Bounce            ratio.Rate
 }
 
 // Deliverability is a Workspace's rates per Sending domain and its send volume over Window.

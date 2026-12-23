@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // Module is the sendingdomains module's unchecked removal: it opens a Deletion on the Sending
@@ -36,11 +37,8 @@ type Deletion struct {
 // deletion that is Done.
 func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int64) (*Deletion, error) {
 	row, err := l.SendingDomain().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, sendingdomains.ErrNotFound
-	}
 	if err != nil {
-		return nil, err
+		return nil, db.NotFoundAs(err, sendingdomains.ErrNotFound)
 	}
 	return &Deletion{row: row}, nil
 }

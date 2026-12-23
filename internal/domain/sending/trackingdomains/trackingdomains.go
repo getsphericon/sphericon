@@ -35,6 +35,7 @@ import (
 	"golang.org/x/net/publicsuffix"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackinghostchanges"
@@ -209,9 +210,10 @@ func rotationRank(r trackinghost.RotationState) int {
 		return 0
 	case trackinghost.Replacement:
 		return 1
-	default:
+	case trackinghost.Retired:
 		return 2
 	}
+	return 2
 }
 
 // Get returns the Workspace's Tracking domain with the id; an unknown id is ErrNotFound.
@@ -229,6 +231,11 @@ func (m *Module) get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Trackin
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
+// inUse selects the host in use: the current Tracking domain while it serves.
+func inUse() predicate.TrackingDomain {
+	return trackingdomain.And(trackingdomain.RotationStateEQ(trackinghost.Current), trackingdomain.ServingStateEQ(trackinghost.Serving))
+}
+
 // ServingHost is the host the Workspace's new mail and snippet are built on: the current Tracking
 // domain while it serves, "" otherwise (the Instance's hosts are used then), and always "" while the
 // Instance offers no Tracking domains.
@@ -237,7 +244,7 @@ func (m *Module) ServingHost(ctx context.Context, s *ent.Scoped) (string, error)
 		return "", nil
 	}
 	row, err := s.TrackingDomain().Query().
-		Where(trackingdomain.RotationStateEQ(trackinghost.Current), trackingdomain.ServingStateEQ(trackinghost.Serving)).
+		Where(inUse()).
 		Only(ctx)
 	if ent.IsNotFound(err) {
 		return "", nil
@@ -259,7 +266,7 @@ func (m *Module) ServingHosts(ctx context.Context, workspaceIDs []int64) (map[in
 	rows, err := m.client.TrackingDomain.Query().
 		Where(
 			trackingdomain.WorkspaceIDIn(workspaceIDs...),
-			trackingdomain.RotationStateEQ(trackinghost.Current), trackingdomain.ServingStateEQ(trackinghost.Serving),
+			inUse(),
 		).
 		All(ctx)
 	if err != nil {
@@ -339,15 +346,16 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 	if slices.Contains(m.ownHosts, host) {
 		return nil, ErrOwnHost
 	}
-	var row, promoted *ent.TrackingDomain
+	var row *ent.TrackingDomain
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := wl.Scope()
 		rows, err := ts.TrackingDomain().Query().All(ctx)
 		if err != nil {
 			return err
 		}
-		cur, rep := byRotationState(rows, trackinghost.Current), byRotationState(rows, trackinghost.Replacement)
-		existing := byHost(rows, host)
+		cur, _ := lo.Find(rows, func(d *ent.TrackingDomain) bool { return d.RotationState == trackinghost.Current })
+		rep, _ := lo.Find(rows, func(d *ent.TrackingDomain) bool { return d.RotationState == trackinghost.Replacement })
+		existing, _ := lo.Find(rows, func(d *ent.TrackingDomain) bool { return d.Host == host })
 		if existing != nil && existing.RotationState != trackinghost.Retired {
 			row = existing
 			return nil
@@ -379,15 +387,12 @@ func (m *Module) set(ctx context.Context, s *ent.Scoped, raw string) (*ent.Track
 		}
 		if rotation == trackinghost.Replacement && row.ServingState == trackinghost.Serving {
 			// A retired host brought back that still serves takes over at once.
-			promoted, err = m.promote(ctx, ts, pub, row)
+			row, err = m.promote(ctx, ts, pub, row)
 		}
 		return err
 	})
 	if err != nil {
 		return nil, err
-	}
-	if promoted != nil {
-		return promoted, nil
 	}
 	return row, nil
 }
@@ -566,7 +571,8 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		return err
 	}
 	if ok {
-		return notFoundIsStale(s.TrackingDomain().UpdateOneID(row.ID).
+		// A not-found of this conditional write means the row moved meanwhile.
+		return ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).
 			Where(trackingdomain.RotationStateEQ(trackinghost.Retired)).SetCheckedAt(m.now()).Exec(ctx))
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
@@ -577,14 +583,6 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		}
 		return pub.Publish(ctx, &sendingevents.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
 	})
-}
-
-// notFoundIsStale drops ent's not-found of a conditional write: the row moved meanwhile.
-func notFoundIsStale(err error) error {
-	if ent.IsNotFound(err) {
-		return nil
-	}
-	return err
 }
 
 // next is the state live DNS and the probe give a host: pending without the CNAME at Target or
@@ -691,24 +689,6 @@ func ProbeValue(secret, host string) string {
 	return hex.EncodeToString(mac.Sum(nil))
 }
 
-func byRotationState(rows []*ent.TrackingDomain, rotation trackinghost.RotationState) *ent.TrackingDomain {
-	for _, r := range rows {
-		if r.RotationState == rotation {
-			return r
-		}
-	}
-	return nil
-}
-
-func byHost(rows []*ent.TrackingDomain, host string) *ent.TrackingDomain {
-	for _, r := range rows {
-		if r.Host == host {
-			return r
-		}
-	}
-	return nil
-}
-
 // servingRank orders the serving states from least to most verified.
 func servingRank(s trackinghost.ServingState) int {
 	switch s {
@@ -716,9 +696,10 @@ func servingRank(s trackinghost.ServingState) int {
 		return 2
 	case trackinghost.DNSVerified:
 		return 1
-	default:
+	case trackinghost.Pending:
 		return 0
 	}
+	return 0
 }
 
 // servingTable is the serving state's lifecycle (ADR 0046) of row as read, over the write of storage (its

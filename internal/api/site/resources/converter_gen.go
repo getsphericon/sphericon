@@ -66,6 +66,7 @@ import (
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	ratio "github.com/getsphericon/sphericon/internal/kernel/ratio"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
@@ -288,10 +289,10 @@ func (c *ConverterImpl) AnalyticsDomainRatesToResource(source analyticsreport.Do
 	var siteapiSiteSendingDomainRates site.SiteSendingDomainRates
 	siteapiSiteSendingDomainRates.SendingDomainID = EntityID(source.SendingDomainID)
 	siteapiSiteSendingDomainRates.Domain = source.Domain
-	siteapiSiteSendingDomainRates.ComplaintRate = c.AnalyticsRateToResource(source.Complaint)
-	siteapiSiteSendingDomainRates.ComplaintCoverage = c.AnalyticsRateToResource(source.ComplaintCoverage)
-	siteapiSiteSendingDomainRates.BounceRate = c.AnalyticsRateToResource(source.Bounce)
-	siteapiSiteSendingDomainRates.SenderRejectionRate = c.AnalyticsRateToResource(source.SenderRejection)
+	siteapiSiteSendingDomainRates.ComplaintRate = c.RateToTriple(source.Complaint)
+	siteapiSiteSendingDomainRates.ComplaintCoverage = c.RateToTriple(source.ComplaintCoverage)
+	siteapiSiteSendingDomainRates.BounceRate = c.RateToTriple(source.Bounce)
+	siteapiSiteSendingDomainRates.SenderRejectionRate = c.RateToTriple(source.SenderRejection)
 	return siteapiSiteSendingDomainRates
 }
 func (c *ConverterImpl) AnalyticsEmailPeriodToResource(source analyticsreport.EmailPeriod) site.SiteAnalyticsEmailPeriod {
@@ -405,13 +406,6 @@ func (c *ConverterImpl) AnalyticsPeriodToResource(source analyticsreport.Period)
 	siteapiSiteAnalyticsPeriod.To = source.To
 	siteapiSiteAnalyticsPeriod.NewContacts = count(source.NewContacts)
 	return siteapiSiteAnalyticsPeriod
-}
-func (c *ConverterImpl) AnalyticsRateToResource(source reputation.Rate) site.RateTriple {
-	var siteapiRateTriple site.RateTriple
-	siteapiRateTriple.Numerator = count(source.Numerator)
-	siteapiRateTriple.Denominator = count(source.Denominator)
-	siteapiRateTriple.Rate = site.NewNilFloat64FromPtr(source.Rate)
-	return siteapiRateTriple
 }
 func (c *ConverterImpl) AnalyticsSMSPeriodToResource(source analyticsreport.SMSPeriod) site.SiteAnalyticsSMSPeriod {
 	var siteapiSiteAnalyticsSMSPeriod site.SiteAnalyticsSMSPeriod
@@ -4708,20 +4702,13 @@ func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus
 func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders.Figures) site.MailboxProviderFigures {
 	var siteapiMailboxProviderFigures site.MailboxProviderFigures
 	siteapiMailboxProviderFigures.Provider = nilMailboxProvider(c, source.Provider)
-	siteapiMailboxProviderFigures.Delivered = c.MailboxProviderRateToResource(source.Delivered)
-	siteapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
-	siteapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
+	siteapiMailboxProviderFigures.Delivered = c.RateToTriple(source.Delivered)
+	siteapiMailboxProviderFigures.Bounced = c.RateToTriple(source.Bounced)
+	siteapiMailboxProviderFigures.Clicked = c.RateToTriple(source.Clicked)
 	siteapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
 	siteapiMailboxProviderFigures.UnconfirmedCount = count(source.Unconfirmed)
-	siteapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
+	siteapiMailboxProviderFigures.ComplaintRate = nilRate(c, source.ComplaintRate)
 	return siteapiMailboxProviderFigures
-}
-func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Rate) site.RateTriple {
-	var siteapiRateTriple site.RateTriple
-	siteapiRateTriple.Numerator = count(source.Numerator)
-	siteapiRateTriple.Denominator = count(source.Denominator)
-	siteapiRateTriple.Rate = site.NewNilFloat64FromPtr(source.Rate)
-	return siteapiRateTriple
 }
 func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) site.MailboxProvider {
 	var siteapiMailboxProvider site.MailboxProvider
@@ -6142,6 +6129,13 @@ func (c *ConverterImpl) PublicationDecisionToResource(source versioneddefinition
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSitePublicationDecision
+}
+func (c *ConverterImpl) RateToTriple(source ratio.Rate) site.RateTriple {
+	var siteapiRateTriple site.RateTriple
+	siteapiRateTriple.Numerator = count(source.Numerator)
+	siteapiRateTriple.Denominator = count(source.Denominator)
+	siteapiRateTriple.Rate = site.NewNilFloat64FromPtr(source.Rate)
+	return siteapiRateTriple
 }
 func (c *ConverterImpl) RecentActivityItems(source []analyticsreport.RecentActivityItem) []site.SiteRecentActivityItem {
 	var siteapiSiteRecentActivityItemList []site.SiteRecentActivityItem

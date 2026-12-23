@@ -21,7 +21,7 @@ import (
 // the envelopes are the outcome. It confirms the domain is in the Workspace and kept first: an unknown or a
 // deleted domain is ErrNotFound.
 func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
-	if _, err := editable(ctx, s, id); err != nil {
+	if _, err := m.editable(ctx, s, id); err != nil {
 		return View{}, err
 	}
 	if err := m.Recheck(ctx, s, id); err != nil {
@@ -138,9 +138,10 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, pub events.Publi
 			WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, UserID: userID, OccurredAt: now,
 		})
 	}
+	host, _ := DKIMRecord(dom.DkimSelector, dom.Domain, dom.DkimPublicKey)
 	return pub.Publish(ctx, &sendingevents.SendingDomainVerificationLost{
 		WorkspaceID: dom.WorkspaceID, SendingDomainID: dom.ID, Domain: dom.Domain,
-		Record: dom.DkimSelector + "._domainkey." + dom.Domain,
+		Record: host,
 	})
 }
 
@@ -160,10 +161,7 @@ func recordDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, fou
 	case !found && dom.DmarcFoundAt != nil:
 		upd.Where(sendingdomain.DmarcFoundAtNotNil()).ClearDmarcFoundAt()
 	}
-	if err := upd.Exec(ctx); err != nil && !ent.IsNotFound(err) {
-		return err
-	}
-	return nil
+	return ent.MaskNotFound(upd.Exec(ctx))
 }
 
 // RecheckSchedule finds Sending domains to recheck across Workspaces.

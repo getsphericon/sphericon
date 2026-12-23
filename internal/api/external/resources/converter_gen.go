@@ -50,6 +50,7 @@ import (
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
+	ratio "github.com/getsphericon/sphericon/internal/kernel/ratio"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -3027,20 +3028,13 @@ func (c *ConverterImpl) MailFromStatusToResource(source providers.MailFromStatus
 func (c *ConverterImpl) MailboxProviderFiguresToResource(source mailboxproviders.Figures) external.MailboxProviderFigures {
 	var externalapiMailboxProviderFigures external.MailboxProviderFigures
 	externalapiMailboxProviderFigures.Provider = nilMailboxProvider(c, source.Provider)
-	externalapiMailboxProviderFigures.Delivered = c.MailboxProviderRateToResource(source.Delivered)
-	externalapiMailboxProviderFigures.Bounced = c.MailboxProviderRateToResource(source.Bounced)
-	externalapiMailboxProviderFigures.Clicked = c.MailboxProviderRateToResource(source.Clicked)
+	externalapiMailboxProviderFigures.Delivered = c.RateToTriple(source.Delivered)
+	externalapiMailboxProviderFigures.Bounced = c.RateToTriple(source.Bounced)
+	externalapiMailboxProviderFigures.Clicked = c.RateToTriple(source.Clicked)
 	externalapiMailboxProviderFigures.ComplainedCount = count(source.Complained)
 	externalapiMailboxProviderFigures.UnconfirmedCount = count(source.Unconfirmed)
-	externalapiMailboxProviderFigures.ComplaintRate = nilMailboxProviderRate(c, source.ComplaintRate)
+	externalapiMailboxProviderFigures.ComplaintRate = nilRate(c, source.ComplaintRate)
 	return externalapiMailboxProviderFigures
-}
-func (c *ConverterImpl) MailboxProviderRateToResource(source mailboxproviders.Rate) external.RateTriple {
-	var externalapiRateTriple external.RateTriple
-	externalapiRateTriple.Numerator = count(source.Numerator)
-	externalapiRateTriple.Denominator = count(source.Denominator)
-	externalapiRateTriple.Rate = external.NewNilFloat64FromPtr(source.Rate)
-	return externalapiRateTriple
 }
 func (c *ConverterImpl) MailboxProviderToResource(source mailboxprovider.Provider) external.MailboxProvider {
 	var externalapiMailboxProvider external.MailboxProvider
@@ -3612,7 +3606,7 @@ func (c *ConverterImpl) ProviderUnsupportedToResource(source providercatalog.Uns
 	externalapiProviderUnsupported.Property = optNonEmpty(source.Property)
 	return externalapiProviderUnsupported
 }
-func (c *ConverterImpl) RateToTriple(source reputation.Rate) external.RateTriple {
+func (c *ConverterImpl) RateToTriple(source ratio.Rate) external.RateTriple {
 	var externalapiRateTriple external.RateTriple
 	externalapiRateTriple.Numerator = count(source.Numerator)
 	externalapiRateTriple.Denominator = count(source.Denominator)

@@ -5,7 +5,6 @@ import (
 	"slices"
 
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -48,11 +47,11 @@ func (m *Module) RejectedBy(ctx context.Context, s *ent.Scoped, w Window, accept
 	base := func(action string, extra ...predicate.Event) predicate.Event {
 		return event.And(append([]predicate.Event{event.Action(action), counts(w, names)}, extra...)...)
 	}
-	sent, err := countByDomainAndProvider(ctx, s, base(systemevent.MessageSent, events.OnChannel(channels.Email)))
-	if err != nil {
+	rejected, err := countByDomainAndProvider(ctx, s, base(systemevent.EmailBounced, senderRejection()))
+	if err != nil || len(rejected) == 0 {
 		return nil, err
 	}
-	rejected, err := countByDomainAndProvider(ctx, s, base(systemevent.EmailBounced, senderRejection()))
+	sent, err := countByDomainAndProvider(ctx, s, base(systemevent.MessageSent, events.OnChannel(channels.Email)))
 	if err != nil {
 		return nil, err
 	}
@@ -98,9 +97,7 @@ func countByDomainAndProvider(ctx context.Context, s *ent.Scoped, where predicat
 	err := s.Event().Query().Where(where).Modify(func(sel *sql.Selector) {
 		domain := sendingDomainOf(sel)
 		provider := mailboxproviders.JoinProvider(sel, sel.C(event.FieldEmail))
-		var b sql.Builder
-		b.SetDialect(sel.Dialect())
-		code := b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(systemevent.StatusCodeProperty), sqljson.Unquote(true))).String()
+		code := textProperty(sel, systemevent.StatusCodeProperty)
 		sel.Select(sql.As(domain, "domain"), sql.As(provider, "provider"), sql.As(code, "code"), sql.As(sql.Count("*"), "count")).
 			GroupBy(domain, provider, code)
 	}).Scan(ctx, &rows)
