@@ -1,6 +1,7 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { FormActions } from '../forms/FormActions.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -45,11 +46,10 @@ export function StaffTOTPForm({ onConfirmed }: { onConfirmed: () => void }) {
         <form.AppField name="code">
           {(field) => <field.OneTimeCodeField label={t(($) => $.console.login.codeLabel)} />}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button type="submit" loading={reconfirm.isPending}>
-            {t(($) => $.console.reconfirm.confirm)}
-          </Button>
-        </Group>
+        <FormActions
+          submitLabel={t(($) => $.console.reconfirm.confirm)}
+          loading={reconfirm.isPending}
+        />
       </Stack>
     </SaveForm>
   )

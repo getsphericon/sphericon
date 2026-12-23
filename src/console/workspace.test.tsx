@@ -119,8 +119,8 @@ test('a Workspace viewer sees oversight metadata without privileged controls', a
 test('lists the audit log with a staff member shown as Sphericon staff', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
-    getStaffWorkspaceAuditListMockHandler({
-      items: [
+    getStaffWorkspaceAuditListMockHandler(
+      page([
         {
           id: testId(2),
           occurredAt: '2026-02-01T00:00:00Z',
@@ -133,12 +133,8 @@ test('lists the audit log with a staff member shown as Sphericon staff', async (
           ip: null,
           userAgent: null,
         },
-      ],
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-    }),
+      ]),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Audit log' }).click()
@@ -159,21 +155,16 @@ test("opens the audit log's page of the route's search, of the contract's size",
       ({ request }) => {
         const query = new URL(request.url).searchParams
         asked.push([query.get('page'), query.get('pageSize'), query.get('action')])
-        return HttpResponse.json({
-          items: [
-            {
-              id: testId(1),
-              occurredAt: '2026-01-01T00:00:00Z',
-              actor: { kind: 'user', id: testId(9), name: 'Peter' },
-              action: 'tag.create',
-              target: { type: 'tag', id: testId(12), name: 'vip' },
-            },
-          ],
-          page: 2,
-          pageSize: 25,
-          totalItems: 26,
-          totalPages: 2,
-        })
+        const items = [
+          {
+            id: testId(1),
+            occurredAt: '2026-01-01T00:00:00Z',
+            actor: { kind: 'user', id: testId(9), name: 'Peter' },
+            action: 'tag.create',
+            target: { type: 'tag', id: testId(12), name: 'vip' },
+          },
+        ]
+        return HttpResponse.json({ ...page(items, 26), page: 2 })
       },
     ),
   )
@@ -190,12 +181,8 @@ test("opens the audit log's page of the route's search, of the contract's size",
 test('a hold change in the audit log names the credential', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
-    getStaffWorkspaceAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
+    getStaffWorkspaceAuditListMockHandler(
+      page([
         {
           diff: null,
           requestId: null,
@@ -208,8 +195,8 @@ test('a hold change in the audit log names the credential', async () => {
           action: 'hold.create',
           target: { id: null, type: 'hold', name: 'review' },
         },
-      ],
-    }),
+      ]),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Audit log' }).click()
@@ -220,12 +207,8 @@ test('a hold change in the audit log names the credential', async () => {
 test('the audit log names a system actor and an API token by its name or its id', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
-    getStaffWorkspaceAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
+    getStaffWorkspaceAuditListMockHandler(
+      page([
         {
           diff: null,
           requestId: null,
@@ -262,8 +245,8 @@ test('the audit log names a system actor and an API token by its name or its id'
           action: 'tag.delete',
           target: { id: null, name: null, type: 'tag' },
         },
-      ],
-    }),
+      ]),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Audit log' }).click()
@@ -280,12 +263,8 @@ test('the audit log names a system actor and an API token by its name or its id'
 test('the audit log names the Agent connection or Personal token a User acted with', async () => {
   worker.use(
     getStaffWorkspacesGetMockHandler(HOOLI),
-    getStaffWorkspaceAuditListMockHandler({
-      page: 1,
-      pageSize: 25,
-      totalItems: 1,
-      totalPages: 1,
-      items: [
+    getStaffWorkspaceAuditListMockHandler(
+      page([
         {
           diff: null,
           requestId: null,
@@ -322,8 +301,8 @@ test('the audit log names the Agent connection or Personal token a User acted wi
           action: 'tag.delete',
           target: { id: null, type: 'tag', name: 'vip' },
         },
-      ],
-    }),
+      ]),
+    ),
   )
   const { screen } = await renderWithRouter(<ConsoleWorkspacePage />, MOUNT)
   await screen.getByRole('tab', { name: 'Audit log' }).click()
@@ -340,7 +319,7 @@ test('an empty audit log says so when its tab is opened', async () => {
       getStaffWorkspaceAuditListUrl(':workspaceId'),
       ({ params }) => {
         requests.push(params.workspaceId)
-        return HttpResponse.json({ items: [], page: 1, pageSize: 25, totalItems: 0, totalPages: 0 })
+        return HttpResponse.json(page([]))
       },
     ),
   )

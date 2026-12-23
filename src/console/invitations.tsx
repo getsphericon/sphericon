@@ -1,6 +1,5 @@
 import {
   Badge,
-  Button,
   EmptyState,
   Group,
   Menu,
@@ -23,6 +22,7 @@ import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import type { StatusType } from '../components/StatusIndicator.tsx'
+import { FormActions } from '../forms/FormActions.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -120,11 +120,10 @@ function InviteStaff({
               )}
             </form.AppField>
           )}
-          <Group justify="flex-end">
-            <Button type="submit" loading={create.isPending}>
-              {t(($) => $.console.invitations.invite)}
-            </Button>
-          </Group>
+          <FormActions
+            submitLabel={t(($) => $.console.invitations.invite)}
+            loading={create.isPending}
+          />
         </Stack>
         <form.AppForm>
           <form.LeaveGuard message={t(($) => $.leave.message)} pending={create.isPending} />

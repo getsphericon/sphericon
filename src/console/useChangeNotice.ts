@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
+import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { useNotify } from '../hooks/useNotify.ts'
 
 // The console's actions answer 200 with whether anything changed, so a no-op says so
@@ -7,19 +8,16 @@ import { useNotify } from '../hooks/useNotify.ts'
 export function useChangeNotice(changedMessage: string, unchangedMessage: string) {
   const { t } = useTranslation()
   const notify = useNotify()
+  const feedback = useMutationFeedback()
   return (change: { changed: boolean }) => {
-    notify(
-      change.changed
-        ? {
-            outcome: 'success',
-            title: t(($) => $.notifications.successTitle),
-            message: changedMessage,
-          }
-        : {
-            outcome: 'info',
-            title: t(($) => $.console.unchangedTitle),
-            message: unchangedMessage,
-          },
-    )
+    if (change.changed) {
+      feedback.success(changedMessage)
+      return
+    }
+    notify({
+      outcome: 'info',
+      title: t(($) => $.console.unchangedTitle),
+      message: unchangedMessage,
+    })
   }
 }
