@@ -69,71 +69,80 @@ var errTermsValue = errors.New("`terms:` is a list of the terms that name what t
 
 // parseTerms reads the `terms:` line of the front matter, a list of terms separated by commas.
 func parseTerms(text string) ([]string, error) {
-	front, ok := frontMatter(text)
+	value, ok := frontField(text, "terms:")
 	if !ok {
 		return nil, nil
 	}
-	for line := range strings.Lines(front) {
-		value, ok := strings.CutPrefix(strings.TrimSpace(line), "terms:")
-		if !ok {
-			continue
-		}
-		list, ok := strings.CutPrefix(strings.TrimSpace(value), "[")
-		list, closed := strings.CutSuffix(list, "]")
-		if !ok || !closed {
+	items, ok := bracketList(value)
+	if !ok {
+		return nil, errTermsValue
+	}
+	var terms []string
+	for _, item := range items {
+		term := strings.TrimSpace(item)
+		if term == "" || strings.ContainsAny(term, "[]#`") {
 			return nil, errTermsValue
 		}
-		var terms []string
-		for item := range strings.SplitSeq(list, ",") {
-			term := strings.TrimSpace(item)
-			if term == "" || strings.ContainsAny(term, "[]#`") {
-				return nil, errTermsValue
-			}
-			terms = append(terms, term)
-		}
-		return terms, nil
+		terms = append(terms, term)
 	}
-	return nil, nil
+	return terms, nil
 }
 
 var errBuildValue = errors.New("`build:` is `none` (not built, no ticket yet), `done` (built, or nothing to build) " +
 	"or the list of the tickets that build it, such as `[1456, 1457]`")
 
-// parseBuild reads the `build:` line of the front matter. The line is read on its own, not as YAML:
-// an older ADR's `status:` line is free text that YAML does not parse.
+// parseBuild reads the `build:` line of the front matter.
 func parseBuild(text string) (Build, error) {
-	front, ok := frontMatter(text)
+	value, ok := frontField(text, "build:")
 	if !ok {
 		return Build{}, nil
 	}
-	for line := range strings.Lines(front) {
-		value, ok := strings.CutPrefix(strings.TrimSpace(line), "build:")
-		if !ok {
-			continue
-		}
-		value = strings.TrimSpace(value)
-		switch value {
-		case buildNone:
-			return Build{Recorded: true}, nil
-		case buildDone:
-			return Build{Recorded: true, Done: true}, nil
-		}
-		list, ok := strings.CutPrefix(value, "[")
-		list, closed := strings.CutSuffix(list, "]")
-		if !ok || !closed || strings.TrimSpace(list) == "" {
+	switch value {
+	case buildNone:
+		return Build{Recorded: true}, nil
+	case buildDone:
+		return Build{Recorded: true, Done: true}, nil
+	}
+	items, ok := bracketList(value)
+	if !ok {
+		return Build{}, errBuildValue
+	}
+	var tickets []int
+	for _, item := range items {
+		number, err := strconv.Atoi(strings.TrimSpace(item))
+		if err != nil || number <= 0 {
 			return Build{}, errBuildValue
 		}
-		var tickets []int
-		for item := range strings.SplitSeq(list, ",") {
-			number, err := strconv.Atoi(strings.TrimSpace(item))
-			if err != nil || number <= 0 {
-				return Build{}, errBuildValue
-			}
-			tickets = append(tickets, number)
-		}
-		return Build{Recorded: true, Tickets: tickets}, nil
+		tickets = append(tickets, number)
 	}
-	return Build{}, nil
+	return Build{Recorded: true, Tickets: tickets}, nil
+}
+
+// frontField returns the trimmed value of the first line of the front matter that starts with key.
+// The line is read on its own, not as YAML: an older ADR's `status:` line is free text that YAML
+// does not parse.
+func frontField(text, key string) (string, bool) {
+	front, ok := frontMatter(text)
+	if !ok {
+		return "", false
+	}
+	for line := range strings.Lines(front) {
+		if value, ok := strings.CutPrefix(strings.TrimSpace(line), key); ok {
+			return strings.TrimSpace(value), true
+		}
+	}
+	return "", false
+}
+
+// bracketList splits a `[a, b]` value at its commas. An empty list is one empty item, which no
+// field accepts.
+func bracketList(value string) ([]string, bool) {
+	list, opened := strings.CutPrefix(value, "[")
+	list, closed := strings.CutSuffix(list, "]")
+	if !opened || !closed {
+		return nil, false
+	}
+	return strings.Split(list, ","), true
 }
 
 // frontMatter returns the YAML between the opening `---` line and the next one.

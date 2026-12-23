@@ -386,9 +386,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   identity owns, and an entity owned outside the domain (the infrastructure's) never are. What is
   unexported and the test files are not read. The fix is the one of ADR 0102: take the neutral values
   the module needs and let the higher context map its row to them, or compose the two in a use case.
-- **Rule 19, `closedenum`.** The closed enums are the list in `tools/analyzers/closedenum`, which holds
-  `authorkind.Kind`, `channels.Channel`, `deferralcause.Cause`, `holdreason.Reason`,
-  `mailboxprovider.Provider`, `providers.Provider` and `skipreason.Reason`. A `switch` whose tag is of such a type has no `default` clause and names
+- **Rule 19, `closedenum`.** The closed enums are the list in `tools/analyzers/closedenum`. A `switch` whose tag is of such a type has no `default` clause and names
   every member (a constant of the type its package declares) in its cases; a map literal keyed by it
   lists every member (an empty literal is a map to fill, not a table), a literal of a named map type
   keyed by it too. Such an enum keeps its members in one `closedset.Order` (`internal/vocabulary/closedset`),

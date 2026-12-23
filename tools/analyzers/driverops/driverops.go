@@ -24,6 +24,7 @@ import (
 
 	"golang.org/x/tools/go/analysis"
 	"golang.org/x/tools/go/analysis/passes/ctrlflow"
+	"golang.org/x/tools/go/analysis/passes/inspect"
 	"golang.org/x/tools/go/cfg"
 	"golang.org/x/tools/go/types/typeutil"
 
@@ -38,7 +39,7 @@ var Analyzer = &analysis.Analyzer{
 	Name:     "driverops",
 	Doc:      "refuses a driver function that calls more than one operation of the core or reads a table beyond the scope lookup (ADR 0111)",
 	Run:      run,
-	Requires: []*analysis.Analyzer{ctrlflow.Analyzer},
+	Requires: []*analysis.Analyzer{ctrlflow.Analyzer, inspect.Analyzer},
 }
 
 const fix = "move the composition into the domain module that owns its rule, or into a use case when it spans several, so the driver makes one call (ADR 0111)"
@@ -88,6 +89,10 @@ func run(pass *analysis.Pass) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	insp, err := analysisx.Inspector(pass)
+	if err != nil {
+		return nil, err
+	}
 	c := &checker{
 		pass:  pass,
 		cfgs:  cfgs,
@@ -120,7 +125,7 @@ func run(pass *analysis.Pass) (any, error) {
 			}
 		}
 	}
-	c.reads(files)
+	c.reads(insp)
 	return nil, c.err
 }
 

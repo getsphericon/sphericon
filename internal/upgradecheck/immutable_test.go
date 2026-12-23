@@ -27,25 +27,25 @@ func TestImmutabilityReportsExactlyModifiedAndDeleted(t *testing.T) {
 		changed := slices.Concat(modified, deleted)
 		added := lo.Without(rapid.SliceOf(migrationName()).Draw(t, "added"), changed...)
 
-		got := upgradecheck.Immutability(modified, deleted, false)
+		got := upgradecheck.Immutability(changed, false)
 
 		assert.Equal(t, slices.Compact(slices.Sorted(slices.Values(changed))), got)
 		assert.Empty(t, lo.Intersect(got, added))
-		assert.Empty(t, upgradecheck.Immutability(modified, deleted, true))
+		assert.Empty(t, upgradecheck.Immutability(changed, true))
 	})
 }
 
 func TestImmutabilityIgnoresBookkeepingFiles(t *testing.T) {
-	got := upgradecheck.Immutability([]string{"migrations/README.md", "docs/x.sql", "migrations/sub/a.sql"}, []string{"migrations/README.md"}, false)
+	got := upgradecheck.Immutability([]string{"migrations/README.md", "docs/x.sql", "migrations/sub/a.sql", "migrations/README.md"}, false)
 	assert.Empty(t, got)
 }
 
 func TestCheckImmutability(t *testing.T) {
-	require.NoError(t, upgradecheck.CheckImmutability(nil, nil, false))
-	err := upgradecheck.CheckImmutability([]string{"migrations/1_a.sql"}, []string{"migrations/2_b.sql"}, false)
+	require.NoError(t, upgradecheck.CheckImmutability(nil, false))
+	err := upgradecheck.CheckImmutability([]string{"migrations/1_a.sql", "migrations/2_b.sql"}, false)
 	require.ErrorContains(t, err, "migrations/1_a.sql")
 	require.ErrorContains(t, err, "migrations/2_b.sql")
-	require.NoError(t, upgradecheck.CheckImmutability([]string{"migrations/1_a.sql"}, nil, true))
+	require.NoError(t, upgradecheck.CheckImmutability([]string{"migrations/1_a.sql"}, true))
 }
 
 func TestIsHistoryCollapse(t *testing.T) {

@@ -29,12 +29,12 @@ func isMigrationFile(p string) bool {
 // Immutability returns the migration files a pull request changed in place or removed, sorted
 // and without duplicates: an applied migration is never rewritten. A history collapse reports
 // none; added files never appear because only modified and deleted paths are passed in.
-func Immutability(modified, deleted []string, collapse bool) []string {
+func Immutability(changed []string, collapse bool) []string {
 	if collapse {
 		return nil
 	}
 	var out []string
-	for _, p := range slices.Concat(modified, deleted) {
+	for _, p := range changed {
 		if isMigrationFile(p) {
 			out = append(out, p)
 		}
@@ -44,8 +44,8 @@ func Immutability(modified, deleted []string, collapse bool) []string {
 }
 
 // CheckImmutability fails naming each violating file.
-func CheckImmutability(modified, deleted []string, collapse bool) error {
-	bad := Immutability(modified, deleted, collapse)
+func CheckImmutability(changed []string, collapse bool) error {
+	bad := Immutability(changed, collapse)
 	if len(bad) == 0 {
 		return nil
 	}

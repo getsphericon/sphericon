@@ -68,7 +68,9 @@ type Finding struct {
 	Class Class
 }
 
-// destructiveRules is the set of Squawk rules that count as destructive for ADR 0033:
+// rules is the class of each Squawk rule that fails the check (ADR 0033).
+//
+// Destructive:
 //
 //	ban-drop-column       a dropped column
 //	ban-drop-table        a dropped table
@@ -78,17 +80,9 @@ type Finding struct {
 //	adding-required-field a NOT NULL column added without a default
 //
 // The names come from `squawk --reporter json` run over SQL for each case.
-var destructiveRules = map[string]struct{}{
-	"ban-drop-column":       {},
-	"ban-drop-table":        {},
-	"renaming-column":       {},
-	"renaming-table":        {},
-	"changing-column-type":  {},
-	"adding-required-field": {},
-}
-
-// blockingRules is the set of Squawk rules that count as blocking for ADR 0033: a statement that
-// holds a lock long enough to stop writes on a table a running Instance uses.
+//
+// Blocking, a statement that holds a lock long enough to stop writes on a table a running
+// Instance uses:
 //
 //	require-concurrent-index-creation  CREATE INDEX without CONCURRENTLY
 //	require-concurrent-index-deletion  DROP INDEX without CONCURRENTLY
@@ -103,16 +97,23 @@ var destructiveRules = map[string]struct{}{
 // A statement the author has checked is allowed with `-- squawk-ignore <rule>` on the line before
 // it, which a reviewer sees in the diff. Every other Squawk rule is advice (idempotence, naming,
 // integer width, lock_timeout) and never fails the check.
-var blockingRules = map[string]struct{}{
-	"require-concurrent-index-creation": {},
-	"require-concurrent-index-deletion": {},
-	"require-concurrent-reindex":        {},
-	"disallowed-unique-constraint":      {},
-	"adding-foreign-key-constraint":     {},
-	"constraint-missing-not-valid":      {},
-	"adding-not-nullable-field":         {},
-	"adding-field-with-default":         {},
-	"adding-serial-primary-key-field":   {},
+var rules = map[string]Class{
+	"ban-drop-column":       Destructive,
+	"ban-drop-table":        Destructive,
+	"renaming-column":       Destructive,
+	"renaming-table":        Destructive,
+	"changing-column-type":  Destructive,
+	"adding-required-field": Destructive,
+
+	"require-concurrent-index-creation": Blocking,
+	"require-concurrent-index-deletion": Blocking,
+	"require-concurrent-reindex":        Blocking,
+	"disallowed-unique-constraint":      Blocking,
+	"adding-foreign-key-constraint":     Blocking,
+	"constraint-missing-not-valid":      Blocking,
+	"adding-not-nullable-field":         Blocking,
+	"adding-field-with-default":         Blocking,
+	"adding-serial-primary-key-field":   Blocking,
 }
 
 type squawkFinding struct {
@@ -121,8 +122,7 @@ type squawkFinding struct {
 	Message  string `json:"message"`
 }
 
-// Findings reads `squawk --reporter json` output and returns the findings whose rule is in
-// destructiveRules or blockingRules.
+// Findings reads `squawk --reporter json` output and returns the findings whose rule is in rules.
 func Findings(squawkJSON []byte) ([]Finding, error) {
 	var found []squawkFinding
 	if err := json.Unmarshal(squawkJSON, &found); err != nil {
@@ -130,14 +130,8 @@ func Findings(squawkJSON []byte) ([]Finding, error) {
 	}
 	var out []Finding
 	for _, f := range found {
-		finding := Finding{File: filepath.Base(f.File), Code: f.RuleName, Text: f.Message}
-		if _, ok := destructiveRules[f.RuleName]; ok {
-			finding.Class = Destructive
-			out = append(out, finding)
-		}
-		if _, ok := blockingRules[f.RuleName]; ok {
-			finding.Class = Blocking
-			out = append(out, finding)
+		if class, ok := rules[f.RuleName]; ok {
+			out = append(out, Finding{File: filepath.Base(f.File), Code: f.RuleName, Text: f.Message, Class: class})
 		}
 	}
 	return out, nil

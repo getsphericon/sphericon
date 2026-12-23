@@ -50,19 +50,11 @@ func Migrations(ctx context.Context, title, base string) ([]string, error) {
 // Immutable diffs the migrations against base and checks them with CheckImmutability. Renames are
 // split into a delete and an add so the old name is reported.
 func Immutable(ctx context.Context, body, base string) error {
-	names := func(filter string) ([]string, error) {
-		out, err := output(ctx, "git", "diff", "--name-only", "--no-renames", "--diff-filter="+filter, base+"...HEAD", "--", "migrations")
-		return strings.Fields(out), err
-	}
-	modified, err := names("M")
+	out, err := output(ctx, "git", "diff", "--name-only", "--no-renames", "--diff-filter=MD", base+"...HEAD", "--", "migrations")
 	if err != nil {
 		return err
 	}
-	deleted, err := names("D")
-	if err != nil {
-		return err
-	}
-	return CheckImmutability(modified, deleted, IsHistoryCollapse(body))
+	return CheckImmutability(strings.Fields(out), IsHistoryCollapse(body))
 }
 
 func output(ctx context.Context, name string, args ...string) (string, error) {
