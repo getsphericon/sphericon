@@ -128,8 +128,8 @@ class UpdateContactInput implements BackedModel, Parsable
             'country' => fn(ParseNode $n) => $o->setCountry($n->getObjectValue([CountryCode::class, 'createFromDiscriminatorValue'])),
             'customFields' => fn(ParseNode $n) => $o->setCustomFields($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
             'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
-            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([UpdateContactInput_firstName::class, 'createFromDiscriminatorValue'])),
-            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([UpdateContactInput_lastName::class, 'createFromDiscriminatorValue'])),
+            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
+            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
             'locale' => fn(ParseNode $n) => $o->setLocale($n->getObjectValue([LocaleTag::class, 'createFromDiscriminatorValue'])),
             'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([UpdateContactInput_phone::class, 'createFromDiscriminatorValue'])),
             'subjectId' => fn(ParseNode $n) => $o->setSubjectId($n->getObjectValue([UpdateContactInput_subjectId::class, 'createFromDiscriminatorValue'])),
@@ -139,11 +139,11 @@ class UpdateContactInput implements BackedModel, Parsable
 
     /**
      * Gets the firstName property value. First name
-     * @return UpdateContactInput_firstName|null
+     * @return ContactName|null
     */
-    public function getFirstName(): ?UpdateContactInput_firstName {
+    public function getFirstName(): ?ContactName {
         $val = $this->getBackingStore()->get('firstName');
-        if (is_null($val) || $val instanceof UpdateContactInput_firstName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'firstName'");
@@ -151,11 +151,11 @@ class UpdateContactInput implements BackedModel, Parsable
 
     /**
      * Gets the lastName property value. Last name
-     * @return UpdateContactInput_lastName|null
+     * @return ContactName|null
     */
-    public function getLastName(): ?UpdateContactInput_lastName {
+    public function getLastName(): ?ContactName {
         $val = $this->getBackingStore()->get('lastName');
-        if (is_null($val) || $val instanceof UpdateContactInput_lastName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastName'");
@@ -286,17 +286,17 @@ class UpdateContactInput implements BackedModel, Parsable
 
     /**
      * Sets the firstName property value. First name
-     * @param UpdateContactInput_firstName|null $value Value to set for the firstName property.
+     * @param ContactName|null $value Value to set for the firstName property.
     */
-    public function setFirstName(?UpdateContactInput_firstName $value): void {
+    public function setFirstName(?ContactName $value): void {
         $this->getBackingStore()->set('firstName', $value);
     }
 
     /**
      * Sets the lastName property value. Last name
-     * @param UpdateContactInput_lastName|null $value Value to set for the lastName property.
+     * @param ContactName|null $value Value to set for the lastName property.
     */
-    public function setLastName(?UpdateContactInput_lastName $value): void {
+    public function setLastName(?ContactName $value): void {
         $this->getBackingStore()->set('lastName', $value);
     }
 

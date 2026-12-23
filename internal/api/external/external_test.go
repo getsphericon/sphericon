@@ -60,7 +60,7 @@ func TestExternalContactsCRUD(t *testing.T) {
 
 	contact, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:     externalapi.NewOptNilEmailAddress("new@example.com"),
-		FirstName: externalapi.NewOptNilString("New"),
+		FirstName: externalapi.NewOptNilContactName("New"),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 	email, ok := contact.Response.Email.Get()

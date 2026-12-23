@@ -157,9 +157,9 @@ class ContactResource implements AdditionalDataHolder, BackedModel, Parsable
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'customFields' => fn(ParseNode $n) => $o->setCustomFields($n->getObjectValue([JsonObject::class, 'createFromDiscriminatorValue'])),
             'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
-            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([ContactResource_firstName::class, 'createFromDiscriminatorValue'])),
+            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
-            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([ContactResource_lastName::class, 'createFromDiscriminatorValue'])),
+            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
             'locale' => fn(ParseNode $n) => $o->setLocale($n->getObjectValue([LocaleTag::class, 'createFromDiscriminatorValue'])),
             'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([ContactResource_phone::class, 'createFromDiscriminatorValue'])),
             'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
@@ -171,11 +171,11 @@ class ContactResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the firstName property value. First name
-     * @return ContactResource_firstName|null
+     * @return ContactName|null
     */
-    public function getFirstName(): ?ContactResource_firstName {
+    public function getFirstName(): ?ContactName {
         $val = $this->getBackingStore()->get('firstName');
-        if (is_null($val) || $val instanceof ContactResource_firstName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'firstName'");
@@ -195,11 +195,11 @@ class ContactResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the lastName property value. Last name
-     * @return ContactResource_lastName|null
+     * @return ContactName|null
     */
-    public function getLastName(): ?ContactResource_lastName {
+    public function getLastName(): ?ContactName {
         $val = $this->getBackingStore()->get('lastName');
-        if (is_null($val) || $val instanceof ContactResource_lastName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastName'");
@@ -375,9 +375,9 @@ class ContactResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the firstName property value. First name
-     * @param ContactResource_firstName|null $value Value to set for the firstName property.
+     * @param ContactName|null $value Value to set for the firstName property.
     */
-    public function setFirstName(?ContactResource_firstName $value): void {
+    public function setFirstName(?ContactName $value): void {
         $this->getBackingStore()->set('firstName', $value);
     }
 
@@ -391,9 +391,9 @@ class ContactResource implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the lastName property value. Last name
-     * @param ContactResource_lastName|null $value Value to set for the lastName property.
+     * @param ContactName|null $value Value to set for the lastName property.
     */
-    public function setLastName(?ContactResource_lastName $value): void {
+    public function setLastName(?ContactName $value): void {
         $this->getBackingStore()->set('lastName', $value);
     }
 

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/structpb"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -248,12 +249,9 @@ func (s storeIdentity) intake(customer *v1.Customer, settings importstream.Setti
 	if phone, ok := values["phone"].(string); ok {
 		in.Phone = &phone
 	}
-	if first, ok := values["firstName"].(string); ok {
-		in.FirstName = patch.Set(first)
-	}
-	if last, ok := values["lastName"].(string); ok {
-		in.LastName = patch.Set(last)
-	}
+	// Read as a trait is: a store's name past the contract's length is left out, not the customer.
+	names, _ := contacts.FromTraits(lo.PickByKeys(values, []string{"firstName", "lastName"}))
+	in.FirstName, in.LastName = names.FirstName, names.LastName
 	if locale, ok := values["locale"].(string); ok {
 		in.Locale = patch.Set(locale)
 	}

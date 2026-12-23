@@ -8175,6 +8175,12 @@ export const ContactImportProgressState = {
 } as const;
 
 /**
+ * A Contact's first or last name
+ * @maxLength 255
+ */
+export type ContactName = string;
+
+/**
  * An opt-out a contact made by another route (a call, a reply), as a member records it from the contact's page
  */
 export interface ContactOptOutInput {
@@ -8392,9 +8398,9 @@ export interface CreateContactInput {
      */
   phone?: string | null;
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */
@@ -13944,9 +13950,15 @@ export interface SiteContactFields {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName: string;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
@@ -13987,9 +13999,15 @@ export interface SiteContactFieldsAsIs {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName: string;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
@@ -14186,9 +14204,15 @@ export interface SiteContactListItem {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName: string;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
@@ -14247,9 +14271,15 @@ export interface SiteContactResource {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName: string;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
@@ -14357,9 +14387,15 @@ export interface SiteCreateContactInput {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone?: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName?: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName?: string;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
@@ -19233,9 +19269,15 @@ export interface SiteUpdateContactInput {
      * is read with the contact's `country`; one that does not parse is refused on `phone`
      */
   phone: string;
-  /** First name */
+  /**
+     * First name
+     * @maxLength 255
+     */
   firstName: string;
-  /** Last name */
+  /**
+     * Last name
+     * @maxLength 255
+     */
   lastName: string;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
@@ -20793,9 +20835,9 @@ export interface UpdateContactInput {
      */
   phone?: string | null;
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */

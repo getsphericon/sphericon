@@ -28,13 +28,13 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
 	got, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
-		FirstName: externalapi.NewOptNilString("Alicia"),
+		FirstName: externalapi.NewOptNilContactName("Alicia"),
 		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
 			"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4`),
 		}),
 	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})
 	require.NoError(t, err)
-	assert.Equal(t, "Alicia", got.Response.FirstName.Value)
+	assert.Equal(t, "Alicia", string(got.Response.FirstName.Value))
 
 	stored, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
@@ -68,7 +68,7 @@ func TestExternalContactsAreWorkspaceScoped(t *testing.T) {
 
 	_, err := c.ContactsGet(ctx, externalapi.ContactsGetParams{ContactID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Hijack")}, externalapi.ContactsUpdateParams{ContactID: foreign, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(foreign)))})
+	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Hijack")}, externalapi.ContactsUpdateParams{ContactID: foreign, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(foreign)))})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: foreign})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
@@ -113,7 +113,7 @@ func TestABatchItemFailureIsWordedForTheCaller(t *testing.T) {
 	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{
 			{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail), Phone: externalapi.NewOptNilString(*taken)},
-			{FirstName: externalapi.NewOptNilString("Nobody")},
+			{FirstName: externalapi.NewOptNilContactName("Nobody")},
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
@@ -157,7 +157,7 @@ func TestExternalContactsUpdateNullClearsAbsentKeeps(t *testing.T) {
 	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
 
-	var null externalapi.OptNilString
+	var null externalapi.OptNilContactName
 	null.SetToNull()
 	got, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: null},
 		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})

@@ -10,7 +10,10 @@ use Microsoft\Kiota\Abstractions\Store\BackedModel;
 use Microsoft\Kiota\Abstractions\Store\BackingStore;
 use Microsoft\Kiota\Abstractions\Store\BackingStoreFactorySingleton;
 
-class ContactResource_firstNameMember1 implements AdditionalDataHolder, BackedModel, Parsable 
+/**
+ * A Contact's first or last name
+*/
+class ContactName implements AdditionalDataHolder, BackedModel, Parsable 
 {
     /**
      * @var BackingStore $backingStore Stores model information.
@@ -18,7 +21,7 @@ class ContactResource_firstNameMember1 implements AdditionalDataHolder, BackedMo
     private BackingStore $backingStore;
     
     /**
-     * Instantiates a new ContactResource_firstNameMember1 and sets the default values.
+     * Instantiates a new ContactName and sets the default values.
     */
     public function __construct() {
         $this->backingStore = BackingStoreFactorySingleton::getInstance()->createBackingStore();
@@ -28,10 +31,10 @@ class ContactResource_firstNameMember1 implements AdditionalDataHolder, BackedMo
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param ParseNode $parseNode The parse node to use to read the discriminator value and create the object
-     * @return ContactResource_firstNameMember1
+     * @return ContactName
     */
-    public static function createFromDiscriminatorValue(ParseNode $parseNode): ContactResource_firstNameMember1 {
-        return new ContactResource_firstNameMember1();
+    public static function createFromDiscriminatorValue(ParseNode $parseNode): ContactName {
+        return new ContactName();
     }
 
     /**

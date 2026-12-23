@@ -43367,6 +43367,11 @@
         "type": "string",
         "enum": ["set", "cleared"]
       },
+      "ContactName": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "A Contact's first or last name"
+      },
       "ContactOptOutsCarriedHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -43595,7 +43600,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -43607,7 +43612,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -44587,7 +44592,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -44598,7 +44603,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -64416,7 +64421,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -64427,7 +64432,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -64929,7 +64934,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -64940,7 +64945,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"

@@ -36,9 +36,9 @@ type textAttribute struct {
 
 // textAttributes are the text core attributes, by the contract's name of each.
 var textAttributes = map[string]textAttribute{
-	fieldname.FirstName: {func(c *Core) *patch.Field[string] { return &c.FirstName }, text, csvimport.ReasonTooLong},
-	fieldname.LastName:  {func(c *Core) *patch.Field[string] { return &c.LastName }, text, csvimport.ReasonTooLong},
-	fieldname.City:      {func(c *Core) *patch.Field[string] { return &c.City }, text, csvimport.ReasonTooLong},
+	fieldname.FirstName: {func(c *Core) *patch.Field[string] { return &c.FirstName }, name, csvimport.ReasonTooLong},
+	fieldname.LastName:  {func(c *Core) *patch.Field[string] { return &c.LastName }, name, csvimport.ReasonTooLong},
+	fieldname.City:      {func(c *Core) *patch.Field[string] { return &c.City }, city, csvimport.ReasonTooLong},
 	fieldname.TimeZone:  {func(c *Core) *patch.Field[string] { return &c.TimeZone }, timeZoneName, csvimport.ReasonNotTimeZone},
 	fieldname.Country:   {func(c *Core) *patch.Field[string] { return &c.Country }, countryCode, csvimport.ReasonNotCountry},
 	fieldname.Locale:    {func(c *Core) *patch.Field[string] { return &c.Locale }, localeTag, csvimport.ReasonNotLocale},
@@ -112,11 +112,15 @@ func canonicalLocale(s string) string {
 	return tag.String()
 }
 
-func text(s string) (string, bool) {
+func name(s string) (string, bool) { return text(s, contactbounds.NameMaxLength) }
+
+func city(s string) (string, bool) { return text(s, contactbounds.CityMaxLength) }
+
+// text is a trimmed text attribute of at most limit characters. Identify's traits are an untyped
+// object in the collect contract, so one read from a trait is held to the contacts contract's bound.
+func text(s string, limit int) (string, bool) {
 	s = strings.TrimSpace(s)
-	// Identify's traits are an untyped object in the collect contract, so a core attribute read
-	// from one is held to the bound the contacts contract declares for a text attribute.
-	return s, s != "" && utf8.RuneCountInString(s) <= contactbounds.CityMaxLength
+	return s, s != "" && utf8.RuneCountInString(s) <= limit
 }
 
 func timeZoneName(s string) (string, bool) {

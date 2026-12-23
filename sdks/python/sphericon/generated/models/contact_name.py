@@ -6,7 +6,10 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 @dataclass
-class UpsertContactInput_lastNameMember1(AdditionalDataHolder, BackedModel, Parsable):
+class ContactName(AdditionalDataHolder, BackedModel, Parsable):
+    """
+    A Contact's first or last name
+    """
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
@@ -14,15 +17,15 @@ class UpsertContactInput_lastNameMember1(AdditionalDataHolder, BackedModel, Pars
     additional_data: dict[str, Any] = field(default_factory=dict)
     
     @staticmethod
-    def create_from_discriminator_value(parse_node: ParseNode) -> UpsertContactInput_lastNameMember1:
+    def create_from_discriminator_value(parse_node: ParseNode) -> ContactName:
         """
         Creates a new instance of the appropriate class based on discriminator value
         param parse_node: The parse node to use to read the discriminator value and create the object
-        Returns: UpsertContactInput_lastNameMember1
+        Returns: ContactName
         """
         if parse_node is None:
             raise TypeError("parse_node cannot be null.")
-        return UpsertContactInput_lastNameMember1()
+        return ContactName()
     
     def get_field_deserializers(self,) -> dict[str, Callable[[ParseNode], None]]:
         """

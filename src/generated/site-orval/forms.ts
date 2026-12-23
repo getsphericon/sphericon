@@ -4802,6 +4802,15 @@ export const ContactImportProgressState = zod.enum(['uploaded', 'ready', 'runnin
 export type ContactImportProgressState = zod.input<typeof ContactImportProgressState>;
 export type ContactImportProgressStateOutput = zod.output<typeof ContactImportProgressState>;
 
+export const ContactNameMax = 255;
+
+
+
+export const ContactName = zod.string().max(ContactNameMax).describe('A Contact\'s first or last name');
+
+export type ContactName = zod.input<typeof ContactName>;
+export type ContactNameOutput = zod.output<typeof ContactName>;
+
 export const ContactOptOutInput = zod.object({
   "channel": ChannelStateChannel.describe('The Channel of the contact\'s Destination that opted out'),
   "sendingSource": SendingSourceInput.describe('The Sending source the person left: on `email` `broadcasts`, `everything` or an unarchived Automation of the Workspace whose live version has an email step; on `sms` and `telegram` `everything` only')
@@ -4953,8 +4962,8 @@ export const CreateContactInput = zod.object({
   "subjectId": zod.union([zod.string(),zod.null()]).exactOptional().describe('The customer\'s own user id — an alias key'),
   "email": zod.union([EmailAddress,zod.null()]).exactOptional().describe('Email address — optional; any alias key may be absent'),
   "phone": zod.union([zod.string(),zod.null()]).exactOptional().describe('Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.union([zod.string(),zod.null()]).exactOptional().describe('First name'),
-  "lastName": zod.union([zod.string(),zod.null()]).exactOptional().describe('Last name'),
+  "firstName": zod.union([ContactName,zod.null()]).exactOptional().describe('First name'),
+  "lastName": zod.union([ContactName,zod.null()]).exactOptional().describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).exactOptional().describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).exactOptional().describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.union([LocaleTag,zod.null()]).exactOptional().describe('BCP 47 language tag of the language the contact reads in'),
@@ -8421,7 +8430,11 @@ export const siteContactFieldsEmailMax = 320;
 
 export const siteContactFieldsPhoneDefault = ``;
 export const siteContactFieldsFirstNameDefault = ``;
+export const siteContactFieldsFirstNameMax = 255;
+
 export const siteContactFieldsLastNameDefault = ``;
+export const siteContactFieldsLastNameMax = 255;
+
 export const siteContactFieldsTimeZoneDefault = null;
 export const siteContactFieldsCountryDefault = null;
 export const siteContactFieldsLocaleDefault = ``;
@@ -8439,8 +8452,8 @@ export const siteContactFieldsTagsDefault = [];
 export const SiteContactFields = zod.object({
   "email": zod.string().max(siteContactFieldsEmailMax).default(siteContactFieldsEmailDefault).describe('Email address, an alias key'),
   "phone": zod.string().default(siteContactFieldsPhoneDefault).describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().default(siteContactFieldsFirstNameDefault).describe('First name'),
-  "lastName": zod.string().default(siteContactFieldsLastNameDefault).describe('Last name'),
+  "firstName": zod.string().max(siteContactFieldsFirstNameMax).default(siteContactFieldsFirstNameDefault).describe('First name'),
+  "lastName": zod.string().max(siteContactFieldsLastNameMax).default(siteContactFieldsLastNameDefault).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).default(siteContactFieldsTimeZoneDefault).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).default(siteContactFieldsCountryDefault).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteContactFieldsLocaleMax).default(siteContactFieldsLocaleDefault).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -8455,6 +8468,10 @@ export type SiteContactFieldsOutput = zod.output<typeof SiteContactFields>;
 
 export const siteContactFieldsAsIsEmailMax = 320;
 
+export const siteContactFieldsAsIsFirstNameMax = 255;
+
+export const siteContactFieldsAsIsLastNameMax = 255;
+
 export const siteContactFieldsAsIsLocaleMax = 35;
 
 export const siteContactFieldsAsIsCityMax = 255;
@@ -8466,8 +8483,8 @@ export const siteContactFieldsAsIsAvatarMax = 2048;
 export const SiteContactFieldsAsIs = zod.object({
   "email": zod.string().max(siteContactFieldsAsIsEmailMax).describe('Email address, an alias key'),
   "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().describe('First name'),
-  "lastName": zod.string().describe('Last name'),
+  "firstName": zod.string().max(siteContactFieldsAsIsFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteContactFieldsAsIsLastNameMax).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteContactFieldsAsIsLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -8575,6 +8592,10 @@ export type SiteContactImportPreviewOutput = zod.output<typeof SiteContactImport
 
 export const siteContactListItemEmailMax = 320;
 
+export const siteContactListItemFirstNameMax = 255;
+
+export const siteContactListItemLastNameMax = 255;
+
 export const siteContactListItemLocaleMax = 35;
 
 export const siteContactListItemCityMax = 255;
@@ -8588,8 +8609,8 @@ export const SiteContactListItem = zod.object({
   "subjectId": zod.union([zod.string(),zod.null()]).describe('The customer\'s own user id — an alias key. May be null. The tracker and /api write it'),
   "email": zod.string().max(siteContactListItemEmailMax).describe('Email address, an alias key'),
   "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().describe('First name'),
-  "lastName": zod.string().describe('Last name'),
+  "firstName": zod.string().max(siteContactListItemFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteContactListItemLastNameMax).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteContactListItemLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -8611,6 +8632,10 @@ export type SiteContactListItemOutput = zod.output<typeof SiteContactListItem>;
 
 export const siteContactResourceEmailMax = 320;
 
+export const siteContactResourceFirstNameMax = 255;
+
+export const siteContactResourceLastNameMax = 255;
+
 export const siteContactResourceLocaleMax = 35;
 
 export const siteContactResourceCityMax = 255;
@@ -8624,8 +8649,8 @@ export const SiteContactResource = zod.object({
   "subjectId": zod.union([zod.string(),zod.null()]).describe('The customer\'s own user id — an alias key. May be null. The tracker and /api write it'),
   "email": zod.string().max(siteContactResourceEmailMax).describe('Email address, an alias key'),
   "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().describe('First name'),
-  "lastName": zod.string().describe('Last name'),
+  "firstName": zod.string().max(siteContactResourceFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteContactResourceLastNameMax).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteContactResourceLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -8694,7 +8719,11 @@ export const siteCreateContactInputEmailMax = 320;
 
 export const siteCreateContactInputPhoneDefault = ``;
 export const siteCreateContactInputFirstNameDefault = ``;
+export const siteCreateContactInputFirstNameMax = 255;
+
 export const siteCreateContactInputLastNameDefault = ``;
+export const siteCreateContactInputLastNameMax = 255;
+
 export const siteCreateContactInputTimeZoneDefault = null;
 export const siteCreateContactInputCountryDefault = null;
 export const siteCreateContactInputLocaleDefault = ``;
@@ -8712,8 +8741,8 @@ export const siteCreateContactInputTagsDefault = [];
 export const SiteCreateContactInput = zod.object({
   "email": zod.string().max(siteCreateContactInputEmailMax).default(siteCreateContactInputEmailDefault).describe('Email address, an alias key'),
   "phone": zod.string().default(siteCreateContactInputPhoneDefault).describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().default(siteCreateContactInputFirstNameDefault).describe('First name'),
-  "lastName": zod.string().default(siteCreateContactInputLastNameDefault).describe('Last name'),
+  "firstName": zod.string().max(siteCreateContactInputFirstNameMax).default(siteCreateContactInputFirstNameDefault).describe('First name'),
+  "lastName": zod.string().max(siteCreateContactInputLastNameMax).default(siteCreateContactInputLastNameDefault).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).default(siteCreateContactInputTimeZoneDefault).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).default(siteCreateContactInputCountryDefault).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteCreateContactInputLocaleMax).default(siteCreateContactInputLocaleDefault).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -11878,6 +11907,10 @@ export type SiteUpdateConnectionInputOutput = zod.output<typeof SiteUpdateConnec
 
 export const siteUpdateContactInputEmailMax = 320;
 
+export const siteUpdateContactInputFirstNameMax = 255;
+
+export const siteUpdateContactInputLastNameMax = 255;
+
 export const siteUpdateContactInputLocaleMax = 35;
 
 export const siteUpdateContactInputCityMax = 255;
@@ -11889,8 +11922,8 @@ export const siteUpdateContactInputAvatarMax = 2048;
 export const SiteUpdateContactInput = zod.object({
   "email": zod.string().max(siteUpdateContactInputEmailMax).describe('Email address, an alias key'),
   "phone": zod.string().describe('Phone number, an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.string().describe('First name'),
-  "lastName": zod.string().describe('Last name'),
+  "firstName": zod.string().max(siteUpdateContactInputFirstNameMax).describe('First name'),
+  "lastName": zod.string().max(siteUpdateContactInputLastNameMax).describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.string().max(siteUpdateContactInputLocaleMax).describe('BCP 47 language tag of the language the contact reads in (`de`, `pt-BR`)'),
@@ -12694,8 +12727,8 @@ export const UpdateContactInput = zod.object({
   "subjectId": zod.union([zod.string(),zod.null()]).exactOptional().describe('The customer\'s own user id — an alias key'),
   "email": zod.union([EmailAddress,zod.null()]).exactOptional().describe('Email address — an alias key'),
   "phone": zod.union([zod.string(),zod.null()]).exactOptional().describe('Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code\nis read with the contact\'s `country`; one that does not parse is refused on `phone`'),
-  "firstName": zod.union([zod.string(),zod.null()]).exactOptional().describe('First name'),
-  "lastName": zod.union([zod.string(),zod.null()]).exactOptional().describe('Last name'),
+  "firstName": zod.union([ContactName,zod.null()]).exactOptional().describe('First name'),
+  "lastName": zod.union([ContactName,zod.null()]).exactOptional().describe('Last name'),
   "timeZone": zod.union([TimeZoneName,zod.null()]).exactOptional().describe('IANA time zone identifier'),
   "country": zod.union([CountryCode,zod.null()]).exactOptional().describe('ISO 3166-1 alpha-2 country code'),
   "locale": zod.union([LocaleTag,zod.null()]).exactOptional().describe('BCP 47 language tag of the language the contact reads in'),

@@ -45,11 +45,11 @@ model ContactResource {
 
   /** First name */
   @untrusted
-  firstName: string | null;
+  firstName: ContactName | null;
 
   /** Last name */
   @untrusted
-  lastName: string | null;
+  lastName: ContactName | null;
 
   /** IANA time zone identifier */
   @untrusted
@@ -126,10 +126,10 @@ model UpsertContactInput {
   phone?: string | null;
 
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
 
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
 
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;

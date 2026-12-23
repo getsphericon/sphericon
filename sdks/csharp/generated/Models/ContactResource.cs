@@ -128,16 +128,16 @@ namespace Sphericon.Generated.Models
         /// <summary>First name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName? FirstName
+        public global::Sphericon.Generated.Models.ContactName? FirstName
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName?>("firstName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactName?>("firstName"); }
             set { BackingStore?.Set("firstName", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName FirstName
+        public global::Sphericon.Generated.Models.ContactName FirstName
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName>("firstName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactName>("firstName"); }
             set { BackingStore?.Set("firstName", value); }
         }
 #endif
@@ -160,16 +160,16 @@ namespace Sphericon.Generated.Models
         /// <summary>Last name</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName? LastName
+        public global::Sphericon.Generated.Models.ContactName? LastName
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName?>("lastName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactName?>("lastName"); }
             set { BackingStore?.Set("lastName", value); }
         }
 #nullable restore
 #else
-        public global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName LastName
+        public global::Sphericon.Generated.Models.ContactName LastName
         {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName>("lastName"); }
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactName>("lastName"); }
             set { BackingStore?.Set("lastName", value); }
         }
 #endif
@@ -282,9 +282,9 @@ namespace Sphericon.Generated.Models
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "customFields", n => { CustomFields = n.GetObjectValue<global::Sphericon.Generated.Models.JsonObject>(global::Sphericon.Generated.Models.JsonObject.CreateFromDiscriminatorValue); } },
                 { "email", n => { Email = n.GetObjectValue<global::Sphericon.Generated.Models.EmailAddress>(global::Sphericon.Generated.Models.EmailAddress.CreateFromDiscriminatorValue); } },
-                { "firstName", n => { FirstName = n.GetObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName>(global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName.CreateFromDiscriminatorValue); } },
+                { "firstName", n => { FirstName = n.GetObjectValue<global::Sphericon.Generated.Models.ContactName>(global::Sphericon.Generated.Models.ContactName.CreateFromDiscriminatorValue); } },
                 { "id", n => { Id = n.GetStringValue(); } },
-                { "lastName", n => { LastName = n.GetObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName>(global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName.CreateFromDiscriminatorValue); } },
+                { "lastName", n => { LastName = n.GetObjectValue<global::Sphericon.Generated.Models.ContactName>(global::Sphericon.Generated.Models.ContactName.CreateFromDiscriminatorValue); } },
                 { "locale", n => { Locale = n.GetObjectValue<global::Sphericon.Generated.Models.LocaleTag>(global::Sphericon.Generated.Models.LocaleTag.CreateFromDiscriminatorValue); } },
                 { "phone", n => { Phone = n.GetObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_phone>(global::Sphericon.Generated.Models.ContactResource.ContactResource_phone.CreateFromDiscriminatorValue); } },
                 { "revision", n => { Revision = n.GetIntValue(); } },
@@ -307,9 +307,9 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.JsonObject>("customFields", CustomFields);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.EmailAddress>("email", Email);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName>("firstName", FirstName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactName>("firstName", FirstName);
             writer.WriteStringValue("id", Id);
-            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName>("lastName", LastName);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactName>("lastName", LastName);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.LocaleTag>("locale", Locale);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource.ContactResource_phone>("phone", Phone);
             writer.WriteIntValue("revision", Revision);
@@ -398,192 +398,6 @@ namespace Sphericon.Generated.Models
                 }
                 else {
                     writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource_birthdayMember1>(null, ContactResourceBirthdayMember1);
-                }
-            }
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactResource_firstNameMember1"/>, <see cref="string"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ContactResource_firstName : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactResource_firstNameMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.ContactResource_firstNameMember1? ContactResourceFirstNameMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource_firstNameMember1?>("ContactResource_firstNameMember1"); }
-                set { BackingStore?.Set("ContactResource_firstNameMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.ContactResource_firstNameMember1 ContactResourceFirstNameMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource_firstNameMember1>("ContactResource_firstNameMember1"); }
-                set { BackingStore?.Set("ContactResource_firstNameMember1", value); }
-            }
-#endif
-            /// <summary>Composed type representation for type <see cref="string"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public string? String
-            {
-                get { return BackingStore?.Get<string?>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#nullable restore
-#else
-            public string String
-            {
-                get { return BackingStore?.Get<string>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName"/> and sets the default values.
-            /// </summary>
-            public ContactResource_firstName()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.ContactResource.ContactResource_firstName();
-                if(parseNode.GetStringValue() is string stringValue)
-                {
-                    result.String = stringValue;
-                }
-                else {
-                    result.ContactResourceFirstNameMember1 = new global::Sphericon.Generated.Models.ContactResource_firstNameMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(ContactResourceFirstNameMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactResourceFirstNameMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(String != null)
-                {
-                    writer.WriteStringValue(null, String);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource_firstNameMember1>(null, ContactResourceFirstNameMember1);
-                }
-            }
-        }
-        /// <summary>
-        /// Composed type wrapper for classes <see cref="global::Sphericon.Generated.Models.ContactResource_lastNameMember1"/>, <see cref="string"/>
-        /// </summary>
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ContactResource_lastName : IBackedModel, IComposedTypeWrapper, IParsable
-        {
-            /// <summary>Stores model information.</summary>
-            public IBackingStore BackingStore { get; private set; }
-            /// <summary>Composed type representation for type <see cref="global::Sphericon.Generated.Models.ContactResource_lastNameMember1"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public global::Sphericon.Generated.Models.ContactResource_lastNameMember1? ContactResourceLastNameMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource_lastNameMember1?>("ContactResource_lastNameMember1"); }
-                set { BackingStore?.Set("ContactResource_lastNameMember1", value); }
-            }
-#nullable restore
-#else
-            public global::Sphericon.Generated.Models.ContactResource_lastNameMember1 ContactResourceLastNameMember1
-            {
-                get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactResource_lastNameMember1>("ContactResource_lastNameMember1"); }
-                set { BackingStore?.Set("ContactResource_lastNameMember1", value); }
-            }
-#endif
-            /// <summary>Composed type representation for type <see cref="string"/></summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            public string? String
-            {
-                get { return BackingStore?.Get<string?>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#nullable restore
-#else
-            public string String
-            {
-                get { return BackingStore?.Get<string>("string"); }
-                set { BackingStore?.Set("string", value); }
-            }
-#endif
-            /// <summary>
-            /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName"/> and sets the default values.
-            /// </summary>
-            public ContactResource_lastName()
-            {
-                BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
-            }
-            /// <summary>
-            /// Creates a new instance of the appropriate class based on discriminator value
-            /// </summary>
-            /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName"/></returns>
-            /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-            public static global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName CreateFromDiscriminatorValue(IParseNode parseNode)
-            {
-                if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-                var result = new global::Sphericon.Generated.Models.ContactResource.ContactResource_lastName();
-                if(parseNode.GetStringValue() is string stringValue)
-                {
-                    result.String = stringValue;
-                }
-                else {
-                    result.ContactResourceLastNameMember1 = new global::Sphericon.Generated.Models.ContactResource_lastNameMember1();
-                }
-                return result;
-            }
-            /// <summary>
-            /// The deserialization information for the current model
-            /// </summary>
-            /// <returns>A IDictionary&lt;string, Action&lt;IParseNode&gt;&gt;</returns>
-            public virtual IDictionary<string, Action<IParseNode>> GetFieldDeserializers()
-            {
-                if(ContactResourceLastNameMember1 != null)
-                {
-                    return ParseNodeHelper.MergeDeserializersForIntersectionWrapper(ContactResourceLastNameMember1);
-                }
-                return new Dictionary<string, Action<IParseNode>>();
-            }
-            /// <summary>
-            /// Serializes information the current object
-            /// </summary>
-            /// <param name="writer">Serialization writer to use to serialize this model</param>
-            public virtual void Serialize(ISerializationWriter writer)
-            {
-                if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-                if(String != null)
-                {
-                    writer.WriteStringValue(null, String);
-                }
-                else {
-                    writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactResource_lastNameMember1>(null, ContactResourceLastNameMember1);
                 }
             }
         }

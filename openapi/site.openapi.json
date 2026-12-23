@@ -34016,6 +34016,11 @@
         "enum": ["disposable_email", "role_email"],
         "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address."
       },
+      "ContactName": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "A Contact's first or last name"
+      },
       "ContactOptOutInput": {
         "type": "object",
         "required": ["channel", "sendingSource"],
@@ -34590,7 +34595,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -34601,7 +34606,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -47939,11 +47944,13 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name",
             "default": ""
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name",
             "default": ""
           },
@@ -48046,10 +48053,12 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name"
           },
           "timeZone": {
@@ -48404,10 +48413,12 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name"
           },
           "timeZone": {
@@ -48559,10 +48570,12 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name"
           },
           "timeZone": {
@@ -48791,11 +48804,13 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name",
             "default": ""
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name",
             "default": ""
           },
@@ -57495,10 +57510,12 @@
           },
           "firstName": {
             "type": "string",
+            "maxLength": 255,
             "description": "First name"
           },
           "lastName": {
             "type": "string",
+            "maxLength": 255,
             "description": "Last name"
           },
           "timeZone": {
@@ -61817,7 +61834,7 @@
           "firstName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"
@@ -61828,7 +61845,7 @@
           "lastName": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/ContactName"
               },
               {
                 "type": "null"

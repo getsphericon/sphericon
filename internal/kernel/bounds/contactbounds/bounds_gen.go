@@ -3,6 +3,12 @@
 // Package contactbounds is the bounds of the contract that its owner checks (ADR 0264).
 package contactbounds
 
+// Name is a Contact's first or last name.
+// From external ContactName, site SiteCreateContactInput.firstName, site SiteCreateContactInput.lastName, site SiteUpdateContactInput.firstName, site SiteUpdateContactInput.lastName.
+const (
+	NameMaxLength = 255
+)
+
 // City is a Contact's city.
 // From external ContactCity, site SiteCreateContactInput.city, site SiteUpdateContactInput.city.
 const (
@@ -51,6 +57,7 @@ const (
 // Owners names what checks each bound: an ent entity, whose owner writes the field, or the
 // package that owns it when no column holds the value. A test refuses a bound its owner does not use.
 var Owners = map[string][]string{
+	"NameMaxLength":      {"Contact"},
 	"CityMaxLength":      {"Contact"},
 	"LocaleTagMaxLength": {"Contact"},
 	"LocaleTagPattern":   {"Contact"},

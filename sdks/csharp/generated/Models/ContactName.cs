@@ -8,10 +8,11 @@ using System.IO;
 using System;
 namespace Sphericon.Generated.Models
 {
+    /// <summary>
+    /// A Contact&apos;s first or last name
+    /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-    #pragma warning disable CS1591
-    public partial class CreateContactInput_lastNameMember1 : IAdditionalDataHolder, IBackedModel, IParsable
-    #pragma warning restore CS1591
+    public partial class ContactName : IAdditionalDataHolder, IBackedModel, IParsable
     {
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
         public IDictionary<string, object> AdditionalData
@@ -22,9 +23,9 @@ namespace Sphericon.Generated.Models
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.CreateContactInput_lastNameMember1"/> and sets the default values.
+        /// Instantiates a new <see cref="global::Sphericon.Generated.Models.ContactName"/> and sets the default values.
         /// </summary>
-        public CreateContactInput_lastNameMember1()
+        public ContactName()
         {
             BackingStore = BackingStoreFactorySingleton.Instance.CreateBackingStore();
             AdditionalData = new Dictionary<string, object>();
@@ -32,12 +33,12 @@ namespace Sphericon.Generated.Models
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
-        /// <returns>A <see cref="global::Sphericon.Generated.Models.CreateContactInput_lastNameMember1"/></returns>
+        /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactName"/></returns>
         /// <param name="parseNode">The parse node to use to read the discriminator value and create the object</param>
-        public static global::Sphericon.Generated.Models.CreateContactInput_lastNameMember1 CreateFromDiscriminatorValue(IParseNode parseNode)
+        public static global::Sphericon.Generated.Models.ContactName CreateFromDiscriminatorValue(IParseNode parseNode)
         {
             if(ReferenceEquals(parseNode, null)) throw new ArgumentNullException(nameof(parseNode));
-            return new global::Sphericon.Generated.Models.CreateContactInput_lastNameMember1();
+            return new global::Sphericon.Generated.Models.ContactName();
         }
         /// <summary>
         /// The deserialization information for the current model

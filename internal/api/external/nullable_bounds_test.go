@@ -46,6 +46,36 @@ func TestExternalContactCityIsBoundedInLength(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "batch upsert")
 }
 
+// A first and a last name take 255 characters, not bytes, and one more is refused on every write.
+func TestExternalContactNamesAreBoundedInLength(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeContactsWrite)
+	name := func(length int) externalapi.OptNilContactName {
+		return externalapi.NewOptNilContactName(externalapi.ContactName(strings.Repeat("é", length)))
+	}
+
+	_, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
+		Email: externalapi.NewOptNilEmailAddress("name-limit@example.com"), FirstName: name(255), LastName: name(255),
+	}, externalapi.ContactsCreateParams{})
+	require.NoError(t, err, "at the limit")
+
+	_, err = c.ContactsCreate(ctx, &externalapi.CreateContactInput{
+		Email: externalapi.NewOptNilEmailAddress("name-too-long@example.com"), FirstName: name(256),
+	}, externalapi.ContactsCreateParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "create")
+
+	alice := entityIDString(fixtures.ContactAliceID)
+	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{LastName: name(256)},
+		externalapi.ContactsUpdateParams{ContactID: alice, IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(alice)))})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "update")
+
+	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+		Email: externalapi.NewOptNilEmailAddress("name-batch@example.com"), FirstName: name(256),
+	}}}, externalapi.ContactsBatchUpsertParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest, "batch upsert")
+}
+
 // An Event's clientEventId, which may be null, keeps its bounds: an empty one or one past 255
 // characters is refused as input.
 func TestExternalClientEventIDIsBoundedInLength(t *testing.T) {

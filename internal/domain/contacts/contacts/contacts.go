@@ -261,7 +261,7 @@ func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, o
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.Source, in CreateInput) (*ent.Contact, error) {
 	attrs := in.normalized()
 	var err error
-	if attrs.Email, err = checked(attrs.Email, attrs.City, attrs.Country, attrs.Locale, attrs.Avatar); err != nil {
+	if attrs.Email, err = checked(attrs.Email, attrs.bounded()); err != nil {
 		return nil, err
 	}
 	if attrs.Phone, err = e164(attrs.Phone, attrs.Country); err != nil {
@@ -313,7 +313,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err := contact.SourceValidator(in.Origin); err != nil {
 		return nil, fmt.Errorf("contacts: an edit names the origin it came through: %w", err)
 	}
-	if _, err := checked(in.Email.Ptr(), in.City.Ptr(), in.Country.Ptr(), in.Locale.Ptr(), in.Avatar.Ptr()); err != nil {
+	if _, err := checked(in.Email.Ptr(), in.bounded()); err != nil {
 		return nil, err
 	}
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
@@ -501,7 +501,7 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 	if lo.FromPtr(in.SubjectID) == "" && in.Email == nil && in.Phone == nil {
 		return in, ErrIdentityRequired
 	}
-	email, err := checked(in.Email, in.City.Ptr(), in.Country.Ptr(), in.Locale.Ptr(), in.Avatar.Ptr())
+	email, err := checked(in.Email, in.bounded())
 	if err != nil {
 		return in, err
 	}
