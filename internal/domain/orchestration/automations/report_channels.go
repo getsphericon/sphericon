@@ -56,20 +56,13 @@ func channelFiguresOf(ctx context.Context, s *ent.Scoped, id int64) ([]ChannelFi
 	}
 	totals := map[channels.Channel]ChannelFigures{}
 	for origin, figures := range sent {
-		total := totals[origin.channel]
-		total.Channel = origin.channel
-		total.add(figures)
-		totals[origin.channel] = total
+		addFigures(totals, origin.channel, figures)
 	}
 	for origin, figures := range engaged {
-		originFigures := sent[origin]
-		originFigures.Channel = origin.channel
-		originFigures.add(figures)
-		sent[origin] = originFigures
-
-		if total, ok := totals[origin.channel]; ok {
-			total.add(figures)
-			totals[origin.channel] = total
+		addFigures(sent, origin, figures)
+		// Engagement alone lists no Channel: only one with a send has totals.
+		if _, ok := totals[origin.channel]; ok {
+			addFigures(totals, origin.channel, figures)
 		}
 	}
 	out := make([]ChannelFigures, 0, len(totals))
@@ -121,10 +114,7 @@ func deliveryByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[message
 			figures.Captured = row.Sent
 			figures.Delivered = 0
 		}
-		total := out[origin]
-		total.Channel = row.Channel
-		total.add(figures)
-		out[origin] = total
+		addFigures(out, origin, figures)
 	}
 	return out, nil
 }
@@ -179,23 +169,21 @@ func engagementByOrigin(ctx context.Context, s *ent.Scoped, id int64) (map[messa
 			figures.Opens = row.Count
 		}
 		origin := messageOriginOf(figures.Channel, row.VersionID, row.StepID)
-		total := out[origin]
-		total.Channel = figures.Channel
-		total.add(figures)
-		out[origin] = total
+		addFigures(out, origin, figures)
 	}
 	return out, nil
 }
 
 func messageOriginOf(channel channels.Channel, versionID *int64, stepID *automationstep.ID) messageOrigin {
-	origin := messageOrigin{channel: channel}
-	if versionID != nil {
-		origin.versionStep.VersionID = *versionID
-	}
-	if stepID != nil {
-		origin.versionStep.StepID = *stepID
-	}
-	return origin
+	return messageOrigin{channel: channel, versionStep: automationstep.VersionStep{VersionID: lo.FromPtr(versionID), StepID: lo.FromPtr(stepID)}}
+}
+
+// addFigures adds counts to the figures held under key, which are of the Channel of counts.
+func addFigures[K comparable](held map[K]ChannelFigures, key K, counts ChannelFigures) {
+	figures := held[key]
+	figures.Channel = counts.Channel
+	figures.add(counts)
+	held[key] = figures
 }
 
 func coalesceColumns(first, fallback string) sql.Querier {

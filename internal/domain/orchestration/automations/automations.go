@@ -323,6 +323,14 @@ func messageTests(c conditiontree.Branch) []automationstep.AwaitedMessage {
 	})
 }
 
+// awaitedTests are the tests of the awaited Event a Condition holds, as stepcheck.AwaitedTests
+// reads them.
+func awaitedTests(g conditiontree.Group) []stepcheck.AwaitedReference {
+	return lo.Map(condition.AwaitedReferences(g), func(r condition.AwaitedReference, _ int) stepcheck.AwaitedReference {
+		return stepcheck.AwaitedReference(r)
+	})
+}
+
 // NeedsUnknownPath reports whether a Branch whose listed paths hold these Conditions needs an
 // unknown path (ADR 0124): it does when one of them can be unknown for a Contact
 // (condition.CanBeUnknown: an engagement count, ADR 0123, or a test of the Enrollment's own message,
@@ -369,6 +377,18 @@ func (s SendStep) Content() (outboundmessages.Content, error) {
 	default:
 		return nil, fmt.Errorf("automations: step type %q has no message content", s.Step.Kind())
 	}
+}
+
+// sendRoute is what the Send route of a send step depends on: a step has no From of its own, so its
+// Channel and the Integration it names, 0 for the Channel's default, which no row has.
+type sendRoute struct {
+	ch          channels.Channel
+	integration int64
+}
+
+// route is the Send route of the step.
+func (s SendStep) route() sendRoute {
+	return sendRoute{ch: s.Channel(), integration: lo.FromPtr(s.Step.Integration())}
 }
 
 // sendSteps are the send steps of the version, in step order.
@@ -1068,15 +1088,13 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 		}
 	}
 	if e.exits != nil {
-		for i, exit := range def.exits {
-			if err := v.m.checks.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
-				return definition{}, err
-			}
+		if err := v.m.checks.checkExits(ctx, ts, def.exits); err != nil {
+			return definition{}, err
 		}
 		def.exits = normalizeExits(def.exits)
 	}
-	if e.goal.Changes() && def.goal != nil {
-		if err := v.m.checks.checkNamed(ctx, ts, *def.goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
+	if e.goal.Changes() {
+		if err := v.m.checks.checkGoal(ctx, ts, def.goal); err != nil {
 			return definition{}, err
 		}
 	}
@@ -1177,18 +1195,10 @@ func enrollTargets(steps automationstep.Path) map[int64]*automationstep.Step {
 // refuses its Archive (ADR 0125). A draft enrolls nobody until it is published, and an inactive
 // Automation enrolls nobody, so neither holds it. It reads under the Workspace lock, as the Rules are.
 func automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
-	active, err := l.Automation().Query().
-		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion()).
-		WithLiveVersion().
+	return l.Automation().Query().
+		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersionWith(versionEnrollsInto(automationID))).
 		Order(ent.Asc(automation.FieldID)).
 		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return lo.Filter(active, func(a *ent.Automation, _ int) bool {
-		_, names := enrollTargets(a.LiveVersion().Steps)[automationID]
-		return names
-	}), nil
 }
 
 // mergeSteps renders the email steps an edit writes over the stored ones (build: a step written
@@ -1216,7 +1226,7 @@ func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored
 	if err := refuseRule(stepcheck.Messages(steps, messageTests)); err != nil {
 		return automationstep.Path{}, err
 	}
-	if err := checkAwaitedTests(steps); err != nil {
+	if err := refuseRule(stepcheck.AwaitedTests(steps, awaitedTests, condition.HTTPNames)); err != nil {
 		return automationstep.Path{}, err
 	}
 	if err := v.m.checks.checkBranches(ctx, ts, steps); err != nil {
@@ -1283,6 +1293,25 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 		return m.checks.checkDate(ctx, s, t.Date)
 	}
 	return nil
+}
+
+// checkExits refuses an exit event whose filter's catalogue references do not hold, naming it by
+// its place in exits.
+func (m *DefinitionChecks) checkExits(ctx context.Context, s *ent.Scoped, exits []eventmatcher.Matcher) error {
+	for i, exit := range exits {
+		if err := m.checkNamed(ctx, s, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// checkGoal is checkExits for the goal event, nil for none.
+func (m *DefinitionChecks) checkGoal(ctx context.Context, s *ent.Scoped, goal *eventmatcher.Matcher) error {
+	if goal == nil {
+		return nil
+	}
+	return m.checkNamed(ctx, s, *goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent))
 }
 
 // ExitsOf is the version's exit events, the Event matchers that end an Enrollment on it early;
@@ -1399,15 +1428,11 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 	if err := v.m.checkTrigger(ctx, ts, TriggerOf(version)); err != nil {
 		return err
 	}
-	for i, exit := range version.Exits {
-		if err := v.m.checks.checkNamed(ctx, ts, exit, "", refuseFilter(ErrInvalidExitEvent, fieldpath.Index(fieldname.ExitEvents, i))); err != nil {
-			return err
-		}
+	if err := v.m.checks.checkExits(ctx, ts, version.Exits); err != nil {
+		return err
 	}
-	if version.Goal != nil {
-		if err := v.m.checks.checkNamed(ctx, ts, *version.Goal, "", refuseFilter(ErrInvalidGoalEvent, fieldname.GoalEvent)); err != nil {
-			return err
-		}
+	if err := v.m.checks.checkGoal(ctx, ts, version.Goal); err != nil {
+		return err
 	}
 	for st, wait := range automationstep.WaitsForEvents(version.Steps) {
 		if err := validateWaitForEvent(st, *wait); err != nil {
@@ -1448,14 +1473,10 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 			return refuse(&st.Step, err.Error())
 		}
 	}
-	type routeKey struct {
-		ch          channels.Channel
-		integration int64
-	}
-	asked := map[routeKey]bool{}
+	asked := map[sendRoute]bool{}
 	for i := range sends {
 		st := &sends[i]
-		key := routeKey{st.Channel(), lo.FromPtr(st.Step.Integration())}
+		key := st.route()
 		if asked[key] {
 			continue
 		}
@@ -1605,33 +1626,6 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 		WorkspaceID: s.WorkspaceID(), AutomationID: version.AutomationID, WasActive: wasActive,
 		UserID: userID, OccurredAt: now,
 	})
-}
-
-// activeSendersQuery is the Workspace's active, kept Automations that have a live version. The
-// Needs attention read takes all of them; the Automation list narrows the query to its page.
-func activeSendersQuery(s *ent.Scoped) *ent.AutomationQuery {
-	return s.Automation().Query().
-		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersion())
-}
-
-// activeSenders returns the Automations of q whose live version has a send step, each with its live
-// version loaded, in id order: the ones that send through a Send route whenever a run reaches such
-// a step. A draft sends nothing until it is published.
-func (m *Module) activeSenders(ctx context.Context, q *ent.AutomationQuery) ([]*ent.Automation, error) {
-	active, err := q.
-		WithLiveVersion().
-		Order(ent.Asc(automation.FieldID)).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	senders := active[:0]
-	for _, a := range active {
-		if len(sendSteps(a.LiveVersion())) > 0 {
-			senders = append(senders, a)
-		}
-	}
-	return senders, nil
 }
 
 // Archivable refuses to archive an Automation while it is Live use (ADR 0099): an active Rule

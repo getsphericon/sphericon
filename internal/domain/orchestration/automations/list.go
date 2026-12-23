@@ -147,12 +147,24 @@ func publishedVersions() predicate.AutomationVersion {
 	return automationversion.PublicationStateIn(definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded)
 }
 
-func versionHasEmailStep(s *sql.Selector) {
-	// raw sql: ent has no SQL/JSON path predicate; the path is a bound argument.
-	s.Where(sql.P(func(b *sql.Builder) {
-		b.WriteString("jsonb_path_exists(").Ident(s.C(automationversion.FieldSteps)).
-			WriteString(", ").Arg(emailStep).WriteString("::jsonpath)")
-	}))
+var versionHasEmailStep = versionStepsMatch(emailStep)
+
+// versionEnrollsInto is the predicate of a version with an Enroll step naming the Automation id, in
+// any of its paths, as emailStep finds the email steps.
+func versionEnrollsInto(id int64) predicate.AutomationVersion {
+	return versionStepsMatch(fmt.Sprintf(`$.** ? (@.type == "enroll" && @.automationId == %d)`, id))
+}
+
+// versionStepsMatch is the predicate of a version whose Steps document holds what the SQL/JSON path
+// finds.
+func versionStepsMatch(path string) predicate.AutomationVersion {
+	return func(s *sql.Selector) {
+		// raw sql: ent has no SQL/JSON path predicate; the path is a bound argument.
+		s.Where(sql.P(func(b *sql.Builder) {
+			b.WriteString("jsonb_path_exists(").Ident(s.C(automationversion.FieldSteps)).
+				WriteString(", ").Arg(path).WriteString("::jsonpath)")
+		}))
+	}
 }
 
 // KeptEmailSender reports whether the Workspace has an unarchived Automation of the id that

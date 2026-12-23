@@ -64,22 +64,12 @@ func guardedActions(c *ent.Unscoped, id int64) secrets.Guarded[[]ruleaction.Acti
 		// back the secrets it read: the write takes the lock or leaves the version to the next run,
 		// and under it lands only while the Rule has the revision read.
 		Write: func(ctx context.Context, actions []ruleaction.Action, revision int64) (bool, error) {
-			tx, err := c.Tx(ctx)
-			if err != nil {
-				return false, err
-			}
-			defer func() { _ = tx.Rollback() }()
-			u := c.InTx(tx)
-			if took, err := events.TryLockWorkspace(ctx, u, workspace); err != nil || !took {
-				return false, err
-			}
-			if held, err := u.Rule.Query().Where(rule.ID(owner), rule.Revision(revision)).Exist(ctx); err != nil || !held {
-				return false, err
-			}
-			if err := u.RuleVersion.UpdateOneID(id).SetActions(actions).Exec(ctx); err != nil {
-				return false, err
-			}
-			return true, tx.Commit()
+			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *ent.Unscoped) (bool, error) {
+				if held, err := u.Rule.Query().Where(rule.ID(owner), rule.Revision(revision)).Exist(ctx); err != nil || !held {
+					return false, err
+				}
+				return true, u.RuleVersion.UpdateOneID(id).SetActions(actions).Exec(ctx)
+			})
 		},
 	}
 }

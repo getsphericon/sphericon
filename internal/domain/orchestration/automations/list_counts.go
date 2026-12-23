@@ -7,7 +7,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -47,7 +46,7 @@ func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
-	holds, err := m.holdsOf(ctx, s, ids)
+	holds, err := m.holdsOf(ctx, s, live)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
 	}
@@ -56,18 +55,16 @@ func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 	}), nil
 }
 
-// holdsOf reads what holds the sends of the Automations of ids, keyed by id: Needs attention's read
-// (the same unsendable), narrowed to them, so the list and the report cannot disagree. Only an
-// active, kept Automation has one.
-func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*holdreason.Reason, error) {
-	if len(ids) == 0 {
+// holdsOf reads what holds the sends of the Automations as, each with its live version loaded, keyed
+// by id: Needs attention's read (the same unsendable), over them, so the list and the report cannot
+// disagree. Only an active, kept Automation has one, and the Workspace is read only when one of them
+// sends.
+func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]*holdreason.Reason, error) {
+	senders := lo.Filter(as, func(a *ent.Automation, _ int) bool { return active(a) && len(sendSteps(a.LiveVersion())) > 0 })
+	if len(senders) == 0 {
 		return map[int64]*holdreason.Reason{}, nil
 	}
 	ws, err := s.Workspace(ctx)
-	if err != nil {
-		return nil, err
-	}
-	senders, err := m.activeSenders(ctx, activeSendersQuery(s).Where(automation.IDIn(ids...)))
 	if err != nil {
 		return nil, err
 	}

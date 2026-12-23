@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"maps"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -80,15 +82,49 @@ func (m *Module) EmailFrom(ctx context.Context, s *ent.Scoped, integrationID *in
 // and an Automation's email step are linted by it; a message that cannot render is the report's
 // Error.
 func (m *Module) LintEmail(ctx context.Context, s *ent.Scoped, content EmailContent, integrationID *int64) (emailrender.Report, error) {
-	from, err := m.EmailFrom(ctx, s, integrationID, content.FromEmail)
-	if err != nil {
-		return emailrender.Report{}, err
+	return m.EmailLinter(s).Lint(ctx, content, integrationID)
+}
+
+// EmailLinter lints several emails of one Workspace as LintEmail lints one: it reads the Brand kit
+// once, and the sender once per Integration and From address. It serves one operation.
+type EmailLinter struct {
+	m      *Module
+	s      *ent.Scoped
+	kit    *brandkits.Kit
+	fromOf map[senderChoice]emailaddress.Address
+}
+
+// senderChoice is what EmailFrom answers by: the Integration named, 0 for the default, which no row
+// has, and the message's own From.
+type senderChoice struct {
+	integration int64
+	own         emailaddress.Address
+}
+
+// EmailLinter returns a linter of the emails of the scope s.
+func (m *Module) EmailLinter(s *ent.Scoped) *EmailLinter {
+	return &EmailLinter{m: m, s: s, fromOf: map[senderChoice]emailaddress.Address{}}
+}
+
+// Lint is LintEmail of content through the Integration integrationID names.
+func (l *EmailLinter) Lint(ctx context.Context, content EmailContent, integrationID *int64) (emailrender.Report, error) {
+	choice := senderChoice{integration: lo.FromPtr(integrationID), own: content.FromEmail}
+	from, read := l.fromOf[choice]
+	if !read {
+		var err error
+		if from, err = l.m.EmailFrom(ctx, l.s, integrationID, content.FromEmail); err != nil {
+			return emailrender.Report{}, err
+		}
+		l.fromOf[choice] = from
 	}
-	kit, err := brandkits.New().Get(ctx, s)
-	if err != nil {
-		return emailrender.Report{}, err
+	if l.kit == nil {
+		kit, err := brandkits.New().Get(ctx, l.s)
+		if err != nil {
+			return emailrender.Report{}, err
+		}
+		l.kit = &kit
 	}
-	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: kit.Brand()}), nil
+	return emailrender.Lint(emailrender.Message{Subject: content.Subject, Body: content.Body, From: from, Brand: l.kit.Brand()}), nil
 }
 
 // emailChannel is email's part of the Outbound send: the renderer that supplies the footer a body lacks,

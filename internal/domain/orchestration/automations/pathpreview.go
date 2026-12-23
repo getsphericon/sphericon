@@ -122,7 +122,7 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 		return PathPreviewResult{}, err
 	}
 	out := PathPreviewResult{KeyValue: key}
-	round := ordinal
+	var occurrence *datetrigger.StoredOccurrence
 	if v.TriggerDate != nil {
 		next, err := previewOccurrence(*v.TriggerDate, calendar, now)
 		if err != nil {
@@ -130,20 +130,18 @@ func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID in
 		}
 		if next != nil {
 			out.NextOccurrence = &next.At
-			if yearly, ok := v.TriggerDate.Occurrence(next.Year).(datetrigger.Yearly); ok {
-				round = yearly.Year
-			}
+			occurrence = new(datetrigger.Stored(v.TriggerDate.Occurrence(next.Year)))
 		}
 		props = nil
 	}
 	run := ent.AutomationRun{
 		ContactID: c.ID, AutomationID: a.ID, VersionID: v.ID, Ordinal: ordinal,
-		EventProperties: props, EventAction: new(v.TriggerAction), KeyValue: out.KeyValue,
+		EventProperties: props, EventAction: new(v.TriggerAction), KeyValue: out.KeyValue, Occurrence: occurrence,
 	}
 	walk := previewWalk{
 		counts: outboundmessages.PreviewCounts{},
 		input:  in, automation: a, contact: c, calendar: calendar, run: &run, version: v.Version,
-		round: round, at: now, kept: outboundmessages.Kept{HTTP: map[string]outboundmessages.KeptResponse{}},
+		at: now, kept: outboundmessages.Kept{HTTP: map[string]outboundmessages.KeptResponse{}},
 		http: map[string]map[string]any{}, messages: map[automationstep.ID]condition.SentMessage{},
 		projected: condition.ProjectedContact{Tags: map[string]bool{}},
 	}
@@ -174,7 +172,6 @@ type previewWalk struct {
 	calendar   automationstep.Contact
 	run        *ent.AutomationRun
 	version    int
-	round      int
 	at         time.Time
 	kept       outboundmessages.Kept
 	http       map[string]map[string]any
@@ -208,7 +205,7 @@ func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWa
 		taken := chosen(p, truths)
 		out.PathID, out.BranchOutcomes = &taken.id, branchOutcomes(taken.outcomes)
 	case automationstep.Split:
-		out.PathID = new(p.At(automationstep.Draw(walk.contact.ID, st.ID, walk.round)))
+		out.PathID = new(p.At(automationstep.Draw(walk.contact.ID, st.ID, splitRound(walk.run))))
 	case automationstep.WaitForEvent:
 		out.PathID = arrival.DecidedPath(due)
 		if out.PathID == nil {

@@ -3,7 +3,7 @@ package automations
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
 // TimelineStep is the record of a reached Step, without any of the data its Branch tested.
@@ -114,9 +115,5 @@ func branchOutcomes(outcomes map[automationstep.ID]conditiontree.Truth) map[stri
 	if outcomes == nil {
 		return nil
 	}
-	out := make(map[string]conditiontree.Truth, len(outcomes))
-	for id, truth := range outcomes {
-		out[id.String()] = truth
-	}
-	return out
+	return lo.MapKeys(outcomes, func(_ conditiontree.Truth, id automationstep.ID) string { return id.String() })
 }

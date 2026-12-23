@@ -2,7 +2,6 @@ package automations
 
 import (
 	"context"
-	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -13,13 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // The kept Events (ADR 0136) and responses (ADR 0161): a Wait for event that took `arrived` on an
@@ -185,117 +180,6 @@ func keptFor(ctx context.Context, s *ent.Scoped, runID int64, index *automations
 		}
 	}
 	return out, nil
-}
-
-// checkAwaitedTests refuses, naming the Step, a Branch path's or a Wait for event's Condition with a
-// test of the awaited Event that names no Wait for event that can come before the Step holding it
-// (ADR 0136), by the rule a Branch's test of an earlier message follows (automationstep.Before): a
-// later one, the Wait for event itself, one of a path the Enrollment did not take, or none of the
-// version, whose test would always fail. So is one that names a Wait for event on an open or a
-// click, which keeps no copy for it to test, and a Branch path's test of an HTTP step's response
-// that names no HTTP step that can come before the Branch (ADR 0161).
-func checkAwaitedTests(steps automationstep.Path) error {
-	for _, st := range automationstep.All(steps) {
-		switch p := st.Payload.(type) {
-		case automationstep.Branch:
-			for i, path := range p.Paths {
-				at := stepcheck.PathField(i, fieldname.Condition)
-				if field, why := awaitedProblem(steps, st.ID, path.Condition.Group, "the branch"); why != "" {
-					return refuseAt(st, validation.Nested(at, field), fmt.Sprintf("path %d: %s", i+1, why))
-				}
-				if why := responseProblem(steps, st.ID, path.Condition.Group); why != "" {
-					return refuseAt(st, at, fmt.Sprintf("path %d: %s", i+1, why))
-				}
-			}
-		case automationstep.SetField:
-			if p.Value.Kind != ruleaction.Property {
-				continue
-			}
-			switch p.Value.Source {
-			case conditiontree.SourceAwaited:
-				if why := awaitedNameProblem(awaitedStepsBefore(steps, st.ID), p.Value.Name, "the awaited event the set field step copies from", "it"); why != "" {
-					return refuse(st, why)
-				}
-			case conditiontree.SourceHttp:
-				if !httpBefore(steps, st.ID, p.Value.Name) {
-					return refuse(st, fmt.Sprintf("the set field step copies from %q, which is no http step before it", p.Value.Name))
-				}
-			case conditiontree.SourceTrigger:
-			}
-		case automationstep.WaitForEvent:
-			cond := p.Condition()
-			if cond == nil {
-				continue
-			}
-			if field, why := awaitedProblem(steps, st.ID, cond.Group, "it"); why != "" {
-				at := validation.Nested(fieldname.Awaits, fieldname.Condition)
-				return refuseAt(st, validation.Nested(at, field), "the condition: "+why)
-			}
-		}
-	}
-	return nil
-}
-
-// awaitedProblem is why the first test of the awaited Event in g that cannot read a copy, at the
-// Step at in steps (named before in the refusal), cannot: the name it reads is held by no Wait for
-// event that can come before the Step, or by one on an open or a click, which keeps none; "" when
-// every test can.
-func awaitedProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group, before string) (field, why string) {
-	refs := condition.AwaitedReferences(g)
-	if len(refs) == 0 {
-		return "", ""
-	}
-	keeps := awaitedStepsBefore(steps, at)
-	for _, ref := range refs {
-		if why := awaitedNameProblem(keeps, ref.Name, "the awaited event test", before); why != "" {
-			return ref.Field, why
-		}
-	}
-	return "", ""
-}
-
-// awaitedStepsBefore records which earlier waits keep a copy when they arrive.
-func awaitedStepsBefore(steps automationstep.Path, at automationstep.ID) map[string]bool {
-	keeps := map[string]bool{}
-	for _, st := range automationstep.Before(steps, at) {
-		if w, ok := st.Payload.(automationstep.WaitForEvent); ok {
-			_, onMessage := w.Message()
-			keeps[w.Name] = !onMessage
-		}
-	}
-	return keeps
-}
-
-// awaitedNameProblem is the refusal of a reference to a wait that cannot supply a copy.
-func awaitedNameProblem(keeps map[string]bool, name, what, before string) string {
-	onEvent, found := keeps[name]
-	switch {
-	case !found:
-		return fmt.Sprintf("%s names %q, which is no wait for event before %s", what, name, before)
-	case !onEvent:
-		return fmt.Sprintf("%s names %q, a wait for an open or a click, which keeps no event", what, name)
-	}
-	return ""
-}
-
-// httpBefore reports whether an HTTP step named name can come before the Step at in steps.
-func httpBefore(steps automationstep.Path, at automationstep.ID, name string) bool {
-	return lo.ContainsBy(automationstep.Before(steps, at), func(st *automationstep.Step) bool {
-		h, ok := st.Payload.(automationstep.HTTP)
-		return ok && h.Name == name
-	})
-}
-
-// responseProblem is why the first test of an HTTP step's response in g, a Condition of the Branch
-// at in steps, cannot read one: the name it reads is held by no HTTP step that can come before the
-// Branch (ADR 0161); "" when every test can.
-func responseProblem(steps automationstep.Path, at automationstep.ID, g conditiontree.Group) string {
-	for _, name := range condition.HTTPNames(g) {
-		if !httpBefore(steps, at, name) {
-			return fmt.Sprintf("the http response test names %q, which is no http step before the branch", name)
-		}
-	}
-	return ""
 }
 
 // ForgetKept clears every copy a Wait for event kept of one of the Events of eventIDs (ADR 0136):
