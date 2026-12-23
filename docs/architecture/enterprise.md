@@ -32,7 +32,7 @@ Enterprise job runner's `Extension`. In tests no River runtime works the queue, 
 **Audit capture in the scoped client (ADR 0022):** an `*ent.Scoped` carries its actor
 (`s.As(actor, opener)`, set at the construction points: `Accounts.Scope` user,
 `HandleBearerAuth` api_token, collect/SES/consent/bootstrap `events.Ingest`; `bus.Act` for
-system). An entity opts in with `schema.Audited{Action, NameField}` (fields: `schema.Sensitive{}`);
+system). An entity opts in with `schema.Audited{Action, NameField}` (fields: `.Sensitive()` or `schema.Sensitive{}`);
 its generated wrappers then run in their own transaction, or join the one the scope is bound
 to (`WithinScopedTx` keeps the actor), and publish the entry. Ingest and actor-less scopes take
 the plain path. Upserts of an audited entity must be `DoNothing`. Add the annotation, nothing

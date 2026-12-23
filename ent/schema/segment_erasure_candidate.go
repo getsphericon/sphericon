@@ -23,7 +23,6 @@ func (SegmentErasureCandidate) Mixin() []ent.Mixin {
 
 func (SegmentErasureCandidate) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("segment_erasure_id").Immutable(),
 		field.Int64("candidate_id").Immutable().Annotations(NoKey{Reason: "A Contact erased elsewhere still counts as a kept candidate."}),
 	}

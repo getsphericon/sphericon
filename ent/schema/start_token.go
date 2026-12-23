@@ -26,7 +26,6 @@ func (StartToken) Mixin() []ent.Mixin {
 
 func (StartToken) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("integration_id").
 			Immutable(),
 		// Exactly one of the two owners.

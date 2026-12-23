@@ -44,7 +44,6 @@ func (SendingWindow) Mixin() []ent.Mixin {
 func (SendingWindow) Fields() []ent.Field {
 	fields := make([]ent.Field, 0, 3+2*len(SendingWindowDays))
 	fields = append(fields,
-		field.Int64("id").Immutable(),
 		// The Channel the window holds.
 		field.Enum("channel").
 			GoType(channels.Channel("")).

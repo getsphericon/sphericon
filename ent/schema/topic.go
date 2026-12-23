@@ -28,7 +28,6 @@ func (Topic) Mixin() []ent.Mixin {
 
 func (Topic) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 	}

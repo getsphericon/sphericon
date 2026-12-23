@@ -79,12 +79,9 @@ func (m AuthorMixin) object() string {
 	return reflect.TypeOf(m.Of).In(0).Name()
 }
 
-// AuthorObjectColumn is the column of an author table that names its object: broadcast_id.
-func AuthorObjectColumn(object string) string { return authortable.ObjectColumn(object) }
-
 func (m AuthorMixin) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64(AuthorObjectColumn(m.object())).
+		field.Int64(authortable.ObjectColumn(m.object())).
 			Immutable(),
 		field.Enum(AuthorKindColumn).
 			GoType(authorkind.Kind("")).
@@ -125,7 +122,7 @@ func (m AuthorMixin) Edges() []ent.Edge {
 	object := m.object()
 	return []ent.Edge{
 		edge.To(authortable.Table(object), m.Of).
-			Field(AuthorObjectColumn(object)).
+			Field(authortable.ObjectColumn(object)).
 			Unique().
 			Required().
 			Immutable().
@@ -142,7 +139,7 @@ func (m AuthorMixin) Edges() []ent.Edge {
 }
 
 func (m AuthorMixin) Indexes() []ent.Index {
-	object := AuthorObjectColumn(m.object())
+	object := authortable.ObjectColumn(m.object())
 	return []ent.Index{
 		// One unapproved row per distinct author (the object, the kind, the User and the token, a
 		// null one value): the scoped client's recording upserts on it.

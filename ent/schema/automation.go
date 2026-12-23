@@ -36,7 +36,6 @@ func (Automation) Mixin() []ent.Mixin {
 
 func (Automation) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			NotEmpty(),
 		// The Topic the Automation belongs to (ADR 0276), or nil for none. It belongs to the

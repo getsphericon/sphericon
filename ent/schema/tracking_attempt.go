@@ -20,7 +20,6 @@ func (TrackingAttempt) Mixin() []ent.Mixin {
 
 func (TrackingAttempt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("contact_id").Optional().Nillable(),
 		field.String("request_id").Immutable(),
 		field.String("source").Immutable(),

@@ -28,7 +28,6 @@ func (StaffMember) Mixin() []ent.Mixin {
 
 func (StaffMember) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// Lower-cased, trimmed login address. A Staff member who is also a customer keeps
 		// a User row under the same address: the two tables never meet.
 		field.String("email").

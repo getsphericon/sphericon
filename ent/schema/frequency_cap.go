@@ -30,7 +30,6 @@ func (FrequencyCap) Mixin() []ent.Mixin {
 
 func (FrequencyCap) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The Channel the cap counts on.
 		field.Enum("channel").
 			GoType(channels.Channel("")).

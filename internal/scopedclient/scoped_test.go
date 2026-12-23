@@ -9,18 +9,15 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -196,61 +193,54 @@ func TestScopedUpsert(t *testing.T) {
 	})
 
 	t.Run("update new values on the unique key", func(t *testing.T) {
-		// A Contact with an email moves the Usage peak, so the upsert runs in a bus transaction, as
-		// the contacts module's does.
-		var id int64
-		err := env.Bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-			var err error
-			// test writes: the scoped upsert updating new values on the unique key is the subject
-			id, err = tx.Scoped(acme).Contact().Create().SetSource(contactsource.Manual).SetEmail(fixtures.ContactAliceEmail).SetFirstName("Alicia").
-				OnConflictColumns(contact.FieldEmail, contact.FieldWorkspaceID).
-				Update(func(u *ent.ContactScopedUpsert) { u.UpdateFirstName() }).
-				ID(ctx)
-			return err
-		})
+		vip, err := acmeScope.Tag().Get(ctx, fixtures.TagVipID)
 		require.NoError(t, err)
-		assert.Equal(t, int64(fixtures.ContactAliceID), id)
-		got, err := acmeScope.Contact().Get(ctx, id)
+		// test writes: the scoped upsert updating new values on the unique key is the subject
+		id, err := acmeScope.Tag().Create().SetName("Very important").SetNameKey(vip.NameKey).
+			OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).
+			Update(func(u *ent.TagScopedUpsert) { u.UpdateName() }).
+			ID(ctx)
 		require.NoError(t, err)
-		require.NotNil(t, got.FirstName)
-		assert.Equal(t, "Alicia", *got.FirstName)
+		assert.Equal(t, int64(fixtures.TagVipID), id)
+		got, err := acmeScope.Tag().Get(ctx, id)
+		require.NoError(t, err)
+		assert.Equal(t, "Very important", got.Name)
 	})
 
 	t.Run("a foreign reference is refused", func(t *testing.T) {
 		err := inAcme(ctx, env, func(s *ent.Scoped) error {
 			// test writes: the scoped upsert refusing a foreign reference is the subject
-			return s.Broadcast().Create().
-				SetName("upsert").
-				SetChannel(channels.Email).
-				SetSendState(sendstate.Draft).
-				SetLinkPreview(true).
-				SetLinkTracking(true).
-				SetSegmentID(fixtures.SegmentGlobexID).
-				OnConflictColumns(broadcast.FieldID).
+			return s.BroadcastRecipient().Create().
+				SetBroadcastID(fixtures.BroadcastDraftID).
+				SetContactID(fixtures.ContactGlobexID).
+				OnConflictColumns(broadcastrecipient.FieldWorkspaceID, broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldContactID).
 				Ignore().
 				Exec(ctx)
 		})
 		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
-		assert.ErrorContains(t, err, "segment: Segment")
+		assert.ErrorContains(t, err, "contact: Contact")
 	})
 
 	t.Run("a conflicting row of another Workspace is not updated", func(t *testing.T) {
-		// api_tokens.prefix is unique across Workspaces, so this conflicts with Globex's row.
+		// invitations.token_hash is unique across Workspaces, so this conflicts with Globex's row.
+		foreign, err := env.Unscoped.Invitation.Get(ctx, fixtures.InvitationGlobexID)
+		require.NoError(t, err)
 		// test writes: the scoped upsert leaving the conflicting row of another Workspace alone is the subject
-		err := acmeScope.APIToken().Create().
-			SetName("hijack").
-			SetPrefix(fixtures.TokenGlobexPrefix).
-			SetSecretHash("x").
-			SetAPIVersion(apiversion.Current).
-			OnConflictColumns(apitoken.FieldPrefix).
+		err = acmeScope.Invitation().Create().
+			SetEmail("hijack@example.com").
+			SetRole(memberrole.InvitedAdmin).
+			SetTokenHash(foreign.TokenHash).
+			SetExpiresAt(time.Now()).
+			OnConflictColumns(invitation.FieldTokenHash).
 			UpdateNewValues().
 			Exec(ctx)
 		// Whether the database reports the unmatched row as an error is its business;
 		// the foreign row must be exactly as it was.
 		_ = err
-		got, err := env.Unscoped.APIToken.Get(ctx, fixtures.TokenGlobexID)
+		got, err := env.Unscoped.Invitation.Get(ctx, fixtures.InvitationGlobexID)
 		require.NoError(t, err)
-		assert.Equal(t, fixtures.TokenGlobexName, got.Name)
+		assert.Equal(t, foreign.Email, got.Email)
+		assert.Equal(t, foreign.Role, got.Role)
 		assert.Equal(t, globex, got.WorkspaceID)
 	})
 }

@@ -23,7 +23,6 @@ func (PrivateRelayRange) Annotations() []schema.Annotation {
 
 func (PrivateRelayRange) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The range in CIDR notation, IPv4 or IPv6, in its masked form.
 		field.String("cidr").
 			NotEmpty().

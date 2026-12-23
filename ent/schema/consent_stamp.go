@@ -39,7 +39,6 @@ func (ConsentStamp) Mixin() []ent.Mixin {
 
 func (ConsentStamp) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Enum("channel").
 			GoType(channels.Channel("")).
 			Immutable(),

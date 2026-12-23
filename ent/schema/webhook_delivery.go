@@ -31,7 +31,6 @@ func (WebhookDelivery) Mixin() []ent.Mixin {
 
 func (WebhookDelivery) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("webhook_endpoint_id").Immutable(),
 		// The Contact the event concerns; null for an event about none.
 		field.Int64("contact_id").Optional().Nillable().Immutable(),

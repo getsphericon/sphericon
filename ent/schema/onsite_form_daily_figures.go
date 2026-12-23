@@ -24,7 +24,6 @@ func (OnsiteFormDailyFigures) Mixin() []ent.Mixin {
 
 func (OnsiteFormDailyFigures) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The version's On-site form, copied for the report across versions.
 		field.Int64("onsite_form_id").Immutable(),
 		field.Int64("version_id").Immutable(),

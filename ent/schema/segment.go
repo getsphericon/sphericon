@@ -50,7 +50,6 @@ func (Segment) Edges() []ent.Edge {
 
 func (Segment) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).
 			Annotations(Authored{}).
 			NotEmpty(),

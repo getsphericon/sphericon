@@ -28,7 +28,6 @@ func (JoinLink) Mixin() []ent.Mixin {
 
 func (JoinLink) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The raw token, sealed under the Encryption key so the invite dialog and the Access tab show
 		// the link again.
 		field.String("token_encrypted").

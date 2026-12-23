@@ -27,7 +27,6 @@ func (EmailChangeRecovery) Mixin() []ent.Mixin {
 
 func (EmailChangeRecovery) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The Notice may wait in the queue. Its lifetime begins when the link is issued.
 		field.Time("expires_at").Optional().Nillable().Annotations(Attribute("mail delivery sets the signed link deadline")),
 		field.Int64("user_id").

@@ -26,7 +26,6 @@ func (Connection) Mixin() []ent.Mixin {
 
 func (Connection) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String(NameColumn).NotEmpty(),
 		field.String("provider_id").GoType(providers.ID("")).NotEmpty().Immutable(),
 		field.Int32("settings_version").Positive(),
@@ -55,11 +54,11 @@ func (Connection) Fields() []ent.Field {
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("provider_account_id").Optional().Immutable().
 			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),
-		field.String("reception_key").Optional().Sensitive().Annotations(Sensitive{}),
-		field.String("reception_verification_encrypted").Optional().Sensitive().Annotations(Sensitive{}),
+		field.String("reception_key").Optional().Sensitive(),
+		field.String("reception_verification_encrypted").Optional().Sensitive(),
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
-		field.String("authorization_encrypted").Sensitive().Annotations(Sensitive{}),
+		field.String("authorization_encrypted").Sensitive(),
 		// Names the change of the OAuth grant in flight, so that only its own answer is recorded;
 		// unset once answered.
 		field.String("grant_operation").Optional().Sensitive(),

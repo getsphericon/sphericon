@@ -34,7 +34,6 @@ func (Visitor) Mixin() []ent.Mixin {
 
 func (Visitor) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("visitor_id").
 			NotEmpty(),
 		// The Event source whose anonymousId this Visitor is (ADR 0236); null for the tracker's

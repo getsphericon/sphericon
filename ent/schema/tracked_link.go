@@ -33,7 +33,6 @@ func (TrackedLink) Mixin() []ent.Mixin {
 
 func (TrackedLink) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// Nil on a Test send's link.
 		field.Int64("outbound_message_id").
 			Optional().

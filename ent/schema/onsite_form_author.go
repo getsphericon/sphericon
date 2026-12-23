@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // OnsiteFormAuthor is an Author of an On-site form (ADR 0132, GLOSSARY: Author): who wrote a change to its draft
@@ -21,10 +20,4 @@ func (OnsiteFormAuthor) Annotations() []schema.Annotation {
 
 func (OnsiteFormAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "onsite_form_authors"}, AuthorMixin{Of: OnsiteForm.Type}}
-}
-
-func (OnsiteFormAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

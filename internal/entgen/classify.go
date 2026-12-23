@@ -183,7 +183,7 @@ func (c *checker) fieldAnnotations(n *gen.Type, f *gen.Field) *fieldAnnotations 
 	}
 	_, a.givenUp = f.Annotations[schema.GivenUpOnDiscard{}.Name()]
 	_, a.authored = f.Annotations[schema.Authored{}.Name()]
-	_, a.sensitive = f.Annotations[schema.Sensitive{}.Name()]
+	a.sensitive = f.Sensitive() || f.Annotations[schema.Sensitive{}.Name()] != nil
 	_, a.derived = f.Annotations[schema.Derived{}.Name()]
 	return a
 }

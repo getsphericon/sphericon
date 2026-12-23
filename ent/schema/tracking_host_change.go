@@ -32,7 +32,6 @@ func (TrackingHostChange) Annotations() []schema.Annotation {
 
 func (TrackingHostChange) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The Workspace that held the host at this change.
 		field.Int64(WorkspaceColumn).
 			Immutable().

@@ -30,7 +30,6 @@ func (SegmentVersion) Mixin() []ent.Mixin {
 
 func (SegmentVersion) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("segment_id").Immutable(),
 		// The version's number within its Segment: 1, 2, 3.
 		field.Int64("number").Positive().Immutable(),

@@ -27,7 +27,6 @@ func (EventSourceIdentify) Mixin() []ent.Mixin {
 
 func (EventSourceIdentify) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("event_source_input_id").Immutable(),
 		// A fixed-size lookup key for an arbitrary platform message ID.
 		field.Bytes("message_id_hash").Immutable(),

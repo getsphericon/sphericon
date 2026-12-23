@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // AutomationAuthor is an Author of a Automation (ADR 0132, GLOSSARY: Author): who wrote a change to its draft
@@ -21,10 +20,4 @@ func (AutomationAuthor) Annotations() []schema.Annotation {
 
 func (AutomationAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "automation_authors"}, AuthorMixin{Of: Automation.Type}}
-}
-
-func (AutomationAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

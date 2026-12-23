@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 )
 
 // BroadcastAuthor is an Author of a Broadcast (ADR 0132, GLOSSARY: Author): who wrote a change to
@@ -21,10 +20,4 @@ func (BroadcastAuthor) Annotations() []schema.Annotation {
 
 func (BroadcastAuthor) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "broadcast_authors"}, AuthorMixin{Of: Broadcast.Type}}
-}
-
-func (BroadcastAuthor) Fields() []ent.Field {
-	return []ent.Field{
-		field.Int64("id").Immutable(),
-	}
 }

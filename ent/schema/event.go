@@ -33,7 +33,6 @@ func (Event) Mixin() []ent.Mixin {
 
 func (Event) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// source_id is the event's natural upstream id (its DedupKey), else its envelope id
 		// (ULID), written by Publish. Unique within a Workspace, so a redelivery finds its row
 		// and is not published again. Nillable: rows written outside the bus (fixtures)

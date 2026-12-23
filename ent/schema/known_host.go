@@ -34,7 +34,6 @@ func (KnownHost) Mixin() []ent.Mixin {
 
 func (KnownHost) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The host as contenthosts.Normalize writes it: lower case, ASCII, no port.
 		field.String("host").
 			NotEmpty().

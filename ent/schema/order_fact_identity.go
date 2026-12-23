@@ -22,7 +22,6 @@ func (OrderFactIdentity) Mixin() []ent.Mixin {
 
 func (OrderFactIdentity) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("identity_key").NotEmpty().Immutable(),
 		field.String("fingerprint").NotEmpty().Immutable(),
 		// The digest of the normalized lines of the accepted fact, empty when it sent no `products`;

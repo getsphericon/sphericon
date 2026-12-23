@@ -4,7 +4,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 )
 
@@ -21,10 +20,6 @@ func (InvitationIssue) Annotations() []schema.Annotation {
 
 func (InvitationIssue) Mixin() []ent.Mixin {
 	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "invitation_issues"}}
-}
-
-func (InvitationIssue) Fields() []ent.Field {
-	return []ent.Field{field.Int64("id").Immutable()}
 }
 
 func (InvitationIssue) Indexes() []ent.Index {

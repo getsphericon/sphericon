@@ -24,7 +24,6 @@ func (EventJournalEntry) Mixin() []ent.Mixin { return []ent.Mixin{TimeMixin{}} }
 
 func (EventJournalEntry) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("event_id").NotEmpty().Immutable().Unique(),
 		field.String("name").NotEmpty().Immutable(),
 		field.Int("version").Positive().Immutable(),

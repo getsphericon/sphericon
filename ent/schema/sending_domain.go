@@ -40,7 +40,6 @@ func (SendingDomain) Mixin() []ent.Mixin {
 
 func (SendingDomain) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The authenticated domain, e.g. "mail.acme.com".
 		field.String("domain").
 			NotEmpty(),
@@ -49,8 +48,7 @@ func (SendingDomain) Fields() []ent.Field {
 			NotEmpty(),
 		// Tink-encrypted PKCS#8 PEM private key (internal/kernel/secrets.Cipher).
 		field.String("dkim_private_key_encrypted").
-			Sensitive().
-			Annotations(Sensitive{}),
+			Sensitive(),
 		// The DKIM TXT value ("v=DKIM1; k=rsa; p=<base64 DER>"); safe to expose.
 		field.String("dkim_public_key").
 			NotEmpty(),

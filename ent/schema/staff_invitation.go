@@ -27,7 +27,6 @@ func (StaffInvitation) Mixin() []ent.Mixin {
 
 func (StaffInvitation) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.String("email").GoType(emailaddress.Address("")).NotEmpty().Unique().Immutable(),
 		field.JSON("permissions", []staffpermission.Permission{}),
 		field.String("token_hash").NotEmpty().Sensitive().Unique(),

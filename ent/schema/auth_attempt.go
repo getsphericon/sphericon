@@ -35,7 +35,6 @@ func (AuthAttempt) Mixin() []ent.Mixin {
 
 func (AuthAttempt) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The counter key: an address in its Email case, whether or not an account exists, or the
 		// key of a counter that is no address ("user:7", "confirmation:<workspace>:<hash>",
 		// "confirmation:<hash>"). It is

@@ -31,7 +31,6 @@ func (ConnectionSyncRun) Mixin() []ent.Mixin {
 
 func (ConnectionSyncRun) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("connection_id").Immutable(),
 		// The stable identifier of the stream in the adapter's manifest.
 		field.String("stream_id").NotEmpty().Immutable(),

@@ -40,7 +40,6 @@ func (Suppression) Mixin() []ent.Mixin {
 
 func (Suppression) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The channel this suppression applies to: email, telegram, or sms (a number the provider
 		// reports reaches no handset, or a manual one).
 		field.Enum("channel").

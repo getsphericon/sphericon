@@ -39,7 +39,6 @@ func (AutomationRun) Mixin() []ent.Mixin {
 
 func (AutomationRun) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The Automation, a copy of the version's Automation: the unique indexes below that allow
 		// one Enrollment per Automation need it as a column. Written once at Enroll, and a version
 		// never changes its Automation, so the copy cannot drift.

@@ -24,7 +24,6 @@ func (OrderFact) Mixin() []ent.Mixin {
 
 func (OrderFact) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int("version").Default(1).Immutable(),
 		field.String("order_key").NotEmpty().Immutable(),
 		field.Enum("kind").GoType(orderfactkind.Kind("")).Immutable(),

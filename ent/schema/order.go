@@ -32,7 +32,6 @@ func (Order) Mixin() []ent.Mixin {
 
 func (Order) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The shop's own id, as the spec's `order_id` carries it.
 		field.String("order_id").
 			NotEmpty().
@@ -181,7 +180,6 @@ func (OrderMovement) Mixin() []ent.Mixin {
 
 func (OrderMovement) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("order_id").
 			Immutable(),
 		field.Enum("kind").
@@ -247,7 +245,6 @@ func (HeldOrderEvent) Mixin() []ent.Mixin {
 
 func (HeldOrderEvent) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The shop's order_id; not a reference, the Order does not exist yet.
 		field.String("order_id").
 			NotEmpty().

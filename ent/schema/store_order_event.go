@@ -20,13 +20,12 @@ func (StoreOrderEvent) Mixin() []ent.Mixin {
 
 func (StoreOrderEvent) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		field.Int64("connection_id").Immutable(),
-		field.String("delivery_key").Immutable().Sensitive().Annotations(Sensitive{}),
-		field.Bytes("normalized_delivery").Optional().Sensitive().Annotations(Sensitive{}),
+		field.String("delivery_key").Immutable().Sensitive(),
+		field.Bytes("normalized_delivery").Optional().Sensitive(),
 		// A delivery can carry orders for several customers. Erasure looks up each
 		// address independently until the delivery settles (ADR 0337).
-		field.Strings("customer_email_hashes").Optional().Sensitive().Annotations(Sensitive{}),
+		field.Strings("customer_email_hashes").Optional().Sensitive(),
 		field.JSON("operations", []storeorderprocessing.Operation{}).Optional(),
 		// Only while processing; the next identity-free Track can refer to this Contact.
 		field.Int64("identified_contact").Optional().Annotations(Sensitive{}),

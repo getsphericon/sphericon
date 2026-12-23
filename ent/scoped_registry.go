@@ -197,7 +197,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["APIToken"],
 			Name:           "APIToken",
 			Wrapper:        reflect.TypeFor[*APITokenScoped](),
-			Upsert:         true,
+			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*APITokenUpdate](), reflect.TypeFor[*APITokenUpdateOne](), reflect.TypeFor[*APITokenScopedUpdateOne]()},
 			AuditActions:   []string{"api_token.create", "api_token.update", "api_token.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -258,11 +258,7 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(apitoken.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -1299,7 +1295,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["Broadcast"],
 			Name:           "Broadcast",
 			Wrapper:        reflect.TypeFor[*BroadcastScoped](),
-			Upsert:         true,
+			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BroadcastUpdate](), reflect.TypeFor[*BroadcastUpdateOne](), reflect.TypeFor[*BroadcastScopedUpdateOne]()},
 			AuditActions:   []string{"broadcast.create", "broadcast.update", "broadcast.delete", "broadcast.archive", "broadcast.unarchive"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -1454,11 +1450,7 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(broadcast.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {
@@ -2418,7 +2410,7 @@ func ScopedEntities() []*ScopedEntity {
 			Kind:           Kinds["Contact"],
 			Name:           "Contact",
 			Wrapper:        reflect.TypeFor[*ContactScoped](),
-			Upsert:         true,
+			Upsert:         false,
 			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactUpdate](), reflect.TypeFor[*ContactUpdateOne](), reflect.TypeFor[*ContactScopedUpdateOne]()},
 			AuditActions:   []string{"contact.create", "contact.update", "contact.delete"},
 			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
@@ -2494,11 +2486,7 @@ func ScopedEntities() []*ScopedEntity {
 					}
 					return created[0].WorkspaceID, nil
 				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(contact.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

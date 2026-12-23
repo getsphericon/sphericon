@@ -28,7 +28,6 @@ func (EventSource) Mixin() []ent.Mixin {
 
 func (EventSource) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("id").Immutable(),
 		// The platform the Event source receives from. Set once: another platform is another row.
 		field.String("platform").
 			NotEmpty().
