@@ -17,6 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -30,7 +31,7 @@ type Scrape string
 func StartMetrics(t *testing.T) {
 	t.Helper()
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
-		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
+		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", buildinfo.Info{})
 	})
 }
 

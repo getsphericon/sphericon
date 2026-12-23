@@ -37,6 +37,9 @@ type Doer interface {
 	Do(req *http.Request) (*http.Response, error)
 }
 
+// noRedirect surfaces a 3xx and never follows it.
+func noRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+
 // NewClient builds an SSRF-hardened HTTP client via doyensec/safeurl: it blocks
 // dialing private/loopback/link-local/CGNAT/metadata addresses on the *resolved*
 // IP (defeating DNS rebinding), restricts schemes to http(s), and does not follow
@@ -46,9 +49,7 @@ func NewClient(timeout time.Duration) Doer {
 		SetTimeout(timeout).
 		SetAllowedSchemes("http", "https").
 		EnableIPv6(true).
-		SetCheckRedirect(func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse // surface the 3xx; never follow it
-		}).
+		SetCheckRedirect(noRedirect).
 		Build()
 	client := safeurl.Client(cfg)
 	client.Client = httptelemetry.New(
@@ -100,28 +101,19 @@ func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
 	}
 	req.Header.Set("Content-Type", "application/json")
 	if c.Secret != "" {
-		wh, err := standardwebhooks.NewWebhook(c.Secret)
+		sig, err := sign("webhook secret", c.Secret, c)
 		if err != nil {
-			return Answer{}, fmt.Errorf("webhook secret: %w", err)
-		}
-		ts := c.At
-		sig, err := wh.Sign(c.ID, ts, c.Body)
-		if err != nil {
-			return Answer{}, fmt.Errorf("sign webhook: %w", err)
+			return Answer{}, err
 		}
 		if c.PreviousSecret != "" {
-			old, err := standardwebhooks.NewWebhook(c.PreviousSecret)
+			old, err := sign("webhook previous secret", c.PreviousSecret, c)
 			if err != nil {
-				return Answer{}, fmt.Errorf("webhook previous secret: %w", err)
+				return Answer{}, err
 			}
-			oldSig, err := old.Sign(c.ID, ts, c.Body)
-			if err != nil {
-				return Answer{}, fmt.Errorf("sign webhook: %w", err)
-			}
-			sig += " " + oldSig
+			sig += " " + old
 		}
 		req.Header.Set(standardwebhooks.HeaderWebhookID, c.ID)
-		req.Header.Set(standardwebhooks.HeaderWebhookTimestamp, strconv.FormatInt(ts.Unix(), 10))
+		req.Header.Set(standardwebhooks.HeaderWebhookTimestamp, strconv.FormatInt(c.At.Unix(), 10))
 		req.Header.Set(standardwebhooks.HeaderWebhookSignature, sig)
 	}
 	for name, value := range c.Headers {
@@ -150,6 +142,19 @@ func Exchange(ctx context.Context, client Doer, c Call) (Answer, error) {
 	}
 	cleanup.Report("read the endpoint's answer", readErr)
 	return Answer{Status: resp.StatusCode, Body: answer, Cut: cut}, nil
+}
+
+// sign is the Standard Webhooks signature of the call under secret, which an error names as name.
+func sign(name, secret string, c Call) (string, error) {
+	wh, err := standardwebhooks.NewWebhook(secret)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", name, err)
+	}
+	sig, err := wh.Sign(c.ID, c.At, c.Body)
+	if err != nil {
+		return "", fmt.Errorf("sign webhook: %w", err)
+	}
+	return sig, nil
 }
 
 // excerpt is the first ExcerptBytes of an answer, with a character cut by the limit dropped.

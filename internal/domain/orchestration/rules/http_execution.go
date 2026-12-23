@@ -2,7 +2,6 @@ package rules
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -119,10 +118,7 @@ func (h *HTTPExecution) ExecuteHTTP(ctx context.Context, s *ent.Scoped, in Execu
 // failureDetail is what the Firing records of a failed call: the closed kind, the status and the
 // first 1 KiB of the receiver's answer. It never carries the URL, which is a secret.
 func failureDetail(err error) string {
-	d, ok := errors.AsType[*webhook.DeliveryError](err)
-	if !ok {
-		return string(webhookerror.Network)
-	}
+	d := webhook.AsDeliveryError(err)
 	if d.Kind != webhookerror.HTTPStatus {
 		return string(d.Kind)
 	}

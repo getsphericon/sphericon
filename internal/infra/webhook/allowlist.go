@@ -66,7 +66,7 @@ func NewClientAllowing(timeout time.Duration, allow Allowlist) Doer {
 	}
 	return allowingDoer{allow: allow, hardened: hardened, plain: httptelemetry.New(
 		httptelemetry.WithTimeout(timeout),
-		httptelemetry.WithCheckRedirect(func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }),
+		httptelemetry.WithCheckRedirect(noRedirect),
 		httptelemetry.WithoutDestination(),
 	)}
 }

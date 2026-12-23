@@ -15,6 +15,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -170,7 +171,7 @@ func TestTheGeneratedClientTypesTheRateLimitResponse(t *testing.T) {
 
 func TestARejectionIsCountedByPolicy(t *testing.T) {
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
-		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
+		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", buildinfo.Info{})
 	})
 
 	env := testhelper.Setup(t, withHumanLimit(1))

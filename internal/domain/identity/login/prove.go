@@ -35,7 +35,7 @@ func (m *Module[P]) ProvePassword(ctx context.Context, in ProvePasswordInput) er
 	if in.Password == "" {
 		return validation.Fields(errPasswordRequired)
 	}
-	if err := m.throttle(ctx, in.Address); err != nil {
+	if err := m.cfg.Throttle.Check(ctx, in.Address); err != nil {
 		return err
 	}
 	if m.verify(in.PasswordHash, in.Password) {
@@ -53,7 +53,7 @@ func (m *Module[P]) ProvePassword(ctx context.Context, in ProvePasswordInput) er
 // per-account login policy and a code is not even checked, so the code cannot be guessed past the
 // budget. It is the same throttle ProvePassword consults first.
 func (m *Module[P]) CheckThrottle(ctx context.Context, address string) error {
-	return m.throttle(ctx, address)
+	return m.cfg.Throttle.Check(ctx, address)
 }
 
 // CountFailure counts one wrong second-step code of an already proven password on the

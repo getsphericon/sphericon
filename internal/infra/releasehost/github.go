@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
@@ -100,19 +99,13 @@ func (g *GitHub) Fetch(ctx context.Context, version string, p Platform) (Release
 	if err != nil {
 		return Release{}, fmt.Errorf("release %s: %w", version, err)
 	}
-	name := ArchiveName(version, p)
 	dir, err := os.MkdirTemp("", "sphericon-upgrade-")
 	if err != nil {
 		return Release{}, err
 	}
-	rel := Release{
-		Version:       version,
-		ArchiveName:   name,
-		ArchivePath:   filepath.Join(dir, name),
-		ChecksumsPath: filepath.Join(dir, "checksums.txt"),
-		Cleanup:       func() { cleanup.Report("remove the downloaded release", os.RemoveAll(dir)) },
-	}
-	for _, f := range []struct{ asset, path string }{{name, rel.ArchivePath}, {"checksums.txt", rel.ChecksumsPath}} {
+	rel := StagedIn(dir, version, p)
+	rel.Cleanup = func() { cleanup.Report("remove the downloaded release", os.RemoveAll(dir)) }
+	for _, f := range []struct{ asset, path string }{{rel.ArchiveName, rel.ArchivePath}, {ChecksumsName, rel.ChecksumsPath}} {
 		a := asset(r, f.asset)
 		if a == nil {
 			rel.Cleanup()

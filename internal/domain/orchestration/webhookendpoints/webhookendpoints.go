@@ -14,7 +14,6 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
-	"net/http"
 	"net/url"
 	"slices"
 	"strconv"
@@ -285,13 +284,12 @@ func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error 
 // send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version
 // (ADR 0222). Only one version exists, so the payload is not shaped by it yet.
 func (m *Module) send(ctx context.Context, e *ent.WebhookEndpoint, secret, previous, deliveryID string, body []byte) (TestResult, error) {
-	rec := &statusRecorder{Doer: m.client}
-	err := webhook.Post(ctx, rec, webhook.Call{
+	answer, err := webhook.Exchange(ctx, m.client, webhook.Call{
 		URL: e.URL, Secret: secret, PreviousSecret: previous, ID: deliveryID, Body: body, At: m.now(),
 		Headers: map[string]string{apiversion.Header: string(e.APIVersion)},
 	})
 	if err == nil {
-		return TestResult{Delivered: true, Status: rec.status}, nil
+		return TestResult{Delivered: true, Status: answer.Status}, nil
 	}
 	if delivery, ok := errors.AsType[*webhook.DeliveryError](err); ok {
 		return TestResult{Kind: delivery.Kind, Status: delivery.Status}, err
@@ -328,21 +326,6 @@ func urlName(raw string) string {
 		return ""
 	}
 	return u.Scheme + "://" + u.Host + u.Path
-}
-
-// statusRecorder remembers the status of the last response so a 2xx can be reported.
-type statusRecorder struct {
-	webhook.Doer
-
-	status int
-}
-
-func (r *statusRecorder) Do(req *http.Request) (*http.Response, error) {
-	resp, err := r.Doer.Do(req)
-	if resp != nil {
-		r.status = resp.StatusCode
-	}
-	return resp, err
 }
 
 // open is the Endpoint of e with its secret and its health (HealthOf), read from s when e was read

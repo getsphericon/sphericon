@@ -43,7 +43,7 @@ func Serve(ctx context.Context, env string) error {
 	// job/event instrumentation pick these up from the globals. The shutdown is
 	// deferred at the top so it runs after the HTTP server has stopped and the app has
 	// shut down (LIFO) — the last batched spans/metrics flush then.
-	telShutdown, err := telemetry.Setup(context.WithoutCancel(ctx), cfg, env, telemetry.BuildInfo{Version: build.Version, Commit: build.Commit})
+	telShutdown, err := telemetry.Setup(context.WithoutCancel(ctx), cfg, env, build)
 	if err != nil {
 		return fmt.Errorf("init telemetry: %w", err)
 	}

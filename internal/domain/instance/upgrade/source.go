@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 )
@@ -25,31 +23,21 @@ func DirSource(dir string) Source { return dirSource(dir) }
 type dirSource string
 
 func (d dirSource) Versions(_ context.Context, p releasehost.Platform) ([]string, error) {
-	suffix := fmt.Sprintf("_%s_%s.tar.gz", p.OS, p.Arch)
 	entries, err := os.ReadDir(string(d))
 	if err != nil {
 		return nil, err
 	}
 	var out []string
 	for _, e := range entries {
-		name := e.Name()
-		if v, ok := strings.CutPrefix(name, "sphericon_"); ok {
-			if v, ok = strings.CutSuffix(v, suffix); ok {
-				out = append(out, v)
-			}
+		if v, ok := releasehost.ArchiveVersion(e.Name(), p); ok {
+			out = append(out, v)
 		}
 	}
 	return out, nil
 }
 
 func (d dirSource) Fetch(_ context.Context, version string, p releasehost.Platform) (releasehost.Release, error) {
-	name := releasehost.ArchiveName(version, p)
-	r := releasehost.Release{
-		Version:       version,
-		ArchiveName:   name,
-		ArchivePath:   filepath.Join(string(d), name),
-		ChecksumsPath: filepath.Join(string(d), "checksums.txt"),
-	}
+	r := releasehost.StagedIn(string(d), version, p)
 	for _, f := range []string{r.ArchivePath, r.ChecksumsPath} {
 		if _, err := os.Stat(f); err != nil {
 			return releasehost.Release{}, fmt.Errorf("release %s: %w", version, err)

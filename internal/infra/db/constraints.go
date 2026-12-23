@@ -108,7 +108,8 @@ func (cs Constraints) Write(ctx context.Context, on Savepointer, write func() er
 }
 
 // Inserted reads the error of an insert written ON CONFLICT ... DO NOTHING, the way a write that is
-// done when its row is already there says so (ADR 0106): ent reports the insert it skipped as
+// done when its row is already there says so (ADR 0106), or ON CONFLICT ... DO UPDATE with a
+// condition: ent reports the insert it skipped, or the update the condition refused, as
 // sql.ErrNoRows. It reports whether the row was written, and any other error as it is.
 func Inserted(err error) (bool, error) {
 	switch {
