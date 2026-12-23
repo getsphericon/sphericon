@@ -53,6 +53,7 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]attentionobserv
 			ObjectID: strconv.FormatInt(s.WorkspaceID(), 10), StartedAt: start,
 		})
 	}
+	// The contract's webhook enums spread the report's own, so a kind and an object type keep their names.
 	for i := range items {
 		item := &items[i]
 		if item.Severity != SeverityBlocked {
@@ -60,14 +61,14 @@ func (m *UseCase) blocked(ctx context.Context, s *ent.Scoped) ([]attentionobserv
 		}
 		start := lo.FromPtr(item.Since)
 		if item.Kind == KindPostalAddressMissing || item.Kind == KindConsentStatementMissing {
-			aboutWorkspace(attentionKindOf(item.Kind), start)
+			aboutWorkspace(orchestrationevents.AttentionKind(item.Kind), start)
 			continue
 		}
 		if item.Subject == nil {
 			return nil, fmt.Errorf("blocked attention item %s has no subject", item.Kind)
 		}
 		blocked = append(blocked, attentionobservation.BlockedItem{
-			Kind: attentionKindOf(item.Kind), ObjectType: attentionObjectTypeOf(item.Subject.Type),
+			Kind: orchestrationevents.AttentionKind(item.Kind), ObjectType: orchestrationevents.AttentionObjectType(item.Subject.Type),
 			ObjectID: strconv.FormatInt(item.Subject.ID, 10), StartedAt: start, Bounces: attentionBounces(item.Bounces),
 		})
 	}
@@ -90,88 +91,4 @@ func attentionBounces(b *Bounces) *orchestrationevents.AttentionBounces {
 		return nil
 	}
 	return &orchestrationevents.AttentionBounces{HardBounces: b.HardBounces, Sent: b.Sent, Left: b.Left}
-}
-
-// attentionKindOf is the kind a webhook announces for a report item of kind k.
-func attentionKindOf(k Kind) orchestrationevents.AttentionKind {
-	switch k {
-	case KindSendingDomainVerificationLost:
-		return orchestrationevents.AttentionSendingDomainVerificationLost
-	case KindSendingDomainEnvelopeBroken:
-		return orchestrationevents.AttentionSendingDomainEnvelopeBroken
-	case KindConnectionSettingsUnusable:
-		return orchestrationevents.AttentionConnectionSettingsUnusable
-	case KindConnectionImportStreamNotOffered:
-		return orchestrationevents.AttentionConnectionImportStreamNotOffered
-	case KindConnectionTopicNotOffered:
-		return orchestrationevents.AttentionConnectionTopicNotOffered
-	case KindConnectionProviderStopped:
-		return orchestrationevents.AttentionConnectionProviderStopped
-	case KindConnectionProviderRefused:
-		return orchestrationevents.AttentionConnectionProviderRefused
-	case KindBroadcastHeld:
-		return orchestrationevents.AttentionBroadcastHeld
-	case KindAutomationCannotSend:
-		return orchestrationevents.AttentionAutomationCannotSend
-	case KindDeliverabilityWarning:
-		return orchestrationevents.AttentionDeliverabilityWarning
-	case KindSendCapSpent:
-		return orchestrationevents.AttentionSendCapSpent
-	case KindProviderLimitSpent:
-		return orchestrationevents.AttentionProviderLimitSpent
-	case KindScheduledBroadcastOverSendCap:
-		return orchestrationevents.AttentionScheduledBroadcastOverSendCap
-	case KindConnectionProviderProbation:
-		return orchestrationevents.AttentionConnectionProviderProbation
-	case KindConnectionProviderSandbox:
-		return orchestrationevents.AttentionConnectionProviderSandbox
-	case KindEnrollmentsFailed:
-		return orchestrationevents.AttentionEnrollmentsFailed
-	case KindBroadcastFailed:
-		return orchestrationevents.AttentionBroadcastFailed
-	case KindWebhookDisabled:
-		return orchestrationevents.AttentionWebhookDisabled
-	case KindSendingDomainNotBulkReady:
-		return orchestrationevents.AttentionSendingDomainNotBulkReady
-	case KindIntegrationNoInboundAdapter:
-		return orchestrationevents.AttentionIntegrationNoInboundAdapter
-	case KindIntegrationSilentIngestHook:
-		return orchestrationevents.AttentionIntegrationSilentIngestHook
-	case KindPostalAddressMissing:
-		return orchestrationevents.AttentionPostalAddressMissing
-	case KindConsentStatementMissing:
-		return orchestrationevents.AttentionConsentStatementMissing
-	case KindNotifyCapReached:
-		return orchestrationevents.AttentionNotifyCapReached
-	case KindMailboxProviderRejectsSendingDomain:
-		return orchestrationevents.AttentionMailboxProviderRejectsSendingDomain
-	case KindEventSourceQuiet:
-		return orchestrationevents.AttentionEventSourceQuiet
-	case KindAutomationTriggerQuiet:
-		return orchestrationevents.AttentionAutomationTriggerQuiet
-	}
-	panic("needsattentionreport: unknown kind " + string(k))
-}
-
-// attentionObjectTypeOf is the object type a webhook announces for a report subject of type t.
-func attentionObjectTypeOf(t ObjectType) orchestrationevents.AttentionObjectType {
-	switch t {
-	case ObjectSendingDomain:
-		return orchestrationevents.AttentionObjectSendingDomain
-	case ObjectSendingDomainEnvelope:
-		return orchestrationevents.AttentionObjectSendingDomainEnvelope
-	case ObjectIntegration:
-		return orchestrationevents.AttentionObjectIntegration
-	case ObjectConnection:
-		return orchestrationevents.AttentionObjectConnection
-	case ObjectBroadcast:
-		return orchestrationevents.AttentionObjectBroadcast
-	case ObjectAutomation:
-		return orchestrationevents.AttentionObjectAutomation
-	case ObjectWebhookEndpoint:
-		return orchestrationevents.AttentionObjectWebhookEndpoint
-	case ObjectEventSource:
-		return orchestrationevents.AttentionObjectEventSource
-	}
-	panic("needsattentionreport: unknown object type " + string(t))
 }
