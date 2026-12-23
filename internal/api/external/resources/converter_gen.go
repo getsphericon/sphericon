@@ -3538,6 +3538,8 @@ func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entr
 func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Category) external.ProviderCategory {
 	var externalapiProviderCategory external.ProviderCategory
 	switch source {
+	case providercatalog.CategoryCRM:
+		externalapiProviderCategory = external.ProviderCategoryCrm
 	case providercatalog.CategoryChat:
 		externalapiProviderCategory = external.ProviderCategoryChat
 	case providercatalog.CategoryCommerce:

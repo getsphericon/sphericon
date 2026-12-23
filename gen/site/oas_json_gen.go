@@ -88590,6 +88590,8 @@ func (s *ProviderCategory) Decode(d *jx.Decoder) error {
 		*s = ProviderCategoryChat
 	case ProviderCategoryCommerce:
 		*s = ProviderCategoryCommerce
+	case ProviderCategoryCrm:
+		*s = ProviderCategoryCrm
 	case ProviderCategoryEventSources:
 		*s = ProviderCategoryEventSources
 	default:

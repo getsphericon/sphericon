@@ -3229,7 +3229,7 @@ export default interface Resources {
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
       "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
       "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
-      "dataSources": "A data source brings customer data in, such as your website or a store",
+      "dataSources": "A data source brings customer data in, such as your website, a store or a CRM",
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
@@ -4798,7 +4798,7 @@ export default interface Resources {
       "streamImport": {
         "all": "Include all supported fields, including newly available fields",
         "customers": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
-        "customersNotice": "Customers are imported as contacts. Who subscribed to or unsubscribed from email marketing in the store is recorded too.",
+        "customersNotice": "Customers are imported as contacts. Who subscribed to or unsubscribed from email marketing there is recorded too.",
         "disabled": "Disabled",
         "error": "Import unavailable",
         "events": "Recorded {{recorded}}, skipped {{skipped}}.",

@@ -2,6 +2,7 @@ package connections
 
 import (
 	"context"
+	"maps"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -59,6 +60,10 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return Reception{}, err
 	}
+	topics, err := m.catalog.SubscriptionTopics(ctx, row.ProviderID)
+	if err != nil {
+		return Reception{}, err
+	}
 	definition, err := m.catalog.DirectReception(ctx, row.ProviderID)
 	if err != nil {
 		return Reception{}, err
@@ -77,9 +82,10 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		return Reception{}, err
 	}
 	var key string
+	var renewed []*ent.ConnectionTopicSubscription
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
-		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldManaged, connection.FieldCanChangeAuthorization})
+		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldManaged, connection.FieldCanChangeAuthorization})
 		if err != nil {
 			return err
 		}
@@ -90,12 +96,34 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		if key == "" {
 			key = credentials.GenerateIngestKey()
 		}
+		saved, err := m.savedReception(current)
+		if err != nil {
+			return err
+		}
+		if !maps.Equal(saved.Verification, settings) {
+			renewed, err = m.renewSubscriptions(ctx, ts, id, topics)
+			if err != nil {
+				return err
+			}
+		}
 		if err := ts.Connection().UpdateOneID(id).SetReceptionKey(key).SetReceptionVerificationEncrypted(sealed).Exec(ctx); err != nil {
 			return err
 		}
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
 	})
-	return receptionAddress(key, in.Origin, consentQuestions), err
+	if err != nil || len(renewed) == 0 {
+		return receptionAddress(key, in.Origin, consentQuestions), err
+	}
+	account, err := m.GetAccountBinding(ctx, s, id, false)
+	if err != nil {
+		return Reception{}, err
+	}
+	for _, subscription := range renewed {
+		if _, err := m.applyTopicSubscription(ctx, s, account, subscription); err != nil {
+			return Reception{}, err
+		}
+	}
+	return receptionAddress(key, in.Origin, consentQuestions), nil
 }
 
 type Verification struct {

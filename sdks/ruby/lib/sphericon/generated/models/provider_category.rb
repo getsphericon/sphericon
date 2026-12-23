@@ -10,6 +10,7 @@ module Sphericon
         Email: "email",
         Chat: "chat",
         Commerce: "commerce",
+        Crm: "crm",
         EventSources: "eventSources"
       }.freeze
     end

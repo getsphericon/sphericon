@@ -119,6 +119,55 @@ func TestSiteManagesNonCommerceTopicSubscriptions(t *testing.T) {
 	}
 }
 
+// The service signs with the secret its subscription was made with, so a new secret reaches it at once.
+func TestSiteANewReceptionSecretReachesTheActiveSubscriptions(t *testing.T) {
+	provider := &integrationstest.ManagedSupportDesk{}
+	env := testhelper.Setup(t, managedSupportDeskExecution(t, provider, "embedded"))
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
+		Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	configure := func(secret string) {
+		t.Helper()
+		_, err := owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{}},
+			siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+		require.NoError(t, err)
+	}
+	deliver := func(delivery string) int {
+		t.Helper()
+		target, closure := provider.Registration("ticket-closed", delivery, "user:export-subject", "7")
+		request := httptest.NewRequestWithContext(ctx, closure.GetMethod(), target, bytes.NewReader(closure.GetBody()))
+		for _, header := range closure.GetHeaders() {
+			for _, value := range header.GetValues() {
+				request.Header.Add(header.GetName(), string(value))
+			}
+		}
+		return env.Serve(request).Code
+	}
+	state := func() siteapi.TopicSubscriptionState {
+		t.Helper()
+		topics, err := owner.SiteConnectionsListTopicSubscriptions(ctx, siteapi.SiteConnectionsListTopicSubscriptionsParams{WorkspaceID: acme(), ConnectionID: row.ID})
+		require.NoError(t, err)
+		return topics[0].State
+	}
+	configure("first-secret")
+	_, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: row.ID, TopicID: "ticket-closed"})
+	require.NoError(t, err)
+	require.Equal(t, http.StatusNoContent, deliver("ticket-1"))
+
+	configure("second-secret")
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, state())
+	assert.Equal(t, http.StatusNoContent, deliver("ticket-2"))
+
+	provider.LoseNextSubscriptionResponse()
+	configure("third-secret")
+	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, state())
+}
+
 func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {
 	t.Helper()
 	if mode == "remote" {

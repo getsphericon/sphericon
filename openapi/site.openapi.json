@@ -42148,7 +42148,7 @@
       },
       "ProviderCategory": {
         "type": "string",
-        "enum": ["messaging", "sms", "email", "chat", "commerce", "eventSources"],
+        "enum": ["messaging", "sms", "email", "chat", "commerce", "crm", "eventSources"],
         "description": "What a Provider serves, as the catalog groups it."
       },
       "ProviderEnforcement": {

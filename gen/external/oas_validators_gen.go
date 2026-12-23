@@ -23469,6 +23469,8 @@ func (s ProviderCategory) Validate() error {
 		return nil
 	case "commerce":
 		return nil
+	case "crm":
+		return nil
 	case "eventSources":
 		return nil
 	default:

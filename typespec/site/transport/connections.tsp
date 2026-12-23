@@ -296,6 +296,7 @@ enum ProviderCategory {
   email,
   chat,
   commerce,
+  crm,
   eventSources,
 }
 
