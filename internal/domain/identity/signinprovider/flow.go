@@ -14,21 +14,21 @@ import (
 // to know the answer is for the flow this browser began. It travels in a short-lived signed
 // cookie, never in the URL, and holds nothing the browser's owner may not see.
 type Flow struct {
-	Provider string
+	Provider string `json:"p"`
 	// State is echoed by the provider and compared in constant time.
-	State string
+	State string `json:"s"`
 	// Verifier is the PKCE code verifier; the provider holds only its challenge.
-	Verifier string
+	Verifier string `json:"v"`
 	// Nonce binds an OIDC id_token to this flow.
-	Nonce string
+	Nonce string `json:"n"`
 	// ReturnTo is the validated relative in-app path to land on afterwards, "" for the home page.
-	ReturnTo string
+	ReturnTo string `json:"r,omitempty"`
 	// LinkUserID is the User a link flow adds the provider's subject to; 0 for a sign-in.
-	LinkUserID int64
+	LinkUserID int64 `json:"u,omitempty"`
 	// Invitation is the raw token of the Invitation link the flow began from, "" for none.
-	Invitation string
+	Invitation string `json:"i,omitempty"`
 	// JoinLink is the raw token of the Join link the flow began from, "" for none (ADR 0317).
-	JoinLink string
+	JoinLink string `json:"j,omitempty"`
 }
 
 // ErrFlow is a flow cookie that cannot be used: missing, forged, expired, or another
@@ -60,22 +60,14 @@ func NewFlowCodec(secret string, now func() time.Time) *FlowCodec {
 
 type flowClaims struct {
 	jwt.RegisteredClaims
-
-	Provider string `json:"p"`
-	State    string `json:"s"`
-	Verifier string `json:"v"`
-	Nonce    string `json:"n"`
-	ReturnTo string `json:"r,omitempty"`
-	LinkUser int64  `json:"u,omitempty"`
-	Invite   string `json:"i,omitempty"`
-	Join     string `json:"j,omitempty"`
+	Flow
 }
 
 // Seal signs the flow, valid for ttl.
 func (c *FlowCodec) Seal(f Flow, ttl time.Duration) (string, error) {
 	claims := flowClaims{
-		ExpiresAt: jwt.NewNumericDate(c.now().Add(ttl)),
-		Provider:  f.Provider, State: f.State, Verifier: f.Verifier, Nonce: f.Nonce, ReturnTo: f.ReturnTo, LinkUser: f.LinkUserID, Invite: f.Invitation, Join: f.JoinLink,
+		RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(c.now().Add(ttl))},
+		Flow:             f,
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, &claims).SignedString(c.key)
 }
@@ -89,7 +81,7 @@ func (c *FlowCodec) Open(raw, provider string) (Flow, error) {
 	if err != nil || claims.Provider != provider || claims.State == "" {
 		return Flow{}, ErrFlow
 	}
-	return Flow{Provider: claims.Provider, State: claims.State, Verifier: claims.Verifier, Nonce: claims.Nonce, ReturnTo: claims.ReturnTo, LinkUserID: claims.LinkUser, Invitation: claims.Invite, JoinLink: claims.Join}, nil
+	return claims.Flow, nil
 }
 
 // StateMatches compares the state the provider echoed with the flow's, in constant time.

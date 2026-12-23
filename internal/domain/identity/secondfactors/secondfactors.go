@@ -199,7 +199,7 @@ func (m *SelfService) StartEnrollment(ctx context.Context, u *ent.User, proof us
 		if err != nil {
 			return err
 		}
-		moved, err := m.factors.move(ctx, tx, before, change{trigger: factorStart, sealedSecret: sealed, at: m.factors.now()})
+		moved, err := m.factors.move(ctx, tx, before, change{trigger: factorStart, sealedSecret: sealed})
 		if err != nil {
 			return err
 		}
@@ -242,16 +242,8 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 		if err != nil {
 			return err
 		}
-		moved, err := m.factors.move(ctx, tx, before, c)
-		if err != nil {
-			return err
-		}
-		codes, err := replaceCodesIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		issued = &CodesIssued{User: moved.User, RecoveryCodes: codes}
-		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserSecondFactorEnroll})
+		issued, err = m.factors.issueCodes(ctx, tx, before, c, events.ActionUserSecondFactorEnroll)
+		return err
 	})
 	return issued, err
 }
@@ -270,18 +262,25 @@ func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, 
 		if err != nil {
 			return err
 		}
-		moved, err := m.factors.move(ctx, tx, before, change{trigger: factorRegenerate, at: m.factors.now()})
-		if err != nil {
-			return err
-		}
-		codes, err := replaceCodesIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		issued = &CodesIssued{User: moved.User, RecoveryCodes: codes}
-		return m.factors.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: events.ActionUserRecoveryCodesRegenerate})
+		issued, err = m.factors.issueCodes(ctx, tx, before, change{trigger: factorRegenerate}, events.ActionUserRecoveryCodesRegenerate)
+		return err
 	})
 	return issued, err
+}
+
+// issueCodes applies the change c, replaces the User's Recovery codes with a fresh set and records
+// action, all on tx.
+func (m *Module) issueCodes(ctx context.Context, tx *ent.Client, before snapshot, c change, action string) (*CodesIssued, error) {
+	moved, err := m.move(ctx, tx, before, c)
+	if err != nil {
+		return nil, err
+	}
+	codes, err := replaceCodesIn(ctx, tx, before.User.ID)
+	if err != nil {
+		return nil, err
+	}
+	issued := &CodesIssued{User: moved.User, RecoveryCodes: codes}
+	return issued, m.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: action})
 }
 
 // DisableInput is the code that confirms disabling the Second factor, with the proof of identity it
@@ -424,7 +423,7 @@ func (m *Module) verify(ctx context.Context, tx *ent.Client, before snapshot, co
 			return "", snapshot{}, err
 		}
 	}
-	verified, err := m.move(ctx, tx, before, change{trigger: factorVerify, step: step, at: m.now()})
+	verified, err := m.move(ctx, tx, before, change{trigger: factorVerify, step: step})
 	if err != nil {
 		return "", snapshot{}, err
 	}

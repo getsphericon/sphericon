@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -72,18 +74,17 @@ func (m *Module) Deadlines(ctx context.Context, ms []*ent.Membership) (map[int64
 	if len(userIDs) == 0 {
 		return ends, nil
 	}
-	enrolled, err := m.ent.SecondFactor.Query().
-		Where(secondfactor.UserIDIn(userIDs...), secondfactor.ConfirmedAtNotNil(), secondfactor.SecretEncryptedNEQ("")).
-		All(ctx)
+	var enrolled []int64
+	err := m.ent.SecondFactor.Query().
+		Where(secondfactor.UserIDIn(userIDs...), activePredicate()).
+		Select(secondfactor.FieldUserID).
+		Scan(ctx, &enrolled)
 	if err != nil {
 		return nil, err
 	}
-	has := map[int64]bool{}
-	for _, f := range enrolled {
-		has[f.UserID] = active(f)
-	}
+	has := lo.Keyify(enrolled)
 	for _, ms := range ms {
-		if has[ms.UserID] {
+		if _, ok := has[ms.UserID]; ok {
 			delete(ends, ms.ID)
 		}
 	}

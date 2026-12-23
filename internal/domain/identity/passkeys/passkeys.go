@@ -307,7 +307,7 @@ func (p *Module) BeginRegistration(ctx context.Context, u *ent.User) (Begun, err
 		return Begun{}, err
 	}
 	exclude := webauthn.Credentials(credentialsOf(rows)).CredentialDescriptors()
-	creation, session, err := p.party.wa.BeginRegistration(waUser{u}, webauthn.WithExclusions(exclude))
+	creation, session, err := p.party.wa.BeginRegistration(waUser{u: u}, webauthn.WithExclusions(exclude))
 	if err != nil {
 		return Begun{}, err
 	}
@@ -381,10 +381,10 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 		if err != nil {
 			return err
 		}
-		if u.SessionEpoch != claims.Epoch {
+		if !sessions.Current(u, claims.Epoch) {
 			return ErrCeremony
 		}
-		cred, err := p.party.wa.CreateCredential(waUser{u}, *session, parsed)
+		cred, err := p.party.wa.CreateCredential(waUser{u: u}, *session, parsed)
 		if err != nil {
 			return fmt.Errorf("%w: %w", ErrPasskeyRefused, err)
 		}
@@ -481,7 +481,7 @@ func (p *Module) seal(purpose ceremonyPurpose, u *ent.User, session *webauthn.Se
 		Session:   raw,
 	}
 	if u != nil {
-		c.UID, c.Epoch = u.ID, u.SessionEpoch
+		c.UID, c.Epoch = u.ID, sessions.Epoch(u)
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, &c).SignedString(p.party.key)
 }
@@ -501,10 +501,14 @@ func (p *Module) open(raw string, purpose ceremonyPurpose) (*ceremonyClaims, *we
 	return &c, &session, nil
 }
 
-// waUser is a User as the WebAuthn library sees them.
-type waUser struct{ u *ent.User }
+// waUser is a User as the WebAuthn library sees them: at login with the credentials they hold, at
+// registration with none.
+type waUser struct {
+	u           *ent.User
+	credentials []webauthn.Credential
+}
 
 func (w waUser) WebAuthnID() []byte                         { return UserHandle(w.u.ID) }
 func (w waUser) WebAuthnName() string                       { return w.u.Email.String() }
 func (w waUser) WebAuthnDisplayName() string                { return w.u.Name }
-func (w waUser) WebAuthnCredentials() []webauthn.Credential { return nil }
+func (w waUser) WebAuthnCredentials() []webauthn.Credential { return w.credentials }

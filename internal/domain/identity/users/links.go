@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -377,7 +378,7 @@ func (l *Links) ConfirmEmailChange(ctx context.Context, token string, holder Ses
 	if err != nil {
 		return EmailChangeConfirmed{}, err
 	}
-	continues := holder.UserID == before.ID && holder.Epoch == before.SessionEpoch
+	continues := holder.UserID == before.ID && sessions.Current(before, holder.Epoch)
 	return EmailChangeConfirmed{User: saved, Continues: continues}, nil
 }
 

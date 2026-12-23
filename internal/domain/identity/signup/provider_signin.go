@@ -252,7 +252,7 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 	if err != nil {
 		return nil, err
 	}
-	if holder.SessionEpoch != session.Epoch {
+	if !sessions.Current(holder, session.Epoch) {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvalidState}
 	}
 	link, err := m.users.LinkIdentity(ctx, users.LinkIdentityInput{UserID: flow.LinkUserID, Provider: flow.Provider, Subject: subject})

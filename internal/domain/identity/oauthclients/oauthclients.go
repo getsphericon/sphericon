@@ -14,6 +14,7 @@
 package oauthclients
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
@@ -355,15 +356,17 @@ func (s *Module) Register(ctx context.Context, name string, redirectURIs []strin
 			return nil, ErrRedirectURIInvalid
 		}
 	}
-	name = strings.TrimSpace(name)
-	if name == "" {
-		name = defaultClient
-	}
 	return s.ent.OAuthClient.Create().
 		SetClientID(rand.Text()).
-		SetName(lo.Substring(name, 0, maxClientName)).
+		SetName(clientName(name)).
 		SetRedirectUris(redirectURIs).
 		Save(ctx)
+}
+
+// clientName is the name a client is stored with: raw trimmed and bounded, "MCP client" when
+// that leaves none.
+func clientName(raw string) string {
+	return cmp.Or(lo.Substring(strings.TrimSpace(raw), 0, maxClientName), defaultClient)
 }
 
 // CodeClaim is a token request with an authorization code: the code, the client it was issued

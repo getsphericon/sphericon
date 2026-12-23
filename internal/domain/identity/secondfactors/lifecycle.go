@@ -1,6 +1,7 @@
 package secondfactors
 
 import (
+	"cmp"
 	"context"
 	"time"
 
@@ -60,6 +61,11 @@ func stateOf(f *ent.SecondFactor) state {
 
 // active reports whether f is a confirmed Second factor. A pending enrollment is not one.
 func active(f *ent.SecondFactor) bool { return stateOf(f) == factorActive }
+
+// activePredicate is active as the condition of a query.
+func activePredicate() predicate.SecondFactor {
+	return secondfactor.And(secondfactor.ConfirmedAtNotNil(), secondfactor.SecretEncryptedNEQ(""))
+}
 
 // newMachine declares the entire lifecycle of the factor row before (nil for a User who never
 // enrolled). Fire c.trigger once in the transaction of storage. storage.Write is the
@@ -155,14 +161,9 @@ func (m *Module) move(ctx context.Context, tx *ent.Client, before snapshot, c ch
 				ClearConfirmedAt().SetLastStep(0)
 		case factorConfirm:
 			update.SetConfirmedAt(c.at).SetLastStep(c.step)
-		case factorVerify:
-			if c.step > 0 {
-				update.SetLastStep(c.step)
-			} else {
-				update.SetLastStep(before.Factor.LastStep)
-			}
-		case factorRegenerate:
-			update.SetLastStep(before.Factor.LastStep)
+		case factorVerify, factorRegenerate:
+			// Without a TOTP step (a Recovery code, a regeneration) the accepted one stays.
+			update.SetLastStep(cmp.Or(c.step, before.Factor.LastStep))
 		case factorDisable, factorReset:
 			update.ClearSecretEncrypted().ClearConfirmedAt().SetLastStep(0)
 		}

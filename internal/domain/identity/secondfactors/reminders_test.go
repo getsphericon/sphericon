@@ -57,6 +57,18 @@ func TestRemindDeadlinesPublishesTheDeadline(t *testing.T) {
 	assert.EqualValues(t, fixtures.UmbrellaID, reminder.WorkspaceID)
 }
 
+func TestRemindDeadlinesSendsNothingOnASecondSweep(t *testing.T) {
+	env := testhelper.Setup(t)
+	err := remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour))
+	require.NoError(t, err)
+
+	err = remindAt(t, env, ritaGraceEnds.Add(-11*time.Hour))
+	require.NoError(t, err)
+
+	reminded := remindedUsers(t, env)
+	assert.Equal(t, []int64{fixtures.UmbrellaOwnerRitaID}, reminded)
+}
+
 func TestRemindDeadlinesRemindsAgainForARestartedRequirement(t *testing.T) {
 	env := testhelper.Setup(t)
 	err := remindAt(t, env, ritaGraceEnds.Add(-12*time.Hour))

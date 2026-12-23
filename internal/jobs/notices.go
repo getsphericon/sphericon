@@ -74,14 +74,12 @@ func (w *NoticeEventWorker) Work(ctx context.Context, job *river.Job[NoticeEvent
 		return err
 	}
 	err = jobextension.QueueEach(ctx, notices, func(n noticedelivery.Notice) river.JobArgs {
-		switch n.Delivery {
-		case noticedelivery.DeliveryAboutContact:
+		if n.ContactID != 0 {
 			// A Notice about a Contact holds the Contact's values: its job names the Workspace and the
 			// Contact, whose erasure it checks for before it sends.
 			return SendNotifyNoticeArgs{
 				WorkspaceID: env.WorkspaceID, ContactID: n.ContactID, EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text,
 			}
-		case noticedelivery.DeliveryPlain:
 		}
 		return SendNoticeArgs{EventID: env.ID, To: n.To, Subject: n.Subject, Text: n.Text, RetryUntil: n.RetryUntil(env.RecordedAt)}
 	})
@@ -97,7 +95,7 @@ func (w *NoticeEventWorker) aboutLiveContacts(ctx context.Context, workspaceID i
 	live := make(map[int64]bool)
 	kept := notices[:0]
 	for _, n := range notices {
-		if n.Delivery == noticedelivery.DeliveryAboutContact {
+		if n.ContactID != 0 {
 			exists, seen := live[n.ContactID]
 			if !seen {
 				s, err := contactScope(ctx, w.ent, n.ContactID, workspaceID)
