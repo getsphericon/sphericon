@@ -111,6 +111,8 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 		"other scheme with a host":  `{"redirect_uris":["ftp://x.example/cb"]}`,
 		"credentials in the uri":    `{"redirect_uris":["https://user:pw@x.example/cb"]}`,
 		"more than ten uris":        `{"redirect_uris":[` + strings.Join(tooMany, ",") + `]}`,
+		// The limit counts what the client sent, not what would be kept.
+		"ten uris and a refused one": `{"redirect_uris":[` + strings.Join(tooMany[:10], ",") + `,"cursor://x/cb"]}`,
 	} {
 		rec, _ := register(body)
 		assert.Equal(t, http.StatusBadRequest, rec.Code, name)

@@ -26,6 +26,8 @@ const (
 	fixtureClientID    = "fixture-client"
 	fixtureRedirectURI = "https://connector.example/callback"
 	verifier           = "0123456789012345678901234567890123456789012"
+	// The registered client with loopback redirect URIs.
+	nativeClientID = "native-client"
 )
 
 // What cannot be undone or gives a standing way in is never grantable to a connector: no
@@ -59,6 +61,44 @@ func TestDescribeValidatesClientRedirectAndScope(t *testing.T) {
 	_, err = newModule(env, testhelper.ClosedClient(t)).Describe(t.Context(), oauthclients.Authorization{ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI})
 	require.Error(t, err)
 	assert.NotErrorIs(t, err, oauthclients.ErrUnknownClient, "an outage is not an unknown client")
+}
+
+// A native client listens on whatever port is free, so the port of an http loopback redirect URI is
+// not part of the match (RFC 8252 section 7.3).
+func TestALoopbackRedirectURIMatchesOnAnyPort(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := newModule(env, env.DB)
+
+	for _, uri := range []string{
+		"http://127.0.0.1/callback",
+		"http://127.0.0.1:51234/callback",
+		"http://[::1]:51234/callback",
+		"http://localhost/callback",
+		"http://localhost:51234/callback",
+	} {
+		_, err := s.Client(t.Context(), nativeClientID, uri)
+		require.NoError(t, err, uri)
+	}
+}
+
+func TestOnlyThePortOfAnHTTPLoopbackRedirectURIIsIgnored(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := newModule(env, env.DB)
+
+	for name, uri := range map[string]string{
+		"another path":             "http://127.0.0.1:51234/other",
+		"a longer path":            "http://127.0.0.1:51234/callback/",
+		"an added query":           "http://127.0.0.1:51234/callback?next=1",
+		"https on loopback":        "https://localhost:51234/callback",
+		"another host's port":      "https://native.example:51234/callback",
+		"a name after localhost":   "http://localhost.evil.example/callback",
+		"loopback as the userinfo": "http://localhost:51234@evil.example/callback",
+		"another loopback address": "http://127.0.0.2:51234/callback",
+		"a port that is no number": "http://127.0.0.1:x/callback",
+	} {
+		_, err := s.Client(t.Context(), nativeClientID, uri)
+		require.ErrorIs(t, err, oauthclients.ErrInvalidRequest, name)
+	}
 }
 
 func TestDecideRecordsOnlyWellFormedApprovals(t *testing.T) {

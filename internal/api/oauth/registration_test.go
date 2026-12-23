@@ -72,6 +72,27 @@ func TestDynamicClientRegistrationRejectsUnsafeMetadata(t *testing.T) {
 	assert.Equal(t, http.StatusCreated, rec.Code, "loopback http redirect is allowed for native clients")
 }
 
+// A client may list a URI this server does not take beside ones it does (a private-use scheme): the
+// registration keeps the rest and answers with them (RFC 7591 section 3.2.1).
+func TestDynamicClientRegistrationKeepsTheAcceptableRedirectURIs(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	rec := postJSON(t, env, "/oauth/register",
+		`{"redirect_uris":["cursor://anysphere.cursor-mcp/oauth/callback","https://x.example/cb","http://evil.example/cb","http://localhost:8787/callback"]}`)
+
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	var reg struct {
+		ClientID     string   `json:"client_id"`
+		RedirectURIs []string `json:"redirect_uris"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &reg))
+	kept := []string{"https://x.example/cb", "http://localhost:8787/callback"}
+	assert.Equal(t, kept, reg.RedirectURIs)
+	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(reg.ClientID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, kept, stored.RedirectUris)
+}
+
 func authorizeQuery(extra url.Values) url.Values {
 	q := url.Values{
 		"response_type":         {"code"},

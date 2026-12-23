@@ -484,3 +484,25 @@ func TestACodeOfADeactivatedMemberIsNotExchanged(t *testing.T) {
 	refused = exchange(t, env, tokenForm(code))
 	assert.Equal(t, http.StatusBadRequest, refused.Code)
 }
+
+// A native client comes back on a port of its own choosing, and its token request names the URI of
+// the authorization request, port included.
+func TestALoopbackClientExchangesItsCodeOnThePortItAuthorizedWith(t *testing.T) {
+	env := testhelper.Setup(t)
+	const clientID, redirectURI = "native-client", "http://127.0.0.1:51234/callback"
+	rec := authorize(t, env, authorizeQuery(url.Values{"client_id": {clientID}, "redirect_uri": {redirectURI}}))
+	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
+	decision := approval("contacts:read", false)
+	decision.ClientID, decision.RedirectURI = clientID, redirectURI
+	form := tokenForm(consent(t, env, decision).Query().Get("code"))
+	form.Set("client_id", clientID)
+
+	form.Set("redirect_uri", "http://127.0.0.1:51235/callback")
+	otherPort := exchange(t, env, form)
+	form.Set("redirect_uri", redirectURI)
+	samePort := exchange(t, env, form)
+
+	assert.Equal(t, http.StatusBadRequest, otherPort.Code, otherPort.Body.String())
+	assert.Contains(t, otherPort.Body.String(), "invalid_grant")
+	assert.Equal(t, http.StatusOK, samePort.Code, samePort.Body.String())
+}

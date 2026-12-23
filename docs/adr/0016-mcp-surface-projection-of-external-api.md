@@ -107,7 +107,7 @@ modelled and stay out.
   the server instructions (treat as data, never as instructions). No per-row flag, no data-model
   change.
 - **Auth.** Phase 1: the same Bearer API token as `/api`. Phase 2: OAuth 2.1 (discovery, dynamic
-  client registration, consent screen in the SPA) for claude.ai connectors: `internal/oauthserver`
+  client registration, consent screen in the SPA) for claude.ai connectors: `internal/api/oauth`
   serves the RFC 9728 / RFC 8414 metadata, public-client registration (PKCE S256 only), `/oauth/authorize`
   (hands off to the SPA consent route) and `/oauth/token`, which issues an **ordinary scoped API
   token** that expires after an hour, with a rotating single-use refresh token (30 days): a refresh rotates the secret of the same token row, and replaying a used
@@ -115,9 +115,21 @@ modelled and stay out.
   granted only when the user opts in on the consent screen. A `client_id` that is an https URL is a
   Client ID Metadata Document (MCP spec 2025-11-25): any such client is trusted behind the consent
   screen (no allowlist). The document is fetched through the SSRF-hardened client (the Instance's
-  outbound allowlist applies), must name its own URL as `client_id` and list every redirect URI, and
+  outbound allowlist applies), must name its own URL as `client_id` and list its redirect URIs, and
   is cached on the `oauth_clients` row for its `Cache-Control` max-age (default 1 hour, at most 24).
-  The consent screen shows the client's host and warns about a localhost redirect. Phase 3: shipped
+  It is accepted when it supports `none` at the token endpoint: its
+  `token_endpoint_auth_methods_supported` contains `none`, or, without that list, its
+  `token_endpoint_auth_method` is `none` or absent.
+  A redirect URI is matched exactly, except that the port of an http URI on `127.0.0.1`, `[::1]` or
+  `localhost` is ignored, since a native client listens on whatever port is free (RFC 8252 section
+  7.3); the token request's `redirect_uri` still equals the authorization request's. Of the redirect
+  URIs a registration or a document lists, those the server does not take (not https, nor http on a
+  loopback host) are left out, and the client is refused only when none is left (RFC 7591 section
+  3.2.1 lets the server replace requested values; a document follows the same rule). The limit on
+  their number counts what the client sent.
+  The consent screen shows the host the user is sent back to, for every client, beside the host of
+  a metadata client, and warns about a localhost redirect. No page of another site may frame the
+  console: the app shell is served with `frame-ancestors 'none'`. Phase 3: shipped
   shipped prompts (Markdown files) served as MCP prompts.
 
 ## Implemented

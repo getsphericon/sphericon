@@ -2959,6 +2959,7 @@ export default interface Resources {
       "localhostDescription": "After you allow access, the token is sent to a program listening on this computer (localhost). Continue only if you started connecting this agent yourself.",
       "localhostTitle": "This app connects through localhost",
       "nothingToGrant": "Your role in this workspace does not allow granting any of the permissions this application asked for",
+      "redirectHost": "After you decide, you are sent back to {{host}}",
       "scopesTitle": "Permissions granted",
       "sendCheckbox": "Also allow sending ({{scopes, list}})",
       "sendDescription": "This app also asked to send email. That is off unless you allow it here.",
