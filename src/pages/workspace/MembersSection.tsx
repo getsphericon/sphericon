@@ -74,7 +74,7 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
         ),
     },
   })
-  // A member who made the Workspace's Join link ends it with their access: the dialog says so (ADR 0325).
+  // A member who made the Workspace's Join link ends it with their access: the dialog says so (ADR 0354).
   const withJoinLinkNote = (description: string, member: SiteMembershipResource) =>
     member.hasJoinLink
       ? `${description} ${t(($) => $.settings.members.joinLinkWillEnd)}`

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -22,9 +23,9 @@ import (
 // those locks, and meet in their order once it lets go.
 func TestConcurrentOwnerChangesKeepOneOwner(t *testing.T) {
 	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorSystem}, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
-	demote := func(_ *testhelper.TestEnv, ms *memberships.Module, s *ent.Scoped, id int64) func() error {
+	demote := func(env *testhelper.TestEnv, _ *memberships.Module, s *ent.Scoped, id int64) func() error {
 		return func() error {
-			_, err := ms.ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
+			_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(t.Context(), s, owner, memberships.ChangeRoleInput{ID: id, Role: memberrole.Member})
 			return err
 		}
 	}

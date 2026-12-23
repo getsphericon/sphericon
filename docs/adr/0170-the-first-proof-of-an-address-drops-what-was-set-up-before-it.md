@@ -53,6 +53,6 @@ nothing at all but set the new password.
   again (ADR 0020), as after a reset.
 - No Audit entry is added for the drop: the link or the reset that caused it is recorded already.
 - The drop covers what is stored when the proof commits. A Personal token, Passkey or Linked
-  identity whose own transaction commits during the proof's, or an OAuth code approved before the
-  proof and exchanged in its five minutes afterwards, can outlive it: the first three only from a
-  request already in flight when the proof ended its session, the code within its lifetime.
+  identity whose own transaction commits during the proof's can outlive it, only from a request already
+  in flight when the proof ended its session. An OAuth code approved before the proof goes with the
+  tokens ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]).

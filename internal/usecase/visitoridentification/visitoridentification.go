@@ -3,8 +3,9 @@
 // identity token a tracked link's click carries to the Workspace's site (ADR 0160), and the
 // tracker's Telegram start link, which an Identity token gives to the Contact it proves (ADR 0171).
 // It spans the proof (identitytokens), the Contact (contacts), the Visitor with its anonymous Events
-// (visitors, which binds it and stitches them) and its Bindings on every Channel (bindings), so it
-// composes their functions in one transaction.
+// (visitors, which binds it and stitches them), its Bindings on every Channel (bindings), the click
+// token (messagetoken) and the Telegram start link (integrations), so it composes their functions in
+// one transaction.
 package visitoridentification
 
 import (

@@ -31,6 +31,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
@@ -418,6 +419,14 @@ func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c Code
 		return nil, err
 	}
 	return grant, nil
+}
+
+// EndCodesOfUser deletes the authorization codes the User approved in the Workspace s, so none of them
+// is exchanged any more. An exchange that has claimed one is waited for, so whoever revokes the User's
+// tokens next (apitokens.Module.RevokeOfUser) finds the Agent connection it issued.
+func (s *Module) EndCodesOfUser(ctx context.Context, scoped *ent.Scoped, userID int64) error {
+	_, err := scoped.OAuthCode().Delete().Where(oauthcode.HasMembershipWith(membership.UserID(userID))).Exec(ctx)
+	return err
 }
 
 // ValidRedirectURI accepts https URLs and http on a loopback host, with no fragment (RFC 6749

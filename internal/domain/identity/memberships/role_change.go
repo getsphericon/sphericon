@@ -41,35 +41,34 @@ type ChangeRoleInput struct {
 	Role memberrole.Role
 }
 
-// ChangeRole sets the Role of the Membership in.ID in the Workspace s to in.Role on
-// behalf of caller, and records `membership.update` with the role
-// change as an Audit entry in the same transaction (ADR 0022): a rolled-back change
+// ChangeRoleIn sets the Role of the Membership in.ID in the Workspace ts to in.Role on
+// behalf of caller, inside the bus transaction ts is bound to, and records `membership.update` with
+// the role change as an Audit entry there (ADR 0022): a rolled-back change
 // leaves no entry, a committed one cannot lose it. The Owner invariants are checked in
 // that transaction while the Workspace's owner rows are locked, so two concurrent
 // changes cannot leave the Workspace ownerless. The returned Membership carries its User.
-// A target outside the Workspace is ErrMemberNotFound.
-func (ms *Module) ChangeRole(ctx context.Context, s *ent.Scoped, caller Caller, in ChangeRoleInput) (*ent.Membership, error) {
-	var updated *ent.Membership
-	err := ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, pub events.Publisher) error {
-		target, owners, err := lockedTarget(ctx, ts, membership.ID(in.ID))
-		if err != nil {
-			return db.NotFoundAs(err, ErrMemberNotFound)
-		}
-		if access.IsDeactivated(target) {
-			return ErrMemberDeactivated
-		}
-		if err := checkOwnerChange(caller.Role(), target, owners, in.Role); err != nil {
-			return err
-		}
-		m, err := ts.Membership().UpdateOneID(target.ID).SetRole(in.Role).Save(ctx)
-		if err != nil {
-			return err
-		}
-		m.Edges.User = target.Edges.User
-		updated = m
-		return events.RecordAudit(ctx, pub, membershipAudit(s.WorkspaceID(), caller.Actor, events.ActionMembershipUpdate, target, string(in.Role)))
-	})
-	return updated, err
+// A target outside the Workspace is ErrMemberNotFound. The Invitations and the Join link of a member
+// whose new Role may not invite are the use case's to end in the same transaction (teammembers).
+func (ms *Module) ChangeRoleIn(ctx context.Context, ts *ent.Scoped, caller Caller, in ChangeRoleInput) (*ent.Membership, error) {
+	target, owners, err := lockedTarget(ctx, ts, membership.ID(in.ID))
+	if err != nil {
+		return nil, db.NotFoundAs(err, ErrMemberNotFound)
+	}
+	if access.IsDeactivated(target) {
+		return nil, ErrMemberDeactivated
+	}
+	if err := checkOwnerChange(caller.Role(), target, owners, in.Role); err != nil {
+		return nil, err
+	}
+	m, err := ts.Membership().UpdateOneID(target.ID).SetRole(in.Role).Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	m.Edges.User = target.Edges.User
+	if err := ms.bus.RecordAuditIn(ctx, ts, membershipAudit(ts.WorkspaceID(), caller.Actor, events.ActionMembershipUpdate, target, string(in.Role))); err != nil {
+		return nil, err
+	}
+	return m, nil
 }
 
 // RaiseToAdminIn makes target, a member loaded with its User, an admin on behalf of actor, inside
@@ -87,11 +86,11 @@ func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor even
 
 // DeactivateIn deactivates the Membership targetID of the Workspace ts on behalf of caller (ADR
 // 0318), inside the bus transaction ts is bound to, under the same Owner rules and locking as
-// ChangeRole: owners:manage for an Owner's, and the last Owner stays one. It records
+// ChangeRoleIn: owners:manage for an Owner's, and the last Owner stays one. It records
 // `membership.deactivate` in that transaction. The Personal tokens and Agent connections the
-// Membership held and the Join link they made (ADR 0325) are the use case's to revoke in the same
-// transaction (teammembers): this module sits below apitokens and joinlinks. A target outside the Workspace is ErrMemberNotFound, one already
-// deactivated ErrMemberDeactivated. The returned Membership carries its User.
+// Membership held, and the Invitations and the Join link they made (ADR 0354), are the use case's to
+// end in the same transaction (teammembers): this module sits below apitokens, invitations and
+// joinlinks. A target outside the Workspace is ErrMemberNotFound, one already deactivated ErrMemberDeactivated. The returned Membership carries its User.
 func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
 	if err != nil {
@@ -117,7 +116,7 @@ func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 }
 
 // Reactivate gives the Deactivated Membership targetID of the Workspace s its access back with the
-// Role it had (ADR 0318), under the Owner rules of ChangeRole (owners:manage for an Owner's), and
+// Role it had (ADR 0318), under the Owner rules of ChangeRoleIn (owners:manage for an Owner's), and
 // records `membership.reactivate`. Nothing revoked at the deactivation comes back. A target outside
 // the Workspace is ErrMemberNotFound, one with access ErrMemberNotDeactivated. The returned
 // Membership carries its User.
@@ -146,21 +145,12 @@ func (ms *Module) Reactivate(ctx context.Context, s *ent.Scoped, caller Caller, 
 	return reactivated, err
 }
 
-// DeleteForGood deletes the Deactivated Membership targetID from the Workspace s on behalf of
-// caller (ADR 0318), in a transaction of its own. See DeleteForGoodIn for the rules.
-func (ms *Module) DeleteForGood(ctx context.Context, s *ent.Scoped, caller Caller, targetID int64) error {
-	return ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		_, err := ms.DeleteForGoodIn(ctx, ts, caller, targetID)
-		return err
-	})
-}
-
 // DeleteForGoodIn deletes the Deactivated Membership targetID from the Workspace ts on behalf of
 // caller (ADR 0318), inside the bus transaction ts is bound to, under the same Owner rules and
-// locking as ChangeRole, and records `membership.delete`. The person may join again like anyone. A
+// locking as ChangeRoleIn, and records `membership.delete`. The person may join again like anyone. A
 // target outside the Workspace is ErrMemberNotFound, one with access ErrMemberNotDeactivated: only
-// a Deactivation takes a member out. The Join link they made is the use case's to end in the same
-// transaction (teammembers); it returns the Membership deleted, with its User.
+// a Deactivation takes a member out. The Invitations and the Join link they made are the use case's to
+// end in the same transaction (teammembers); it returns the Membership deleted, with its User.
 func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	target, owners, err := lockedTarget(ctx, ts, membership.ID(targetID))
 	if err != nil {
@@ -178,16 +168,6 @@ func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *ent.Scoped, caller Ca
 // ErrOnlyOwnerLeaves refuses the only Owner leaving the Workspace (Leaving, ADR 0050): they make
 // another member an Owner or delete the Workspace first.
 var ErrOnlyOwnerLeaves = validation.ConflictField(FieldWorkspace, "memberships: the only owner cannot leave", i18n.ErrorsLeaveOnlyOwner)
-
-// Leave removes User userID's own Membership in the Workspace s (Leaving, ADR 0050) in a
-// transaction of its own. See LeaveIn for the rules; the only Owner is refused with
-// ErrOnlyOwnerLeaves.
-func (ms *Module) Leave(ctx context.Context, s *ent.Scoped, userID int64) error {
-	err := ms.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		return ms.LeaveIn(ctx, ts, userID)
-	})
-	return RefuseOnlyOwnerLeaving(err)
-}
 
 // RefuseOnlyOwnerLeaving is ErrOnlyOwnerLeaves for the refusal of the last Owner's removal that
 // LeaveIn returns, and err for any other error: a caller that runs LeaveIn in a transaction of its

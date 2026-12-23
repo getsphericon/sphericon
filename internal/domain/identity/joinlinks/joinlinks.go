@@ -144,10 +144,10 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, actor events.Actor) 
 }
 
 // EndOfCreatorIn ends the Workspace's Join link when userID made it, on the transaction ts is bound
-// to (ADR 0325): a member who is Deactivated or removed no longer admits anyone. It records
+// to (ADR 0354): a member who may no longer invite admits no one. It records
 // `join_link.revoke` with the system as the actor, so a link made by someone else stays and nothing
-// is recorded for it. The member's Deactivation or removal (the teammembers use case) calls it in
-// the same transaction.
+// is recorded for it. The change that takes the right away (the teammembers and userdeletion use
+// cases) calls it in the same transaction.
 func (m *Module) EndOfCreatorIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
 	_, err := m.endIn(ctx, ts, events.Actor{Kind: events.ActorSystem}, joinlink.CreatedBy(userID))
 	return err

@@ -83,9 +83,15 @@ func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.
 		All(ctx)
 }
 
-// RevokeOfUser retires now every active Personal token and Agent connection the User holds in the Workspace s:
-// the credentials set up before the User's address was first proven (ADR 0170).
+// RevokeOfUser retires now every active Personal token and Agent connection the User holds in the
+// Workspace s, and the authorization codes that would still become one: at a Deactivation (ADR 0318),
+// and for the credentials set up before the User's address was first proven (ADR 0170). The caller
+// runs it in a transaction. The codes go first: that waits for an exchange in flight, whose Agent
+// connection is then revoked with the rest.
 func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) error {
+	if err := m.clients.EndCodesOfUser(ctx, s, userID); err != nil {
+		return err
+	}
 	err := m.revoke(ctx, s, apitoken.HasMembershipWith(membership.UserID(userID)))
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		// None left to revoke.

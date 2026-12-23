@@ -4284,7 +4284,7 @@ export default interface Resources {
         "add": "Invite member",
         "addressInvalid": "Address {{position}}: {{reason}}",
         "deactivate": "Deactivate",
-        "deactivateConfirmDescription": "They will lose access to this workspace at once, and their personal tokens and agent connections are revoked. Reactivate them to bring them back; the tokens and connections stay revoked.",
+        "deactivateConfirmDescription": "They will lose access to this workspace at once, and their personal tokens, agent connections and the pending invitations they sent are revoked. Reactivate them to bring them back; what was revoked stays revoked.",
         "deactivateConfirmTitle": "Deactivate member?",
         "deactivateError": "Failed to deactivate member",
         "deactivated": "Member deactivated",

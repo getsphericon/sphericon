@@ -50,7 +50,7 @@ model SiteMembershipResource {
   /** When an Owner or Admin deactivated the member (ADR 0318); null for a member with access */
   deactivatedAt: Timestamp | null;
 
-  /** Whether the member made the Workspace's standing Join link, which ends when they are Deactivated or removed (ADR 0325) */
+  /** Whether the member made the Workspace's standing Join link, which ends when they may no longer invite (ADR 0354) */
   hasJoinLink: boolean;
 }
 

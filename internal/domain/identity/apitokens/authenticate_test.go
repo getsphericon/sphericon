@@ -42,14 +42,16 @@ func TestAuthenticateRefusesEveryUnusableToken(t *testing.T) {
 	valid := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 
 	for name, token := range map[string]string{
-		"empty":            "",
-		"malformed":        "not-a-token",
-		"unknown prefix":   credentials.APIToken.Value("nosuchprefix", fixtures.AnchorTokenSecret),
-		"wrong secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
-		"short secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret[1:]),
-		"revoked":          credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret),
-		"expired":          credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
-		"valid prefix cut": valid[:len(valid)-len(fixtures.AnchorTokenSecret)-1],
+		"empty":          "",
+		"malformed":      "not-a-token",
+		"unknown prefix": credentials.APIToken.Value("nosuchprefix", fixtures.AnchorTokenSecret),
+		"wrong secret":   credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
+		"short secret":   credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret[1:]),
+		"revoked":        credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret),
+		"expired":        credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
+		// Lou is Deactivated in Initech: the token itself was never revoked.
+		"of a Deactivated member": credentials.APIToken.Value(fixtures.InitechLapsedLouPersonalTokenPrefix, fixtures.InitechLapsedLouPersonalTokenSecret),
+		"valid prefix cut":        valid[:len(valid)-len(fixtures.AnchorTokenSecret)-1],
 	} {
 		_, err := tokens.Authenticate(t.Context(), token)
 		assert.ErrorIs(t, err, apitokens.ErrInvalidToken, name)

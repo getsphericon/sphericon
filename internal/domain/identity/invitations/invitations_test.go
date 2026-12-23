@@ -230,7 +230,7 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	require.NoError(t, err)
 	old := first.Issued[0]
 
-	renewed, err := invites.Resend(t.Context(), s, actor, old.Invitation.ID)
+	renewed, err := invites.Resend(t.Context(), s, actor, invitations.ResendInput{ID: old.Invitation.ID, InvitedBy: fixtures.OwnerJohnID})
 
 	require.NoError(t, err)
 	assert.Equal(t, old.Invitation.ID, renewed.Invitation.ID)
@@ -242,14 +242,14 @@ func TestResendRenewsAPendingInvitationAndCountsAgainstTheLimit(t *testing.T) {
 	require.NoError(t, err)
 
 	t.Run("an Invitation that is not pending is not found", func(t *testing.T) {
-		_, err := invites.Resend(t.Context(), s, actor, 999999)
+		_, err := invites.Resend(t.Context(), s, actor, invitations.ResendInput{ID: 999999, InvitedBy: fixtures.OwnerJohnID})
 		require.ErrorIs(t, err, invitations.ErrInvitationNotFound)
 	})
 
 	t.Run("past the limit it is refused", func(t *testing.T) {
 		// The create and the renewal above are two issues of the day.
 		full := invitations.New(env.Unscoped, env.Bus, time.Now, 2)
-		_, err = full.Resend(t.Context(), s, actor, old.Invitation.ID)
+		_, err = full.Resend(t.Context(), s, actor, invitations.ResendInput{ID: old.Invitation.ID, InvitedBy: fixtures.OwnerJohnID})
 		require.ErrorIs(t, err, invitations.ErrInvitationLimit)
 	})
 }

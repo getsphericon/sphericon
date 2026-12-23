@@ -132,20 +132,3 @@ func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
 	emails := lo.Map(list, func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
 	assert.NotContains(t, emails, siteapi.EmailAddress(fixtures.InitechLapsedLouEmail))
 }
-
-// Invitations a Deactivated member sent stay valid (ADR 0318): the person they invited still joins.
-func TestAnInvitationSentByADeactivatedMemberStaysValid(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: the Deactivation of the sender is the operation under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.AcmeID, fixtures.AcmeAdminMembershipID))
-	require.NoError(t, err)
-
-	items, err := owner.SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceID: acme})
-	require.NoError(t, err)
-	assert.Contains(t, lo.Map(items, func(i siteapi.SiteInvitationResource, _ int) string { return string(i.Email) }), fixtures.InvitationSentByAliceEmail)
-	acceptAnonymously(t, env, fixtures.InvitationSentByAliceToken)
-	members := acmeMembersNamed(acmeMembers(t, owner), fixtures.InvitationSentByAliceEmail)
-	assert.Equal(t, []bool{true}, lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) bool { return m.DeactivatedAt.IsNull() }))
-}

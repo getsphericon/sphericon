@@ -45,8 +45,8 @@ func (Invitation) Fields() []ent.Field {
 		field.String("token_hash").
 			NotEmpty().
 			Sensitive(),
-		// The User who sent the invite (informational). Optional so an invite
-		// survives the inviter's deletion.
+		// The User who sent the invite or last resent it: it ends when they may no longer invite
+		// (ADR 0354). Optional since an accepted one, only the latch, survives their deletion.
 		field.Int64("invited_by").
 			Optional().
 			Nillable(),

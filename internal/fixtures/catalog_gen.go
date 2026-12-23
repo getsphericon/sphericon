@@ -10553,6 +10553,14 @@ const (
 	InitechLapsedLouName = "Lou"
 	// InitechLapsedLouPassword is from fixtures/users.
 	InitechLapsedLouPassword = "password"
+	// InitechLapsedLouPersonalTokenID is from fixtures/api_tokens.
+	InitechLapsedLouPersonalTokenID = 7603
+	// InitechLapsedLouPersonalTokenName is from fixtures/api_tokens.
+	InitechLapsedLouPersonalTokenName = "import script"
+	// InitechLapsedLouPersonalTokenPrefix is from fixtures/api_tokens.
+	InitechLapsedLouPersonalTokenPrefix = "initloupers1"
+	// InitechLapsedLouPersonalTokenSecret is from fixtures/api_tokens.
+	InitechLapsedLouPersonalTokenSecret = "initech-lapsed-lou-personal-secret-00000"
 	// InitechMemberMaxEmail is from fixtures/users.
 	InitechMemberMaxEmail = "max@initech.test"
 	// InitechMemberMaxID is from fixtures/users.

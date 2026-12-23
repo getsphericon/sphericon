@@ -1,10 +1,10 @@
-// Package teammembers is the use case of the Team page's members (GLOSSARY, ADRs 0318 and 0325):
-// the list of a Workspace's members and the changes of a Membership, each answered with whether the
-// member made the Workspace's standing Join link. It composes the memberships module, which decides
-// the Owner rules and marks the Membership, with the apitokens module, which revokes the Personal
-// tokens and Agent connections the Membership held, and with the joinlinks module, which ends the
-// Join link the member made; apitokens and joinlinks sit above memberships, so none of them can call
-// another and the writes meet here, in one transaction.
+// Package teammembers is the use case of the Team page's members (GLOSSARY, ADRs 0318, 0325 and
+// 0354): the list of a Workspace's members and the changes of a Membership, each answered with whether
+// the member made the Workspace's standing Join link. It composes the memberships module, which decides
+// the Owner rules and marks the Membership, with the apitokens module, which ends the Personal tokens
+// and Agent connections the Membership held, and with the invitations and joinlinks modules, which end
+// what a member who may no longer invite had handed out; these modules sit above memberships, so none
+// of them can call another and the writes meet here, in one transaction.
 package teammembers
 
 import (
@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -30,13 +31,14 @@ type UseCase struct {
 	bus         *events.Bus
 	memberships *memberships.Module
 	tokens      *apitokens.Module
+	invitations *invitations.Module
 	joinLinks   *joinlinks.Module
 }
 
 // New builds the use case over the bus whose transaction it opens, the memberships it reads and
-// marks, the tokens it revokes and the Join links it reads and ends.
-func New(bus *events.Bus, members *memberships.Module, tokens *apitokens.Module, links *joinlinks.Module) *UseCase {
-	return &UseCase{bus: bus, memberships: members, tokens: tokens, joinLinks: links}
+// marks, the tokens it revokes, the Invitations it ends and the Join links it reads and ends.
+func New(bus *events.Bus, members *memberships.Module, tokens *apitokens.Module, invites *invitations.Module, links *joinlinks.Module) *UseCase {
+	return &UseCase{bus: bus, memberships: members, tokens: tokens, invitations: invites, joinLinks: links}
 }
 
 // List is the Workspace's members, each with whether they made the standing Join link.
@@ -56,14 +58,26 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Member, error) {
 	return out, nil
 }
 
-// ChangeRole changes the Role of a Membership. See memberships.Module.ChangeRole for the rules and
-// the refusals.
+// ChangeRole changes the Role of a Membership and, in the same transaction, ends the Invitations and
+// the Join link of a member whose new Role may not invite (ADR 0354). See
+// memberships.Module.ChangeRoleIn for the rules and the refusals.
 func (u *UseCase) ChangeRole(ctx context.Context, s *ent.Scoped, caller memberships.Caller, in memberships.ChangeRoleInput) (Member, error) {
-	m, err := u.memberships.ChangeRole(ctx, s, caller, in)
+	var changed *ent.Membership
+	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
+		m, err := u.memberships.ChangeRoleIn(ctx, ts, caller, in)
+		if err != nil {
+			return err
+		}
+		changed = m
+		if memberships.Allows(m.Role, memberships.PermMembersManage) {
+			return nil
+		}
+		return u.endAdmissionsIn(ctx, ts, m.UserID)
+	})
 	if err != nil {
 		return Member{}, err
 	}
-	return u.member(ctx, s, m)
+	return u.member(ctx, s, changed)
 }
 
 // Reactivate gives a Deactivated Membership its access back. See memberships.Module.Reactivate for
@@ -78,7 +92,7 @@ func (u *UseCase) Reactivate(ctx context.Context, s *ent.Scoped, caller membersh
 
 // Deactivate deactivates the Membership targetID of the Workspace s on behalf of caller, and in the
 // same transaction revokes the Personal tokens and Agent connections its User holds in the
-// Workspace and ends the Join link they made (ADR 0325), so a refused Deactivation (the only Owner,
+// Workspace and ends the Invitations and the Join link they made (ADR 0354), so a refused Deactivation (the only Owner,
 // a missing Permission) revokes nothing. It returns the Membership with its User. See
 // memberships.Module.DeactivateIn for the rules and the refusals.
 func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller memberships.Caller, targetID int64) (Member, error) {
@@ -92,7 +106,7 @@ func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller membersh
 		if err := u.tokens.RevokeOfUser(ctx, ts, m.UserID); err != nil {
 			return err
 		}
-		return u.joinLinks.EndOfCreatorIn(ctx, ts, m.UserID)
+		return u.endAdmissionsIn(ctx, ts, m.UserID)
 	})
 	if err != nil {
 		return Member{}, err
@@ -100,29 +114,38 @@ func (u *UseCase) Deactivate(ctx context.Context, s *ent.Scoped, caller membersh
 	return u.member(ctx, s, deactivated)
 }
 
-// DeleteForGood deletes a Deactivated Membership and, in the same transaction, ends the Join link
-// they made (ADR 0325). See memberships.Module.DeleteForGoodIn for the rules and the refusals.
+// DeleteForGood deletes a Deactivated Membership and, in the same transaction, ends the Invitations
+// and the Join link they made (ADR 0354). See memberships.Module.DeleteForGoodIn for the rules and the refusals.
 func (u *UseCase) DeleteForGood(ctx context.Context, s *ent.Scoped, caller memberships.Caller, targetID int64) error {
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		target, err := u.memberships.DeleteForGoodIn(ctx, ts, caller, targetID)
 		if err != nil {
 			return err
 		}
-		return u.joinLinks.EndOfCreatorIn(ctx, ts, target.UserID)
+		return u.endAdmissionsIn(ctx, ts, target.UserID)
 	})
 }
 
-// Leave removes User userID's own Membership and, in the same transaction, ends the Join link they
-// made (ADR 0325). The only Owner is refused with memberships.ErrOnlyOwnerLeaves. See
+// Leave removes User userID's own Membership and, in the same transaction, ends the Invitations and
+// the Join link they made (ADR 0354). The only Owner is refused with memberships.ErrOnlyOwnerLeaves. See
 // memberships.Module.LeaveIn for the rules.
 func (u *UseCase) Leave(ctx context.Context, s *ent.Scoped, userID int64) error {
 	err := u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		if err := u.memberships.LeaveIn(ctx, ts, userID); err != nil {
 			return err
 		}
-		return u.joinLinks.EndOfCreatorIn(ctx, ts, userID)
+		return u.endAdmissionsIn(ctx, ts, userID)
 	})
 	return memberships.RefuseOnlyOwnerLeaving(err)
+}
+
+// endAdmissionsIn ends what userID, who may no longer invite, had handed out: their pending
+// Invitations and their Join link (ADR 0354).
+func (u *UseCase) endAdmissionsIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	if err := u.invitations.EndOfInviterIn(ctx, ts, userID); err != nil {
+		return err
+	}
+	return u.joinLinks.EndOfCreatorIn(ctx, ts, userID)
 }
 
 // member is m with whether its member made the standing Join link.

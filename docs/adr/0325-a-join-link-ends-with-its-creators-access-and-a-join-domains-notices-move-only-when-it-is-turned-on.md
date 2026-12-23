@@ -8,6 +8,9 @@ build: [3367]
 Amends [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] and
 [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]].
 
+> **Amended by [[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]:** a
+> Join link also ends when its creator's Role may no longer invite.
+
 ## Context
 
 A Deactivation revoked the member's tokens and Agent connections but not the Join link they had made:

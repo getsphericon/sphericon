@@ -1520,6 +1520,7 @@ var usecasePackage = do.Package(
 		return userdeletion.New(do.MustInvoke[*events.Bus](i), userdeletion.DeletionOwners{
 			Users:         do.MustInvoke[*users.Module](i),
 			Memberships:   do.MustInvoke[*memberships.Module](i),
+			Invitations:   do.MustInvoke[*invitations.Module](i),
 			JoinLinks:     do.MustInvoke[*joinlinks.Module](i),
 			Links:         do.MustInvoke[*users.Links](i),
 			SecondFactors: do.MustInvoke[*secondfactors.Module](i),
@@ -1578,7 +1579,7 @@ var usecasePackage = do.Package(
 		return eventsourceintake.New(do.MustInvoke[*eventsourceintake.Messages](i), normalizer, do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*teammembers.UseCase, error) {
-		return teammembers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*joinlinks.Module](i)), nil
+		return teammembers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*memberships.Module](i), do.MustInvoke[*apitokens.Module](i), do.MustInvoke[*invitations.Module](i), do.MustInvoke[*joinlinks.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
 		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
