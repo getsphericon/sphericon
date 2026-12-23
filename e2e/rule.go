@@ -32,8 +32,7 @@ type Rule struct {
 
 // PublishedRule is a Rule the console published, as a later step edits it.
 type PublishedRule struct {
-	ID   siteapi.EntityID
-	Rule Rule
+	ID siteapi.EntityID
 }
 
 // PublishRule creates a Rule through the site API (the external API offers no enroll Action)
@@ -51,7 +50,7 @@ func (w *Workspace) PublishRule(r Rule) PublishedRule {
 	w.requireRuleCondition(r.Condition, created.Draft)
 
 	w.publishRule(created)
-	return PublishedRule{ID: created.ID, Rule: r}
+	return PublishedRule{ID: created.ID}
 }
 
 // EditRuleCondition is a person changing a published Rule's Condition in the console: the edit
@@ -168,9 +167,7 @@ func (w *Workspace) RequireTagged(email, tag string) {
 // the same pipeline.
 func (w *Workspace) RequireNotTagged(email, tag string) {
 	w.t.Helper()
-	doc, found, err := w.contactExport(email)
-	require.NoError(w.t, err, "export of %s", email)
-	require.True(w.t, found, "export of %s", email)
+	doc := w.exportedContact(email)
 	names := lo.Map(doc.Tags, func(t externalapi.ContactExportTag, _ int) string { return t.Name })
 	require.NotContains(w.t, names, tag, "%s must not carry the Tag", email)
 }

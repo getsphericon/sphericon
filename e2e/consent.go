@@ -85,13 +85,10 @@ func (w *Workspace) PrefetchUnsubscribe(msg Message) {
 // first action performs the opt-out through the site API, as a visitor who is not signed in.
 func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 	w.t.Helper()
-	token := w.linkedPageToken(msg, "/e/u/", "/preferences")
-	visitor := w.anonymousSite()
-	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(w.t, err, "read the Preference page")
+	visitor, token, page := w.preferencesFromFooter(msg)
 	first, ok := page.FirstAction.Get()
 	require.True(w.t, ok, "the message's source is offered first")
-	_, err = visitor.SitePublicPreferencesCreateOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
+	_, err := visitor.SitePublicPreferencesCreateOptOut(w.t.Context(), &siteapi.SitePreferenceOptOutInput{
 		Source: siteapi.NewOptSendingSourceInput(siteapi.SendingSourceInput(first)),
 	}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(w.t, err, "opt out of the first source")
@@ -100,17 +97,25 @@ func (w *Workspace) UnsubscribeFromFooter(msg Message) {
 // ReturnToSourceFromFooter follows a recent message and returns to the source it names.
 func (w *Workspace) ReturnToSourceFromFooter(msg Message) {
 	w.t.Helper()
-	token := w.linkedPageToken(msg, "/e/u/", "/preferences")
-	visitor := w.anonymousSite()
-	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(w.t, err, "read the Preference page")
+	visitor, token, page := w.preferencesFromFooter(msg)
 	require.Equal(w.t, siteapi.SitePreferenceGrantDirect, page.Widening)
 	first, ok := page.FirstAction.Get()
 	require.True(w.t, ok, "the message's source is offered first")
-	_, err = visitor.SitePublicPreferencesCreateReturn(w.t.Context(), &siteapi.SitePreferenceReturnInput{
+	_, err := visitor.SitePublicPreferencesCreateReturn(w.t.Context(), &siteapi.SitePreferenceReturnInput{
 		Source: siteapi.SendingSourceInput(first),
 	}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
 	require.NoError(w.t, err, "return to the first source")
+}
+
+// preferencesFromFooter opens the Preference page from the unsubscribe link in the email's footer,
+// as a visitor who is not signed in, and returns the visitor, the page's token and what it shows.
+func (w *Workspace) preferencesFromFooter(msg Message) (visitor *siteapi.Client, token string, page *siteapi.SitePreferencePage) {
+	w.t.Helper()
+	token = w.linkedPageToken(msg, "/e/u/", "/preferences")
+	visitor = w.anonymousSite()
+	page, err := visitor.SitePublicPreferencesRead(w.t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(w.t, err, "read the Preference page")
+	return visitor, token, page
 }
 
 // RequireUnsubscribed asserts, through the external API, that the Contact with this
@@ -169,6 +174,15 @@ func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDo
 		return doc, false, err
 	}
 	return doc, true, nil
+}
+
+// exportedContact is the data export of the Contact with this email, which must be readable now.
+func (w *Workspace) exportedContact(email string) externalapi.ContactExportDocument {
+	w.t.Helper()
+	doc, found, err := w.contactExport(email)
+	require.NoError(w.t, err, "export of %s", email)
+	require.True(w.t, found, "export of %s", email)
+	return doc
 }
 
 // RequireConfirmedOptIn sets up the Workspace's confirmation email, from its own From and with
@@ -237,22 +251,31 @@ func (w *Workspace) RequireEmailOptedOutOfAutomation(contactID, automationID ext
 	w.t.Helper()
 	var email siteapi.ChannelConsent
 	eventually(w.t, func() (bool, error) {
-		read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
-			WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(contactID),
-		})
-		if err != nil {
-			return false, err
-		}
 		var found bool
-		email, found = lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+		var err error
+		email, found, err = w.emailConsent(contactID)
 		return found && lo.ContainsBy(email.OptOuts, func(o siteapi.StandingOptOut) bool {
 			return o.SendingSource.Kind == siteapi.SendingSourceKindAutomation &&
 				o.SendingSource.AutomationID == siteapi.NewOptEntityID(siteapi.EntityID(automationID)) &&
 				o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaLink) &&
 				!o.Message.Null && o.Message.Value.AutomationID == siteapi.NewNilEntityID(siteapi.EntityID(automationID))
-		}), nil
+		}), err
 	}, "the Contact's email never read as opted out of the Automation by its message's link")
 	return email
+}
+
+// emailConsent reads the Contact's consent as its page does, through the SPA's API, and returns the
+// email Channel of it; found is false when the page shows none.
+func (w *Workspace) emailConsent(contactID externalapi.EntityID) (email siteapi.ChannelConsent, found bool, err error) {
+	w.t.Helper()
+	read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
+		WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(contactID),
+	})
+	if err != nil {
+		return email, false, err
+	}
+	email, found = lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+	return email, found, nil
 }
 
 // RequireSkippedSend asserts, through the external API, that a send of the Automation to the
@@ -276,16 +299,10 @@ func (w *Workspace) RequireSkippedSend(email string, automationID externalapi.En
 func (w *Workspace) RequireOptedOutByAction(contactID externalapi.EntityID) {
 	w.t.Helper()
 	eventually(w.t, func() (bool, error) {
-		read, err := w.site.SiteContactConsentsGet(w.t.Context(), siteapi.SiteContactConsentsGetParams{
-			WorkspaceID: w.workspaceID, ContactID: siteapi.EntityID(contactID),
-		})
-		if err != nil {
-			return false, err
-		}
-		email, found := lo.Find(read.Channels, func(c siteapi.ChannelConsent) bool { return c.Channel == siteapi.ChannelStateChannelEmail })
+		email, found, err := w.emailConsent(contactID)
 		return found && email.State == siteapi.ChannelStateOptedOut && lo.ContainsBy(email.OptOuts, func(o siteapi.StandingOptOut) bool {
 			return o.SendingSource.Kind == siteapi.SendingSourceKindEverything && o.Via == siteapi.NewNilOptOutVia(siteapi.OptOutViaAction)
-		}), nil
+		}), err
 	}, "the Contact's email never read as opted out of everything by an Action")
 }
 

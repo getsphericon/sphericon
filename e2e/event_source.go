@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -21,13 +22,9 @@ func (w *Workspace) eventSourceCatalog(platform string) siteapi.SiteProviderCata
 	w.t.Helper()
 	catalog, err := w.site.SiteConnectionsCatalog(w.t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
-	for i := range catalog {
-		if catalog[i].ProviderID == platform {
-			return catalog[i]
-		}
-	}
-	w.t.Fatalf("Event source catalog does not show %q", platform)
-	return siteapi.SiteProviderCatalogEntry{}
+	entry, found := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == platform })
+	require.True(w.t, found, "Event source catalog does not show %q", platform)
+	return entry
 }
 
 func (w *Workspace) connectEventSource(platform string, name siteapi.EventSourceInputLabel) eventSourceSender {
@@ -58,13 +55,9 @@ func (w *Workspace) readEventSource(id siteapi.EntityID) siteapi.SiteEventSource
 	w.t.Helper()
 	sources, err := w.site.SiteEventSourcesList(w.t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
-	for i := range sources {
-		if sources[i].InputID == id {
-			return sources[i]
-		}
-	}
-	w.t.Fatalf("Event sources do not include input %q", id)
-	return siteapi.SiteEventSourceResource{}
+	source, found := lo.Find(sources, func(s siteapi.SiteEventSourceResource) bool { return s.InputID == id })
+	require.True(w.t, found, "Event sources do not include input %q", id)
+	return source
 }
 
 func (w *Workspace) disconnectEventSource(sender eventSourceSender) {

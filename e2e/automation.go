@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -127,13 +128,9 @@ func (w *Workspace) ownerMembershipID() externalapi.EntityID {
 	w.t.Helper()
 	members, err := w.site.SiteMembershipsList(w.t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err)
-	for i := range members {
-		if string(members[i].Email) == w.OwnerEmail {
-			return externalapi.EntityID(members[i].ID)
-		}
-	}
-	require.FailNow(w.t, "the owner is no member of the Workspace")
-	return ""
+	owner, found := lo.Find(members, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == w.OwnerEmail })
+	require.True(w.t, found, "the owner is no member of the Workspace")
+	return externalapi.EntityID(owner.ID)
 }
 
 // NoticeSubject is the subject of the Notice a Notify step of the Automation sends the owner, as the
@@ -268,13 +265,7 @@ func (w *Workspace) emailStepInput(subject, text string) externalapi.EmailStepIn
 // without one takes.
 func (w *Workspace) previewedStepInput(subject, previewText, text string) externalapi.EmailStepInput {
 	w.t.Helper()
-	block, err := json.Marshal(map[string]any{
-		"type":    "paragraph",
-		"content": []any{map[string]any{"type": "text", "text": text, "styles": map[string]any{}}},
-	})
-	require.NoError(w.t, err)
-	var doc []externalapi.EmailBlock
-	require.NoError(w.t, json.Unmarshal([]byte("["+string(block)+"]"), &doc), "the document is an array of blocks")
+	doc := emailDocument(w.t, Paragraph(text))
 	return externalapi.EmailStepInput{
 		Subject: subject, PreviewText: externalapi.NewOptPreviewText(externalapi.PreviewText(previewText)),
 		Doc: externalapi.NewOptNilEmailBlockArray(doc),
