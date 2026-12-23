@@ -136,6 +136,13 @@ func TestARetryIsTheSameBeyondTheBacklogItTellsApart(t *testing.T) {
 	})
 }
 
+// Three waiters of a quarter of an hour fill the hour a Deferral waits at most, so the fourth is
+// already past what the retry tells apart, and a caller counts no further.
+func TestABacklogIsCountedNoFurtherThanTheCeiling(t *testing.T) {
+	assert.Equal(t, 4, sendpolicy.Deferral{Wait: 15 * time.Minute}.Backlog())
+	assert.Zero(t, sendpolicy.Deferral{Wait: 2 * time.Hour}.Backlog())
+}
+
 func TestADeferralThatNamesItsEndOrWaitsForNothingHasNoBacklog(t *testing.T) {
 	assert.Zero(t, sendpolicy.Deferral{Until: now.Add(time.Hour), Wait: time.Hour}.Backlog())
 	assert.Zero(t, sendpolicy.Deferral{}.Backlog())

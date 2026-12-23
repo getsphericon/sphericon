@@ -354,6 +354,96 @@ func TestUnknownPathsIsNeededExactlyWhenOneCanBeTaken(t *testing.T) {
 	}
 }
 
+// awaitedNone and respondedNone read no test of an awaited Event and of a response in a Condition.
+func awaitedNone(conditiontree.Group) []stepcheck.AwaitedReference { return nil }
+
+func respondedNone(conditiontree.Group) []string { return nil }
+
+// readers are the Steps that read what an earlier Step kept, before a Step of the name they read:
+// a "paid" Wait for event, an "opened" one on an open, and a "shop" HTTP step come before them, a
+// "later" of either kind after.
+func readers(reader automationstep.Payload) automationstep.Path {
+	return automationstep.Root(
+		step("wait", automationstep.WaitForEvent{Name: "paid", Awaits: automationstep.AwaitedEvent{}}),
+		step("open", automationstep.WaitForEvent{Name: "opened", Awaits: automationstep.AwaitedMessage{}}),
+		step("hook", automationstep.HTTP{Name: "shop"}),
+		step("reader", reader),
+		step("later wait", automationstep.WaitForEvent{Name: "later", Awaits: automationstep.AwaitedEvent{}}),
+		step("later hook", automationstep.HTTP{Name: "later"}),
+	)
+}
+
+func TestAwaitedTestsRefusesAnEventTheStepCannotRead(t *testing.T) {
+	onEvent := automationstep.WaitForEvent{Name: "reader", Awaits: automationstep.AwaitedEvent{Condition: &conditiontree.WaitForEvent{}}}
+	const notBefore, keepsNone = ", which is no wait for event before ", "a wait for an open or a click, which keeps no event"
+	for name, c := range map[string]struct {
+		reader automationstep.Payload
+		names  string
+		at     string
+		why    string
+	}{
+		"a branch, of a later wait":      {branch(2), "later", "paths[0].condition.name", `path 1: the awaited event test names "later"` + notBefore + "the branch"},
+		"a branch, of a wait on an open": {branch(2), "opened", "paths[0].condition.name", `path 1: the awaited event test names "opened", ` + keepsNone},
+		"a branch, of an http step":      {branch(2), "shop", "paths[0].condition.name", `path 1: the awaited event test names "shop"` + notBefore + "the branch"},
+		"a wait, of itself":              {onEvent, "reader", "awaits.condition.name", `the condition: the awaited event test names "reader"` + notBefore + "it"},
+		"a wait, of a wait on an open":   {onEvent, "opened", "awaits.condition.name", `the condition: the awaited event test names "opened", ` + keepsNone},
+		"a set field, of a later wait":   {copying(conditiontree.SourceAwaited, "later", "plan"), "", "", `the awaited event the set field step copies from names "later"` + notBefore + "it"},
+		"a set field, of an open":        {copying(conditiontree.SourceAwaited, "opened", "plan"), "", "", `the awaited event the set field step copies from names "opened", ` + keepsNone},
+		"a set field, of a later http":   {copying(conditiontree.SourceHttp, "later", "plan"), "", "", `the set field step copies from "later", which is no http step before it`},
+		"a set field, of a wait's body":  {copying(conditiontree.SourceHttp, "paid", "plan"), "", "", `the set field step copies from "paid", which is no http step before it`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// The first test can be read, so the refusal is of the second.
+			awaited := func(conditiontree.Group) []stepcheck.AwaitedReference {
+				return []stepcheck.AwaitedReference{{Name: "paid", Field: "first"}, {Name: c.names, Field: "name"}}
+			}
+
+			err := stepcheck.AwaitedTests(readers(c.reader), awaited, respondedNone)
+
+			got := foundIn(t, err)
+			assert.Equal(t, found{step: steptest.ID("reader"), at: c.at, why: c.why}, got)
+		})
+	}
+}
+
+func TestAwaitedTestsRefusesAResponseTheBranchCannotRead(t *testing.T) {
+	for _, name := range []string{"later", "paid"} {
+		t.Run(name, func(t *testing.T) {
+			responded := func(conditiontree.Group) []string { return []string{"shop", name} }
+
+			err := stepcheck.AwaitedTests(readers(branch(1)), awaitedNone, responded)
+
+			got := foundIn(t, err)
+			assert.Equal(t, found{
+				step: steptest.ID("reader"), at: "paths[0].condition",
+				why: `path 1: the http response test names "` + name + `", which is no http step before the branch`,
+			}, got)
+		})
+	}
+}
+
+func TestAwaitedTestsTakesWhatAnEarlierStepKept(t *testing.T) {
+	paid := func(conditiontree.Group) []stepcheck.AwaitedReference {
+		return []stepcheck.AwaitedReference{{Name: "paid", Field: "name"}}
+	}
+	shop := func(conditiontree.Group) []string { return []string{"shop"} }
+	for name, reader := range map[string]automationstep.Payload{
+		"a branch":                       branch(2),
+		"a wait with a condition":        automationstep.WaitForEvent{Name: "reader", Awaits: automationstep.AwaitedEvent{Condition: &conditiontree.WaitForEvent{}}},
+		"a set field of an event":        copying(conditiontree.SourceAwaited, "paid", "plan"),
+		"a set field of a response":      copying(conditiontree.SourceHttp, "shop", "plan"),
+		"a set field of the trigger":     copying(conditiontree.SourceTrigger, "", "plan"),
+		"a set field that copies none":   automationstep.SetField{Field: "plan", Value: ruleaction.Value{Kind: ruleaction.Clear, Source: conditiontree.SourceHttp, Name: "gone"}},
+		"a step that reads nothing kept": automationstep.End{},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := stepcheck.AwaitedTests(readers(reader), paid, shop)
+
+			assert.NoError(t, err)
+		})
+	}
+}
+
 // reading gives every Condition one test, of the engagement with the message of the Step named.
 func reading(name string, e conditiontree.Engagement) func(conditiontree.Branch) []automationstep.AwaitedMessage {
 	return func(conditiontree.Branch) []automationstep.AwaitedMessage {
