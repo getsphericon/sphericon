@@ -2,19 +2,12 @@ import { DataList, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type * as z from 'zod'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { ConsentStatementSection } from '../../../components/workspace-settings/ConsentStatementSection.tsx'
 import { postalCodeAdvice } from '../../../components/workspace-settings/PostalAddressFields.tsx'
 import { WorkspaceForm } from '../../../components/workspace-settings/WorkspaceForm.tsx'
-import { FormActions } from '../../../forms/FormActions.tsx'
-import { refusedBy } from '../../../forms/refusals.ts'
-import type { Refused } from '../../../forms/refusals.ts'
-import { SaveForm } from '../../../forms/SaveForm.tsx'
-import { useAppForm } from '../../../forms/useAppForm.ts'
-import { SiteUpdateWorkspaceInput as zSiteUpdateWorkspaceInput } from '../../../generated/site-orval/forms.ts'
 import type {
   SitePostalAddress,
   SiteWorkspaceResource,
@@ -24,13 +17,8 @@ import {
   getSitePostalAddressFormatsListCountriesSuspenseQueryOptions,
   getSitePostalAddressFormatsGetSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
-import {
-  getSiteWorkspacesGetSuspenseQueryOptions,
-  useSiteWorkspacesUpdate,
-} from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
-import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { getSiteWorkspacesGetSuspenseQueryOptions } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
-import { TIME_ZONES } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SendCapSection } from '../SendCapSection.tsx'
 import { ControlGroupSection } from './ControlGroupSection.tsx'
@@ -40,70 +28,6 @@ import { RevenueSettingsSection } from './RevenueSettingsSection.tsx'
 import { SendingRulesSection } from './SendingRulesSection.tsx'
 import { Setting } from './Setting.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
-
-// The time zone is a field of the General form's singleton: the update sends the Workspace as read with
-// the zone changed (ADR 0206).
-type TimezoneValues = z.input<typeof zSiteUpdateWorkspaceInput>
-
-// The Workspace time zone (ADR 0057): the zone every report counts its days in. Changing it needs
-// workspace:timezone.
-function TimezoneForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
-  const actionFeedback = useMutationFeedback()
-
-  const { t } = useTranslation()
-
-  const { data } = useSuspenseQuery(getSiteWorkspacesGetSuspenseQueryOptions(workspaceId))
-  const values: TimezoneValues = data
-  const form = useAppForm({
-    defaultValues: values,
-    validators: {
-      onDynamic: zSiteUpdateWorkspaceInput,
-      onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value)),
-    },
-  })
-  const mutation = useSiteWorkspacesUpdate({
-    mutation: {
-      onSuccess: () => {
-        actionFeedback.success(t(($) => $.settings.saved))
-        return onClose()
-      },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.settings.errorTitle),
-          form,
-        ),
-    },
-  })
-  async function save(value: TimezoneValues) {
-    await mutation.mutateAsync({ workspaceId, data: value })
-  }
-
-  return (
-    <>
-      <SaveForm form={form} pending={mutation.isPending}>
-        <Stack>
-          <form.AppField name="timezone">
-            {(field) => (
-              <field.SelectField
-                aria-label={t(($) => $.settings.timezoneLabel)}
-                description={t(($) => $.settings.timezoneDescription)}
-                data={TIME_ZONES}
-                searchable
-                allowDeselect={false}
-              />
-            )}
-          </form.AppField>
-          <FormActions onCancel={onClose} loading={mutation.isPending} />
-        </Stack>
-      </SaveForm>
-      <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />
-      </form.AppForm>
-    </>
-  )
-}
 
 // The postal address as lines of text, in its country's layout, the country last.
 function AddressLines({ address }: { address: SitePostalAddress }) {
@@ -198,7 +122,9 @@ function GeneralSettings({ workspace }: { workspace: SiteWorkspaceResource }) {
           can(workspace, 'workspace:timezone') ? t(($) => $.settings.editTimezone) : undefined
         }
         errorTitle={errorTitle}
-        renderForm={(close) => <TimezoneForm workspaceId={workspaceId} onClose={close} />}
+        renderForm={(close) => (
+          <WorkspaceForm workspaceId={workspaceId} setting="timezone" onClose={close} />
+        )}
       />
     </DataList>
   )

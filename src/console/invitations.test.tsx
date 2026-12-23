@@ -94,11 +94,10 @@ function staffInvitationJourney() {
     ),
     http.post<PathParams, StaffActivationConfirmInput>(
       getStaffActivationConfirmationCreateUrl(),
-      async ({ request }) => {
-        activated.push(await request.json())
+      recording(activated, () => {
         staff = invitee
         return HttpResponse.json(invitee)
-      },
+      }),
     ),
     http.delete(getStaffSessionDeleteUrl(), () => {
       staff = undefined
@@ -114,11 +113,10 @@ function staffInvitationJourney() {
     ),
     http.post<PathParams, StaffSecondFactorInput>(
       getStaffSessionSecondFactorCreateUrl(),
-      async ({ request }) => {
-        verified.push(await request.json())
+      recording(verified, () => {
         staff = invitee
         return HttpResponse.json(invitee)
-      },
+      }),
     ),
   )
 
@@ -232,10 +230,6 @@ test('tells a Staff member who may not invite so at the address of a new invitat
 })
 
 test('the empty list offers no Add to who has none in the header', async () => {
-  worker.use(
-    signedInStaff([StaffPermission.staff_invitationsread]),
-    http.get(getStaffInvitationsListUrl(), () => HttpResponse.json({ items: [] })),
-  )
   const { screen } = await renderInvitations([StaffPermission.staff_invitationsread])
   await expect.element(screen.getByText('No pending Staff invitations')).toBeVisible()
 
@@ -253,10 +247,6 @@ async function sendHeldInvitation() {
       await gate.hold()
       return HttpResponse.json(HELD_INVITATION, { status: 201 })
     }),
-  )
-  worker.use(
-    signedInStaff(inviter.permissions),
-    http.get(getStaffInvitationsListUrl(), () => HttpResponse.json({ items: [] })),
   )
   const rendered = await renderInvitations(inviter.permissions, NEW)
   const dialog = rendered.screen.getByRole('dialog', { name: 'Invite Staff member' })

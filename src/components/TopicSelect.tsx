@@ -1,5 +1,7 @@
 import { Combobox, InputBase, ScrollArea, Stack, useCombobox } from '@mantine/core'
 import type { ElementProps, InputBaseProps } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
+import { uniq } from 'es-toolkit'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -166,15 +168,19 @@ export function TopicSelect({
     },
   })
   const saved = useSavedTopic(workspaceId, value, includeArchived)
-  const excludeTopic = [
-    ...new Set(saved.unavailableId ? [...excludedIds, saved.unavailableId] : excludedIds),
-  ].toSorted()
+  const excludeTopic = uniq(
+    saved.unavailableId ? [...excludedIds, saved.unavailableId] : excludedIds,
+  ).toSorted()
+  // Typing is searched once it pauses; closing the list drops the search at once.
+  const [debounced] = useDebouncedValue(search, 250)
+  const term = search === null ? null : debounced
+  const waiting = search !== term
   const choices = useChoices(
     workspaceId,
-    { search, page, includeArchived, excludeTopic },
+    { search: term, page, includeArchived, excludeTopic },
     store.dropdownOpened && !disabled,
   )
-  const options = choices.data?.items ?? []
+  const options = waiting ? [] : (choices.data?.items ?? [])
   const canClear = Boolean(clearable && value && !disabled)
 
   function choose(id: string) {
@@ -242,7 +248,7 @@ export function TopicSelect({
           page={page}
           totalPages={choices.data?.totalPages ?? 0}
           isError={choices.isError}
-          isFetching={choices.isFetching}
+          isFetching={waiting || choices.isFetching}
           value={value}
         />
       </Combobox.Dropdown>

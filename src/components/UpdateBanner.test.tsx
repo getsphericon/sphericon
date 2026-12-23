@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 
 import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
@@ -9,9 +9,7 @@ import { worker } from '../test/worker.ts'
 import { UpdateBanner } from './UpdateBanner.tsx'
 
 test('an owner is told which release is newer', async () => {
-  worker.use(
-    http.get(getSiteInstanceGetReleaseUrl(), () => HttpResponse.json({ latestRelease: '0.4.0' })),
-  )
+  worker.use(getSiteInstanceGetReleaseMockHandler({ latestRelease: '0.4.0' }))
   const { screen } = await renderWithRouter(<UpdateBanner />)
 
   await expect.element(screen.getByText('A new version is available')).toBeInTheDocument()

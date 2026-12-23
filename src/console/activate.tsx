@@ -167,7 +167,7 @@ export function ConsoleActivationPage() {
   const { t } = useTranslation()
   const token = useLocation({
     select: ({ pathname, hash }) =>
-      pathname === consoleActivationRoute.fullPath ? hash.replace(/^#/, '') : undefined,
+      pathname === consoleActivationRoute.fullPath ? hash : undefined,
   })
   // The activation page can stay mounted while the destination's auth guard loads.
   if (token === undefined) {

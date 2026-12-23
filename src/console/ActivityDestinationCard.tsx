@@ -67,21 +67,23 @@ export function ActivityDestinationCard() {
   const workspaceId = useSelector(form.store, (state) => state.values.workspaceId)
   const dirty = useSelector(form.store, (state) => state.isDirty)
   const totp = useStaffTOTPRetry()
+  // A write refused for want of a second factor is asked for one and sent again.
+  const fail = (error: unknown, retry: () => void, refused?: typeof form) => {
+    if (!totp.handleError(error, retry)) {
+      actionFeedback.error(
+        error,
+        t(($) => $.console.instance.activity.error),
+        refused,
+      )
+    }
+  }
   const save = useStaffInstanceSetActivityDestination({
     mutation: {
       onSuccess: (_, { data }) => {
         actionFeedback.success(t(($) => $.console.instance.activity.saved))
         form.reset(data)
       },
-      onError: (error) => {
-        if (!totp.handleError(error, () => void submitForm(form))) {
-          actionFeedback.error(
-            error,
-            t(($) => $.console.instance.activity.error),
-            form,
-          )
-        }
-      },
+      onError: (error) => fail(error, () => void submitForm(form), form),
     },
   })
   const clear = useStaffInstanceClearActivityDestination({
@@ -93,14 +95,7 @@ export function ActivityDestinationCard() {
         setSelected(undefined)
         setSearch('')
       },
-      onError: (error, variables) => {
-        if (!totp.handleError(error, () => clear.mutate(variables))) {
-          actionFeedback.error(
-            error,
-            t(($) => $.console.instance.activity.error),
-          )
-        }
-      },
+      onError: (error, variables) => fail(error, () => clear.mutate(variables)),
     },
   })
 

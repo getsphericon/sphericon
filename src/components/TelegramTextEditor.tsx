@@ -71,7 +71,7 @@ export function TelegramTextEditor({
 
   // A refused upload is told by its toast (useUploadImage) and leaves the image as it was.
   const put = (file: File | null | undefined) => {
-    if (file === null || file === undefined || upload === null) {
+    if (!file || upload === null) {
       return false
     }
     setUploading(true)
