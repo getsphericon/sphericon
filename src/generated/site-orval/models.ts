@@ -13358,7 +13358,7 @@ export interface SiteBindingResource {
   integrationId: EntityId;
   /** The bot's name as the integration is named */
   integrationName: string;
-  /** The bot's `@username`, without the */
+  /** The bot's `@username`, without the `@` */
   botUsername: string | null;
   /** When the chat was bound to its current owner */
   boundAt: Timestamp;

@@ -41677,7 +41677,7 @@
           "keys_name_two_contacts",
           "phone_consent_not_carried"
         ],
-        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as info"
+        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as `info@` or `sales@`. `consent_time_in_future`: a consent's\n`occurredAt` was in the future, so it was dropped and the consent recorded as given now.\n`keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was\nleft out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send `smsConsent` with the new number, or ask the\nperson to confirm it. A changed `email` raises no such warning."
       },
       "ContactCity": {
         "type": "string",

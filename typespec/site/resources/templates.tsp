@@ -1,6 +1,5 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 

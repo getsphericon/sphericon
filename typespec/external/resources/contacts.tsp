@@ -1,7 +1,6 @@
 using TypeSpec.Http;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 
@@ -218,7 +217,7 @@ enum ContactBatchStatus {
 /**
  * A trait of an item worth the importer's attention; the contact is stored all the same.
  * `disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a
- * function rather than a person, such as info@ or sales@. `consent_time_in_future`: a consent's
+ * function rather than a person, such as `info@` or `sales@`. `consent_time_in_future`: a consent's
  * `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
  * `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
  * left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`

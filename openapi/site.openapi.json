@@ -46646,7 +46646,7 @@
                 "type": "null"
               }
             ],
-            "description": "The bot's `@username`, without the"
+            "description": "The bot's `@username`, without the `@`"
           },
           "boundAt": {
             "$ref": "#/components/schemas/Timestamp",

@@ -8044,7 +8044,7 @@ export const SiteBindingResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "integrationId": EntityId.describe('The Telegram integration (the bot) the chat is on'),
   "integrationName": zod.string().describe('The bot\'s name as the integration is named'),
-  "botUsername": zod.union([zod.string(),zod.null()]).describe('The bot\'s `@username`, without the'),
+  "botUsername": zod.union([zod.string(),zod.null()]).describe('The bot\'s `@username`, without the `@`'),
   "boundAt": Timestamp.describe('When the chat was bound to its current owner')
 }).describe('A Telegram chat a contact is reached through: its own, or that of one of its visitors. Made only by what the bot receives, so it is read here and never written.');
 

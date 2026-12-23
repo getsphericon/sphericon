@@ -1,7 +1,6 @@
 import "../transport/audit-log.tsp";
 
 using TypeSpec.Http;
-using TypeSpec.OpenAPI;
 using TypeSpec.Rest;
 using TypeSpec.Rest.Resource;
 

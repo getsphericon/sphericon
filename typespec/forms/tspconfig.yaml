@@ -1,5 +1,4 @@
-emit:
-  - '@typespec/openapi3'
+extends: ../tspconfig.base.yaml
 options:
   '@typespec/openapi3':
     output-file: forms.openapi.json

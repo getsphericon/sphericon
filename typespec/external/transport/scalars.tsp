@@ -1,8 +1,6 @@
 import "@typespec/openapi";
 import "../../lib/main.tsp";
 
-using TypeSpec.OpenAPI;
-
 namespace Sphericon;
 
 @format("email")

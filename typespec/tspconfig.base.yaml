@@ -1,0 +1,8 @@
+# What every surface's tspconfig.yaml extends. A warning fails the compilation: an unescaped `@` in a
+# doc comment starts a tag, so the emitted description would silently lose all the text after it.
+emit:
+  - '@typespec/openapi3'
+warn-as-error: true
+linter:
+  enable:
+    '@typespec/compiler/unused-using': true

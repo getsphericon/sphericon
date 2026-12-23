@@ -1,7 +1,6 @@
 import "../../lib/main.tsp";
 
 using TypeSpec.Http;
-using TypeSpec.OpenAPI;
 
 namespace Sphericon;
 

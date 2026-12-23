@@ -2,7 +2,6 @@ import "../transport/rates.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.Rest;
-using TypeSpec.OpenAPI;
 
 using TypeSpec.Rest.Resource;
 
