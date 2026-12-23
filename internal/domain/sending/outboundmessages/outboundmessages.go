@@ -64,7 +64,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -587,13 +586,9 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 			call.m.release(ctx, s, msg)
 			return Result{}, err
 		}
-		res, writeErr := call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
+		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
 			return call.m.fail(ctx, ts, msg, err.Error(), outcomeInvalidContent)
 		})
-		if res.Outcome == Held || res.Outcome == Withdrawn {
-			call.m.release(ctx, s, msg)
-		}
-		return res, writeErr
 	}
 
 	// SMS checks the current route and reserves capacity inside the transaction that
@@ -993,14 +988,7 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, caus
 		// room under every cap for a message that may have gone out (ADR 0245).
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
-	err = m.failLapsed(ctx, s, msg, cause.Error())
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return Result{}, ErrInProgress // the lease is live, or the claim moved under us: look again later
-	}
-	if err != nil {
-		return Result{}, err
-	}
-	return Result{Outcome: Failed, Failure: cause.Error(), MessageID: msg.ID}, nil
+	return m.failLapsed(ctx, s, msg, cause.Error())
 }
 
 // leaseLive says whether the claim on msg is still within its lease: another attempt may be
@@ -1010,15 +998,17 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 }
 
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
-// lease has run out, and is lifecycle.ErrInvalidTransition for a final message or a live lease.
-func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) error {
-	return m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: outcomeRetriesExhausted}, func(ts *ent.Scoped, state deliverystate.State) error {
-		return move(ctx, ts, msg, []predicate.OutboundMessage{
-			outboundmessage.Attempt(msg.Attempt),
-			outboundmessage.HandedOverAtIsNil(),
-			outboundmessage.Or(outboundmessage.LeaseEndsAtIsNil(), outboundmessage.LeaseEndsAtLTE(m.now())),
-		}, state, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) })
-	})
+// lease has run out, and is ErrInProgress for a final message or a live lease, one the caller looks
+// at again later.
+func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) (Result, error) {
+	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: outcomeRetriesExhausted}, []predicate.OutboundMessage{
+		outboundmessage.Attempt(msg.Attempt),
+		outboundmessage.HandedOverAtIsNil(),
+		m.lapsed(),
+	}, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
+		return Result{}, err
+	}
+	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil
 }
 
 // SourceStop says when a message's source stopped taking new messages (a cancelled Broadcast, ADR
@@ -1109,13 +1099,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
 	return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
-		if err := m.failLapsed(ctx, ts, msg, cause.Error()); err != nil {
-			if errors.Is(err, lifecycle.ErrInvalidTransition) {
-				return Result{}, ErrInProgress // the claim moved under us: look again later
-			}
-			return Result{}, err
-		}
-		return Result{Outcome: Failed, Failure: cause.Error(), MessageID: msg.ID}, nil
+		return m.failLapsed(ctx, ts, msg, cause.Error())
 	})
 }
 
@@ -1138,7 +1122,7 @@ type gateResult struct {
 }
 
 // captured is the sender's own word that its messages stay inside (ADR 0058).
-func (g gateResult) captured() bool { return !g.route.DeliversOutside }
+func (g gateResult) captured() bool { return !g.route.DeliversOutside() }
 
 // gate runs the source-level checks, in order: Workspace freeze (the reason holds names:
 // deletion, suspension, Staff hold, in that priority; a Test send from the System sender passes it

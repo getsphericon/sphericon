@@ -82,15 +82,11 @@ func (m *Module) FindSMSMessageDestination(ctx context.Context, s *ent.Scoped, i
 	if providerMessageID == "" {
 		return "", nil
 	}
-	destinations, err := smsMessages(s, integrationID, providerMessageID).
-		Order(outboundmessage.ByID(sql.OrderDesc())).Limit(1).Select(outboundmessage.FieldDestination).Strings(ctx)
-	if err != nil {
-		return "", fmt.Errorf("find sms message destination: %w", err)
+	msg, err := newestMessage(ctx, smsMessages(s, integrationID, providerMessageID), "find sms message destination")
+	if err != nil || msg == nil {
+		return "", err
 	}
-	if len(destinations) == 0 {
-		return "", nil
-	}
-	return destinations[0], nil
+	return msg.Destination, nil
 }
 
 func smsMessages(s *ent.Scoped, integrationID int64, providerMessageID string) *ent.OutboundMessageQuery {
@@ -216,20 +212,18 @@ const (
 // reversed consumer order and retries cannot change the report's meaning. SMS's mutually
 // exclusive final result still goes through StampFinal synchronously.
 func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result DeliveryResult, at time.Time) error {
-	u := s.OutboundMessage().Update()
+	var column stampColumn
 	switch result {
 	case ResultDelivered:
-		u.Where(outboundmessage.ID(id), outboundmessage.Or(outboundmessage.DeliveredAtIsNil(), outboundmessage.DeliveredAtGT(at))).SetDeliveredAt(at)
+		column = deliveredAt
 	case ResultBounced:
-		u.Where(outboundmessage.ID(id), outboundmessage.Or(outboundmessage.BouncedAtIsNil(), outboundmessage.BouncedAtGT(at))).SetBouncedAt(at)
+		column = bouncedAt
 	case ResultComplained:
-		u.Where(outboundmessage.ID(id), outboundmessage.Or(outboundmessage.ComplainedAtIsNil(), outboundmessage.ComplainedAtGT(at))).SetComplainedAt(at)
-	case ResultUndelivered:
-		return fmt.Errorf("%s is a final state: StampFinal sets it", result)
+		column = complainedAt
 	default:
 		return fmt.Errorf("unknown delivery result %q", result)
 	}
-	if _, err := u.Save(ctx); err != nil {
+	if _, err := stampEarliest(ctx, s, id, at, column); err != nil {
 		return fmt.Errorf("stamp message %d %s: %w", id, result, err)
 	}
 	return nil
@@ -238,11 +232,7 @@ func stampDelivery(ctx context.Context, s *ent.Scoped, id int64, result Delivery
 // stampHardBounce keeps the earliest hard bounce of a message (ADR 0269), as stampDelivery keeps
 // each result: bounced_at counts a bounce of any kind, and a Broadcast's hold reads this one.
 func stampHardBounce(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	_, err := s.OutboundMessage().Update().
-		Where(outboundmessage.ID(id), outboundmessage.Or(outboundmessage.HardBouncedAtIsNil(), outboundmessage.HardBouncedAtGT(at))).
-		SetHardBouncedAt(at).
-		Save(ctx)
-	if err != nil {
+	if _, err := stampEarliest(ctx, s, id, at, hardBouncedAt); err != nil {
 		return fmt.Errorf("stamp message %d hard bounce: %w", id, err)
 	}
 	return nil
