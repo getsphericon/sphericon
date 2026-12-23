@@ -61,20 +61,12 @@ type Input struct {
 func (m *Module) Get(ctx context.Context, s *ent.Scoped) (Kit, error) {
 	row, err := s.BrandKit().Query().Only(ctx)
 	if ent.IsNotFound(err) {
-		return withFooterWarnings(Defaults()), nil
+		return Defaults(), nil
 	}
 	if err != nil {
 		return Kit{}, err
 	}
-	return withFooterWarnings(kitOf(row)), nil
-}
-
-// withFooterWarnings is the kit with the footer's findings: what the lint says of the two tags of the
-// footer a message would start with (emailrender.FooterFindings), none of its other checks, which are
-// about a whole message.
-func withFooterWarnings(k Kit) Kit {
-	k.FooterWarnings = emailrender.FooterFindings(string(k.FooterOrDefault()))
-	return k
+	return kitOf(row), nil
 }
 
 // StyleOr is the style a message is written with (ADR 0218): style when the write gives one, else
@@ -185,7 +177,7 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 			if err != nil {
 				return SaveResult{}, err
 			}
-			return SaveResult{Kit: withFooterWarnings(kitOf(row)), First: true}, nil
+			return SaveResult{Kit: kitOf(row), First: true}, nil
 		}
 	}
 	// The Brand kit is there, or the save names a revision of a saved one.
@@ -214,7 +206,7 @@ func (m *Module) SaveIn(ctx context.Context, ts *ent.Scoped, prepared PreparedSa
 	if err != nil {
 		return SaveResult{}, err
 	}
-	return SaveResult{Kit: withFooterWarnings(kitOf(row))}, nil
+	return SaveResult{Kit: kitOf(row)}, nil
 }
 
 func kitOfInput(in Input) Kit {

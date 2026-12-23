@@ -45,10 +45,6 @@ type Kit struct {
 	// Workspace has set none; FooterOrDefault is what a reader uses.
 	Footer json.RawMessage
 
-	// FooterWarnings are the lint's findings of the footer's tags: the tag it lacks (ADR 0255). The
-	// module fills them when it reads or saves the kit.
-	FooterWarnings []emailrender.Finding
-
 	// UpdatedAt is when the kit was last saved; zero while it is not saved.
 	UpdatedAt time.Time
 	// Revision is the kit's revision (ADR 0119): a save names the one it was made on. The defaults
@@ -77,6 +73,13 @@ func (k Kit) FooterOrDefault() json.RawMessage {
 		return DefaultFooter()
 	}
 	return k.Footer
+}
+
+// FooterWarnings are the lint's findings of the footer's tags: the tag it lacks (ADR 0255). They are
+// what the lint says of the two tags of the footer a message would start with
+// (emailrender.FooterFindings), none of its other checks, which are about a whole message.
+func (k Kit) FooterWarnings() []emailrender.Finding {
+	return emailrender.FooterFindings(string(k.FooterOrDefault()))
 }
 
 // Brand is the kit as the lint reads it: the colors of text that names none (ADR 0218). Nil for a Workspace that has not saved a kit: the lint reads text as black on white then.

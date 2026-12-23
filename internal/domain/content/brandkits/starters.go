@@ -6,6 +6,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -75,16 +77,16 @@ var mergeTags = map[string]any{
 }
 
 func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
-	content := slices.DeleteFunc(blocks, func(n node) bool { return n == nil })
-	body, err := json.Marshal(content)
-	if err != nil {
-		// A map of strings and numbers always marshals.
-		panic(fmt.Sprintf("brandkit: marshal the %s starter: %v", name.Key(), err))
-	}
-	raw, err := appendBlocks(body, k.FooterOrDefault())
-	if err != nil {
+	var footer []json.RawMessage
+	if err := json.Unmarshal(k.FooterOrDefault(), &footer); err != nil {
 		// The footer was checked as a document when it was saved.
 		panic(fmt.Sprintf("brandkit: the footer of the %s starter: %v", name.Key(), err))
+	}
+	content := slices.DeleteFunc(blocks, func(n node) bool { return n == nil })
+	raw, err := json.Marshal(slices.Concat(lo.ToAnySlice(content), lo.ToAnySlice(footer)))
+	if err != nil {
+		// A map of strings and numbers always marshals, and so does a block just unmarshaled.
+		panic(fmt.Sprintf("brandkit: marshal the %s starter: %v", name.Key(), err))
 	}
 	return Starter{
 		Name:    i18n.T(name, nil),
@@ -92,18 +94,6 @@ func (k Kit) starter(name, subject i18n.ID, blocks ...node) Starter {
 		Style:   k.Style(),
 		Doc:     raw,
 	}
-}
-
-// appendBlocks is the document of the blocks of head followed by those of tail.
-func appendBlocks(head, tail json.RawMessage) (json.RawMessage, error) {
-	var first, second []json.RawMessage
-	if err := json.Unmarshal(head, &first); err != nil {
-		return nil, err
-	}
-	if err := json.Unmarshal(tail, &second); err != nil {
-		return nil, err
-	}
-	return json.Marshal(slices.Concat(first, second))
 }
 
 // DefaultFooter is the footer of a Workspace that has set none (ADR 0255): two paragraphs, the

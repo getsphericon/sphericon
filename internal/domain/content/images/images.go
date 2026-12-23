@@ -129,10 +129,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 	if !ok {
 		return nil, ErrUnsupportedType
 	}
-	key, err := newKey(kind.ext)
-	if err != nil {
-		return nil, fmt.Errorf("draw image key: %w", err)
-	}
+	key := newKey(kind.ext)
 	err = m.bucket.WriteAll(ctx, key, data, &blob.WriterOptions{ContentType: mime})
 	if err != nil {
 		return nil, fmt.Errorf("store image: %w", err)
@@ -241,12 +238,10 @@ func (m *Module) DeleteKeys(ctx context.Context, keys []string) error {
 	return g.Wait()
 }
 
-// newKey draws a key: 128 random bits in hex, then the extension.
-func newKey(ext string) (string, error) {
+// newKey draws a key: 128 random bits in hex, then the extension. It returns no error:
+// crypto/rand.Read never fails (the runtime aborts if the system source does).
+func newKey(ext string) string {
 	var raw [16]byte
-	_, err := rand.Read(raw[:])
-	if err != nil {
-		return "", fmt.Errorf("read random bits: %w", err)
-	}
-	return hex.EncodeToString(raw[:]) + "." + ext, nil
+	_, _ = rand.Read(raw[:])
+	return hex.EncodeToString(raw[:]) + "." + ext
 }
