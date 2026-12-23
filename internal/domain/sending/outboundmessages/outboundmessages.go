@@ -563,7 +563,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 	msg, eligible := c.msg, c.targets
 	if len(eligible) == 0 {
 		// A claim taken over whose every Destination with a place is gone or ineligible since.
-		return call.m.beforePendingOutcome(ctx, s, call.req, func(ts *ent.Scoped) (Result, error) {
+		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
 			return call.skip(ctx, ts, msg, skipreason.NoDestination)
 		})
 	}
