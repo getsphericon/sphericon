@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ee"
 	"github.com/getsphericon/sphericon/ee/domain/identity/servicecredentials"
 	"github.com/getsphericon/sphericon/ee/domain/insights/workspaceoversight"
 	"github.com/getsphericon/sphericon/ent/auditentry"
@@ -213,9 +214,9 @@ func TestWithoutALicenseNothingIsServedAndTheModuleRefuses(t *testing.T) {
 	require.ErrorIs(t, testhelper.Module[*servicecredentials.Module](env).RevokeServiceCredential(t.Context(), fixtures.ServiceCredentialPrimaryID), servicecredentials.ErrNotLicensed)
 	_, err = testhelper.Module[*servicecredentials.Module](env).ServiceCredentials(t.Context(), "")
 	require.ErrorIs(t, err, servicecredentials.ErrNotLicensed)
-	_, err = testhelper.Module[*workspaceoversight.Module](env).UsageList(t.Context(), time.Now(), pagination.Params{})
+	_, err = testhelper.Module[*ee.Edition](env).Staff.UsageList(t.Context(), time.Now(), pagination.Params{})
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
-	_, err = testhelper.Module[*workspaceoversight.Module](env).WorkspaceUsage(t.Context(), fixtures.AcmeID, time.Now())
+	_, err = testhelper.Module[*ee.Edition](env).Staff.WorkspaceUsage(t.Context(), fixtures.AcmeID, time.Now())
 	require.ErrorIs(t, err, workspaceoversight.ErrNotLicensed)
 	// test writes: the authentication is the operation under test: without a license it refuses a valid value
 	_, err = testhelper.Module[*servicecredentials.Module](env).AuthenticateService(t.Context(), primary)

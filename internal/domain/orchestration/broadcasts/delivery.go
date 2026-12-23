@@ -55,10 +55,10 @@ type Delivery struct {
 }
 
 // NewDelivery builds the delivery over the bus that records a Broadcast's start, the Outbound
-// send module, the scheduler it hands a planned Broadcast's sends to and the conditions module that
-// resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to).
-func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, now func() time.Time) *Delivery {
-	segs := segments.New(bus, conditions, now)
+// send module, the scheduler it hands a planned Broadcast's sends to, the conditions module that
+// resolves its audience (ADR 0347: it reads the Event and Order tests from the sets it was made to)
+// and the Segments an audience is kept on.
+func NewDelivery(bus *events.Bus, out *outboundmessages.Module, sched Scheduler, conditions *condition.Module, segs *segments.Module, now func() time.Time) *Delivery {
 	return &Delivery{now: now, bus: bus, out: out, sched: sched, audiences: newAudiences(bus, conditions), segments: segs}
 }
 

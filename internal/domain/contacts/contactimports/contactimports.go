@@ -53,12 +53,22 @@ type Module struct {
 	now          func() time.Time
 }
 
+// ImportOwners are the modules an import reads and writes through.
+type ImportOwners struct {
+	Contacts     *contacts.Intake
+	Members      *memberships.Module
+	Stops        *channelstop.Module
+	Topics       *topics.Module
+	Suppressions *suppressions.Module
+}
+
 // New builds the module. The bus opens the transactions of an import's writes and queues its job;
-// people is the Contacts module whose readers read the cells and whose intake writes the rows;
-// members builds the scope of the Member a job acts as; topics reads the Topics a column's refusals name; stops records the opt-outs its rows bring on every Channel, each with its effects
-// as any opt-out has them; now is the Instance clock, which also stamps its Suppressions' module.
-func New(bus *events.Bus, people *contacts.Intake, members *memberships.Module, stops *channelstop.Module, tp *topics.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, contacts: people, members: members, stops: stops, topics: tp, suppressions: suppressions.New(bus, now), now: now}
+// Contacts is the module whose readers read the cells and whose intake writes the rows;
+// Members builds the scope of the Member a job acts as; Topics reads the Topics a column's refusals
+// name; Stops records the opt-outs its rows bring on every Channel, each with its effects as any
+// opt-out has them; now is the Instance clock.
+func New(bus *events.Bus, owners ImportOwners, now func() time.Time) *Module {
+	return &Module{bus: bus, contacts: owners.Contacts, members: owners.Members, stops: owners.Stops, topics: owners.Topics, suppressions: owners.Suppressions, now: now}
 }
 
 // View is an import as a Member sees it: its row, the mapping it reads its file by (the saved one,

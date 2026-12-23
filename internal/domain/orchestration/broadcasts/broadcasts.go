@@ -133,16 +133,16 @@ type Module struct {
 // resolves an audience and a Segment's Condition, and reads the Event and Order tests from the sets
 // it was made to (ADR 0347).
 func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, owners ArmingOwners, now func() time.Time) *Module {
-	segs := segments.New(bus, conditions, now)
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: owners.Limits, audiences: newAudiences(bus, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: segs, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: owners.Limits, audiences: newAudiences(bus, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }
 
 // ArmingOwners are the modules whose reads arming a Broadcast applies: the Send caps, the hosts
-// a review lists new, and the busiest day of a Sending domain.
+// a review lists new, the busiest day of a Sending domain, and the Segments of an audience.
 type ArmingOwners struct {
-	Limits *providerlimit.Module
-	Hosts  *knownhosts.Module
-	Rates  *reputation.Module
+	Limits   *providerlimit.Module
+	Hosts    *knownhosts.Module
+	Rates    *reputation.Module
+	Segments *segments.Module
 }
 
 // Send moves a draft or scheduled Broadcast to sending (dropping any schedule) and queues

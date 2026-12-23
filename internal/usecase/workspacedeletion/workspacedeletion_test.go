@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
@@ -27,7 +28,7 @@ func setup(t *testing.T, ago time.Duration) (*testhelper.TestEnv, *workspacedele
 	env := testhelper.Setup(t)
 	at := env.AfterDeletion(t, fixtures.RazedID, ago)
 	clock := func() time.Time { return at }
-	return env, workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), clock)
+	return env, workspacedeletion.New(env.DB, env.Bus, workspaces.New(env.DB, env.Bus, clock), testhelper.Module[*images.Module](env), analyticsstore.New(env.Bus, clock), clock)
 }
 
 func razed(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
