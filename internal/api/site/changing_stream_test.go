@@ -160,7 +160,15 @@ func inBothFeedModes(t *testing.T, test func(t *testing.T, mode string)) {
 }
 
 func subscribed(customer *v1.Customer) *v1.Customer {
-	customer.EmailSubscription = &v1.EmailSubscription{RecordedAt: timestamppb.New(time.Now().Add(-time.Hour))}
+	return withSubscription(customer, v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED, time.Now().Add(-time.Hour))
+}
+
+func unsubscribed(customer *v1.Customer, at time.Time) *v1.Customer {
+	return withSubscription(customer, v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED, at)
+}
+
+func withSubscription(customer *v1.Customer, state v1.EmailSubscriptionState, at time.Time) *v1.Customer {
+	customer.EmailSubscription = &v1.EmailSubscription{State: state, RecordedAt: timestamppb.New(at)}
 	return customer
 }
 
@@ -194,13 +202,13 @@ func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
 	})
 }
 
-func TestAReconciliationOptsNobodyInAndLiftsNoSuppression(t *testing.T) {
+func TestAReconciliationRecordsTheStoresSubscriptionAndLiftsNoRefusal(t *testing.T) {
 	inBothFeedModes(t, func(t *testing.T, mode string) {
 		t.Helper()
 		f := setupFeed(t, mode, time.Hour)
 		f.importAll(t, integrationstest.ChangingFeedPeople)
-		bounced, unsubscribed := f.contact(t, fixtures.ContactBouncedEmail), f.contact(t, fixtures.ContactUnsubscribedEverythingEmail)
-		before := f.email(t, unsubscribed)
+		bounced, optedOut := f.contact(t, fixtures.ContactBouncedEmail), f.contact(t, fixtures.ContactUnsubscribedEverythingEmail)
+		before := f.email(t, optedOut)
 
 		f.changed(subscribed(&v1.Customer{ExternalId: "new", Email: feedCustomer, FirstName: "Newcomer"}), 0)
 		f.changed(subscribed(&v1.Customer{ExternalId: "bounced", Email: fixtures.ContactBouncedEmail, FirstName: "Bounced"}), 0)
@@ -209,11 +217,55 @@ func TestAReconciliationOptsNobodyInAndLiftsNoSuppression(t *testing.T) {
 
 		count, recipients := f.audience(t, emailIs(feedCustomer))
 		assert.EqualValues(t, 1, count)
-		assert.Zero(t, recipients, "the store's subscription opts nobody in by a reconciliation")
-		renamed, suppressed, after := f.contact(t, fixtures.ContactBouncedEmail), f.email(t, bounced), f.email(t, unsubscribed)
+		assert.EqualValues(t, 1, recipients, "the store's subscription is the customer's consent")
+		renamed, suppressed, after := f.contact(t, fixtures.ContactBouncedEmail), f.email(t, bounced), f.email(t, optedOut)
 		assert.Equal(t, "Bounced", renamed.FirstName)
 		assert.Equal(t, siteapi.ChannelStateSuppressed, suppressed)
 		assert.Equal(t, before, after)
+	})
+}
+
+func TestACustomerUnsubscribedInTheStoreIsOptedOut(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		const atImport = "left-before@example.com"
+		f.changed(unsubscribed(&v1.Customer{ExternalId: "left-before", Email: atImport}, f.clock.Now().Add(-48*time.Hour)), 24*time.Hour)
+		f.changed(subscribed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}), 24*time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+		imported, customer := f.email(t, f.contact(t, atImport)), f.contact(t, feedCustomer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, imported)
+		reachable := f.email(t, customer)
+		require.Equal(t, siteapi.ChannelStateMayReceive, reachable)
+
+		f.changed(unsubscribed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, f.clock.Now()), 0)
+		f.later(t, time.Hour)
+		left := f.email(t, customer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, left)
+
+		// Only the person lifts an Unsubscribe: a box ticked again in the store does not.
+		f.changed(withSubscription(&v1.Customer{ExternalId: "person-1", Email: feedCustomer},
+			v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED, f.clock.Now()), 0)
+		f.later(t, time.Hour)
+		still := f.email(t, customer)
+		assert.Equal(t, siteapi.ChannelStateOptedOut, still)
+	})
+}
+
+func TestACustomerTheAppRefusesIsSkippedAndNamed(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.changed(&v1.Customer{ExternalId: "broken", Email: "not an address"}, 48*time.Hour)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, 24*time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+
+		f.contact(t, feedCustomer)
+		runs := syncRuns(t, f.owner, f.stream(integrationstest.ChangingFeedPeople))
+		require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 1})}, ranOf(runs))
+		assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+			ID: "broken", Reason: siteapi.SyncRunSkipReasonEmailInvalid,
+		}), runs[0].LastSkipped)
 	})
 }
 

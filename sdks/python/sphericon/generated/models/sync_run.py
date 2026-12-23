@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .stream_import_progress import StreamImportProgress
     from .sync_run_error import SyncRunError
     from .sync_run_kind import SyncRunKind
+    from .sync_run_skipped_record import SyncRunSkippedRecord
     from .sync_run_state import SyncRunState
 
 @dataclass
@@ -29,6 +30,8 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
     id: Optional[str] = None
     # What started a Sync run: a Member's import, or the schedule's reconciliation.
     kind: Optional[SyncRunKind] = None
+    # The last record of the run the app refused. The run skipped it and went on.
+    last_skipped: Optional[SyncRunSkippedRecord] = None
     # Where a Sync run stands, or how it ended.
     run_state: Optional[SyncRunState] = None
     # The startedAt property
@@ -53,11 +56,13 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
         from .stream_import_progress import StreamImportProgress
         from .sync_run_error import SyncRunError
         from .sync_run_kind import SyncRunKind
+        from .sync_run_skipped_record import SyncRunSkippedRecord
         from .sync_run_state import SyncRunState
 
         from .stream_import_progress import StreamImportProgress
         from .sync_run_error import SyncRunError
         from .sync_run_kind import SyncRunKind
+        from .sync_run_skipped_record import SyncRunSkippedRecord
         from .sync_run_state import SyncRunState
 
         fields: dict[str, Callable[[Any], None]] = {
@@ -66,6 +71,7 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
             "finishedAt": lambda n : setattr(self, 'finished_at', n.get_datetime_value()),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(SyncRunKind)),
+            "lastSkipped": lambda n : setattr(self, 'last_skipped', n.get_object_value(SyncRunSkippedRecord)),
             "runState": lambda n : setattr(self, 'run_state', n.get_enum_value(SyncRunState)),
             "startedAt": lambda n : setattr(self, 'started_at', n.get_datetime_value()),
         }
@@ -84,6 +90,7 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_datetime_value("finishedAt", self.finished_at)
         writer.write_str_value("id", self.id)
         writer.write_enum_value("kind", self.kind)
+        writer.write_object_value("lastSkipped", self.last_skipped)
         writer.write_enum_value("runState", self.run_state)
         writer.write_datetime_value("startedAt", self.started_at)
         writer.write_additional_data_value(self.additional_data)

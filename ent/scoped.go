@@ -31236,6 +31236,42 @@ func (x *ConnectionSyncRunScopedCreate) SetNillableProcessed(v *int64) *Connecti
 
 const RoleOf_ConnectionSyncRunScopedCreate_SetNillableProcessed = RoleStep
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (x *ConnectionSyncRunScopedCreate) SetSkippedRecordID(v string) *ConnectionSyncRunScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSyncRunCreate) { b.SetSkippedRecordID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedCreate_SetSkippedRecordID = RoleStep
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedCreate) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunScopedCreate {
+	if v != nil {
+		x.SetSkippedRecordID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedCreate_SetNillableSkippedRecordID = RoleStep
+
+// SetSkipReason sets the "skip_reason" field.
+func (x *ConnectionSyncRunScopedCreate) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSyncRunCreate) { b.SetSkipReason(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedCreate_SetSkipReason = RoleStep
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedCreate) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunScopedCreate {
+	if v != nil {
+		x.SetSkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedCreate_SetNillableSkipReason = RoleStep
+
 // SetStartedAt sets the "started_at" field.
 func (x *ConnectionSyncRunScopedCreate) SetStartedAt(v time.Time) *ConnectionSyncRunScopedCreate {
 	x.set = append(x.set, func(b *ConnectionSyncRunCreate) { b.SetStartedAt(v) })
@@ -31544,6 +31580,58 @@ func (x *ConnectionSyncRunScopedUpdateOne) AddProcessed(v int64) *ConnectionSync
 
 const RoleOf_ConnectionSyncRunScopedUpdateOne_AddProcessed = RoleStep
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (x *ConnectionSyncRunScopedUpdateOne) SetSkippedRecordID(v string) *ConnectionSyncRunScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.SetSkippedRecordID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetSkippedRecordID = RoleStep
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdateOne) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunScopedUpdateOne {
+	if v != nil {
+		x.SetSkippedRecordID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetNillableSkippedRecordID = RoleStep
+
+// ClearSkippedRecordID clears the value of the "skipped_record_id" field.
+func (x *ConnectionSyncRunScopedUpdateOne) ClearSkippedRecordID() *ConnectionSyncRunScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.ClearSkippedRecordID() })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_ClearSkippedRecordID = RoleStep
+
+// SetSkipReason sets the "skip_reason" field.
+func (x *ConnectionSyncRunScopedUpdateOne) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.SetSkipReason(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetSkipReason = RoleStep
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdateOne) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunScopedUpdateOne {
+	if v != nil {
+		x.SetSkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_SetNillableSkipReason = RoleStep
+
+// ClearSkipReason clears the value of the "skip_reason" field.
+func (x *ConnectionSyncRunScopedUpdateOne) ClearSkipReason() *ConnectionSyncRunScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.ClearSkipReason() })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdateOne_ClearSkipReason = RoleStep
+
 // SetFinishedAt sets the "finished_at" field.
 func (x *ConnectionSyncRunScopedUpdateOne) SetFinishedAt(v time.Time) *ConnectionSyncRunScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionSyncRunUpdateOne) { b.SetFinishedAt(v) })
@@ -31811,6 +31899,58 @@ func (x *ConnectionSyncRunScopedUpdate) AddProcessed(v int64) *ConnectionSyncRun
 }
 
 const RoleOf_ConnectionSyncRunScopedUpdate_AddProcessed = RoleStep
+
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (x *ConnectionSyncRunScopedUpdate) SetSkippedRecordID(v string) *ConnectionSyncRunScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.SetSkippedRecordID(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_SetSkippedRecordID = RoleStep
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdate) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunScopedUpdate {
+	if v != nil {
+		x.SetSkippedRecordID(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_SetNillableSkippedRecordID = RoleStep
+
+// ClearSkippedRecordID clears the value of the "skipped_record_id" field.
+func (x *ConnectionSyncRunScopedUpdate) ClearSkippedRecordID() *ConnectionSyncRunScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.ClearSkippedRecordID() })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_ClearSkippedRecordID = RoleStep
+
+// SetSkipReason sets the "skip_reason" field.
+func (x *ConnectionSyncRunScopedUpdate) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.SetSkipReason(v) })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_SetSkipReason = RoleStep
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (x *ConnectionSyncRunScopedUpdate) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunScopedUpdate {
+	if v != nil {
+		x.SetSkipReason(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_SetNillableSkipReason = RoleStep
+
+// ClearSkipReason clears the value of the "skip_reason" field.
+func (x *ConnectionSyncRunScopedUpdate) ClearSkipReason() *ConnectionSyncRunScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSyncRunUpdate) { b.ClearSkipReason() })
+	return x
+}
+
+const RoleOf_ConnectionSyncRunScopedUpdate_ClearSkipReason = RoleStep
 
 // SetFinishedAt sets the "finished_at" field.
 func (x *ConnectionSyncRunScopedUpdate) SetFinishedAt(v time.Time) *ConnectionSyncRunScopedUpdate {

@@ -38,7 +38,7 @@ stream, whatever is left of its window. Nothing records when a run started or wh
   anew, so a page read under the old settings never moves the position of the new ones.
 - **Each run is recorded.** A Sync run keeps its start, end, result, counts and a safe error code for 30
   days after it ends, as a receipt does ([[0215-facts-are-never-deleted-by-age]]). It holds no
-  imported data and no credentials.
+  credentials, and of the imported data only the id of a record it skipped (amended below).
   - An import's run lasts from a start to the import's end: its jobs, pauses and retries are that run,
     and a resume of a failed import goes on in it. A new start or changed settings stop it.
   - A reconciliation's run lasts until its window is read whole or a read fails. The failed run then
@@ -50,11 +50,32 @@ stream, whatever is left of its window. Nothing records when a run started or wh
 
 What a record writes is unchanged: a value the source gives replaces the stored one
 ([[0072-identify-writes-a-contacts-core-attributes]]), and history arrives as Backfill. The store's own
-record of an email subscription is an `imported` Confirmation when a Member started the import
-([[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]]). A reconciliation runs
-on its own and records no consent. Neither changes a Suppression.
+record of an email subscription is an `imported` Confirmation
+([[0339-a-business-event-is-about-one-person-and-creates-a-contact-as-a-claim]]), in an import and in a
+reconciliation (amended below). Neither changes a Suppression.
 
 ## Consequences
 
 The tables change before 1.0, while a migration need not carry the old state over (ADR 0200). An
 import in progress then starts again.
+
+## Amendment: a store's subscriptions follow the store, and a refused record is skipped
+
+- **A reconciliation records the store's subscriptions, as an import does.** It used to record none,
+  because no Member started it. But the consent is the customer's and not the Member's, and a customer
+  who subscribed after the import stayed out of reach until someone imported again. There is no
+  setting for it.
+- **A customer who unsubscribed in the store is opted out of all marketing email**, in both. The adapter
+  says so only where the store tells it from a customer who never answered. It is an Unsubscribe of
+  `everything` with `via: imported`, ordered by the time the store gives, or by the time of the read
+  when it gives none ([[0154-consent-observations-apply-in-the-order-they-occurred]]). It stands when the
+  rest of the customer's record is refused, as in the CSV import
+  ([[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]).
+- **A store never lifts an Unsubscribe.** A subscription ticked again in the store changes nothing: only
+  the person returns, by the ways the app gives them. The app writes nothing back to the store.
+- **A record the app refuses is skipped and counted.** One order without a currency used to stop the
+  import of the whole store, and each retry met it again. The run keeps the id the service gives the
+  last skipped record, and which part of it was refused, from a closed set: the text of a refusal can
+  carry the customer's data. A fault that another try can pass still fails the page.
+- **No number of skipped records stops a run.** The counts show it, and a threshold is one more rule to
+  explain.

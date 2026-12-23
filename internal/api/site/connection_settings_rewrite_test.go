@@ -262,7 +262,9 @@ func TestSettingsSweepStoppedInTheMiddleGoesOnWithWhatIsLeft(t *testing.T) {
 func TestSettingsSweepOpensNoTransactionWhenNothingChanged(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	account := apps.connect("Gazette account")
-	accounts := connections.New(apps.env.Cipher, testhelper.Module[*providercatalog.Module](apps.env), nil, time.Now, "", apps.active)
+	accounts := connections.New(connections.Deps{
+		Cipher: apps.env.Cipher, Catalog: testhelper.Module[*providercatalog.Module](apps.env), Now: time.Now, Executor: apps.active,
+	})
 
 	// test writes: the background job over settings already judged is the operation under test.
 	err := accounts.ReviewSettings(t.Context(), apps.env.Unscoped, integrations.SenderSettingsWriter())

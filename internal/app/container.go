@@ -161,11 +161,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
-	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
@@ -584,9 +582,6 @@ var infraPackage = do.Package(
 			Callbacks:             do.MustInvoke[*callbackinterpretation.Module](i),
 			OrderHooks:            do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
-			StoreOrderSync:        do.MustInvoke[*connections.OrderSync](i),
-			CustomerImport:        do.MustInvoke[*customerimport.UseCase](i),
-			EventImport:           do.MustInvoke[*eventimport.UseCase](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
@@ -1255,10 +1250,12 @@ var sendingPackage = do.Package(
 		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
-		return connections.New(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[providerexec.Executor](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*connections.OrderSync, error) {
-		return connections.NewOrderSync(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i)), nil
+		return connections.New(connections.Deps{
+			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), AppURL: do.MustInvoke[*config.Config](i).AppURL,
+			Executor: do.MustInvoke[providerexec.Executor](i), People: do.MustInvoke[*contacts.Intake](i),
+			Recording: do.MustInvoke[*eventrecording.Module](i), Stops: do.MustInvoke[*channelstop.Module](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
@@ -1555,12 +1552,6 @@ var usecasePackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*integrationdeletion.UseCase, error) {
 		return integrationdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i), do.MustInvoke[*integrations.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*eventimport.UseCase, error) {
-		return eventimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*eventrecording.Module](i)), nil
-	}),
-	do.Lazy(func(i do.Injector) (*customerimport.UseCase, error) {
-		return customerimport.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*contacts.Intake](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomaindeletion.UseCase, error) {
 		return sendingdomaindeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1861,11 +1852,8 @@ func eventSourcesSurface(i do.Injector) http.Handler {
 // sharedDeps is what the /api and the /site handlers are both built from.
 func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 	return apisurface.Shared{
-		CustomerImport:       do.MustInvoke[*customerimport.UseCase](i),
-		EventImport:          do.MustInvoke[*eventimport.UseCase](i),
 		OrderHooks:           do.MustInvoke[*callbackinterpretation.OrderHooks](i),
 		Connections:          do.MustInvoke[*connections.Module](i),
-		StoreOrderSync:       do.MustInvoke[*connections.OrderSync](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),

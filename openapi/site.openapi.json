@@ -60281,6 +60281,10 @@
           "error": {
             "$ref": "#/components/schemas/SyncRunError",
             "description": "The last failed read: of a failed run, or of a running one that waits to try again."
+          },
+          "lastSkipped": {
+            "$ref": "#/components/schemas/SyncRunSkippedRecord",
+            "description": "The last record of the run the app refused. The run skipped it and went on."
           }
         },
         "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
@@ -60339,6 +60343,31 @@
         "type": "string",
         "enum": ["import", "reconciliation"],
         "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+      },
+      "SyncRunSkipReason": {
+        "type": "string",
+        "enum": ["email_invalid", "phone_invalid", "data_invalid"],
+        "description": "What of a record the app refused."
+      },
+      "SyncRunSkippedRecord": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-untrusted": true
+          },
+          "reason": {
+            "$ref": "#/components/schemas/SyncRunSkipReason"
+          }
+        },
+        "description": "A record the app refused: its id at the service, and what of it was refused.",
+        "examples": [
+          {
+            "id": "1042",
+            "reason": "email_invalid"
+          }
+        ]
       },
       "SyncRunState": {
         "type": "string",

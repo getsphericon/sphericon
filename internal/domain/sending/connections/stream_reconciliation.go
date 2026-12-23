@@ -53,8 +53,8 @@ type reconciliationRead struct {
 
 // reconcilePage reads and commits one page of the stream's due window; done ends the try with out,
 // which it does once the window is read whole.
-func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStreamInput) (done bool, out jobrun.Outcome) {
-	read, ok, err := m.nextReconciliation(ctx, s, in.Target)
+func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, target ImportTarget) (done bool, out jobrun.Outcome) {
+	read, ok, err := m.nextReconciliation(ctx, s, target)
 	switch {
 	case err != nil && read.due.IsZero():
 		return true, jobrun.Outcome{Err: err}
@@ -63,12 +63,12 @@ func (m *Module) reconcilePage(ctx context.Context, s *ent.Scoped, in WorkStream
 		return m.failReconciliation(ctx, s, &read, err)
 	case read.gone:
 		return true, jobrun.Outcome{Err: m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
-			return stopRun(ctx, lock.Scope(), in.Target, syncrun.Reconciliation, m.now())
+			return stopRun(ctx, lock.Scope(), target, syncrun.Reconciliation, m.now())
 		})}
 	case !ok:
 		return true, jobrun.Outcome{}
 	}
-	page, apply, err := m.readWindow(ctx, &read, in.Reconcile(read.stream.GetReader(), read.liveSince))
+	page, apply, err := m.readWindow(ctx, &read)
 	if err != nil {
 		return m.failReconciliation(ctx, s, &read, err)
 	}
@@ -132,8 +132,8 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 }
 
 // readWindow reads the page at the read's position, outside any transaction, and prepares its
-// effects.
-func (m *Module) readWindow(ctx context.Context, read *reconciliationRead, prepare PrepareImportEffects) (*v1.ReadImportPageResponse, func(context.Context, *ent.Scoped, *importstream.Progress) error, error) {
+// records.
+func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.ReadImportPageResponse, applyRecords, error) {
 	next := read.next
 	if err := providercatalog.ValidateImportStream(read.stream, read.stream.GetReader(), next.SyncMode, next.Parameters); err != nil {
 		return nil, nil, err
@@ -147,7 +147,9 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead, prepa
 	}
 	settings := read.settings
 	settings.SyncMode, settings.Parameters = next.SyncMode, next.Parameters
-	apply, err := prepare(ctx, read.binding, settings, page)
+	apply, err := m.prepareRecords(ctx, recordsSource{
+		target: read.target, reader: read.stream.GetReader(), account: read.binding, settings: settings, liveSince: &read.liveSince,
+	}, page)
 	if err != nil {
 		err = errors.Join(errRecordsRejected, err)
 	}
@@ -157,9 +159,7 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead, prepa
 // commitReconciliation commits a page's records and position together, and moves the window once it
 // is read whole. A page read before the Connection, its subscription or the window changed is
 // dropped.
-func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse,
-	apply func(context.Context, *ent.Scoped, *importstream.Progress) error,
-) (complete bool, err error) {
+func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *reconciliationRead, page *v1.ReadImportPageResponse, apply applyRecords) (complete bool, err error) {
 	id, streamID, binding := read.target.ConnectionID, read.target.StreamID, read.binding
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
@@ -192,8 +192,8 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil
 		}
-		var counts importstream.Progress
-		if err := apply(ctx, ts, &counts); err != nil {
+		var applied appliedPage
+		if err := apply(ctx, ts, &applied); err != nil {
 			return errors.Join(errReconciliationApply, errRecordsRejected, err)
 		}
 		next, due := read.next, read.due
@@ -205,7 +205,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 		if err := writeReconciliation(ctx, ts, id, streamID, &next, due); err != nil {
 			return err
 		}
-		if err := m.recordReconciliationPage(ctx, ts, read.target, read.started, counts, complete); err != nil {
+		if err := m.recordReconciliationPage(ctx, ts, read.target, read.started, applied, complete); err != nil {
 			return err
 		}
 		return ts.Connection().UpdateOneID(id).SetLastStoreSyncAt(m.now()).Exec(ctx)

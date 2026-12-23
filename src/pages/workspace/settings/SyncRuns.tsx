@@ -8,6 +8,7 @@ import type {
   SiteImportStream,
   StreamImportProgress,
   SyncRunError,
+  SyncRunSkippedRecord,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteStreamImportsListSyncRunsQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 
@@ -30,6 +31,9 @@ export function RunCounts({
       {reader === 'events' &&
         t(($) => $.settings.streamImport.events, { recorded: created, skipped })}
       {reader === 'orders' && t(($) => $.settings.streamImport.orders, { count: processed })}
+      {reader === 'orders' && skipped > 0 && (
+        <> {t(($) => $.settings.streamImport.ordersSkipped, { skipped })}</>
+      )}
     </>
   )
 }
@@ -43,6 +47,12 @@ function Failure({ error: { code, action } }: { error: SyncRunError }) {
       <Text size="xs">{t(($) => $.settings.streamImport.runs.actions[action])}</Text>
     </>
   )
+}
+
+/** The last record a run could not take, by its id at the service. */
+function Skipped({ record: { id, reason } }: { record: SyncRunSkippedRecord }) {
+  const { t } = useTranslation()
+  return <Text size="xs">{t(($) => $.settings.streamImport.runs.lastSkipped[reason], { id })}</Text>
 }
 
 /** The stream's recent Sync runs: when it last worked and why it stopped (ADR 0350). */
@@ -114,7 +124,14 @@ export function SyncRuns({
         {
           accessorKey: 'counts',
           header: t(($) => $.settings.streamImport.runs.records),
-          cell: ({ row }) => <RunCounts reader={stream.reader} counts={row.original.counts} />,
+          cell: ({ row: { original: run } }) => (
+            <Stack gap="xs">
+              <Text size="sm">
+                <RunCounts reader={stream.reader} counts={run.counts} />
+              </Text>
+              {run.lastSkipped && <Skipped record={run.lastSkipped} />}
+            </Stack>
+          ),
         },
       ]}
     />

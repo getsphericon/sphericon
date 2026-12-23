@@ -46521,6 +46521,71 @@ func (o OptSyncRunError) Ptr() *SyncRunError {
 	return &v
 }
 
+// NewOptSyncRunSkippedRecord returns new OptSyncRunSkippedRecord with value set to v.
+func NewOptSyncRunSkippedRecord(v SyncRunSkippedRecord) OptSyncRunSkippedRecord {
+	return OptSyncRunSkippedRecord{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSyncRunSkippedRecord is optional SyncRunSkippedRecord.
+type OptSyncRunSkippedRecord struct {
+	Value SyncRunSkippedRecord
+	Set   bool
+}
+
+// IsSet returns true if OptSyncRunSkippedRecord was set.
+func (o OptSyncRunSkippedRecord) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSyncRunSkippedRecord) Reset() {
+	var v SyncRunSkippedRecord
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSyncRunSkippedRecord) SetTo(v SyncRunSkippedRecord) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSyncRunSkippedRecord) Get() (v SyncRunSkippedRecord, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSyncRunSkippedRecord) Or(d SyncRunSkippedRecord) SyncRunSkippedRecord {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSyncRunSkippedRecordFromPtr returns new OptSyncRunSkippedRecord with value set to *v.
+//
+// A nil v is not set.
+func NewOptSyncRunSkippedRecordFromPtr(v *SyncRunSkippedRecord) OptSyncRunSkippedRecord {
+	if v == nil {
+		return OptSyncRunSkippedRecord{}
+	}
+	return NewOptSyncRunSkippedRecord(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSyncRunSkippedRecord) Ptr() *SyncRunSkippedRecord {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptTelegramBroadcastContentInput returns new OptTelegramBroadcastContentInput with value set to v.
 func NewOptTelegramBroadcastContentInput(v TelegramBroadcastContentInput) OptTelegramBroadcastContentInput {
 	return OptTelegramBroadcastContentInput{
@@ -63660,6 +63725,8 @@ type SyncRun struct {
 	Counts     StreamImportProgress `json:"counts"`
 	// The last failed read: of a failed run, or of a running one that waits to try again.
 	Error OptSyncRunError `json:"error"`
+	// The last record of the run the app refused. The run skipped it and went on.
+	LastSkipped OptSyncRunSkippedRecord `json:"lastSkipped"`
 }
 
 // GetID returns the value of ID.
@@ -63697,6 +63764,11 @@ func (s *SyncRun) GetError() OptSyncRunError {
 	return s.Error
 }
 
+// GetLastSkipped returns the value of LastSkipped.
+func (s *SyncRun) GetLastSkipped() OptSyncRunSkippedRecord {
+	return s.LastSkipped
+}
+
 // SetID sets the value of ID.
 func (s *SyncRun) SetID(val EntityID) {
 	s.ID = val
@@ -63730,6 +63802,11 @@ func (s *SyncRun) SetCounts(val StreamImportProgress) {
 // SetError sets the value of Error.
 func (s *SyncRun) SetError(val OptSyncRunError) {
 	s.Error = val
+}
+
+// SetLastSkipped sets the value of LastSkipped.
+func (s *SyncRun) SetLastSkipped(val OptSyncRunSkippedRecord) {
+	s.LastSkipped = val
 }
 
 // What to do about a failure: try again, authorize the Connection again, or wait.
@@ -63969,6 +64046,83 @@ func (s *SyncRunPage) SetTotalItems(val int32) {
 // SetTotalPages sets the value of TotalPages.
 func (s *SyncRunPage) SetTotalPages(val int32) {
 	s.TotalPages = val
+}
+
+// What of a record the app refused.
+// Ref: #/components/schemas/SyncRunSkipReason
+type SyncRunSkipReason string
+
+const (
+	SyncRunSkipReasonEmailInvalid SyncRunSkipReason = "email_invalid"
+	SyncRunSkipReasonPhoneInvalid SyncRunSkipReason = "phone_invalid"
+	SyncRunSkipReasonDataInvalid  SyncRunSkipReason = "data_invalid"
+)
+
+// AllValues returns all SyncRunSkipReason values.
+func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
+	return []SyncRunSkipReason{
+		SyncRunSkipReasonEmailInvalid,
+		SyncRunSkipReasonPhoneInvalid,
+		SyncRunSkipReasonDataInvalid,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SyncRunSkipReasonEmailInvalid:
+		return []byte(s), nil
+	case SyncRunSkipReasonPhoneInvalid:
+		return []byte(s), nil
+	case SyncRunSkipReasonDataInvalid:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
+	switch SyncRunSkipReason(data) {
+	case SyncRunSkipReasonEmailInvalid:
+		*s = SyncRunSkipReasonEmailInvalid
+		return nil
+	case SyncRunSkipReasonPhoneInvalid:
+		*s = SyncRunSkipReasonPhoneInvalid
+		return nil
+	case SyncRunSkipReasonDataInvalid:
+		*s = SyncRunSkipReasonDataInvalid
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A record the app refused: its id at the service, and what of it was refused.
+// Ref: #/components/schemas/SyncRunSkippedRecord
+type SyncRunSkippedRecord struct {
+	ID     string            `json:"id"`
+	Reason SyncRunSkipReason `json:"reason"`
+}
+
+// GetID returns the value of ID.
+func (s *SyncRunSkippedRecord) GetID() string {
+	return s.ID
+}
+
+// GetReason returns the value of Reason.
+func (s *SyncRunSkippedRecord) GetReason() SyncRunSkipReason {
+	return s.Reason
+}
+
+// SetID sets the value of ID.
+func (s *SyncRunSkippedRecord) SetID(val string) {
+	s.ID = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SyncRunSkippedRecord) SetReason(val SyncRunSkipReason) {
+	s.Reason = val
 }
 
 // Where a Sync run stands, or how it ended.

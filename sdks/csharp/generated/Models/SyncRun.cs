@@ -81,6 +81,22 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunKind?>("kind"); }
             set { BackingStore?.Set("kind", value); }
         }
+        /// <summary>The last record of the run the app refused. The run skipped it and went on.</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public global::Sphericon.Generated.Models.SyncRunSkippedRecord? LastSkipped
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunSkippedRecord?>("lastSkipped"); }
+            set { BackingStore?.Set("lastSkipped", value); }
+        }
+#nullable restore
+#else
+        public global::Sphericon.Generated.Models.SyncRunSkippedRecord LastSkipped
+        {
+            get { return BackingStore?.Get<global::Sphericon.Generated.Models.SyncRunSkippedRecord>("lastSkipped"); }
+            set { BackingStore?.Set("lastSkipped", value); }
+        }
+#endif
         /// <summary>Where a Sync run stands, or how it ended.</summary>
         public global::Sphericon.Generated.Models.SyncRunState? RunState
         {
@@ -124,6 +140,7 @@ namespace Sphericon.Generated.Models
                 { "finishedAt", n => { FinishedAt = n.GetDateTimeOffsetValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
                 { "kind", n => { Kind = n.GetEnumValue<global::Sphericon.Generated.Models.SyncRunKind>(); } },
+                { "lastSkipped", n => { LastSkipped = n.GetObjectValue<global::Sphericon.Generated.Models.SyncRunSkippedRecord>(global::Sphericon.Generated.Models.SyncRunSkippedRecord.CreateFromDiscriminatorValue); } },
                 { "runState", n => { RunState = n.GetEnumValue<global::Sphericon.Generated.Models.SyncRunState>(); } },
                 { "startedAt", n => { StartedAt = n.GetDateTimeOffsetValue(); } },
             };
@@ -140,6 +157,7 @@ namespace Sphericon.Generated.Models
             writer.WriteDateTimeOffsetValue("finishedAt", FinishedAt);
             writer.WriteStringValue("id", Id);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SyncRunKind>("kind", Kind);
+            writer.WriteObjectValue<global::Sphericon.Generated.Models.SyncRunSkippedRecord>("lastSkipped", LastSkipped);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.SyncRunState>("runState", RunState);
             writer.WriteDateTimeOffsetValue("startedAt", StartedAt);
             writer.WriteAdditionalData(AdditionalData);

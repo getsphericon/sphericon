@@ -20541,6 +20541,26 @@ export interface SyncRunError {
 }
 
 /**
+ * What of a record the app refused.
+ */
+export type SyncRunSkipReason = typeof SyncRunSkipReason[keyof typeof SyncRunSkipReason];
+
+
+export const SyncRunSkipReason = {
+  email_invalid: 'email_invalid',
+  phone_invalid: 'phone_invalid',
+  data_invalid: 'data_invalid',
+} as const;
+
+/**
+ * A record the app refused: its id at the service, and what of it was refused.
+ */
+export interface SyncRunSkippedRecord {
+  id: string;
+  reason: SyncRunSkipReason;
+}
+
+/**
  * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
  */
 export interface SyncRun {
@@ -20553,6 +20573,8 @@ export interface SyncRun {
   counts: StreamImportProgress;
   /** The last failed read: of a failed run, or of a running one that waits to try again. */
   error?: SyncRunError;
+  /** The last record of the run the app refused. The run skipped it and went on. */
+  lastSkipped?: SyncRunSkippedRecord;
 }
 
 /**

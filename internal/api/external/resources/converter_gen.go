@@ -52,7 +52,6 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
-	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -2081,7 +2080,7 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return externalapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) external.CustomerImportPreview {
+func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.CustomerPreview) external.CustomerImportPreview {
 	var externalapiCustomerImportPreview external.CustomerImportPreview
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
@@ -5754,7 +5753,7 @@ func (c *ConverterImpl) connectionsPermissionCheckToExternalapiConnectionPermiss
 	externalapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return externalapiConnectionPermissionCheck
 }
-func (c *ConverterImpl) customerimportFieldToExternalapiCustomerImportField(source customerimport.Field) external.CustomerImportField {
+func (c *ConverterImpl) customerimportFieldToExternalapiCustomerImportField(source connections.CustomerPreviewField) external.CustomerImportField {
 	var externalapiCustomerImportField external.CustomerImportField
 	externalapiCustomerImportField.Key = source.Key
 	externalapiCustomerImportField.Example = source.Example

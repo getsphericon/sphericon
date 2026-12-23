@@ -44,6 +44,10 @@ type ConnectionSyncRun struct {
 	Skipped int64 `json:"skipped,omitempty"`
 	// Processed holds the value of the "processed" field.
 	Processed int64 `json:"processed,omitempty"`
+	// SkippedRecordID holds the value of the "skipped_record_id" field.
+	SkippedRecordID *string `json:"skipped_record_id,omitempty"`
+	// SkipReason holds the value of the "skip_reason" field.
+	SkipReason *syncrun.SkipReason `json:"skip_reason,omitempty"`
 	// StartedAt holds the value of the "started_at" field.
 	StartedAt time.Time `json:"started_at,omitempty"`
 	// FinishedAt holds the value of the "finished_at" field.
@@ -94,7 +98,7 @@ func (*ConnectionSyncRun) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case connectionsyncrun.FieldID, connectionsyncrun.FieldWorkspaceID, connectionsyncrun.FieldConnectionID, connectionsyncrun.FieldCreated, connectionsyncrun.FieldUpdated, connectionsyncrun.FieldSkipped, connectionsyncrun.FieldProcessed:
 			values[i] = new(sql.NullInt64)
-		case connectionsyncrun.FieldStreamID, connectionsyncrun.FieldKind, connectionsyncrun.FieldRunState, connectionsyncrun.FieldErrorCode:
+		case connectionsyncrun.FieldStreamID, connectionsyncrun.FieldKind, connectionsyncrun.FieldRunState, connectionsyncrun.FieldErrorCode, connectionsyncrun.FieldSkippedRecordID, connectionsyncrun.FieldSkipReason:
 			values[i] = new(sql.NullString)
 		case connectionsyncrun.FieldCreatedAt, connectionsyncrun.FieldUpdatedAt, connectionsyncrun.FieldStartedAt, connectionsyncrun.FieldFinishedAt:
 			values[i] = new(sql.NullTime)
@@ -192,6 +196,20 @@ func (_m *ConnectionSyncRun) assignValues(columns []string, values []any) error 
 			} else if value.Valid {
 				_m.Processed = value.Int64
 			}
+		case connectionsyncrun.FieldSkippedRecordID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field skipped_record_id", values[i])
+			} else if value.Valid {
+				_m.SkippedRecordID = new(string)
+				*_m.SkippedRecordID = value.String
+			}
+		case connectionsyncrun.FieldSkipReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field skip_reason", values[i])
+			} else if value.Valid {
+				_m.SkipReason = new(syncrun.SkipReason)
+				*_m.SkipReason = syncrun.SkipReason(value.String)
+			}
 		case connectionsyncrun.FieldStartedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field started_at", values[i])
@@ -288,6 +306,16 @@ func (_m *ConnectionSyncRun) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("processed=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Processed))
+	builder.WriteString(", ")
+	if v := _m.SkippedRecordID; v != nil {
+		builder.WriteString("skipped_record_id=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.SkipReason; v != nil {
+		builder.WriteString("skip_reason=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("started_at=")
 	builder.WriteString(_m.StartedAt.Format(time.ANSIC))

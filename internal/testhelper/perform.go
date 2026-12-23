@@ -22,8 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
-	"github.com/getsphericon/sphericon/internal/usecase/eventimport"
 )
 
 // A test works the jobs it queued the way ActiveJob's perform_enqueued_jobs does: the code under
@@ -171,13 +169,7 @@ func (env *TestEnv) widenForWork() (narrow func()) {
 func addStreamImportWorkers(tb testing.TB, p performers, sqlDB *sql.DB, cfg *river.Config, injector do.Injector, unscoped *ent.Unscoped) {
 	tb.Helper()
 	add(tb, p, sqlDB, cfg, jobs.NewSweepStreamImportsWorker(unscoped, do.MustInvoke[*connections.Module](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(jobs.Deps{
-		Unscoped: unscoped, Clock: do.MustInvoke[app.Clock](injector),
-		Connections:    do.MustInvoke[*connections.Module](injector),
-		StoreOrderSync: do.MustInvoke[*connections.OrderSync](injector),
-		CustomerImport: do.MustInvoke[*customerimport.UseCase](injector),
-		EventImport:    do.MustInvoke[*eventimport.UseCase](injector),
-	}))
+	add(tb, p, sqlDB, cfg, jobs.NewStreamReadWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 }
 
 // addWebhookWorkers adds the workers of a Webhook endpoint's deliveries: the fan-out of a domain

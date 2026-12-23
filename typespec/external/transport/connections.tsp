@@ -627,6 +627,26 @@ model SyncRunError {
   action: SyncRunAction;
 }
 
+/** What of a record the app refused. */
+enum SyncRunSkipReason {
+  /** The email address is not one, or its domain takes no mail. */
+  emailInvalid: "email_invalid",
+
+  phoneInvalid: "phone_invalid",
+
+  /** Another value of the record. */
+  dataInvalid: "data_invalid",
+}
+
+/** A record the app refused: its id at the service, and what of it was refused. */
+@example(#{ id: "1042", reason: SyncRunSkipReason.emailInvalid })
+model SyncRunSkippedRecord {
+  @untrusted
+  id: string;
+
+  reason: SyncRunSkipReason;
+}
+
 /** One execution of an Import stream (ADR 0350), kept for 30 days after it finished. */
 const exampleSyncRun = #{
   id: "0192f5a1-7c3e-7000-8000-000000000001",
@@ -655,6 +675,9 @@ model SyncRun {
 
   /** The last failed read: of a failed run, or of a running one that waits to try again. */
   error?: SyncRunError;
+
+  /** The last record of the run the app refused. The run skipped it and went on. */
+  lastSkipped?: SyncRunSkippedRecord;
 }
 
 /** The saved configuration and the run of one Import stream. */

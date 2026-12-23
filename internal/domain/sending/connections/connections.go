@@ -18,6 +18,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -55,10 +58,31 @@ type Module struct {
 	bus      *events.Bus
 	now      func() time.Time
 	executor providerexec.Executor
+
+	people    *contacts.Intake
+	recording *eventrecording.Module
+	stops     *channelstop.Module
 }
 
-func New(cipher *secrets.Cipher, catalog *providercatalog.Module, bus *events.Bus, now func() time.Time, appURL origin.Origin, executor providerexec.Executor) *Module {
-	return &Module{appURL: appURL, cipher: cipher, catalog: catalog, bus: bus, now: now, executor: executor}
+// Deps is what the module is built over. People, Recording and Stops apply the records of an Import
+// stream.
+type Deps struct {
+	Cipher    *secrets.Cipher
+	Catalog   *providercatalog.Module
+	Bus       *events.Bus
+	Now       func() time.Time
+	AppURL    origin.Origin
+	Executor  providerexec.Executor
+	People    *contacts.Intake
+	Recording *eventrecording.Module
+	Stops     *channelstop.Module
+}
+
+func New(deps Deps) *Module {
+	return &Module{
+		appURL: deps.AppURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now, executor: deps.Executor,
+		people: deps.People, recording: deps.Recording, stops: deps.Stops,
+	}
 }
 
 type CreateInput struct {

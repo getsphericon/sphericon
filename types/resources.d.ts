@@ -4790,7 +4790,7 @@ export default interface Resources {
       "streamImport": {
         "all": "Include all supported fields, including newly available fields",
         "customers": "Created {{created}}, updated {{updated}}, skipped {{skipped}}.",
-        "customersNotice": "Customers are imported as contacts. Importing customers does not grant marketing consent.",
+        "customersNotice": "Customers are imported as contacts. Who subscribed to or unsubscribed from email marketing in the store is recorded too.",
         "disabled": "Disabled",
         "error": "Import unavailable",
         "events": "Recorded {{recorded}}, skipped {{skipped}}.",
@@ -4798,8 +4798,9 @@ export default interface Resources {
         "manual": "Include selected fields",
         "mode": "Field selection",
         "more": "Preview next page",
-        "orders": "{{count, number}} order processed" | "{{count, number}} orders processed",
+        "orders": "{{count, number}} order processed." | "{{count, number}} orders processed.",
         "ordersNotice": "Import paid orders available to this connection without triggering Automations.",
+        "ordersSkipped": "Skipped {{skipped, number}}.",
         "pause": "Pause import",
         "preview": "Preview fields",
         "reconciliation": {
@@ -4835,6 +4836,11 @@ export default interface Resources {
           "kinds": {
             "import": "Import",
             "reconciliation": "Later changes"
+          },
+          "lastSkipped": {
+            "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
+            "email_invalid": "Record {{id}} was skipped: its email address is not valid.",
+            "phone_invalid": "Record {{id}} was skipped: its phone number is not valid."
           },
           "loadError": "Failed to load runs",
           "records": "Records",

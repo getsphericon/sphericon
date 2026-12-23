@@ -171,7 +171,9 @@ func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
 // settingsJudge is the connections module of env over cipher and executor, as an Instance started
 // with them judges and rewrites its stored settings.
 func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) *connections.Module {
-	return connections.New(cipher, testhelper.Module[*providercatalog.Module](env), env.Bus, time.Now, "", executor)
+	return connections.New(connections.Deps{
+		Cipher: cipher, Catalog: testhelper.Module[*providercatalog.Module](env), Bus: env.Bus, Now: time.Now, Executor: executor,
+	})
 }
 
 // listing is an executor that declares manifests and answers nothing else.

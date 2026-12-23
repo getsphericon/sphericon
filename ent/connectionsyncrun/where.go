@@ -101,6 +101,11 @@ func Processed(v int64) predicate.ConnectionSyncRun {
 	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldProcessed, v))
 }
 
+// SkippedRecordID applies equality check predicate on the "skipped_record_id" field. It's identical to SkippedRecordIDEQ.
+func SkippedRecordID(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldSkippedRecordID, v))
+}
+
 // StartedAt applies equality check predicate on the "started_at" field. It's identical to StartedAtEQ.
 func StartedAt(v time.Time) predicate.ConnectionSyncRun {
 	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldStartedAt, v))
@@ -554,6 +559,121 @@ func ProcessedLT(v int64) predicate.ConnectionSyncRun {
 // ProcessedLTE applies the LTE predicate on the "processed" field.
 func ProcessedLTE(v int64) predicate.ConnectionSyncRun {
 	return predicate.ConnectionSyncRun(sql.FieldLTE(FieldProcessed, v))
+}
+
+// SkippedRecordIDEQ applies the EQ predicate on the "skipped_record_id" field.
+func SkippedRecordIDEQ(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDNEQ applies the NEQ predicate on the "skipped_record_id" field.
+func SkippedRecordIDNEQ(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldNEQ(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDIn applies the In predicate on the "skipped_record_id" field.
+func SkippedRecordIDIn(vs ...string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldIn(FieldSkippedRecordID, vs...))
+}
+
+// SkippedRecordIDNotIn applies the NotIn predicate on the "skipped_record_id" field.
+func SkippedRecordIDNotIn(vs ...string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldNotIn(FieldSkippedRecordID, vs...))
+}
+
+// SkippedRecordIDGT applies the GT predicate on the "skipped_record_id" field.
+func SkippedRecordIDGT(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldGT(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDGTE applies the GTE predicate on the "skipped_record_id" field.
+func SkippedRecordIDGTE(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldGTE(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDLT applies the LT predicate on the "skipped_record_id" field.
+func SkippedRecordIDLT(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldLT(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDLTE applies the LTE predicate on the "skipped_record_id" field.
+func SkippedRecordIDLTE(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldLTE(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDContains applies the Contains predicate on the "skipped_record_id" field.
+func SkippedRecordIDContains(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldContains(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDHasPrefix applies the HasPrefix predicate on the "skipped_record_id" field.
+func SkippedRecordIDHasPrefix(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldHasPrefix(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDHasSuffix applies the HasSuffix predicate on the "skipped_record_id" field.
+func SkippedRecordIDHasSuffix(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldHasSuffix(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDIsNil applies the IsNil predicate on the "skipped_record_id" field.
+func SkippedRecordIDIsNil() predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldIsNull(FieldSkippedRecordID))
+}
+
+// SkippedRecordIDNotNil applies the NotNil predicate on the "skipped_record_id" field.
+func SkippedRecordIDNotNil() predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldNotNull(FieldSkippedRecordID))
+}
+
+// SkippedRecordIDEqualFold applies the EqualFold predicate on the "skipped_record_id" field.
+func SkippedRecordIDEqualFold(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldEqualFold(FieldSkippedRecordID, v))
+}
+
+// SkippedRecordIDContainsFold applies the ContainsFold predicate on the "skipped_record_id" field.
+func SkippedRecordIDContainsFold(v string) predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldContainsFold(FieldSkippedRecordID, v))
+}
+
+// SkipReasonEQ applies the EQ predicate on the "skip_reason" field.
+func SkipReasonEQ(v syncrun.SkipReason) predicate.ConnectionSyncRun {
+	vc := v
+	return predicate.ConnectionSyncRun(sql.FieldEQ(FieldSkipReason, vc))
+}
+
+// SkipReasonNEQ applies the NEQ predicate on the "skip_reason" field.
+func SkipReasonNEQ(v syncrun.SkipReason) predicate.ConnectionSyncRun {
+	vc := v
+	return predicate.ConnectionSyncRun(sql.FieldNEQ(FieldSkipReason, vc))
+}
+
+// SkipReasonIn applies the In predicate on the "skip_reason" field.
+func SkipReasonIn(vs ...syncrun.SkipReason) predicate.ConnectionSyncRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionSyncRun(sql.FieldIn(FieldSkipReason, v...))
+}
+
+// SkipReasonNotIn applies the NotIn predicate on the "skip_reason" field.
+func SkipReasonNotIn(vs ...syncrun.SkipReason) predicate.ConnectionSyncRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ConnectionSyncRun(sql.FieldNotIn(FieldSkipReason, v...))
+}
+
+// SkipReasonIsNil applies the IsNil predicate on the "skip_reason" field.
+func SkipReasonIsNil() predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldIsNull(FieldSkipReason))
+}
+
+// SkipReasonNotNil applies the NotNil predicate on the "skip_reason" field.
+func SkipReasonNotNil() predicate.ConnectionSyncRun {
+	return predicate.ConnectionSyncRun(sql.FieldNotNull(FieldSkipReason))
 }
 
 // StartedAtEQ applies the EQ predicate on the "started_at" field.
