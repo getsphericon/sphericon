@@ -8,6 +8,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	dbpkg "github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -70,8 +71,7 @@ func render(f response.Failure) collectapi.ProblemDetails {
 // Only reasons in the Collect contract can reach a tracker. A new reason falls
 // back to the status, then to its class if Collect has no code for that status.
 func problemCode(reason validation.Code, status int) collectapi.ProblemCode {
-	var code collectapi.ProblemCode
-	if code.UnmarshalText([]byte(reason)) == nil {
+	if code, ok := convert.ParseEnum[collectapi.ProblemCode](string(reason)); ok {
 		return code
 	}
 	if code, ok := statusCodes[status]; ok {
@@ -84,8 +84,7 @@ func problemCode(reason validation.Code, status int) collectapi.ProblemCode {
 }
 
 func fieldCode(reason validation.Code) collectapi.ProblemCode {
-	var code collectapi.ProblemCode
-	if code.UnmarshalText([]byte(reason)) == nil {
+	if code, ok := convert.ParseEnum[collectapi.ProblemCode](string(reason)); ok {
 		return code
 	}
 	return collectapi.ProblemCodeInvalidValue

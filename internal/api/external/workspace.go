@@ -15,8 +15,7 @@ func (h *Handlers) WorkspaceGet(ctx context.Context) (*externalapi.WorkspaceReso
 	if err != nil {
 		return nil, err
 	}
-	read := mapper.WorkspaceETagged(mapper.WorkspaceToResource(sum))
-	return &read, nil
+	return new(mapper.WorkspaceETagged(mapper.WorkspaceToResource(sum))), nil
 }
 
 // WorkspaceSendingRules reads the sending rules of the Workspace the token acts in (ADR 0134, ADR 0137)
@@ -26,8 +25,7 @@ func (h *Handlers) WorkspaceSendingRules(ctx context.Context) (*externalapi.Send
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.SendingRulesToResource(rules)
-	return &result, nil
+	return new(mapper.SendingRulesToResource(rules)), nil
 }
 
 // WorkspaceControlGroupReport reads the Control group report of the Workspace the token acts in

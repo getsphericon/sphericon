@@ -31,8 +31,7 @@ func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateCo
 		return nil, err
 	}
 
-	created := mapper.ContactCreated(c)
-	return &created, nil
+	return new(mapper.ContactCreated(c)), nil
 }
 
 func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {
@@ -43,8 +42,7 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 		return nil, err
 	}
 
-	read := mapper.ContactETagged(c)
-	return &read, nil
+	return new(mapper.ContactETagged(c)), nil
 }
 
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
@@ -61,8 +59,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 		return nil, err
 	}
 
-	read := mapper.ContactETagged(c)
-	return &read, nil
+	return new(mapper.ContactETagged(c)), nil
 }
 
 // tokenRequester is the API token behind the request, as the requester of an Erasure.
@@ -75,12 +72,8 @@ func tokenRequester(ctx context.Context) contacterasure.Requester {
 func (h *Handlers) ContactsDelete(ctx context.Context, params externalapi.ContactsDeleteParams) error {
 	id := resources.EntityKey(params.ContactID)
 
-	err := h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
+	return h.Erasure.Erase(ctx, auth.TokenScoped(ctx), contacterasure.Identifier{ContactID: id},
 		tokenRequester(ctx))
-	if err != nil {
-		return err
-	}
-	return nil
 }
 
 // PrivacyErasuresCreate is Erasure by email address, named in the body so no personal data is in a

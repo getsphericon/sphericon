@@ -36,26 +36,17 @@ func (h *Handlers) TagsApply(ctx context.Context, req *externalapi.ApplyTagInput
 	if err != nil {
 		return nil, err
 	}
-	resource := mapper.TagToResource(t)
-	return &resource, nil
+	return new(mapper.TagToResource(t)), nil
 }
 
 // TagsRemove takes a Tag off a Contact by the Tag's id; the Tag stays in the catalogue.
 func (h *Handlers) TagsRemove(ctx context.Context, params externalapi.TagsRemoveParams) error {
 	scoped := auth.TokenScoped(ctx)
-	err := h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactID), resources.EntityKey(params.TagID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Contacts.RemoveTagByID(ctx, scoped, resources.EntityKey(params.ContactID), resources.EntityKey(params.TagID))
 }
 
 // TagsDelete deletes a Tag from the catalogue through the Tag deletion use case, which refuses
 // while a Segment, an Automation, a Rule or an armed Broadcast names it (ADR 0049).
 func (h *Handlers) TagsDelete(ctx context.Context, params externalapi.TagsDeleteParams) error {
-	err := h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TagID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.TagDeletion.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.TagID))
 }

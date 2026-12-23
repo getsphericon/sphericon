@@ -19,11 +19,7 @@ func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.Autom
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.AutomationPage(listed.Map(func(l automations.Listed) *ent.Automation { return l.Automation }))
-	if err != nil {
-		return nil, err
-	}
-	return res, nil
+	return mapper.AutomationPage(listed.Map(func(l automations.Listed) *ent.Automation { return l.Automation }))
 }
 
 // AutomationsCreate always stores an inactive Automation: publishing is the send-class operation.
@@ -117,8 +113,7 @@ func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.Aut
 	if err != nil {
 		return nil, err
 	}
-	result := mapper.AutomationReportToResource(report)
-	return &result, nil
+	return new(mapper.AutomationReportToResource(report)), nil
 }
 
 // AutomationsRevert drops the draft and changes nothing that sends, so it is authoring:
@@ -144,6 +139,5 @@ func (h *Handlers) AutomationsReview(ctx context.Context, params externalapi.Aut
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.AutomationDraftReviewToResource(r)
-	return &res, nil
+	return new(mapper.AutomationDraftReviewToResource(r)), nil
 }

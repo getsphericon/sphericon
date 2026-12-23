@@ -28,17 +28,12 @@ func (h *Handlers) CapturedMessagesGet(ctx context.Context, params externalapi.C
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.CapturedMessageToResource(row)
-	return &res, nil
+	return new(mapper.CapturedMessageToResource(row)), nil
 }
 
 // CapturedMessagesDelete deletes one Captured message.
 func (h *Handlers) CapturedMessagesDelete(ctx context.Context, params externalapi.CapturedMessagesDeleteParams) error {
-	err := h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.CapturedMessages.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.CapturedMessageID))
 }
 
 // CapturedMessagesDeleteAll deletes every Captured message of the Workspace: a DELETE of the

@@ -19,8 +19,7 @@ func (h *Handlers) MeGet(ctx context.Context) (*externalapi.APITokenInfo, error)
 		return nil, err
 	}
 
-	info := mapper.APITokenToInfo(token)
-	return &info, nil
+	return new(mapper.APITokenToInfo(token)), nil
 }
 
 func (h *Handlers) TokensList(ctx context.Context, params externalapi.TokensListParams) (*externalapi.APITokenPage, error) {
@@ -57,22 +56,16 @@ func (h *Handlers) TokensGet(ctx context.Context, params externalapi.TokensGetPa
 	if err != nil {
 		return nil, err
 	}
-	info := mapper.APITokenToInfo(token)
-	return &info, nil
+	return new(mapper.APITokenToInfo(token)), nil
 }
 
 func (h *Handlers) TokensDelete(ctx context.Context, params externalapi.TokensDeleteParams) error {
 	id := resources.EntityKey(params.TokenID)
 
-	err := h.Tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Tokens.Revoke(ctx, auth.TokenScoped(ctx), id)
 }
 
 // mintedResponse answers a minted token with its secret, once, and the Location of its read.
 func mintedResponse(m apitokens.Minted) *externalapi.CreateAPITokenResponseHeaders {
-	minted := mapper.TokenMinted(m)
-	return &minted
+	return new(mapper.TokenMinted(m))
 }

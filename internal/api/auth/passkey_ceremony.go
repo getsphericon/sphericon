@@ -23,8 +23,5 @@ const PasskeyLoginPath = paths.Site + "/session"
 // PasskeyCeremony wraps the sealed ceremony in its cookie: httpOnly, SameSite=Strict (a
 // ceremony begins and finishes in one page), living for ttl and sent only to path.
 func (s *Sessions) PasskeyCeremony(path, value string, ttl time.Duration) *http.Cookie {
-	return &http.Cookie{
-		Name: PasskeyCeremonyCookie, Value: value, Path: path, MaxAge: int(ttl.Seconds()),
-		HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteStrictMode,
-	}
+	return s.cookie(PasskeyCeremonyCookie, value, path, int(ttl.Seconds()), http.SameSiteStrictMode)
 }

@@ -16,6 +16,5 @@ func (h *Handlers) ContactConsentsGet(ctx context.Context, params externalapi.Co
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.ContactConsentToResource(read)
-	return &res, nil
+	return new(mapper.ContactConsentToResource(read)), nil
 }

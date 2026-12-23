@@ -25,8 +25,7 @@ func summarized(v broadcasts.View, err error) (*externalapi.BroadcastSummaryHead
 		return nil, err
 	}
 	summary := mapper.BroadcastToSummary(v)
-	res := mapper.BroadcastSummarized(&summary)
-	return &res, nil
+	return new(mapper.BroadcastSummarized(&summary)), nil
 }
 
 func (h *Handlers) BroadcastsList(ctx context.Context, params externalapi.BroadcastsListParams) (*externalapi.BroadcastPage, error) {

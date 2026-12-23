@@ -14,6 +14,5 @@ func (h *Handlers) BrandKitGet(ctx context.Context) (*externalapi.BrandKitResour
 	if err != nil {
 		return nil, err
 	}
-	etagged := mapper.BrandKitETagged(kit)
-	return &etagged, nil
+	return new(mapper.BrandKitETagged(kit)), nil
 }

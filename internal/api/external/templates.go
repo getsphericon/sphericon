@@ -24,8 +24,7 @@ func (h *Handlers) TemplatesCreate(ctx context.Context, req *externalapi.CreateT
 	if err != nil {
 		return nil, err
 	}
-	created := mapper.TemplateCreated(tpl)
-	return &created, nil
+	return new(mapper.TemplateCreated(tpl)), nil
 }
 
 func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.TemplatesGetParams) (*externalapi.TemplatesGetOKHeaders, error) {
@@ -36,8 +35,7 @@ func (h *Handlers) TemplatesGet(ctx context.Context, params externalapi.Template
 	if err != nil {
 		return nil, err
 	}
-	etagged := mapper.TemplateETagged(tpl)
-	return &etagged, nil
+	return new(mapper.TemplateETagged(tpl)), nil
 }
 
 func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateTemplateInput, params externalapi.TemplatesUpdateParams) (*externalapi.TemplatesGetOKHeaders, error) {
@@ -52,17 +50,12 @@ func (h *Handlers) TemplatesUpdate(ctx context.Context, req *externalapi.UpdateT
 	if err != nil {
 		return nil, err
 	}
-	etagged := mapper.TemplateETagged(tpl)
-	return &etagged, nil
+	return new(mapper.TemplateETagged(tpl)), nil
 }
 
 func (h *Handlers) TemplatesDelete(ctx context.Context, params externalapi.TemplatesDeleteParams) error {
 	id := resources.EntityKey(params.TemplateID)
 
 	scoped := auth.TokenScoped(ctx)
-	err := h.Templates.Delete(ctx, scoped, id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Templates.Delete(ctx, scoped, id)
 }

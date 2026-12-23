@@ -24,7 +24,7 @@ func (h *Handlers) WebhookSecretRotationsCreate(ctx context.Context, params exte
 // answered; the endpoint's failure state is not touched.
 func (h *Handlers) WebhooksCreateTestDelivery(ctx context.Context, req *externalapi.TestWebhookInput, params externalapi.WebhooksCreateTestDeliveryParams) (*externalapi.WebhookTestResult, error) {
 	in := inputs.WebhookTest(req)
-	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	in.AuthorizeSuppressions = requireSuppressionSubscription(ctx)
 	res, err := h.Webhooks.TestSend(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.WebhookID), in)
 	if err != nil {
 		return nil, err

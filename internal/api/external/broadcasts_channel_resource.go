@@ -18,8 +18,7 @@ func (h *Handlers) reviewOn(ctx context.Context, ch channels.Channel, id externa
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastReviewToResource(r)
-	return &res, nil
+	return new(mapper.BroadcastReviewToResource(r)), nil
 }
 
 func (h *Handlers) reportOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastReport, error) {
@@ -27,8 +26,7 @@ func (h *Handlers) reportOn(ctx context.Context, ch channels.Channel, id externa
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.BroadcastReportToResource(r)
-	return &res, nil
+	return new(mapper.BroadcastReportToResource(r)), nil
 }
 
 func (h *Handlers) getSegmentOn(ctx context.Context, ch channels.Channel, id externalapi.EntityID) (*externalapi.BroadcastSummaryHeaders, error) {

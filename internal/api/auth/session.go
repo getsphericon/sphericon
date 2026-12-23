@@ -136,7 +136,7 @@ func (s *Sessions) Issue(u *ent.User, sess sessions.Session) (*http.Cookie, erro
 	if err != nil {
 		return nil, err
 	}
-	return s.cookie(tk, int(s.ttl.Seconds())), nil
+	return s.cookie(SessionCookie, tk, "/", int(s.ttl.Seconds()), http.SameSiteLaxMode), nil
 }
 
 // Holder reads a raw session token the request carries without requiring one (a
@@ -164,16 +164,24 @@ func (s *Sessions) SessionOf(raw string) (sessions.Session, bool) {
 
 // Cleared is the cookie that ends the session on the client: empty and expired.
 func (s *Sessions) Cleared() *http.Cookie {
-	c := s.cookie("", -1)
-	c.Expires = time.Unix(0, 0)
-	return c
+	return s.expired(SessionCookie, "/", -1, http.SameSiteLaxMode)
 }
 
-func (s *Sessions) cookie(value string, maxAge int) *http.Cookie {
+// cookie is the one shape of the cookies the sign-in flows set: HttpOnly, and Secure when the
+// Instance is served over HTTPS.
+func (s *Sessions) cookie(name, value, path string, maxAge int, sameSite http.SameSite) *http.Cookie {
 	return &http.Cookie{
-		Name: SessionCookie, Value: value, Path: "/", MaxAge: maxAge,
-		HttpOnly: true, Secure: s.secure, SameSite: http.SameSiteLaxMode,
+		Name: name, Value: value, Path: path, MaxAge: maxAge,
+		HttpOnly: true, Secure: s.secure, SameSite: sameSite,
 	}
+}
+
+// expired is the cookie that removes name from the browser: empty, with an Expires in the past.
+// A negative maxAge also sends Max-Age=0; zero sends no Max-Age.
+func (s *Sessions) expired(name, path string, maxAge int, sameSite http.SameSite) *http.Cookie {
+	c := s.cookie(name, "", path, maxAge, sameSite)
+	c.Expires = time.Unix(0, 0)
+	return c
 }
 
 // sessionParser verifies a session token against the primary secret and then each secondary one,

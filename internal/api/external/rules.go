@@ -23,11 +23,7 @@ func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListPa
 	if err != nil {
 		return nil, err
 	}
-	res, err := mapper.RulePage(listed.Map(func(l rules.Listed) *ent.Rule { return l.Rule }))
-	if err != nil {
-		return nil, err
-	}
-	return res, nil
+	return mapper.RulePage(listed.Map(func(l rules.Listed) *ent.Rule { return l.Rule }))
 }
 
 // RulesCreate always stores an inactive Rule: publishing is the send-class operation.
@@ -65,11 +61,7 @@ func (h *Handlers) RulesUpdate(ctx context.Context, req *externalapi.UpdateRuleI
 
 // RulesDelete removes a Rule: one with Firings is discarded so they stay as history.
 func (h *Handlers) RulesDelete(ctx context.Context, params externalapi.RulesDeleteParams) error {
-	err := h.Rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.RuleID))
-	if err != nil {
-		return err
-	}
-	return nil
+	return h.Rules.Delete(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.RuleID))
 }
 
 // RulesPublish needs automations:publish, which authoring scopes never imply (ADR 0016, ADR 0065).
@@ -115,8 +107,7 @@ func (h *Handlers) FiringPreviewsCreate(ctx context.Context, req *externalapi.Dr
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.RuleDryRunToResource(dry)
-	return &res, nil
+	return new(mapper.RuleDryRunToResource(dry)), nil
 }
 
 // RuleFiringsList lists a Rule's Firings, newest first.
@@ -137,6 +128,5 @@ func (h *Handlers) RulesReview(ctx context.Context, params externalapi.RulesRevi
 	if err != nil {
 		return nil, err
 	}
-	res := mapper.RuleDraftReviewToResource(r)
-	return &res, nil
+	return new(mapper.RuleDraftReviewToResource(r)), nil
 }
