@@ -254,7 +254,7 @@ func TestOverTheEventSourcesBudgetAnswers429WithRetryAfterAndNotTheAPIsBudget(t 
 func TestAMessageThatCanNeverBeValidAnswers400WithItsReason(t *testing.T) {
 	for name, tc := range map[string]struct{ body, reason string }{
 		"malformed JSON": {`{"type":"track",`, "the body is not valid JSON"},
-		"not an object":  {`[1,2]`, "the body is not a JSON object"},
+		"not an object":  {`"track"`, "the body is not a JSON object or array"},
 		"no one named":   {recorded(t, "segment", "track_nobody"), "the message names no one: it needs a userId or an anonymousId"},
 		"reserved":       {recorded(t, "segment", "track_reserved"), `action "email.opened" is reserved for the system`},
 		"invalid order":  {recorded(t, "segment", "track_order_invalid"), "total has more than 2 decimal places"},
