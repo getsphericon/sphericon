@@ -37,6 +37,7 @@ import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
@@ -386,35 +387,25 @@ test('deactivates a member after confirmation', async () => {
   await expect.element(screen.getByText('Member deactivated')).toBeInTheDocument()
 })
 
-test('the Deactivate dialog of a member with a Join link says it will end', async () => {
-  worker.use(
-    me(),
-    getSiteMembershipsListMockHandler([{ ...member, hasJoinLink: true }]),
-    invites([]),
-  )
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  await expect
-    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
-    .toBeVisible()
-})
-
-test('the Delete for good dialog of a member with a Join link says it will end', async () => {
-  worker.use(
-    me(),
-    getSiteMembershipsListMockHandler([
-      { ...member, deactivatedAt: '2026-02-01T00:00:00Z', hasJoinLink: true },
-    ]),
-    invites([]),
-  )
-  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Delete for good' }).click()
-  await expect
-    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
-    .toBeVisible()
-})
+test.each([
+  { action: 'Deactivate', deactivatedAt: null },
+  { action: 'Delete for good', deactivatedAt: '2026-02-01T00:00:00Z' },
+])(
+  'the $action dialog of a member with a Join link says it will end',
+  async ({ action, deactivatedAt }) => {
+    worker.use(
+      me(),
+      getSiteMembershipsListMockHandler([{ ...member, deactivatedAt, hasJoinLink: true }]),
+      invites([]),
+    )
+    const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+    await screen.getByRole('button', { name: 'More actions' }).click()
+    await screen.getByRole('menuitem', { name: action }).click()
+    await expect
+      .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
+      .toBeVisible()
+  },
+)
 
 const deactivatedMember: SiteMembershipResource = {
   ...member,
@@ -487,14 +478,14 @@ test('changes a member role', async () => {
 })
 
 test('locks the role select with a loader while the change is saved', async () => {
-  const gate = Promise.withResolvers<undefined>()
+  const gate = requestGate()
   worker.use(
     ...members(),
     invites([]),
     http.put<{ workspaceId: string; membershipId: string }, SiteUpdateMembershipInput>(
       getSiteMembershipsUpdateUrl(':workspaceId', ':membershipId'),
       async () => {
-        await gate.promise
+        await gate.hold()
         return HttpResponse.json({ ...member, role: 'admin' })
       },
     ),
@@ -506,7 +497,7 @@ test('locks the role select with a loader while the change is saved', async () =
 
   await expect.element(screen.getByRole('combobox')).toBeDisabled()
   await expect.element(screen.getByRole('combobox')).toHaveValue('admin')
-  gate.resolve(undefined)
+  gate.release()
   await expect.element(screen.getByText('Role updated')).toBeInTheDocument()
 })
 

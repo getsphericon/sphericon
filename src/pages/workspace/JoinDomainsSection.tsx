@@ -42,7 +42,7 @@ import {
   useSiteJoinDomainsRemove,
   useSiteJoinDomainsCreate,
 } from '../../generated/site-orval/site-join-domains/site-join-domains.ts'
-import { useConfirmation } from '../../hooks/useConfirmation.tsx'
+import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/settings/team/access.tsx'
@@ -179,14 +179,13 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const confirmDelete = useConfirmation()
   const joinQuery = useQuery(getSiteDomainJoinGetQueryOptions(workspaceId))
   // "Tell me when someone joins" is asked when the switch is turned on, ticked by default (ADR
   // 0317). Once it is on, the box shows the choice the Workspace kept with the switch.
   const [asked, setAsked] = useState(true)
   const notifyLockedId = useId()
   const enabled = joinQuery.data?.enabled ?? false
-  const notifyMe = enabled ? (joinQuery.data?.notifyMe ?? asked) : asked
+  const notifyMe = joinQuery.data?.enabled ? joinQuery.data.notifyMe : asked
 
   // The switch writes what it is turned to, and the last write wins (ADR 0205).
   const joinMutation = useSiteDomainJoinSet({
@@ -219,14 +218,12 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
     },
   })
 
-  const onRemove = (id: string) => {
-    confirmDelete({
-      title: t(($) => $.joinDomains.removeConfirmTitle),
-      description: t(($) => $.joinDomains.removeConfirmDescription),
-      confirmLabel: t(($) => $.joinDomains.remove),
-      onConfirm: () => removeMutation.mutate({ workspaceId, joinDomainId: id }),
-    })
-  }
+  const onRemove = useDeleteResource({
+    title: t(($) => $.joinDomains.removeConfirmTitle),
+    consequence: t(($) => $.joinDomains.removeConfirmDescription),
+    confirmLabel: t(($) => $.joinDomains.remove),
+    remove: (id) => removeMutation.mutate({ workspaceId, joinDomainId: id }),
+  })
 
   return (
     <Box>
@@ -245,14 +242,12 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
           description={t(($) => $.joinDomains.switchDescription)}
           checked={enabled}
           disabled={!joinQuery.isSuccess || joinMutation.isPending}
-          onChange={(event) => {
-            if (joinQuery.data) {
-              joinMutation.mutate({
-                workspaceId,
-                data: { enabled: event.currentTarget.checked, notifyMe },
-              })
-            }
-          }}
+          onChange={(event) =>
+            joinMutation.mutate({
+              workspaceId,
+              data: { enabled: event.currentTarget.checked, notifyMe },
+            })
+          }
         />
         <Checkbox
           label={t(($) => $.joinDomains.notifyMe)}

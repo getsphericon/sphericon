@@ -17,11 +17,9 @@ import {
   getSitePrivacyLookupsCreateQueryOptions,
   useSitePrivacyErasuresCreate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { exportRefused, useContactExport } from '../../hooks/useContactExport.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
 // The lookup of a Privacy request is a read that travels as a POST, so that the address is in the
@@ -53,28 +51,16 @@ function holdsNothing(held: SiteContactHoldings): boolean {
 // when it finds nothing (ADR 0021).
 function EraseAction({ workspaceId, email }: { workspaceId: string; email: string }) {
   const { t } = useTranslation()
-  const notify = useNotify()
   const confirm = useConfirmation()
-  const apiErrorMessage = useApiErrorMessage()
+  const actionFeedback = useMutationFeedback()
   const erase = useSitePrivacyErasuresCreate({
     mutation: {
-      onSuccess: () => {
-        notify({
-          outcome: 'success',
-          title: t(($) => $.notifications.successTitle),
-          message: t(($) => $.settings.privacy.erased),
-        })
-      },
-      onError: (error) => {
-        notify({
-          outcome: 'error',
-          title: t(($) => $.alerts.eraseErrorTitle),
-          message: apiErrorMessage(
-            error,
-            t(($) => $.notifications.errorMessage),
-          ),
-        })
-      },
+      onSuccess: () => actionFeedback.success(t(($) => $.settings.privacy.erased)),
+      onError: (error) =>
+        actionFeedback.error(
+          error,
+          t(($) => $.alerts.eraseErrorTitle),
+        ),
     },
   })
 
@@ -242,7 +228,6 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
   const lookup = useQuery({
     ...privacyLookupOptions(workspaceId, address),
     enabled: address !== '',
-    retry: false,
   })
 
   return (

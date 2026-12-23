@@ -209,7 +209,6 @@ test('switches domain join on', async () => {
   const bodies: unknown[] = []
   worker.use(
     getSiteJoinDomainsListMockHandler([]),
-    getSiteDomainJoinGetMockHandler({ enabled: false, notifyMe: true, revision: 1 }),
     http.put<{ workspaceId: string }, SiteSetDomainJoinInput>(
       getSiteDomainJoinSetUrl(':workspaceId'),
       recording(bodies, { enabled: true }),

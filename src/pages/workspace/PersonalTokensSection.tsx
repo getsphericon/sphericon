@@ -36,13 +36,17 @@ import { ScopePickerField } from './ScopePicker.tsx'
 // The lifetimes the mint form offers, in days; null mints a token that never expires.
 const LIFETIMES = [null, 30, 90, 365] as const
 
+// Mantine's Select holds strings: an option's value is its lifetime written out, and 'never' is the
+// null the contract takes for a token without an expiry.
+const lifetimeOption = (days: number | null) => String(days ?? 'never')
+
 // PersonalTokensTable lists the tokens; the section's boundary shows the load and its failure.
 function PersonalTokensTable({
   workspaceId,
   onRevoke,
 }: {
   workspaceId: string
-  onRevoke: (record: { id: string; name: string }) => void
+  onRevoke: (id: string, name: string) => void
 }) {
   const { formatDate } = useFormat()
   const { t } = useTranslation()
@@ -91,7 +95,7 @@ function PersonalTokensTable({
             <Button
               size="compact-sm"
               variant="subtle"
-              onClick={() => onRevoke(record)}
+              onClick={() => onRevoke(record.id, record.name)}
               aria-label={t(($) => $.settings.personalTokens.revokeLabel, { name: record.name })}
             >
               {t(($) => $.settings.personalTokens.revoke)}
@@ -173,20 +177,20 @@ function PersonalTokenCreate({
         </form.AppField>
         <form.AppField name="lifetimeDays">
           {(field) => (
-            // Mantine's Select holds strings: an option's value is its lifetime written out, and
-            // 'never' is the null the contract takes for a token without an expiry.
             <field.SelectOfField
               label={t(($) => $.settings.personalTokens.expires)}
               allowDeselect={false}
               data={LIFETIMES.map((days) => ({
-                value: String(days ?? 'never'),
+                value: lifetimeOption(days),
                 label:
                   days === null
                     ? t(($) => $.settings.personalTokens.never)
                     : t(($) => $.settings.personalTokens.inDays, { count: days }),
               }))}
-              toOption={(days: number | null) => String(days ?? 'never')}
-              fromOption={(option) => LIFETIMES.find((days) => String(days) === option) ?? null}
+              toOption={lifetimeOption}
+              fromOption={(option) =>
+                LIFETIMES.find((days) => lifetimeOption(days) === option) ?? null
+              }
             />
           )}
         </form.AppField>
@@ -236,7 +240,6 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
     confirmLabel: t(($) => $.settings.personalTokens.revoke),
     remove: (id) => revokeMutation.mutate({ workspaceId, personalTokenId: id }),
   })
-  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
 
   return (
     <Box>
@@ -256,7 +259,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.personalTokens.loadError)}
       >
-        <PersonalTokensTable workspaceId={workspaceId} onRevoke={onRevoke} />
+        <PersonalTokensTable workspaceId={workspaceId} onRevoke={revoke} />
       </QueryBoundary>
     </Box>
   )
