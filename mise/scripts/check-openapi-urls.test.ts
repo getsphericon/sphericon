@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 // The URL rules of ADR 0330 (vacuum.urls.yaml, and the PUT rule of vacuum.external.yaml) against
 // mise/testdata/url-rules.openapi.json: one violation per rule, and one PUT of the allowed form
-// (`/orders/{orderId}/note`, with GET and DELETE) that must pass.
+// (`/orders/{orderId}/note`, with GET and DELETE) that must pass. The description of a tag, which
+// vacuum.external.yaml requires too, is proved here as well.
 const FIXTURE = 'mise/testdata/url-rules.openapi.json'
 
 const lint = (ruleset: string) => {
@@ -58,6 +59,11 @@ describe('check:openapi URL rules', () => {
 
   it('lets a PUT that sets a value that can be absent pass', () => {
     expect(external.out).not.toContain('PUT /orders/{orderId}/note')
+  })
+
+  it('fails a tag without a description', () => {
+    expect(external.out).toMatch(/✗\s+tag `Segments` must have a description/)
+    expect(external.out).not.toContain('tag `Orders`')
   })
 
   it('lets an ordinal child number name its path parameter (ADR 0344)', () => {

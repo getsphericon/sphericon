@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Segments.Item.Unarchive
         {
         }
         /// <summary>
-        /// Restore an archived resource
+        /// Restore a Segment that was archived
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SegmentResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Segments.Item.Unarchive
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SegmentResource>(requestInfo, global::Sphericon.Generated.Models.SegmentResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Restore an archived resource
+        /// Restore a Segment that was archived
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

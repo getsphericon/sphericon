@@ -4,6 +4,15 @@
     "title": "URL rules fixture",
     "version": "1.0.0"
   },
+  "tags": [
+    {
+      "name": "Orders",
+      "description": "What a Contact bought."
+    },
+    {
+      "name": "Segments"
+    }
+  ],
   "paths": {
     "/contacts/{id}": {
       "get": {

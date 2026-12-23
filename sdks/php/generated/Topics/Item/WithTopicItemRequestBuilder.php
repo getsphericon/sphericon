@@ -48,7 +48,7 @@ class WithTopicItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Topic by its id. The answer's `ETag` is its Revision
      * @param WithTopicItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TopicResource|null>
      * @throws Exception
@@ -63,7 +63,7 @@ class WithTopicItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateTopicInput $body Request body for renaming a topic
      * @param WithTopicItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TopicResource|null>
@@ -81,7 +81,7 @@ class WithTopicItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Topic by its id. The answer's `ETag` is its Revision
      * @param WithTopicItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -99,7 +99,7 @@ class WithTopicItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateTopicInput $body Request body for renaming a topic
      * @param WithTopicItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

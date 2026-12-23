@@ -64,7 +64,7 @@ class WithSegmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Segment by its id. The answer's `ETag` is its Revision
      * @param WithSegmentItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentResource|null>
      * @throws Exception
@@ -79,7 +79,7 @@ class WithSegmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateSegmentInput $body Request body for updating a segment
      * @param WithSegmentItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentResource|null>
@@ -97,7 +97,7 @@ class WithSegmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Segment by its id. The answer's `ETag` is its Revision
      * @param WithSegmentItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -115,7 +115,7 @@ class WithSegmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateSegmentInput $body Request body for updating a segment
      * @param WithSegmentItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

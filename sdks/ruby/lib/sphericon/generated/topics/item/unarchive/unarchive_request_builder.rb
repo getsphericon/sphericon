@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/topics/{topicId}/unarchive")
             end
 
-            # Restore an archived resource
+            # Restore a Topic that was archived
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of topic_resource
             def post(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::TopicResource.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Restore an archived resource
+            # Restore a Topic that was archived
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_post_request_information(request_configuration = nil)

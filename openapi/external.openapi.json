@@ -7,94 +7,124 @@
   },
   "tags": [
     {
-      "name": "Contacts"
+      "name": "Contacts",
+      "description": "The people of a Workspace, each one record, known or still anonymous. Create, update and batch-write them, and answer a person's request for a copy or an erasure of their data."
     },
     {
-      "name": "Segments"
+      "name": "Tags",
+      "description": "Labels on Contacts. A Contact has a Tag or does not; a Tag holds no value. It is created the first time it is applied."
     },
     {
-      "name": "Tags"
+      "name": "Custom fields",
+      "description": "The typed attributes a Workspace keeps on its Contacts beyond the core ones. A field is created when a write first names it; here you list, rename and retype them."
     },
     {
-      "name": "Telegram"
+      "name": "Segments",
+      "description": "Named, reusable Conditions that say which Contacts match. Nobody is added to a Segment by hand: who is in it follows the data. A change of the Condition adds a version."
     },
     {
-      "name": "Automations"
+      "name": "Consent",
+      "description": "What a person allowed at an address: Confirmations, Unsubscribes, Suppressions and Engagement tracking consents. Record what you collected yourself, and look an address up before you send."
     },
     {
-      "name": "Enrollments"
+      "name": "Telegram",
+      "description": "Start links that bind a Contact to the Telegram chat that opens them."
     },
     {
-      "name": "Rules"
+      "name": "Events",
+      "description": "What people do, recorded as it happens: an action, a time and properties. Events start Automations, fire Rules and are tested by Segments."
     },
     {
-      "name": "Emails"
+      "name": "Rules",
+      "description": "Immediate reactions to an Event: when its Condition holds, the Rule's Actions run at once and in order. A Rule sends no message to a Contact; an Automation does."
     },
     {
-      "name": "Events"
+      "name": "Automations",
+      "description": "Sequences of steps a Contact walks after an Event or on a date. An edit changes the draft, and publishing makes it live."
     },
     {
-      "name": "Custom fields"
+      "name": "Enrollments",
+      "description": "The passage of one Contact through an Automation, from entry to outcome, with its timeline."
     },
     {
-      "name": "Sending domains"
+      "name": "Broadcasts",
+      "description": "One-time sends to an audience on one Channel: email, SMS or Telegram. Write a draft, choose its Segment, review it, then schedule it."
     },
     {
-      "name": "Integrations"
+      "name": "Topics",
+      "description": "The subjects of marketing a person can leave as a whole, such as \"Promotions\". Leaving one stops every Automation and Broadcast that belongs to it."
     },
     {
-      "name": "Connections"
+      "name": "Templates",
+      "description": "Reusable email content. A Broadcast or an Automation step takes a copy, so a later edit of the Template does not change it; a transactional email renders the Template as it is when sent."
     },
     {
-      "name": "Providers"
+      "name": "Brand Kit",
+      "description": "The style, logo and footer a new message starts with. Read-only here."
     },
     {
-      "name": "Tracking domains"
+      "name": "Emails",
+      "description": "Transactional emails, such as a receipt or a password reset, sent to one address from a Template. Also the schema of an email's document, and a lint that checks a message before it is sent."
     },
     {
-      "name": "Consent"
+      "name": "Messages",
+      "description": "One sent message and its delivery state."
     },
     {
-      "name": "Brand Kit"
+      "name": "Captured Messages",
+      "description": "The messages a Test inbox kept instead of delivering, with their headers, content and links. Use them to test a send end to end."
     },
     {
-      "name": "Webhooks"
+      "name": "Sending domains",
+      "description": "The domains a Workspace's email is sent from, each verified by DNS records, with their complaint and bounce rates."
     },
     {
-      "name": "Tokens"
+      "name": "Tracking domains",
+      "description": "The Workspace's own hostname for the links in its messages and for browser tracking, in place of the Instance's."
     },
     {
-      "name": "Me"
+      "name": "Integrations",
+      "description": "The routes messages go out through, each for one Channel: an account at an email or SMS provider, a Telegram bot, or the built-in Test inbox, which delivers nothing."
     },
     {
-      "name": "Workspace"
+      "name": "Connections",
+      "description": "A Workspace's authorized accounts at Providers, and what each brings in: the import of its records and the subscriptions to its live events."
     },
     {
-      "name": "Attention"
+      "name": "Providers",
+      "description": "The services and protocols this Instance can connect to."
     },
     {
-      "name": "Audit"
+      "name": "Store order deliveries",
+      "description": "The orders a store sent through a Connection, each with how its processing went. Retry one that failed."
     },
     {
-      "name": "Topics"
+      "name": "Webhooks",
+      "description": "Your HTTP endpoints that receive signed deliveries of the events they select. Test an endpoint, rotate its secret or send a delivery again."
     },
     {
-      "name": "Broadcasts"
+      "name": "Webhook attempts",
+      "description": "The delivery log of a Webhook endpoint: each request made to it and the answer it gave. Kept for a limited time."
     },
     {
-      "name": "Messages"
+      "name": "Workspace",
+      "description": "The Workspace the token acts in: its settings, its sending rules and its Control group report."
     },
     {
-      "name": "Store order deliveries"
+      "name": "Attention",
+      "description": "What in the Workspace needs a person to act now, the most urgent first."
     },
     {
-      "name": "Captured Messages"
+      "name": "Audit",
+      "description": "The Workspace's Audit log: who changed its configuration or access, what they changed and when."
     },
     {
-      "name": "Templates"
+      "name": "Me",
+      "description": "The API token a call is made with: its name and its scopes."
     },
     {
-      "name": "Webhook attempts"
+      "name": "Tokens",
+      "description": "The API tokens of the Workspace. A secret is shown once, when its token is created."
     }
   ],
   "paths": {
@@ -426,7 +456,7 @@
     "/automations": {
       "get": {
         "operationId": "Automations_list",
-        "description": "List resources, a page at a time",
+        "description": "List Automations, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -588,7 +618,7 @@
       },
       "post": {
         "operationId": "Automations_create",
-        "description": "Create a resource",
+        "description": "Create an Automation",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -750,7 +780,7 @@
     "/automations/{automationId}": {
       "get": {
         "operationId": "Automations_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read an Automation by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/AutomationResourceKey"
@@ -7174,7 +7204,7 @@
     "/contacts": {
       "get": {
         "operationId": "Contacts_list",
-        "description": "List resources, a page at a time",
+        "description": "List Contacts, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -7333,7 +7363,7 @@
       },
       "post": {
         "operationId": "Contacts_create",
-        "description": "Create a resource",
+        "description": "Create a Contact",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -7646,7 +7676,7 @@
     "/contacts/{contactId}": {
       "get": {
         "operationId": "Contacts_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Contact by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/ContactResourceKey"
@@ -7788,7 +7818,7 @@
       },
       "patch": {
         "operationId": "Contacts_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/ContactResourceKey"
@@ -14244,7 +14274,7 @@
     "/integrations": {
       "get": {
         "operationId": "Integrations_list",
-        "description": "List integrations, a page at a time",
+        "description": "List Integrations, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -14406,7 +14436,7 @@
       },
       "post": {
         "operationId": "Integrations_create",
-        "description": "Create an integration",
+        "description": "Create an Integration",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -16046,7 +16076,7 @@
     "/rules": {
       "get": {
         "operationId": "Rules_list",
-        "description": "List resources, a page at a time",
+        "description": "List Rules, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -16205,7 +16235,7 @@
       },
       "post": {
         "operationId": "Rules_create",
-        "description": "Create a resource",
+        "description": "Create a Rule",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -16367,7 +16397,7 @@
     "/rules/{ruleId}": {
       "get": {
         "operationId": "Rules_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Rule by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/RuleResourceKey"
@@ -16509,7 +16539,7 @@
       },
       "patch": {
         "operationId": "Rules_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/RuleResourceKey"
@@ -16731,7 +16761,7 @@
       },
       "delete": {
         "operationId": "Rules_delete",
-        "description": "Delete a resource",
+        "description": "Delete a Rule",
         "parameters": [
           {
             "$ref": "#/components/parameters/RuleResourceKey"
@@ -17893,7 +17923,7 @@
     "/segments": {
       "get": {
         "operationId": "Segments_list",
-        "description": "List resources, a page at a time",
+        "description": "List Segments, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -18055,7 +18085,7 @@
       },
       "post": {
         "operationId": "Segments_create",
-        "description": "Create a resource",
+        "description": "Create a Segment",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -18361,7 +18391,7 @@
     "/segments/{segmentId}": {
       "get": {
         "operationId": "Segments_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Segment by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/SegmentResourceKey"
@@ -18503,7 +18533,7 @@
       },
       "patch": {
         "operationId": "Segments_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/SegmentResourceKey"
@@ -18727,7 +18757,7 @@
     "/segments/{segmentId}/archive": {
       "post": {
         "operationId": "Segments_archive",
-        "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
+        "description": "Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -18875,7 +18905,7 @@
     "/segments/{segmentId}/unarchive": {
       "post": {
         "operationId": "Segments_unarchive",
-        "description": "Restore an archived resource",
+        "description": "Restore a Segment that was archived",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -19477,7 +19507,7 @@
     "/sending-domains": {
       "get": {
         "operationId": "SendingDomains_list",
-        "description": "List resources, a page at a time",
+        "description": "List Sending domains, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -19639,7 +19669,7 @@
       },
       "post": {
         "operationId": "SendingDomains_create",
-        "description": "Create a resource",
+        "description": "Create a Sending domain. The answer holds the DNS records to publish",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -19945,7 +19975,7 @@
     "/sending-domains/{sendingDomainId}": {
       "get": {
         "operationId": "SendingDomains_get",
-        "description": "Get a resource by ID",
+        "description": "Read a Sending domain by its id",
         "parameters": [
           {
             "name": "sendingDomainId",
@@ -26057,7 +26087,7 @@
     "/templates": {
       "get": {
         "operationId": "Templates_list",
-        "description": "List resources, a page at a time",
+        "description": "List Templates, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -26219,7 +26249,7 @@
       },
       "post": {
         "operationId": "Templates_create",
-        "description": "Create a resource",
+        "description": "Create a Template",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -26381,7 +26411,7 @@
     "/templates/{templateId}": {
       "get": {
         "operationId": "Templates_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Template by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/TemplateResourceKey"
@@ -26523,7 +26553,7 @@
       },
       "patch": {
         "operationId": "Templates_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/TemplateResourceKey"
@@ -26745,7 +26775,7 @@
       },
       "delete": {
         "operationId": "Templates_delete",
-        "description": "Delete a resource",
+        "description": "Delete a Template",
         "parameters": [
           {
             "$ref": "#/components/parameters/TemplateResourceKey"
@@ -27480,7 +27510,7 @@
     "/topics": {
       "get": {
         "operationId": "Topics_list",
-        "description": "List resources, a page at a time",
+        "description": "List Topics, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -27642,7 +27672,7 @@
       },
       "post": {
         "operationId": "Topics_create",
-        "description": "Create a resource",
+        "description": "Create a Topic",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -27804,7 +27834,7 @@
     "/topics/{topicId}": {
       "get": {
         "operationId": "Topics_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Topic by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/TopicResourceKey"
@@ -27946,7 +27976,7 @@
       },
       "patch": {
         "operationId": "Topics_update",
-        "description": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
+        "description": "Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/TopicResourceKey"
@@ -28170,7 +28200,7 @@
     "/topics/{topicId}/archive": {
       "post": {
         "operationId": "Topics_archive",
-        "description": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
+        "description": "Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -28318,7 +28348,7 @@
     "/topics/{topicId}/unarchive": {
       "post": {
         "operationId": "Topics_unarchive",
-        "description": "Restore an archived resource",
+        "description": "Restore a Topic that was archived",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -30066,7 +30096,7 @@
     "/webhooks": {
       "get": {
         "operationId": "Webhooks_list",
-        "description": "List resources, a page at a time",
+        "description": "List Webhook endpoints, a page at a time",
         "parameters": [
           {
             "name": "page",
@@ -30387,7 +30417,7 @@
     "/webhooks/{webhookId}": {
       "get": {
         "operationId": "Webhooks_get",
-        "description": "Get a resource by ID. The answer's `ETag` is its Revision",
+        "description": "Read a Webhook endpoint by its id. The answer's `ETag` is its Revision",
         "parameters": [
           {
             "$ref": "#/components/parameters/WebhookResourceKey"
@@ -30751,7 +30781,7 @@
       },
       "delete": {
         "operationId": "Webhooks_delete",
-        "description": "Delete a resource",
+        "description": "Delete a Webhook endpoint",
         "parameters": [
           {
             "$ref": "#/components/parameters/WebhookResourceKey"

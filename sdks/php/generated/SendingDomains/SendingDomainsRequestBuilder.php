@@ -53,7 +53,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @param SendingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainPage|null>
      * @throws Exception
@@ -68,7 +68,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param CreateSendingDomainInput $body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @param SendingDomainsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainResource|null>
@@ -84,7 +84,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @param SendingDomainsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -105,7 +105,7 @@ class SendingDomainsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param CreateSendingDomainInput $body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @param SendingDomainsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

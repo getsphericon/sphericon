@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Templates
         {
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Templates, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TemplatePage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Templates
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TemplatePage>(requestInfo, global::Sphericon.Generated.Models.TemplatePage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Template
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TemplateResource"/></returns>
         /// <param name="body">Request body for creating a template</param>
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Templates
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TemplateResource>(requestInfo, global::Sphericon.Generated.Models.TemplateResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Templates, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Templates
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Template
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating a template</param>
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Templates
             return new global::Sphericon.Generated.Templates.TemplatesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Templates, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class TemplatesRequestBuilderGetQueryParameters 

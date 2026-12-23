@@ -80,7 +80,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Delete a resource
+     * Delete a Rule
      * @param WithRuleItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<void|null>
      * @throws Exception
@@ -95,7 +95,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Rule by its id. The answer's `ETag` is its Revision
      * @param WithRuleItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RuleResource|null>
      * @throws Exception
@@ -110,7 +110,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateRuleInput $body Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
      * @param WithRuleItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RuleResource|null>
@@ -128,7 +128,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Delete a resource
+     * Delete a Rule
      * @param WithRuleItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -146,7 +146,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Rule by its id. The answer's `ETag` is its Revision
      * @param WithRuleItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -164,7 +164,7 @@ class WithRuleItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateRuleInput $body Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
      * @param WithRuleItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

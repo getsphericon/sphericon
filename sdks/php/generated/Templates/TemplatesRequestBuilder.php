@@ -45,7 +45,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Templates, a page at a time
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TemplatePage|null>
      * @throws Exception
@@ -60,7 +60,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Template
      * @param CreateTemplateInput $body Request body for creating a template
      * @param TemplatesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TemplateResource|null>
@@ -76,7 +76,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Templates, a page at a time
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -97,7 +97,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Template
      * @param CreateTemplateInput $body Request body for creating a template
      * @param TemplatesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

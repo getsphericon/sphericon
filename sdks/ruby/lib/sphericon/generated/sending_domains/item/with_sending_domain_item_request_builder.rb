@@ -34,7 +34,7 @@ module Sphericon
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
 
-          # Get a resource by ID
+          # Read a Sending domain by its id
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of sending_domain_resource
           def get(request_configuration = nil)
@@ -75,7 +75,7 @@ module Sphericon
             request_info
           end
 
-          # Get a resource by ID
+          # Read a Sending domain by its id
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)

@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Webhooks;
 
 /**
- * List resources, a page at a time
+ * List Webhook endpoints, a page at a time
 */
 class WebhooksRequestBuilderGetQueryParameters 
 {

@@ -87,7 +87,7 @@ class WithContactItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Contact by its id. The answer's `ETag` is its Revision
      * @param WithContactItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ContactResource|null>
      * @throws Exception
@@ -102,7 +102,7 @@ class WithContactItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateContactInput $body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
      * @param WithContactItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ContactResource|null>
@@ -138,7 +138,7 @@ class WithContactItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Contact by its id. The answer's `ETag` is its Revision
      * @param WithContactItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -156,7 +156,7 @@ class WithContactItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+     * Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
      * @param UpdateContactInput $body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
      * @param WithContactItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

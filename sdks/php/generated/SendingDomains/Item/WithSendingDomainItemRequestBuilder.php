@@ -55,7 +55,7 @@ class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @param WithSendingDomainItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SendingDomainResource|null>
      * @throws Exception
@@ -104,7 +104,7 @@ class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @param WithSendingDomainItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

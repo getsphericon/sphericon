@@ -61,7 +61,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/contacts{?page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @return a {@link ContactPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -71,7 +71,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -86,7 +86,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ContactPage::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a Contact
      * @param body Request body for creating a contact
      * @return a {@link ContactResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -97,7 +97,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a Contact
      * @param body Request body for creating a contact
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ContactResource}
@@ -114,7 +114,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ContactResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -122,7 +122,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a Contact
      * @param body Request body for creating a contact
      * @return a {@link RequestInformation}
      */
@@ -143,7 +143,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a Contact
      * @param body Request body for creating a contact
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -168,7 +168,7 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
         return new ContactsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

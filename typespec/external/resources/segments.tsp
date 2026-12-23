@@ -97,6 +97,8 @@ model SegmentPage is NumberedPage<SegmentResource>;
 interface Segments
   extends ExternalCrudArchivableConditional<
       SegmentResource,
+      "a Segment",
+      "Segments",
       CreateSegmentInput,
       UpdateSegmentInput,
       ApiTokenScope.segmentsRead,

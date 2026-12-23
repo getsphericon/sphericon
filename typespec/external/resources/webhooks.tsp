@@ -147,6 +147,8 @@ interface WebhookAttempts {
 interface Webhooks
   extends ExternalCrudConditional<
       WebhookResource,
+      "a Webhook endpoint",
+      "Webhook endpoints",
       CreateWebhookInput,
       UpdateWebhookInput,
       ApiTokenScope.webhooksRead,

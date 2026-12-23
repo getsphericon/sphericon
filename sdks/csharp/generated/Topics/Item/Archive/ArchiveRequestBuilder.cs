@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Topics.Item.Archive
         {
         }
         /// <summary>
-        /// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+        /// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TopicResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Topics.Item.Archive
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TopicResource>(requestInfo, global::Sphericon.Generated.Models.TopicResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+        /// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

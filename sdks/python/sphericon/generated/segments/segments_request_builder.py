@@ -50,7 +50,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SegmentsRequestBuilderGetQueryParameters]] = None) -> Optional[SegmentPage]:
         """
-        List resources, a page at a time
+        List Segments, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SegmentPage]
         """
@@ -71,7 +71,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentResource]:
         """
-        Create a resource
+        Create a Segment
         param body: Request body for creating a segment
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SegmentResource]
@@ -95,7 +95,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SegmentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Segments, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -106,7 +106,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateSegmentInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a resource
+        Create a Segment
         param body: Request body for creating a segment
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -141,7 +141,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class SegmentsRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Segments, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

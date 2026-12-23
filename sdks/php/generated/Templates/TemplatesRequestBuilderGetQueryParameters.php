@@ -5,7 +5,7 @@ namespace Sphericon\Generated\Templates;
 use Sphericon\Generated\Models\TemplatePurpose;
 
 /**
- * List resources, a page at a time
+ * List Templates, a page at a time
 */
 class TemplatesRequestBuilderGetQueryParameters 
 {

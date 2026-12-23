@@ -52,6 +52,8 @@ model RulePage is NumberedPage<RuleResource>;
 interface Rules
   extends ExternalCrudConditional<
       RuleResource,
+      "a Rule",
+      "Rules",
       CreateRuleInput,
       UpdateRuleInput,
       ApiTokenScope.automationsRead,

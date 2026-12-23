@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Rules
         {
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Rules, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.RulePage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Rules
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RulePage>(requestInfo, global::Sphericon.Generated.Models.RulePage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Rule
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.RuleResource"/></returns>
         /// <param name="body">Request body for creating a Rule: it is created inactive, with its definition as the draft</param>
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Rules
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.RuleResource>(requestInfo, global::Sphericon.Generated.Models.RuleResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Rules, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Rules
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Rule
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating a Rule: it is created inactive, with its definition as the draft</param>
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Rules
             return new global::Sphericon.Generated.Rules.RulesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Rules, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class RulesRequestBuilderGetQueryParameters 

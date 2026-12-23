@@ -116,7 +116,7 @@ type Invoker interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate invokes Automations_create operation.
 	//
-	// Create a resource.
+	// Create an Automation.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error)
@@ -131,13 +131,13 @@ type Invoker interface {
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsGet invokes Automations_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read an Automation by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /automations/{automationId}
 	AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (*AutomationsGetOKHeaders, error)
 	// AutomationsList invokes Automations_list operation.
 	//
-	// List resources, a page at a time.
+	// List Automations, a page at a time.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationPage, error)
@@ -407,7 +407,7 @@ type Invoker interface {
 	ContactsBatchUpsert(ctx context.Context, request *UpsertContactsInput, params ContactsBatchUpsertParams, options ...RequestOption) (*UpsertContactsResult, error)
 	// ContactsCreate invokes Contacts_create operation.
 	//
-	// Create a resource.
+	// Create a Contact.
 	//
 	// POST /contacts
 	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error)
@@ -420,19 +420,19 @@ type Invoker interface {
 	ContactsDelete(ctx context.Context, params ContactsDeleteParams, options ...RequestOption) error
 	// ContactsGet invokes Contacts_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Contact by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{contactId}
 	ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
 	// ContactsList invokes Contacts_list operation.
 	//
-	// List resources, a page at a time.
+	// List Contacts, a page at a time.
 	//
 	// GET /contacts
 	ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactPage, error)
 	// ContactsUpdate invokes Contacts_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /contacts/{contactId}
@@ -744,7 +744,7 @@ type Invoker interface {
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams, options ...RequestOption) (*IntegrationKeyRotation, error)
 	// IntegrationsCreate invokes Integrations_create operation.
 	//
-	// Create an integration.
+	// Create an Integration.
 	//
 	// POST /integrations
 	IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams, options ...RequestOption) (*IntegrationResourceHeaders, error)
@@ -765,7 +765,7 @@ type Invoker interface {
 	IntegrationsGet(ctx context.Context, params IntegrationsGetParams, options ...RequestOption) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList invokes Integrations_list operation.
 	//
-	// List integrations, a page at a time.
+	// List Integrations, a page at a time.
 	//
 	// GET /integrations
 	IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationPage, error)
@@ -833,7 +833,7 @@ type Invoker interface {
 	RuleFiringsList(ctx context.Context, params RuleFiringsListParams, options ...RequestOption) (*RuleFiringPage, error)
 	// RulesCreate invokes Rules_create operation.
 	//
-	// Create a resource.
+	// Create a Rule.
 	//
 	// POST /rules
 	RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams, options ...RequestOption) (*RuleResourceHeaders, error)
@@ -845,19 +845,19 @@ type Invoker interface {
 	RulesDeactivate(ctx context.Context, params RulesDeactivateParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesDelete invokes Rules_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Rule.
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams, options ...RequestOption) error
 	// RulesGet invokes Rules_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Rule by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /rules/{ruleId}
 	RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (*RulesGetOKHeaders, error)
 	// RulesList invokes Rules_list operation.
 	//
-	// List resources, a page at a time.
+	// List Rules, a page at a time.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RulePage, error)
@@ -889,8 +889,8 @@ type Invoker interface {
 	RulesReview(ctx context.Context, params RulesReviewParams, options ...RequestOption) (*RuleDraftReview, error)
 	// RulesUpdate invokes Rules_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	// Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null`
+	// clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /rules/{ruleId}
 	RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams, options ...RequestOption) (*RulesGetOKHeaders, error)
@@ -1042,26 +1042,26 @@ type Invoker interface {
 	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams, options ...RequestOption) (*SegmentVersionPage, error)
 	// SegmentsArchive invokes Segments_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /segments/{segmentId}/archive
 	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
 	// SegmentsCreate invokes Segments_create operation.
 	//
-	// Create a resource.
+	// Create a Segment.
 	//
 	// POST /segments
 	SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams, options ...RequestOption) (*SegmentResourceHeaders, error)
 	// SegmentsGet invokes Segments_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Segment by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /segments/{segmentId}
 	SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
 	// SegmentsList invokes Segments_list operation.
 	//
-	// List resources, a page at a time.
+	// List Segments, a page at a time.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentPage, error)
@@ -1075,13 +1075,13 @@ type Invoker interface {
 	SegmentsPreview(ctx context.Context, request *PreviewSegmentInput, options ...RequestOption) (*PreviewSegmentResult, error)
 	// SegmentsUnarchive invokes Segments_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore a Segment that was archived.
 	//
 	// POST /segments/{segmentId}/unarchive
 	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error)
 	// SegmentsUpdate invokes Segments_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /segments/{segmentId}
@@ -1094,7 +1094,7 @@ type Invoker interface {
 	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams, options ...RequestOption) (*SendingDomainRatesList, error)
 	// SendingDomainsCreate invokes SendingDomains_create operation.
 	//
-	// Create a resource.
+	// Create a Sending domain. The answer holds the DNS records to publish.
 	//
 	// POST /sending-domains
 	SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams, options ...RequestOption) (*SendingDomainResourceHeaders, error)
@@ -1108,13 +1108,13 @@ type Invoker interface {
 	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams, options ...RequestOption) error
 	// SendingDomainsGet invokes SendingDomains_get operation.
 	//
-	// Get a resource by ID.
+	// Read a Sending domain by its id.
 	//
 	// GET /sending-domains/{sendingDomainId}
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, options ...RequestOption) (*SendingDomainResource, error)
 	// SendingDomainsList invokes SendingDomains_list operation.
 	//
-	// List resources, a page at a time.
+	// List Sending domains, a page at a time.
 	//
 	// GET /sending-domains
 	SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainPage, error)
@@ -1389,31 +1389,31 @@ type Invoker interface {
 	TelegramStartLinksIssue(ctx context.Context, request *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams, options ...RequestOption) (*TelegramStartLinkResource, error)
 	// TemplatesCreate invokes Templates_create operation.
 	//
-	// Create a resource.
+	// Create a Template.
 	//
 	// POST /templates
 	TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams, options ...RequestOption) (*TemplateResourceHeaders, error)
 	// TemplatesDelete invokes Templates_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Template.
 	//
 	// DELETE /templates/{templateId}
 	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams, options ...RequestOption) error
 	// TemplatesGet invokes Templates_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Template by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /templates/{templateId}
 	TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (*TemplatesGetOKHeaders, error)
 	// TemplatesList invokes Templates_list operation.
 	//
-	// List resources, a page at a time.
+	// List Templates, a page at a time.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplatePage, error)
 	// TemplatesUpdate invokes Templates_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /templates/{templateId}
@@ -1445,38 +1445,38 @@ type Invoker interface {
 	TokensList(ctx context.Context, params TokensListParams, options ...RequestOption) (*APITokenPage, error)
 	// TopicsArchive invokes Topics_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /topics/{topicId}/archive
 	TopicsArchive(ctx context.Context, params TopicsArchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsCreate invokes Topics_create operation.
 	//
-	// Create a resource.
+	// Create a Topic.
 	//
 	// POST /topics
 	TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams, options ...RequestOption) (*TopicResourceHeaders, error)
 	// TopicsGet invokes Topics_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Topic by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /topics/{topicId}
 	TopicsGet(ctx context.Context, params TopicsGetParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsList invokes Topics_list operation.
 	//
-	// List resources, a page at a time.
+	// List Topics, a page at a time.
 	//
 	// GET /topics
 	TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicPage, error)
 	// TopicsUnarchive invokes Topics_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore a Topic that was archived.
 	//
 	// POST /topics/{topicId}/unarchive
 	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error)
 	// TopicsUpdate invokes Topics_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /topics/{topicId}
@@ -1616,19 +1616,19 @@ type Invoker interface {
 	WebhooksCreateTestDelivery(ctx context.Context, request *TestWebhookInput, params WebhooksCreateTestDeliveryParams, options ...RequestOption) (*WebhookTestResult, error)
 	// WebhooksDelete invokes Webhooks_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Webhook endpoint.
 	//
 	// DELETE /webhooks/{webhookId}
 	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams, options ...RequestOption) error
 	// WebhooksGet invokes Webhooks_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Webhook endpoint by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /webhooks/{webhookId}
 	WebhooksGet(ctx context.Context, params WebhooksGetParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
 	// WebhooksList invokes Webhooks_list operation.
 	//
-	// List resources, a page at a time.
+	// List Webhook endpoints, a page at a time.
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookPage, error)
@@ -2539,7 +2539,7 @@ func (c *Client) sendAutomationsArchive(ctx context.Context, params AutomationsA
 
 // AutomationsCreate invokes Automations_create operation.
 //
-// Create a resource.
+// Create an Automation.
 //
 // POST /automations
 func (c *Client) AutomationsCreate(ctx context.Context, request *CreateAutomationInput, params AutomationsCreateParams, options ...RequestOption) (*AutomationResourceHeaders, error) {
@@ -2879,7 +2879,7 @@ func (c *Client) sendAutomationsDeactivate(ctx context.Context, params Automatio
 
 // AutomationsGet invokes Automations_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read an Automation by its id. The answer's `ETag` is its Revision.
 //
 // GET /automations/{automationId}
 func (c *Client) AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (*AutomationsGetOKHeaders, error) {
@@ -3039,7 +3039,7 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 
 // AutomationsList invokes Automations_list operation.
 //
-// List resources, a page at a time.
+// List Automations, a page at a time.
 //
 // GET /automations
 func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (*AutomationPage, error) {
@@ -8704,7 +8704,7 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 
 // ContactsCreate invokes Contacts_create operation.
 //
-// Create a resource.
+// Create a Contact.
 //
 // POST /contacts
 func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error) {
@@ -9024,7 +9024,7 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 
 // ContactsGet invokes Contacts_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Contact by its id. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
 func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error) {
@@ -9184,7 +9184,7 @@ func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams, 
 
 // ContactsList invokes Contacts_list operation.
 //
-// List resources, a page at a time.
+// List Contacts, a page at a time.
 //
 // GET /contacts
 func (c *Client) ContactsList(ctx context.Context, params ContactsListParams, options ...RequestOption) (*ContactPage, error) {
@@ -9361,7 +9361,7 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 
 // ContactsUpdate invokes Contacts_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
@@ -15442,7 +15442,7 @@ func (c *Client) sendIntegrationKeyRotationsCreate(ctx context.Context, params I
 
 // IntegrationsCreate invokes Integrations_create operation.
 //
-// Create an integration.
+// Create an Integration.
 //
 // POST /integrations
 func (c *Client) IntegrationsCreate(ctx context.Context, request *CreateIntegrationInput, params IntegrationsCreateParams, options ...RequestOption) (*IntegrationResourceHeaders, error) {
@@ -15924,7 +15924,7 @@ func (c *Client) sendIntegrationsGet(ctx context.Context, params IntegrationsGet
 
 // IntegrationsList invokes Integrations_list operation.
 //
-// List integrations, a page at a time.
+// List Integrations, a page at a time.
 //
 // GET /integrations
 func (c *Client) IntegrationsList(ctx context.Context, params IntegrationsListParams, options ...RequestOption) (*IntegrationPage, error) {
@@ -17389,7 +17389,7 @@ func (c *Client) sendRuleFiringsList(ctx context.Context, params RuleFiringsList
 
 // RulesCreate invokes Rules_create operation.
 //
-// Create a resource.
+// Create a Rule.
 //
 // POST /rules
 func (c *Client) RulesCreate(ctx context.Context, request *CreateRuleInput, params RulesCreateParams, options ...RequestOption) (*RuleResourceHeaders, error) {
@@ -17726,7 +17726,7 @@ func (c *Client) sendRulesDeactivate(ctx context.Context, params RulesDeactivate
 
 // RulesDelete invokes Rules_delete operation.
 //
-// Delete a resource.
+// Delete a Rule.
 //
 // DELETE /rules/{ruleId}
 func (c *Client) RulesDelete(ctx context.Context, params RulesDeleteParams, options ...RequestOption) error {
@@ -17886,7 +17886,7 @@ func (c *Client) sendRulesDelete(ctx context.Context, params RulesDeleteParams, 
 
 // RulesGet invokes Rules_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Rule by its id. The answer's `ETag` is its Revision.
 //
 // GET /rules/{ruleId}
 func (c *Client) RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
@@ -18046,7 +18046,7 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams, reques
 
 // RulesList invokes Rules_list operation.
 //
-// List resources, a page at a time.
+// List Rules, a page at a time.
 //
 // GET /rules
 func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (*RulePage, error) {
@@ -18770,8 +18770,8 @@ func (c *Client) sendRulesReview(ctx context.Context, params RulesReviewParams, 
 
 // RulesUpdate invokes Rules_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+// Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null`
+// clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /rules/{ruleId}
 func (c *Client) RulesUpdate(ctx context.Context, request *UpdateRuleInput, params RulesUpdateParams, options ...RequestOption) (*RulesGetOKHeaders, error) {
@@ -21951,7 +21951,7 @@ func (c *Client) sendSegmentVersionsList(ctx context.Context, params SegmentVers
 
 // SegmentsArchive invokes Segments_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /segments/{segmentId}/archive
@@ -22130,7 +22130,7 @@ func (c *Client) sendSegmentsArchive(ctx context.Context, params SegmentsArchive
 
 // SegmentsCreate invokes Segments_create operation.
 //
-// Create a resource.
+// Create a Segment.
 //
 // POST /segments
 func (c *Client) SegmentsCreate(ctx context.Context, request *CreateSegmentInput, params SegmentsCreateParams, options ...RequestOption) (*SegmentResourceHeaders, error) {
@@ -22289,7 +22289,7 @@ func (c *Client) sendSegmentsCreate(ctx context.Context, request *CreateSegmentI
 
 // SegmentsGet invokes Segments_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Segment by its id. The answer's `ETag` is its Revision.
 //
 // GET /segments/{segmentId}
 func (c *Client) SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
@@ -22449,7 +22449,7 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams, 
 
 // SegmentsList invokes Segments_list operation.
 //
-// List resources, a page at a time.
+// List Segments, a page at a time.
 //
 // GET /segments
 func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (*SegmentPage, error) {
@@ -22787,7 +22787,7 @@ func (c *Client) sendSegmentsPreview(ctx context.Context, request *PreviewSegmen
 
 // SegmentsUnarchive invokes Segments_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Segment that was archived.
 //
 // POST /segments/{segmentId}/unarchive
 func (c *Client) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams, options ...RequestOption) (*SegmentsGetOKHeaders, error) {
@@ -22965,7 +22965,7 @@ func (c *Client) sendSegmentsUnarchive(ctx context.Context, params SegmentsUnarc
 
 // SegmentsUpdate invokes Segments_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /segments/{segmentId}
@@ -23303,7 +23303,7 @@ func (c *Client) sendSendingDomainRatesList(ctx context.Context, params SendingD
 
 // SendingDomainsCreate invokes SendingDomains_create operation.
 //
-// Create a resource.
+// Create a Sending domain. The answer holds the DNS records to publish.
 //
 // POST /sending-domains
 func (c *Client) SendingDomainsCreate(ctx context.Context, request *CreateSendingDomainInput, params SendingDomainsCreateParams, options ...RequestOption) (*SendingDomainResourceHeaders, error) {
@@ -23624,7 +23624,7 @@ func (c *Client) sendSendingDomainsDelete(ctx context.Context, params SendingDom
 
 // SendingDomainsGet invokes SendingDomains_get operation.
 //
-// Get a resource by ID.
+// Read a Sending domain by its id.
 //
 // GET /sending-domains/{sendingDomainId}
 func (c *Client) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams, options ...RequestOption) (*SendingDomainResource, error) {
@@ -23784,7 +23784,7 @@ func (c *Client) sendSendingDomainsGet(ctx context.Context, params SendingDomain
 
 // SendingDomainsList invokes SendingDomains_list operation.
 //
-// List resources, a page at a time.
+// List Sending domains, a page at a time.
 //
 // GET /sending-domains
 func (c *Client) SendingDomainsList(ctx context.Context, params SendingDomainsListParams, options ...RequestOption) (*SendingDomainPage, error) {
@@ -30284,7 +30284,7 @@ func (c *Client) sendTelegramStartLinksIssue(ctx context.Context, request *Issue
 
 // TemplatesCreate invokes Templates_create operation.
 //
-// Create a resource.
+// Create a Template.
 //
 // POST /templates
 func (c *Client) TemplatesCreate(ctx context.Context, request *CreateTemplateInput, params TemplatesCreateParams, options ...RequestOption) (*TemplateResourceHeaders, error) {
@@ -30443,7 +30443,7 @@ func (c *Client) sendTemplatesCreate(ctx context.Context, request *CreateTemplat
 
 // TemplatesDelete invokes Templates_delete operation.
 //
-// Delete a resource.
+// Delete a Template.
 //
 // DELETE /templates/{templateId}
 func (c *Client) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams, options ...RequestOption) error {
@@ -30603,7 +30603,7 @@ func (c *Client) sendTemplatesDelete(ctx context.Context, params TemplatesDelete
 
 // TemplatesGet invokes Templates_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Template by its id. The answer's `ETag` is its Revision.
 //
 // GET /templates/{templateId}
 func (c *Client) TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (*TemplatesGetOKHeaders, error) {
@@ -30763,7 +30763,7 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 
 // TemplatesList invokes Templates_list operation.
 //
-// List resources, a page at a time.
+// List Templates, a page at a time.
 //
 // GET /templates
 func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (*TemplatePage, error) {
@@ -30966,7 +30966,7 @@ func (c *Client) sendTemplatesList(ctx context.Context, params TemplatesListPara
 
 // TemplatesUpdate invokes Templates_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /templates/{templateId}
@@ -31801,7 +31801,7 @@ func (c *Client) sendTokensList(ctx context.Context, params TokensListParams, re
 
 // TopicsArchive invokes Topics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /topics/{topicId}/archive
@@ -31980,7 +31980,7 @@ func (c *Client) sendTopicsArchive(ctx context.Context, params TopicsArchivePara
 
 // TopicsCreate invokes Topics_create operation.
 //
-// Create a resource.
+// Create a Topic.
 //
 // POST /topics
 func (c *Client) TopicsCreate(ctx context.Context, request *CreateTopicInput, params TopicsCreateParams, options ...RequestOption) (*TopicResourceHeaders, error) {
@@ -32139,7 +32139,7 @@ func (c *Client) sendTopicsCreate(ctx context.Context, request *CreateTopicInput
 
 // TopicsGet invokes Topics_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Topic by its id. The answer's `ETag` is its Revision.
 //
 // GET /topics/{topicId}
 func (c *Client) TopicsGet(ctx context.Context, params TopicsGetParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
@@ -32299,7 +32299,7 @@ func (c *Client) sendTopicsGet(ctx context.Context, params TopicsGetParams, requ
 
 // TopicsList invokes Topics_list operation.
 //
-// List resources, a page at a time.
+// List Topics, a page at a time.
 //
 // GET /topics
 func (c *Client) TopicsList(ctx context.Context, params TopicsListParams, options ...RequestOption) (*TopicPage, error) {
@@ -32493,7 +32493,7 @@ func (c *Client) sendTopicsList(ctx context.Context, params TopicsListParams, re
 
 // TopicsUnarchive invokes Topics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Topic that was archived.
 //
 // POST /topics/{topicId}/unarchive
 func (c *Client) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams, options ...RequestOption) (*TopicsGetOKHeaders, error) {
@@ -32671,7 +32671,7 @@ func (c *Client) sendTopicsUnarchive(ctx context.Context, params TopicsUnarchive
 
 // TopicsUpdate invokes Topics_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /topics/{topicId}
@@ -35590,7 +35590,7 @@ func (c *Client) sendWebhooksCreateTestDelivery(ctx context.Context, request *Te
 
 // WebhooksDelete invokes Webhooks_delete operation.
 //
-// Delete a resource.
+// Delete a Webhook endpoint.
 //
 // DELETE /webhooks/{webhookId}
 func (c *Client) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams, options ...RequestOption) error {
@@ -35750,7 +35750,7 @@ func (c *Client) sendWebhooksDelete(ctx context.Context, params WebhooksDeletePa
 
 // WebhooksGet invokes Webhooks_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Webhook endpoint by its id. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{webhookId}
 func (c *Client) WebhooksGet(ctx context.Context, params WebhooksGetParams, options ...RequestOption) (*WebhooksGetOKHeaders, error) {
@@ -35910,7 +35910,7 @@ func (c *Client) sendWebhooksGet(ctx context.Context, params WebhooksGetParams, 
 
 // WebhooksList invokes Webhooks_list operation.
 //
-// List resources, a page at a time.
+// List Webhook endpoints, a page at a time.
 //
 // GET /webhooks
 func (c *Client) WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookPage, error) {

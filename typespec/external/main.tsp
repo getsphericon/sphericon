@@ -93,6 +93,7 @@ import "./resources/attention.tsp";
 import "./resources/audit.tsp";
 import "./resources/webhook-events.tsp";
 import "./mcp.tsp";
+import "./tag-metadata.tsp";
 
 using TypeSpec.Http;
 using TypeSpec.OpenAPI;
@@ -112,6 +113,7 @@ using TypeSpec.Versioning;
   - **Property names are camelCase** everywhere, in a JSON body and a webhook payload alike.
   """)
 @info(#{ version: "1.0.0" })
+@tagMetadata(referenceTags)
 @server("https://api.sphericon.app", "Production API")
 @server("http://localhost:3000/api", "Local development API")
 @useAuth(BearerAuth)

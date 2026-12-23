@@ -52,7 +52,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/rules{?page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @return a {@link RulePage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RulePage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -77,7 +77,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RulePage::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a Rule
      * @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @return a {@link RuleResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -88,7 +88,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a Rule
      * @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RuleResource}
@@ -105,7 +105,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RuleResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -125,7 +125,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a Rule
      * @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a Rule
      * @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -159,7 +159,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return new RulesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

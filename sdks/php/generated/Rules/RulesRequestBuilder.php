@@ -45,7 +45,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RulePage|null>
      * @throws Exception
@@ -60,7 +60,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Rule
      * @param CreateRuleInput $body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @param RulesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RuleResource|null>
@@ -76,7 +76,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Rules, a page at a time
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -97,7 +97,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Rule
      * @param CreateRuleInput $body Request body for creating a Rule: it is created inactive, with its definition as the draft
      * @param RulesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

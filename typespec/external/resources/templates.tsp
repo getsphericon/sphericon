@@ -94,6 +94,8 @@ model TemplatesListFilter {
 interface Templates
   extends ExternalCrudConditional<
       TemplateResource,
+      "a Template",
+      "Templates",
       CreateTemplateInput,
       UpdateTemplateInput,
       ApiTokenScope.templatesRead,

@@ -36,7 +36,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/topics/{topicId}/unarchive", rawUrl);
     }
     /**
-     * Restore an archived resource
+     * Restore a Topic that was archived
      * @return a {@link TopicResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -46,7 +46,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Restore an archived resource
+     * Restore a Topic that was archived
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TopicResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -61,7 +61,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TopicResource::createFromDiscriminatorValue);
     }
     /**
-     * Restore an archived resource
+     * Restore a Topic that was archived
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -69,7 +69,7 @@ public class UnarchiveRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Restore an archived resource
+     * Restore a Topic that was archived
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

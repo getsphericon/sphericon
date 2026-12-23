@@ -91,7 +91,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/rules/{ruleId}", rawUrl);
     }
     /**
-     * Delete a resource
+     * Delete a Rule
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -99,7 +99,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         delete(null);
     }
     /**
-     * Delete a resource
+     * Delete a Rule
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -112,7 +112,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Rule by its id. The answer&apos;s `ETag` is its Revision
      * @return a {@link RuleResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -122,7 +122,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Rule by its id. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RuleResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -137,7 +137,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RuleResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
      * @param body Request body for updating a Rule. The name is the Rule&apos;s own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft&apos;s, else the live version&apos;s.
      * @return a {@link RuleResource}
      * @throws ProblemDetails When receiving a 412 status code
@@ -150,7 +150,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
      * @param body Request body for updating a Rule. The name is the Rule&apos;s own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft&apos;s, else the live version&apos;s.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RuleResource}
@@ -171,7 +171,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RuleResource::createFromDiscriminatorValue);
     }
     /**
-     * Delete a resource
+     * Delete a Rule
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -179,7 +179,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return toDeleteRequestInformation(null);
     }
     /**
-     * Delete a resource
+     * Delete a Rule
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -191,7 +191,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Rule by its id. The answer&apos;s `ETag` is its Revision
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -199,7 +199,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Rule by its id. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -211,7 +211,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
      * @param body Request body for updating a Rule. The name is the Rule&apos;s own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft&apos;s, else the live version&apos;s.
      * @return a {@link RequestInformation}
      */
@@ -220,7 +220,7 @@ public class WithRuleItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+     * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
      * @param body Request body for updating a Rule. The name is the Rule&apos;s own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft&apos;s, else the live version&apos;s.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

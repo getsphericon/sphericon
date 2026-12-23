@@ -52,7 +52,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/topics{?archived,page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @return a {@link TopicPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TopicPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -77,7 +77,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TopicPage::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a Topic
      * @param body Request body for creating a topic
      * @return a {@link TopicResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -88,7 +88,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a Topic
      * @param body Request body for creating a topic
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TopicResource}
@@ -105,7 +105,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TopicResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -125,7 +125,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a Topic
      * @param body Request body for creating a topic
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a Topic
      * @param body Request body for creating a topic
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -159,7 +159,7 @@ public class TopicsRequestBuilder extends BaseRequestBuilder {
         return new TopicsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

@@ -36,7 +36,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/topics/{topicId}/archive", rawUrl);
     }
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @return a {@link TopicResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -46,7 +46,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link TopicResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -61,7 +61,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, TopicResource::createFromDiscriminatorValue);
     }
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -69,7 +69,7 @@ public class ArchiveRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

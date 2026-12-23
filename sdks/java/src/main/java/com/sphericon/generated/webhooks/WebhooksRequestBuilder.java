@@ -52,7 +52,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/webhooks{?page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Webhook endpoints, a page at a time
      * @return a {@link WebhookPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Webhook endpoints, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -105,7 +105,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Webhook endpoints, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Webhook endpoints, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -159,7 +159,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return new WebhooksRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Webhook endpoints, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

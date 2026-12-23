@@ -901,7 +901,7 @@ func (s *Server) handleAutomationsArchiveRequest(args [1]string, argsEscaped boo
 
 // handleAutomationsCreateRequest handles Automations_create operation.
 //
-// Create a resource.
+// Create an Automation.
 //
 // POST /automations
 func (s *Server) handleAutomationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1334,7 +1334,7 @@ func (s *Server) handleAutomationsDeactivateRequest(args [1]string, argsEscaped 
 
 // handleAutomationsGetRequest handles Automations_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read an Automation by its id. The answer's `ETag` is its Revision.
 //
 // GET /automations/{automationId}
 func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1539,7 +1539,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 
 // handleAutomationsListRequest handles Automations_list operation.
 //
-// List resources, a page at a time.
+// List Automations, a page at a time.
 //
 // GET /automations
 func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8536,7 +8536,7 @@ func (s *Server) handleContactsBatchUpsertRequest(args [0]string, argsEscaped bo
 
 // handleContactsCreateRequest handles Contacts_create operation.
 //
-// Create a resource.
+// Create a Contact.
 //
 // POST /contacts
 func (s *Server) handleContactsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8963,7 +8963,7 @@ func (s *Server) handleContactsDeleteRequest(args [1]string, argsEscaped bool, w
 
 // handleContactsGetRequest handles Contacts_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Contact by its id. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
 func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -9168,7 +9168,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleContactsListRequest handles Contacts_list operation.
 //
-// List resources, a page at a time.
+// List Contacts, a page at a time.
 //
 // GET /contacts
 func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -9377,7 +9377,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 
 // handleContactsUpdateRequest handles Contacts_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
@@ -17089,7 +17089,7 @@ func (s *Server) handleIntegrationKeyRotationsCreateRequest(args [1]string, args
 
 // handleIntegrationsCreateRequest handles Integrations_create operation.
 //
-// Create an integration.
+// Create an Integration.
 //
 // POST /integrations
 func (s *Server) handleIntegrationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -17723,7 +17723,7 @@ func (s *Server) handleIntegrationsGetRequest(args [1]string, argsEscaped bool, 
 
 // handleIntegrationsListRequest handles Integrations_list operation.
 //
-// List integrations, a page at a time.
+// List Integrations, a page at a time.
 //
 // GET /integrations
 func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -19614,7 +19614,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 
 // handleRulesCreateRequest handles Rules_create operation.
 //
-// Create a resource.
+// Create a Rule.
 //
 // POST /rules
 func (s *Server) handleRulesCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20044,7 +20044,7 @@ func (s *Server) handleRulesDeactivateRequest(args [1]string, argsEscaped bool, 
 
 // handleRulesDeleteRequest handles Rules_delete operation.
 //
-// Delete a resource.
+// Delete a Rule.
 //
 // DELETE /rules/{ruleId}
 func (s *Server) handleRulesDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20249,7 +20249,7 @@ func (s *Server) handleRulesDeleteRequest(args [1]string, argsEscaped bool, w ht
 
 // handleRulesGetRequest handles Rules_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Rule by its id. The answer's `ETag` is its Revision.
 //
 // GET /rules/{ruleId}
 func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -20454,7 +20454,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 
 // handleRulesListRequest handles Rules_list operation.
 //
-// List resources, a page at a time.
+// List Rules, a page at a time.
 //
 // GET /rules
 func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -21302,8 +21302,8 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 
 // handleRulesUpdateRequest handles Rules_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+// Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null`
+// clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /rules/{ruleId}
 func (s *Server) handleRulesUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25189,7 +25189,7 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 
 // handleSegmentsArchiveRequest handles Segments_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /segments/{segmentId}/archive
@@ -25399,7 +25399,7 @@ func (s *Server) handleSegmentsArchiveRequest(args [1]string, argsEscaped bool, 
 
 // handleSegmentsCreateRequest handles Segments_create operation.
 //
-// Create a resource.
+// Create a Segment.
 //
 // POST /segments
 func (s *Server) handleSegmentsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25620,7 +25620,7 @@ func (s *Server) handleSegmentsCreateRequest(args [0]string, argsEscaped bool, w
 
 // handleSegmentsGetRequest handles Segments_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Segment by its id. The answer's `ETag` is its Revision.
 //
 // GET /segments/{segmentId}
 func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -25825,7 +25825,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleSegmentsListRequest handles Segments_list operation.
 //
-// List resources, a page at a time.
+// List Segments, a page at a time.
 //
 // GET /segments
 func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -26245,7 +26245,7 @@ func (s *Server) handleSegmentsPreviewRequest(args [0]string, argsEscaped bool, 
 
 // handleSegmentsUnarchiveRequest handles Segments_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Segment that was archived.
 //
 // POST /segments/{segmentId}/unarchive
 func (s *Server) handleSegmentsUnarchiveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -26454,7 +26454,7 @@ func (s *Server) handleSegmentsUnarchiveRequest(args [1]string, argsEscaped bool
 
 // handleSegmentsUpdateRequest handles Segments_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /segments/{segmentId}
@@ -26885,7 +26885,7 @@ func (s *Server) handleSendingDomainRatesListRequest(args [0]string, argsEscaped
 
 // handleSendingDomainsCreateRequest handles SendingDomains_create operation.
 //
-// Create a resource.
+// Create a Sending domain. The answer holds the DNS records to publish.
 //
 // POST /sending-domains
 func (s *Server) handleSendingDomainsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -27313,7 +27313,7 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 
 // handleSendingDomainsGetRequest handles SendingDomains_get operation.
 //
-// Get a resource by ID.
+// Read a Sending domain by its id.
 //
 // GET /sending-domains/{sendingDomainId}
 func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -27518,7 +27518,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 
 // handleSendingDomainsListRequest handles SendingDomains_list operation.
 //
-// List resources, a page at a time.
+// List Sending domains, a page at a time.
 //
 // GET /sending-domains
 func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35261,7 +35261,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 
 // handleTemplatesCreateRequest handles Templates_create operation.
 //
-// Create a resource.
+// Create a Template.
 //
 // POST /templates
 func (s *Server) handleTemplatesCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35482,7 +35482,7 @@ func (s *Server) handleTemplatesCreateRequest(args [0]string, argsEscaped bool, 
 
 // handleTemplatesDeleteRequest handles Templates_delete operation.
 //
-// Delete a resource.
+// Delete a Template.
 //
 // DELETE /templates/{templateId}
 func (s *Server) handleTemplatesDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35687,7 +35687,7 @@ func (s *Server) handleTemplatesDeleteRequest(args [1]string, argsEscaped bool, 
 
 // handleTemplatesGetRequest handles Templates_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Template by its id. The answer's `ETag` is its Revision.
 //
 // GET /templates/{templateId}
 func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -35892,7 +35892,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 
 // handleTemplatesListRequest handles Templates_list operation.
 //
-// List resources, a page at a time.
+// List Templates, a page at a time.
 //
 // GET /templates
 func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -36105,7 +36105,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 
 // handleTemplatesUpdateRequest handles Templates_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /templates/{templateId}
@@ -37172,7 +37172,7 @@ func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w htt
 
 // handleTopicsArchiveRequest handles Topics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /topics/{topicId}/archive
@@ -37382,7 +37382,7 @@ func (s *Server) handleTopicsArchiveRequest(args [1]string, argsEscaped bool, w 
 
 // handleTopicsCreateRequest handles Topics_create operation.
 //
-// Create a resource.
+// Create a Topic.
 //
 // POST /topics
 func (s *Server) handleTopicsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -37603,7 +37603,7 @@ func (s *Server) handleTopicsCreateRequest(args [0]string, argsEscaped bool, w h
 
 // handleTopicsGetRequest handles Topics_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Topic by its id. The answer's `ETag` is its Revision.
 //
 // GET /topics/{topicId}
 func (s *Server) handleTopicsGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -37808,7 +37808,7 @@ func (s *Server) handleTopicsGetRequest(args [1]string, argsEscaped bool, w http
 
 // handleTopicsListRequest handles Topics_list operation.
 //
-// List resources, a page at a time.
+// List Topics, a page at a time.
 //
 // GET /topics
 func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -38021,7 +38021,7 @@ func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w htt
 
 // handleTopicsUnarchiveRequest handles Topics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Topic that was archived.
 //
 // POST /topics/{topicId}/unarchive
 func (s *Server) handleTopicsUnarchiveRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -38230,7 +38230,7 @@ func (s *Server) handleTopicsUnarchiveRequest(args [1]string, argsEscaped bool, 
 
 // handleTopicsUpdateRequest handles Topics_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /topics/{topicId}
@@ -41889,7 +41889,7 @@ func (s *Server) handleWebhooksCreateTestDeliveryRequest(args [1]string, argsEsc
 
 // handleWebhooksDeleteRequest handles Webhooks_delete operation.
 //
-// Delete a resource.
+// Delete a Webhook endpoint.
 //
 // DELETE /webhooks/{webhookId}
 func (s *Server) handleWebhooksDeleteRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -42094,7 +42094,7 @@ func (s *Server) handleWebhooksDeleteRequest(args [1]string, argsEscaped bool, w
 
 // handleWebhooksGetRequest handles Webhooks_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Webhook endpoint by its id. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{webhookId}
 func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -42299,7 +42299,7 @@ func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleWebhooksListRequest handles Webhooks_list operation.
 //
-// List resources, a page at a time.
+// List Webhook endpoints, a page at a time.
 //
 // GET /webhooks
 func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

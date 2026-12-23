@@ -49,7 +49,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationPage]:
         """
-        List resources, a page at a time
+        List Automations, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationPage]
         """
@@ -70,7 +70,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[AutomationResource]:
         """
-        Create a resource
+        Create an Automation
         param body: Request body for creating an automation (always created inactive)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationResource]
@@ -94,7 +94,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Automations, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -105,7 +105,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateAutomationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a resource
+        Create an Automation
         param body: Request body for creating an automation (always created inactive)
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -131,7 +131,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class AutomationsRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Automations, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

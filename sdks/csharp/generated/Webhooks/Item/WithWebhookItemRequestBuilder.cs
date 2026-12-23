@@ -58,7 +58,7 @@ namespace Sphericon.Generated.Webhooks.Item
         {
         }
         /// <summary>
-        /// Delete a resource
+        /// Delete a Webhook endpoint
         /// </summary>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -82,7 +82,7 @@ namespace Sphericon.Generated.Webhooks.Item
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -138,7 +138,7 @@ namespace Sphericon.Generated.Webhooks.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookResource>(requestInfo, global::Sphericon.Generated.Models.WebhookResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a resource
+        /// Delete a Webhook endpoint
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -157,7 +157,7 @@ namespace Sphericon.Generated.Webhooks.Item
             return requestInfo;
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

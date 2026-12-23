@@ -36,7 +36,7 @@ type Handler interface {
 	AutomationsArchive(ctx context.Context, params AutomationsArchiveParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsCreate implements Automations_create operation.
 	//
-	// Create a resource.
+	// Create an Automation.
 	//
 	// POST /automations
 	AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (*AutomationResourceHeaders, error)
@@ -51,13 +51,13 @@ type Handler interface {
 	AutomationsDeactivate(ctx context.Context, params AutomationsDeactivateParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsGet implements Automations_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read an Automation by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /automations/{automationId}
 	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsList implements Automations_list operation.
 	//
-	// List resources, a page at a time.
+	// List Automations, a page at a time.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationPage, error)
@@ -327,7 +327,7 @@ type Handler interface {
 	ContactsBatchUpsert(ctx context.Context, req *UpsertContactsInput, params ContactsBatchUpsertParams) (*UpsertContactsResult, error)
 	// ContactsCreate implements Contacts_create operation.
 	//
-	// Create a resource.
+	// Create a Contact.
 	//
 	// POST /contacts
 	ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error)
@@ -340,19 +340,19 @@ type Handler interface {
 	ContactsDelete(ctx context.Context, params ContactsDeleteParams) error
 	// ContactsGet implements Contacts_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Contact by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{contactId}
 	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error)
 	// ContactsList implements Contacts_list operation.
 	//
-	// List resources, a page at a time.
+	// List Contacts, a page at a time.
 	//
 	// GET /contacts
 	ContactsList(ctx context.Context, params ContactsListParams) (*ContactPage, error)
 	// ContactsUpdate implements Contacts_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /contacts/{contactId}
@@ -664,7 +664,7 @@ type Handler interface {
 	IntegrationKeyRotationsCreate(ctx context.Context, params IntegrationKeyRotationsCreateParams) (*IntegrationKeyRotation, error)
 	// IntegrationsCreate implements Integrations_create operation.
 	//
-	// Create an integration.
+	// Create an Integration.
 	//
 	// POST /integrations
 	IntegrationsCreate(ctx context.Context, req *CreateIntegrationInput, params IntegrationsCreateParams) (*IntegrationResourceHeaders, error)
@@ -685,7 +685,7 @@ type Handler interface {
 	IntegrationsGet(ctx context.Context, params IntegrationsGetParams) (*IntegrationsGetOKHeaders, error)
 	// IntegrationsList implements Integrations_list operation.
 	//
-	// List integrations, a page at a time.
+	// List Integrations, a page at a time.
 	//
 	// GET /integrations
 	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationPage, error)
@@ -753,7 +753,7 @@ type Handler interface {
 	RuleFiringsList(ctx context.Context, params RuleFiringsListParams) (*RuleFiringPage, error)
 	// RulesCreate implements Rules_create operation.
 	//
-	// Create a resource.
+	// Create a Rule.
 	//
 	// POST /rules
 	RulesCreate(ctx context.Context, req *CreateRuleInput, params RulesCreateParams) (*RuleResourceHeaders, error)
@@ -765,19 +765,19 @@ type Handler interface {
 	RulesDeactivate(ctx context.Context, params RulesDeactivateParams) (*RulesGetOKHeaders, error)
 	// RulesDelete implements Rules_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Rule.
 	//
 	// DELETE /rules/{ruleId}
 	RulesDelete(ctx context.Context, params RulesDeleteParams) error
 	// RulesGet implements Rules_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Rule by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /rules/{ruleId}
 	RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error)
 	// RulesList implements Rules_list operation.
 	//
-	// List resources, a page at a time.
+	// List Rules, a page at a time.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RulePage, error)
@@ -809,8 +809,8 @@ type Handler interface {
 	RulesReview(ctx context.Context, params RulesReviewParams) (*RuleDraftReview, error)
 	// RulesUpdate implements Rules_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+	// Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null`
+	// clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /rules/{ruleId}
 	RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (*RulesGetOKHeaders, error)
@@ -962,26 +962,26 @@ type Handler interface {
 	SegmentVersionsList(ctx context.Context, params SegmentVersionsListParams) (*SegmentVersionPage, error)
 	// SegmentsArchive implements Segments_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /segments/{segmentId}/archive
 	SegmentsArchive(ctx context.Context, params SegmentsArchiveParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsCreate implements Segments_create operation.
 	//
-	// Create a resource.
+	// Create a Segment.
 	//
 	// POST /segments
 	SegmentsCreate(ctx context.Context, req *CreateSegmentInput, params SegmentsCreateParams) (*SegmentResourceHeaders, error)
 	// SegmentsGet implements Segments_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Segment by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /segments/{segmentId}
 	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsList implements Segments_list operation.
 	//
-	// List resources, a page at a time.
+	// List Segments, a page at a time.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentPage, error)
@@ -995,13 +995,13 @@ type Handler interface {
 	SegmentsPreview(ctx context.Context, req *PreviewSegmentInput) (*PreviewSegmentResult, error)
 	// SegmentsUnarchive implements Segments_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore a Segment that was archived.
 	//
 	// POST /segments/{segmentId}/unarchive
 	SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsUpdate implements Segments_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /segments/{segmentId}
@@ -1014,7 +1014,7 @@ type Handler interface {
 	SendingDomainRatesList(ctx context.Context, params SendingDomainRatesListParams) (*SendingDomainRatesList, error)
 	// SendingDomainsCreate implements SendingDomains_create operation.
 	//
-	// Create a resource.
+	// Create a Sending domain. The answer holds the DNS records to publish.
 	//
 	// POST /sending-domains
 	SendingDomainsCreate(ctx context.Context, req *CreateSendingDomainInput, params SendingDomainsCreateParams) (*SendingDomainResourceHeaders, error)
@@ -1028,13 +1028,13 @@ type Handler interface {
 	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error
 	// SendingDomainsGet implements SendingDomains_get operation.
 	//
-	// Get a resource by ID.
+	// Read a Sending domain by its id.
 	//
 	// GET /sending-domains/{sendingDomainId}
 	SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (*SendingDomainResource, error)
 	// SendingDomainsList implements SendingDomains_list operation.
 	//
-	// List resources, a page at a time.
+	// List Sending domains, a page at a time.
 	//
 	// GET /sending-domains
 	SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (*SendingDomainPage, error)
@@ -1309,31 +1309,31 @@ type Handler interface {
 	TelegramStartLinksIssue(ctx context.Context, req *IssueTelegramStartLinkInput, params TelegramStartLinksIssueParams) (*TelegramStartLinkResource, error)
 	// TemplatesCreate implements Templates_create operation.
 	//
-	// Create a resource.
+	// Create a Template.
 	//
 	// POST /templates
 	TemplatesCreate(ctx context.Context, req *CreateTemplateInput, params TemplatesCreateParams) (*TemplateResourceHeaders, error)
 	// TemplatesDelete implements Templates_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Template.
 	//
 	// DELETE /templates/{templateId}
 	TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error
 	// TemplatesGet implements Templates_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Template by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /templates/{templateId}
 	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error)
 	// TemplatesList implements Templates_list operation.
 	//
-	// List resources, a page at a time.
+	// List Templates, a page at a time.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplatePage, error)
 	// TemplatesUpdate implements Templates_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /templates/{templateId}
@@ -1365,38 +1365,38 @@ type Handler interface {
 	TokensList(ctx context.Context, params TokensListParams) (*APITokenPage, error)
 	// TopicsArchive implements Topics_archive operation.
 	//
-	// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+	// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused
 	// with 409 while live work uses it.
 	//
 	// POST /topics/{topicId}/archive
 	TopicsArchive(ctx context.Context, params TopicsArchiveParams) (*TopicsGetOKHeaders, error)
 	// TopicsCreate implements Topics_create operation.
 	//
-	// Create a resource.
+	// Create a Topic.
 	//
 	// POST /topics
 	TopicsCreate(ctx context.Context, req *CreateTopicInput, params TopicsCreateParams) (*TopicResourceHeaders, error)
 	// TopicsGet implements Topics_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Topic by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /topics/{topicId}
 	TopicsGet(ctx context.Context, params TopicsGetParams) (*TopicsGetOKHeaders, error)
 	// TopicsList implements Topics_list operation.
 	//
-	// List resources, a page at a time.
+	// List Topics, a page at a time.
 	//
 	// GET /topics
 	TopicsList(ctx context.Context, params TopicsListParams) (*TopicPage, error)
 	// TopicsUnarchive implements Topics_unarchive operation.
 	//
-	// Restore an archived resource.
+	// Restore a Topic that was archived.
 	//
 	// POST /topics/{topicId}/unarchive
 	TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (*TopicsGetOKHeaders, error)
 	// TopicsUpdate implements Topics_update operation.
 	//
-	// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+	// Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /topics/{topicId}
@@ -1536,19 +1536,19 @@ type Handler interface {
 	WebhooksCreateTestDelivery(ctx context.Context, req *TestWebhookInput, params WebhooksCreateTestDeliveryParams) (*WebhookTestResult, error)
 	// WebhooksDelete implements Webhooks_delete operation.
 	//
-	// Delete a resource.
+	// Delete a Webhook endpoint.
 	//
 	// DELETE /webhooks/{webhookId}
 	WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error
 	// WebhooksGet implements Webhooks_get operation.
 	//
-	// Get a resource by ID. The answer's `ETag` is its Revision.
+	// Read a Webhook endpoint by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /webhooks/{webhookId}
 	WebhooksGet(ctx context.Context, params WebhooksGetParams) (*WebhooksGetOKHeaders, error)
 	// WebhooksList implements Webhooks_list operation.
 	//
-	// List resources, a page at a time.
+	// List Webhook endpoints, a page at a time.
 	//
 	// GET /webhooks
 	WebhooksList(ctx context.Context, params WebhooksListParams) (*WebhookPage, error)

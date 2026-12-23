@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/segments/{segmentId}/archive")
             end
 
-            # Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+            # Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of segment_resource
             def post(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SegmentResource.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+            # Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_post_request_information(request_configuration = nil)

@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/integrations{?page,pageSize}")
         end
 
-        # List integrations, a page at a time
+        # List Integrations, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of integration_page
         def get(request_configuration = nil)
@@ -39,7 +39,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationPage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Create an integration
+        # Create an Integration
         # @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of integration_resource
@@ -53,7 +53,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::IntegrationResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List integrations, a page at a time
+        # List Integrations, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -70,7 +70,7 @@ module Sphericon
           request_info
         end
 
-        # Create an integration
+        # Create an Integration
         # @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
@@ -99,7 +99,7 @@ module Sphericon
           IntegrationsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List integrations, a page at a time
+        # List Integrations, a page at a time
         class IntegrationsRequestBuilderGetQueryParameters
           # The number of the page, from 1: 1 when absent. A page past the last one is empty
           attr_accessor :page

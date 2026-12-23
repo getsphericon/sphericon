@@ -61,7 +61,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/sending-domains{?page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @return a {@link SendingDomainPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -71,7 +71,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingDomainPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -86,7 +86,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainPage::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @return a {@link SendingDomainResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -97,7 +97,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingDomainResource}
@@ -114,7 +114,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SendingDomainResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -122,7 +122,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @return a {@link RequestInformation}
      */
@@ -143,7 +143,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a Sending domain. The answer holds the DNS records to publish
      * @param body Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -168,7 +168,7 @@ public class SendingDomainsRequestBuilder extends BaseRequestBuilder {
         return new SendingDomainsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Sending domains, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
