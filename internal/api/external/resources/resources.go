@@ -388,6 +388,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilEngagementTrackingProvenance
 // goverter:extend nilSuppressionResource
 // goverter:extend nilConfirmationResource
+// goverter:extend nilContactResource
 // goverter:extend nilHoldReason
 // goverter:extend optHoldReason
 // goverter:extend nilAddress
@@ -653,6 +654,8 @@ type Converter interface {
 	// goverter:map . Response
 	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
+	// What a lookup by alias key answers: the Contact, or null.
+	ContactLookupToResource(source contacts.Found) externalapi.LookupContactResult
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
 	// 0210): the row by name, and beside it the View's figures, the Recipients counted by Schedule
 	// (ADR 0149) and the unsent counted by Cancel (ADR 0150).
@@ -2716,6 +2719,14 @@ func nilSuppressionResource(c Converter, v *ent.Suppression) externalapi.NilSupp
 		return externalapi.NilSuppressionResource{Null: true}
 	}
 	return externalapi.NewNilSuppressionResource(c.SuppressionToResource(v))
+}
+
+// nilContactResource is null exactly when a lookup found no Contact.
+func nilContactResource(c Converter, v *ent.Contact) externalapi.NilContactResource {
+	if v == nil {
+		return externalapi.NilContactResource{Null: true}
+	}
+	return externalapi.NewNilContactResource(c.ContactToResource(v))
 }
 
 // nilConfirmationResource is null exactly when the Destination holds no Confirmation.

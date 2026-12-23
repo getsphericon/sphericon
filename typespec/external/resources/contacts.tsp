@@ -308,6 +308,48 @@ namespace ContactsBatch {
   "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope."
 );
 
+/** An alias key of a Contact: a value one Contact of the Workspace holds at most */
+enum ContactAliasKey {
+  email,
+  phone,
+
+  /** The customer's own user id */
+  subjectId: "subject_id",
+}
+
+/** The alias key that names the Contact to look up */
+@example(#{ key: ContactAliasKey.email, value: "ann@example.com" })
+model LookupContactInput {
+  /** Which alias key `value` is */
+  key: ContactAliasKey;
+
+  /** The email address in any letter case, the phone number with its country code (`+1 415 555 0100`) or the subject id */
+  value: string;
+}
+
+/** The Contact a lookup found */
+@example(#{ contact: ExampleContact })
+model LookupContactResult {
+  /** Null when the Workspace holds no Contact with the key */
+  contact: ContactResource | null;
+}
+
+// A calculation on a noun with no id: there is nothing to `@key`. The routes of its operations extend it.
+@route("/contacts/lookups")
+@tag("Contacts")
+namespace ContactLookups {
+  /**
+   * Find the contact that holds an email address, a phone number or a subject id, without reading
+   * through the list. The key travels in the body. It only reads.
+   */
+  @post
+  @requiresScopes(#[ApiTokenScope.contactsRead])
+  @effect(Effect.read)
+  op create(@body body: LookupContactInput):
+    | RateLimited<LookupContactResult>
+    | ApiProblem;
+}
+
 /** The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330). */
 @example(#{ email: "ann@example.com" })
 model PrivacyRequestInput {

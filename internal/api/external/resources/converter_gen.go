@@ -2032,6 +2032,11 @@ func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Sourc
 	}
 	return externalapiContactExportSource
 }
+func (c *ConverterImpl) ContactLookupToResource(source contacts.Found) external.LookupContactResult {
+	var externalapiLookupContactResult external.LookupContactResult
+	externalapiLookupContactResult.Contact = nilContactResource(c, source.Contact)
+	return externalapiLookupContactResult
+}
 func (c *ConverterImpl) ContactPage(source pagination.Page[*ent.Contact]) *external.ContactPage {
 	var externalapiContactPage external.ContactPage
 	externalapiContactPage.Items = c.ContactsToResources(source.Items)

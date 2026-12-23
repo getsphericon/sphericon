@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from ..models.problem_details import ProblemDetails
     from .batch.batch_request_builder import BatchRequestBuilder
     from .item.with_contact_item_request_builder import WithContactItemRequestBuilder
+    from .lookups.lookups_request_builder import LookupsRequestBuilder
 
 class ContactsRequestBuilder(BaseRequestBuilder):
     """
@@ -137,6 +138,15 @@ class ContactsRequestBuilder(BaseRequestBuilder):
         from .batch.batch_request_builder import BatchRequestBuilder
 
         return BatchRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def lookups(self) -> LookupsRequestBuilder:
+        """
+        The lookups property
+        """
+        from .lookups.lookups_request_builder import LookupsRequestBuilder
+
+        return LookupsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():

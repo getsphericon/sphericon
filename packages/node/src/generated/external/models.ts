@@ -8094,6 +8094,18 @@ export interface ConsentTopic {
 }
 
 /**
+ * An alias key of a Contact: a value one Contact of the Workspace holds at most
+ */
+export type ContactAliasKey = typeof ContactAliasKey[keyof typeof ContactAliasKey];
+
+
+export const ContactAliasKey = {
+  email: 'email',
+  phone: 'phone',
+  subject_id: 'subject_id',
+} as const;
+
+/**
  * Outcome of one item of a contacts batch
  */
 export type ContactBatchStatus = typeof ContactBatchStatus[keyof typeof ContactBatchStatus];
@@ -12286,6 +12298,24 @@ export interface LintEmailResult {
   errors: LintFinding[];
   /** Everything else; none of it blocks anything */
   warnings: LintFinding[];
+}
+
+/**
+ * The alias key that names the Contact to look up
+ */
+export interface LookupContactInput {
+  /** Which alias key `value` is */
+  key: ContactAliasKey;
+  /** The email address in any letter case, the phone number with its country code (`+1 415 555 0100`) or the subject id */
+  value: string;
+}
+
+/**
+ * The Contact a lookup found
+ */
+export interface LookupContactResult {
+  /** Null when the Workspace holds no Contact with the key */
+  contact: ContactResource | null;
 }
 
 /**

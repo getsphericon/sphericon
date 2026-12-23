@@ -145,6 +145,8 @@ import type {
   LiftUnsubscribeResult,
   LintEmailInput,
   LintEmailResult,
+  LookupContactInput,
+  LookupContactResult,
   LookupDestinationInput,
   MessageResource,
   PathPreviewInput,
@@ -3318,6 +3320,62 @@ export const contactsBatchUpsert = async (upsertContactsInput: UpsertContactsInp
 
   const data: contactsBatchUpsertResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as contactsBatchUpsertResponse
+}
+
+
+
+export type contactLookupsCreateResponse200 = {
+  data: LookupContactResult
+  status: 200
+}
+
+export type contactLookupsCreateResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type contactLookupsCreateResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type contactLookupsCreateResponseSuccess = (contactLookupsCreateResponse200) & {
+  headers: Headers;
+};
+export type contactLookupsCreateResponseError = (contactLookupsCreateResponse429 | contactLookupsCreateResponseDefault) & {
+  headers: Headers;
+};
+
+export type contactLookupsCreateResponse = (contactLookupsCreateResponseSuccess | contactLookupsCreateResponseError)
+
+export const getContactLookupsCreateUrl = () => {
+
+
+
+
+  return `${externalConfig.baseUrl}/contacts/lookups`
+}
+
+/**
+ * Find the contact that holds an email address, a phone number or a subject id, without reading
+ * through the list. The key travels in the body. It only reads.
+ */
+export const contactLookupsCreate = async (lookupContactInput: LookupContactInput, options?: RequestInit): Promise<contactLookupsCreateResponse> => {
+
+  const res = await fetch(getContactLookupsCreateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    body: JSON.stringify(lookupContactInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: contactLookupsCreateResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as contactLookupsCreateResponse
 }
 
 

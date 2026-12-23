@@ -62,6 +62,7 @@ var operationRolesBearerAuth = map[string][]string{
 	ConnectionsUpdateTopicSubscriptionOperation:       []string{},
 	ContactConsentsGetOperation:                       []string{},
 	ContactDataExportsCreateOperation:                 []string{},
+	ContactLookupsCreateOperation:                     []string{},
 	ContactsBatchUpsertOperation:                      []string{},
 	ContactsCreateOperation:                           []string{},
 	ContactsDeleteOperation:                           []string{},

@@ -53,6 +53,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.ConnectionsUpdateTopicSubscriptionOperation: {apitokens.ScopeIntegrationsWrite},
 	externalapi.ContactConsentsGetOperation:                 {apitokens.ScopeContactsRead},
 	externalapi.ContactDataExportsCreateOperation:           {apitokens.ScopeContactsExport},
+	externalapi.ContactLookupsCreateOperation:               {apitokens.ScopeContactsRead},
 	externalapi.ContactsBatchUpsertOperation:                {apitokens.ScopeContactsWrite},
 	externalapi.ContactsCreateOperation:                     {apitokens.ScopeContactsWrite},
 	externalapi.ContactsDeleteOperation:                     {apitokens.ScopeContactsErase},

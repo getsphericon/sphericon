@@ -5,6 +5,7 @@ using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Contacts.Batch;
 using Sphericon.Generated.Contacts.Item;
+using Sphericon.Generated.Contacts.Lookups;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -23,6 +24,11 @@ namespace Sphericon.Generated.Contacts
         public global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder Batch
         {
             get => new global::Sphericon.Generated.Contacts.Batch.BatchRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The lookups property</summary>
+        public global::Sphericon.Generated.Contacts.Lookups.LookupsRequestBuilder Lookups
+        {
+            get => new global::Sphericon.Generated.Contacts.Lookups.LookupsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>Gets an item from the Sphericon.Generated.contacts.item collection</summary>
         /// <param name="position">Unique identifier</param>

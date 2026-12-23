@@ -48,6 +48,7 @@ const (
 	ConnectionsUpdateTopicSubscriptionOperation       OperationName = "ConnectionsUpdateTopicSubscription"
 	ContactConsentsGetOperation                       OperationName = "ContactConsentsGet"
 	ContactDataExportsCreateOperation                 OperationName = "ContactDataExportsCreate"
+	ContactLookupsCreateOperation                     OperationName = "ContactLookupsCreate"
 	ContactsBatchUpsertOperation                      OperationName = "ContactsBatchUpsert"
 	ContactsCreateOperation                           OperationName = "ContactsCreate"
 	ContactsDeleteOperation                           OperationName = "ContactsDelete"

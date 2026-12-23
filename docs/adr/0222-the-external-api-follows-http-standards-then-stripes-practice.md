@@ -110,7 +110,10 @@ the baseline at once, not adapted.
   `POST /contacts/exports`, each naming the Contact in the body. The state of a Destination (its
   Suppression, Confirmations, Unsubscribes and engagement-tracking consent) is read by
   `POST /destinations/lookup` with the address in the body; the records themselves have `GET /{id}`
-  and a list without an address filter.
+  and a list without an address filter. A Contact is found by an alias key the same way:
+  `POST /contacts/lookups` takes the `key` (`email`, `phone` or `subject_id`) and its `value` in the
+  body, reads the value as a write reads it, and answers `200` with `contact: null` when no Contact of
+  the Workspace holds it (ADR 0021).
 - **One resource per thing.** One `/broadcasts` with a `channel` and a body that is a `oneOf` by it;
   one `POST /events` taking a list and answering a result per item (`POST /contacts/batch` stays for
   the upsert); `POST /emails` answers `202` with the Message, readable at `GET /messages/{id}`; a
