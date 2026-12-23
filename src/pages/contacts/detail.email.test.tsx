@@ -31,6 +31,7 @@ import {
 import { recording, requestTarget } from '../../test/recording.ts'
 import { settingOf } from '../../test/settings.ts'
 import { worker } from '../../test/worker.ts'
+import { formatDateTime } from '../../utils/datetime.ts'
 import type { ConsentNames } from './consentNames.tsx'
 
 // The email section of a Contact's Channels tab (ADR 0141, ADR 0213): the address's Channel state
@@ -123,7 +124,9 @@ test('the Confirmation shows how and when, and its evidence when it carries some
 
   const { screen } = await renderChannels()
 
-  await expect.element(settingOf(screen, 'Confirmed')).toHaveTextContent('12/31/2025 7:00:00 PM')
+  await expect
+    .element(settingOf(screen, 'Confirmed'))
+    .toHaveTextContent(formatDateTime(TIMESTAMPS.createdAt, 'en'))
   await expect.element(settingOf(screen, 'How')).toHaveTextContent('Recorded with evidence')
   await expect
     .element(settingOf(screen, 'Consent wording'))

@@ -15,7 +15,7 @@ import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
-import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -26,8 +26,6 @@ import {
   siteAuthSessionPasskeyCreate,
   useSiteAuthSessionCreate,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -36,6 +34,7 @@ import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
 import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
 import { isDeclined } from '../../utils/webauthn.ts'
+import { SigninRefusal } from './SigninRefusal.tsx'
 
 // Where a Passkey login started: the person pressed the button, or the page offered the Passkeys
 // in the email field's autofill list (the conditional UI) until `signal` says the offer is over.
@@ -61,15 +60,12 @@ async function loginWithPasskey(attempt: PasskeyAttempt) {
 
 export function LoginPage() {
   const { t } = useTranslation()
-  const notify = useNotify()
   const navigate = useNavigate()
   const router = useRouter()
   // `redirect` is set when a guard (e.g. the OAuth consent screen) sent the user here to sign in;
   // `error` when the server's provider callback sent the person back here without a session.
   const search = loginRoute.useSearch()
   const { redirect, error: signinError } = search
-
-  const apiErrorMessage = useApiErrorMessage()
 
   const signinEmail = useLocation({ select: (location) => location.state.signinEmail })
   const form = useAppForm({
@@ -80,18 +76,6 @@ export function LoginPage() {
         refusedBy(formApi, signIn(value)),
     },
   })
-
-  const showError = (error: unknown, message?: string) =>
-    notify({
-      outcome: 'error',
-      title: t(($) => $.login.errorTitle),
-      message:
-        message ??
-        apiErrorMessage(
-          error,
-          t(($) => $.login.errorMessage),
-        ),
-    })
 
   // A session is real however it started, so a late success of a superseded attempt still signs
   // in; when two attempts both succeed (a password and a Passkey chosen from autofill), only the
@@ -137,11 +121,6 @@ export function LoginPage() {
             to: checkEmailRoute.to,
             state: { loginVerification: { email: variables.data.email, redirect } },
           })
-          return
-        }
-        const refusal = placeRefusals(form, error)
-        if (refusal.unplaced) {
-          showError(error, refusal.unplacedMessage)
         }
       },
     },
@@ -154,11 +133,6 @@ export function LoginPage() {
   const passkeyMutation = useMutation({
     mutationFn: loginWithPasskey,
     onSuccess: signedIn,
-    onError: (error, attempt) => {
-      if (attempt.from === 'button' && !isDeclined(error)) {
-        showError(error)
-      }
-    },
   })
   const { mutate: passkeyLogin } = passkeyMutation
   useEffect(() => {
@@ -181,9 +155,26 @@ export function LoginPage() {
   const passkeyButtonPending =
     passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
 
+  // An unverified address is no refusal to read here: the person is sent on to verify it.
+  const passwordError = isEmailVerificationRequiredError(loginMutation.error)
+    ? null
+    : loginMutation.error
+  const passkeyError =
+    passkeyMutation.variables?.from === 'button' && !isDeclined(passkeyMutation.error)
+      ? passkeyMutation.error
+      : null
+
   // The form's submit and the login each name the other: a function declaration is hoisted.
   async function signIn(value: SiteLoginInput) {
+    if (passkeyError) {
+      passkeyMutation.reset()
+    }
     await loginMutation.mutateAsync({ data: value })
+  }
+
+  const choosePasskey = () => {
+    loginMutation.reset()
+    passkeyLogin({ from: 'button' })
   }
 
   return (
@@ -211,6 +202,7 @@ export function LoginPage() {
           <form.AppField name="password">
             {(field) => <field.PasswordField label={t(($) => $.login.passwordLabel)} required />}
           </form.AppField>
+          <SigninRefusal form={form} error={passwordError ?? passkeyError} />
 
           <Group justify="space-between" align="center">
             {/* Apart enough that each link keeps the 24px target WCAG 2.2 asks of it. */}
@@ -237,7 +229,7 @@ export function LoginPage() {
           leftSection={<IconFingerprint size={18} />}
           loading={passkeyButtonPending}
           disabled={loginMutation.isPending}
-          onClick={() => passkeyLogin({ from: 'button' })}
+          onClick={choosePasskey}
         >
           {t(($) => $.login.passkeyButton)}
         </Button>

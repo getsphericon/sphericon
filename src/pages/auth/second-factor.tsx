@@ -4,25 +4,22 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
-import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
+import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteLoginSecondFactorInput as zSiteLoginSecondFactorInput } from '../../generated/site-orval/forms.ts'
 import { useSiteAuthSessionSecondFactorCreate } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { useApiErrorMessage } from '../../hooks/useApiErrorMessage.ts'
-import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as route } from '../../routes/sign-in_/second-factor.tsx'
+import { SigninRefusal } from './SigninRefusal.tsx'
 
 export function SecondFactorPage() {
   const { t } = useTranslation()
   const { challenge: providerChallenge, redirect } = route.useSearch()
   const navigate = route.useNavigate()
   const router = useRouter()
-  const notify = useNotify()
-  const apiErrorMessage = useApiErrorMessage()
   const { signinEmail, secondFactorChallenge } = useLocation({
     select: (location) => location.state,
   })
@@ -37,17 +34,6 @@ export function SecondFactorPage() {
   })
   const signedIn = async () =>
     redirect ? router.history.replace(redirect) : navigate({ to: indexRoute.to, replace: true })
-  const showError = (error: unknown, message?: string) =>
-    notify({
-      outcome: 'error',
-      title: t(($) => $.login.errorTitle),
-      message:
-        message ??
-        apiErrorMessage(
-          error,
-          t(($) => $.login.errorMessage),
-        ),
-    })
   // The code step is one attempt: Start over abandons it (reset), and what its code earns comes
   // back only to the step it was typed on, through the callbacks of that mutate call, which TanStack
   // drops once the mutation is reset. Its challenge cannot tell the steps apart: a login within the
@@ -63,12 +49,8 @@ export function SecondFactorPage() {
     await secondStepMutation.mutateAsync(
       { data: { challenge, code } },
       {
-        onError: (error) => {
+        onError: () => {
           codeForm.setFieldValue('code', '', { dontValidate: true })
-          const refusal = placeRefusals(codeForm, error)
-          if (refusal.unplaced) {
-            showError(error, refusal.unplacedMessage)
-          }
         },
       },
     )
@@ -97,6 +79,7 @@ export function SecondFactorPage() {
               <field.OneTimeCodeField label={t(($) => $.login.codeLabel)} recovery data-autofocus />
             )}
           </codeForm.AppField>
+          <SigninRefusal form={codeForm} error={secondStepMutation.error} />
           <Group justify="flex-end">
             <Button type="submit" loading={secondStepMutation.isPending}>
               {t(($) => $.login.verifyButton)}
