@@ -319,7 +319,7 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 			mapping.Columns = append(mapping.Columns, csvimport.Column{Kind: csvimport.KindUndecided})
 			continue
 		}
-		cells := lo.Map(sample, func(cells []string, _ int) string { return csvfile.Unguarded(cellAt(cells, at)) })
+		cells := lo.Map(sample, func(cells []string, _ int) string { return csvfile.Unguarded(lo.NthOrEmpty(cells, at)) })
 		col, ok := export.column(h, at, cells)
 		if !ok {
 			col, ok = targets[key]
@@ -393,14 +393,6 @@ func proposedFormat(cells []string, blank csvimport.DateFormat) csvimport.DateFo
 		return ""
 	}
 	return fits[0]
-}
-
-// cellAt is the cell of a row at a column, "" past its end.
-func cellAt(cells []string, at int) string {
-	if at < len(cells) {
-		return cells[at]
-	}
-	return ""
 }
 
 // sampleOf are the cells of the first rows of imp's file.

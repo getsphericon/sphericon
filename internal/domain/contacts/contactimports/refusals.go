@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -359,26 +358,22 @@ func (rd reading) settle(r *rowState, cells []string) {
 // consent sets the row's consent on f's Channel, with the evidence its column gives or reads.
 func (rd reading) consent(r *rowState, f pendingFact, cells []string, at time.Time) {
 	ev := rd.mapping.Columns[f.column].Fact.Evidence
-	part := func(p csvimport.EvidencePart, limit int) (string, bool) {
-		v := p.Text
+	text := func(p csvimport.EvidencePart) string {
 		if p.Column != nil {
-			v = strings.TrimSpace(cellAt(cells, *p.Column))
+			return lo.NthOrEmpty(cells, *p.Column)
 		}
-		return v, v != "" && len([]rune(v)) <= limit
+		return p.Text
 	}
-	wording, okWording := part(ev.Wording, confirmationbounds.ConsentWordingMaxLength)
-	source, okSource := part(ev.Source, confirmationbounds.ConsentSourceMaxLength)
-	brand, okBrand := part(ev.Brand, confirmationbounds.ConsentBrandMaxLength)
-	if !okWording || !okSource || !okBrand {
+	evidence, err := confirmations.Evidence{Wording: text(ev.Wording), Source: text(ev.Source), Brand: text(ev.Brand), OccurredAt: at}.Checked(f.channel)
+	if err != nil {
 		r.drop(f.column, csvimport.ReasonNoEvidence)
 		return
 	}
-	evidence := &confirmations.Evidence{Wording: wording, Source: source, Brand: brand, OccurredAt: at}
 	switch f.channel {
 	case channels.Email:
-		r.in.EmailConsent = evidence
+		r.in.EmailConsent = &evidence
 	case channels.SMS:
-		r.in.SMSConsent = evidence
+		r.in.SMSConsent = &evidence
 	case channels.Telegram:
 		// No consent column is of Telegram (checkedConsent).
 	}
@@ -392,7 +387,7 @@ func (rd reading) timeOf(r *rowState, at int, cells []string) time.Time {
 		if col.Kind != csvimport.KindTime || *col.Fact.Of != at {
 			continue
 		}
-		cell := cellAt(cells, i)
+		cell := lo.NthOrEmpty(cells, i)
 		if strings.TrimSpace(cell) == "" {
 			r.drop(i, csvimport.ReasonNoTime)
 			return time.Time{}

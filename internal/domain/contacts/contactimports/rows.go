@@ -244,7 +244,7 @@ func issue(at *int, reason csvimport.Reason, header []string) csvimport.Issue {
 func detailedIssue(at *int, reason csvimport.Reason, header []string, detail string) csvimport.Issue {
 	column := ""
 	if at != nil {
-		column = cellAt(header, *at)
+		column = lo.NthOrEmpty(header, *at)
 	}
 	return csvimport.Issue{Column: at, Reason: reason, Message: i18n.T(reasonMessages[reason], map[string]any{"Column": column, "Detail": detail})}
 }

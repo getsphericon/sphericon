@@ -98,7 +98,7 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
 func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) error {
-	ev, err := ev.checked(channel)
+	ev, err := ev.Checked(channel)
 	if err != nil {
 		return err
 	}
@@ -277,8 +277,9 @@ func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int6
 	return *c.Phone, nil
 }
 
-// checked validates the evidence required for the way consent was collected.
-func (ev Evidence) checked(channel channels.Channel) (Evidence, error) {
+// Checked is the evidence trimmed, or the refusal of what the way consent was collected on channel
+// requires of it.
+func (ev Evidence) Checked(channel channels.Channel) (Evidence, error) {
 	if ev.storeSubscription {
 		switch channel {
 		case channels.Email:
