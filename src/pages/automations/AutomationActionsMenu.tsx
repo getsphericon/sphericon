@@ -6,11 +6,7 @@ import { Icon } from '../../components/Icon.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import type { SiteAutomationResource } from '../../generated/site-orval/models.ts'
-import {
-  useSiteAutomationsArchive,
-  useSiteAutomationsUnarchive,
-} from '../../generated/site-orval/site-automations/site-automations.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useArchiveAutomation } from './archiveAutomation.ts'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
 
 // The menu of an Automation's page, with the actions its row offers besides Publish and Edit
@@ -25,31 +21,10 @@ export function AutomationActionsMenu({
   workspaceId: string
   automation: SiteAutomationResource
 }) {
-  const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
   const path = { workspaceId, automationId: automation.id }
   const deactivation = useDeactivateAutomation(workspaceId)
-  const archive = useSiteAutomationsArchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationArchived)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.automationArchiveErrorTitle),
-        ),
-    },
-  })
-  const restore = useSiteAutomationsUnarchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationRestored)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.automationRestoreErrorTitle),
-        ),
-    },
-  })
+  const { archive, restore } = useArchiveAutomation()
   const label = t(($) => $.automations.actions)
 
   if (automation.archivedAt) {

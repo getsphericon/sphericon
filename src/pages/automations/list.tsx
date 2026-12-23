@@ -21,14 +21,8 @@ import { RowLink } from '../../components/RowLink.tsx'
 import { SiteAutomationState as zSiteAutomationState } from '../../generated/site-orval/forms.ts'
 import { SiteAutomationsSort } from '../../generated/site-orval/models.ts'
 import type { SiteAutomationResource, SortDirection } from '../../generated/site-orval/models.ts'
-import {
-  useSiteAutomationsPublish,
-  useSiteAutomationsArchive,
-  useSiteAutomationsUnarchive,
-  getSiteAutomationsListQueryOptions,
-} from '../../generated/site-orval/site-automations/site-automations.ts'
+import { getSiteAutomationsListQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
@@ -36,10 +30,11 @@ import { Route as automationsReportRoute } from '../../routes/workspaces/$worksp
 import { withPage } from '../../searchSchemas.ts'
 import { automationsListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
+import { useArchiveAutomation } from './archiveAutomation.ts'
 import { AutomationStatus } from './AutomationStatus.tsx'
 import { useDeactivateAutomation } from './deactivateAutomation.tsx'
+import { usePublishAutomation } from './publishAutomation.ts'
 import { TriggerCell } from './TriggerCell.tsx'
-import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The direction a column sorts in until the person turns it: by name A to Z, by the last change
@@ -48,26 +43,11 @@ const defaultDirection = (column: SiteAutomationsSort) =>
   column === SiteAutomationsSort.name ? 'asc' : 'desc'
 
 export function AutomationsListPage() {
-  const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const { workspaceId } = automationsRoute.useParams()
 
-  const handlePublishRefusal = usePublishRefusal(workspaceId)
-  const publishMutation = useSiteAutomationsPublish({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationPublished)),
-      onError: (error) => {
-        if (!handlePublishRefusal(error)) {
-          actionFeedback.error(
-            error,
-            t(($) => $.alerts.automationStatusErrorTitle),
-          )
-        }
-      },
-    },
-  })
+  const publishMutation = usePublishAutomation(workspaceId)
 
   // Publish from a row asks first with the review of the draft (ADR 0132) and the lint's warnings
   // of the version it arms (ADR 0188), which the confirmation reads: the list holds none.
@@ -75,27 +55,7 @@ export function AutomationsListPage() {
 
   const deactivation = useDeactivateAutomation(workspaceId)
 
-  const archiveMutation = useSiteAutomationsArchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationArchived)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.automationArchiveErrorTitle),
-        ),
-    },
-  })
-
-  const unarchiveMutation = useSiteAutomationsUnarchive({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.notifications.automationRestored)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.alerts.automationRestoreErrorTitle),
-        ),
-    },
-  })
+  const { archive, restore } = useArchiveAutomation()
 
   const search = automationsRoute.useSearch()
   const { sort, direction } = search
@@ -103,28 +63,24 @@ export function AutomationsListPage() {
   const automationReport = (record: { id: string }) =>
     linkOptions({ to: automationsReportRoute.to, params: { workspaceId, automationId: record.id } })
 
-  // A change of the order changes only its own keys of the search and starts again from the first
-  // page.
-  type ListSearch = ReturnType<typeof automationsRoute.useSearch>
-  const changeSearch = (patch: Partial<ListSearch>) =>
-    void routeNavigate({
-      search: (prev) => ({ ...prev, ...patch, page: 1 }),
-      replace: true,
-    })
-
   // The order on screen: the last changed first unless the URL says otherwise, and by name A to Z
   // unless it says Z to A. The default order is the absent params, so the plain URL is the list.
-  const column = sort
-  // A column picked anew starts in its own direction; the column already sorted by turns round.
+  // A column picked anew starts in its own direction; the column already sorted by turns round. A
+  // change of the order changes only its own keys of the search and starts again from the first page.
   const changeSort = (nextColumn: string, nextDirection: SortDirection) => {
     const nextSort =
       nextColumn === SiteAutomationsSort.name
         ? SiteAutomationsSort.name
         : SiteAutomationsSort.updatedAt
-    const turned = nextSort === column ? nextDirection : defaultDirection(nextSort)
-    changeSearch({
-      sort: nextSort === SiteAutomationsSort.updatedAt ? undefined : nextSort,
-      direction: turned === defaultDirection(nextSort) ? undefined : turned,
+    const turned = nextSort === sort ? nextDirection : defaultDirection(nextSort)
+    void routeNavigate({
+      search: (prev) => ({
+        ...prev,
+        sort: nextSort === SiteAutomationsSort.updatedAt ? undefined : nextSort,
+        direction: turned === defaultDirection(nextSort) ? undefined : turned,
+        page: 1,
+      }),
+      replace: true,
     })
   }
 
@@ -146,12 +102,11 @@ export function AutomationsListPage() {
   // Archive is undone by Restore, so no action is red; an archived one is read-only until then.
   const rowActions = (record: SiteAutomationResource) => {
     const path = { workspaceId, automationId: record.id }
-    const params = { workspaceId, automationId: record.id }
     const reportLink = (
       <MenuItemLink
         leftSection={<Icon icon={IconChartBar} />}
         to={automationsReportRoute.to}
-        params={params}
+        params={path}
       >
         {t(($) => $.actions.report)}
       </MenuItemLink>
@@ -162,12 +117,7 @@ export function AutomationsListPage() {
           {reportLink}
           <Menu.Item
             leftSection={<Icon icon={IconArchiveOff} />}
-            onClick={() =>
-              unarchiveMutation.mutate({
-                workspaceId: path.workspaceId,
-                automationId: path.automationId,
-              })
-            }
+            onClick={() => restore.mutate(path)}
           >
             {t(($) => $.actions.unarchive)}
           </Menu.Item>
@@ -180,7 +130,7 @@ export function AutomationsListPage() {
         <MenuItemLink
           leftSection={<Icon icon={IconPencil} />}
           to={automationsEditRoute.to}
-          params={params}
+          params={path}
         >
           {t(($) => $.actions.edit)}
         </MenuItemLink>
@@ -190,12 +140,7 @@ export function AutomationsListPage() {
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
-                publish: (revision) =>
-                  publishMutation.mutate({
-                    workspaceId: path.workspaceId,
-                    automationId: path.automationId,
-                    data: { revision },
-                  }),
+                publish: (revision) => publishMutation.mutate({ ...path, data: { revision } }),
               })
             }
           >
@@ -210,15 +155,7 @@ export function AutomationsListPage() {
             {t(($) => $.automations.deactivate)}
           </Menu.Item>
         ) : null}
-        <Menu.Item
-          leftSection={<Icon icon={IconArchive} />}
-          onClick={() =>
-            archiveMutation.mutate({
-              workspaceId: path.workspaceId,
-              automationId: path.automationId,
-            })
-          }
-        >
+        <Menu.Item leftSection={<Icon icon={IconArchive} />} onClick={() => archive.mutate(path)}>
           {t(($) => $.actions.archive)}
         </Menu.Item>
       </>
@@ -259,8 +196,8 @@ export function AutomationsListPage() {
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.automations.searchPlaceholder)} />,
         }}
         sort={{
-          column,
-          direction: direction ?? defaultDirection(column),
+          column: sort,
+          direction: direction ?? defaultDirection(sort),
           onChange: changeSort,
         }}
         empty={empty}

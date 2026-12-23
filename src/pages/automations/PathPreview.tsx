@@ -20,7 +20,6 @@ import {
 } from '../../generated/site-orval/forms.ts'
 import { PathPreviewVersion, PreviewWaitOutcome } from '../../generated/site-orval/models.ts'
 import type {
-  JsonObject,
   PathPreviewResult,
   SiteAutomationResource,
 } from '../../generated/site-orval/models.ts'
@@ -32,7 +31,7 @@ import { i18n } from '../../i18n.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { jsonText } from '../../utils/jsonText.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
-import { allSteps, flowOf } from './definition.ts'
+import { storedSteps } from './definition.ts'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 
@@ -61,15 +60,13 @@ const previewSchema = zSiteAutomationPathPreviewsPreviewBody.extend({
   contactId: chosen(zSiteAutomationPathPreviewsPreviewBody.shape.contactId),
   eventProperties: objectText,
   // A blank sample supplies no data, so it is left out.
-  httpSamples: z.record(z.string(), objectText).transform((samples) => {
-    const given: Record<string, JsonObject> = {}
-    for (const [name, sample] of Object.entries(samples)) {
-      if (sample) {
-        given[name] = sample
-      }
-    }
-    return given
-  }),
+  httpSamples: z
+    .record(z.string(), objectText)
+    .transform((samples) =>
+      Object.fromEntries(
+        Object.entries(samples).flatMap(([name, sample]) => (sample ? [[name, sample]] : [])),
+      ),
+    ),
 })
 type PreviewValues = z.input<typeof previewSchema>
 
@@ -101,9 +98,11 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   const [contactLabel, setContactLabel] = useState('')
   const [search, setSearch] = useState('')
   const [debouncedSearch] = useDebouncedValue(search, 250)
+  const definitionOfVersion = (version: PreviewValues['version']) =>
+    version === 'draft' ? automation.draft : automation.live
   const stepsOf = (version: PreviewValues['version']) => {
-    const definition = version === 'draft' ? automation.draft : automation.live
-    return definition ? allSteps(flowOf(definition).path) : []
+    const definition = definitionOfVersion(version)
+    return definition ? storedSteps(definition.steps) : []
   }
   // The assumptions belong to the version they are made for: picking another starts them anew,
   // with a blank sample for each of its HTTP requests.
@@ -112,8 +111,8 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
     waitOutcomes: {},
     httpSamples: Object.fromEntries(
       stepsOf(version)
-        .filter((step) => step.kind === 'http')
-        .map(({ draft: { name } }) => [name, '']),
+        .filter((step) => step.type === 'http')
+        .map(({ name }) => [name, '']),
     ),
     eventProperties: '',
   })
@@ -131,10 +130,10 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   })
   const contactId = useSelector(form.store, (state) => state.values.contactId)
   const version = useSelector(form.store, (state) => state.values.version)
-  const definition = version === 'draft' ? automation.draft : automation.live
+  const definition = definitionOfVersion(version)
   const steps = stepsOf(version)
-  const waitSteps = steps.filter((step) => step.kind === 'wait_for_event')
-  const httpSteps = steps.filter((step) => step.kind === 'http')
+  const waitSteps = steps.filter((step) => step.type === 'wait_for_event')
+  const httpSteps = steps.filter((step) => step.type === 'http')
   const contacts = useQuery(
     getSiteContactsListQueryOptions(workspaceId, { search: debouncedSearch }),
   )
@@ -230,9 +229,9 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
                 {waitSteps.map((step) => (
                   <form.AppField key={step.id} name={`waitOutcomes.${step.id}`}>
                     {(field) => (
-                      <Select
+                      <field.SelectOfField<PreviewWaitOutcome | undefined>
                         label={t(($) => $.automations.previewWaitOutcome, {
-                          name: step.draft.name,
+                          name: step.name,
                         })}
                         data={[
                           {
@@ -246,19 +245,17 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
                         ]}
                         allowDeselect={false}
                         disabled={preview.isPending}
-                        value={field.state.value ?? PreviewWaitOutcome.timed_out}
-                        onChange={(value) =>
-                          field.handleChange(
-                            value === PreviewWaitOutcome.arrived
-                              ? PreviewWaitOutcome.arrived
-                              : PreviewWaitOutcome.timed_out,
-                          )
+                        toOption={(outcome) => outcome ?? PreviewWaitOutcome.timed_out}
+                        fromOption={(picked) =>
+                          picked === PreviewWaitOutcome.arrived
+                            ? PreviewWaitOutcome.arrived
+                            : PreviewWaitOutcome.timed_out
                         }
                       />
                     )}
                   </form.AppField>
                 ))}
-                {httpSteps.map(({ draft: { name } }) => (
+                {httpSteps.map(({ name }) => (
                   <form.AppField key={name} name={`httpSamples.${name}`}>
                     {(field) => (
                       <field.TextareaField

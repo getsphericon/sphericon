@@ -82,8 +82,6 @@ function dateSchema(texts: DateRuleTexts, datetimeKeys: ReadonlySet<string> | nu
     }) satisfies z.ZodType<unknown, DateDraft>
 }
 
-export type DateSchema = ReturnType<typeof dateSchema>
-
 // Whether the flow names a date anywhere: its Trigger, or a Wait until on a date. Only then is
 // the catalogue read.
 export function namesDate(flow: Flow): boolean {
@@ -109,7 +107,7 @@ export function useDatetimeFields(enabled = true): SiteCustomFieldResource[] | u
 
 // useDateSchema is the rules of a date in the Workspace's words and against its catalogue, once
 // read: the date form's, and the check of every date node before a Save.
-export function useDateSchema(datetimeFields: SiteCustomFieldResource[] | undefined): DateSchema {
+export function useDateSchema(datetimeFields: SiteCustomFieldResource[] | undefined) {
   const { t } = useTranslation()
   return useMemo(
     () =>

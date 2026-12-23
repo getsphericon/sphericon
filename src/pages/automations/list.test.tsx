@@ -56,36 +56,12 @@ const LIST_REQUEST = 'GET /site/workspaces/101/automations?page=1&pageSize=10&so
 const PUBLISH_DIALOG = 'Publish this automation?'
 
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
-const NOW = '2026-01-01T00:00:00Z'
 
-const WELCOME: SiteAutomationResource = {
-  archivedAt: null,
-  revision: 1,
+const WELCOME = liveAutomation({
   id: testId(1),
   name: 'Welcome flow',
-  publicName: 'Welcome messages',
-  activityState: 'active',
-  topicId: null,
-  live: {
-    number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'system', action: 'contact.created' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps: [] },
-  },
-  publicationDecision: 'nothingToPublish',
-  draft: null,
   counts: { inProgress: 1234, entered: 5, failed: 2 },
-  holdReason: null,
-  createdAt: NOW,
-  updatedAt: NOW,
-}
+})
 const NURTURE: SiteAutomationResource = {
   ...WELCOME,
   id: testId(2),
@@ -93,17 +69,10 @@ const NURTURE: SiteAutomationResource = {
   activityState: 'inactive',
   live: null,
   counts: null,
-  holdReason: null,
   publicationDecision: 'publish',
   draft: {
     number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'system', action: 'email.opened' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('email.opened'),
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps: [] },
@@ -117,7 +86,6 @@ const PAUSED: SiteAutomationResource = {
   publicationDecision: 'resume',
   activityState: 'inactive',
   counts: { inProgress: 0, entered: 0, failed: 0 },
-  holdReason: null,
 }
 
 test('a paused automation resumes the reviewed revision from its row menu', async () => {
@@ -269,17 +237,8 @@ test('Publish from the row menu shows the Content checks beside the review', asy
   const warned: SiteAutomationResource = {
     ...NURTURE,
     publicationDecision: 'publish',
-    draft: {
-      number: 1,
-      trigger: {
-        kind: 'event',
-        selection: { kind: 'system', action: 'email.opened' },
-        entryPolicy: 'once',
-        cooldownHours: 1,
-        enrollmentKey: '',
-      },
-      exitEvents: [],
-      goalEvent: null,
+    draft: NURTURE.draft && {
+      ...NURTURE.draft,
       steps: {
         id: stepId(1),
         steps: [
@@ -429,7 +388,7 @@ test('the archived filter lists archived automations and restores one', async ()
     http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
       flags.push(new URL(request.url).searchParams.get('archived'))
       return HttpResponse.json(
-        page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW }]),
+        page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }]),
       )
     }),
     http.post<{ workspaceId: string; automationId: string }>(
@@ -466,7 +425,11 @@ test('archiving an automation calls archive and refreshes the list', async () =>
       getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
       ({ params }) => {
         archived.push(params.automationId)
-        return HttpResponse.json({ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW })
+        return HttpResponse.json({
+          ...NURTURE,
+          publicationDecision: 'archived',
+          archivedAt: TIMESTAMPS.updatedAt,
+        })
       },
     ),
   )
@@ -567,7 +530,9 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
     [
       'true',
       {
-        list: page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: NOW }]),
+        list: page([
+          { ...NURTURE, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt },
+        ]),
         ready: gate.hold,
       },
     ],
