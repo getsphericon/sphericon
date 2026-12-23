@@ -173,7 +173,6 @@ export function ChannelTable({
         {t(($) => $.overview.channels.previous[range])}
       </Text>
       <DataTable
-        striped
         data={overview.channels}
         rowClick={{ link: channelReport }}
         columns={[

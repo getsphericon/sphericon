@@ -89,7 +89,6 @@ function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     linkOptions({ to: providerRoute.to, params: { workspaceId, providerId: group.providerId } })
   return (
     <DataTable
-      striped
       data={groups}
       getRowId={(group) => group.providerId}
       rowClick={{ link }}

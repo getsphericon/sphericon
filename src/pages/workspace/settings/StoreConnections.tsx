@@ -179,7 +179,6 @@ function StoreConnectionTable({
   return (
     <Stack>
       <DataTable
-        striped
         attributes={{ table: { 'aria-label': t(($) => $.settings.store.connections) } }}
         data={stores}
         getRowId={(store) => store.id}
@@ -188,7 +187,8 @@ function StoreConnectionTable({
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
         tableActions={
-          stores.length > 0 && canAdd && <AddButtonLink label={addLabel} {...addLink} />
+          stores.length > 0 &&
+          canAdd && <AddButtonLink variant="default" label={addLabel} {...addLink} />
         }
         emptyState={
           <EmptyState title={t(($) => $.settings.eventSources.noConnections)}>

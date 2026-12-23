@@ -58,6 +58,7 @@ export function SendingAccountSenders({
         canAdd &&
         rows.length > 0 && (
           <AddButtonLink
+            variant="default"
             label={t(($) => $.settings.sendingProviders.addSender)}
             to={newSenderRoute.to}
             params={params}

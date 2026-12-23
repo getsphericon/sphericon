@@ -124,7 +124,6 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
 
   return (
     <DataTable
-      striped
       data={[website, mobile, ...services]}
       getRowId={(source) => source.id}
       rowClick={{ link: (source) => source.link }}

@@ -1,5 +1,4 @@
 import { Button, Divider, Group, Modal, Radio, SegmentedControl, Stack } from '@mantine/core'
-import { IconSend } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
@@ -9,7 +8,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
-import { Icon } from '../../components/Icon.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
@@ -421,7 +419,7 @@ export function BroadcastEditor({
       {/* The header names the Broadcast and what it is; its status and when it last changed are
           on the line under it (docs/standards/ui.md, "Page header"). Only a draft is edited, and
           what it will be (audience, sender, schedule) is the checklist right below. */}
-      <PageHeader title={broadcast.name} kind={kind}>
+      <PageHeader title={t(($) => $.actions.editNamed, { name: broadcast.name })} kind={kind}>
         <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
       <StatusLine
@@ -451,7 +449,6 @@ export function BroadcastEditor({
             {t(($) => $.actions.save)}
           </Button>
           <Button
-            leftSection={<Icon icon={IconSend} />}
             loading={delivering}
             disabled={changed || saving || uploading}
             onClick={() => {

@@ -1,10 +1,8 @@
-import { Button, Modal, Stack, Text } from '@mantine/core'
+import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -67,16 +65,12 @@ export function SmsSection({ workspaceId, contactId }: Props) {
   return (
     <Stack>
       <PageHeader order={2} title={t(($) => $.contacts.smsTitle)}>
-        <Button.Group>
-          <Button
-            variant="default"
-            leftSection={<Icon icon={IconCircleCheck} />}
-            onClick={openConsent}
-          >
+        <Group gap="xs">
+          <Button variant="default" onClick={openConsent}>
             {t(($) => $.contacts.smsRecordConsent)}
           </Button>
           <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={sms} />
-        </Button.Group>
+        </Group>
       </PageHeader>
       {stop ? (
         <Stack gap={0}>

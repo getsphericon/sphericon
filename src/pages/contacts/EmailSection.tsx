@@ -1,10 +1,8 @@
 import { Button, Group, Stack, Text } from '@mantine/core'
-import { IconSend } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -72,10 +70,10 @@ function EmailConsent({ workspaceId, contactId }: Props) {
   return (
     <Stack>
       <PageHeader order={2} title={t(($) => $.contacts.emailTitle)}>
-        <Button.Group>
+        <Group gap="xs">
           <ConfirmationRequestButton workspaceId={workspaceId} contactId={contactId} />
           <RecordOptOut workspaceId={workspaceId} contactId={contactId} entry={email} />
-        </Button.Group>
+        </Group>
       </PageHeader>
       <EmailState email={email} />
       {email.confirmation ? (
@@ -121,7 +119,6 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
   return (
     <Button
       variant="default"
-      leftSection={<Icon icon={IconSend} />}
       loading={confirmationRequest.isPending}
       onClick={() =>
         confirm({

@@ -640,7 +640,7 @@ export function WebhookActions({
     <>
       {onPage ? (
         <Button.Group>
-          <Button variant="default" leftSection={<Icon icon={IconSend} />} onClick={openTest}>
+          <Button variant="default" onClick={openTest}>
             {sendTest}
           </Button>
           <ResourceActionsChevron label={t(($) => $.settings.webhooks.actions)}>

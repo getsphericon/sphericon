@@ -488,7 +488,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             </Button>
           </Group>
           {undecided ? <Text>{t(($) => $.contactImports.decisionsRequired)}</Text> : null}
-          <Table striped>
+          <Table>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t(($) => $.contactImports.column)}</Table.Th>
@@ -651,7 +651,7 @@ function PreviewView({
           },
         }}
       >
-        <Table striped>
+        <Table>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t(($) => $.contactImports.row)}</Table.Th>

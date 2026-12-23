@@ -156,7 +156,7 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     <Stack>
       {/* The header names the Segment and what it is, as on its page (docs/standards/ui.md, "Page
           header"). */}
-      <PageHeader title={segment.name} kind={kind}>
+      <PageHeader title={t(($) => $.actions.editNamed, { name: segment.name })} kind={kind}>
         <ViewLink target={{ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } }} />
       </PageHeader>
       <SegmentStatusLine segment={segment} />

@@ -178,8 +178,6 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
         <ApiErrorAlert error={list.error} title={loadErrorTitle} severity="warning" />
       ) : null}
       <DataTable<TPage['items'][number]>
-        // Striped, so the eye keeps its row across the columns (docs/standards/ui.md).
-        striped
         // The table is named by its collection, whether or not a page header shows the title.
         // Keep the rows visible while their search is pending, with the toolbar still interactive.
         attributes={{ table: { 'aria-label': collection }, tbody: { inert: text.pending } }}

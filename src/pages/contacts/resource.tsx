@@ -164,12 +164,18 @@ function ContactEdit() {
   const confirmed = (channelConsent(consent.data, 'sms')?.confirmation ?? null) !== null
   const phoneNote = contact.phone !== '' && phone !== '' && phone !== contact.phone && confirmed
 
+  const identifier = contactIdentifier(data)
+
   return (
     <Stack>
       {/* The header names the Contact and what it is, as on its page (docs/standards/ui.md, "Page
           header"). */}
       <PageHeader
-        title={contactIdentifier(data) ?? '-'}
+        title={
+          identifier === undefined
+            ? t(($) => $.actions.edit)
+            : t(($) => $.actions.editNamed, { name: identifier })
+        }
         kind={kind}
         leftSection={<RemoteAvatar size="md" name={contactName(data)} url={data.avatar} />}
       >

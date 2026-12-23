@@ -87,6 +87,8 @@ export function DataTable<T extends RowData>({
   const expand = typeof rowClick === 'object' && 'expand' in rowClick ? rowClick.expand : null
   const withSearch = (search ?? refreshQueryKey !== undefined) && !toolbarFilter
   const store = useDataGrid<T>({
+    // The size whose text is 14px, the app's `sm`: a cell reads as the text around the table.
+    size: 'md',
     ...(withSearch && { withGlobalFilter: true }),
     ...options,
     data,

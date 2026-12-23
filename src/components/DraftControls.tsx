@@ -1,5 +1,4 @@
 import { Button, Group, Tooltip } from '@mantine/core'
-import { IconArrowBackUp, IconUpload } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,7 +9,6 @@ import {
   publicationLabel,
   publicationUnavailable,
 } from '../utils/publicationDecision.ts'
-import { Icon } from './Icon.tsx'
 import { StatusIndicator } from './StatusIndicator.tsx'
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
@@ -54,18 +52,12 @@ export function DraftActions({
           (docs/standards/ui.md, "Disabled actions"): `data-disabled` rather than `disabled`, so
           the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
       {unavailable === undefined && offersPublication(decision) ? (
-        <Button
-          leftSection={<Icon icon={IconUpload} />}
-          disabled={disabled}
-          loading={publishing}
-          onClick={onPublish}
-        >
+        <Button disabled={disabled} loading={publishing} onClick={onPublish}>
           {publicationLabel(t, decision)}
         </Button>
       ) : (
         <Tooltip label={unavailable} events={{ hover: true, focus: true, touch: true }}>
           <Button
-            leftSection={<Icon icon={IconUpload} />}
             disabled={disabled}
             data-disabled
             aria-disabled
@@ -75,23 +67,14 @@ export function DraftActions({
           </Button>
         </Tooltip>
       )}
-      {/* Revert and the page's other controls (`children`: Edit, its menu) are one group. */}
-      {pending || children ? (
-        <Button.Group>
-          {pending && (
-            <Button
-              variant="default"
-              leftSection={<Icon icon={IconArrowBackUp} />}
-              loading={reverting}
-              disabled={disabled}
-              onClick={revert}
-            >
-              {t(($) => $.draft.revert)}
-            </Button>
-          )}
-          {children}
-        </Button.Group>
-      ) : null}
+      {pending && (
+        <Button variant="default" loading={reverting} disabled={disabled} onClick={revert}>
+          {t(($) => $.draft.revert)}
+        </Button>
+      )}
+      {/* The page's other controls (`children`): Edit with the chevron of its menu, one split
+          button. */}
+      {children ? <Button.Group>{children}</Button.Group> : null}
     </Group>
   )
 }

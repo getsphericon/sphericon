@@ -330,7 +330,6 @@ function PlatformInputs({
   const archived = inputs.filter((input) => input.archivedAt !== null)
   return (
     <DataTable
-      striped
       attributes={{
         table: { 'aria-label': t(($) => $.settings.eventSources.connections) },
       }}

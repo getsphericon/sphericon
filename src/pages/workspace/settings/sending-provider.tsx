@@ -226,7 +226,6 @@ function AccountsTable({
     })
   return (
     <DataTable
-      striped
       data={group.accounts}
       getRowId={({ connection }) => connection.id}
       rowClick={{ link }}
@@ -379,7 +378,6 @@ function BuiltInSenders({
         </ButtonLink>
       </Group>
       <DataTable
-        striped
         data={senders}
         getRowId={(sender) => sender.id}
         rowClick="none"

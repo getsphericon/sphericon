@@ -96,7 +96,7 @@ function EditorContent() {
         />
       ) : (
         <>
-          <PageHeader title={form.name} />
+          <PageHeader title={t(($) => $.actions.editNamed, { name: form.name })} />
           <Alert color="red">{t(($) => $.onsiteForms.uneditable)}</Alert>
         </>
       )}
@@ -200,7 +200,7 @@ function DraftEditor({
           }
           return (
             <>
-              <PageHeader title={form.name} kind={kind}>
+              <PageHeader title={t(($) => $.actions.editNamed, { name: form.name })} kind={kind}>
                 <FormPublication
                   form={form}
                   workspaceId={workspaceId}

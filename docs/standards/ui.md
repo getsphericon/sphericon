@@ -82,8 +82,9 @@ tables and controls use the width their layout provides.
   under it, so a second title never sits right under the page's with the Add beside it instead of
   beside the page's name. The sections after it (Confirmed opt-in) keep their `order={2}` headers.
   A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={2}` header, with its Add when it has one.
-- Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
-  between them.
+- Several header controls beside one name are separate buttons with a gap of `xs`, as Cloudscape
+  spaces a header's actions. A `Button.Group` joins only a button and the chevron that opens more of
+  it (`AddSplitButton`; Edit and its `ResourceActionsChevron`).
 - **A button has one of three looks**, after Cloudscape's primary, normal and link buttons, and the
   look says its rank, not its topic:
   - filled, Mantine's default: the one action the page or the modal is for ("at most one filled
@@ -94,12 +95,14 @@ tables and controls use the width their layout provides.
     Its size is Mantine's `sm`, or `compact-sm` where it stands in a line of text, a table's cell or
     over an editor. Another variant, size or a color on a button is an ast-grep finding
     (`button-has-one-of-three-looks`).
-- A header control is a `variant="default"` button with the action's icon at the left of its label.
-  A standalone menu button shows its label followed by a chevron. A menu grouped with a visible
+- A header control is its label alone, with no icon: Cloudscape puts an icon beside a button's text
+  only when the text is ambiguous. A standalone menu button shows its label followed by a chevron. A menu grouped with a visible
   primary action can use the chevron alone.
 - A control's label says what its click does, in words a reader needs no context for: "Add
   contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
-- **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
+- **A collection** has one header control, the one that adds to it: "Add <what>". It is the page's
+  filled button, as Cloudscape makes a table's Create the primary one; a section's, and one in a
+  table's toolbar, passes `variant="default"`. One way of
   adding is an `AddButtonLink` to its `/new` path, a modal over the list or a create page (ADR 0348;
   `AddButton` is for an Add with no form to link to, a passkey). Other ways besides
   it (from a file) make it an `AddSplitButton`: its main part adds one record like every other
@@ -121,12 +124,12 @@ tables and controls use the width their layout provides.
   page only for a state of the whole Workspace (ADR 0275); a note about one control is an `InlineHint` under
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
-  state, then one `Button.Group` of Revert (while a draft is pending), Edit
-  (`EditLink`, a pencil) and its menu. When the menu is the only header action, it is a `ResourceActionsMenu`, whose
+  state, then Revert (while a draft is pending), then Edit (`EditLink`) and its menu as one split
+  button. When the menu is the only header action, it is a `ResourceActionsMenu`, whose
   button shows the resource-specific label ("Message actions"). Beside Edit or Preview, it is a
   `ResourceActionsChevron`, a compact chevron with the resource-specific label in its tooltip and accessible name. When the
   title and controls need more than one line, the controls wrap below the title with their labels
-  visible. `DraftControls` draws Publish and Revert and takes the rest of the group as its children.
+  visible. `DraftControls` draws Publish and Revert and takes Edit and its menu as its children.
   The menu holds what is rare (an export of the resource's data, Archive and Restore), a stop
   that asks first (Deactivate of a Rule or an Automation: Publish makes it act again, and brings back no
   Enrollment of an Automation that Deactivate ended) and every
@@ -143,8 +146,8 @@ tables and controls use the width their layout provides.
   boxes one capital high, `1cap`, so no pixel offset). The kind comes from `useResourceKind`
   (`src/components/resourceKind.tsx`), whose icon is the one the navigation shows for the type
   (`resourceIcons`); a type with sub-kinds says the sub-kind instead (a Broadcast its Channel, a
-  sign-up item its kind). An edit page's title is the resource's name too, not "Edit <type>", so
-  the header reads the same on the page and its edit. The title stays where a list's title is, so
+  sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page
+  edit has it. The title stays where a list's title is, so
   it does not move from a list to one of its rows, as a line over or under it would make it. A list
   page has no kind: its title names the section.
 - **The status line.** A resource with a status shows it on the line under the header of every
@@ -161,20 +164,20 @@ tables and controls use the width their layout provides.
   archived Segment, a deleted sign-up item) leads the line then; otherwise the line starts with
   what follows it. A console Workspace's line is its state and when it was created.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
-  the right of its title (`ViewLink`, an eye) when the resource has one, and no action. Every action of the editor is in one row at the end of the
+  the right of its title (`ViewLink`) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out
   (a test send, a Rule's try on an event) at the left; Cancel, Save and the operation that delivers
   the saved content (Schedule, Send now) at the right, the last one filled. A header control moves
   the person elsewhere; what changes or delivers the resource is done where its form ends.
 - **A resource with a draft** (ADR 0065) keeps Publish and Revert in the header on its edit page
-  too, where its own page has them: Publish, then one `Button.Group` of Revert and `ViewLink` in the
+  too, where its own page has them: Publish, then Revert and `ViewLink` in the
   place of Edit, so Publish is in one place wherever the resource is open. Cancel and Save stay at
   the end of the form. Not from Cloudscape, which has no drafts: its Page edit puts the form's
   buttons under the form, and the editors that publish a draft (WordPress, Contentful, Webflow)
   keep Publish at the top right.
 - A page has at most one filled button, the action of its state: Publish on a resource's page and
   on its edit page; at the end of an editor the operation that delivers the content, or Save when
-  it has none. Every other header control is `variant="default"`. A list page has none.
+  it has none; on a list page the collection's Add. Every other header control is `variant="default"`.
 - No Back button or link in a page header: the navigation shows where the page belongs, and the
   browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
@@ -252,8 +255,9 @@ page writes nothing for it.
   when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
   (Mantine `description`); the error says which requirement failed. The description sits under the
-  input, above the error (the theme's `inputWrapperOrder`), so fields side by side keep their inputs
-  on one line whether they have a description or not.
+  input, above the error (the theme's `inputWrapperOrder`). A departure from Mantine and Cloudscape,
+  which put it over the input: under it, fields side by side keep their inputs on one line whether
+  they have a description or not, and a label stays next to its input.
 - Fields side by side are a `Group align="flex-start"` (or a `SimpleGrid`), never `flex-end`: the
   labels line up, and an error or description under one field moves no other. A button that acts
   on one input or removes it (Send beside an address, Remove at the end of a row) goes in that
@@ -389,7 +393,7 @@ ends over a span: the confirmation shows both, in the User's zone, as the server
   Linear or Stripe, while the link keeps the keyboard and the new tab. A list selects rows only
   where it has an action on the selection (a bulk action at the table): then each row gets the
   grid's checkbox, which selects, and a click elsewhere on the row still opens it. Numbers are
-  right-aligned. Rows are striped.
+  right-aligned.
 - A collection's header holds its add control, which covers creation and import ("Page header");
   a row's actions are in its `RowActionsMenu`, the last column, right-aligned. Order: view, edit,
   other, delete, create. A row offers the same state actions as the resource's page (Publish where
