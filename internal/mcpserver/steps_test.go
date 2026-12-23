@@ -65,24 +65,15 @@ func TestMCPReadsAnAutomationVersionBackAsItsStepsInOrder(t *testing.T) {
 	assert.Equal(t, "welcomed", path.Steps[2]["tag"])
 }
 
-// The tool that writes an Automation carries the Step union in `$defs`: its path's Steps refer to
-// the union, whose discriminator maps every kind to its closed model, and every reference
-// resolves.
+// tool_schema answers the Step union for the tool that writes an Automation: its path's Steps refer to
+// the union, which holds the closed model of every kind, and every reference resolves.
 func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite))
-	tools := listedTools(t, s)
-	require.Contains(t, tools, "automations_create")
-	raw, err := json.Marshal(tools["automations_create"].InputSchema)
-	require.NoError(t, err)
-	var schema struct {
-		Properties map[string]map[string]any `json:"properties"`
-		Defs       map[string]map[string]any `json:"$defs"`
-	}
-	require.NoError(t, json.Unmarshal(raw, &schema))
+	raw, schema := schemaOf(t, s, "automations_create")
 
 	steps := schema.Defs["AutomationPathInput"]["properties"].(map[string]any)["steps"].(map[string]any)
-	mapping := schema.Defs["AutomationStepInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
+	mapping := variants(t, schema.Defs, "AutomationStepInput", "type")
 
 	assert.Equal(t, "#/$defs/AutomationPathInput", refOf(schema.Properties["steps"]))
 	assert.Equal(t, "#/$defs/AutomationStepInput", steps["items"].(map[string]any)["$ref"])
@@ -101,8 +92,8 @@ func TestMCPToolCarriesTheStepUnionInDefs(t *testing.T) {
 	assert.Equal(t, "#/$defs/SetFieldStepInput", mapping["set_field"])
 	assert.Equal(t, "#/$defs/NotifyStepInput", mapping["notify"])
 	assert.Equal(t, "#/$defs/RecordOptOutStepInput", mapping["record_opt_out"])
-	until := schema.Defs["WaitUntilMomentInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
-	assert.Equal(t, map[string]any{"time_of_day": "#/$defs/WaitUntilTimeOfDayInput", "date": "#/$defs/WaitUntilDateInput"}, until, "a Wait until's moment is a union of its own, by form")
+	until := variants(t, schema.Defs, "WaitUntilMomentInput", "form")
+	assert.Equal(t, map[string]string{"time_of_day": "#/$defs/WaitUntilTimeOfDayInput", "date": "#/$defs/WaitUntilDateInput"}, until, "a Wait until's moment is a union of its own, by form")
 	assert.Contains(t, schema.Defs, "ListTestInput", "a Trigger's filter tests a list property")
 	assert.Contains(t, schema.Defs, "ElementFilterNodeInput")
 	assert.Empty(t, unresolvedRefs(raw, schema.Defs))

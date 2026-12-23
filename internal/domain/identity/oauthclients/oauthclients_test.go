@@ -243,5 +243,5 @@ func johnInAcme(t *testing.T, env *testhelper.TestEnv) admission.Request {
 // admits the User over the test's database.
 func newModule(env *testhelper.TestEnv, client *ent.Client) *oauthclients.Module {
 	admit := testhelper.Module[*admission.Module](env)
-	return oauthclients.New(client, oauthclients.NewFetcher(webhook.Allowlist{}), admit, time.Now)
+	return oauthclients.New(client, oauthclients.NewFetcher(webhook.Allowlist{}), admit, "https://app.test", time.Now)
 }

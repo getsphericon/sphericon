@@ -132,16 +132,40 @@ func toolNames(got map[string]*mcp.Tool) []string {
 	return names
 }
 
+// A token lists the tools it may call and no other (ADR 0016): with contacts:read alone, the reads of
+// Contacts and the reads that need no scope.
+func TestMCPListsTheToolsTheTokenMayCall(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	reader := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)))
+
+	assert.ElementsMatch(t, []string{
+		"confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "destination_lookups_create",
+		"engagement_tracking_get", "engagement_tracking_list", "suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact",
+		"unsubscribes_get", "unsubscribes_list",
+		"me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
+	}, toolNames(reader))
+}
+
 func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// The send scopes alone do not list them: mcp:send is the second lock.
 	apiOnly := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEmailsSend, apitokens.ScopeBroadcastsSend)))
-	assert.ElementsMatch(t, authoringTools, toolNames(apiOnly))
+	apiOnlySends := lo.Intersect(toolNames(apiOnly), sendTools)
+	assert.Empty(t, apiOnlySends)
 
-	// mcp:send alone lists them too (the /api scope still gates the call).
-	withSend := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend)))
-	assert.ElementsMatch(t, append(slices.Clone(authoringTools), sendTools...), toolNames(withSend))
+	// mcp:send alone lists none either: the /api scope is the first.
+	lockOnly := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend)))
+	lockOnlySends := lo.Intersect(toolNames(lockOnly), sendTools)
+	assert.Empty(t, lockOnlySends)
+
+	both := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend, apitokens.ScopeBroadcastsSend)))
+	bothSends := lo.Intersect(toolNames(both), sendTools)
+	assert.ElementsMatch(t, []string{
+		"email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule",
+		"telegram_broadcasts_schedule", "telegram_broadcasts_unschedule",
+	}, bothSends)
 }
 
 // The refusal of marketing email armed without a postal address reaches an agent over MCP with
@@ -335,7 +359,7 @@ func TestMCPShowsAnSMSContentHoldAndCancelsItButCannotContinueIt(t *testing.T) {
 // agent should not be handed.
 func TestMCPKeyRotationIsHidden(t *testing.T) {
 	env := testhelper.Setup(t)
-	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeIntegrationsRead)))
+	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...)))
 
 	for _, name := range toolNames(got) {
 		assert.NotContains(t, name, "integration_key_rotations")
@@ -353,21 +377,23 @@ func TestMCPWebhookSecretRotationIsHidden(t *testing.T) {
 	}
 }
 
-// Sending a kept Webhook delivery again is a tool of an agent, and the webhooks:write scope of /api
-// decides whether its call goes through (ADR 0345).
+// Sending a kept Webhook delivery again is a tool of an agent with the webhooks:write scope (ADR 0345):
+// a token without it is not shown the tool, and /api refuses its direct call.
 func TestMCPWebhookRedeliveryNeedsTheWriteScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	args := map[string]any{"webhookId": testhelper.ID(fixtures.WebhookCodebasicsID), "deliveryId": "msg_1"}
 
 	reader := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksRead))
-	listed := toolNames(listedTools(t, reader))
-	assert.Contains(t, listed, "webhook_redeliveries_create")
+	readers := listedTools(t, reader)
+	assert.NotContains(t, readers, "webhook_redeliveries_create")
 	refused := call(t, reader, "webhook_redeliveries_create", args)
 	require.True(t, refused.IsError)
 	assert.Contains(t, refused.Text, "HTTP 403 Forbidden")
 	assert.Contains(t, refused.Text, "webhooks:write")
 
 	writer := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeWebhooksWrite))
+	writers := listedTools(t, writer)
+	assert.Contains(t, writers, "webhook_redeliveries_create")
 	accepted := call(t, writer, "webhook_redeliveries_create", args)
 	require.False(t, accepted.IsError, accepted.Text)
 }
@@ -386,11 +412,10 @@ func TestMCPCapturedMessagesHideDeleteAll(t *testing.T) {
 
 func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
-	s := env.MCPClient(t, bearer)
-	got := listedTools(t, s)
+	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...)))
 	names := toolNames(got)
-	wantNames := slices.Concat(authoringTools, sendTools)
+	// tool_schema is the one tool that is no operation: it answers the schemas the list leaves out.
+	wantNames := slices.Concat(authoringTools, sendTools, []string{"tool_schema"})
 	assert.ElementsMatch(t, wantNames, names)
 
 	for _, group := range []struct {
@@ -416,14 +441,11 @@ func TestMCPToolsAreTheContractMinusHiddenOperations(t *testing.T) {
 }
 
 // The Audit log is not an agent capability (ADR 0016, ADR 0022): even a token that
-// carries audit:read gets no tool for it.
+// carries audit:read gets no tool for it, and lists the reads that need no scope alone.
 func TestMCPDoesNotExposeTheAuditLog(t *testing.T) {
 	env := testhelper.Setup(t)
 	got := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAuditRead)))
-	for name := range got {
-		assert.NotContains(t, name, "audit")
-	}
-	assert.ElementsMatch(t, authoringTools, toolNames(got))
+	assert.ElementsMatch(t, []string{"me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules"}, toolNames(got))
 }
 
 func TestMCPToolCallReturnsTheAPIResult(t *testing.T) {
@@ -783,8 +805,7 @@ func TestMCPCallsAreIsolatedToTheTokensWorkspace(t *testing.T) {
 // agent has no one to hand it to, so even a token with every scope lists no tool for it.
 func TestMCPHasNoToolForThePreferenceLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	bearer := env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeMcpSend)
-	for name := range listedTools(t, env.MCPClient(t, bearer)) {
+	for name := range listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...))) {
 		assert.NotContains(t, name, "preference", "no tool makes a link to a Preference page")
 	}
 }
@@ -795,7 +816,7 @@ func TestMCPConsentOnlyNarrows(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsWrite, apitokens.ScopeSuppressionsWrite))
 
-	list, err := s.ListTools(t.Context(), nil)
+	list, err := env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...)).ListTools(t.Context(), nil)
 	require.NoError(t, err)
 	for _, tool := range list.Tools {
 		assert.NotContains(t, strings.ToLower(tool.Name), "resubscribe")

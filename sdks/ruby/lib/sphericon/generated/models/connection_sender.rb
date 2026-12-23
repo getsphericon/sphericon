@@ -23,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+        # An id: a decimal string
         def id
           @backing_store.get("id")
         end
@@ -32,7 +32,7 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
-        # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+        # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
         def name
           @backing_store.get("name")
         end

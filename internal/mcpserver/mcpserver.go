@@ -23,6 +23,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -37,6 +38,10 @@ import (
 const instructions = "Sphericon marketing automation. Tools mirror the Sphericon external API and act on " +
 	"the workspace of the Bearer API token used to connect; results and errors are the API's." + untrustedInstructions
 
+// listTTL is how long a client may keep the lists of tools and prompts. They change with a release, and
+// the tools also with the token's scopes and its User's Role.
+const listTTL = time.Minute
+
 // Authenticator validates a Bearer API token whatever it is used for (the external API's security
 // handler). A tool call meets its operation's scopes when it is dispatched to /api.
 type Authenticator interface {
@@ -46,35 +51,40 @@ type Authenticator interface {
 var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
 
 // New builds the /mcp http.Handler: Streamable HTTP, stateless, one tool per
-// operation of the projection. api is the external API handler serving under
+// operation of the projection and tool_schema. api is the external API handler serving under
 // /api; auth validates the connecting Bearer token.
 //
 // A non-empty resourceMetadataURL is the RFC 9728 protected resource metadata URL that the
 // WWW-Authenticate header of 401 responses advertises to OAuth clients (claude.ai connectors, MCP
 // authorization spec).
 func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetadataURL string) (http.Handler, error) {
-	ops := tools.ops
 	books, err := shippedPrompts()
 	if err != nil {
 		return nil, fmt.Errorf("load prompts: %w", err)
 	}
-	sendTools := map[string]bool{}
-	for _, op := range ops {
-		if op.effect == effectSend {
-			sendTools[op.tool.Name] = true
-		}
-	}
 	// The server is built at the first request: adding a tool encodes its whole input schema
 	// (go-sdk), a cost an Instance pays once and one that serves no MCP request needs never pay.
 	server := sync.OnceValue(func() *mcp.Server {
-		srv := mcp.NewServer(&mcp.Implementation{Name: "sphericon", Version: "1"}, &mcp.ServerOptions{Instructions: instructions})
-		for _, op := range ops {
+		srv := mcp.NewServer(&mcp.Implementation{Name: "sphericon", Version: "1"}, &mcp.ServerOptions{
+			Instructions: instructions,
+			// The defaults promise log messages and notifications of a changed list, which a stateless
+			// server that answers JSON never sends.
+			Capabilities: &mcp.ServerCapabilities{Tools: &mcp.ToolCapabilities{}, Prompts: &mcp.PromptCapabilities{}},
+			// The lists answer what the connecting token may see: a shared cache must not serve one token's
+			// to another.
+			SetCacheable: func(_ context.Context, _ mcp.Request, c *mcp.Cacheable) {
+				c.CacheScope = "private"
+				c.TTLMs = int(listTTL.Milliseconds())
+			},
+		})
+		for _, op := range tools.ops {
 			srv.AddTool(op.tool, op.handler(api))
 		}
+		srv.AddTool(schemaTool(), tools.readSchema)
 		for _, book := range books {
 			srv.AddPrompt(book.prompt(), book.handler)
 		}
-		srv.AddReceivingMiddleware(sendLock(sendTools))
+		srv.AddReceivingMiddleware(tools.access())
 		return srv
 	})
 	streamable := mcp.NewStreamableHTTPHandler(
@@ -84,30 +94,50 @@ func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetada
 	return requireToken(auth, resourceMetadataURL, streamable), nil
 }
 
-// sendLock hides send-class tools from tools/list and refuses a direct call to
-// them unless the connecting token carries mcp:send.
-func sendLock(sendTools map[string]bool) mcp.Middleware {
+// access lists to the connecting token the tools it may call and no other, and refuses a direct call
+// to a send-class tool unless the token carries mcp:send. A direct call to any other tool the token
+// may not call is refused by /api, which says what is missing.
+func (p *Projection) access() mcp.Middleware {
+	ops := make(map[string]*operation, len(p.ops))
+	for _, op := range p.ops {
+		ops[op.tool.Name] = op
+	}
 	return func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(ctx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			switch method {
 			case "tools/list":
 				res, err := next(ctx, method, req)
 				list, ok := res.(*mcp.ListToolsResult)
-				if err != nil || !ok || canSend(ctx) {
+				if err != nil || !ok {
 					return res, err
 				}
 				kept := *list
-				kept.Tools = slices.DeleteFunc(slices.Clone(list.Tools), func(t *mcp.Tool) bool { return sendTools[t.Name] })
+				kept.Tools = slices.DeleteFunc(slices.Clone(list.Tools), func(t *mcp.Tool) bool {
+					if t.Name == toolSchemaName {
+						return len(p.onDemand(ctx)) == 0
+					}
+					return !ops[t.Name].openTo(ctx)
+				})
 				return &kept, nil
 			case "tools/call":
-				if params, ok := req.GetParams().(*mcp.CallToolParamsRaw); ok && sendTools[params.Name] &&
-					!canSend(ctx) {
+				if params, ok := req.GetParams().(*mcp.CallToolParamsRaw); ok && ops[params.Name].locked(ctx) {
 					return toolError("refused: " + params.Name + " is a send-class tool and needs the " + string(apitokens.ScopeMcpSend) + " scope on the API token"), nil
 				}
 			}
 			return next(ctx, method, req)
 		}
 	}
+}
+
+// openTo reports whether the connecting token may call the operation.
+func (op *operation) openTo(ctx context.Context) bool {
+	return !op.locked(ctx) && apiauth.RequireAccess(ctx, op.scopes, op.permissions) == nil
+}
+
+// locked reports whether the operation is send-class and the connecting token lacks mcp:send. A name
+// that is no tool has no operation and is left to the SDK to refuse.
+func (op *operation) locked(ctx context.Context) bool {
+	return op != nil && op.effect == effectSend && !canSend(ctx)
 }
 
 // canSend reports whether the connecting token, which requireToken authenticated, carries mcp:send.

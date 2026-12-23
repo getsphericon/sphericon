@@ -51,7 +51,7 @@ class AttributeLeaf implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the attribute property value. The attribute tested
+     * Gets the attribute property value. The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).
      * @return ContactAttribute|null
     */
     public function getAttribute(): ?ContactAttribute {
@@ -127,7 +127,7 @@ class AttributeLeaf implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the attribute property value. The attribute tested
+     * Sets the attribute property value. The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).
      * @param ContactAttribute|null $value Value to set for the attribute property.
     */
     public function setAttribute(?ContactAttribute $value): void {

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -179,6 +180,11 @@ func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	added, err := env.Unscoped.Suppression.Query().Where(suppression.Destination("bounded@example.com")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, added, "the refused call suppressed nothing")
+	listed, err := env.MCPClient(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret)).ListTools(t.Context(), nil)
+	require.NoError(t, err)
+	names := lo.Map(listed.Tools, func(tool *mcp.Tool, _ int) string { return tool.Name })
+	assert.NotContains(t, names, "contact_data_exports_create", "/mcp shows no tool the Role refuses")
+	assert.NotContains(t, names, "suppressions_create")
 }
 
 // assertMelsAgentConnectionEnded checks that Mel's Agent connection is over: its access token is refused on

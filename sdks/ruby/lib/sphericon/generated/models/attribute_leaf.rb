@@ -20,7 +20,7 @@ module Sphericon
           @backing_store.set("AdditionalData", value)
         end
 
-        # The attribute tested
+        # The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).
         def attribute
           @backing_store.get("attribute")
         end

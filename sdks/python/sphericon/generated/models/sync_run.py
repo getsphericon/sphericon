@@ -26,7 +26,7 @@ class SyncRun(AdditionalDataHolder, BackedModel, Parsable):
     error: Optional[SyncRunError] = None
     # Left out while the run goes on.
     finished_at: Optional[datetime.datetime] = None
-    # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+    # An id: a decimal string
     id: Optional[str] = None
     # What started a Sync run: a Member's import, or the schedule's reconciliation.
     kind: Optional[SyncRunKind] = None

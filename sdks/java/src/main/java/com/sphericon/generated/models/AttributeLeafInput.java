@@ -36,7 +36,7 @@ public class AttributeLeafInput implements BackedModel, Parsable {
         return new AttributeLeafInput();
     }
     /**
-     * Gets the attribute property value. The attribute tested
+     * Gets the attribute property value. The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).
      * @return a {@link ContactAttribute}
      */
     @jakarta.annotation.Nullable
@@ -90,7 +90,7 @@ public class AttributeLeafInput implements BackedModel, Parsable {
         writer.writeObjectValue("test", this.getTest());
     }
     /**
-     * Sets the attribute property value. The attribute tested
+     * Sets the attribute property value. The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).
      * @param value Value to set for the attribute property.
      */
     public void setAttribute(@jakarta.annotation.Nullable final ContactAttribute value) {

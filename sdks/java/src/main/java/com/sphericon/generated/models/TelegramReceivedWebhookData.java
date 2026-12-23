@@ -61,7 +61,7 @@ public class TelegramReceivedWebhookData implements AdditionalDataHolder, Backed
         return this.backingStore;
     }
     /**
-     * Gets the contactId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Gets the contactId property value. An id: a decimal string
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -90,7 +90,7 @@ public class TelegramReceivedWebhookData implements AdditionalDataHolder, Backed
         return deserializerMap;
     }
     /**
-     * Gets the integrationId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Gets the integrationId property value. An id: a decimal string
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -133,7 +133,7 @@ public class TelegramReceivedWebhookData implements AdditionalDataHolder, Backed
         this.backingStore = value;
     }
     /**
-     * Sets the contactId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Sets the contactId property value. An id: a decimal string
      * @param value Value to set for the contactId property.
      */
     public void setContactId(@jakarta.annotation.Nullable final String value) {
@@ -147,7 +147,7 @@ public class TelegramReceivedWebhookData implements AdditionalDataHolder, Backed
         this.backingStore.set("email", value);
     }
     /**
-     * Sets the integrationId property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Sets the integrationId property value. An id: a decimal string
      * @param value Value to set for the integrationId property.
      */
     public void setIntegrationId(@jakarta.annotation.Nullable final String value) {

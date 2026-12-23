@@ -153,6 +153,26 @@ func RequireTokenScopes(ctx context.Context, required ...apitokens.Scope) error 
 	return memberships.MayGrant(auth.Membership.Role, lo.Map(required, func(s apitokens.Scope, _ int) string { return string(s) }))
 }
 
+// RequireAccess is nil when the authenticated token may call an operation the contract declares scopes
+// and permissions for (ADR 0061): it carries each scope, and the User of an Agent connection or a
+// Personal token holds, in their current Role, the Permission each scope needs and each of
+// permissions. /api refuses a call by it and /mcp lists a tool by it.
+func RequireAccess(ctx context.Context, scopes []apitokens.Scope, permissions []memberships.Permission) error {
+	if err := RequireTokenScopes(ctx, scopes...); err != nil {
+		return err
+	}
+	token := GetTokenAuth(ctx)
+	if token.Membership == nil {
+		return nil
+	}
+	for _, p := range permissions {
+		if err := memberships.Require(token.Membership.Role, p); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // ErrScopeRequired refuses a valid API token an operation it lacks a scope of (403), with the
 // missing scopes as its detail.
 var ErrScopeRequired = validation.Denied("auth: the API token lacks a scope this operation needs", i18n.ErrorsTokenScopeRequired)

@@ -22,7 +22,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+        # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
         def name
           @backing_store.get("name")
         end

@@ -21,7 +21,7 @@ class AttentionObject(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The Channel the Broadcast sends on.
     channel: Optional[BroadcastChannel] = None
-    # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+    # An id: a decimal string
     id: Optional[str] = None
     # The affected input's stable id.
     input_id: Optional[str] = None

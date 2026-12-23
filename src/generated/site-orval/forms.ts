@@ -87,7 +87,7 @@ export const NameMax = 100;
 
 
 
-export const Name = zod.string().max(NameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).');
+export const Name = zod.string().max(NameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)');
 
 export type Name = zod.input<typeof Name>;
 export type NameOutput = zod.output<typeof Name>;
@@ -193,7 +193,7 @@ export type AttributeTestOutput = zod.output<typeof AttributeTest>;
 
 export const AttributeLeaf = zod.object({
   "kind": zod.enum(['attribute']),
-  "attribute": ContactAttribute.describe('The attribute tested'),
+  "attribute": ContactAttribute.describe('The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a\n`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`\nas an E.164 number (`+4930123456`).'),
   "test": AttributeTest.describe('What it asks of the attribute')
 }).describe('A test of a Contact\'s text attribute');
 
@@ -224,7 +224,7 @@ export type AttributeTestInputOutput = zod.output<typeof AttributeTestInput>;
 
 export const AttributeLeafInput = zod.object({
   "kind": zod.enum(['attribute']),
-  "attribute": ContactAttribute.describe('The attribute tested'),
+  "attribute": ContactAttribute.describe('The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a\n`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`\nas an E.164 number (`+4930123456`).'),
   "test": AttributeTestInput.describe('What it asks of the attribute')
 }).describe('A test of a Contact\'s text attribute');
 
@@ -279,7 +279,7 @@ export type AuditCredentialOutput = zod.output<typeof AuditCredential>;
 export const EntityIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
 
 
-export const EntityId = zod.string().regex(EntityIdRegExp).describe('A primary key, written as a decimal string so JavaScript never rounds it. The pattern\nsays what a key is: positive and written without leading zeros, and eighteen digits is the\nmost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is\nrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid\nid without trying it.');
+export const EntityId = zod.string().regex(EntityIdRegExp).describe('An id: a decimal string');
 
 export type EntityId = zod.input<typeof EntityId>;
 export type EntityIdOutput = zod.output<typeof EntityId>;
@@ -3875,7 +3875,7 @@ export const connectionSenderNameMax = 100;
 
 export const ConnectionSender = zod.object({
   "id": EntityId,
-  "name": zod.string().max(connectionSenderNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).')
+  "name": zod.string().max(connectionSenderNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)')
 }).describe('A sending route that still depends on the Connection.');
 
 export type ConnectionSender = zod.input<typeof ConnectionSender>;
@@ -3969,7 +3969,7 @@ export const connectionDetailsNameMax = 100;
 
 export const ConnectionDetails = zod.object({
   "id": EntityId,
-  "name": zod.string().max(connectionDetailsNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).'),
+  "name": zod.string().max(connectionDetailsNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)'),
   "providerId": zod.string().describe('The stable Provider identifier.'),
   "settingsVersion": zod.int().describe('The version of the stored account settings.'),
   "paused": zod.boolean().describe('Whether this Connection suspends every attached use.'),
@@ -4033,7 +4033,7 @@ export const connectionResourceNameMax = 100;
 
 export const ConnectionResource = zod.object({
   "id": EntityId,
-  "name": zod.string().max(connectionResourceNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).'),
+  "name": zod.string().max(connectionResourceNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)'),
   "providerId": zod.string().describe('The stable Provider identifier.'),
   "settingsVersion": zod.int().describe('The version of the stored account settings.'),
   "paused": zod.boolean().describe('Whether this Connection suspends every attached use.'),
@@ -9103,7 +9103,7 @@ export const siteCreateTopicInputNameMax = 100;
 
 
 export const SiteCreateTopicInput = zod.object({
-  "name": zod.string().min(siteCreateTopicInputNameMin).max(siteCreateTopicInputNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).')
+  "name": zod.string().min(siteCreateTopicInputNameMin).max(siteCreateTopicInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)')
 }).describe('Editable values for creating a Topic in the console.');
 
 export type SiteCreateTopicInput = zod.input<typeof SiteCreateTopicInput>;
@@ -12215,7 +12215,7 @@ export const siteUpdateTopicInputNameMax = 100;
 
 
 export const SiteUpdateTopicInput = zod.object({
-  "name": zod.string().min(siteUpdateTopicInputNameMin).max(siteUpdateTopicInputNameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).')
+  "name": zod.string().min(siteUpdateTopicInputNameMin).max(siteUpdateTopicInputNameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)')
 }).describe('Replacement editable values for renaming a Topic in the console.');
 
 export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;

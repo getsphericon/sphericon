@@ -88,16 +88,17 @@ func (s *Server) Mount(mux *http.ServeMux) {
 
 func (s *Server) authServerMetadata(w http.ResponseWriter, r *http.Request) {
 	meta := oauthex.AuthServerMeta{
-		Issuer:                            s.issuer.String(),
-		AuthorizationEndpoint:             authorizeEndpoint.Link().On(s.issuer),
-		TokenEndpoint:                     tokenEndpoint.Link().On(s.issuer),
-		RegistrationEndpoint:              registerEndpoint.Link().On(s.issuer),
-		ScopesSupported:                   oauthclients.SupportedScopes(),
-		ResponseTypesSupported:            []string{oauthclients.ResponseTypeCode},
-		GrantTypesSupported:               []string{oauthclients.GrantAuthorizationCode, grantRefreshToken},
-		TokenEndpointAuthMethodsSupported: []string{oauthclients.AuthMethodNone},
-		CodeChallengeMethodsSupported:     []string{oauthclients.PKCEMethodS256},
-		ClientIDMetadataDocumentSupported: true,
+		Issuer:                                     s.issuer.String(),
+		AuthorizationEndpoint:                      authorizeEndpoint.Link().On(s.issuer),
+		TokenEndpoint:                              tokenEndpoint.Link().On(s.issuer),
+		RegistrationEndpoint:                       registerEndpoint.Link().On(s.issuer),
+		ScopesSupported:                            oauthclients.SupportedScopes(),
+		ResponseTypesSupported:                     []string{oauthclients.ResponseTypeCode},
+		GrantTypesSupported:                        []string{oauthclients.GrantAuthorizationCode, grantRefreshToken},
+		TokenEndpointAuthMethodsSupported:          []string{oauthclients.AuthMethodNone},
+		CodeChallengeMethodsSupported:              []string{oauthclients.PKCEMethodS256},
+		ClientIDMetadataDocumentSupported:          true,
+		AuthorizationResponseIssParameterSupported: true,
 	}
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 	writeJSON(r.Context(), w, http.StatusOK, meta)
@@ -155,7 +156,7 @@ func (s *Server) authorize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if kind, msg := checkAuthorizeParams(q, s.resource); msg != "" {
-		target, err := oauthclients.RedirectWith(redirectURI, url.Values{"error": {string(kind)}, "error_description": {msg}}, q.Get("state"))
+		target, err := s.clients.RedirectWith(redirectURI, url.Values{"error": {string(kind)}, "error_description": {msg}}, q.Get("state"))
 		if err != nil {
 			writeOAuthError(r.Context(), w, http.StatusBadRequest, kind, msg)
 			return

@@ -71,7 +71,7 @@ class EnrollmentTimelineStep(AdditionalDataHolder, BackedModel, Parsable):
     skip_reason: Optional[StepSkipReason] = None
     # The id of a Step or a path: a UUID, kept by every version of the automation. A client mints itwhen it creates the Step or path and sends it back on every save; one sent without an id is givenone. Unique within a version, Steps and paths together.
     step_id: Optional[UUID] = None
-    # A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+    # An id: a decimal string
     target_automation_id: Optional[str] = None
     # Why a Wait until advanced immediately.
     went_on: Optional[WaitUntilWentOn] = None

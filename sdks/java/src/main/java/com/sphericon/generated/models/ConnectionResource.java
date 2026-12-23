@@ -140,7 +140,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("maxPerSecond");
     }
     /**
-     * Gets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+     * Gets the name property value. At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
@@ -282,7 +282,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         this.backingStore.set("maxPerSecond", value);
     }
     /**
-     * Sets the name property value. What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+     * Sets the name property value. At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
      * @param value Value to set for the name property.
      */
     public void setName(@jakarta.annotation.Nullable final String value) {

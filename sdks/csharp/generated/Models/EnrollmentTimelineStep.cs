@@ -208,7 +208,7 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<Guid?>("stepId"); }
             set { BackingStore?.Set("stepId", value); }
         }
-        /// <summary>A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.</summary>
+        /// <summary>An id: a decimal string</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? TargetAutomationId

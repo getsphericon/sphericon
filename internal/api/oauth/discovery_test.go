@@ -74,6 +74,7 @@ func TestDiscoveryDocuments(t *testing.T) {
 	assert.Equal(t, []any{"authorization_code", "refresh_token"}, as["grant_types_supported"])
 	assert.Equal(t, []any{"S256"}, as["code_challenge_methods_supported"])
 	assert.Equal(t, []any{"none"}, as["token_endpoint_auth_methods_supported"])
+	assert.Equal(t, true, as["authorization_response_iss_parameter_supported"])
 }
 
 func TestSplitHostDiscovery(t *testing.T) {

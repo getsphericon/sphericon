@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,35 +14,26 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A tool whose body takes a place's Condition carries the place's recursive tree in `$defs` (ADR
-// 0181): its group refers back to its own place, and every reference, a union's mapping included,
-// resolves there.
+// tool_schema answers a place's Condition for a tool whose body takes one: the place's recursive tree
+// in `$defs` (ADR 0181), whose group refers back to its own place, and every reference resolves there.
 func TestMCPToolCarriesThePlacesConditionInDefs(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeSegmentsWrite, apitokens.ScopeAutomationsWrite))
-	tools := listedTools(t, s)
 
 	for tool, place := range map[string]string{"segments_create": "SegmentCondition", "rules_create": "RuleCondition"} {
-		require.Contains(t, tools, tool)
-		raw, err := json.Marshal(tools[tool].InputSchema)
-		require.NoError(t, err)
-		var schema struct {
-			Properties map[string]map[string]any `json:"properties"`
-			Defs       map[string]map[string]any `json:"$defs"`
-		}
-		require.NoError(t, json.Unmarshal(raw, &schema))
+		raw, schema := schemaOf(t, s, tool)
 		entries := schema.Defs[place+"Input"]["properties"].(map[string]any)["entries"].(map[string]any)
-		mapping := schema.Defs[place+"NodeInput"]["discriminator"].(map[string]any)["mapping"].(map[string]any)
+		nodes := variants(t, schema.Defs, place+"NodeInput", "kind")
 		unresolved := unresolvedRefs(raw, schema.Defs)
 
 		assert.Equal(t, "#/$defs/"+place+"Input", refOf(schema.Properties["condition"]), tool)
 		assert.Equal(t, "#/$defs/"+place+"NodeInput", entries["items"].(map[string]any)["$ref"], tool)
-		assert.Equal(t, "#/$defs/"+place+"Input", mapping["group"], "%s: the group refers back to its own place", tool)
+		assert.Equal(t, "#/$defs/"+place+"Input", nodes["group"], "%s: the group refers back to its own place", tool)
 		assert.Empty(t, unresolved, tool)
 	}
-	segmentDefs := listedDefs(t, tools["segments_create"])
+	segmentDefs := schemaDefs(t, s, "segments_create")
 	assert.NotContains(t, segmentDefs, "RulePropertyLeafInput", "a Segment's tree holds no property test")
-	ruleDefs := listedDefs(t, tools["rules_create"])
+	ruleDefs := schemaDefs(t, s, "rules_create")
 	assert.Contains(t, ruleDefs, "RulePropertyLeafInput")
 	assert.Contains(t, segmentDefs, "EngagementTrackingLeafInput", "a Segment tests the tracking consent")
 	assert.Contains(t, ruleDefs, "EngagementTrackingLeafInput", "a Rule tests the tracking consent")
@@ -76,50 +68,68 @@ func refOf(property map[string]any) any {
 	return property["$ref"]
 }
 
-// listedDefs is the names of the `$defs` of a tool's input schema.
-func listedDefs(t *testing.T, tool *mcp.Tool) []string {
+// schemaOf is the schema tool_schema answers for a tool, as text and as these tests read it.
+func schemaOf(t *testing.T, s *mcp.ClientSession, tool string) (raw []byte, schema toolInput) {
 	t.Helper()
-	raw, err := json.Marshal(tool.InputSchema)
-	require.NoError(t, err)
-	var schema struct {
-		Defs map[string]any `json:"$defs"`
-	}
+	res := call(t, s, "tool_schema", map[string]any{"tool": tool})
+	require.False(t, res.IsError, res.Text)
+	raw = []byte(res.Text)
 	require.NoError(t, json.Unmarshal(raw, &schema))
-	names := make([]string, 0, len(schema.Defs))
-	for name := range schema.Defs {
-		names = append(names, name)
-	}
-	return names
+	return raw, schema
 }
 
-// unresolvedRefs is every `$ref` and discriminator mapping target of a schema document that is not
-// a ref to one of defs.
+// schemaDefs is the names of the `$defs` of the schema tool_schema answers for a tool.
+func schemaDefs(t *testing.T, s *mcp.ClientSession, tool string) []string {
+	t.Helper()
+	_, schema := schemaOf(t, s, tool)
+	return lo.Keys(schema.Defs)
+}
+
+// variants is the ref of each member of a union among defs, by the value its field key takes.
+func variants(t *testing.T, defs map[string]map[string]any, union, key string) map[string]string {
+	t.Helper()
+	members, _ := defs[union]["oneOf"].([]any)
+	require.NotEmpty(t, members, "%s is a union", union)
+	out := map[string]string{}
+	for _, member := range members {
+		ref, _ := member.(map[string]any)["$ref"].(string)
+		field := object(t, object(t, defs[strings.TrimPrefix(ref, "#/$defs/")], "properties"), key)
+		values, _ := field["enum"].([]any)
+		require.NotEmpty(t, values, "%s says its %s", ref, key)
+		for _, value := range values {
+			out[value.(string)] = ref
+		}
+	}
+	return out
+}
+
+// unresolvedRefs is every `$ref` of a schema document that is not a ref to one of defs.
 func unresolvedRefs(doc []byte, defs map[string]map[string]any) []string {
 	var v any
 	if json.Unmarshal(doc, &v) != nil {
 		return []string{"<not JSON>"}
 	}
 	var out []string
-	var walk func(n any, inMapping bool)
-	walk = func(n any, inMapping bool) {
+	var walk func(n any)
+	walk = func(n any) {
 		switch x := n.(type) {
 		case map[string]any:
 			for k, val := range x {
-				if ref, ok := val.(string); ok && (k == "$ref" || inMapping) {
+				if ref, ok := val.(string); ok && k == "$ref" {
 					name, local := strings.CutPrefix(ref, "#/$defs/")
 					if _, found := defs[name]; !local || !found {
 						out = append(out, ref)
 					}
 					continue
 				}
-				walk(val, k == "mapping")
+				walk(val)
 			}
 		case []any:
 			for _, val := range x {
-				walk(val, false)
+				walk(val)
 			}
 		}
 	}
-	walk(v, false)
+	walk(v)
 	return out
 }
