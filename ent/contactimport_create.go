@@ -171,20 +171,6 @@ func (_c *ContactImportCreate) SetNillableCheckpointRow(v *int) *ContactImportCr
 	return _c
 }
 
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (_c *ContactImportCreate) SetCheckpointChunk(v int) *ContactImportCreate {
-	_c.mutation.SetCheckpointChunk(v)
-	return _c
-}
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (_c *ContactImportCreate) SetNillableCheckpointChunk(v *int) *ContactImportCreate {
-	if v != nil {
-		_c.SetCheckpointChunk(*v)
-	}
-	return _c
-}
-
 // SetCheckpointOffset sets the "checkpoint_offset" field.
 func (_c *ContactImportCreate) SetCheckpointOffset(v int64) *ContactImportCreate {
 	_c.mutation.SetCheckpointOffset(v)
@@ -482,10 +468,6 @@ func (_c *ContactImportCreate) defaults() {
 		v := contactimport.DefaultCheckpointRow
 		_c.mutation.SetCheckpointRow(v)
 	}
-	if _, ok := _c.mutation.CheckpointChunk(); !ok {
-		v := contactimport.DefaultCheckpointChunk
-		_c.mutation.SetCheckpointChunk(v)
-	}
 	if _, ok := _c.mutation.CheckpointOffset(); !ok {
 		v := contactimport.DefaultCheckpointOffset
 		_c.mutation.SetCheckpointOffset(v)
@@ -578,9 +560,6 @@ func (_c *ContactImportCreate) check() error {
 	}
 	if _, ok := _c.mutation.CheckpointRow(); !ok {
 		return &ValidationError{Name: "checkpoint_row", err: errors.New(`ent: missing required field "ContactImport.checkpoint_row"`)}
-	}
-	if _, ok := _c.mutation.CheckpointChunk(); !ok {
-		return &ValidationError{Name: "checkpoint_chunk", err: errors.New(`ent: missing required field "ContactImport.checkpoint_chunk"`)}
 	}
 	if _, ok := _c.mutation.CheckpointOffset(); !ok {
 		return &ValidationError{Name: "checkpoint_offset", err: errors.New(`ent: missing required field "ContactImport.checkpoint_offset"`)}
@@ -698,10 +677,6 @@ func (_c *ContactImportCreate) createSpec() (*ContactImport, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.CheckpointRow(); ok {
 		_spec.SetField(contactimport.FieldCheckpointRow, field.TypeInt, value)
 		_node.CheckpointRow = value
-	}
-	if value, ok := _c.mutation.CheckpointChunk(); ok {
-		_spec.SetField(contactimport.FieldCheckpointChunk, field.TypeInt, value)
-		_node.CheckpointChunk = value
 	}
 	if value, ok := _c.mutation.CheckpointOffset(); ok {
 		_spec.SetField(contactimport.FieldCheckpointOffset, field.TypeInt64, value)

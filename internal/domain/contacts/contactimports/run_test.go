@@ -73,7 +73,6 @@ func TestARunReadsAFileOfSeveralChunksInBatches(t *testing.T) {
 	assert.Zero(t, done.ReportRows)
 	assert.Equal(t, rows, done.Import.CheckpointRow)
 	assert.Equal(t, uploaded.Import.Size, done.Import.CheckpointOffset)
-	assert.Equal(t, int(uploaded.Import.Size/contactimports.ChunkSize), done.Import.CheckpointChunk)
 	assert.Empty(t, chunks, "the file is deleted when the run ends")
 }
 

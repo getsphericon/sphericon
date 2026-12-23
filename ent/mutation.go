@@ -12250,23 +12250,6 @@ func (m *ContactImportMutation) OldCheckpointRow(ctx context.Context) (v int, er
 	return oldValue.CheckpointRow, nil
 }
 
-// OldCheckpointChunk returns the old "checkpoint_chunk" field's value of the ContactImport entity.
-// If the ContactImport object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactImportMutation) OldCheckpointChunk(ctx context.Context) (v int, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCheckpointChunk is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCheckpointChunk requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCheckpointChunk: %w", err)
-	}
-	return oldValue.CheckpointChunk, nil
-}
-
 // OldCheckpointOffset returns the old "checkpoint_offset" field's value of the ContactImport entity.
 // If the ContactImport object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -12540,8 +12523,6 @@ func (m *ContactImportMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldAsNewSignUps(ctx)
 	case contactimport.FieldCheckpointRow:
 		return m.OldCheckpointRow(ctx)
-	case contactimport.FieldCheckpointChunk:
-		return m.OldCheckpointChunk(ctx)
 	case contactimport.FieldCheckpointOffset:
 		return m.OldCheckpointOffset(ctx)
 	case contactimport.FieldCheckpointContactFloor:
@@ -33968,23 +33949,6 @@ func (m *SendingDomainEnvelopeMutation) OldMxPreference(ctx context.Context) (v 
 	return oldValue.MxPreference, nil
 }
 
-// OldSpfInclude returns the old "spf_include" field's value of the SendingDomainEnvelope entity.
-// If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *SendingDomainEnvelopeMutation) OldSpfInclude(ctx context.Context) (v *string, err error) {
-	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSpfInclude is only allowed on UpdateOne operations")
-	}
-	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSpfInclude requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSpfInclude: %w", err)
-	}
-	return oldValue.SpfInclude, nil
-}
-
 // OldRecommendedTxt returns the old "recommended_txt" field's value of the SendingDomainEnvelope entity.
 // If the SendingDomainEnvelope object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -34082,8 +34046,6 @@ func (m *SendingDomainEnvelopeMutation) OldField(ctx context.Context, name strin
 		return m.OldMxExchanger(ctx)
 	case sendingdomainenvelope.FieldMxPreference:
 		return m.OldMxPreference(ctx)
-	case sendingdomainenvelope.FieldSpfInclude:
-		return m.OldSpfInclude(ctx)
 	case sendingdomainenvelope.FieldRecommendedTxt:
 		return m.OldRecommendedTxt(ctx)
 	case sendingdomainenvelope.FieldMailFromMxStatus:

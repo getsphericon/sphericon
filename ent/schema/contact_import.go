@@ -72,10 +72,8 @@ func (ContactImport) Fields() []ent.Field {
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
 		// Where the run stands after its last batch: the next row to read below the header (0
-		// before the first), and the chunk and the offset in it where that row begins.
+		// before the first), and the byte offset in the file where that row begins.
 		field.Int("checkpoint_row").
-			Default(0),
-		field.Int("checkpoint_chunk").
 			Default(0),
 		field.Int64("checkpoint_offset").
 			Default(0),

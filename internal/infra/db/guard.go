@@ -34,6 +34,8 @@ type Major struct {
 var Majors = []Major{
 	// The floor is the last release before the third history collapse (ADR 0047).
 	{Major: 7, Floor: "v0.17.0"},
+	// Contact imports lost their checkpoint chunk and Sending domain envelopes their SPF include.
+	{Major: 8, Floor: "v0.18.0"},
 }
 
 // SchemaState is the state row: the database's Major and the oldest release that still runs

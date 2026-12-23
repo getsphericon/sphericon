@@ -2642,7 +2642,6 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetOnlyAddNew(src.OnlyAddNew)
 				b.SetAsNewSignUps(src.AsNewSignUps)
 				b.SetCheckpointRow(src.CheckpointRow)
-				b.SetCheckpointChunk(src.CheckpointChunk)
 				b.SetCheckpointOffset(src.CheckpointOffset)
 				b.SetCheckpointContactFloor(src.CheckpointContactFloor)
 				b.SetRecoveries(src.Recoveries)
@@ -6733,9 +6732,6 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.MxPreference != nil {
 					b.SetMxPreference(*src.MxPreference)
-				}
-				if src.SpfInclude != nil {
-					b.SetSpfInclude(*src.SpfInclude)
 				}
 				if src.RecommendedTxt != nil {
 					b.SetRecommendedTxt(*src.RecommendedTxt)

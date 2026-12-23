@@ -179,26 +179,6 @@ func (_u *SendingDomainEnvelopeUpdate) ClearMxPreference() *SendingDomainEnvelop
 	return _u
 }
 
-// SetSpfInclude sets the "spf_include" field.
-func (_u *SendingDomainEnvelopeUpdate) SetSpfInclude(v string) *SendingDomainEnvelopeUpdate {
-	_u.mutation.SetSpfInclude(v)
-	return _u
-}
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeUpdate {
-	if v != nil {
-		_u.SetSpfInclude(*v)
-	}
-	return _u
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (_u *SendingDomainEnvelopeUpdate) ClearSpfInclude() *SendingDomainEnvelopeUpdate {
-	_u.mutation.ClearSpfInclude()
-	return _u
-}
-
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (_u *SendingDomainEnvelopeUpdate) SetRecommendedTxt(v string) *SendingDomainEnvelopeUpdate {
 	_u.mutation.SetRecommendedTxt(v)
@@ -404,12 +384,6 @@ func (_u *SendingDomainEnvelopeUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.MxPreferenceCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32)
 	}
-	if value, ok := _u.mutation.SpfInclude(); ok {
-		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
-	}
-	if _u.mutation.SpfIncludeCleared() {
-		_spec.ClearField(sendingdomainenvelope.FieldSpfInclude, field.TypeString)
-	}
 	if value, ok := _u.mutation.RecommendedTxt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)
 	}
@@ -591,26 +565,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) AddMxPreference(v int32) *SendingDomai
 // ClearMxPreference clears the value of the "mx_preference" field.
 func (_u *SendingDomainEnvelopeUpdateOne) ClearMxPreference() *SendingDomainEnvelopeUpdateOne {
 	_u.mutation.ClearMxPreference()
-	return _u
-}
-
-// SetSpfInclude sets the "spf_include" field.
-func (_u *SendingDomainEnvelopeUpdateOne) SetSpfInclude(v string) *SendingDomainEnvelopeUpdateOne {
-	_u.mutation.SetSpfInclude(v)
-	return _u
-}
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (_u *SendingDomainEnvelopeUpdateOne) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeUpdateOne {
-	if v != nil {
-		_u.SetSpfInclude(*v)
-	}
-	return _u
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (_u *SendingDomainEnvelopeUpdateOne) ClearSpfInclude() *SendingDomainEnvelopeUpdateOne {
-	_u.mutation.ClearSpfInclude()
 	return _u
 }
 
@@ -848,12 +802,6 @@ func (_u *SendingDomainEnvelopeUpdateOne) sqlSave(ctx context.Context) (_node *S
 	}
 	if _u.mutation.MxPreferenceCleared() {
 		_spec.ClearField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32)
-	}
-	if value, ok := _u.mutation.SpfInclude(); ok {
-		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
-	}
-	if _u.mutation.SpfIncludeCleared() {
-		_spec.ClearField(sendingdomainenvelope.FieldSpfInclude, field.TypeString)
 	}
 	if value, ok := _u.mutation.RecommendedTxt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)

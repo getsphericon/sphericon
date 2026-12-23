@@ -29,7 +29,6 @@ type Mutation struct {
 	mx_exchanger            *string
 	mx_preference           *uint32
 	addmx_preference        *int32
-	spf_include             *string
 	recommended_txt         *string
 	mail_from_mx_status     *domainname.RecordStatus
 	mail_from_spf_status    *domainname.RecordStatus
@@ -385,38 +384,6 @@ func (m *Mutation) ResetMxPreference() {
 	delete(m.clearedFields, FieldMxPreference)
 }
 
-// SetSpfInclude sets the "spf_include" field.
-func (m *Mutation) SetSpfInclude(s string) {
-	m.spf_include = &s
-}
-
-// SpfInclude returns the value of the "spf_include" field in the mutation.
-func (m *Mutation) SpfInclude() (r string, exists bool) {
-	v := m.spf_include
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (m *Mutation) ClearSpfInclude() {
-	m.spf_include = nil
-	m.clearedFields[FieldSpfInclude] = struct{}{}
-}
-
-// SpfIncludeCleared returns if the "spf_include" field was cleared in this mutation.
-func (m *Mutation) SpfIncludeCleared() bool {
-	_, ok := m.clearedFields[FieldSpfInclude]
-	return ok
-}
-
-// ResetSpfInclude resets all changes to the "spf_include" field.
-func (m *Mutation) ResetSpfInclude() {
-	m.spf_include = nil
-	delete(m.clearedFields, FieldSpfInclude)
-}
-
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (m *Mutation) SetRecommendedTxt(s string) {
 	m.recommended_txt = &s
@@ -621,7 +588,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -657,9 +624,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.mx_preference != nil {
 		fields = append(fields, FieldMxPreference)
-	}
-	if m.spf_include != nil {
-		fields = append(fields, FieldSpfInclude)
 	}
 	if m.recommended_txt != nil {
 		fields = append(fields, FieldRecommendedTxt)
@@ -705,8 +669,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.MxExchanger()
 	case FieldMxPreference:
 		return m.MxPreference()
-	case FieldSpfInclude:
-		return m.SpfInclude()
 	case FieldRecommendedTxt:
 		return m.RecommendedTxt()
 	case FieldMailFromMxStatus:
@@ -815,13 +777,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMxPreference(v)
 		return nil
-	case FieldSpfInclude:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSpfInclude(v)
-		return nil
 	case FieldRecommendedTxt:
 		v, ok := value.(string)
 		if !ok {
@@ -913,9 +868,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldMxPreference) {
 		fields = append(fields, FieldMxPreference)
 	}
-	if m.FieldCleared(FieldSpfInclude) {
-		fields = append(fields, FieldSpfInclude)
-	}
 	if m.FieldCleared(FieldRecommendedTxt) {
 		fields = append(fields, FieldRecommendedTxt)
 	}
@@ -950,9 +902,6 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldMxPreference:
 		m.ClearMxPreference()
-		return nil
-	case FieldSpfInclude:
-		m.ClearSpfInclude()
 		return nil
 	case FieldRecommendedTxt:
 		m.ClearRecommendedTxt()
@@ -1000,9 +949,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldMxPreference:
 		m.ResetMxPreference()
-		return nil
-	case FieldSpfInclude:
-		m.ResetSpfInclude()
 		return nil
 	case FieldRecommendedTxt:
 		m.ResetRecommendedTxt()

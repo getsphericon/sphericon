@@ -47,8 +47,6 @@ type SendingDomainEnvelope struct {
 	MxExchanger *string `json:"mx_exchanger,omitempty"`
 	// MxPreference holds the value of the "mx_preference" field.
 	MxPreference *uint32 `json:"mx_preference,omitempty"`
-	// SpfInclude holds the value of the "spf_include" field.
-	SpfInclude *string `json:"spf_include,omitempty"`
 	// RecommendedTxt holds the value of the "recommended_txt" field.
 	RecommendedTxt *string `json:"recommended_txt,omitempty"`
 	// MailFromMxStatus holds the value of the "mail_from_mx_status" field.
@@ -116,7 +114,7 @@ func (*SendingDomainEnvelope) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case sendingdomainenvelope.FieldID, sendingdomainenvelope.FieldWorkspaceID, sendingdomainenvelope.FieldSendingDomainID, sendingdomainenvelope.FieldIntegrationID, sendingdomainenvelope.FieldMxPreference:
 			values[i] = new(sql.NullInt64)
-		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure, sendingdomainenvelope.FieldRecordHost, sendingdomainenvelope.FieldMxExchanger, sendingdomainenvelope.FieldSpfInclude, sendingdomainenvelope.FieldRecommendedTxt, sendingdomainenvelope.FieldMailFromMxStatus, sendingdomainenvelope.FieldMailFromSpfStatus:
+		case sendingdomainenvelope.FieldState, sendingdomainenvelope.FieldMailFromDomain, sendingdomainenvelope.FieldMailFromStatus, sendingdomainenvelope.FieldMailFromOnMxFailure, sendingdomainenvelope.FieldRecordHost, sendingdomainenvelope.FieldMxExchanger, sendingdomainenvelope.FieldRecommendedTxt, sendingdomainenvelope.FieldMailFromMxStatus, sendingdomainenvelope.FieldMailFromSpfStatus:
 			values[i] = new(sql.NullString)
 		case sendingdomainenvelope.FieldCreatedAt, sendingdomainenvelope.FieldUpdatedAt, sendingdomainenvelope.FieldCheckedAt:
 			values[i] = new(sql.NullTime)
@@ -218,13 +216,6 @@ func (_m *SendingDomainEnvelope) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.MxPreference = new(uint32)
 				*_m.MxPreference = uint32(value.Int64)
-			}
-		case sendingdomainenvelope.FieldSpfInclude:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field spf_include", values[i])
-			} else if value.Valid {
-				_m.SpfInclude = new(string)
-				*_m.SpfInclude = value.String
 			}
 		case sendingdomainenvelope.FieldRecommendedTxt:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -348,11 +339,6 @@ func (_m *SendingDomainEnvelope) String() string {
 	if v := _m.MxPreference; v != nil {
 		builder.WriteString("mx_preference=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
-	builder.WriteString(", ")
-	if v := _m.SpfInclude; v != nil {
-		builder.WriteString("spf_include=")
-		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
 	if v := _m.RecommendedTxt; v != nil {

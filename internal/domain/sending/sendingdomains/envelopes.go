@@ -258,7 +258,6 @@ func (e envelopeReading) record(ctx context.Context, s *ent.Scoped, domainID, in
 		create.SetRecordHost(e.records.host).
 			SetMxExchanger(e.mailFrom.MXTarget).
 			SetMxPreference(e.mailFrom.MXPreference).
-			SetSpfInclude(e.mailFrom.SPFInclude).
 			SetRecommendedTxt(e.mailFrom.RecommendedTXT).
 			SetMailFromMxStatus(e.records.mxStatus).
 			SetMailFromSpfStatus(e.records.spfStatus)
@@ -275,7 +274,6 @@ func (e envelopeReading) record(ctx context.Context, s *ent.Scoped, domainID, in
 				UpdateRecordHost().
 				UpdateMxExchanger().
 				UpdateMxPreference().
-				UpdateSpfInclude().
 				UpdateRecommendedTxt().
 				UpdateMailFromMxStatus().
 				UpdateMailFromSpfStatus().

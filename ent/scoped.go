@@ -35911,24 +35911,6 @@ func (x *ContactImportScopedCreate) SetNillableCheckpointRow(v *int) *ContactImp
 
 const RoleOf_ContactImportScopedCreate_SetNillableCheckpointRow = RoleStep
 
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (x *ContactImportScopedCreate) SetCheckpointChunk(v int) *ContactImportScopedCreate {
-	x.set = append(x.set, func(b *ContactImportCreate) { b.SetCheckpointChunk(v) })
-	return x
-}
-
-const RoleOf_ContactImportScopedCreate_SetCheckpointChunk = RoleStep
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (x *ContactImportScopedCreate) SetNillableCheckpointChunk(v *int) *ContactImportScopedCreate {
-	if v != nil {
-		x.SetCheckpointChunk(*v)
-	}
-	return x
-}
-
-const RoleOf_ContactImportScopedCreate_SetNillableCheckpointChunk = RoleStep
-
 // SetCheckpointOffset sets the "checkpoint_offset" field.
 func (x *ContactImportScopedCreate) SetCheckpointOffset(v int64) *ContactImportScopedCreate {
 	x.set = append(x.set, func(b *ContactImportCreate) { b.SetCheckpointOffset(v) })
@@ -36478,32 +36460,6 @@ func (x *ContactImportScopedUpdateOne) AddCheckpointRow(v int) *ContactImportSco
 }
 
 const RoleOf_ContactImportScopedUpdateOne_AddCheckpointRow = RoleStep
-
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (x *ContactImportScopedUpdateOne) SetCheckpointChunk(v int) *ContactImportScopedUpdateOne {
-	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.SetCheckpointChunk(v) })
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdateOne_SetCheckpointChunk = RoleStep
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (x *ContactImportScopedUpdateOne) SetNillableCheckpointChunk(v *int) *ContactImportScopedUpdateOne {
-	if v != nil {
-		x.SetCheckpointChunk(*v)
-	}
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdateOne_SetNillableCheckpointChunk = RoleStep
-
-// AddCheckpointChunk adds value to the "checkpoint_chunk" field.
-func (x *ContactImportScopedUpdateOne) AddCheckpointChunk(v int) *ContactImportScopedUpdateOne {
-	x.set = append(x.set, func(b *ContactImportUpdateOne) { b.AddCheckpointChunk(v) })
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdateOne_AddCheckpointChunk = RoleStep
 
 // SetCheckpointOffset sets the "checkpoint_offset" field.
 func (x *ContactImportScopedUpdateOne) SetCheckpointOffset(v int64) *ContactImportScopedUpdateOne {
@@ -37196,32 +37152,6 @@ func (x *ContactImportScopedUpdate) AddCheckpointRow(v int) *ContactImportScoped
 }
 
 const RoleOf_ContactImportScopedUpdate_AddCheckpointRow = RoleStep
-
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (x *ContactImportScopedUpdate) SetCheckpointChunk(v int) *ContactImportScopedUpdate {
-	x.set = append(x.set, func(b *ContactImportUpdate) { b.SetCheckpointChunk(v) })
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdate_SetCheckpointChunk = RoleStep
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (x *ContactImportScopedUpdate) SetNillableCheckpointChunk(v *int) *ContactImportScopedUpdate {
-	if v != nil {
-		x.SetCheckpointChunk(*v)
-	}
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdate_SetNillableCheckpointChunk = RoleStep
-
-// AddCheckpointChunk adds value to the "checkpoint_chunk" field.
-func (x *ContactImportScopedUpdate) AddCheckpointChunk(v int) *ContactImportScopedUpdate {
-	x.set = append(x.set, func(b *ContactImportUpdate) { b.AddCheckpointChunk(v) })
-	return x
-}
-
-const RoleOf_ContactImportScopedUpdate_AddCheckpointChunk = RoleStep
 
 // SetCheckpointOffset sets the "checkpoint_offset" field.
 func (x *ContactImportScopedUpdate) SetCheckpointOffset(v int64) *ContactImportScopedUpdate {
@@ -93091,24 +93021,6 @@ func (x *SendingDomainEnvelopeScopedCreate) SetNillableMxPreference(v *uint32) *
 
 const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableMxPreference = RoleStep
 
-// SetSpfInclude sets the "spf_include" field.
-func (x *SendingDomainEnvelopeScopedCreate) SetSpfInclude(v string) *SendingDomainEnvelopeScopedCreate {
-	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetSpfInclude(v) })
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedCreate_SetSpfInclude = RoleStep
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (x *SendingDomainEnvelopeScopedCreate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedCreate {
-	if v != nil {
-		x.SetSpfInclude(*v)
-	}
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedCreate_SetNillableSpfInclude = RoleStep
-
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (x *SendingDomainEnvelopeScopedCreate) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedCreate {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeCreate) { b.SetRecommendedTxt(v) })
@@ -93475,30 +93387,6 @@ func (u *SendingDomainEnvelopeScopedUpsert) ClearMxPreference() *SendingDomainEn
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearMxPreference = RoleStep
-
-// SetSpfInclude sets the "spf_include" field.
-func (u *SendingDomainEnvelopeScopedUpsert) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpsert {
-	u.u.Set(sendingdomainenvelope.FieldSpfInclude, v)
-	return u
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpsert_SetSpfInclude = RoleStep
-
-// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeScopedUpsert) UpdateSpfInclude() *SendingDomainEnvelopeScopedUpsert {
-	u.u.SetExcluded(sendingdomainenvelope.FieldSpfInclude)
-	return u
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpsert_UpdateSpfInclude = RoleStep
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (u *SendingDomainEnvelopeScopedUpsert) ClearSpfInclude() *SendingDomainEnvelopeScopedUpsert {
-	u.u.SetNull(sendingdomainenvelope.FieldSpfInclude)
-	return u
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpsert_ClearSpfInclude = RoleStep
 
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (u *SendingDomainEnvelopeScopedUpsert) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpsert {
@@ -93937,32 +93825,6 @@ func (x *SendingDomainEnvelopeScopedUpdateOne) ClearMxPreference() *SendingDomai
 
 const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearMxPreference = RoleStep
 
-// SetSpfInclude sets the "spf_include" field.
-func (x *SendingDomainEnvelopeScopedUpdateOne) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpdateOne {
-	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetSpfInclude(v) })
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetSpfInclude = RoleStep
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (x *SendingDomainEnvelopeScopedUpdateOne) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedUpdateOne {
-	if v != nil {
-		x.SetSpfInclude(*v)
-	}
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdateOne_SetNillableSpfInclude = RoleStep
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (x *SendingDomainEnvelopeScopedUpdateOne) ClearSpfInclude() *SendingDomainEnvelopeScopedUpdateOne {
-	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.ClearSpfInclude() })
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdateOne_ClearSpfInclude = RoleStep
-
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (x *SendingDomainEnvelopeScopedUpdateOne) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpdateOne {
 	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdateOne) { b.SetRecommendedTxt(v) })
@@ -94314,32 +94176,6 @@ func (x *SendingDomainEnvelopeScopedUpdate) ClearMxPreference() *SendingDomainEn
 }
 
 const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearMxPreference = RoleStep
-
-// SetSpfInclude sets the "spf_include" field.
-func (x *SendingDomainEnvelopeScopedUpdate) SetSpfInclude(v string) *SendingDomainEnvelopeScopedUpdate {
-	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.SetSpfInclude(v) })
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdate_SetSpfInclude = RoleStep
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (x *SendingDomainEnvelopeScopedUpdate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeScopedUpdate {
-	if v != nil {
-		x.SetSpfInclude(*v)
-	}
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdate_SetNillableSpfInclude = RoleStep
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (x *SendingDomainEnvelopeScopedUpdate) ClearSpfInclude() *SendingDomainEnvelopeScopedUpdate {
-	x.set = append(x.set, func(b *SendingDomainEnvelopeUpdate) { b.ClearSpfInclude() })
-	return x
-}
-
-const RoleOf_SendingDomainEnvelopeScopedUpdate_ClearSpfInclude = RoleStep
 
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (x *SendingDomainEnvelopeScopedUpdate) SetRecommendedTxt(v string) *SendingDomainEnvelopeScopedUpdate {
