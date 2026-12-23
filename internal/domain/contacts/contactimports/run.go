@@ -197,16 +197,6 @@ type WorkInput struct {
 	Until    time.Time
 }
 
-// tryEnd is how a try of an import's job left it.
-type tryEnd int
-
-const (
-	// tryEnded: the import is no longer running (or never was): there is nothing left to try.
-	tryEnded tryEnd = iota
-	// tryPaused: the try reached its Until with rows left; the next try resumes from the checkpoint.
-	tryPaused
-)
-
 // Work is a try of the run of the import, its job: it reads the file from its checkpoint, a row
 // at a time, into Contact intake rows (reading.row) and writes them in batches of the intake's
 // size through the intake's entry for an import (contacts.Intake.Import), acting as the Member who
@@ -222,12 +212,12 @@ const (
 // context cancelled, as a shutdown does) is no failure: the next resumes it. A try that paused, or
 // was interrupted, yields: its job runs again at once, spending no attempt.
 func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.Outcome {
-	end, err := m.work(ctx, s, in)
+	paused, err := m.work(ctx, s, in)
 	if err != nil && errors.Is(ctx.Err(), context.Canceled) {
 		return jobrun.Outcome{Err: err, Yield: true}
 	}
 	if err == nil {
-		return jobrun.Outcome{Yield: end == tryPaused}
+		return jobrun.Outcome{Yield: paused}
 	}
 	// A refusal is not tried again (the job runner ends a refused job), so it is as final as the
 	// last try's failure.
@@ -240,15 +230,16 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 	return jobrun.Outcome{Err: err, Yield: errors.Is(ctx.Err(), context.Canceled)}
 }
 
-// work is Work's try, without the failure of the last.
-func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd, error) {
+// work is Work's try, without the failure of the last. paused: the try reached its Until with rows
+// left; the next try resumes from the checkpoint.
+func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (paused bool, err error) {
 	imp, err := load(ctx, s, in.ImportID)
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
-		return tryEnded, err
+		return false, err
 	}
 	rd, err := m.readingOf(ctx, s, imp.Header, imp.Mapping)
 	if err != nil {
-		return tryEnded, err
+		return false, err
 	}
 	cause := events.Import(imp.ID)
 	if imp.AsNewSignUps {
@@ -266,30 +257,30 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (tryEnd,
 	}
 	for rec, err := range recordsFrom(ctx, s, imp, imp.CheckpointRow, imp.CheckpointOffset) {
 		if err != nil {
-			return tryEnded, fmt.Errorf("read the file of import %d: %w", imp.ID, err)
+			return false, fmt.Errorf("read the file of import %d: %w", imp.ID, err)
 		}
 		pending = append(pending, rec)
 		if len(pending) < contactbounds.BatchMaxItems {
 			continue
 		}
 		if stop, err := flush(); err != nil || stop {
-			return tryEnded, err
+			return false, err
 		}
 		pending = pending[:0]
 		if !in.Until.IsZero() && !m.now().Before(in.Until) {
-			return tryPaused, nil
+			return true, nil
 		}
 	}
 	if len(pending) > 0 {
 		if stop, err := flush(); err != nil || stop {
-			return tryEnded, err
+			return false, err
 		}
 	}
 	run, stop, err := m.gate(ctx, s, imp.ID)
 	if err != nil || stop {
-		return tryEnded, err
+		return false, err
 	}
-	return tryEnded, m.end(ctx, s, run.imp, triggerFinish, run.member)
+	return false, m.end(ctx, s, run.imp, triggerFinish, run.member)
 }
 
 // gate reads the running import id again before a batch: the batch's run, as its Member, from the
@@ -410,11 +401,11 @@ func mappingSummary(header []string, mapping csvimport.Mapping) []string {
 		case csvimport.KindRefusal, csvimport.KindConsent, csvimport.KindEngagementTracking:
 			target = string(c.Kind) + " " + string(lo.FromPtr(c.Fact).Channel)
 		case csvimport.KindTime:
-			target = string(c.Kind) + " of " + cellAt(header, lo.FromPtr(lo.FromPtr(c.Fact).Of))
+			target = string(c.Kind) + " of " + lo.NthOrEmpty(header, lo.FromPtr(lo.FromPtr(c.Fact).Of))
 		case csvimport.KindIgnore, csvimport.KindUndecided:
 			return "", false
 		}
-		return cellAt(header, at) + ": " + target, true
+		return lo.NthOrEmpty(header, at) + ": " + target, true
 	})
 }
 
