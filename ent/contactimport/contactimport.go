@@ -46,8 +46,6 @@ const (
 	FieldAsNewSignUps = "as_new_sign_ups"
 	// FieldCheckpointRow holds the string denoting the checkpoint_row field in the database.
 	FieldCheckpointRow = "checkpoint_row"
-	// FieldCheckpointChunk holds the string denoting the checkpoint_chunk field in the database.
-	FieldCheckpointChunk = "checkpoint_chunk"
 	// FieldCheckpointOffset holds the string denoting the checkpoint_offset field in the database.
 	FieldCheckpointOffset = "checkpoint_offset"
 	// FieldCheckpointContactFloor holds the string denoting the checkpoint_contact_floor field in the database.
@@ -134,7 +132,6 @@ var Columns = []string{
 	FieldOnlyAddNew,
 	FieldAsNewSignUps,
 	FieldCheckpointRow,
-	FieldCheckpointChunk,
 	FieldCheckpointOffset,
 	FieldCheckpointContactFloor,
 	FieldRecoveries,
@@ -174,8 +171,6 @@ var (
 	DefaultAsNewSignUps bool
 	// DefaultCheckpointRow holds the default value on creation for the "checkpoint_row" field.
 	DefaultCheckpointRow int
-	// DefaultCheckpointChunk holds the default value on creation for the "checkpoint_chunk" field.
-	DefaultCheckpointChunk int
 	// DefaultCheckpointOffset holds the default value on creation for the "checkpoint_offset" field.
 	DefaultCheckpointOffset int64
 	// DefaultCheckpointContactFloor holds the default value on creation for the "checkpoint_contact_floor" field.
@@ -289,11 +284,6 @@ func ByAsNewSignUps(opts ...sql.OrderTermOption) OrderOption {
 // ByCheckpointRow orders the results by the checkpoint_row field.
 func ByCheckpointRow(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCheckpointRow, opts...).ToFunc()
-}
-
-// ByCheckpointChunk orders the results by the checkpoint_chunk field.
-func ByCheckpointChunk(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCheckpointChunk, opts...).ToFunc()
 }
 
 // ByCheckpointOffset orders the results by the checkpoint_offset field.

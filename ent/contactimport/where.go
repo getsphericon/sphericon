@@ -111,11 +111,6 @@ func CheckpointRow(v int) predicate.ContactImport {
 	return predicate.ContactImport(sql.FieldEQ(FieldCheckpointRow, v))
 }
 
-// CheckpointChunk applies equality check predicate on the "checkpoint_chunk" field. It's identical to CheckpointChunkEQ.
-func CheckpointChunk(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldEQ(FieldCheckpointChunk, v))
-}
-
 // CheckpointOffset applies equality check predicate on the "checkpoint_offset" field. It's identical to CheckpointOffsetEQ.
 func CheckpointOffset(v int64) predicate.ContactImport {
 	return predicate.ContactImport(sql.FieldEQ(FieldCheckpointOffset, v))
@@ -629,46 +624,6 @@ func CheckpointRowLT(v int) predicate.ContactImport {
 // CheckpointRowLTE applies the LTE predicate on the "checkpoint_row" field.
 func CheckpointRowLTE(v int) predicate.ContactImport {
 	return predicate.ContactImport(sql.FieldLTE(FieldCheckpointRow, v))
-}
-
-// CheckpointChunkEQ applies the EQ predicate on the "checkpoint_chunk" field.
-func CheckpointChunkEQ(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldEQ(FieldCheckpointChunk, v))
-}
-
-// CheckpointChunkNEQ applies the NEQ predicate on the "checkpoint_chunk" field.
-func CheckpointChunkNEQ(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNEQ(FieldCheckpointChunk, v))
-}
-
-// CheckpointChunkIn applies the In predicate on the "checkpoint_chunk" field.
-func CheckpointChunkIn(vs ...int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldIn(FieldCheckpointChunk, vs...))
-}
-
-// CheckpointChunkNotIn applies the NotIn predicate on the "checkpoint_chunk" field.
-func CheckpointChunkNotIn(vs ...int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldNotIn(FieldCheckpointChunk, vs...))
-}
-
-// CheckpointChunkGT applies the GT predicate on the "checkpoint_chunk" field.
-func CheckpointChunkGT(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldGT(FieldCheckpointChunk, v))
-}
-
-// CheckpointChunkGTE applies the GTE predicate on the "checkpoint_chunk" field.
-func CheckpointChunkGTE(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldGTE(FieldCheckpointChunk, v))
-}
-
-// CheckpointChunkLT applies the LT predicate on the "checkpoint_chunk" field.
-func CheckpointChunkLT(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldLT(FieldCheckpointChunk, v))
-}
-
-// CheckpointChunkLTE applies the LTE predicate on the "checkpoint_chunk" field.
-func CheckpointChunkLTE(v int) predicate.ContactImport {
-	return predicate.ContactImport(sql.FieldLTE(FieldCheckpointChunk, v))
 }
 
 // CheckpointOffsetEQ applies the EQ predicate on the "checkpoint_offset" field.

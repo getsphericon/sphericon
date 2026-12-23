@@ -482,7 +482,6 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 		return ts.ContactImport().Update().
 			Where(contactimport.ID(b.imp.ID), contactimport.ProgressStateEQ(csvimport.ProgressStateRunning)).
 			SetCheckpointRow(last.row).
-			SetCheckpointChunk(int(last.next / ChunkSize)).
 			SetCheckpointOffset(last.next).
 			SetCheckpointContactFloor(t.newest).
 			AddProcessed(len(recs)).

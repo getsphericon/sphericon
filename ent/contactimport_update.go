@@ -142,27 +142,6 @@ func (_u *ContactImportUpdate) AddCheckpointRow(v int) *ContactImportUpdate {
 	return _u
 }
 
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (_u *ContactImportUpdate) SetCheckpointChunk(v int) *ContactImportUpdate {
-	_u.mutation.ResetCheckpointChunk()
-	_u.mutation.SetCheckpointChunk(v)
-	return _u
-}
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (_u *ContactImportUpdate) SetNillableCheckpointChunk(v *int) *ContactImportUpdate {
-	if v != nil {
-		_u.SetCheckpointChunk(*v)
-	}
-	return _u
-}
-
-// AddCheckpointChunk adds value to the "checkpoint_chunk" field.
-func (_u *ContactImportUpdate) AddCheckpointChunk(v int) *ContactImportUpdate {
-	_u.mutation.AddCheckpointChunk(v)
-	return _u
-}
-
 // SetCheckpointOffset sets the "checkpoint_offset" field.
 func (_u *ContactImportUpdate) SetCheckpointOffset(v int64) *ContactImportUpdate {
 	_u.mutation.ResetCheckpointOffset()
@@ -632,12 +611,6 @@ func (_u *ContactImportUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.AddedCheckpointRow(); ok {
 		_spec.AddField(contactimport.FieldCheckpointRow, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.CheckpointChunk(); ok {
-		_spec.SetField(contactimport.FieldCheckpointChunk, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedCheckpointChunk(); ok {
-		_spec.AddField(contactimport.FieldCheckpointChunk, field.TypeInt, value)
-	}
 	if value, ok := _u.mutation.CheckpointOffset(); ok {
 		_spec.SetField(contactimport.FieldCheckpointOffset, field.TypeInt64, value)
 	}
@@ -969,27 +942,6 @@ func (_u *ContactImportUpdateOne) SetNillableCheckpointRow(v *int) *ContactImpor
 // AddCheckpointRow adds value to the "checkpoint_row" field.
 func (_u *ContactImportUpdateOne) AddCheckpointRow(v int) *ContactImportUpdateOne {
 	_u.mutation.AddCheckpointRow(v)
-	return _u
-}
-
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (_u *ContactImportUpdateOne) SetCheckpointChunk(v int) *ContactImportUpdateOne {
-	_u.mutation.ResetCheckpointChunk()
-	_u.mutation.SetCheckpointChunk(v)
-	return _u
-}
-
-// SetNillableCheckpointChunk sets the "checkpoint_chunk" field if the given value is not nil.
-func (_u *ContactImportUpdateOne) SetNillableCheckpointChunk(v *int) *ContactImportUpdateOne {
-	if v != nil {
-		_u.SetCheckpointChunk(*v)
-	}
-	return _u
-}
-
-// AddCheckpointChunk adds value to the "checkpoint_chunk" field.
-func (_u *ContactImportUpdateOne) AddCheckpointChunk(v int) *ContactImportUpdateOne {
-	_u.mutation.AddCheckpointChunk(v)
 	return _u
 }
 
@@ -1491,12 +1443,6 @@ func (_u *ContactImportUpdateOne) sqlSave(ctx context.Context) (_node *ContactIm
 	}
 	if value, ok := _u.mutation.AddedCheckpointRow(); ok {
 		_spec.AddField(contactimport.FieldCheckpointRow, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.CheckpointChunk(); ok {
-		_spec.SetField(contactimport.FieldCheckpointChunk, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.AddedCheckpointChunk(); ok {
-		_spec.AddField(contactimport.FieldCheckpointChunk, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.CheckpointOffset(); ok {
 		_spec.SetField(contactimport.FieldCheckpointOffset, field.TypeInt64, value)

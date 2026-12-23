@@ -1836,7 +1836,6 @@ var (
 		{Name: "only_add_new", Type: field.TypeBool, Default: false},
 		{Name: "as_new_sign_ups", Type: field.TypeBool, Default: false},
 		{Name: "checkpoint_row", Type: field.TypeInt, Default: 0},
-		{Name: "checkpoint_chunk", Type: field.TypeInt, Default: 0},
 		{Name: "checkpoint_offset", Type: field.TypeInt64, Default: 0},
 		{Name: "checkpoint_contact_floor", Type: field.TypeInt64, Default: 0},
 		{Name: "recoveries", Type: field.TypeInt, Default: 0},
@@ -1862,13 +1861,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contact_imports_memberships_contact_imports",
-				Columns:    []*schema.Column{ContactImportsColumns[29]},
+				Columns:    []*schema.Column{ContactImportsColumns[28]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "contact_imports_workspaces_contact_imports",
-				Columns:    []*schema.Column{ContactImportsColumns[30]},
+				Columns:    []*schema.Column{ContactImportsColumns[29]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1877,17 +1876,17 @@ var (
 			{
 				Name:    "contactimport_workspace_id_membership_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactImportsColumns[30], ContactImportsColumns[29]},
+				Columns: []*schema.Column{ContactImportsColumns[29], ContactImportsColumns[28]},
 			},
 			{
 				Name:    "contactimport_workspace_id_progress_state",
 				Unique:  false,
-				Columns: []*schema.Column{ContactImportsColumns[30], ContactImportsColumns[4]},
+				Columns: []*schema.Column{ContactImportsColumns[29], ContactImportsColumns[4]},
 			},
 			{
 				Name:    "contact_imports_one_running",
 				Unique:  true,
-				Columns: []*schema.Column{ContactImportsColumns[30]},
+				Columns: []*schema.Column{ContactImportsColumns[29]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "progress_state = 'running'",
 				},
@@ -4389,22 +4388,11 @@ var (
 				Name:    "outbound_messages_workspace_id_broadcast_recipient_id_key",
 				Unique:  true,
 				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[47]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "broadcast_recipient_id IS NOT NULL",
-				},
-			},
-			{
-				Name:    "outbound_messages_workspace_id_broadcast_recipient_id",
-				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[47]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_run_id_step_key",
 				Unique:  true,
 				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[48], OutboundMessagesColumns[37]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "automation_run_id IS NOT NULL AND automation_step_id IS NOT NULL",
-				},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_broadcast_id_recipient",
@@ -4415,11 +4403,6 @@ var (
 				Name:    "outbound_messages_workspace_id_automation_id_run",
 				Unique:  false,
 				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[43], OutboundMessagesColumns[48]},
-			},
-			{
-				Name:    "outbound_messages_workspace_id_automation_run_id",
-				Unique:  false,
-				Columns: []*schema.Column{OutboundMessagesColumns[51], OutboundMessagesColumns[48]},
 			},
 			{
 				Name:    "outbound_messages_workspace_id_automation_version_id",
@@ -5323,7 +5306,6 @@ var (
 		{Name: "record_host", Type: field.TypeString, Nullable: true},
 		{Name: "mx_exchanger", Type: field.TypeString, Nullable: true},
 		{Name: "mx_preference", Type: field.TypeUint32, Nullable: true},
-		{Name: "spf_include", Type: field.TypeString, Nullable: true},
 		{Name: "recommended_txt", Type: field.TypeString, Nullable: true},
 		{Name: "mail_from_mx_status", Type: field.TypeEnum, Enums: []string{"unknown", "found", "missing"}, Default: "unknown"},
 		{Name: "mail_from_spf_status", Type: field.TypeEnum, Enums: []string{"unknown", "found", "missing"}, Default: "unknown"},
@@ -5340,19 +5322,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "sending_domain_envelopes_integrations_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[15]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[14]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "sending_domain_envelopes_sending_domains_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[16]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[15]},
 				RefColumns: []*schema.Column{SendingDomainsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "sending_domain_envelopes_workspaces_sending_domain_envelopes",
-				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[17]},
+				Columns:    []*schema.Column{SendingDomainEnvelopesColumns[16]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -5361,12 +5343,12 @@ var (
 			{
 				Name:    "sending_domain_envelopes_workspace_domain_integration",
 				Unique:  true,
-				Columns: []*schema.Column{SendingDomainEnvelopesColumns[17], SendingDomainEnvelopesColumns[16], SendingDomainEnvelopesColumns[15]},
+				Columns: []*schema.Column{SendingDomainEnvelopesColumns[16], SendingDomainEnvelopesColumns[15], SendingDomainEnvelopesColumns[14]},
 			},
 			{
 				Name:    "sending_domain_envelopes_workspace_id_integration_id",
 				Unique:  false,
-				Columns: []*schema.Column{SendingDomainEnvelopesColumns[17], SendingDomainEnvelopesColumns[15]},
+				Columns: []*schema.Column{SendingDomainEnvelopesColumns[16], SendingDomainEnvelopesColumns[14]},
 			},
 		},
 	}

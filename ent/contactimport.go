@@ -51,8 +51,6 @@ type ContactImport struct {
 	AsNewSignUps bool `json:"as_new_sign_ups,omitempty"`
 	// CheckpointRow holds the value of the "checkpoint_row" field.
 	CheckpointRow int `json:"checkpoint_row,omitempty"`
-	// CheckpointChunk holds the value of the "checkpoint_chunk" field.
-	CheckpointChunk int `json:"checkpoint_chunk,omitempty"`
 	// CheckpointOffset holds the value of the "checkpoint_offset" field.
 	CheckpointOffset int64 `json:"checkpoint_offset,omitempty"`
 	// CheckpointContactFloor holds the value of the "checkpoint_contact_floor" field.
@@ -151,7 +149,7 @@ func (*ContactImport) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case contactimport.FieldOnlyAddNew, contactimport.FieldAsNewSignUps:
 			values[i] = new(sql.NullBool)
-		case contactimport.FieldID, contactimport.FieldWorkspaceID, contactimport.FieldMembershipID, contactimport.FieldSize, contactimport.FieldRowCount, contactimport.FieldMalformedRows, contactimport.FieldCheckpointRow, contactimport.FieldCheckpointChunk, contactimport.FieldCheckpointOffset, contactimport.FieldCheckpointContactFloor, contactimport.FieldRecoveries, contactimport.FieldProcessed, contactimport.FieldCreated, contactimport.FieldUpdated, contactimport.FieldRefused, contactimport.FieldDropped, contactimport.FieldOptedOut, contactimport.FieldSuppressed:
+		case contactimport.FieldID, contactimport.FieldWorkspaceID, contactimport.FieldMembershipID, contactimport.FieldSize, contactimport.FieldRowCount, contactimport.FieldMalformedRows, contactimport.FieldCheckpointRow, contactimport.FieldCheckpointOffset, contactimport.FieldCheckpointContactFloor, contactimport.FieldRecoveries, contactimport.FieldProcessed, contactimport.FieldCreated, contactimport.FieldUpdated, contactimport.FieldRefused, contactimport.FieldDropped, contactimport.FieldOptedOut, contactimport.FieldSuppressed:
 			values[i] = new(sql.NullInt64)
 		case contactimport.FieldMemberName, contactimport.FieldProgressState, contactimport.FieldDelimiter:
 			values[i] = new(sql.NullString)
@@ -272,12 +270,6 @@ func (_m *ContactImport) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field checkpoint_row", values[i])
 			} else if value.Valid {
 				_m.CheckpointRow = int(value.Int64)
-			}
-		case contactimport.FieldCheckpointChunk:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
-				return fmt.Errorf("unexpected type %T for field checkpoint_chunk", values[i])
-			} else if value.Valid {
-				_m.CheckpointChunk = int(value.Int64)
 			}
 		case contactimport.FieldCheckpointOffset:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -469,9 +461,6 @@ func (_m *ContactImport) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("checkpoint_row=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CheckpointRow))
-	builder.WriteString(", ")
-	builder.WriteString("checkpoint_chunk=")
-	builder.WriteString(fmt.Sprintf("%v", _m.CheckpointChunk))
 	builder.WriteString(", ")
 	builder.WriteString("checkpoint_offset=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CheckpointOffset))

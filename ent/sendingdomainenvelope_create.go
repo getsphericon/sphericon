@@ -164,20 +164,6 @@ func (_c *SendingDomainEnvelopeCreate) SetNillableMxPreference(v *uint32) *Sendi
 	return _c
 }
 
-// SetSpfInclude sets the "spf_include" field.
-func (_c *SendingDomainEnvelopeCreate) SetSpfInclude(v string) *SendingDomainEnvelopeCreate {
-	_c.mutation.SetSpfInclude(v)
-	return _c
-}
-
-// SetNillableSpfInclude sets the "spf_include" field if the given value is not nil.
-func (_c *SendingDomainEnvelopeCreate) SetNillableSpfInclude(v *string) *SendingDomainEnvelopeCreate {
-	if v != nil {
-		_c.SetSpfInclude(*v)
-	}
-	return _c
-}
-
 // SetRecommendedTxt sets the "recommended_txt" field.
 func (_c *SendingDomainEnvelopeCreate) SetRecommendedTxt(v string) *SendingDomainEnvelopeCreate {
 	_c.mutation.SetRecommendedTxt(v)
@@ -431,10 +417,6 @@ func (_c *SendingDomainEnvelopeCreate) createSpec() (*SendingDomainEnvelope, *sq
 	if value, ok := _c.mutation.MxPreference(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldMxPreference, field.TypeUint32, value)
 		_node.MxPreference = &value
-	}
-	if value, ok := _c.mutation.SpfInclude(); ok {
-		_spec.SetField(sendingdomainenvelope.FieldSpfInclude, field.TypeString, value)
-		_node.SpfInclude = &value
 	}
 	if value, ok := _c.mutation.RecommendedTxt(); ok {
 		_spec.SetField(sendingdomainenvelope.FieldRecommendedTxt, field.TypeString, value)
@@ -690,24 +672,6 @@ func (u *SendingDomainEnvelopeUpsert) AddMxPreference(v uint32) *SendingDomainEn
 // ClearMxPreference clears the value of the "mx_preference" field.
 func (u *SendingDomainEnvelopeUpsert) ClearMxPreference() *SendingDomainEnvelopeUpsert {
 	u.SetNull(sendingdomainenvelope.FieldMxPreference)
-	return u
-}
-
-// SetSpfInclude sets the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsert) SetSpfInclude(v string) *SendingDomainEnvelopeUpsert {
-	u.Set(sendingdomainenvelope.FieldSpfInclude, v)
-	return u
-}
-
-// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsert) UpdateSpfInclude() *SendingDomainEnvelopeUpsert {
-	u.SetExcluded(sendingdomainenvelope.FieldSpfInclude)
-	return u
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsert) ClearSpfInclude() *SendingDomainEnvelopeUpsert {
-	u.SetNull(sendingdomainenvelope.FieldSpfInclude)
 	return u
 }
 
@@ -983,27 +947,6 @@ func (u *SendingDomainEnvelopeUpsertOne) UpdateMxPreference() *SendingDomainEnve
 func (u *SendingDomainEnvelopeUpsertOne) ClearMxPreference() *SendingDomainEnvelopeUpsertOne {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMxPreference()
-	})
-}
-
-// SetSpfInclude sets the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsertOne) SetSpfInclude(v string) *SendingDomainEnvelopeUpsertOne {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.SetSpfInclude(v)
-	})
-}
-
-// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsertOne) UpdateSpfInclude() *SendingDomainEnvelopeUpsertOne {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.UpdateSpfInclude()
-	})
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsertOne) ClearSpfInclude() *SendingDomainEnvelopeUpsertOne {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.ClearSpfInclude()
 	})
 }
 
@@ -1454,27 +1397,6 @@ func (u *SendingDomainEnvelopeUpsertBulk) UpdateMxPreference() *SendingDomainEnv
 func (u *SendingDomainEnvelopeUpsertBulk) ClearMxPreference() *SendingDomainEnvelopeUpsertBulk {
 	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
 		s.ClearMxPreference()
-	})
-}
-
-// SetSpfInclude sets the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsertBulk) SetSpfInclude(v string) *SendingDomainEnvelopeUpsertBulk {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.SetSpfInclude(v)
-	})
-}
-
-// UpdateSpfInclude sets the "spf_include" field to the value that was provided on create.
-func (u *SendingDomainEnvelopeUpsertBulk) UpdateSpfInclude() *SendingDomainEnvelopeUpsertBulk {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.UpdateSpfInclude()
-	})
-}
-
-// ClearSpfInclude clears the value of the "spf_include" field.
-func (u *SendingDomainEnvelopeUpsertBulk) ClearSpfInclude() *SendingDomainEnvelopeUpsertBulk {
-	return u.Update(func(s *SendingDomainEnvelopeUpsert) {
-		s.ClearSpfInclude()
 	})
 }
 

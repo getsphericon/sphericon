@@ -35,8 +35,6 @@ type Mutation struct {
 	as_new_sign_ups             *bool
 	checkpoint_row              *int
 	addcheckpoint_row           *int
-	checkpoint_chunk            *int
-	addcheckpoint_chunk         *int
 	checkpoint_offset           *int64
 	addcheckpoint_offset        *int64
 	checkpoint_contact_floor    *int64
@@ -493,45 +491,6 @@ func (m *Mutation) AddedCheckpointRow() (r int, exists bool) {
 func (m *Mutation) ResetCheckpointRow() {
 	m.checkpoint_row = nil
 	m.addcheckpoint_row = nil
-}
-
-// SetCheckpointChunk sets the "checkpoint_chunk" field.
-func (m *Mutation) SetCheckpointChunk(i int) {
-	m.checkpoint_chunk = &i
-	m.addcheckpoint_chunk = nil
-}
-
-// CheckpointChunk returns the value of the "checkpoint_chunk" field in the mutation.
-func (m *Mutation) CheckpointChunk() (r int, exists bool) {
-	v := m.checkpoint_chunk
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// AddCheckpointChunk adds i to the "checkpoint_chunk" field.
-func (m *Mutation) AddCheckpointChunk(i int) {
-	if m.addcheckpoint_chunk != nil {
-		*m.addcheckpoint_chunk += i
-	} else {
-		m.addcheckpoint_chunk = &i
-	}
-}
-
-// AddedCheckpointChunk returns the value that was added to the "checkpoint_chunk" field in this mutation.
-func (m *Mutation) AddedCheckpointChunk() (r int, exists bool) {
-	v := m.addcheckpoint_chunk
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetCheckpointChunk resets all changes to the "checkpoint_chunk" field.
-func (m *Mutation) ResetCheckpointChunk() {
-	m.checkpoint_chunk = nil
-	m.addcheckpoint_chunk = nil
 }
 
 // SetCheckpointOffset sets the "checkpoint_offset" field.
@@ -1248,7 +1207,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 30)
+	fields := make([]string, 0, 29)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1293,9 +1252,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.checkpoint_row != nil {
 		fields = append(fields, FieldCheckpointRow)
-	}
-	if m.checkpoint_chunk != nil {
-		fields = append(fields, FieldCheckpointChunk)
 	}
 	if m.checkpoint_offset != nil {
 		fields = append(fields, FieldCheckpointOffset)
@@ -1377,8 +1333,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AsNewSignUps()
 	case FieldCheckpointRow:
 		return m.CheckpointRow()
-	case FieldCheckpointChunk:
-		return m.CheckpointChunk()
 	case FieldCheckpointOffset:
 		return m.CheckpointOffset()
 	case FieldCheckpointContactFloor:
@@ -1528,13 +1482,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCheckpointRow(v)
 		return nil
-	case FieldCheckpointChunk:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCheckpointChunk(v)
-		return nil
 	case FieldCheckpointOffset:
 		v, ok := value.(int64)
 		if !ok {
@@ -1653,9 +1600,6 @@ func (m *Mutation) AddedFields() []string {
 	if m.addcheckpoint_row != nil {
 		fields = append(fields, FieldCheckpointRow)
 	}
-	if m.addcheckpoint_chunk != nil {
-		fields = append(fields, FieldCheckpointChunk)
-	}
 	if m.addcheckpoint_offset != nil {
 		fields = append(fields, FieldCheckpointOffset)
 	}
@@ -1702,8 +1646,6 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedMalformedRows()
 	case FieldCheckpointRow:
 		return m.AddedCheckpointRow()
-	case FieldCheckpointChunk:
-		return m.AddedCheckpointChunk()
 	case FieldCheckpointOffset:
 		return m.AddedCheckpointOffset()
 	case FieldCheckpointContactFloor:
@@ -1760,13 +1702,6 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddCheckpointRow(v)
-		return nil
-	case FieldCheckpointChunk:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddCheckpointChunk(v)
 		return nil
 	case FieldCheckpointOffset:
 		v, ok := value.(int64)
@@ -1948,9 +1883,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldCheckpointRow:
 		m.ResetCheckpointRow()
-		return nil
-	case FieldCheckpointChunk:
-		m.ResetCheckpointChunk()
 		return nil
 	case FieldCheckpointOffset:
 		m.ResetCheckpointOffset()

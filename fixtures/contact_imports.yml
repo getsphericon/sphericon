@@ -46,7 +46,6 @@
   only_add_new: false
   as_new_sign_ups: false
   checkpoint_row: 0
-  checkpoint_chunk: 0
   checkpoint_offset: 0
   checkpoint_contact_floor: 0
   recoveries: 0
@@ -103,7 +102,6 @@
   malformed_rows: 0
   mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point"}'
   checkpoint_row: 1000
-  checkpoint_chunk: 0
   checkpoint_offset: 16899
   checkpoint_contact_floor: 1051000
   processed: 1000

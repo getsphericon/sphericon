@@ -59,7 +59,6 @@ func (SendingDomainEnvelope) Fields() []ent.Field {
 		field.String("record_host").Optional().Nillable(),
 		field.String("mx_exchanger").Optional().Nillable(),
 		field.Uint32("mx_preference").Optional().Nillable(),
-		field.String("spf_include").Optional().Nillable(),
 		field.String("recommended_txt").Optional().Nillable(),
 		field.Enum("mail_from_mx_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),
 		field.Enum("mail_from_spf_status").GoType(domainname.RecordStatus("")).Default(string(domainname.RecordUnknown)).Annotations(Attribute(reasonLatest)),

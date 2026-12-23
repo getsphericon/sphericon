@@ -13,7 +13,6 @@
   record_host: bounce.mail.acme.com
   mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
   mx_preference: 10
-  spf_include: amazonses.com
   recommended_txt: v=spf1 include:amazonses.com ~all
   mail_from_mx_status: found
   mail_from_spf_status: found
@@ -42,7 +41,6 @@
   record_host: 'bounce.mail.acme.com'
   mx_exchanger: 'feedback-smtp.eu-west-1.amazonses.com'
   mx_preference: 10
-  spf_include: amazonses.com
   recommended_txt: v=spf1 include:amazonses.com ~all
   mail_from_mx_status: 'found'
   mail_from_spf_status: 'found'
@@ -62,7 +60,6 @@
   record_host: bounce.mail.brokenreject.test
   mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
   mx_preference: 10
-  spf_include: amazonses.com
   recommended_txt: v=spf1 include:amazonses.com ~all
   mail_from_mx_status: found
   mail_from_spf_status: found
@@ -80,7 +77,6 @@
   record_host: bounce.mail.brokenfallback.test
   mx_exchanger: feedback-smtp.eu-west-1.amazonses.com
   mx_preference: 10
-  spf_include: amazonses.com
   recommended_txt: v=spf1 include:amazonses.com ~all
   mail_from_mx_status: found
   mail_from_spf_status: found
