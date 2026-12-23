@@ -17,24 +17,6 @@ import (
 // (events.UnsubscribedSource, events.ResubscribedSource); what each one means for a Destination's
 // consent is this module's.
 
-// factKind is what a consent Event says of its Destination (consentFact).
-type factKind string
-
-// The kinds of a consent Event.
-const (
-	// factConfirmed is a Confirmation given: email.confirmed, sms.confirmed.
-	factConfirmed factKind = "confirmed"
-	// factOptedOut is an opt-out of a Sending source: `<channel>.unsubscribed`, or a stop that
-	// changed nothing.
-	factOptedOut factKind = "opted_out"
-	// factReturned is a return from an opt-out: `<channel>.resubscribed`, or a start that changed
-	// nothing.
-	factReturned factKind = "returned"
-	// factTrackingGranted and factTrackingDenied are an Engagement tracking consent decision.
-	factTrackingGranted factKind = "tracking_granted"
-	factTrackingDenied  factKind = "tracking_denied"
-)
-
 // isConsentFact selects the consent Events (systemevent.ConsentFactActions) by the text of
 // systemevent.ConsentFactPredicate, the one the partial indexes on their email and phone are
 // declared with, so a read of a Destination's consent Events can always use them.
@@ -53,7 +35,7 @@ func isConsentFact() predicate.Event {
 // address), so the Channel decides which is read.
 type consentFact struct {
 	Channel     channels.Channel
-	Kind        factKind
+	Kind        HistoryKind
 	Destination string
 	// ChangedNothing marks an observation that occurred before the standing state
 	// (contact.consent_superseded, ADR 0154).
@@ -83,13 +65,13 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 	f := consentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: events.IntegrationOf(e)}
 	switch e.Action {
 	case systemevent.EmailConfirmed, systemevent.SmsConfirmed:
-		f.Channel, f.Kind = confirmedChannels[e.Action], factConfirmed
+		f.Channel, f.Kind = confirmedChannels[e.Action], HistoryConfirmed
 		f.Wording, f.EvidenceSource, f.Brand = text("wording"), text("source"), text("brand")
 		if lifted, ok := e.Properties["liftedRefusal"].(bool); ok {
 			f.LiftedRefusal = &lifted
 		}
 	case systemevent.EmailResubscribed, systemevent.TelegramResubscribed:
-		f.Channel, f.Kind = channels.Email, factReturned
+		f.Channel, f.Kind = channels.Email, HistoryReturned
 		if e.Action == systemevent.TelegramResubscribed {
 			f.Channel = channels.Telegram
 		}
@@ -106,7 +88,7 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 			return consentFact{}, false
 		}
 		f.Channel, f.Kind = ch, kind
-		if kind == factOptedOut {
+		if kind == HistoryOptedOut {
 			f.SendingSource = optedOutSource(ch, e)
 		}
 	}
@@ -142,13 +124,13 @@ func (f *consentFact) superseded(channel, observation, scope string) bool {
 	}
 	switch observation {
 	case events.ObservationStop:
-		f.Kind, f.SendingSource = factOptedOut, source
+		f.Kind, f.SendingSource = HistoryOptedOut, source
 	case events.ObservationStart:
-		f.Kind, f.SendingSource = factReturned, source
+		f.Kind, f.SendingSource = HistoryReturned, source
 	case events.ObservationTrackingDenied:
-		f.Kind = factTrackingDenied
+		f.Kind = HistoryTrackingDenied
 	case events.ObservationTrackingGranted:
-		f.Kind = factTrackingGranted
+		f.Kind = HistoryTrackingGranted
 	default:
 		return false
 	}
@@ -162,11 +144,11 @@ var confirmedChannels = map[string]channels.Channel{
 
 // actionFact is the Channel and the kind of an opt-out's or an Engagement tracking decision's
 // action, each kept by Channel.
-func actionFact(action string) (channels.Channel, factKind, bool) {
-	for kind, actions := range map[factKind]map[channels.Channel]string{
-		factOptedOut:        systemevent.UnsubscribedActions,
-		factTrackingGranted: systemevent.EngagementTrackingGrantedActions,
-		factTrackingDenied:  systemevent.EngagementTrackingDeniedActions,
+func actionFact(action string) (channels.Channel, HistoryKind, bool) {
+	for kind, actions := range map[HistoryKind]map[channels.Channel]string{
+		HistoryOptedOut:        systemevent.UnsubscribedActions,
+		HistoryTrackingGranted: systemevent.EngagementTrackingGrantedActions,
+		HistoryTrackingDenied:  systemevent.EngagementTrackingDeniedActions,
 	} {
 		for ch, a := range actions {
 			if a == action {

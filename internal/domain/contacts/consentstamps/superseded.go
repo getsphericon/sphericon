@@ -8,13 +8,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Superseded records the observations Admit did not admit (ADR 0154): each joins the consent
@@ -64,14 +62,12 @@ func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e contac
 // transaction.
 func (m *Superseded) holders(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) ([]*ent.Contact, error) {
 	switch channel {
-	case channels.Email:
-		address, err := emailaddress.Parse(destination)
-		if err != nil {
-			return nil, nil //nolint:nilerr // no Contact holds what is no address
+	case channels.Email, channels.SMS:
+		c, err := m.locks.Holder(ctx, s, channel, destination)
+		if err != nil || c == nil {
+			return nil, err
 		}
-		return m.holder(ctx, s, contact.Email(address))
-	case channels.SMS:
-		return m.holder(ctx, s, contact.Phone(destination))
+		return []*ent.Contact{c}, nil
 	case channels.Telegram:
 		ids, err := m.reads.TelegramUserContacts(ctx, s, destination)
 		if err != nil {
@@ -79,25 +75,16 @@ func (m *Superseded) holders(ctx context.Context, s *ent.Scoped, channel channel
 		}
 		var out []*ent.Contact
 		for _, id := range ids {
-			held, err := m.holder(ctx, s, contact.ID(id))
+			c, err := m.locks.Reference(ctx, s, contact.ID(id))
+			if ent.IsNotFound(err) {
+				continue
+			}
 			if err != nil {
 				return nil, err
 			}
-			out = append(out, held...)
+			out = append(out, c)
 		}
 		return out, nil
 	}
 	return nil, nil
-}
-
-// holder is the Contact by matches, referenced; none when there is none or it is gone.
-func (m *Superseded) holder(ctx context.Context, s *ent.Scoped, by predicate.Contact) ([]*ent.Contact, error) {
-	c, err := m.locks.Reference(ctx, s, by)
-	if ent.IsNotFound(err) {
-		return nil, nil
-	}
-	if err != nil {
-		return nil, err
-	}
-	return []*ent.Contact{c}, nil
 }

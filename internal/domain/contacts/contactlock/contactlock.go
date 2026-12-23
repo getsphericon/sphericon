@@ -17,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Locked stands for the Contact's row locked by Lock to the end of the transaction (ADR 0108): a
@@ -92,6 +94,30 @@ func (m *Module) Reference(ctx context.Context, s *ent.Scoped, by predicate.Cont
 // ReferenceAll is Reference of every Contact matching by.
 func (m *Module) ReferenceAll(ctx context.Context, s *ent.Scoped, by predicate.Contact) ([]*ent.Contact, error) {
 	return referenced(s, by).All(ctx)
+}
+
+// Holder is the Contact whose address (on email) or phone (on sms) destination is, read as
+// Reference reads it; nil when none has it. A Telegram chat is held through its Bindings, by no
+// column of the Contact: nil there too.
+func (m *Module) Holder(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.Contact, error) {
+	var holds predicate.Contact
+	switch channel {
+	case channels.Email:
+		address, err := emailaddress.Parse(destination)
+		if err != nil {
+			return nil, nil //nolint:nilerr // no Contact holds what is no address
+		}
+		holds = contact.Email(address)
+	case channels.SMS:
+		holds = contact.Phone(destination)
+	case channels.Telegram:
+		return nil, nil
+	}
+	c, err := m.Reference(ctx, s, holds)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	return c, err
 }
 
 func referenced(s *ent.Scoped, by predicate.Contact) *ent.ContactQuery {
