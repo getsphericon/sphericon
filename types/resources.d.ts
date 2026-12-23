@@ -2694,6 +2694,7 @@ export default interface Resources {
     "httpHeaders": {
       "add": "Add header",
       "keepHint": "Stored. Leave empty to keep it.",
+      "limitReached": "You have reached the limit of {{limit, number}} headers",
       "nameLabel": "Header name",
       "remove": "Remove header",
       "rowNumbered": "Header {{number}}",
@@ -4733,6 +4734,7 @@ export default interface Resources {
         "allDay": "around the clock",
         "capLine": "{{scope}}: at most {{max, number}} marketing messages to one recipient per {{period}}",
         "capsDescription": "The most marketing messages one recipient gets on a channel per rolling period, from 1 minute to 7 days. A country's cap applies to the numbers of that country instead of the channel's. Leave the maximum and the period blank to remove the cap there. Transactional messages and test sends never count.",
+        "capsLimitReached": "You have reached the limit of {{limit, number}} caps",
         "capsTitle": "Frequency caps",
         "channelLabel": "Channel",
         "closesLabel": "{{day}} closes at",
@@ -4765,6 +4767,7 @@ export default interface Resources {
         "title": "Sending rules",
         "windowLine": "{{scope}}: {{hours, list}}",
         "windowsDescription": "The hours a marketing text goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
+        "windowsLimitReached": "You have reached the limit of {{limit, number}} windows",
         "windowsTitle": "Sending windows"
       },
       "store": {
@@ -5264,6 +5267,7 @@ export default interface Resources {
       "buttonUrl": "Button {{n, number}} URL",
       "buttonUrlColumn": "URL",
       "buttonsLabel": "Buttons",
+      "buttonsLimitReached": "You have reached the limit of {{limit, number}} buttons",
       "counter": "{{length, number}} / {{limit, number}}",
       "imageAdd": "Add an image",
       "imageAlt": "The message's image",
