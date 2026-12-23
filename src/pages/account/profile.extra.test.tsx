@@ -17,22 +17,13 @@ import {
 import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
-const user: SiteUserResource = {
-  id: testId(1),
-  name: 'John',
-  email: 'info@getsphericon.com',
-  emailVerified: false,
-  timezone: null,
-  regionalFormat: null,
-  signupSurveyDue: false,
-  createdAt: '2026-01-01T00:00:00Z',
-}
+const user = siteUser({ emailVerified: false })
 
 const noContent = () => new Response(null, { status: 204 })
 
@@ -61,13 +52,7 @@ function serveProfile(
   const json = () => HttpResponse.json(me)
   worker.use(
     http.get(getSiteUserGetMeUrl(), async ({ request }) => serve('get', json)(request)),
-    getSiteSecondFactorGetStatusMockHandler({
-      enabled: false,
-      pending: false,
-      recoveryCodesRemaining: 0,
-      passwordSet: true,
-      identityProofFresh: false,
-    }),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus()),
     getSiteWorkspaceDeletionsListMockHandler([]),
     http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) =>
       serve('update', json)(request),

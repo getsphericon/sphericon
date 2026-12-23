@@ -22,26 +22,18 @@ export function OptionalConsentsSection() {
   const { t } = useTranslation()
   const consentsQuery = useQuery(getSiteOptionalConsentsListQueryOptions())
 
-  const accept = useSiteOptionalConsentsAccept({
+  const feedback = {
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.profile.consentsSaved)),
-      onError: (error) =>
+      onError: (error: Parameters<typeof actionFeedback.error>[0]) =>
         actionFeedback.error(
           error,
           t(($) => $.profile.consentsErrorTitle),
         ),
     },
-  })
-  const withdraw = useSiteOptionalConsentsWithdraw({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.profile.consentsSaved)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.profile.consentsErrorTitle),
-        ),
-    },
-  })
+  }
+  const accept = useSiteOptionalConsentsAccept(feedback)
+  const withdraw = useSiteOptionalConsentsWithdraw(feedback)
 
   const consents = consentsQuery.data?.items ?? []
   if (consents.length === 0) {
@@ -61,11 +53,11 @@ export function OptionalConsentsSection() {
           checked={consent.decision === SiteOptionalConsentDecision.accepted}
           disabled={accept.isPending || withdraw.isPending}
           onChange={(event) => {
-            const change = { path: { key: consent.key }, body: { version: consent.version } }
+            const change = { key: consent.key, data: { version: consent.version } }
             if (event.currentTarget.checked) {
-              accept.mutate({ key: change.path.key, data: change.body })
+              accept.mutate(change)
             } else {
-              withdraw.mutate({ key: change.path.key, data: change.body })
+              withdraw.mutate(change)
             }
           }}
           description={

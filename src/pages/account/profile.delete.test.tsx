@@ -1,48 +1,28 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
   SiteDeletedWorkspaceResource,
   SiteSecondFactorStatus,
-  SiteUserResource,
   SitePasswordProofInput,
 } from '../../generated/site-orval/models.ts'
-import { getSiteSecondFactorGetStatusUrl } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
+import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
+import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import {
-  getSiteUserGetMeUrl,
   getSiteUserPasswordProofsCreateUrl,
   getSiteUserDeleteMeUrl,
   getSiteUserDeletionLinksCreateUrl,
 } from '../../generated/site-orval/site-user/site-user.ts'
-import { getSiteWorkspaceDeletionsListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
-
-const user: SiteUserResource = {
-  id: testId(1),
-  name: 'John',
-  email: 'info@getsphericon.com',
-  emailVerified: true,
-  timezone: null,
-  regionalFormat: null,
-  signupSurveyDue: false,
-  createdAt: '2026-01-01T00:00:00Z',
-}
-
-const status = (over: Partial<SiteSecondFactorStatus> = {}): SiteSecondFactorStatus => ({
-  enabled: false,
-  pending: false,
-  recoveryCodesRemaining: 0,
-  passwordSet: true,
-  identityProofFresh: false,
-  ...over,
-})
 
 const waiting: SiteDeletedWorkspaceResource = {
   id: '12',
@@ -67,26 +47,20 @@ function serve(
   deleted: SiteDeletedWorkspaceResource[] = [],
 ) {
   worker.use(
-    http.get(getSiteUserGetMeUrl(), () => HttpResponse.json(user)),
-    http.get(getSiteSecondFactorGetStatusUrl(), () => HttpResponse.json(status(over))),
-    http.get(getSiteWorkspaceDeletionsListUrl(), () => HttpResponse.json(deleted)),
+    getSiteUserGetMeMockHandler(siteUser()),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus(over)),
+    getSiteWorkspaceDeletionsListMockHandler(deleted),
     http.post<PathParams, SitePasswordProofInput>(
       getSiteUserPasswordProofsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.clone().json())
-        return new Response(null, { status: 204 })
-      },
+      recording(bodies),
     ),
+    http.delete(getSiteUserDeleteMeUrl(), () => new Response(null, { status: 204 })),
   )
-  return (response: () => Response) =>
-    worker.use(http.delete(getSiteUserDeleteMeUrl(), () => response()))
 }
-
-const noContent = () => new Response(null, { status: 204 })
 
 test('deleting the user sends the typed email and password, then lands on the login screen', async () => {
   const bodies: unknown[] = []
-  serve(bodies)(noContent)
+  serve(bodies)
   const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
@@ -101,7 +75,7 @@ test('deleting the user sends the typed email and password, then lands on the lo
 
 test('a user with a second factor also sends a code', async () => {
   const bodies: unknown[] = []
-  serve(bodies, { enabled: true })(noContent)
+  serve(bodies, { enabled: true })
   const { screen, router } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
@@ -117,7 +91,7 @@ test('a user with a second factor also sends a code', async () => {
 })
 
 test('the no-restore warning names only a waiting workspace the user solely owns', async () => {
-  serve([], {}, [waiting, shared])(noContent)
+  serve([], {}, [waiting, shared])
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
@@ -129,7 +103,7 @@ test('the no-restore warning names only a waiting workspace the user solely owns
 })
 
 test('a user with no password sees the no-restore warning before asking for the link', async () => {
-  serve([], { passwordSet: false }, [waiting])(noContent)
+  serve([], { passwordSet: false }, [waiting])
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()
@@ -139,12 +113,15 @@ test('a user with no password sees the no-restore warning before asking for the 
 })
 
 test('a refusal for a sole owned workspace names the workspaces and stays put', async () => {
-  serve([])(() =>
-    siteRefusal(400, {
-      fields: {},
-      form: 'only owner',
-      workspaces: [{ id: '10', name: 'Pied Piper' }],
-    }),
+  serve([])
+  worker.use(
+    http.delete(getSiteUserDeleteMeUrl(), () =>
+      siteRefusal(400, {
+        fields: {},
+        form: 'only owner',
+        workspaces: [{ id: '10', name: 'Pied Piper' }],
+      }),
+    ),
   )
   const { screen, router } = await renderWithRouter(<ProfilePage />)
 
@@ -159,7 +136,7 @@ test('a refusal for a sole owned workspace names the workspaces and stays put', 
 
 test('a user with no password asks for the mailed link once the typed email is theirs', async () => {
   const asked: string[] = []
-  serve([], { passwordSet: false })(noContent)
+  serve([], { passwordSet: false })
   worker.use(
     http.post(getSiteUserDeletionLinksCreateUrl(), ({ request }) => {
       asked.push(request.method)
@@ -180,7 +157,7 @@ test('a user with no password asks for the mailed link once the typed email is t
 
 test("an email that is not the user's own stops the deletion before any request", async () => {
   const bodies: unknown[] = []
-  serve(bodies)(noContent)
+  serve(bodies)
   const { screen } = await renderWithRouter(<ProfilePage />)
 
   await screen.getByRole('button', { name: 'Delete my user' }).click()

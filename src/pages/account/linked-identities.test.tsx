@@ -16,7 +16,7 @@ import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-
 import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { secondFactorStatus, testId } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -41,13 +41,7 @@ const NONE_LINKED: SiteLinkedIdentities = { items: [], ...WITH_PASSWORD }
 
 function serve(identities: SiteLinkedIdentities) {
   worker.use(
-    getSiteSecondFactorGetStatusMockHandler({
-      enabled: false,
-      pending: false,
-      recoveryCodesRemaining: 0,
-      passwordSet: true,
-      identityProofFresh: false,
-    }),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus()),
     getSiteAuthSignInProvidersListMockHandler(GOOGLE),
     getSiteIdentitiesListMockHandler(identities),
   )
@@ -78,11 +72,8 @@ test('connecting a provider asks for the password and starts the link with it', 
   worker.use(
     http.post<PathParams, SiteIdentityLinkInput>(
       getSiteIdentitiesLinksCreateUrl(),
-      async ({ request }) => {
-        sent.push(await request.json())
-        // Stay on the page: the test only inspects the link that was started.
-        return HttpResponse.json({ redirectUrl: '#done' })
-      },
+      // Stay on the page: the test only inspects the link that was started.
+      recording(sent, { redirectUrl: '#done' }),
     ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)

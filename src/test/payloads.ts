@@ -41,6 +41,8 @@ import type {
   SiteRuleAction,
   SiteRuleResource,
   SiteWorkspaceResource,
+  SiteSecondFactorStatus,
+  SiteUserResource,
 } from '../generated/site-orval/models.ts'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffLicense, StaffMeResource } from '../generated/staff-orval/models.ts'
@@ -1056,5 +1058,34 @@ export function standing(extra: Partial<ConnectionStanding> = {}): ConnectionSta
     hold: null,
     warnings: [],
     ...extra,
+  }
+}
+
+// The signed-in User, with a password and a Verified email unless overridden.
+export function siteUser(over: Partial<SiteUserResource> = {}): SiteUserResource {
+  return {
+    id: testId(1),
+    name: 'John',
+    email: 'info@getsphericon.com',
+    emailVerified: true,
+    timezone: null,
+    regionalFormat: null,
+    signupSurveyDue: false,
+    createdAt: '2026-01-01T00:00:00Z',
+    ...over,
+  }
+}
+
+// The Second factor status of a User who has a password and no Second factor.
+export function secondFactorStatus(
+  over: Partial<SiteSecondFactorStatus> = {},
+): SiteSecondFactorStatus {
+  return {
+    enabled: false,
+    pending: false,
+    recoveryCodesRemaining: 0,
+    passwordSet: true,
+    identityProofFresh: false,
+    ...over,
   }
 }

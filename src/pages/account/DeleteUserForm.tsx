@@ -88,26 +88,22 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
     },
   })
 
+  const failed = (error: Parameters<typeof actionFeedback.error>[0]) =>
+    actionFeedback.error(
+      error,
+      t(($) => $.profile.deleteUserErrorTitle),
+      form,
+    )
   const provePassword = useSiteUserPasswordProofsCreate({
     mutation: {
       meta: { invalidates: false },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.profile.deleteUserErrorTitle),
-          form,
-        ),
+      onError: failed,
     },
   })
   const proveLink = useSiteUserDeletionLinkProofsCreate({
     mutation: {
       meta: { invalidates: false },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.profile.deleteUserErrorTitle),
-          form,
-        ),
+      onError: failed,
     },
   })
   const deleteUser = useSiteUserDeleteMe({
@@ -117,12 +113,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
         queryClient.clear()
         await navigate({ to: loginRoute.to })
       },
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.profile.deleteUserErrorTitle),
-          form,
-        ),
+      onError: failed,
     },
   })
   // The form's submit and the mutations each name the other: a function declaration is hoisted.
@@ -137,16 +128,15 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
     await deleteUser.mutateAsync()
   }
 
+  const pending = deleteUser.isPending || provePassword.isPending || proveLink.isPending
+
   const status = statusQuery.data
   if (!status || meQuery.data === undefined) {
     return null
   }
 
   return (
-    <SaveForm
-      form={form}
-      pending={deleteUser.isPending || provePassword.isPending || proveLink.isPending}
-    >
+    <SaveForm form={form} pending={pending}>
       <Stack>
         <Alert color="red" variant="light">
           {t(($) => $.profile.deleteUserConfirm)}
@@ -178,7 +168,7 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
         ) : null}
         <FormActions
           submitLabel={t(($) => $.profile.deleteUserButton)}
-          loading={deleteUser.isPending || provePassword.isPending || proveLink.isPending}
+          loading={pending}
           onCancel={onCancel}
         />
       </Stack>
