@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/mokevnin/dbcleaner/v2"
@@ -86,6 +87,19 @@ func cloneBaseline(ctx context.Context, admin *sql.DB, clone, baseline string) e
 	// raw sql: CREATE DATABASE ... TEMPLATE is server DDL; ent models tables, not databases.
 	_, err = admin.ExecContext(ctx, "CREATE DATABASE "+pgx.Identifier{clone}.Sanitize()+" TEMPLATE "+pgx.Identifier{baseline}.Sanitize())
 	return err
+}
+
+// CutOffQuery runs a query on pool that the end of its context cuts off while the server works on
+// it, as a request the client gave up on leaves one. The pool holds an open connection already, so
+// it is the query that is cut off, not the connecting.
+func CutOffQuery(t *testing.T, pool *sql.DB) {
+	t.Helper()
+	require.NoError(t, pool.PingContext(t.Context()))
+	ctx, cancel := context.WithTimeout(t.Context(), 250*time.Millisecond)
+	defer cancel()
+	// raw sql: pg_sleep is a server function that reads no table; ent has no query for it.
+	_, err := pool.ExecContext(ctx, "SELECT pg_sleep(30)")
+	require.ErrorIs(t, err, context.DeadlineExceeded)
 }
 
 // EmptyDBURL is the URL of a test's own database with no schema at all, for code that
