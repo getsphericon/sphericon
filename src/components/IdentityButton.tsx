@@ -1,13 +1,13 @@
-import { Avatar, Box, Group, Text, UnstyledButton, VisuallyHidden } from '@mantine/core'
-import type { ElementProps, MantineRadius } from '@mantine/core'
+import { Avatar, NavLink, Text, VisuallyHidden } from '@mantine/core'
+import type { MantineRadius, NavLinkProps } from '@mantine/core'
 import { IconSelector } from '@tabler/icons-react'
 
 import { Icon } from './Icon.tsx'
 
 // IdentityButton is the target of a sidebar's menu that is about someone or something: the Workspace
-// at its top, the person at its foot. Its sides are a NavLink's, so its avatar stands over the
-// navigation's icons and its arrow over the groups' chevrons. A name or an address too long for the
-// sidebar is cut: the arrow keeps its place.
+// at its top, the person at its foot. It is a NavLink, so its avatar stands over the navigation's
+// icons, its arrow over the groups' chevrons, and it is highlighted under the pointer as they are. A
+// name or an address too long for the sidebar is cut: the arrow keeps its place.
 export function IdentityButton({
   label,
   name,
@@ -21,26 +21,24 @@ export function IdentityButton({
   secondary?: string | undefined
   /** The avatar's corners: round, a person's, unless given. */
   radius?: MantineRadius
-} & ElementProps<'button', 'name'>) {
+} & Omit<NavLinkProps, 'label' | 'radius'>) {
   return (
-    <UnstyledButton w="100%" px="sm" py="xs" {...button}>
-      <Group gap="sm" wrap="nowrap">
-        <Avatar name={name} color="initials" radius={radius} aria-hidden />
-        <Box flex={1} miw={0}>
+    <NavLink
+      component="button"
+      py="xs"
+      noWrap
+      leftSection={<Avatar name={name} color="initials" radius={radius} aria-hidden />}
+      label={
+        <>
           <VisuallyHidden>{label}</VisuallyHidden>
-          <Text size="sm" variant="strong" truncate>
+          <Text component="span" size="sm" variant="strong">
             {name}
           </Text>
-          {secondary ? (
-            <Text size="xs" c="dimmed" truncate>
-              {secondary}
-            </Text>
-          ) : null}
-        </Box>
-        <Box flex="none" lh={0}>
-          <Icon icon={IconSelector} />
-        </Box>
-      </Group>
-    </UnstyledButton>
+        </>
+      }
+      description={secondary}
+      rightSection={<Icon icon={IconSelector} />}
+      {...button}
+    />
   )
 }
