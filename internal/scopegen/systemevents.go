@@ -1,7 +1,6 @@
 package scopegen
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -52,15 +51,7 @@ type eventChannelUse struct {
 var eventUses = []string{"history", "count", "rule", "start", "exit", "goal", "wait", "webhook"}
 
 func readEventSchemas(raw []byte) (eventSchemas, error) {
-	var input struct {
-		Components struct {
-			Schemas eventSchemas `json:"schemas"`
-		} `json:"components"`
-	}
-	if err := json.Unmarshal(raw, &input); err != nil {
-		return nil, err
-	}
-	return input.Components.Schemas, nil
+	return componentSchemas[eventSchema](raw)
 }
 
 func systemEventRows(doc Document) ([]string, error) {
@@ -116,16 +107,16 @@ func (s eventSchemas) rows() ([]string, error) {
 			}
 		}
 	}
-	if !slices.Equal(slices.Sorted(slices.Values(countActions)), slices.Sorted(slices.Values(s["CountSystemEventAction"].Enum))) {
+	if !sameElements(countActions, s["CountSystemEventAction"].Enum) {
 		return nil, errors.New("CountSystemEventAction must enumerate exactly the actions permitting Count")
 	}
 	for _, use := range slices.Sorted(maps.Keys(selectionEnums)) {
 		name := selectionEnums[use]
-		if !slices.Equal(slices.Sorted(slices.Values(s[name].Enum)), slices.Sorted(slices.Values(selectionActions[use]))) {
+		if !sameElements(s[name].Enum, selectionActions[use]) {
 			return nil, fmt.Errorf("%s must enumerate exactly the actions permitting %s", name, use)
 		}
 	}
-	if !slices.Equal(slices.Sorted(slices.Values(ruleActions)), slices.Sorted(slices.Values(s["RuleTriggerAction"].Enum))) {
+	if !sameElements(ruleActions, s["RuleTriggerAction"].Enum) {
 		return nil, errors.New("RuleTriggerAction must enumerate exactly the actions permitting Rules")
 	}
 	return rows, nil
@@ -310,7 +301,12 @@ func validateEventPolicy(p *eventPolicy, properties map[string]eventSchema) erro
 }
 
 func completeUses(uses map[string]bool) bool {
-	return len(uses) == len(eventUses) && slices.Equal(slices.Sorted(maps.Keys(uses)), slices.Sorted(slices.Values(eventUses)))
+	return sameElements(slices.Collect(maps.Keys(uses)), eventUses)
+}
+
+// sameElements reports whether a and b hold the same strings, each as often, in any order.
+func sameElements(a, b []string) bool {
+	return slices.Equal(slices.Sorted(slices.Values(a)), slices.Sorted(slices.Values(b)))
 }
 
 func renderEventUses(uses map[string]bool) string {

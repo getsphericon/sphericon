@@ -27,13 +27,9 @@ type Enum struct {
 
 // Decls renders the type, its constants and the list.
 func (e Enum) Decls(doc Document) (string, error) {
-	schemas, err := enumSchemas(doc)
+	values, err := enumValues(doc, e.Schema)
 	if err != nil {
 		return "", err
-	}
-	values := schemas[e.Schema].values()
-	if len(values) == 0 {
-		return "", fmt.Errorf("the document has no %s enum", e.Schema)
 	}
 	var b strings.Builder
 	writeDoc(&b, e.Doc)
@@ -45,18 +41,15 @@ func (e Enum) Decls(doc Document) (string, error) {
 		b.WriteString("//\n")
 	}
 	fmt.Fprintf(&b, "// The values of the contract's %s enum, in its order.\nconst (\n", e.Schema)
-	for _, v := range values {
-		fmt.Fprintf(&b, "\t%s%s %s = %q\n", e.Prefix, enumName(v), e.Type, v)
+	idents := make([]string, len(values))
+	for i, v := range values {
+		idents[i] = e.Prefix + enumName(v)
+		fmt.Fprintf(&b, "\t%s %s = %q\n", idents[i], e.Type, v)
 	}
 	b.WriteString(")\n")
 	if e.List != "" {
 		b.WriteString("\n")
-		writeDoc(&b, e.ListDoc)
-		fmt.Fprintf(&b, "var %s = []%s{\n", e.List, listType)
-		for _, v := range values {
-			fmt.Fprintf(&b, "\t%s%s,\n", e.Prefix, enumName(v))
-		}
-		b.WriteString("}\n")
+		writeLiteral(&b, e.ListDoc, e.List, "[]"+listType, idents)
 	}
 	return b.String(), nil
 }
@@ -64,7 +57,7 @@ func (e Enum) Decls(doc Document) (string, error) {
 // FormObservations keeps the form document and report vocabulary aligned with Collect.
 var FormObservations = Table{
 	Spec: "openapi/collect.openapi.json", Out: "internal/vocabulary/onsiteformdef/observations_gen.go", Package: "onsiteformdef",
-	Decls: Enums(
+	Decls: joined(
 		Enum{Schema: "OnsiteFormObservationStep", Type: "Step", Prefix: "Step"},
 		Enum{Schema: "OnsiteFormObservationKind", Type: "ObservationKind", Prefix: "Observation"},
 	),
@@ -74,7 +67,7 @@ var FormObservations = Table{
 // the contract's.
 var OnsiteFormRules = Table{
 	Spec: siteSpec, Out: "internal/vocabulary/onsiteformdef/rules_gen.go", Package: "onsiteformdef",
-	Decls: Enums(
+	Decls: joined(
 		Enum{Schema: "SiteOnsiteFormDevice", Type: "Device", Prefix: "Device", List: "Devices", Doc: []string{"Device is the kind of device a form is shown on, when its rules narrow it.", "The Rules of a form leave it empty for every device."}, ListDoc: []string{"Devices is every Device, in the contract's order."}},
 		Enum{Schema: "FormVisitKind", Type: "Visit", Prefix: "Visit", List: "Visits", Doc: []string{"Visit is whether a form is shown to a new visitor or to a returning one.", "The Rules of a form leave it empty for every visitor."}, ListDoc: []string{"Visits is every Visit, in the contract's order."}},
 		Enum{Schema: "SiteOnsiteFormPriority", Type: "Priority", Prefix: "Priority", List: "Priorities", Doc: []string{"Priority is which of the forms that match a page is shown first."}, ListDoc: []string{"Priorities is every Priority, in the contract's order."}},
@@ -86,7 +79,7 @@ var OnsiteFormRules = Table{
 // AutomationWarnings keeps the diagnostics and their editor settings on the contract.
 var AutomationWarnings = Table{
 	Spec: siteSpec, Out: "internal/domain/orchestration/automations/warnings_gen.go", Package: "automations",
-	Decls: Enums(
+	Decls: joined(
 		Enum{Schema: "AutomationStructuralWarningCode", Type: "WarningCode", Prefix: "Warning"},
 		Enum{Schema: "AutomationWarningSetting", Type: "WarningSetting", Prefix: "Setting"},
 	),
@@ -100,7 +93,7 @@ var AttentionReportKinds = Table{
 
 var AttentionWebhookKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/orchestrationevents/attention_kinds_gen.go", Package: "orchestrationevents",
-	Decls: Enums(
+	Decls: joined(
 		Enum{Schema: "AttentionWebhookKind", Type: "AttentionKind", Prefix: "Attention", List: "AttentionKinds", ListDoc: []string{"AttentionKinds is every AttentionKind, in the contract's order."}},
 		Enum{Schema: "AttentionWebhookObjectType", Type: "AttentionObjectType", Prefix: "AttentionObject", List: "AttentionObjectTypes", ListDoc: []string{"AttentionObjectTypes is every AttentionObjectType, in the contract's order."}},
 	),
@@ -109,7 +102,7 @@ var AttentionWebhookKinds = Table{
 // ErasureKinds are the kinds the contact.erased event and its webhook payload carry.
 var ErasureKinds = Table{
 	Spec: externalSpec, Out: "internal/infra/events/contactevents/erasure_kinds_gen.go", Package: "contactevents",
-	Decls: Enums(
+	Decls: joined(
 		Enum{Schema: "ErasureIdentifierKind", Type: "IdentifierKind", Prefix: "IdentifiedBy", Doc: []string{"IdentifierKind is what an Erasure request identified the person by; user_id is the Instance", "erasing the Internal Contact of a deleted User."}},
 		Enum{Schema: "ErasureRequesterKind", Type: "RequesterKind", Prefix: "RequestedBy", Doc: []string{"RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP)."}},
 	),
@@ -350,7 +343,7 @@ var ConditionOperators = Table{
 	Spec:    siteSpec,
 	Out:     "internal/vocabulary/conditiontree/operators_gen.go",
 	Package: conditionTreePackage,
-	Decls: Enums(
+	Decls: joined(
 		operatorEnum("TextOperator", "Text", "how a text test compares the value with its own"),
 		operatorEnum("NumberOperator", "Number", "how a number test compares the value with its own"),
 		operatorEnum("BooleanPropertyOperator", "Boolean", "whether a boolean Event property must be true or false"),
@@ -422,7 +415,7 @@ var ConditionKinds = Table{
 	Spec:    siteSpec,
 	Out:     "internal/vocabulary/conditiontree/kinds_gen.go",
 	Package: conditionTreePackage,
-	Decls: Discriminated(
+	Decls: joined(
 		Discriminators{
 			Doc:    []string{"Kind is the kind of an entry of a Condition's group: a nested group or a leaf."},
 			Type:   "Kind",
@@ -532,26 +525,23 @@ func (u unionSchema) values() ([]string, error) {
 
 // Decls renders the type, its constants and a list per union.
 func (d Discriminators) Decls(doc Document) (string, error) {
-	var raw struct {
-		Components struct {
-			Schemas map[string]unionSchema `json:"schemas"`
-		} `json:"components"`
-	}
-	if err := json.Unmarshal(doc.Raw, &raw); err != nil {
+	schemas, err := componentSchemas[unionSchema](doc.Raw)
+	if err != nil {
 		return "", err
 	}
 	var all []string
 	lists := make([][]string, len(d.Unions))
 	for i, u := range d.Unions {
-		values, err := raw.Components.Schemas[u.Schema].values()
+		values, err := schemas[u.Schema].values()
 		if err != nil {
 			return "", fmt.Errorf("%s: %w", u.Schema, err)
 		}
 		if len(values) == 0 {
 			return "", fmt.Errorf("the document has no %s discriminated union", u.Schema)
 		}
-		lists[i] = values
-		for _, v := range values {
+		lists[i] = make([]string, len(values))
+		for j, v := range values {
+			lists[i][j] = d.Prefix + valueName(v)
 			if !slices.Contains(all, v) {
 				all = append(all, v)
 			}
@@ -567,30 +557,9 @@ func (d Discriminators) Decls(doc Document) (string, error) {
 	b.WriteString(")\n")
 	for i, u := range d.Unions {
 		b.WriteString("\n")
-		writeDoc(&b, u.Doc)
-		fmt.Fprintf(&b, "var %s = []%s{\n", u.List, d.Type)
-		for _, v := range lists[i] {
-			fmt.Fprintf(&b, "\t%s%s,\n", d.Prefix, valueName(v))
-		}
-		b.WriteString("}\n")
+		writeLiteral(&b, u.Doc, u.List, "[]"+d.Type, lists[i])
 	}
 	return b.String(), nil
-}
-
-// Discriminated is the Decls of a file that declares the discriminators of several sets of unions,
-// in the order given.
-func Discriminated(sets ...Discriminators) func(Document) (string, error) {
-	return func(doc Document) (string, error) {
-		decls := make([]string, 0, len(sets))
-		for _, d := range sets {
-			out, err := d.Decls(doc)
-			if err != nil {
-				return "", err
-			}
-			decls = append(decls, out)
-		}
-		return strings.Join(decls, "\n"), nil
-	}
 }
 
 // Permissions is the Permission vocabulary in memberships (ADR 0061): the type a Role's table and
@@ -672,7 +641,7 @@ var UserScopes = Table{
 	Spec:    siteSpec,
 	Out:     "internal/kernel/tokenscope/user_scopes_gen.go",
 	Package: "tokenscope",
-	Decls: Enums(
+	Decls: joined(
 		Enum{
 			Schema:  "GrantableScope",
 			Doc:     []string{"GrantableScope is a scope an OAuth client is granted without any extra opt-in."},
@@ -714,12 +683,18 @@ var UserScopes = Table{
 	),
 }
 
-// Enums is the Decls of a file that declares several enums of one document, in the order given.
-func Enums(enums ...Enum) func(Document) (string, error) {
+// declarer renders declarations from a document: an Enum or a set of Discriminators.
+type declarer interface {
+	Decls(Document) (string, error)
+}
+
+// joined is the Decls of a file that declares the declarations of several parts of one document,
+// in the order given.
+func joined[D declarer](parts ...D) func(Document) (string, error) {
 	return func(doc Document) (string, error) {
-		decls := make([]string, 0, len(enums))
-		for _, e := range enums {
-			d, err := e.Decls(doc)
+		decls := make([]string, 0, len(parts))
+		for _, p := range parts {
+			d, err := p.Decls(doc)
 			if err != nil {
 				return "", err
 			}
@@ -772,21 +747,22 @@ var CollectStatuses = Table{
 
 func statusRows(prefix string, name func(string) string) func(Document) ([]string, error) {
 	return func(doc Document) ([]string, error) {
-		schemas, err := enumSchemas(doc)
+		schemas, err := componentSchemas[enumSchema](doc.Raw)
+		if err != nil {
+			return nil, err
+		}
+		values, err := requiredValues(schemas, "ProblemCode")
 		if err != nil {
 			return nil, err
 		}
 		enum := schemas["ProblemCode"]
-		if len(enum.values()) == 0 {
-			return nil, errors.New("the document has no ProblemCode enum")
-		}
 		if enum.Statuses == nil {
 			return nil, fmt.Errorf("ProblemCode declares no %s: give each code its status with @status in TypeSpec", statusExtension)
 		}
 		generic := map[int]string{}
 		var rows []string
 		for _, rule := range *enum.Statuses {
-			if !slices.Contains(enum.values(), rule.Code) {
+			if !slices.Contains(values, rule.Code) {
 				return nil, fmt.Errorf("ProblemCode %s lists %q, which is no ProblemCode", statusExtension, rule.Code)
 			}
 			if rule.Status < 400 || rule.Status > 599 {
@@ -815,13 +791,9 @@ var APIVersions = Table{
 	Out:     "internal/vocabulary/apiversion/versions_gen.go",
 	Package: "apiversion",
 	Decls: func(doc Document) (string, error) {
-		schemas, err := enumSchemas(doc)
+		values, err := enumValues(doc, "ApiVersion")
 		if err != nil {
 			return "", err
-		}
-		values := schemas["ApiVersion"].values()
-		if len(values) == 0 {
-			return "", errors.New("the document has no ApiVersion enum")
 		}
 		var root struct {
 			Header string `json:"x-version-header"`

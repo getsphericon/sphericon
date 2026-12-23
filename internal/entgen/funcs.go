@@ -63,9 +63,7 @@ func (s *Schema) Funcs() template.FuncMap {
 		// or the transaction that wrote the row (written_xid, which the WrittenXID hook sets), so
 		// ent.IfChanged does not condition an update on it.
 		"revisionNoiseField": func(f *gen.Field) bool {
-			return s.isRevisionField(f) || f.Name == schema.WrittenXIDColumn || slices.ContainsFunc(s.graph.Nodes, func(n *gen.Type) bool {
-				return slices.Contains(s.entities[n].timestamps, f)
-			})
+			return s.isRevisionField(f) || f.Name == schema.WrittenXIDColumn || s.fields[f].timestamp
 		},
 		"replantFields":     s.replantFields,
 		"uniqueString":      uniqueString,
@@ -188,12 +186,7 @@ func (s *Schema) fieldsOf(n *gen.Type, match func(*fieldAnnotations) bool) []*ge
 }
 
 func (s *Schema) isWorkspaceField(f *gen.Field) bool {
-	for _, e := range s.entities {
-		if e.workspace == f {
-			return true
-		}
-	}
-	return false
+	return s.fields[f].workspaceColumn
 }
 
 // tenant is the entity the Workspace column of every Workspace-owned entity references: the type of
@@ -211,12 +204,7 @@ func (s *Schema) tenant() *gen.Type {
 }
 
 func (s *Schema) isRevisionField(f *gen.Field) bool {
-	for _, e := range s.entities {
-		if e.revision == f {
-			return true
-		}
-	}
-	return false
+	return s.fields[f].revisionColumn
 }
 
 // replantFields lists the fields of n a re-created row copies: all but its Workspace column and

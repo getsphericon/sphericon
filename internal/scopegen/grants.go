@@ -1,7 +1,6 @@
 package scopegen
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -42,13 +41,13 @@ var GrantPermissions = Table{
 }
 
 func grantRows(doc Document) ([]string, error) {
-	schemas, err := enumSchemas(doc)
+	schemas, err := componentSchemas[enumSchema](doc.Raw)
 	if err != nil {
 		return nil, err
 	}
-	permissions := schemas["Permission"].values()
-	if len(permissions) == 0 {
-		return nil, errors.New("the document has no Permission enum")
+	permissions, err := requiredValues(schemas, "Permission")
+	if err != nil {
+		return nil, err
 	}
 	for name, schema := range schemas {
 		if schema.Grants != nil && !slices.Contains(grantableEnums, name) {

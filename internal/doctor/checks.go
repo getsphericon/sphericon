@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
@@ -215,25 +214,9 @@ func checkDKIM(ctx context.Context, r *Report, in Input) {
 		r.add("dkim", Skip, "no Sending domains yet", "")
 		return
 	}
-	// The lookups run dkimLookups at a time, each into its own slot, so the lines keep the
-	// domains' order. A failed lookup is a line of the report, not an error that stops the rest.
+	// A failed lookup is a line of the report, not an error that stops the rest.
 	dns := sendingdomains.NewDNS(in.LookupTXT)
-	parts := make([]Report, len(domains))
-	var (
-		wg   sync.WaitGroup
-		slot = make(chan struct{}, dkimLookups)
-	)
-	for i, d := range domains {
-		wg.Go(func() {
-			slot <- struct{}{}
-			defer func() { <-slot }()
-			checkDomainDKIM(ctx, &parts[i], dns, d)
-		})
-	}
-	wg.Wait()
-	for _, p := range parts {
-		r.Checks = append(r.Checks, p.Checks...)
-	}
+	r.gather(len(domains), dkimLookups, func(part *Report, i int) { checkDomainDKIM(ctx, part, dns, domains[i]) })
 }
 
 func checkDomainDKIM(ctx context.Context, r *Report, dns *sendingdomains.DNS, d *ent.SendingDomain) {

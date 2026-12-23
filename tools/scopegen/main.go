@@ -12,10 +12,8 @@ func main() {
 	if err := scopegen.CheckSystemEventProjections(); err != nil {
 		log.Fatal(err)
 	}
-	for i := range scopegen.Tables {
-		if err := scopegen.Tables[i].Write(); err != nil {
-			log.Fatal(err)
-		}
+	if err := scopegen.WriteAll(); err != nil {
+		log.Fatal(err)
 	}
 	if err := scopegen.FieldNames.Write(); err != nil {
 		log.Fatal(err)

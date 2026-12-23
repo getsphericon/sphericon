@@ -167,9 +167,8 @@ func scanTS(path string, c Contract) ([]string, error) {
 			for _, s := range tsString.FindAllStringSubmatch(src[m[0]:m[1]], -1) {
 				values = append(values, s[1]+s[2])
 			}
-			line := lineOf(m[0])
 			if c.copiesEnum(values) {
-				found = append(found, finding{line, message("a literal list or union repeats a TypeSpec enum")})
+				found = append(found, finding{lineOf(m[0]), message("a literal list or union repeats a TypeSpec enum")})
 			}
 		}
 	}
@@ -189,19 +188,17 @@ func scanTS(path string, c Contract) ([]string, error) {
 		for _, s := range tsOptionValue.FindAllStringSubmatch(src[m[0]:m[1]], -1) {
 			values = append(values, s[1]+s[2])
 		}
-		line := lineOf(m[0])
 		if len(values) >= 2 && c.copiesEnum(values) {
-			found = append(found, finding{line, message("the values of a list of options repeat a TypeSpec enum")})
+			found = append(found, finding{lineOf(m[0]), message("the values of a list of options repeat a TypeSpec enum")})
 		}
 	}
 	for _, m := range tsShape.FindAllStringIndex(src, -1) {
 		fields, derived := topLevelFields(src[m[1]:])
-		line := lineOf(m[0])
 		if derived {
 			continue
 		}
 		if name := c.Shapes[shapeKey(fields)]; len(fields) >= 2 && name != "" {
-			found = append(found, finding{line, message(fmt.Sprintf(
+			found = append(found, finding{lineOf(m[0]), message(fmt.Sprintf(
 				"a type or schema declares the fields of %s, which the generated client exports", name))})
 		}
 	}
@@ -216,9 +213,8 @@ func limitMatches(src string, re *regexp.Regexp, c Contract, lineOf func(int) in
 	var found []finding
 	for _, m := range re.FindAllStringSubmatchIndex(src, -1) {
 		v, err := strconv.ParseInt(strings.ReplaceAll(src[m[4]:m[5]], "_", ""), 10, 64)
-		line := lineOf(m[0])
 		if err == nil && c.Limits[v] {
-			found = append(found, finding{line, message(
+			found = append(found, finding{lineOf(m[0]), message(
 				fmt.Sprintf("%s = %d repeats a limit TypeSpec declares", src[m[2]:m[3]], v))})
 		}
 	}
