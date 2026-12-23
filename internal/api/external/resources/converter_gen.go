@@ -58,6 +58,7 @@ import (
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	businesseventprocessing "github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	capturedsurface "github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -83,7 +84,6 @@ import (
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -1263,45 +1263,98 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) external.Broa
 	externalapiBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return externalapiBroadcastSummary
 }
-func (c *ConverterImpl) BusinessOperationKindToResource(source storeorderprocessing.OperationKind) external.BusinessOperationKind {
+func (c *ConverterImpl) BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []external.BusinessEventDeliveryResource {
+	var externalapiBusinessEventDeliveryResourceList []external.BusinessEventDeliveryResource
+	externalapiBusinessEventDeliveryResourceList = make([]external.BusinessEventDeliveryResource, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiBusinessEventDeliveryResourceList[i] = c.BusinessEventDeliveryToResource(source[i])
+	}
+	return externalapiBusinessEventDeliveryResourceList
+}
+func (c *ConverterImpl) BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) external.BusinessEventDeliveryOutcome {
+	var externalapiBusinessEventDeliveryOutcome external.BusinessEventDeliveryOutcome
+	switch source {
+	case businesseventprocessing.Applied:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeApplied
+	case businesseventprocessing.Conflict:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeConflict
+	case businesseventprocessing.Discarded:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeDiscarded
+	case businesseventprocessing.Failed:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeFailed
+	case businesseventprocessing.Ignored:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeIgnored
+	case businesseventprocessing.Invalid:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomeInvalid
+	case businesseventprocessing.Pending:
+		externalapiBusinessEventDeliveryOutcome = external.BusinessEventDeliveryOutcomePending
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBusinessEventDeliveryOutcome
+}
+func (c *ConverterImpl) BusinessEventDeliveryPage(source pagination.Page[*ent.BusinessEventDelivery]) *external.BusinessEventDeliveryPage {
+	var externalapiBusinessEventDeliveryPage external.BusinessEventDeliveryPage
+	externalapiBusinessEventDeliveryPage.Items = c.BusinessEventDeliveriesToResources(source.Items)
+	externalapiBusinessEventDeliveryPage.TotalItems = count(source.TotalItems)
+	externalapiBusinessEventDeliveryPage.TotalPages = count(source.TotalPages)
+	return &externalapiBusinessEventDeliveryPage
+}
+func (c *ConverterImpl) BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) external.BusinessEventDeliveryResource {
+	var externalapiBusinessEventDeliveryResource external.BusinessEventDeliveryResource
+	if source != nil {
+		externalapiBusinessEventDeliveryResource.ID = EntityID((*source).ID)
+		externalapiBusinessEventDeliveryResource.Kind = businessEventDeliveryKind(source)
+		externalapiBusinessEventDeliveryResource.Outcome = c.BusinessEventDeliveryOutcomeToResource((*source).ProcessingState)
+		externalapiBusinessEventDeliveryResource.Operations = make([]external.BusinessOperation, len((*source).Operations))
+		for i := 0; i < len((*source).Operations); i++ {
+			externalapiBusinessEventDeliveryResource.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
+		}
+		externalapiBusinessEventDeliveryResource.ReceivedAt = timestamp((*source).CreatedAt)
+		externalapiBusinessEventDeliveryResource.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
+		externalapiBusinessEventDeliveryResource.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
+	}
+	return externalapiBusinessEventDeliveryResource
+}
+func (c *ConverterImpl) BusinessOperationKindToResource(source businesseventprocessing.OperationKind) external.BusinessOperationKind {
 	var externalapiBusinessOperationKind external.BusinessOperationKind
 	switch source {
-	case storeorderprocessing.Identify:
+	case businesseventprocessing.Identify:
 		externalapiBusinessOperationKind = external.BusinessOperationKindIdentify
-	case storeorderprocessing.Order:
+	case businesseventprocessing.Order:
 		externalapiBusinessOperationKind = external.BusinessOperationKindOrder
-	case storeorderprocessing.Other:
+	case businesseventprocessing.Other:
 		externalapiBusinessOperationKind = external.BusinessOperationKindOther
-	case storeorderprocessing.Track:
+	case businesseventprocessing.Track:
 		externalapiBusinessOperationKind = external.BusinessOperationKindTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiBusinessOperationKind
 }
-func (c *ConverterImpl) BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) external.BusinessOperationOutcome {
+func (c *ConverterImpl) BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) external.BusinessOperationOutcome {
 	var externalapiBusinessOperationOutcome external.BusinessOperationOutcome
 	switch source {
-	case storeorderprocessing.OperationAccepted:
+	case businesseventprocessing.OperationAccepted:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeAccepted
-	case storeorderprocessing.OperationConflict:
+	case businesseventprocessing.OperationConflict:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeConflict
-	case storeorderprocessing.OperationDiscarded:
+	case businesseventprocessing.OperationDiscarded:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeDiscarded
-	case storeorderprocessing.OperationFailed:
+	case businesseventprocessing.OperationFailed:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeFailed
-	case storeorderprocessing.OperationIgnored:
+	case businesseventprocessing.OperationIgnored:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeIgnored
-	case storeorderprocessing.OperationPending:
+	case businesseventprocessing.OperationPending:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomePending
-	case storeorderprocessing.OperationRefused:
+	case businesseventprocessing.OperationRefused:
 		externalapiBusinessOperationOutcome = external.BusinessOperationOutcomeRefused
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiBusinessOperationOutcome
 }
-func (c *ConverterImpl) BusinessOperationToResource(source storeorderprocessing.Operation) external.BusinessOperation {
+func (c *ConverterImpl) BusinessOperationToResource(source businesseventprocessing.Operation) external.BusinessOperation {
 	var externalapiBusinessOperation external.BusinessOperation
 	externalapiBusinessOperation.Kind = c.BusinessOperationKindToResource(source.Kind)
 	externalapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
@@ -4631,59 +4684,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiStepSkipReason
-}
-func (c *ConverterImpl) StoreOrderDeliveriesToResources(source []*ent.StoreOrderEvent) []external.StoreOrderDeliveryResource {
-	var externalapiStoreOrderDeliveryResourceList []external.StoreOrderDeliveryResource
-	externalapiStoreOrderDeliveryResourceList = make([]external.StoreOrderDeliveryResource, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiStoreOrderDeliveryResourceList[i] = c.StoreOrderDeliveryToResource(source[i])
-	}
-	return externalapiStoreOrderDeliveryResourceList
-}
-func (c *ConverterImpl) StoreOrderDeliveryOutcomeToResource(source storeorderprocessing.State) external.StoreOrderDeliveryOutcome {
-	var externalapiStoreOrderDeliveryOutcome external.StoreOrderDeliveryOutcome
-	switch source {
-	case storeorderprocessing.Applied:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeApplied
-	case storeorderprocessing.Conflict:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeConflict
-	case storeorderprocessing.Discarded:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeDiscarded
-	case storeorderprocessing.Failed:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeFailed
-	case storeorderprocessing.Ignored:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeIgnored
-	case storeorderprocessing.Invalid:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomeInvalid
-	case storeorderprocessing.Pending:
-		externalapiStoreOrderDeliveryOutcome = external.StoreOrderDeliveryOutcomePending
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiStoreOrderDeliveryOutcome
-}
-func (c *ConverterImpl) StoreOrderDeliveryPage(source pagination.Page[*ent.StoreOrderEvent]) *external.StoreOrderDeliveryPage {
-	var externalapiStoreOrderDeliveryPage external.StoreOrderDeliveryPage
-	externalapiStoreOrderDeliveryPage.Items = c.StoreOrderDeliveriesToResources(source.Items)
-	externalapiStoreOrderDeliveryPage.TotalItems = count(source.TotalItems)
-	externalapiStoreOrderDeliveryPage.TotalPages = count(source.TotalPages)
-	return &externalapiStoreOrderDeliveryPage
-}
-func (c *ConverterImpl) StoreOrderDeliveryToResource(source *ent.StoreOrderEvent) external.StoreOrderDeliveryResource {
-	var externalapiStoreOrderDeliveryResource external.StoreOrderDeliveryResource
-	if source != nil {
-		externalapiStoreOrderDeliveryResource.ID = EntityID((*source).ID)
-		externalapiStoreOrderDeliveryResource.Kind = storeOrderEventKind(source)
-		externalapiStoreOrderDeliveryResource.Outcome = c.StoreOrderDeliveryOutcomeToResource((*source).ProcessingState)
-		externalapiStoreOrderDeliveryResource.Operations = make([]external.BusinessOperation, len((*source).Operations))
-		for i := 0; i < len((*source).Operations); i++ {
-			externalapiStoreOrderDeliveryResource.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
-		}
-		externalapiStoreOrderDeliveryResource.ReceivedAt = timestamp((*source).CreatedAt)
-		externalapiStoreOrderDeliveryResource.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
-		externalapiStoreOrderDeliveryResource.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
-	}
-	return externalapiStoreOrderDeliveryResource
 }
 func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) external.StreamImport {
 	var externalapiStreamImport external.StreamImport

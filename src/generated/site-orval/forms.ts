@@ -241,7 +241,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['connection.configure', 'connection.setup_failed', 'connection.order_event_retry', 'connection.order_event_discard', 'connection.order_event_acknowledge', 'connection.authorization_update', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.authorization_update', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -3534,6 +3534,11 @@ export const BroadcastSendState = zod.enum(['draft', 'scheduled', 'sending', 'se
 export type BroadcastSendState = zod.input<typeof BroadcastSendState>;
 export type BroadcastSendStateOutput = zod.output<typeof BroadcastSendState>;
 
+export const BusinessEventDeliveryOutcome = zod.enum(['ignored', 'pending', 'applied', 'conflict', 'invalid', 'failed', 'discarded']).describe('Outcome of one verified Business event delivery.');
+
+export type BusinessEventDeliveryOutcome = zod.input<typeof BusinessEventDeliveryOutcome>;
+export type BusinessEventDeliveryOutcomeOutput = zod.output<typeof BusinessEventDeliveryOutcome>;
+
 export const BusinessOperationKind = zod.enum(['identify', 'track', 'order', 'other']);
 
 export type BusinessOperationKind = zod.input<typeof BusinessOperationKind>;
@@ -3553,6 +3558,19 @@ export const BusinessOperation = zod.object({
 
 export type BusinessOperation = zod.input<typeof BusinessOperation>;
 export type BusinessOperationOutput = zod.output<typeof BusinessOperation>;
+
+export const BusinessEventDelivery = zod.object({
+  "id": EntityId,
+  "kind": zod.string(),
+  "outcome": BusinessEventDeliveryOutcome,
+  "operations": zod.array(BusinessOperation).exactOptional(),
+  "receivedAt": Timestamp,
+  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict; only a conflicting delivery has it.'),
+  "acknowledgedBy": EntityId.exactOptional().describe('The User id of the Member who acknowledged this Conflict; absent once that User is erased.')
+}).describe('Safe processing details for a verified Business event delivery.');
+
+export type BusinessEventDelivery = zod.input<typeof BusinessEventDelivery>;
+export type BusinessEventDeliveryOutput = zod.output<typeof BusinessEventDelivery>;
 
 export const CallbackSetup = zod.enum(['registered', 'manual', 'none']).describe('How an SMS sender\'s callbacks reach the Integration\'s hook (ADR 0308).');
 
@@ -3965,7 +3983,7 @@ export const ConnectionDetails = zod.object({
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
-  "waitingOrderEvents": zod.int().describe('How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
+  "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
 });
 
 export type ConnectionDetails = zod.input<typeof ConnectionDetails>;
@@ -8544,7 +8562,7 @@ export const SiteContactHoldings = zod.object({
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
-  "unsettledOrderDeliveries": zod.int().describe('Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number'),
+  "unsettledDeliveries": zod.int().describe('Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number'),
   "standingOptOuts": zod.array(SiteHeldOptOut).describe('The opt-outs that stand for the address or number, oldest first'),
   "activeSuppressions": zod.array(SiteHeldSuppression).describe('The Suppressions that stand for the address or number (not lifted), oldest first'),
   "trackingRefusals": zod.array(SiteHeldTrackingRefusal).describe('The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded')
@@ -11899,7 +11917,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
   "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
-  "waitingOrderEvents": zod.unknown().exactOptional().describe('The resource\'s `waitingOrderEvents` as read: taken and ignored')
+  "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
 }).describe('Request body for updating a Connection from the console. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateConnectionInput = zod.input<typeof SiteUpdateConnectionInput>;
@@ -12515,24 +12533,6 @@ export const SortDirection = zod.enum(['asc', 'desc']).describe('Direction of a 
 
 export type SortDirection = zod.input<typeof SortDirection>;
 export type SortDirectionOutput = zod.output<typeof SortDirection>;
-
-export const StoreOrderEventOutcome = zod.enum(['ignored', 'pending', 'applied', 'conflict', 'invalid', 'failed', 'discarded']).describe('Outcome of one verified store order delivery.');
-
-export type StoreOrderEventOutcome = zod.input<typeof StoreOrderEventOutcome>;
-export type StoreOrderEventOutcomeOutput = zod.output<typeof StoreOrderEventOutcome>;
-
-export const StoreOrderEvent = zod.object({
-  "id": EntityId,
-  "kind": zod.string(),
-  "outcome": StoreOrderEventOutcome,
-  "operations": zod.array(BusinessOperation).exactOptional(),
-  "receivedAt": Timestamp,
-  "acknowledgedAt": Timestamp.exactOptional().describe('When a Member acknowledged this Conflict; only a conflicting delivery has it.'),
-  "acknowledgedBy": EntityId.exactOptional().describe('The User id of the Member who acknowledged this Conflict; absent once that User is erased.')
-}).describe('Safe processing details for a verified Business event delivery.');
-
-export type StoreOrderEvent = zod.input<typeof StoreOrderEvent>;
-export type StoreOrderEventOutput = zod.output<typeof StoreOrderEvent>;
 
 export const StreamImportState = zod.enum(['idle', 'running', 'paused', 'complete', 'failed']).describe('Where a stream\'s import stands.');
 
@@ -14518,6 +14518,39 @@ export const SiteBroadcastsUnscheduleResponse = SiteBroadcastSummary
 
 
 /**
+ * Acknowledge a Conflict, keeping the fact already accepted.
+ */
+export const SiteConnectionsAcknowledgeBusinessEventDeliveryParams = zod.object({
+  "workspaceId": EntityId,
+  "businessEventDeliveryId": EntityId
+})
+
+export const SiteConnectionsAcknowledgeBusinessEventDeliveryResponse = zod.void()
+
+
+/**
+ * Drop a failed Business event delivery without applying what is left of it; its event data is deleted. Addressed on its own like a retry.
+ */
+export const SiteConnectionsDiscardBusinessEventDeliveryParams = zod.object({
+  "workspaceId": EntityId,
+  "businessEventDeliveryId": EntityId
+})
+
+export const SiteConnectionsDiscardBusinessEventDeliveryResponse = zod.void()
+
+
+/**
+ * Requeue a Business event delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays under the Connection.
+ */
+export const SiteConnectionsRetryBusinessEventDeliveryParams = zod.object({
+  "workspaceId": EntityId,
+  "businessEventDeliveryId": EntityId
+})
+
+export const SiteConnectionsRetryBusinessEventDeliveryResponse = zod.void()
+
+
+/**
  * List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read.
  */
 export const SiteCapturedMessagesListParams = zod.object({
@@ -14706,6 +14739,37 @@ export const SiteConnectionsDeleteAuthorizationResponse = zod.void()
 
 
 /**
+ * Read a page of Business event deliveries of this Connection, newest first, with the total counted for this Connection (ADR 0342).
+ */
+export const SiteConnectionsListBusinessEventDeliveriesParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const siteConnectionsListBusinessEventDeliveriesQueryPageDefault = 1;
+export const siteConnectionsListBusinessEventDeliveriesQueryPageMin = 1;
+
+export const siteConnectionsListBusinessEventDeliveriesQueryPageSizeDefault = 25;
+export const siteConnectionsListBusinessEventDeliveriesQueryPageSizeMin = 1;
+export const siteConnectionsListBusinessEventDeliveriesQueryPageSizeMax = 100;
+
+
+
+export const SiteConnectionsListBusinessEventDeliveriesQueryParams = zod.object({
+  "page": zod.int().min(siteConnectionsListBusinessEventDeliveriesQueryPageMin).default(siteConnectionsListBusinessEventDeliveriesQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteConnectionsListBusinessEventDeliveriesQueryPageSizeMin).max(siteConnectionsListBusinessEventDeliveriesQueryPageSizeMax).default(siteConnectionsListBusinessEventDeliveriesQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteConnectionsListBusinessEventDeliveriesResponse = zod.object({
+  "items": zod.array(BusinessEventDelivery).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
  * Test saved account access without sending a message or changing settings.
  */
 export const SiteConnectionsCheckParams = zod.object({
@@ -14828,37 +14892,6 @@ export const SiteStreamImportsListSyncRunsQueryParams = zod.object({
 
 export const SiteStreamImportsListSyncRunsResponse = zod.object({
   "items": zod.array(SyncRun).describe('List of items'),
-  "page": zod.int().describe('Page number (1-based)'),
-  "pageSize": zod.int().describe('Page size'),
-  "totalItems": zod.int().describe('Total number of elements'),
-  "totalPages": zod.int().describe('Total number of pages')
-}).describe('Paginated response')
-
-
-/**
- * Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).
- */
-export const SiteConnectionsListStoreOrderEventsParams = zod.object({
-  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
-  "connectionId": EntityId
-})
-
-export const siteConnectionsListStoreOrderEventsQueryPageDefault = 1;
-export const siteConnectionsListStoreOrderEventsQueryPageMin = 1;
-
-export const siteConnectionsListStoreOrderEventsQueryPageSizeDefault = 25;
-export const siteConnectionsListStoreOrderEventsQueryPageSizeMin = 1;
-export const siteConnectionsListStoreOrderEventsQueryPageSizeMax = 100;
-
-
-
-export const SiteConnectionsListStoreOrderEventsQueryParams = zod.object({
-  "page": zod.int().min(siteConnectionsListStoreOrderEventsQueryPageMin).default(siteConnectionsListStoreOrderEventsQueryPageDefault).describe('Page number (1-based)'),
-  "pageSize": zod.int().min(siteConnectionsListStoreOrderEventsQueryPageSizeMin).max(siteConnectionsListStoreOrderEventsQueryPageSizeMax).default(siteConnectionsListStoreOrderEventsQueryPageSizeDefault).describe('Page size')
-})
-
-export const SiteConnectionsListStoreOrderEventsResponse = zod.object({
-  "items": zod.array(StoreOrderEvent).describe('List of items'),
   "page": zod.int().describe('Page number (1-based)'),
   "pageSize": zod.int().describe('Page size'),
   "totalItems": zod.int().describe('Total number of elements'),
@@ -16485,39 +16518,6 @@ export const SiteOnsiteFormsUnarchiveParams = zod.object({
 })
 
 export const SiteOnsiteFormsUnarchiveResponse = SiteOnsiteFormResource
-
-
-/**
- * Acknowledge a Conflict, keeping the fact already accepted.
- */
-export const SiteConnectionsAcknowledgeStoreOrderEventParams = zod.object({
-  "workspaceId": EntityId,
-  "orderEventId": EntityId
-})
-
-export const SiteConnectionsAcknowledgeStoreOrderEventResponse = zod.void()
-
-
-/**
- * Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry.
- */
-export const SiteConnectionsDiscardStoreOrderEventParams = zod.object({
-  "workspaceId": EntityId,
-  "orderEventId": EntityId
-})
-
-export const SiteConnectionsDiscardStoreOrderEventResponse = zod.void()
-
-
-/**
- * Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.
- */
-export const SiteConnectionsRetryStoreOrderEventParams = zod.object({
-  "workspaceId": EntityId,
-  "orderEventId": EntityId
-})
-
-export const SiteConnectionsRetryStoreOrderEventResponse = zod.void()
 
 
 /**

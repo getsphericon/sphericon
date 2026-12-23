@@ -8,56 +8,56 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 var (
-	errDeliveryNotFound   = validation.NotFound("store order delivery not found", i18n.ErrorsNotFound)
+	errDeliveryNotFound   = validation.NotFound("Business event delivery not found", i18n.ErrorsNotFound)
 	errConnectionNotFound = validation.NotFound("connection not found", i18n.ErrorsConnectionNotFound)
 )
 
 // ErrDeliveryNotFailed is the refusal the processing_state table names for a retry of a delivery that is not failed.
-var ErrDeliveryNotFailed = validation.Conflict("store order delivery is not failed", i18n.ErrorsStoreOrderDeliveryNotFailed)
+var ErrDeliveryNotFailed = validation.Conflict("Business event delivery is not failed", i18n.ErrorsBusinessEventDeliveryNotFailed)
 
 // EventHistory reads one page of delivery metadata of the scoped Connection by number, newest
 // first by id, with the total counted for this Connection (ADR 0342). It selects the metadata
 // only, never the stored order, which pagination.List cannot do. An unknown Connection is
 // refused as not found.
-func (m *Module) EventHistory(ctx context.Context, s *ent.Scoped, connectionID int64, p pagination.Params) (pagination.Page[*ent.StoreOrderEvent], error) {
+func (m *Module) EventHistory(ctx context.Context, s *ent.Scoped, connectionID int64, p pagination.Params) (pagination.Page[*ent.BusinessEventDelivery], error) {
 	if _, err := connectionOf(ctx, s, connectionID); err != nil {
-		return pagination.Page[*ent.StoreOrderEvent]{}, err
+		return pagination.Page[*ent.BusinessEventDelivery]{}, err
 	}
-	query := func() *ent.StoreOrderEventQuery {
-		return s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(connectionID))
+	query := func() *ent.BusinessEventDeliveryQuery {
+		return s.BusinessEventDelivery().Query().Where(businesseventdelivery.ConnectionID(connectionID))
 	}
 	total, err := query().Count(ctx)
 	if err != nil {
-		return pagination.Page[*ent.StoreOrderEvent]{}, err
+		return pagination.Page[*ent.BusinessEventDelivery]{}, err
 	}
-	rows, err := query().Order(ent.Desc(storeorderevent.FieldID)).Limit(p.PageSize).Offset(p.Offset()).
+	rows, err := query().Order(ent.Desc(businesseventdelivery.FieldID)).Limit(p.PageSize).Offset(p.Offset()).
 		Select(deliveryMetadata...).All(ctx)
 	if err != nil {
-		return pagination.Page[*ent.StoreOrderEvent]{}, err
+		return pagination.Page[*ent.BusinessEventDelivery]{}, err
 	}
 	return pagination.NewPage(rows, p, total), nil
 }
 
 // deliveryMetadata is what a delivery is read with: its metadata and operations, never the stored order.
 var deliveryMetadata = []string{
-	storeorderevent.FieldID, storeorderevent.FieldDeliveryKey, storeorderevent.FieldProcessingState, storeorderevent.FieldOperations,
-	storeorderevent.FieldCreatedAt, storeorderevent.FieldConflictAcknowledgedAt, storeorderevent.FieldConflictAcknowledgedBy,
+	businesseventdelivery.FieldID, businesseventdelivery.FieldDeliveryKey, businesseventdelivery.FieldProcessingState, businesseventdelivery.FieldOperations,
+	businesseventdelivery.FieldCreatedAt, businesseventdelivery.FieldConflictAcknowledgedAt, businesseventdelivery.FieldConflictAcknowledgedBy,
 }
 
 // ReadDelivery reads one delivery of the scope's Workspace, with its operations, by its own id.
-func (m *Module) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
-	delivery, err := s.StoreOrderEvent().Query().Where(storeorderevent.ID(deliveryID)).Select(deliveryMetadata...).Only(ctx)
+func (m *Module) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
+	delivery, err := s.BusinessEventDelivery().Query().Where(businesseventdelivery.ID(deliveryID)).Select(deliveryMetadata...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errDeliveryNotFound
 	}
@@ -67,8 +67,8 @@ func (m *Module) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int
 // RetryDelivery requeues a failed delivery and returns it as it stands after the retry. The
 // processing_state table refuses a delivery that is not failed with ErrDeliveryNotFailed, on every
 // surface.
-func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.StoreOrderEvent, error) {
-	var retried *ent.StoreOrderEvent
+func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
+	var retried *ent.BusinessEventDelivery
 	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
 		ts := l.Scope()
 		account, delivery, err := m.settleable(ctx, ts, deliveryID)
@@ -76,24 +76,24 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 			return err
 		}
 		// The table decides before the operations are rewritten; the write that follows is conditional on the state read.
-		if _, err := lifecycle.Decide(ctx, func(write lifecycle.Write[storeorderprocessing.State]) *stateless.StateMachine {
-			return orderEventMachine(delivery.ProcessingState, lifecycle.Storage[storeorderprocessing.State]{Write: write})
-		}, storeorderprocessing.Pending); err != nil {
+		if _, err := lifecycle.Decide(ctx, func(write lifecycle.Write[businesseventprocessing.State]) *stateless.StateMachine {
+			return processingMachine(delivery.ProcessingState, lifecycle.Storage[businesseventprocessing.State]{Write: write})
+		}, businesseventprocessing.Pending); err != nil {
 			return err
 		}
-		if position := storeorderprocessing.Next(delivery.Operations); position >= 0 {
-			delivery.Operations[position].Outcome = storeorderprocessing.OperationPending
-			if err := ts.StoreOrderEvent().UpdateOneID(deliveryID).SetOperations(delivery.Operations).Exec(ctx); err != nil {
+		if position := businesseventprocessing.Next(delivery.Operations); position >= 0 {
+			delivery.Operations[position].Outcome = businesseventprocessing.OperationPending
+			if err := ts.BusinessEventDelivery().UpdateOneID(deliveryID).SetOperations(delivery.Operations).Exec(ctx); err != nil {
 				return err
 			}
 		}
-		if err := m.move(ctx, ts, delivery, storeorderprocessing.Pending); err != nil {
+		if err := m.move(ctx, ts, delivery, businesseventprocessing.Pending); err != nil {
 			return err
 		}
-		if err := q.Enqueue(ctx, ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
+		if err := q.Enqueue(ctx, ProcessBusinessEventDeliveryArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
 			return err
 		}
-		if err := m.auditSettled(ctx, pub, ts, account, deliveryID, events.ActionConnectionOrderEventRetry); err != nil {
+		if err := m.auditSettled(ctx, pub, ts, account, deliveryID, events.ActionConnectionBusinessEventDeliveryRetry); err != nil {
 			return err
 		}
 		retried, err = m.ReadDelivery(ctx, ts, deliveryID)
@@ -108,21 +108,21 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
-		if err != nil || event.ProcessingState != storeorderprocessing.Failed {
+		if err != nil || event.ProcessingState != businesseventprocessing.Failed {
 			return err
 		}
 		for position, operation := range event.Operations {
 			if operation.Unfinished() {
-				event.Operations[position].Outcome = storeorderprocessing.OperationDiscarded
+				event.Operations[position].Outcome = businesseventprocessing.OperationDiscarded
 			}
 		}
-		if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
+		if err := ts.BusinessEventDelivery().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
 			return err
 		}
-		if err := m.move(ctx, ts, event, storeorderprocessing.Discarded); err != nil {
+		if err := m.move(ctx, ts, event, businesseventprocessing.Discarded); err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventDiscard)
+		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryDiscard)
 	})
 }
 
@@ -136,13 +136,13 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
-		if err != nil || event.ProcessingState != storeorderprocessing.Conflict {
+		if err != nil || event.ProcessingState != businesseventprocessing.Conflict {
 			return err
 		}
 		now := m.now()
 		err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-			u := ts.StoreOrderEvent().Update().
-				Where(storeorderevent.ID(eventID), storeorderevent.ConflictAcknowledgedAtIsNil()).
+			u := ts.BusinessEventDelivery().Update().
+				Where(businesseventdelivery.ID(eventID), businesseventdelivery.ConflictAcknowledgedAtIsNil()).
 				SetConflictAcknowledgedAt(now).SetSettledAt(now)
 			if userID != 0 {
 				u.SetConflictAcknowledgedBy(userID)
@@ -156,14 +156,14 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 		if err != nil {
 			return err
 		}
-		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventAcknowledge)
+		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionBusinessEventDeliveryAcknowledge)
 	})
 }
 
 // settleable reads a delivery by its own id, with the Connection it belongs to, and holds it to the end of
 // the transaction: what an Erasure took from its operations meanwhile is not written back.
-func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.StoreOrderEvent, error) {
-	event, err := ts.StoreOrderEvent().Query().Where(storeorderevent.ID(eventID)).ForUpdate().Only(ctx)
+func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.BusinessEventDelivery, error) {
+	event, err := ts.BusinessEventDelivery().Query().Where(businesseventdelivery.ID(eventID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil, errDeliveryNotFound
 	}

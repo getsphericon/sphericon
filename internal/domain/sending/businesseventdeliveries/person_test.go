@@ -37,7 +37,7 @@ func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
 	// A field a later contract may add, say the customer's name.
 	body = protowire.AppendString(protowire.AppendTag(body, 99, protowire.BytesType), "Buyer Name")
 
-	left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
+	left, ok := businesseventdeliveries.ForgetPerson(&ent.BusinessEventDelivery{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
 
 	require.True(t, ok)
 	var batch v1.BusinessEvents
@@ -69,7 +69,7 @@ func TestForgettingAPersonReachesTheIdentifyBesideTheirOrder(t *testing.T) {
 	}})
 	require.NoError(t, err)
 
-	left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
+	left, ok := businesseventdeliveries.ForgetPerson(&ent.BusinessEventDelivery{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
 
 	require.True(t, ok)
 	want, err := proto.MarshalOptions{Deterministic: true}.Marshal(&v1.BusinessEvents{Operations: []*v1.EventSourceResult{
@@ -83,7 +83,7 @@ func TestForgettingAPersonReachesTheIdentifyBesideTheirOrder(t *testing.T) {
 
 // A body that does not read cannot be kept field by field.
 func TestABodyThatDoesNotReadCannotBeForgottenFieldByField(t *testing.T) {
-	_, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: []byte{0xff}}, buyer)
+	_, ok := businesseventdeliveries.ForgetPerson(&ent.BusinessEventDelivery{WorkspaceID: 1, NormalizedDelivery: []byte{0xff}}, buyer)
 
 	assert.False(t, ok)
 }
@@ -167,7 +167,7 @@ func TestForgettingAPersonLeavesEachOperationToWhoseItIs(t *testing.T) {
 			body, err := proto.Marshal(&v1.BusinessEvents{Operations: tc.before})
 			require.NoError(t, err)
 
-			left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, leaver)
+			left, ok := businesseventdeliveries.ForgetPerson(&ent.BusinessEventDelivery{WorkspaceID: 1, NormalizedDelivery: body}, leaver)
 
 			require.True(t, ok)
 			var kept v1.BusinessEvents

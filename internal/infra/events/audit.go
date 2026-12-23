@@ -116,13 +116,13 @@ func APITokenActor(token ActorToken) Actor {
 // actions that are not a row write. A test drives every one of them and compares with
 // ExplicitAuditActions, so adding an explicit path means listing it here.
 const (
-	ActionConnectionConfigure             = "connection.configure"
-	ActionConnectionSetupFailed           = "connection.setup_failed"
-	ActionConnectionOrderEventRetry       = "connection.order_event_retry"
-	ActionConnectionOrderEventDiscard     = "connection.order_event_discard"
-	ActionConnectionOrderEventAcknowledge = "connection.order_event_acknowledge"
-	ActionConnectionAuthorizationUpdate   = "connection.authorization_update"
-	ActionMembershipUpdate                = "membership.update"
+	ActionConnectionConfigure                        = "connection.configure"
+	ActionConnectionSetupFailed                      = "connection.setup_failed"
+	ActionConnectionBusinessEventDeliveryRetry       = "connection.business_event_delivery_retry"
+	ActionConnectionBusinessEventDeliveryDiscard     = "connection.business_event_delivery_discard"
+	ActionConnectionBusinessEventDeliveryAcknowledge = "connection.business_event_delivery_acknowledge"
+	ActionConnectionAuthorizationUpdate              = "connection.authorization_update"
+	ActionMembershipUpdate                           = "membership.update"
 	// ActionMembershipDeactivate: an Owner or Admin deactivated a member, who lost access until a Reactivation (ADR 0318).
 	ActionMembershipDeactivate = "membership.deactivate"
 	// ActionMembershipReactivate: an Owner or Admin gave a Deactivated member their access back (ADR 0318).
@@ -193,9 +193,9 @@ const (
 var ExplicitAuditActions = []string{
 	ActionConnectionConfigure,
 	ActionConnectionSetupFailed,
-	ActionConnectionOrderEventRetry,
-	ActionConnectionOrderEventDiscard,
-	ActionConnectionOrderEventAcknowledge,
+	ActionConnectionBusinessEventDeliveryRetry,
+	ActionConnectionBusinessEventDeliveryDiscard,
+	ActionConnectionBusinessEventDeliveryAcknowledge,
 	ActionConnectionAuthorizationUpdate,
 	ActionMembershipUpdate,
 	ActionMembershipDeactivate,

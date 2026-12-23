@@ -175,8 +175,8 @@ type WorkspaceEdges struct {
 	Integrations []*Integration `json:"integrations,omitempty"`
 	// Connections holds the value of the connections edge.
 	Connections []*Connection `json:"connections,omitempty"`
-	// StoreOrderEvents holds the value of the store_order_events edge.
-	StoreOrderEvents []*StoreOrderEvent `json:"store_order_events,omitempty"`
+	// BusinessEventDeliveries holds the value of the business_event_deliveries edge.
+	BusinessEventDeliveries []*BusinessEventDelivery `json:"business_event_deliveries,omitempty"`
 	// ProviderOauthAttempts holds the value of the provider_oauth_attempts edge.
 	ProviderOauthAttempts []*ProviderOAuthAttempt `json:"provider_oauth_attempts,omitempty"`
 	// TestSendReceipts holds the value of the test_send_receipts edge.
@@ -586,13 +586,13 @@ func (e WorkspaceEdges) ConnectionsOrErr() ([]*Connection, error) {
 	return nil, &NotLoadedError{edge: "connections"}
 }
 
-// StoreOrderEventsOrErr returns the StoreOrderEvents value or an error if the edge
+// BusinessEventDeliveriesOrErr returns the BusinessEventDeliveries value or an error if the edge
 // was not loaded in eager-loading.
-func (e WorkspaceEdges) StoreOrderEventsOrErr() ([]*StoreOrderEvent, error) {
+func (e WorkspaceEdges) BusinessEventDeliveriesOrErr() ([]*BusinessEventDelivery, error) {
 	if e.loadedTypes[28] {
-		return e.StoreOrderEvents, nil
+		return e.BusinessEventDeliveries, nil
 	}
-	return nil, &NotLoadedError{edge: "store_order_events"}
+	return nil, &NotLoadedError{edge: "business_event_deliveries"}
 }
 
 // ProviderOauthAttemptsOrErr returns the ProviderOauthAttempts value or an error if the edge
@@ -1764,9 +1764,9 @@ func (_m *Workspace) QueryConnections() *ConnectionQuery {
 	return NewWorkspaceClient(_m.config).QueryConnections(_m)
 }
 
-// QueryStoreOrderEvents queries the "store_order_events" edge of the Workspace entity.
-func (_m *Workspace) QueryStoreOrderEvents() *StoreOrderEventQuery {
-	return NewWorkspaceClient(_m.config).QueryStoreOrderEvents(_m)
+// QueryBusinessEventDeliveries queries the "business_event_deliveries" edge of the Workspace entity.
+func (_m *Workspace) QueryBusinessEventDeliveries() *BusinessEventDeliveryQuery {
+	return NewWorkspaceClient(_m.config).QueryBusinessEventDeliveries(_m)
 }
 
 // QueryProviderOauthAttempts queries the "provider_oauth_attempts" edge of the Workspace entity.

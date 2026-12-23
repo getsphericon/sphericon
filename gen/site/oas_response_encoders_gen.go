@@ -1634,7 +1634,7 @@ func encodeSiteConfirmationRequestsCreateResponse(response *ConfirmationRequestR
 	return nil
 }
 
-func encodeSiteConnectionsAcknowledgeStoreOrderEventResponse(response *SiteConnectionsAcknowledgeStoreOrderEventNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsAcknowledgeBusinessEventDeliveryResponse(response *SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1791,7 +1791,7 @@ func encodeSiteConnectionsDependenciesResponse(response *SiteConnectionDependenc
 	return nil
 }
 
-func encodeSiteConnectionsDiscardStoreOrderEventResponse(response *SiteConnectionsDiscardStoreOrderEventNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsDiscardBusinessEventDeliveryResponse(response *SiteConnectionsDiscardBusinessEventDeliveryNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil
@@ -1873,7 +1873,7 @@ func encodeSiteConnectionsListResponse(response []ConnectionResource, w http.Res
 	return nil
 }
 
-func encodeSiteConnectionsListStoreOrderEventsResponse(response *SiteConnectionsListStoreOrderEventsOK, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsListBusinessEventDeliveriesResponse(response *SiteConnectionsListBusinessEventDeliveriesOK, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -2138,7 +2138,7 @@ func encodeSiteConnectionsResumeResponse(response *ConnectionResource, w http.Re
 	return nil
 }
 
-func encodeSiteConnectionsRetryStoreOrderEventResponse(response *SiteConnectionsRetryStoreOrderEventNoContent, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteConnectionsRetryBusinessEventDeliveryResponse(response *SiteConnectionsRetryBusinessEventDeliveryNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 
 	return nil

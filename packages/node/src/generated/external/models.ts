@@ -922,9 +922,9 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 export const AuditAction = {
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
-  connectionorder_event_retry: 'connection.order_event_retry',
-  connectionorder_event_discard: 'connection.order_event_discard',
-  connectionorder_event_acknowledge: 'connection.order_event_acknowledge',
+  connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
+  connectionbusiness_event_delivery_discard: 'connection.business_event_delivery_discard',
+  connectionbusiness_event_delivery_acknowledge: 'connection.business_event_delivery_acknowledge',
   connectionauthorization_update: 'connection.authorization_update',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
@@ -7064,6 +7064,22 @@ export interface LocalTimeScheduleInput {
  */
 export type BroadcastScheduleInput = MomentScheduleInput | LocalTimeScheduleInput;
 
+/**
+ * Outcome of one verified Business event delivery.
+ */
+export type BusinessEventDeliveryOutcome = typeof BusinessEventDeliveryOutcome[keyof typeof BusinessEventDeliveryOutcome];
+
+
+export const BusinessEventDeliveryOutcome = {
+  ignored: 'ignored',
+  pending: 'pending',
+  applied: 'applied',
+  conflict: 'conflict',
+  invalid: 'invalid',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
 export type BusinessOperationKind = typeof BusinessOperationKind[keyof typeof BusinessOperationKind];
 
 
@@ -7097,6 +7113,34 @@ export interface BusinessOperation {
   reason?: string;
   /** When the current object properties were read. Absent for stored occurrence facts. */
   propertiesAsOf?: Timestamp;
+}
+
+/**
+ * Safe processing details for a verified Business event delivery.
+ */
+export interface BusinessEventDeliveryResource {
+  /** Unique identifier */
+  id: EntityId;
+  kind: string;
+  outcome: BusinessEventDeliveryOutcome;
+  operations?: BusinessOperation[];
+  receivedAt: Timestamp;
+  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  acknowledgedAt?: Timestamp;
+  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
+  acknowledgedBy?: EntityId;
+}
+
+/**
+ * A page of a Connection's Business event deliveries, newest first, with the exact totals (ADR 0342)
+ */
+export interface BusinessEventDeliveryPage {
+  /** The items of the page, in the order of the list */
+  items: BusinessEventDeliveryResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 /**
@@ -14831,50 +14875,6 @@ export interface SmsUnsubscribedWebhookEvent {
 }
 
 /**
- * Outcome of one verified store order delivery.
- */
-export type StoreOrderDeliveryOutcome = typeof StoreOrderDeliveryOutcome[keyof typeof StoreOrderDeliveryOutcome];
-
-
-export const StoreOrderDeliveryOutcome = {
-  ignored: 'ignored',
-  pending: 'pending',
-  applied: 'applied',
-  conflict: 'conflict',
-  invalid: 'invalid',
-  failed: 'failed',
-  discarded: 'discarded',
-} as const;
-
-/**
- * Safe processing details for a verified Business event delivery.
- */
-export interface StoreOrderDeliveryResource {
-  /** Unique identifier */
-  id: EntityId;
-  kind: string;
-  outcome: StoreOrderDeliveryOutcome;
-  operations?: BusinessOperation[];
-  receivedAt: Timestamp;
-  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
-  acknowledgedAt?: Timestamp;
-  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
-  acknowledgedBy?: EntityId;
-}
-
-/**
- * A page of a Connection's Store order deliveries, newest first, with the exact totals (ADR 0342)
- */
-export interface StoreOrderDeliveryPage {
-  /** The items of the page, in the order of the list */
-  items: StoreOrderDeliveryResource[];
-  /** How many items the whole list holds, whatever the page */
-  totalItems: number;
-  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-  totalPages: number;
-}
-
-/**
  * Where a stream's import stands.
  */
 export type StreamImportState = typeof StreamImportState[keyof typeof StreamImportState];
@@ -16845,6 +16845,15 @@ export type BroadcastsListParams = {
   channel?: BroadcastsListFilterChannelParameter;
 };
 
+export type BusinessEventDeliveriesRetryHeaders = {
+  /**
+   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
+   * @minLength 1
+   * @maxLength 255
+   */
+  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
 export type CapturedMessagesListParams = {
   /**
    * The number of the page, from 1: 1 when absent. A page past the last one is empty
@@ -16905,6 +16914,20 @@ export type ConnectionsCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
+export type BusinessEventDeliveriesListParams = {
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+};
+
 export type StreamImportsPauseHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
@@ -16962,20 +16985,6 @@ export type ConnectionsResumeHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type StoreOrderDeliveriesListParams = {
-  /**
-   * The number of the page, from 1: 1 when absent. A page past the last one is empty
-   * @minimum 1
-   */
-  page?: number;
-  /**
-   * Most items on the page: 25 when absent, at most 100; a larger size is refused
-   * @minimum 1
-   * @maximum 100
-   */
-  pageSize?: number;
 };
 
 export type ContactsListParams = {
@@ -17573,15 +17582,6 @@ export type SmsBroadcastsUnarchiveHeaders = {
 };
 
 export type SmsBroadcastsUnscheduleHeaders = {
-  /**
-   * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
-   * @minLength 1
-   * @maxLength 255
-   */
-  'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
-};
-
-export type StoreOrderDeliveriesRetryHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
    * @minLength 1

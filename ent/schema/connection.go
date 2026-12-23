@@ -71,7 +71,7 @@ func (Connection) Fields() []ent.Field {
 
 func (Connection) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("store_order_events", StoreOrderEvent.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("business_event_deliveries", BusinessEventDelivery.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("integrations", Integration.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("limiter", ConnectionLimiter.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("import_streams", ConnectionImportStream.Type).Annotations(entsql.OnDelete(entsql.Cascade)),

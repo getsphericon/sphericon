@@ -10,9 +10,9 @@ import java.util.Objects;
 public enum AuditAction implements ValuedEnum {
     ConnectionConfigure("connection.configure"),
     ConnectionSetup_failed("connection.setup_failed"),
-    ConnectionOrder_event_retry("connection.order_event_retry"),
-    ConnectionOrder_event_discard("connection.order_event_discard"),
-    ConnectionOrder_event_acknowledge("connection.order_event_acknowledge"),
+    ConnectionBusiness_event_delivery_retry("connection.business_event_delivery_retry"),
+    ConnectionBusiness_event_delivery_discard("connection.business_event_delivery_discard"),
+    ConnectionBusiness_event_delivery_acknowledge("connection.business_event_delivery_acknowledge"),
     ConnectionAuthorization_update("connection.authorization_update"),
     MembershipUpdate("membership.update"),
     MembershipDeactivate("membership.deactivate"),
@@ -159,9 +159,9 @@ public enum AuditAction implements ValuedEnum {
         switch(searchValue) {
             case "connection.configure": return ConnectionConfigure;
             case "connection.setup_failed": return ConnectionSetup_failed;
-            case "connection.order_event_retry": return ConnectionOrder_event_retry;
-            case "connection.order_event_discard": return ConnectionOrder_event_discard;
-            case "connection.order_event_acknowledge": return ConnectionOrder_event_acknowledge;
+            case "connection.business_event_delivery_retry": return ConnectionBusiness_event_delivery_retry;
+            case "connection.business_event_delivery_discard": return ConnectionBusiness_event_delivery_discard;
+            case "connection.business_event_delivery_acknowledge": return ConnectionBusiness_event_delivery_acknowledge;
             case "connection.authorization_update": return ConnectionAuthorization_update;
             case "membership.update": return MembershipUpdate;
             case "membership.deactivate": return MembershipDeactivate;

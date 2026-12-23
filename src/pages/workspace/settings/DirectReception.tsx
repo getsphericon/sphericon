@@ -20,8 +20,8 @@ import {
   useSiteConnectionsPutReception,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { BusinessEventDeliveries } from './BusinessEventDeliveries.tsx'
 import { Setting } from './Setting.tsx'
-import { StoreOrderEvents } from './StoreOrderEvents.tsx'
 
 interface DirectReceptionProps {
   workspaceId: string
@@ -60,7 +60,7 @@ export function DirectReception(props: DirectReceptionProps) {
         />
       </DataList>
       {(showHistory || reception.address) && (
-        <StoreOrderEvents
+        <BusinessEventDeliveries
           workspaceId={workspaceId}
           connectionId={connectionId}
           canRetry={canConfigure}

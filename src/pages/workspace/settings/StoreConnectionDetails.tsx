@@ -80,9 +80,9 @@ function StoreDetails({
         <Alert>
           <Stack gap="xs">
             <Text>{t(($) => $.settings.store.connectionPaused)}</Text>
-            {store.waitingOrderEvents > 0 && (
+            {store.waitingDeliveries > 0 && (
               <Text>
-                {t(($) => $.settings.store.waitingOrders, { count: store.waitingOrderEvents })}
+                {t(($) => $.settings.store.waitingDeliveries, { count: store.waitingDeliveries })}
               </Text>
             )}
           </Stack>

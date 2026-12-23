@@ -225,6 +225,18 @@ func (f BroadcastRecipientFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BroadcastRecipientMutation", m)
 }
 
+// The BusinessEventDeliveryFunc type is an adapter to allow the use of ordinary
+// function as BusinessEventDelivery mutator.
+type BusinessEventDeliveryFunc func(context.Context, *ent.BusinessEventDeliveryMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BusinessEventDeliveryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BusinessEventDeliveryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BusinessEventDeliveryMutation", m)
+}
+
 // The CapturedMessageFunc type is an adapter to allow the use of ordinary
 // function as CapturedMessage mutator.
 type CapturedMessageFunc func(context.Context, *ent.CapturedMessageMutation) (ent.Value, error)
@@ -1363,18 +1375,6 @@ func (f StartTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StartTokenMutation", m)
-}
-
-// The StoreOrderEventFunc type is an adapter to allow the use of ordinary
-// function as StoreOrderEvent mutator.
-type StoreOrderEventFunc func(context.Context, *ent.StoreOrderEventMutation) (ent.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f StoreOrderEventFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.StoreOrderEventMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.StoreOrderEventMutation", m)
 }
 
 // The SuppressionFunc type is an adapter to allow the use of ordinary

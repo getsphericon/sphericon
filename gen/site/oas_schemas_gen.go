@@ -1441,145 +1441,145 @@ type AttributionWindowDays int32
 type AuditAction string
 
 const (
-	AuditActionConnectionConfigure             AuditAction = "connection.configure"
-	AuditActionConnectionSetupFailed           AuditAction = "connection.setup_failed"
-	AuditActionConnectionOrderEventRetry       AuditAction = "connection.order_event_retry"
-	AuditActionConnectionOrderEventDiscard     AuditAction = "connection.order_event_discard"
-	AuditActionConnectionOrderEventAcknowledge AuditAction = "connection.order_event_acknowledge"
-	AuditActionConnectionAuthorizationUpdate   AuditAction = "connection.authorization_update"
-	AuditActionMembershipUpdate                AuditAction = "membership.update"
-	AuditActionMembershipDeactivate            AuditAction = "membership.deactivate"
-	AuditActionMembershipReactivate            AuditAction = "membership.reactivate"
-	AuditActionMembershipDelete                AuditAction = "membership.delete"
-	AuditActionMembershipDomainJoin            AuditAction = "membership.domain_join"
-	AuditActionMembershipLinkJoin              AuditAction = "membership.link_join"
-	AuditActionJoinLinkCreate                  AuditAction = "join_link.create"
-	AuditActionJoinLinkRevoke                  AuditAction = "join_link.revoke"
-	AuditActionInvitationCreate                AuditAction = "invitation.create"
-	AuditActionInvitationAccept                AuditAction = "invitation.accept"
-	AuditActionInvitationRevoke                AuditAction = "invitation.revoke"
-	AuditActionUserLogin                       AuditAction = "user.login"
-	AuditActionUserIdentityLink                AuditAction = "user.identity_link"
-	AuditActionUserIdentityUnlink              AuditAction = "user.identity_unlink"
-	AuditActionUserEmailVerify                 AuditAction = "user.email_verify"
-	AuditActionUserPasswordChange              AuditAction = "user.password_change"
-	AuditActionUserSignOutEverywhere           AuditAction = "user.sign_out_everywhere"
-	AuditActionUserSecondFactorEnroll          AuditAction = "user.second_factor_enroll"
-	AuditActionUserSecondFactorDisable         AuditAction = "user.second_factor_disable"
-	AuditActionUserSecondFactorReset           AuditAction = "user.second_factor_reset"
-	AuditActionUserRecoveryCodesRegenerate     AuditAction = "user.recovery_codes_regenerate"
-	AuditActionUserRecoveryCodeUse             AuditAction = "user.recovery_code_use"
-	AuditActionWorkspaceCreate                 AuditAction = "workspace.create"
-	AuditActionWorkspaceUpdate                 AuditAction = "workspace.update"
-	AuditActionWorkspaceMarketingEmailArmed    AuditAction = "workspace.marketing_email_armed"
-	AuditActionWorkspaceDelete                 AuditAction = "workspace.delete"
-	AuditActionWorkspaceRestore                AuditAction = "workspace.restore"
-	AuditActionWorkspaceSuspend                AuditAction = "workspace.suspend"
-	AuditActionWorkspaceUnsuspend              AuditAction = "workspace.unsuspend"
-	AuditActionWorkspaceAbuseExempt            AuditAction = "workspace.abuse_exempt"
-	AuditActionWorkspaceAbuseUnexempt          AuditAction = "workspace.abuse_unexempt"
-	AuditActionWorkspaceSendCapChange          AuditAction = "workspace.send_cap_change"
-	AuditActionWorkspaceSendingRulesChange     AuditAction = "workspace.sending_rules_change"
-	AuditActionWorkspaceControlGroupChange     AuditAction = "workspace.control_group_change"
-	AuditActionContactImport                   AuditAction = "contact.import"
-	AuditActionSegmentErasure                  AuditAction = "segment.erasure"
-	AuditActionContactExport                   AuditAction = "contact.export"
-	AuditActionUnsubscribeLift                 AuditAction = "unsubscribe.lift"
-	AuditActionAuditLogExport                  AuditAction = "audit_log.export"
-	AuditActionWebhookEndpointTest             AuditAction = "webhook_endpoint.test"
-	AuditActionAPITokenCreate                  AuditAction = "api_token.create"
-	AuditActionAPITokenUpdate                  AuditAction = "api_token.update"
-	AuditActionAPITokenDelete                  AuditAction = "api_token.delete"
-	AuditActionEventSourceCreate               AuditAction = "event_source.create"
-	AuditActionEventSourceUpdate               AuditAction = "event_source.update"
-	AuditActionEventSourceDelete               AuditAction = "event_source.delete"
-	AuditActionEventSourceInputCreate          AuditAction = "event_source_input.create"
-	AuditActionEventSourceInputUpdate          AuditAction = "event_source_input.update"
-	AuditActionEventSourceInputArchive         AuditAction = "event_source_input.archive"
-	AuditActionEventSourceInputUnarchive       AuditAction = "event_source_input.unarchive"
-	AuditActionEventSourceInputDelete          AuditAction = "event_source_input.delete"
-	AuditActionEventSourceKeyCreate            AuditAction = "event_source_key.create"
-	AuditActionEventSourceKeyUpdate            AuditAction = "event_source_key.update"
-	AuditActionEventSourceKeyDelete            AuditAction = "event_source_key.delete"
-	AuditActionIntegrationKeyRotationCreate    AuditAction = "integration_key_rotation.create"
-	AuditActionIntegrationKeyRotationUpdate    AuditAction = "integration_key_rotation.update"
-	AuditActionIntegrationKeyRotationDelete    AuditAction = "integration_key_rotation.delete"
-	AuditActionAutomationCreate                AuditAction = "automation.create"
-	AuditActionAutomationUpdate                AuditAction = "automation.update"
-	AuditActionAutomationDelete                AuditAction = "automation.delete"
-	AuditActionAutomationArchive               AuditAction = "automation.archive"
-	AuditActionAutomationUnarchive             AuditAction = "automation.unarchive"
-	AuditActionAutomationPublish               AuditAction = "automation.publish"
-	AuditActionAutomationRevert                AuditAction = "automation.revert"
-	AuditActionAutomationDeactivate            AuditAction = "automation.deactivate"
-	AuditActionBrandKitCreate                  AuditAction = "brand_kit.create"
-	AuditActionBrandKitUpdate                  AuditAction = "brand_kit.update"
-	AuditActionBrandKitDelete                  AuditAction = "brand_kit.delete"
-	AuditActionBroadcastCreate                 AuditAction = "broadcast.create"
-	AuditActionBroadcastUpdate                 AuditAction = "broadcast.update"
-	AuditActionBroadcastDelete                 AuditAction = "broadcast.delete"
-	AuditActionBroadcastArchive                AuditAction = "broadcast.archive"
-	AuditActionBroadcastUnarchive              AuditAction = "broadcast.unarchive"
-	AuditActionContactCreate                   AuditAction = "contact.create"
-	AuditActionContactUpdate                   AuditAction = "contact.update"
-	AuditActionContactDelete                   AuditAction = "contact.delete"
-	AuditActionCustomFieldCreate               AuditAction = "custom_field.create"
-	AuditActionCustomFieldUpdate               AuditAction = "custom_field.update"
-	AuditActionCustomFieldDelete               AuditAction = "custom_field.delete"
-	AuditActionTemplateCreate                  AuditAction = "template.create"
-	AuditActionTemplateUpdate                  AuditAction = "template.update"
-	AuditActionTemplateDelete                  AuditAction = "template.delete"
-	AuditActionHoldCreate                      AuditAction = "hold.create"
-	AuditActionHoldUpdate                      AuditAction = "hold.update"
-	AuditActionHoldDelete                      AuditAction = "hold.delete"
-	AuditActionIdentitySecretCreate            AuditAction = "identity_secret.create"
-	AuditActionIdentitySecretUpdate            AuditAction = "identity_secret.update"
-	AuditActionIdentitySecretDelete            AuditAction = "identity_secret.delete"
-	AuditActionIntegrationCreate               AuditAction = "integration.create"
-	AuditActionIntegrationUpdate               AuditAction = "integration.update"
-	AuditActionIntegrationDelete               AuditAction = "integration.delete"
-	AuditActionIntegrationDiscard              AuditAction = "integration.discard"
-	AuditActionJoinDomainCreate                AuditAction = "join_domain.create"
-	AuditActionJoinDomainUpdate                AuditAction = "join_domain.update"
-	AuditActionJoinDomainDelete                AuditAction = "join_domain.delete"
-	AuditActionOnsiteFormCreate                AuditAction = "onsite_form.create"
-	AuditActionOnsiteFormUpdate                AuditAction = "onsite_form.update"
-	AuditActionOnsiteFormDelete                AuditAction = "onsite_form.delete"
-	AuditActionOnsiteFormArchive               AuditAction = "onsite_form.archive"
-	AuditActionOnsiteFormUnarchive             AuditAction = "onsite_form.unarchive"
-	AuditActionOnsiteFormPublish               AuditAction = "onsite_form.publish"
-	AuditActionOnsiteFormRevert                AuditAction = "onsite_form.revert"
-	AuditActionOnsiteFormDeactivate            AuditAction = "onsite_form.deactivate"
-	AuditActionRuleCreate                      AuditAction = "rule.create"
-	AuditActionRuleUpdate                      AuditAction = "rule.update"
-	AuditActionRuleDelete                      AuditAction = "rule.delete"
-	AuditActionRuleDiscard                     AuditAction = "rule.discard"
-	AuditActionRulePublish                     AuditAction = "rule.publish"
-	AuditActionRuleRevert                      AuditAction = "rule.revert"
-	AuditActionRuleDeactivate                  AuditAction = "rule.deactivate"
-	AuditActionSegmentCreate                   AuditAction = "segment.create"
-	AuditActionSegmentUpdate                   AuditAction = "segment.update"
-	AuditActionSegmentDelete                   AuditAction = "segment.delete"
-	AuditActionSegmentArchive                  AuditAction = "segment.archive"
-	AuditActionSegmentUnarchive                AuditAction = "segment.unarchive"
-	AuditActionSendingDomainCreate             AuditAction = "sending_domain.create"
-	AuditActionSendingDomainUpdate             AuditAction = "sending_domain.update"
-	AuditActionSendingDomainDelete             AuditAction = "sending_domain.delete"
-	AuditActionSendingDomainDiscard            AuditAction = "sending_domain.discard"
-	AuditActionTagCreate                       AuditAction = "tag.create"
-	AuditActionTagUpdate                       AuditAction = "tag.update"
-	AuditActionTagDelete                       AuditAction = "tag.delete"
-	AuditActionTopicCreate                     AuditAction = "topic.create"
-	AuditActionTopicUpdate                     AuditAction = "topic.update"
-	AuditActionTopicDelete                     AuditAction = "topic.delete"
-	AuditActionTopicArchive                    AuditAction = "topic.archive"
-	AuditActionTopicUnarchive                  AuditAction = "topic.unarchive"
-	AuditActionTrackingDomainCreate            AuditAction = "tracking_domain.create"
-	AuditActionTrackingDomainUpdate            AuditAction = "tracking_domain.update"
-	AuditActionTrackingDomainDelete            AuditAction = "tracking_domain.delete"
-	AuditActionWebhookEndpointCreate           AuditAction = "webhook_endpoint.create"
-	AuditActionWebhookEndpointUpdate           AuditAction = "webhook_endpoint.update"
-	AuditActionWebhookEndpointDelete           AuditAction = "webhook_endpoint.delete"
+	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
+	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
+	AuditActionConnectionBusinessEventDeliveryRetry       AuditAction = "connection.business_event_delivery_retry"
+	AuditActionConnectionBusinessEventDeliveryDiscard     AuditAction = "connection.business_event_delivery_discard"
+	AuditActionConnectionBusinessEventDeliveryAcknowledge AuditAction = "connection.business_event_delivery_acknowledge"
+	AuditActionConnectionAuthorizationUpdate              AuditAction = "connection.authorization_update"
+	AuditActionMembershipUpdate                           AuditAction = "membership.update"
+	AuditActionMembershipDeactivate                       AuditAction = "membership.deactivate"
+	AuditActionMembershipReactivate                       AuditAction = "membership.reactivate"
+	AuditActionMembershipDelete                           AuditAction = "membership.delete"
+	AuditActionMembershipDomainJoin                       AuditAction = "membership.domain_join"
+	AuditActionMembershipLinkJoin                         AuditAction = "membership.link_join"
+	AuditActionJoinLinkCreate                             AuditAction = "join_link.create"
+	AuditActionJoinLinkRevoke                             AuditAction = "join_link.revoke"
+	AuditActionInvitationCreate                           AuditAction = "invitation.create"
+	AuditActionInvitationAccept                           AuditAction = "invitation.accept"
+	AuditActionInvitationRevoke                           AuditAction = "invitation.revoke"
+	AuditActionUserLogin                                  AuditAction = "user.login"
+	AuditActionUserIdentityLink                           AuditAction = "user.identity_link"
+	AuditActionUserIdentityUnlink                         AuditAction = "user.identity_unlink"
+	AuditActionUserEmailVerify                            AuditAction = "user.email_verify"
+	AuditActionUserPasswordChange                         AuditAction = "user.password_change"
+	AuditActionUserSignOutEverywhere                      AuditAction = "user.sign_out_everywhere"
+	AuditActionUserSecondFactorEnroll                     AuditAction = "user.second_factor_enroll"
+	AuditActionUserSecondFactorDisable                    AuditAction = "user.second_factor_disable"
+	AuditActionUserSecondFactorReset                      AuditAction = "user.second_factor_reset"
+	AuditActionUserRecoveryCodesRegenerate                AuditAction = "user.recovery_codes_regenerate"
+	AuditActionUserRecoveryCodeUse                        AuditAction = "user.recovery_code_use"
+	AuditActionWorkspaceCreate                            AuditAction = "workspace.create"
+	AuditActionWorkspaceUpdate                            AuditAction = "workspace.update"
+	AuditActionWorkspaceMarketingEmailArmed               AuditAction = "workspace.marketing_email_armed"
+	AuditActionWorkspaceDelete                            AuditAction = "workspace.delete"
+	AuditActionWorkspaceRestore                           AuditAction = "workspace.restore"
+	AuditActionWorkspaceSuspend                           AuditAction = "workspace.suspend"
+	AuditActionWorkspaceUnsuspend                         AuditAction = "workspace.unsuspend"
+	AuditActionWorkspaceAbuseExempt                       AuditAction = "workspace.abuse_exempt"
+	AuditActionWorkspaceAbuseUnexempt                     AuditAction = "workspace.abuse_unexempt"
+	AuditActionWorkspaceSendCapChange                     AuditAction = "workspace.send_cap_change"
+	AuditActionWorkspaceSendingRulesChange                AuditAction = "workspace.sending_rules_change"
+	AuditActionWorkspaceControlGroupChange                AuditAction = "workspace.control_group_change"
+	AuditActionContactImport                              AuditAction = "contact.import"
+	AuditActionSegmentErasure                             AuditAction = "segment.erasure"
+	AuditActionContactExport                              AuditAction = "contact.export"
+	AuditActionUnsubscribeLift                            AuditAction = "unsubscribe.lift"
+	AuditActionAuditLogExport                             AuditAction = "audit_log.export"
+	AuditActionWebhookEndpointTest                        AuditAction = "webhook_endpoint.test"
+	AuditActionAPITokenCreate                             AuditAction = "api_token.create"
+	AuditActionAPITokenUpdate                             AuditAction = "api_token.update"
+	AuditActionAPITokenDelete                             AuditAction = "api_token.delete"
+	AuditActionEventSourceCreate                          AuditAction = "event_source.create"
+	AuditActionEventSourceUpdate                          AuditAction = "event_source.update"
+	AuditActionEventSourceDelete                          AuditAction = "event_source.delete"
+	AuditActionEventSourceInputCreate                     AuditAction = "event_source_input.create"
+	AuditActionEventSourceInputUpdate                     AuditAction = "event_source_input.update"
+	AuditActionEventSourceInputArchive                    AuditAction = "event_source_input.archive"
+	AuditActionEventSourceInputUnarchive                  AuditAction = "event_source_input.unarchive"
+	AuditActionEventSourceInputDelete                     AuditAction = "event_source_input.delete"
+	AuditActionEventSourceKeyCreate                       AuditAction = "event_source_key.create"
+	AuditActionEventSourceKeyUpdate                       AuditAction = "event_source_key.update"
+	AuditActionEventSourceKeyDelete                       AuditAction = "event_source_key.delete"
+	AuditActionIntegrationKeyRotationCreate               AuditAction = "integration_key_rotation.create"
+	AuditActionIntegrationKeyRotationUpdate               AuditAction = "integration_key_rotation.update"
+	AuditActionIntegrationKeyRotationDelete               AuditAction = "integration_key_rotation.delete"
+	AuditActionAutomationCreate                           AuditAction = "automation.create"
+	AuditActionAutomationUpdate                           AuditAction = "automation.update"
+	AuditActionAutomationDelete                           AuditAction = "automation.delete"
+	AuditActionAutomationArchive                          AuditAction = "automation.archive"
+	AuditActionAutomationUnarchive                        AuditAction = "automation.unarchive"
+	AuditActionAutomationPublish                          AuditAction = "automation.publish"
+	AuditActionAutomationRevert                           AuditAction = "automation.revert"
+	AuditActionAutomationDeactivate                       AuditAction = "automation.deactivate"
+	AuditActionBrandKitCreate                             AuditAction = "brand_kit.create"
+	AuditActionBrandKitUpdate                             AuditAction = "brand_kit.update"
+	AuditActionBrandKitDelete                             AuditAction = "brand_kit.delete"
+	AuditActionBroadcastCreate                            AuditAction = "broadcast.create"
+	AuditActionBroadcastUpdate                            AuditAction = "broadcast.update"
+	AuditActionBroadcastDelete                            AuditAction = "broadcast.delete"
+	AuditActionBroadcastArchive                           AuditAction = "broadcast.archive"
+	AuditActionBroadcastUnarchive                         AuditAction = "broadcast.unarchive"
+	AuditActionContactCreate                              AuditAction = "contact.create"
+	AuditActionContactUpdate                              AuditAction = "contact.update"
+	AuditActionContactDelete                              AuditAction = "contact.delete"
+	AuditActionCustomFieldCreate                          AuditAction = "custom_field.create"
+	AuditActionCustomFieldUpdate                          AuditAction = "custom_field.update"
+	AuditActionCustomFieldDelete                          AuditAction = "custom_field.delete"
+	AuditActionTemplateCreate                             AuditAction = "template.create"
+	AuditActionTemplateUpdate                             AuditAction = "template.update"
+	AuditActionTemplateDelete                             AuditAction = "template.delete"
+	AuditActionHoldCreate                                 AuditAction = "hold.create"
+	AuditActionHoldUpdate                                 AuditAction = "hold.update"
+	AuditActionHoldDelete                                 AuditAction = "hold.delete"
+	AuditActionIdentitySecretCreate                       AuditAction = "identity_secret.create"
+	AuditActionIdentitySecretUpdate                       AuditAction = "identity_secret.update"
+	AuditActionIdentitySecretDelete                       AuditAction = "identity_secret.delete"
+	AuditActionIntegrationCreate                          AuditAction = "integration.create"
+	AuditActionIntegrationUpdate                          AuditAction = "integration.update"
+	AuditActionIntegrationDelete                          AuditAction = "integration.delete"
+	AuditActionIntegrationDiscard                         AuditAction = "integration.discard"
+	AuditActionJoinDomainCreate                           AuditAction = "join_domain.create"
+	AuditActionJoinDomainUpdate                           AuditAction = "join_domain.update"
+	AuditActionJoinDomainDelete                           AuditAction = "join_domain.delete"
+	AuditActionOnsiteFormCreate                           AuditAction = "onsite_form.create"
+	AuditActionOnsiteFormUpdate                           AuditAction = "onsite_form.update"
+	AuditActionOnsiteFormDelete                           AuditAction = "onsite_form.delete"
+	AuditActionOnsiteFormArchive                          AuditAction = "onsite_form.archive"
+	AuditActionOnsiteFormUnarchive                        AuditAction = "onsite_form.unarchive"
+	AuditActionOnsiteFormPublish                          AuditAction = "onsite_form.publish"
+	AuditActionOnsiteFormRevert                           AuditAction = "onsite_form.revert"
+	AuditActionOnsiteFormDeactivate                       AuditAction = "onsite_form.deactivate"
+	AuditActionRuleCreate                                 AuditAction = "rule.create"
+	AuditActionRuleUpdate                                 AuditAction = "rule.update"
+	AuditActionRuleDelete                                 AuditAction = "rule.delete"
+	AuditActionRuleDiscard                                AuditAction = "rule.discard"
+	AuditActionRulePublish                                AuditAction = "rule.publish"
+	AuditActionRuleRevert                                 AuditAction = "rule.revert"
+	AuditActionRuleDeactivate                             AuditAction = "rule.deactivate"
+	AuditActionSegmentCreate                              AuditAction = "segment.create"
+	AuditActionSegmentUpdate                              AuditAction = "segment.update"
+	AuditActionSegmentDelete                              AuditAction = "segment.delete"
+	AuditActionSegmentArchive                             AuditAction = "segment.archive"
+	AuditActionSegmentUnarchive                           AuditAction = "segment.unarchive"
+	AuditActionSendingDomainCreate                        AuditAction = "sending_domain.create"
+	AuditActionSendingDomainUpdate                        AuditAction = "sending_domain.update"
+	AuditActionSendingDomainDelete                        AuditAction = "sending_domain.delete"
+	AuditActionSendingDomainDiscard                       AuditAction = "sending_domain.discard"
+	AuditActionTagCreate                                  AuditAction = "tag.create"
+	AuditActionTagUpdate                                  AuditAction = "tag.update"
+	AuditActionTagDelete                                  AuditAction = "tag.delete"
+	AuditActionTopicCreate                                AuditAction = "topic.create"
+	AuditActionTopicUpdate                                AuditAction = "topic.update"
+	AuditActionTopicDelete                                AuditAction = "topic.delete"
+	AuditActionTopicArchive                               AuditAction = "topic.archive"
+	AuditActionTopicUnarchive                             AuditAction = "topic.unarchive"
+	AuditActionTrackingDomainCreate                       AuditAction = "tracking_domain.create"
+	AuditActionTrackingDomainUpdate                       AuditAction = "tracking_domain.update"
+	AuditActionTrackingDomainDelete                       AuditAction = "tracking_domain.delete"
+	AuditActionWebhookEndpointCreate                      AuditAction = "webhook_endpoint.create"
+	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
+	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
 )
 
 // AllValues returns all AuditAction values.
@@ -1587,9 +1587,9 @@ func (AuditAction) AllValues() []AuditAction {
 	return []AuditAction{
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
-		AuditActionConnectionOrderEventRetry,
-		AuditActionConnectionOrderEventDiscard,
-		AuditActionConnectionOrderEventAcknowledge,
+		AuditActionConnectionBusinessEventDeliveryRetry,
+		AuditActionConnectionBusinessEventDeliveryDiscard,
+		AuditActionConnectionBusinessEventDeliveryAcknowledge,
 		AuditActionConnectionAuthorizationUpdate,
 		AuditActionMembershipUpdate,
 		AuditActionMembershipDeactivate,
@@ -1734,11 +1734,11 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 		return []byte(s), nil
 	case AuditActionConnectionSetupFailed:
 		return []byte(s), nil
-	case AuditActionConnectionOrderEventRetry:
+	case AuditActionConnectionBusinessEventDeliveryRetry:
 		return []byte(s), nil
-	case AuditActionConnectionOrderEventDiscard:
+	case AuditActionConnectionBusinessEventDeliveryDiscard:
 		return []byte(s), nil
-	case AuditActionConnectionOrderEventAcknowledge:
+	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
 		return []byte(s), nil
 	case AuditActionConnectionAuthorizationUpdate:
 		return []byte(s), nil
@@ -2022,14 +2022,14 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 	case AuditActionConnectionSetupFailed:
 		*s = AuditActionConnectionSetupFailed
 		return nil
-	case AuditActionConnectionOrderEventRetry:
-		*s = AuditActionConnectionOrderEventRetry
+	case AuditActionConnectionBusinessEventDeliveryRetry:
+		*s = AuditActionConnectionBusinessEventDeliveryRetry
 		return nil
-	case AuditActionConnectionOrderEventDiscard:
-		*s = AuditActionConnectionOrderEventDiscard
+	case AuditActionConnectionBusinessEventDeliveryDiscard:
+		*s = AuditActionConnectionBusinessEventDeliveryDiscard
 		return nil
-	case AuditActionConnectionOrderEventAcknowledge:
-		*s = AuditActionConnectionOrderEventAcknowledge
+	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
+		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
 		return nil
 	case AuditActionConnectionAuthorizationUpdate:
 		*s = AuditActionConnectionAuthorizationUpdate
@@ -12858,6 +12858,168 @@ func (s *BroadcastSendState) UnmarshalText(data []byte) error {
 	}
 }
 
+// Safe processing details for a verified Business event delivery.
+// Ref: #/components/schemas/BusinessEventDelivery
+type BusinessEventDelivery struct {
+	ID         EntityID                     `json:"id"`
+	Kind       string                       `json:"kind"`
+	Outcome    BusinessEventDeliveryOutcome `json:"outcome"`
+	Operations []BusinessOperation          `json:"operations"`
+	ReceivedAt Timestamp                    `json:"receivedAt"`
+	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
+	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
+	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
+	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`
+}
+
+// GetID returns the value of ID.
+func (s *BusinessEventDelivery) GetID() EntityID {
+	return s.ID
+}
+
+// GetKind returns the value of Kind.
+func (s *BusinessEventDelivery) GetKind() string {
+	return s.Kind
+}
+
+// GetOutcome returns the value of Outcome.
+func (s *BusinessEventDelivery) GetOutcome() BusinessEventDeliveryOutcome {
+	return s.Outcome
+}
+
+// GetOperations returns the value of Operations.
+func (s *BusinessEventDelivery) GetOperations() []BusinessOperation {
+	return s.Operations
+}
+
+// GetReceivedAt returns the value of ReceivedAt.
+func (s *BusinessEventDelivery) GetReceivedAt() Timestamp {
+	return s.ReceivedAt
+}
+
+// GetAcknowledgedAt returns the value of AcknowledgedAt.
+func (s *BusinessEventDelivery) GetAcknowledgedAt() OptTimestamp {
+	return s.AcknowledgedAt
+}
+
+// GetAcknowledgedBy returns the value of AcknowledgedBy.
+func (s *BusinessEventDelivery) GetAcknowledgedBy() OptEntityID {
+	return s.AcknowledgedBy
+}
+
+// SetID sets the value of ID.
+func (s *BusinessEventDelivery) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetKind sets the value of Kind.
+func (s *BusinessEventDelivery) SetKind(val string) {
+	s.Kind = val
+}
+
+// SetOutcome sets the value of Outcome.
+func (s *BusinessEventDelivery) SetOutcome(val BusinessEventDeliveryOutcome) {
+	s.Outcome = val
+}
+
+// SetOperations sets the value of Operations.
+func (s *BusinessEventDelivery) SetOperations(val []BusinessOperation) {
+	s.Operations = val
+}
+
+// SetReceivedAt sets the value of ReceivedAt.
+func (s *BusinessEventDelivery) SetReceivedAt(val Timestamp) {
+	s.ReceivedAt = val
+}
+
+// SetAcknowledgedAt sets the value of AcknowledgedAt.
+func (s *BusinessEventDelivery) SetAcknowledgedAt(val OptTimestamp) {
+	s.AcknowledgedAt = val
+}
+
+// SetAcknowledgedBy sets the value of AcknowledgedBy.
+func (s *BusinessEventDelivery) SetAcknowledgedBy(val OptEntityID) {
+	s.AcknowledgedBy = val
+}
+
+// Outcome of one verified Business event delivery.
+// Ref: #/components/schemas/BusinessEventDeliveryOutcome
+type BusinessEventDeliveryOutcome string
+
+const (
+	BusinessEventDeliveryOutcomeIgnored   BusinessEventDeliveryOutcome = "ignored"
+	BusinessEventDeliveryOutcomePending   BusinessEventDeliveryOutcome = "pending"
+	BusinessEventDeliveryOutcomeApplied   BusinessEventDeliveryOutcome = "applied"
+	BusinessEventDeliveryOutcomeConflict  BusinessEventDeliveryOutcome = "conflict"
+	BusinessEventDeliveryOutcomeInvalid   BusinessEventDeliveryOutcome = "invalid"
+	BusinessEventDeliveryOutcomeFailed    BusinessEventDeliveryOutcome = "failed"
+	BusinessEventDeliveryOutcomeDiscarded BusinessEventDeliveryOutcome = "discarded"
+)
+
+// AllValues returns all BusinessEventDeliveryOutcome values.
+func (BusinessEventDeliveryOutcome) AllValues() []BusinessEventDeliveryOutcome {
+	return []BusinessEventDeliveryOutcome{
+		BusinessEventDeliveryOutcomeIgnored,
+		BusinessEventDeliveryOutcomePending,
+		BusinessEventDeliveryOutcomeApplied,
+		BusinessEventDeliveryOutcomeConflict,
+		BusinessEventDeliveryOutcomeInvalid,
+		BusinessEventDeliveryOutcomeFailed,
+		BusinessEventDeliveryOutcomeDiscarded,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s BusinessEventDeliveryOutcome) MarshalText() ([]byte, error) {
+	switch s {
+	case BusinessEventDeliveryOutcomeIgnored:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomePending:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomeApplied:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomeConflict:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomeInvalid:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomeFailed:
+		return []byte(s), nil
+	case BusinessEventDeliveryOutcomeDiscarded:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *BusinessEventDeliveryOutcome) UnmarshalText(data []byte) error {
+	switch BusinessEventDeliveryOutcome(data) {
+	case BusinessEventDeliveryOutcomeIgnored:
+		*s = BusinessEventDeliveryOutcomeIgnored
+		return nil
+	case BusinessEventDeliveryOutcomePending:
+		*s = BusinessEventDeliveryOutcomePending
+		return nil
+	case BusinessEventDeliveryOutcomeApplied:
+		*s = BusinessEventDeliveryOutcomeApplied
+		return nil
+	case BusinessEventDeliveryOutcomeConflict:
+		*s = BusinessEventDeliveryOutcomeConflict
+		return nil
+	case BusinessEventDeliveryOutcomeInvalid:
+		*s = BusinessEventDeliveryOutcomeInvalid
+		return nil
+	case BusinessEventDeliveryOutcomeFailed:
+		*s = BusinessEventDeliveryOutcomeFailed
+		return nil
+	case BusinessEventDeliveryOutcomeDiscarded:
+		*s = BusinessEventDeliveryOutcomeDiscarded
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Safe diagnostic for one operation, in the order received.
 // Ref: #/components/schemas/BusinessOperation
 type BusinessOperation struct {
@@ -14513,9 +14675,9 @@ type ConnectionDetails struct {
 	NeedsAttention bool `json:"needsAttention"`
 	// Present for a Connection tied to an OAuth account.
 	OAuthMetadata OptConnectionOAuthMetadata `json:"oauthMetadata"`
-	// How many store order deliveries a paused Connection keeps to process when it is resumed; zero while
-	// it is not paused.
-	WaitingOrderEvents int64 `json:"waitingOrderEvents"`
+	// How many Business event deliveries a paused Connection keeps to process when it is resumed; zero
+	// while it is not paused.
+	WaitingDeliveries int64 `json:"waitingDeliveries"`
 }
 
 // GetID returns the value of ID.
@@ -14593,9 +14755,9 @@ func (s *ConnectionDetails) GetOAuthMetadata() OptConnectionOAuthMetadata {
 	return s.OAuthMetadata
 }
 
-// GetWaitingOrderEvents returns the value of WaitingOrderEvents.
-func (s *ConnectionDetails) GetWaitingOrderEvents() int64 {
-	return s.WaitingOrderEvents
+// GetWaitingDeliveries returns the value of WaitingDeliveries.
+func (s *ConnectionDetails) GetWaitingDeliveries() int64 {
+	return s.WaitingDeliveries
 }
 
 // SetID sets the value of ID.
@@ -14673,9 +14835,9 @@ func (s *ConnectionDetails) SetOAuthMetadata(val OptConnectionOAuthMetadata) {
 	s.OAuthMetadata = val
 }
 
-// SetWaitingOrderEvents sets the value of WaitingOrderEvents.
-func (s *ConnectionDetails) SetWaitingOrderEvents(val int64) {
-	s.WaitingOrderEvents = val
+// SetWaitingDeliveries sets the value of WaitingDeliveries.
+func (s *ConnectionDetails) SetWaitingDeliveries(val int64) {
+	s.WaitingDeliveries = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -74395,8 +74557,8 @@ func (s *SiteConnectionOAuthRedirect) SetAuthorizationURL(val string) {
 	s.AuthorizationURL = val
 }
 
-// SiteConnectionsAcknowledgeStoreOrderEventNoContent is response for SiteConnectionsAcknowledgeStoreOrderEvent operation.
-type SiteConnectionsAcknowledgeStoreOrderEventNoContent struct{}
+// SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent is response for SiteConnectionsAcknowledgeBusinessEventDelivery operation.
+type SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent struct{}
 
 // SiteConnectionsDeleteAuthorizationNoContent is response for SiteConnectionsDeleteAuthorization operation.
 type SiteConnectionsDeleteAuthorizationNoContent struct{}
@@ -74404,13 +74566,13 @@ type SiteConnectionsDeleteAuthorizationNoContent struct{}
 // SiteConnectionsDeleteNoContent is response for SiteConnectionsDelete operation.
 type SiteConnectionsDeleteNoContent struct{}
 
-// SiteConnectionsDiscardStoreOrderEventNoContent is response for SiteConnectionsDiscardStoreOrderEvent operation.
-type SiteConnectionsDiscardStoreOrderEventNoContent struct{}
+// SiteConnectionsDiscardBusinessEventDeliveryNoContent is response for SiteConnectionsDiscardBusinessEventDelivery operation.
+type SiteConnectionsDiscardBusinessEventDeliveryNoContent struct{}
 
 // Paginated response.
-type SiteConnectionsListStoreOrderEventsOK struct {
+type SiteConnectionsListBusinessEventDeliveriesOK struct {
 	// List of items.
-	Items []StoreOrderEvent `json:"items"`
+	Items []BusinessEventDelivery `json:"items"`
 	// Page number (1-based).
 	Page int32 `json:"page"`
 	// Page size.
@@ -74422,52 +74584,52 @@ type SiteConnectionsListStoreOrderEventsOK struct {
 }
 
 // GetItems returns the value of Items.
-func (s *SiteConnectionsListStoreOrderEventsOK) GetItems() []StoreOrderEvent {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) GetItems() []BusinessEventDelivery {
 	return s.Items
 }
 
 // GetPage returns the value of Page.
-func (s *SiteConnectionsListStoreOrderEventsOK) GetPage() int32 {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) GetPage() int32 {
 	return s.Page
 }
 
 // GetPageSize returns the value of PageSize.
-func (s *SiteConnectionsListStoreOrderEventsOK) GetPageSize() int32 {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) GetPageSize() int32 {
 	return s.PageSize
 }
 
 // GetTotalItems returns the value of TotalItems.
-func (s *SiteConnectionsListStoreOrderEventsOK) GetTotalItems() int32 {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) GetTotalItems() int32 {
 	return s.TotalItems
 }
 
 // GetTotalPages returns the value of TotalPages.
-func (s *SiteConnectionsListStoreOrderEventsOK) GetTotalPages() int32 {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) GetTotalPages() int32 {
 	return s.TotalPages
 }
 
 // SetItems sets the value of Items.
-func (s *SiteConnectionsListStoreOrderEventsOK) SetItems(val []StoreOrderEvent) {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) SetItems(val []BusinessEventDelivery) {
 	s.Items = val
 }
 
 // SetPage sets the value of Page.
-func (s *SiteConnectionsListStoreOrderEventsOK) SetPage(val int32) {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) SetPage(val int32) {
 	s.Page = val
 }
 
 // SetPageSize sets the value of PageSize.
-func (s *SiteConnectionsListStoreOrderEventsOK) SetPageSize(val int32) {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) SetPageSize(val int32) {
 	s.PageSize = val
 }
 
 // SetTotalItems sets the value of TotalItems.
-func (s *SiteConnectionsListStoreOrderEventsOK) SetTotalItems(val int32) {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) SetTotalItems(val int32) {
 	s.TotalItems = val
 }
 
 // SetTotalPages sets the value of TotalPages.
-func (s *SiteConnectionsListStoreOrderEventsOK) SetTotalPages(val int32) {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
@@ -74552,8 +74714,8 @@ func (s *SiteConnectionsLogoOKHeaders) SetResponse(val SiteConnectionsLogoOK) {
 
 func (*SiteConnectionsLogoOKHeaders) siteConnectionsLogoRes() {}
 
-// SiteConnectionsRetryStoreOrderEventNoContent is response for SiteConnectionsRetryStoreOrderEvent operation.
-type SiteConnectionsRetryStoreOrderEventNoContent struct{}
+// SiteConnectionsRetryBusinessEventDeliveryNoContent is response for SiteConnectionsRetryBusinessEventDelivery operation.
+type SiteConnectionsRetryBusinessEventDeliveryNoContent struct{}
 
 // Ref: #/components/schemas/SiteConsentForm
 type SiteConsentForm struct {
@@ -74834,9 +74996,9 @@ type SiteContactHoldings struct {
 	// Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone
 	// number.
 	CapturedMessages int32 `json:"capturedMessages"`
-	// Store order deliveries that wait or have failed and name the address, a count, never their content;
-	// 0 on a phone number.
-	UnsettledOrderDeliveries int32 `json:"unsettledOrderDeliveries"`
+	// Business event deliveries that wait or have failed and name the address, a count, never their
+	// content; 0 on a phone number.
+	UnsettledDeliveries int32 `json:"unsettledDeliveries"`
 	// The opt-outs that stand for the address or number, oldest first.
 	StandingOptOuts []SiteHeldOptOut `json:"standingOptOuts"`
 	// The Suppressions that stand for the address or number (not lifted), oldest first.
@@ -74881,9 +75043,9 @@ func (s *SiteContactHoldings) GetCapturedMessages() int32 {
 	return s.CapturedMessages
 }
 
-// GetUnsettledOrderDeliveries returns the value of UnsettledOrderDeliveries.
-func (s *SiteContactHoldings) GetUnsettledOrderDeliveries() int32 {
-	return s.UnsettledOrderDeliveries
+// GetUnsettledDeliveries returns the value of UnsettledDeliveries.
+func (s *SiteContactHoldings) GetUnsettledDeliveries() int32 {
+	return s.UnsettledDeliveries
 }
 
 // GetStandingOptOuts returns the value of StandingOptOuts.
@@ -74936,9 +75098,9 @@ func (s *SiteContactHoldings) SetCapturedMessages(val int32) {
 	s.CapturedMessages = val
 }
 
-// SetUnsettledOrderDeliveries sets the value of UnsettledOrderDeliveries.
-func (s *SiteContactHoldings) SetUnsettledOrderDeliveries(val int32) {
-	s.UnsettledOrderDeliveries = val
+// SetUnsettledDeliveries sets the value of UnsettledDeliveries.
+func (s *SiteContactHoldings) SetUnsettledDeliveries(val int32) {
+	s.UnsettledDeliveries = val
 }
 
 // SetStandingOptOuts sets the value of StandingOptOuts.
@@ -95594,8 +95756,8 @@ type SiteUpdateConnectionInput struct {
 	NeedsAttention jx.Raw `json:"needsAttention"`
 	// The resource's `oauthMetadata` as read: taken and ignored.
 	OAuthMetadata jx.Raw `json:"oauthMetadata"`
-	// The resource's `waitingOrderEvents` as read: taken and ignored.
-	WaitingOrderEvents jx.Raw `json:"waitingOrderEvents"`
+	// The resource's `waitingDeliveries` as read: taken and ignored.
+	WaitingDeliveries jx.Raw `json:"waitingDeliveries"`
 }
 
 // GetName returns the value of Name.
@@ -95678,9 +95840,9 @@ func (s *SiteUpdateConnectionInput) GetOAuthMetadata() jx.Raw {
 	return s.OAuthMetadata
 }
 
-// GetWaitingOrderEvents returns the value of WaitingOrderEvents.
-func (s *SiteUpdateConnectionInput) GetWaitingOrderEvents() jx.Raw {
-	return s.WaitingOrderEvents
+// GetWaitingDeliveries returns the value of WaitingDeliveries.
+func (s *SiteUpdateConnectionInput) GetWaitingDeliveries() jx.Raw {
+	return s.WaitingDeliveries
 }
 
 // SetName sets the value of Name.
@@ -95763,9 +95925,9 @@ func (s *SiteUpdateConnectionInput) SetOAuthMetadata(val jx.Raw) {
 	s.OAuthMetadata = val
 }
 
-// SetWaitingOrderEvents sets the value of WaitingOrderEvents.
-func (s *SiteUpdateConnectionInput) SetWaitingOrderEvents(val jx.Raw) {
-	s.WaitingOrderEvents = val
+// SetWaitingDeliveries sets the value of WaitingDeliveries.
+func (s *SiteUpdateConnectionInput) SetWaitingDeliveries(val jx.Raw) {
+	s.WaitingDeliveries = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
@@ -102296,168 +102458,6 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case StepSkipReasonRenderFailed:
 		*s = StepSkipReasonRenderFailed
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Safe processing details for a verified Business event delivery.
-// Ref: #/components/schemas/StoreOrderEvent
-type StoreOrderEvent struct {
-	ID         EntityID               `json:"id"`
-	Kind       string                 `json:"kind"`
-	Outcome    StoreOrderEventOutcome `json:"outcome"`
-	Operations []BusinessOperation    `json:"operations"`
-	ReceivedAt Timestamp              `json:"receivedAt"`
-	// When a Member acknowledged this Conflict; only a conflicting delivery has it.
-	AcknowledgedAt OptTimestamp `json:"acknowledgedAt"`
-	// The User id of the Member who acknowledged this Conflict; absent once that User is erased.
-	AcknowledgedBy OptEntityID `json:"acknowledgedBy"`
-}
-
-// GetID returns the value of ID.
-func (s *StoreOrderEvent) GetID() EntityID {
-	return s.ID
-}
-
-// GetKind returns the value of Kind.
-func (s *StoreOrderEvent) GetKind() string {
-	return s.Kind
-}
-
-// GetOutcome returns the value of Outcome.
-func (s *StoreOrderEvent) GetOutcome() StoreOrderEventOutcome {
-	return s.Outcome
-}
-
-// GetOperations returns the value of Operations.
-func (s *StoreOrderEvent) GetOperations() []BusinessOperation {
-	return s.Operations
-}
-
-// GetReceivedAt returns the value of ReceivedAt.
-func (s *StoreOrderEvent) GetReceivedAt() Timestamp {
-	return s.ReceivedAt
-}
-
-// GetAcknowledgedAt returns the value of AcknowledgedAt.
-func (s *StoreOrderEvent) GetAcknowledgedAt() OptTimestamp {
-	return s.AcknowledgedAt
-}
-
-// GetAcknowledgedBy returns the value of AcknowledgedBy.
-func (s *StoreOrderEvent) GetAcknowledgedBy() OptEntityID {
-	return s.AcknowledgedBy
-}
-
-// SetID sets the value of ID.
-func (s *StoreOrderEvent) SetID(val EntityID) {
-	s.ID = val
-}
-
-// SetKind sets the value of Kind.
-func (s *StoreOrderEvent) SetKind(val string) {
-	s.Kind = val
-}
-
-// SetOutcome sets the value of Outcome.
-func (s *StoreOrderEvent) SetOutcome(val StoreOrderEventOutcome) {
-	s.Outcome = val
-}
-
-// SetOperations sets the value of Operations.
-func (s *StoreOrderEvent) SetOperations(val []BusinessOperation) {
-	s.Operations = val
-}
-
-// SetReceivedAt sets the value of ReceivedAt.
-func (s *StoreOrderEvent) SetReceivedAt(val Timestamp) {
-	s.ReceivedAt = val
-}
-
-// SetAcknowledgedAt sets the value of AcknowledgedAt.
-func (s *StoreOrderEvent) SetAcknowledgedAt(val OptTimestamp) {
-	s.AcknowledgedAt = val
-}
-
-// SetAcknowledgedBy sets the value of AcknowledgedBy.
-func (s *StoreOrderEvent) SetAcknowledgedBy(val OptEntityID) {
-	s.AcknowledgedBy = val
-}
-
-// Outcome of one verified store order delivery.
-// Ref: #/components/schemas/StoreOrderEventOutcome
-type StoreOrderEventOutcome string
-
-const (
-	StoreOrderEventOutcomeIgnored   StoreOrderEventOutcome = "ignored"
-	StoreOrderEventOutcomePending   StoreOrderEventOutcome = "pending"
-	StoreOrderEventOutcomeApplied   StoreOrderEventOutcome = "applied"
-	StoreOrderEventOutcomeConflict  StoreOrderEventOutcome = "conflict"
-	StoreOrderEventOutcomeInvalid   StoreOrderEventOutcome = "invalid"
-	StoreOrderEventOutcomeFailed    StoreOrderEventOutcome = "failed"
-	StoreOrderEventOutcomeDiscarded StoreOrderEventOutcome = "discarded"
-)
-
-// AllValues returns all StoreOrderEventOutcome values.
-func (StoreOrderEventOutcome) AllValues() []StoreOrderEventOutcome {
-	return []StoreOrderEventOutcome{
-		StoreOrderEventOutcomeIgnored,
-		StoreOrderEventOutcomePending,
-		StoreOrderEventOutcomeApplied,
-		StoreOrderEventOutcomeConflict,
-		StoreOrderEventOutcomeInvalid,
-		StoreOrderEventOutcomeFailed,
-		StoreOrderEventOutcomeDiscarded,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s StoreOrderEventOutcome) MarshalText() ([]byte, error) {
-	switch s {
-	case StoreOrderEventOutcomeIgnored:
-		return []byte(s), nil
-	case StoreOrderEventOutcomePending:
-		return []byte(s), nil
-	case StoreOrderEventOutcomeApplied:
-		return []byte(s), nil
-	case StoreOrderEventOutcomeConflict:
-		return []byte(s), nil
-	case StoreOrderEventOutcomeInvalid:
-		return []byte(s), nil
-	case StoreOrderEventOutcomeFailed:
-		return []byte(s), nil
-	case StoreOrderEventOutcomeDiscarded:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *StoreOrderEventOutcome) UnmarshalText(data []byte) error {
-	switch StoreOrderEventOutcome(data) {
-	case StoreOrderEventOutcomeIgnored:
-		*s = StoreOrderEventOutcomeIgnored
-		return nil
-	case StoreOrderEventOutcomePending:
-		*s = StoreOrderEventOutcomePending
-		return nil
-	case StoreOrderEventOutcomeApplied:
-		*s = StoreOrderEventOutcomeApplied
-		return nil
-	case StoreOrderEventOutcomeConflict:
-		*s = StoreOrderEventOutcomeConflict
-		return nil
-	case StoreOrderEventOutcomeInvalid:
-		*s = StoreOrderEventOutcomeInvalid
-		return nil
-	case StoreOrderEventOutcomeFailed:
-		*s = StoreOrderEventOutcomeFailed
-		return nil
-	case StoreOrderEventOutcomeDiscarded:
-		*s = StoreOrderEventOutcomeDiscarded
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -172,7 +172,7 @@ type Target struct {
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
 	// Empty for an address alone: the address is never echoed into the message.
 	SubjectID string
-	// InDeliveries is what a kept store order delivery may name the subject by (ADR 0337).
+	// InDeliveries is what a kept Business event delivery may name the subject by (ADR 0337).
 	InDeliveries businesseventdeliveriesunchecked.Subject
 	// Internal is set for an Internal Contact (ADR 0231), which has no subject_id: what a
 	// subject_id names is the customer's own people, never this Contact.
@@ -415,7 +415,7 @@ func (u *UseCase) steps() []step {
 		},
 		u.detachOptOuts,
 		u.anonymizeDelivery,
-		// The subject in the store order deliveries that wait or have failed (ADR 0337), before the Contact
+		// The subject in the Business event deliveries that wait or have failed (ADR 0337), before the Contact
 		// row goes: what names another Contact stays that Contact's.
 		u.eraseFromDeliveries,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
@@ -480,7 +480,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	return t, nil
 }
 
-// holdDeliveries locks the store order deliveries that name the subject before the Erasure resolves and locks
+// holdDeliveries locks the Business event deliveries that name the subject before the Erasure resolves and locks
 // its Contact (businesseventdeliveriesunchecked.Module.Hold). A Contact a delivery made or changed while the
 // Erasure waited for it has other names, so they are read again until they stay the same.
 func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject) error {

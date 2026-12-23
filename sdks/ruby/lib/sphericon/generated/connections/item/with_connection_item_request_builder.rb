@@ -3,13 +3,13 @@
 require "microsoft_kiota_abstractions"
 require_relative "../../models/models"
 require_relative "./authorization/authorization_request_builder"
+require_relative "./business_event_deliveries/business_event_deliveries_request_builder"
 require_relative "./checks/checks_request_builder"
 require_relative "./dependencies/dependencies_request_builder"
 require_relative "./import_streams/import_streams_request_builder"
 require_relative "./pause/pause_request_builder"
 require_relative "./resume/resume_request_builder"
 require_relative "./sender_options/sender_options_request_builder"
-require_relative "./store_order_deliveries/store_order_deliveries_request_builder"
 require_relative "./topic_subscriptions/topic_subscriptions_request_builder"
 
 module Sphericon
@@ -21,6 +21,11 @@ module Sphericon
           # The authorization property
           def authorization
             Sphericon::Generated::Connections::Item::Authorization::AuthorizationRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The businessEventDeliveries property
+          def business_event_deliveries
+            Sphericon::Generated::Connections::Item::BusinessEventDeliveries::BusinessEventDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The checks property
@@ -51,11 +56,6 @@ module Sphericon
           # The senderOptions property
           def sender_options
             Sphericon::Generated::Connections::Item::SenderOptions::SenderOptionsRequestBuilder.new(@path_parameters, @request_adapter)
-          end
-
-          # The storeOrderDeliveries property
-          def store_order_deliveries
-            Sphericon::Generated::Connections::Item::StoreOrderDeliveries::StoreOrderDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The topicSubscriptions property

@@ -63,8 +63,8 @@ func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
 			}
 			require.NoError(t, json.Unmarshal(posted.Body.Bytes(), &problem))
 			require.Equal(t, "the request could not be read", problem.Detail)
-			history, err := owner.SiteConnectionsListStoreOrderEvents(t.Context(),
-				siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: store.WorkspaceID, ConnectionID: store.ConnectionID})
+			history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(),
+				siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: store.WorkspaceID, ConnectionID: store.ConnectionID})
 			require.NoError(t, err)
 			require.Empty(t, history.Items)
 		})

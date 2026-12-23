@@ -10,6 +10,7 @@ require_relative "./audit_entries/audit_entries_request_builder"
 require_relative "./automations/automations_request_builder"
 require_relative "./brand_kit/brand_kit_request_builder"
 require_relative "./broadcasts/broadcasts_request_builder"
+require_relative "./business_event_deliveries/business_event_deliveries_request_builder"
 require_relative "./captured_messages/captured_messages_request_builder"
 require_relative "./confirmations/confirmations_request_builder"
 require_relative "./connections/connections_request_builder"
@@ -38,7 +39,6 @@ require_relative "./segments/segments_request_builder"
 require_relative "./sending_domains/sending_domains_request_builder"
 require_relative "./sms_broadcasts/sms_broadcasts_request_builder"
 require_relative "./sphericon::_generated"
-require_relative "./store_order_deliveries/store_order_deliveries_request_builder"
 require_relative "./suppressions/suppressions_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./telegram_broadcasts/telegram_broadcasts_request_builder"
@@ -80,6 +80,11 @@ module Sphericon
       # The broadcasts property
       def broadcasts
         Sphericon::Generated::Broadcasts::BroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
+      end
+
+      # The businessEventDeliveries property
+      def business_event_deliveries
+        Sphericon::Generated::BusinessEventDeliveries::BusinessEventDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The capturedMessages property
@@ -215,11 +220,6 @@ module Sphericon
       # The smsBroadcasts property
       def sms_broadcasts
         Sphericon::Generated::SmsBroadcasts::SmsBroadcastsRequestBuilder.new(@path_parameters, @request_adapter)
-      end
-
-      # The storeOrderDeliveries property
-      def store_order_deliveries
-        Sphericon::Generated::StoreOrderDeliveries::StoreOrderDeliveriesRequestBuilder.new(@path_parameters, @request_adapter)
       end
 
       # The suppressions property

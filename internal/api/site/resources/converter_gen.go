@@ -82,6 +82,7 @@ import (
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	businesseventprocessing "github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	capturedheader "github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	capturedsurface "github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -116,7 +117,6 @@ import (
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	storeorderprocessing "github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	suppressionfact "github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	syncrun "github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -1659,45 +1659,100 @@ func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroad
 	siteapiSiteBroadcastsListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteBroadcastsListOK
 }
-func (c *ConverterImpl) BusinessOperationKindToResource(source storeorderprocessing.OperationKind) site.BusinessOperationKind {
+func (c *ConverterImpl) BusinessEventDeliveriesListPage(source pagination.Page[*ent.BusinessEventDelivery]) *site.SiteConnectionsListBusinessEventDeliveriesOK {
+	var siteapiSiteConnectionsListBusinessEventDeliveriesOK site.SiteConnectionsListBusinessEventDeliveriesOK
+	siteapiSiteConnectionsListBusinessEventDeliveriesOK.Items = c.BusinessEventDeliveriesToResources(source.Items)
+	siteapiSiteConnectionsListBusinessEventDeliveriesOK.Page = count(source.Page)
+	siteapiSiteConnectionsListBusinessEventDeliveriesOK.PageSize = count(source.PageSize)
+	siteapiSiteConnectionsListBusinessEventDeliveriesOK.TotalItems = count(source.TotalItems)
+	siteapiSiteConnectionsListBusinessEventDeliveriesOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteConnectionsListBusinessEventDeliveriesOK
+}
+func (c *ConverterImpl) BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []site.BusinessEventDelivery {
+	var siteapiBusinessEventDeliveryList []site.BusinessEventDelivery
+	siteapiBusinessEventDeliveryList = make([]site.BusinessEventDelivery, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiBusinessEventDeliveryList[i] = c.BusinessEventDeliveryToResource(source[i])
+	}
+	return siteapiBusinessEventDeliveryList
+}
+func (c *ConverterImpl) BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) site.BusinessEventDeliveryOutcome {
+	var siteapiBusinessEventDeliveryOutcome site.BusinessEventDeliveryOutcome
+	switch source {
+	case businesseventprocessing.Applied:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeApplied
+	case businesseventprocessing.Conflict:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeConflict
+	case businesseventprocessing.Discarded:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeDiscarded
+	case businesseventprocessing.Failed:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeFailed
+	case businesseventprocessing.Ignored:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeIgnored
+	case businesseventprocessing.Invalid:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomeInvalid
+	case businesseventprocessing.Pending:
+		siteapiBusinessEventDeliveryOutcome = site.BusinessEventDeliveryOutcomePending
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBusinessEventDeliveryOutcome
+}
+func (c *ConverterImpl) BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) site.BusinessEventDelivery {
+	var siteapiBusinessEventDelivery site.BusinessEventDelivery
+	if source != nil {
+		siteapiBusinessEventDelivery.ID = EntityID((*source).ID)
+		siteapiBusinessEventDelivery.Kind = businessEventDeliveryKind(source)
+		siteapiBusinessEventDelivery.Outcome = c.BusinessEventDeliveryOutcomeToResource((*source).ProcessingState)
+		siteapiBusinessEventDelivery.Operations = make([]site.BusinessOperation, len((*source).Operations))
+		for i := 0; i < len((*source).Operations); i++ {
+			siteapiBusinessEventDelivery.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
+		}
+		siteapiBusinessEventDelivery.ReceivedAt = timestamp((*source).CreatedAt)
+		siteapiBusinessEventDelivery.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
+		siteapiBusinessEventDelivery.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
+	}
+	return siteapiBusinessEventDelivery
+}
+func (c *ConverterImpl) BusinessOperationKindToResource(source businesseventprocessing.OperationKind) site.BusinessOperationKind {
 	var siteapiBusinessOperationKind site.BusinessOperationKind
 	switch source {
-	case storeorderprocessing.Identify:
+	case businesseventprocessing.Identify:
 		siteapiBusinessOperationKind = site.BusinessOperationKindIdentify
-	case storeorderprocessing.Order:
+	case businesseventprocessing.Order:
 		siteapiBusinessOperationKind = site.BusinessOperationKindOrder
-	case storeorderprocessing.Other:
+	case businesseventprocessing.Other:
 		siteapiBusinessOperationKind = site.BusinessOperationKindOther
-	case storeorderprocessing.Track:
+	case businesseventprocessing.Track:
 		siteapiBusinessOperationKind = site.BusinessOperationKindTrack
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiBusinessOperationKind
 }
-func (c *ConverterImpl) BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) site.BusinessOperationOutcome {
+func (c *ConverterImpl) BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) site.BusinessOperationOutcome {
 	var siteapiBusinessOperationOutcome site.BusinessOperationOutcome
 	switch source {
-	case storeorderprocessing.OperationAccepted:
+	case businesseventprocessing.OperationAccepted:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeAccepted
-	case storeorderprocessing.OperationConflict:
+	case businesseventprocessing.OperationConflict:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeConflict
-	case storeorderprocessing.OperationDiscarded:
+	case businesseventprocessing.OperationDiscarded:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeDiscarded
-	case storeorderprocessing.OperationFailed:
+	case businesseventprocessing.OperationFailed:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeFailed
-	case storeorderprocessing.OperationIgnored:
+	case businesseventprocessing.OperationIgnored:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeIgnored
-	case storeorderprocessing.OperationPending:
+	case businesseventprocessing.OperationPending:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomePending
-	case storeorderprocessing.OperationRefused:
+	case businesseventprocessing.OperationRefused:
 		siteapiBusinessOperationOutcome = site.BusinessOperationOutcomeRefused
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiBusinessOperationOutcome
 }
-func (c *ConverterImpl) BusinessOperationToResource(source storeorderprocessing.Operation) site.BusinessOperation {
+func (c *ConverterImpl) BusinessOperationToResource(source businesseventprocessing.Operation) site.BusinessOperation {
 	var siteapiBusinessOperation site.BusinessOperation
 	siteapiBusinessOperation.Kind = c.BusinessOperationKindToResource(source.Kind)
 	siteapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
@@ -2183,7 +2238,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.NeedsAttention = connectionNeedsAttention(source.Account)
 	siteapiConnectionDetails.OAuthMetadata = optConnectionOAuthMetadata(c, source.OAuthMetadata)
-	siteapiConnectionDetails.WaitingOrderEvents = source.WaitingOrderEvents
+	siteapiConnectionDetails.WaitingDeliveries = source.WaitingDeliveries
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
@@ -4123,7 +4178,7 @@ func (c *ConverterImpl) HoldingsToResource(source contacterasure.Holdings) site.
 	siteapiSiteContactHoldings.Unsubscribes = count(source.Unsubscribes)
 	siteapiSiteContactHoldings.Suppressions = count(source.Suppressions)
 	siteapiSiteContactHoldings.CapturedMessages = count(source.CapturedMessages)
-	siteapiSiteContactHoldings.UnsettledOrderDeliveries = count(source.UnsettledOrderDeliveries)
+	siteapiSiteContactHoldings.UnsettledDeliveries = count(source.UnsettledDeliveries)
 	siteapiSiteContactHoldings.StandingOptOuts = make([]site.SiteHeldOptOut, len(source.OptOuts))
 	for i := 0; i < len(source.OptOuts); i++ {
 		siteapiSiteContactHoldings.StandingOptOuts[i] = c.HeldOptOutToResource(source.OptOuts[i])
@@ -7688,61 +7743,6 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiStepSkipReason
-}
-func (c *ConverterImpl) StoreOrderEventOutcomeToResource(source storeorderprocessing.State) site.StoreOrderEventOutcome {
-	var siteapiStoreOrderEventOutcome site.StoreOrderEventOutcome
-	switch source {
-	case storeorderprocessing.Applied:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeApplied
-	case storeorderprocessing.Conflict:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeConflict
-	case storeorderprocessing.Discarded:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeDiscarded
-	case storeorderprocessing.Failed:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeFailed
-	case storeorderprocessing.Ignored:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeIgnored
-	case storeorderprocessing.Invalid:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomeInvalid
-	case storeorderprocessing.Pending:
-		siteapiStoreOrderEventOutcome = site.StoreOrderEventOutcomePending
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiStoreOrderEventOutcome
-}
-func (c *ConverterImpl) StoreOrderEventToResource(source *ent.StoreOrderEvent) site.StoreOrderEvent {
-	var siteapiStoreOrderEvent site.StoreOrderEvent
-	if source != nil {
-		siteapiStoreOrderEvent.ID = EntityID((*source).ID)
-		siteapiStoreOrderEvent.Kind = storeOrderEventKind(source)
-		siteapiStoreOrderEvent.Outcome = c.StoreOrderEventOutcomeToResource((*source).ProcessingState)
-		siteapiStoreOrderEvent.Operations = make([]site.BusinessOperation, len((*source).Operations))
-		for i := 0; i < len((*source).Operations); i++ {
-			siteapiStoreOrderEvent.Operations[i] = c.BusinessOperationToResource((*source).Operations[i])
-		}
-		siteapiStoreOrderEvent.ReceivedAt = timestamp((*source).CreatedAt)
-		siteapiStoreOrderEvent.AcknowledgedAt = optTimestamp((*source).ConflictAcknowledgedAt)
-		siteapiStoreOrderEvent.AcknowledgedBy = optEntityID((*source).ConflictAcknowledgedBy)
-	}
-	return siteapiStoreOrderEvent
-}
-func (c *ConverterImpl) StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *site.SiteConnectionsListStoreOrderEventsOK {
-	var siteapiSiteConnectionsListStoreOrderEventsOK site.SiteConnectionsListStoreOrderEventsOK
-	siteapiSiteConnectionsListStoreOrderEventsOK.Items = c.StoreOrderEventsToResources(source.Items)
-	siteapiSiteConnectionsListStoreOrderEventsOK.Page = count(source.Page)
-	siteapiSiteConnectionsListStoreOrderEventsOK.PageSize = count(source.PageSize)
-	siteapiSiteConnectionsListStoreOrderEventsOK.TotalItems = count(source.TotalItems)
-	siteapiSiteConnectionsListStoreOrderEventsOK.TotalPages = count(source.TotalPages)
-	return &siteapiSiteConnectionsListStoreOrderEventsOK
-}
-func (c *ConverterImpl) StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []site.StoreOrderEvent {
-	var siteapiStoreOrderEventList []site.StoreOrderEvent
-	siteapiStoreOrderEventList = make([]site.StoreOrderEvent, len(source))
-	for i := 0; i < len(source); i++ {
-		siteapiStoreOrderEventList[i] = c.StoreOrderEventToResource(source[i])
-	}
-	return siteapiStoreOrderEventList
 }
 func (c *ConverterImpl) StreamImportToResource(source connections.StreamImport) site.StreamImport {
 	var siteapiStreamImport site.StreamImport

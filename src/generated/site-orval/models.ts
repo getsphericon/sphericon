@@ -485,9 +485,9 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 export const AuditAction = {
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
-  connectionorder_event_retry: 'connection.order_event_retry',
-  connectionorder_event_discard: 'connection.order_event_discard',
-  connectionorder_event_acknowledge: 'connection.order_event_acknowledge',
+  connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
+  connectionbusiness_event_delivery_discard: 'connection.business_event_delivery_discard',
+  connectionbusiness_event_delivery_acknowledge: 'connection.business_event_delivery_acknowledge',
   connectionauthorization_update: 'connection.authorization_update',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
@@ -6033,6 +6033,22 @@ export const BroadcastSendState = {
   cancelled: 'cancelled',
 } as const;
 
+/**
+ * Outcome of one verified Business event delivery.
+ */
+export type BusinessEventDeliveryOutcome = typeof BusinessEventDeliveryOutcome[keyof typeof BusinessEventDeliveryOutcome];
+
+
+export const BusinessEventDeliveryOutcome = {
+  ignored: 'ignored',
+  pending: 'pending',
+  applied: 'applied',
+  conflict: 'conflict',
+  invalid: 'invalid',
+  failed: 'failed',
+  discarded: 'discarded',
+} as const;
+
 export type BusinessOperationKind = typeof BusinessOperationKind[keyof typeof BusinessOperationKind];
 
 
@@ -6066,6 +6082,21 @@ export interface BusinessOperation {
   reason?: string;
   /** When the current object properties were read. Absent for stored occurrence facts. */
   propertiesAsOf?: Timestamp;
+}
+
+/**
+ * Safe processing details for a verified Business event delivery.
+ */
+export interface BusinessEventDelivery {
+  id: EntityId;
+  kind: string;
+  outcome: BusinessEventDeliveryOutcome;
+  operations?: BusinessOperation[];
+  receivedAt: Timestamp;
+  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
+  acknowledgedAt?: Timestamp;
+  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
+  acknowledgedBy?: EntityId;
 }
 
 /**
@@ -6741,8 +6772,8 @@ export interface ConnectionDetails {
   needsAttention: boolean;
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
-  /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
-  waitingOrderEvents: number;
+  /** How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
+  waitingDeliveries: number;
 }
 
 export interface ConnectionOption {
@@ -14121,8 +14152,8 @@ export interface SiteContactHoldings {
   suppressions: number;
   /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
   capturedMessages: number;
-  /** Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number */
-  unsettledOrderDeliveries: number;
+  /** Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number */
+  unsettledDeliveries: number;
   /** The opt-outs that stand for the address or number, oldest first */
   standingOptOuts: SiteHeldOptOut[];
   /** The Suppressions that stand for the address or number (not lifted), oldest first */
@@ -19248,8 +19279,8 @@ export interface SiteUpdateConnectionInput {
   needsAttention?: unknown;
   /** The resource's `oauthMetadata` as read: taken and ignored */
   oauthMetadata?: unknown;
-  /** The resource's `waitingOrderEvents` as read: taken and ignored */
-  waitingOrderEvents?: unknown;
+  /** The resource's `waitingDeliveries` as read: taken and ignored */
+  waitingDeliveries?: unknown;
 }
 
 /**
@@ -20439,37 +20470,6 @@ export const SortDirection = {
 } as const;
 
 /**
- * Outcome of one verified store order delivery.
- */
-export type StoreOrderEventOutcome = typeof StoreOrderEventOutcome[keyof typeof StoreOrderEventOutcome];
-
-
-export const StoreOrderEventOutcome = {
-  ignored: 'ignored',
-  pending: 'pending',
-  applied: 'applied',
-  conflict: 'conflict',
-  invalid: 'invalid',
-  failed: 'failed',
-  discarded: 'discarded',
-} as const;
-
-/**
- * Safe processing details for a verified Business event delivery.
- */
-export interface StoreOrderEvent {
-  id: EntityId;
-  kind: string;
-  outcome: StoreOrderEventOutcome;
-  operations?: BusinessOperation[];
-  receivedAt: Timestamp;
-  /** When a Member acknowledged this Conflict; only a conflicting delivery has it. */
-  acknowledgedAt?: Timestamp;
-  /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
-  acknowledgedBy?: EntityId;
-}
-
-/**
  * Where a stream's import stands.
  */
 export type StreamImportState = typeof StreamImportState[keyof typeof StreamImportState];
@@ -21534,6 +21534,36 @@ export type SiteCapturedMessagesList200 = {
   totalPages: number;
 };
 
+export type SiteConnectionsListBusinessEventDeliveriesParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteConnectionsListBusinessEventDeliveries200 = {
+  /** List of items */
+  items: BusinessEventDelivery[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
 export type SiteStreamImportsListSyncRunsParams = {
   /**
    * Page number (1-based)
@@ -21554,36 +21584,6 @@ export type SiteStreamImportsListSyncRunsParams = {
 export type SiteStreamImportsListSyncRuns200 = {
   /** List of items */
   items: SyncRun[];
-  /** Page number (1-based) */
-  page: number;
-  /** Page size */
-  pageSize: number;
-  /** Total number of elements */
-  totalItems: number;
-  /** Total number of pages */
-  totalPages: number;
-};
-
-export type SiteConnectionsListStoreOrderEventsParams = {
-  /**
-   * Page number (1-based)
-   * @minimum 1
-   */
-  page?: PageQueryPageParameter;
-  /**
-   * Page size
-   * @minimum 1
-   * @maximum 100
-   */
-  pageSize?: PageQueryPageSizeParameter;
-};
-
-/**
- * Paginated response
- */
-export type SiteConnectionsListStoreOrderEvents200 = {
-  /** List of items */
-  items: StoreOrderEvent[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

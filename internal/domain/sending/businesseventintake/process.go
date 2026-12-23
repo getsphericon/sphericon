@@ -18,11 +18,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-var errStoreOrderPending = errors.New("store order processing could not finish")
+var errDeliveryPending = errors.New("delivery processing could not finish")
 
 // ProcessEvent commits each operation and its progress together. After a temporary failure
 // the next worker resumes the incomplete suffix, including any accepted Identify context.
@@ -48,7 +48,7 @@ func (m *Module) ProcessEvent(ctx context.Context, s *ent.Scoped, eventID int64,
 				}
 			}
 			// River retains worker errors. Only the stable message belongs in that history.
-			return errStoreOrderPending
+			return errDeliveryPending
 		}
 		if !more {
 			return nil
@@ -66,7 +66,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		row, err := m.connections.BusinessEventConnection(ctx, ts, event.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, event, businesseventprocessing.Invalid)
 		}
 		if err != nil || row.Paused {
 			// A paused delivery stays waiting: resuming the Connection queues it again.
@@ -74,12 +74,12 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		var delivery v1.BusinessEvents
 		if proto.Unmarshal(event.NormalizedDelivery, &delivery) != nil || len(delivery.GetOperations()) != len(event.Operations) {
-			return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, event, businesseventprocessing.Invalid)
 		}
 		if delivery.GetNotificationReference() != nil {
 			return errUnresolvedNotification
 		}
-		position = storeorderprocessing.Next(event.Operations)
+		position = businesseventprocessing.Next(event.Operations)
 		if position >= 0 {
 			outcome, identified, err := m.recordBusinessOperation(ctx, ts, row, event, position, delivery.GetOperations())
 			if err != nil {
@@ -89,33 +89,33 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 			if err := m.deliveries.SaveProgressIn(ctx, ts, event, identified); err != nil {
 				return err
 			}
-			more = storeorderprocessing.Next(event.Operations) >= 0
+			more = businesseventprocessing.Next(event.Operations) >= 0
 		}
 		if more {
 			return nil
 		}
-		return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Outcome(event.Operations))
+		return m.deliveries.SettleIn(ctx, ts, event, businesseventprocessing.Outcome(event.Operations))
 	})
 	return more, position, err
 }
 
-func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (storeorderprocessing.OperationOutcome, error) {
+func (m *Module) recordOrder(ctx context.Context, ts *ent.Scoped, row *ent.Connection, in eventrecording.BusinessEvent) (businesseventprocessing.OperationOutcome, error) {
 	account := connections.StableAccountID(row)
 	if account == "" {
-		return storeorderprocessing.OperationRefused, nil
+		return businesseventprocessing.OperationRefused, nil
 	}
 	worked, err := m.recording.RecordProviderOrderIn(ctx, ts, eventrecording.ProviderOrder{
 		Origin: orderorigin.Origin{System: string(row.ProviderID), Store: account}, Order: in.Operation.GetOrder(), Delivery: in,
 	})
 	switch {
 	case err == nil && !worked:
-		return storeorderprocessing.OperationIgnored, nil
+		return businesseventprocessing.OperationIgnored, nil
 	case err == nil:
-		return storeorderprocessing.OperationAccepted, nil
+		return businesseventprocessing.OperationAccepted, nil
 	case errors.Is(err, orders.ErrConflictingFact):
-		return storeorderprocessing.OperationConflict, nil
+		return businesseventprocessing.OperationConflict, nil
 	case errors.Is(err, events.ErrRejected), validation.IsRefusal(err):
-		return storeorderprocessing.OperationRefused, nil
+		return businesseventprocessing.OperationRefused, nil
 	default:
 		return "", err
 	}

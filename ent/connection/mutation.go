@@ -44,9 +44,9 @@ type Mutation struct {
 	clearedFields                    map[string]struct{}
 	workspace                        *int64
 	clearedworkspace                 bool
-	store_order_events               map[int64]struct{}
-	removedstore_order_events        map[int64]struct{}
-	clearedstore_order_events        bool
+	business_event_deliveries        map[int64]struct{}
+	removedbusiness_event_deliveries map[int64]struct{}
+	clearedbusiness_event_deliveries bool
 	integrations                     map[int64]struct{}
 	removedintegrations              map[int64]struct{}
 	clearedintegrations              bool
@@ -717,58 +717,58 @@ func (m *Mutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by ids.
-func (m *Mutation) AddStoreOrderEventIDs(ids ...int64) {
-	if m.store_order_events == nil {
-		m.store_order_events = make(map[int64]struct{})
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by ids.
+func (m *Mutation) AddBusinessEventDeliveryIDs(ids ...int64) {
+	if m.business_event_deliveries == nil {
+		m.business_event_deliveries = make(map[int64]struct{})
 	}
 	for i := range ids {
-		m.store_order_events[ids[i]] = struct{}{}
+		m.business_event_deliveries[ids[i]] = struct{}{}
 	}
 }
 
-// ClearStoreOrderEvents clears the "store_order_events" edge to the StoreOrderEvent entity.
-func (m *Mutation) ClearStoreOrderEvents() {
-	m.clearedstore_order_events = true
+// ClearBusinessEventDeliveries clears the "business_event_deliveries" edge to the BusinessEventDelivery entity.
+func (m *Mutation) ClearBusinessEventDeliveries() {
+	m.clearedbusiness_event_deliveries = true
 }
 
-// StoreOrderEventsCleared reports if the "store_order_events" edge to the StoreOrderEvent entity was cleared.
-func (m *Mutation) StoreOrderEventsCleared() bool {
-	return m.clearedstore_order_events
+// BusinessEventDeliveriesCleared reports if the "business_event_deliveries" edge to the BusinessEventDelivery entity was cleared.
+func (m *Mutation) BusinessEventDeliveriesCleared() bool {
+	return m.clearedbusiness_event_deliveries
 }
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (m *Mutation) RemoveStoreOrderEventIDs(ids ...int64) {
-	if m.removedstore_order_events == nil {
-		m.removedstore_order_events = make(map[int64]struct{})
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (m *Mutation) RemoveBusinessEventDeliveryIDs(ids ...int64) {
+	if m.removedbusiness_event_deliveries == nil {
+		m.removedbusiness_event_deliveries = make(map[int64]struct{})
 	}
 	for i := range ids {
-		delete(m.store_order_events, ids[i])
-		m.removedstore_order_events[ids[i]] = struct{}{}
+		delete(m.business_event_deliveries, ids[i])
+		m.removedbusiness_event_deliveries[ids[i]] = struct{}{}
 	}
 }
 
-// RemovedStoreOrderEvents returns the removed IDs of the "store_order_events" edge to the StoreOrderEvent entity.
-func (m *Mutation) RemovedStoreOrderEventsIDs() (ids []int64) {
-	for id := range m.removedstore_order_events {
+// RemovedBusinessEventDeliveries returns the removed IDs of the "business_event_deliveries" edge to the BusinessEventDelivery entity.
+func (m *Mutation) RemovedBusinessEventDeliveriesIDs() (ids []int64) {
+	for id := range m.removedbusiness_event_deliveries {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// StoreOrderEventsIDs returns the "store_order_events" edge IDs in the mutation.
-func (m *Mutation) StoreOrderEventsIDs() (ids []int64) {
-	for id := range m.store_order_events {
+// BusinessEventDeliveriesIDs returns the "business_event_deliveries" edge IDs in the mutation.
+func (m *Mutation) BusinessEventDeliveriesIDs() (ids []int64) {
+	for id := range m.business_event_deliveries {
 		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetStoreOrderEvents resets all changes to the "store_order_events" edge.
-func (m *Mutation) ResetStoreOrderEvents() {
-	m.store_order_events = nil
-	m.clearedstore_order_events = false
-	m.removedstore_order_events = nil
+// ResetBusinessEventDeliveries resets all changes to the "business_event_deliveries" edge.
+func (m *Mutation) ResetBusinessEventDeliveries() {
+	m.business_event_deliveries = nil
+	m.clearedbusiness_event_deliveries = false
+	m.removedbusiness_event_deliveries = nil
 }
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by ids.
@@ -1615,8 +1615,8 @@ func (m *Mutation) AddedEdges() []string {
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
-	if m.store_order_events != nil {
-		edges = append(edges, EdgeStoreOrderEvents)
+	if m.business_event_deliveries != nil {
+		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
 	if m.integrations != nil {
 		edges = append(edges, EdgeIntegrations)
@@ -1647,9 +1647,9 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
-	case EdgeStoreOrderEvents:
-		ids := make([]ent.Value, 0, len(m.store_order_events))
-		for id := range m.store_order_events {
+	case EdgeBusinessEventDeliveries:
+		ids := make([]ent.Value, 0, len(m.business_event_deliveries))
+		for id := range m.business_event_deliveries {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1692,8 +1692,8 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
 	edges := make([]string, 0, 8)
-	if m.removedstore_order_events != nil {
-		edges = append(edges, EdgeStoreOrderEvents)
+	if m.removedbusiness_event_deliveries != nil {
+		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
 	if m.removedintegrations != nil {
 		edges = append(edges, EdgeIntegrations)
@@ -1714,9 +1714,9 @@ func (m *Mutation) RemovedEdges() []string {
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
 	switch name {
-	case EdgeStoreOrderEvents:
-		ids := make([]ent.Value, 0, len(m.removedstore_order_events))
-		for id := range m.removedstore_order_events {
+	case EdgeBusinessEventDeliveries:
+		ids := make([]ent.Value, 0, len(m.removedbusiness_event_deliveries))
+		for id := range m.removedbusiness_event_deliveries {
 			ids = append(ids, id)
 		}
 		return ids
@@ -1754,8 +1754,8 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
-	if m.clearedstore_order_events {
-		edges = append(edges, EdgeStoreOrderEvents)
+	if m.clearedbusiness_event_deliveries {
+		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
 	if m.clearedintegrations {
 		edges = append(edges, EdgeIntegrations)
@@ -1784,8 +1784,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
-	case EdgeStoreOrderEvents:
-		return m.clearedstore_order_events
+	case EdgeBusinessEventDeliveries:
+		return m.clearedbusiness_event_deliveries
 	case EdgeIntegrations:
 		return m.clearedintegrations
 	case EdgeLimiter:
@@ -1826,8 +1826,8 @@ func (m *Mutation) ResetEdge(name string) error {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
 		return nil
-	case EdgeStoreOrderEvents:
-		m.ResetStoreOrderEvents()
+	case EdgeBusinessEventDeliveries:
+		m.ResetBusinessEventDeliveries()
 		return nil
 	case EdgeIntegrations:
 		m.ResetIntegrations()

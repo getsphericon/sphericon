@@ -52,6 +52,8 @@ type Unscoped struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
+	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
@@ -242,8 +244,6 @@ type Unscoped struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
-	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
-	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -309,6 +309,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		Broadcast:                     c.Broadcast,
 		BroadcastAuthor:               c.BroadcastAuthor,
 		BroadcastRecipient:            c.BroadcastRecipient,
+		BusinessEventDelivery:         c.BusinessEventDelivery,
 		CapturedMessage:               c.CapturedMessage,
 		Confirmation:                  c.Confirmation,
 		Connection:                    c.Connection,
@@ -404,7 +405,6 @@ func NewUnscoped(c *Client) *Unscoped {
 		StaffInvitation:               c.StaffInvitation,
 		StaffMember:                   c.StaffMember,
 		StartToken:                    c.StartToken,
-		StoreOrderEvent:               c.StoreOrderEvent,
 		Suppression:                   c.Suppression,
 		Tag:                           c.Tag,
 		TestSendReceipt:               c.TestSendReceipt,

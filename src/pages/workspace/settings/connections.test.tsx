@@ -15,7 +15,7 @@ import {
   getSiteConnectionsListMockHandler,
   getSiteConnectionsCheckMockHandler,
   getSiteConnectionsGetMockHandler,
-  getSiteConnectionsListStoreOrderEventsMockHandler,
+  getSiteConnectionsListBusinessEventDeliveriesMockHandler,
   getSiteStreamImportsCreatePreviewMockHandler,
   getSiteStreamImportsGetMockHandler,
   getSiteStreamImportsListSyncRunsMockHandler,
@@ -426,7 +426,7 @@ test('configures and runs an import-only Data source using its declared customer
     getSiteEventSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
     getSiteStreamImportsGetMockHandler(() => current),
     getSiteStreamImportsCreatePreviewMockHandler({
       fields: [

@@ -24,14 +24,14 @@ enum AuditAction {
   /** A provider declined Connection setup or setup could not finish */
   connectionSetupFailed: "connection.setup_failed",
 
-  /** Requeued a failed store order delivery */
-  connectionOrderEventRetry: "connection.order_event_retry",
+  /** Requeued a failed Business event delivery */
+  connectionBusinessEventDeliveryRetry: "connection.business_event_delivery_retry",
 
-  /** Discarded a failed store order delivery */
-  connectionOrderEventDiscard: "connection.order_event_discard",
+  /** Discarded a failed Business event delivery */
+  connectionBusinessEventDeliveryDiscard: "connection.business_event_delivery_discard",
 
-  /** Acknowledged a store order Conflict */
-  connectionOrderEventAcknowledge: "connection.order_event_acknowledge",
+  /** Acknowledged a Business event delivery in Conflict */
+  connectionBusinessEventDeliveryAcknowledge: "connection.business_event_delivery_acknowledge",
 
   /** Replaced a Connection’s authorization settings */
   connectionAuthorizationUpdate: "connection.authorization_update",

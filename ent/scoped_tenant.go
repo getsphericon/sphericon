@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -94,7 +95,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -484,13 +484,13 @@ func (s *Scoped) refusedParentsWorkspace(ctx context.Context, err error, ms ...*
 	{
 		var ids []int64
 		for _, m := range ms {
-			ids = append(ids, m.StoreOrderEventsIDs()...)
+			ids = append(ids, m.BusinessEventDeliveriesIDs()...)
 		}
 		slices.Sort(ids)
 		ids = slices.Compact(ids)
 		if len(ids) > 0 {
-			if n, countErr := s.c.StoreOrderEvent.Query().Where(storeorderevent.IDIn(ids...), storeorderevent.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("store_order_events: StoreOrderEvent: %w", ErrNotInWorkspace)
+			if n, countErr := s.c.BusinessEventDelivery.Query().Where(businesseventdelivery.IDIn(ids...), businesseventdelivery.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("business_event_deliveries: BusinessEventDelivery: %w", ErrNotInWorkspace)
 			}
 		}
 	}

@@ -12,6 +12,7 @@ using Sphericon.Generated.AuditEntries;
 using Sphericon.Generated.Automations;
 using Sphericon.Generated.BrandKit;
 using Sphericon.Generated.Broadcasts;
+using Sphericon.Generated.BusinessEventDeliveries;
 using Sphericon.Generated.CapturedMessages;
 using Sphericon.Generated.Confirmations;
 using Sphericon.Generated.Connections;
@@ -39,7 +40,6 @@ using Sphericon.Generated.Rules;
 using Sphericon.Generated.Segments;
 using Sphericon.Generated.SendingDomains;
 using Sphericon.Generated.SmsBroadcasts;
-using Sphericon.Generated.StoreOrderDeliveries;
 using Sphericon.Generated.Suppressions;
 using Sphericon.Generated.Tags;
 using Sphericon.Generated.TelegramBroadcasts;
@@ -89,6 +89,11 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder Broadcasts
         {
             get => new global::Sphericon.Generated.Broadcasts.BroadcastsRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The businessEventDeliveries property</summary>
+        public global::Sphericon.Generated.BusinessEventDeliveries.BusinessEventDeliveriesRequestBuilder BusinessEventDeliveries
+        {
+            get => new global::Sphericon.Generated.BusinessEventDeliveries.BusinessEventDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The capturedMessages property</summary>
         public global::Sphericon.Generated.CapturedMessages.CapturedMessagesRequestBuilder CapturedMessages
@@ -224,11 +229,6 @@ namespace Sphericon.Generated
         public global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder SmsBroadcasts
         {
             get => new global::Sphericon.Generated.SmsBroadcasts.SmsBroadcastsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The storeOrderDeliveries property</summary>
-        public global::Sphericon.Generated.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder StoreOrderDeliveries
-        {
-            get => new global::Sphericon.Generated.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The suppressions property</summary>
         public global::Sphericon.Generated.Suppressions.SuppressionsRequestBuilder Suppressions

@@ -60,6 +60,9 @@ type BroadcastAuthor func(*sql.Selector)
 // BroadcastRecipient is the predicate function for broadcastrecipient builders.
 type BroadcastRecipient func(*sql.Selector)
 
+// BusinessEventDelivery is the predicate function for businesseventdelivery builders.
+type BusinessEventDelivery func(*sql.Selector)
+
 // CapturedMessage is the predicate function for capturedmessage builders.
 type CapturedMessage func(*sql.Selector)
 
@@ -344,9 +347,6 @@ type StaffMember func(*sql.Selector)
 
 // StartToken is the predicate function for starttoken builders.
 type StartToken func(*sql.Selector)
-
-// StoreOrderEvent is the predicate function for storeorderevent builders.
-type StoreOrderEvent func(*sql.Selector)
 
 // Suppression is the predicate function for suppression builders.
 type Suppression func(*sql.Selector)

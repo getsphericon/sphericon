@@ -69,7 +69,7 @@ func nativeConsentJourney(t *testing.T, env *testhelper.TestEnv) {
 		// test writes: send the provider's signed callback and process the accepted delivery.
 		reply := env.Serve(req)
 		require.Equal(t, http.StatusNoContent, reply.Code, reply.Body.String())
-		env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+		env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	}
 	preview := func() int32 {
 		t.Helper()

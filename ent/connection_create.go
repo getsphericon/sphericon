@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
@@ -17,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -276,19 +276,19 @@ func (_c *ConnectionCreate) SetWorkspace(v *Workspace) *ConnectionCreate {
 	return _c.SetWorkspaceID(v.ID)
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_c *ConnectionCreate) AddStoreOrderEventIDs(ids ...int64) *ConnectionCreate {
-	_c.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_c *ConnectionCreate) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _c
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_c *ConnectionCreate) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionCreate {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_c *ConnectionCreate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddStoreOrderEventIDs(ids...)
+	return _c.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
@@ -637,15 +637,15 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 		_node.WorkspaceID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

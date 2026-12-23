@@ -1205,6 +1205,77 @@ const (
 	RoleOf_BroadcastRecipientCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for BusinessEventDelivery.
+const (
+	TypeOf_BusinessEventDelivery             = TypeEntity
+	TypeOf_BusinessEventDeliveries           = TypeOther
+	TypeOf_BusinessEventDeliveryEdges        = TypeOther
+	EntityOf_BusinessEventDeliveryEdges      = "BusinessEventDelivery"
+	TypeOf_BusinessEventDeliveryMutation     = TypeOther
+	TypeOf_BusinessEventDeliveryClient       = TypeClient
+	TypeOf_BusinessEventDeliveryQuery        = TypeQuery
+	TypeOf_BusinessEventDeliverySelect       = TypeQuery
+	TypeOf_BusinessEventDeliveryGroupBy      = TypeQuery
+	TypeOf_BusinessEventDeliveryCreate       = TypeCreate
+	TypeOf_BusinessEventDeliveryCreateBulk   = TypeCreate
+	TypeOf_BusinessEventDeliveryUpdate       = TypeUpdate
+	TypeOf_BusinessEventDeliveryUpdateOne    = TypeUpdate
+	TypeOf_BusinessEventDeliveryDelete       = TypeDelete
+	TypeOf_BusinessEventDeliveryDeleteOne    = TypeDelete
+	TypeOf_BusinessEventDeliveryUpsert       = TypeUpsert
+	TypeOf_BusinessEventDeliveryUpsertOne    = TypeUpsert
+	TypeOf_BusinessEventDeliveryUpsertBulk   = TypeUpsert
+	EntityOf_BusinessEventDeliveries         = "BusinessEventDelivery"
+	EntityOf_BusinessEventDelivery           = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryMutation   = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryClient     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryQuery      = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliverySelect     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryGroupBy    = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryCreate     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryCreateBulk = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryUpdate     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryUpdateOne  = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryDelete     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryDeleteOne  = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryUpsert     = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryUpsertOne  = "BusinessEventDelivery"
+	EntityOf_BusinessEventDeliveryUpsertBulk = "BusinessEventDelivery"
+)
+
+// The reads and the writes ent's methods for BusinessEventDelivery start.
+const (
+	RoleOf_BusinessEventDeliveryClient_Create                    = RoleStart
+	RoleOf_BusinessEventDeliveryClient_CreateBulk                = RoleStart
+	RoleOf_BusinessEventDeliveryClient_MapCreateBulk             = RoleStart
+	RoleOf_BusinessEventDeliveryClient_Update                    = RoleStart
+	RoleOf_BusinessEventDeliveryClient_UpdateOne                 = RoleStart
+	RoleOf_BusinessEventDeliveryClient_Delete                    = RoleStart
+	RoleOf_BusinessEventDeliveryClient_Query                     = RoleRead
+	RoleOf_BusinessEventDeliveryClient_UpdateOneID               = RoleStart
+	RoleOf_BusinessEventDeliveryClient_DeleteOne                 = RoleStart
+	RoleOf_BusinessEventDeliveryClient_DeleteOneID               = RoleStart
+	RoleOf_BusinessEventDeliveryClient_Get                       = RoleRead
+	RoleOf_BusinessEventDeliveryClient_GetX                      = RoleRead
+	RoleOf_BusinessEventDeliveryClient_QueryWorkspace            = RoleRead
+	RoleOf_BusinessEventDelivery_QueryWorkspace                  = RoleRead
+	RoleOf_BusinessEventDeliveryQuery_QueryWorkspace             = RoleRead
+	RoleOf_BusinessEventDeliveryClient_QueryConnection           = RoleRead
+	RoleOf_BusinessEventDelivery_QueryConnection                 = RoleRead
+	RoleOf_BusinessEventDeliveryQuery_QueryConnection            = RoleRead
+	RoleOf_BusinessEventDeliveryClient_QueryIdentifiedPerson     = RoleRead
+	RoleOf_BusinessEventDelivery_QueryIdentifiedPerson           = RoleRead
+	RoleOf_BusinessEventDeliveryQuery_QueryIdentifiedPerson      = RoleRead
+	RoleOf_BusinessEventDeliveryClient_QueryConflictAcknowledger = RoleRead
+	RoleOf_BusinessEventDelivery_QueryConflictAcknowledger       = RoleRead
+	RoleOf_BusinessEventDeliveryQuery_QueryConflictAcknowledger  = RoleRead
+	RoleOf_BusinessEventDelivery_Update                          = RoleStart
+	RoleOf_BusinessEventDeliveryCreate_OnConflict                = RoleStart
+	RoleOf_BusinessEventDeliveryCreate_OnConflictColumns         = RoleStart
+	RoleOf_BusinessEventDeliveryCreateBulk_OnConflict            = RoleStart
+	RoleOf_BusinessEventDeliveryCreateBulk_OnConflictColumns     = RoleStart
+)
+
 // The types ent generates for CapturedMessage.
 const (
 	TypeOf_CapturedMessage             = TypeEntity
@@ -1368,43 +1439,43 @@ const (
 
 // The reads and the writes ent's methods for Connection start.
 const (
-	RoleOf_ConnectionClient_Create                  = RoleStart
-	RoleOf_ConnectionClient_CreateBulk              = RoleStart
-	RoleOf_ConnectionClient_MapCreateBulk           = RoleStart
-	RoleOf_ConnectionClient_Update                  = RoleStart
-	RoleOf_ConnectionClient_UpdateOne               = RoleStart
-	RoleOf_ConnectionClient_Delete                  = RoleStart
-	RoleOf_ConnectionClient_Query                   = RoleRead
-	RoleOf_ConnectionClient_UpdateOneID             = RoleStart
-	RoleOf_ConnectionClient_DeleteOne               = RoleStart
-	RoleOf_ConnectionClient_DeleteOneID             = RoleStart
-	RoleOf_ConnectionClient_Get                     = RoleRead
-	RoleOf_ConnectionClient_GetX                    = RoleRead
-	RoleOf_ConnectionClient_QueryWorkspace          = RoleRead
-	RoleOf_Connection_QueryWorkspace                = RoleRead
-	RoleOf_ConnectionQuery_QueryWorkspace           = RoleRead
-	RoleOf_ConnectionClient_QueryStoreOrderEvents   = RoleRead
-	RoleOf_Connection_QueryStoreOrderEvents         = RoleRead
-	RoleOf_ConnectionQuery_QueryStoreOrderEvents    = RoleRead
-	RoleOf_ConnectionClient_QueryIntegrations       = RoleRead
-	RoleOf_Connection_QueryIntegrations             = RoleRead
-	RoleOf_ConnectionQuery_QueryIntegrations        = RoleRead
-	RoleOf_ConnectionClient_QueryLimiter            = RoleRead
-	RoleOf_Connection_QueryLimiter                  = RoleRead
-	RoleOf_ConnectionQuery_QueryLimiter             = RoleRead
-	RoleOf_ConnectionClient_QueryImportStreams      = RoleRead
-	RoleOf_Connection_QueryImportStreams            = RoleRead
-	RoleOf_ConnectionQuery_QueryImportStreams       = RoleRead
-	RoleOf_ConnectionClient_QuerySyncRuns           = RoleRead
-	RoleOf_Connection_QuerySyncRuns                 = RoleRead
-	RoleOf_ConnectionQuery_QuerySyncRuns            = RoleRead
-	RoleOf_ConnectionClient_QueryTopicSubscriptions = RoleRead
-	RoleOf_Connection_QueryTopicSubscriptions       = RoleRead
-	RoleOf_ConnectionQuery_QueryTopicSubscriptions  = RoleRead
-	RoleOf_ConnectionClient_QueryProviderState      = RoleRead
-	RoleOf_Connection_QueryProviderState            = RoleRead
-	RoleOf_ConnectionQuery_QueryProviderState       = RoleRead
-	RoleOf_Connection_Update                        = RoleStart
+	RoleOf_ConnectionClient_Create                       = RoleStart
+	RoleOf_ConnectionClient_CreateBulk                   = RoleStart
+	RoleOf_ConnectionClient_MapCreateBulk                = RoleStart
+	RoleOf_ConnectionClient_Update                       = RoleStart
+	RoleOf_ConnectionClient_UpdateOne                    = RoleStart
+	RoleOf_ConnectionClient_Delete                       = RoleStart
+	RoleOf_ConnectionClient_Query                        = RoleRead
+	RoleOf_ConnectionClient_UpdateOneID                  = RoleStart
+	RoleOf_ConnectionClient_DeleteOne                    = RoleStart
+	RoleOf_ConnectionClient_DeleteOneID                  = RoleStart
+	RoleOf_ConnectionClient_Get                          = RoleRead
+	RoleOf_ConnectionClient_GetX                         = RoleRead
+	RoleOf_ConnectionClient_QueryWorkspace               = RoleRead
+	RoleOf_Connection_QueryWorkspace                     = RoleRead
+	RoleOf_ConnectionQuery_QueryWorkspace                = RoleRead
+	RoleOf_ConnectionClient_QueryBusinessEventDeliveries = RoleRead
+	RoleOf_Connection_QueryBusinessEventDeliveries       = RoleRead
+	RoleOf_ConnectionQuery_QueryBusinessEventDeliveries  = RoleRead
+	RoleOf_ConnectionClient_QueryIntegrations            = RoleRead
+	RoleOf_Connection_QueryIntegrations                  = RoleRead
+	RoleOf_ConnectionQuery_QueryIntegrations             = RoleRead
+	RoleOf_ConnectionClient_QueryLimiter                 = RoleRead
+	RoleOf_Connection_QueryLimiter                       = RoleRead
+	RoleOf_ConnectionQuery_QueryLimiter                  = RoleRead
+	RoleOf_ConnectionClient_QueryImportStreams           = RoleRead
+	RoleOf_Connection_QueryImportStreams                 = RoleRead
+	RoleOf_ConnectionQuery_QueryImportStreams            = RoleRead
+	RoleOf_ConnectionClient_QuerySyncRuns                = RoleRead
+	RoleOf_Connection_QuerySyncRuns                      = RoleRead
+	RoleOf_ConnectionQuery_QuerySyncRuns                 = RoleRead
+	RoleOf_ConnectionClient_QueryTopicSubscriptions      = RoleRead
+	RoleOf_Connection_QueryTopicSubscriptions            = RoleRead
+	RoleOf_ConnectionQuery_QueryTopicSubscriptions       = RoleRead
+	RoleOf_ConnectionClient_QueryProviderState           = RoleRead
+	RoleOf_Connection_QueryProviderState                 = RoleRead
+	RoleOf_ConnectionQuery_QueryProviderState            = RoleRead
+	RoleOf_Connection_Update                             = RoleStart
 )
 
 // The types ent generates for ConnectionImportStream.
@@ -6886,77 +6957,6 @@ const (
 	RoleOf_StartToken_Update                 = RoleStart
 )
 
-// The types ent generates for StoreOrderEvent.
-const (
-	TypeOf_StoreOrderEvent             = TypeEntity
-	TypeOf_StoreOrderEvents            = TypeOther
-	TypeOf_StoreOrderEventEdges        = TypeOther
-	EntityOf_StoreOrderEventEdges      = "StoreOrderEvent"
-	TypeOf_StoreOrderEventMutation     = TypeOther
-	TypeOf_StoreOrderEventClient       = TypeClient
-	TypeOf_StoreOrderEventQuery        = TypeQuery
-	TypeOf_StoreOrderEventSelect       = TypeQuery
-	TypeOf_StoreOrderEventGroupBy      = TypeQuery
-	TypeOf_StoreOrderEventCreate       = TypeCreate
-	TypeOf_StoreOrderEventCreateBulk   = TypeCreate
-	TypeOf_StoreOrderEventUpdate       = TypeUpdate
-	TypeOf_StoreOrderEventUpdateOne    = TypeUpdate
-	TypeOf_StoreOrderEventDelete       = TypeDelete
-	TypeOf_StoreOrderEventDeleteOne    = TypeDelete
-	TypeOf_StoreOrderEventUpsert       = TypeUpsert
-	TypeOf_StoreOrderEventUpsertOne    = TypeUpsert
-	TypeOf_StoreOrderEventUpsertBulk   = TypeUpsert
-	EntityOf_StoreOrderEvents          = "StoreOrderEvent"
-	EntityOf_StoreOrderEvent           = "StoreOrderEvent"
-	EntityOf_StoreOrderEventMutation   = "StoreOrderEvent"
-	EntityOf_StoreOrderEventClient     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventQuery      = "StoreOrderEvent"
-	EntityOf_StoreOrderEventSelect     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventGroupBy    = "StoreOrderEvent"
-	EntityOf_StoreOrderEventCreate     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventCreateBulk = "StoreOrderEvent"
-	EntityOf_StoreOrderEventUpdate     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventUpdateOne  = "StoreOrderEvent"
-	EntityOf_StoreOrderEventDelete     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventDeleteOne  = "StoreOrderEvent"
-	EntityOf_StoreOrderEventUpsert     = "StoreOrderEvent"
-	EntityOf_StoreOrderEventUpsertOne  = "StoreOrderEvent"
-	EntityOf_StoreOrderEventUpsertBulk = "StoreOrderEvent"
-)
-
-// The reads and the writes ent's methods for StoreOrderEvent start.
-const (
-	RoleOf_StoreOrderEventClient_Create                    = RoleStart
-	RoleOf_StoreOrderEventClient_CreateBulk                = RoleStart
-	RoleOf_StoreOrderEventClient_MapCreateBulk             = RoleStart
-	RoleOf_StoreOrderEventClient_Update                    = RoleStart
-	RoleOf_StoreOrderEventClient_UpdateOne                 = RoleStart
-	RoleOf_StoreOrderEventClient_Delete                    = RoleStart
-	RoleOf_StoreOrderEventClient_Query                     = RoleRead
-	RoleOf_StoreOrderEventClient_UpdateOneID               = RoleStart
-	RoleOf_StoreOrderEventClient_DeleteOne                 = RoleStart
-	RoleOf_StoreOrderEventClient_DeleteOneID               = RoleStart
-	RoleOf_StoreOrderEventClient_Get                       = RoleRead
-	RoleOf_StoreOrderEventClient_GetX                      = RoleRead
-	RoleOf_StoreOrderEventClient_QueryWorkspace            = RoleRead
-	RoleOf_StoreOrderEvent_QueryWorkspace                  = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryWorkspace             = RoleRead
-	RoleOf_StoreOrderEventClient_QueryConnection           = RoleRead
-	RoleOf_StoreOrderEvent_QueryConnection                 = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryConnection            = RoleRead
-	RoleOf_StoreOrderEventClient_QueryIdentifiedPerson     = RoleRead
-	RoleOf_StoreOrderEvent_QueryIdentifiedPerson           = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryIdentifiedPerson      = RoleRead
-	RoleOf_StoreOrderEventClient_QueryConflictAcknowledger = RoleRead
-	RoleOf_StoreOrderEvent_QueryConflictAcknowledger       = RoleRead
-	RoleOf_StoreOrderEventQuery_QueryConflictAcknowledger  = RoleRead
-	RoleOf_StoreOrderEvent_Update                          = RoleStart
-	RoleOf_StoreOrderEventCreate_OnConflict                = RoleStart
-	RoleOf_StoreOrderEventCreate_OnConflictColumns         = RoleStart
-	RoleOf_StoreOrderEventCreateBulk_OnConflict            = RoleStart
-	RoleOf_StoreOrderEventCreateBulk_OnConflictColumns     = RoleStart
-)
-
 // The types ent generates for Suppression.
 const (
 	TypeOf_Suppression             = TypeEntity
@@ -8189,9 +8189,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnections                    = RoleRead
 	RoleOf_Workspace_QueryConnections                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnections                     = RoleRead
-	RoleOf_WorkspaceClient_QueryStoreOrderEvents               = RoleRead
-	RoleOf_Workspace_QueryStoreOrderEvents                     = RoleRead
-	RoleOf_WorkspaceQuery_QueryStoreOrderEvents                = RoleRead
+	RoleOf_WorkspaceClient_QueryBusinessEventDeliveries        = RoleRead
+	RoleOf_Workspace_QueryBusinessEventDeliveries              = RoleRead
+	RoleOf_WorkspaceQuery_QueryBusinessEventDeliveries         = RoleRead
 	RoleOf_WorkspaceClient_QueryProviderOauthAttempts          = RoleRead
 	RoleOf_Workspace_QueryProviderOauthAttempts                = RoleRead
 	RoleOf_WorkspaceQuery_QueryProviderOauthAttempts           = RoleRead

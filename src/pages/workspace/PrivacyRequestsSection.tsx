@@ -42,7 +42,7 @@ function holdsNothing(held: SiteContactHoldings): boolean {
     held.unsubscribes === 0 &&
     held.suppressions === 0 &&
     held.capturedMessages === 0 &&
-    held.unsettledOrderDeliveries === 0 &&
+    held.unsettledDeliveries === 0 &&
     held.trackingRefusals.length === 0
   )
 }
@@ -158,8 +158,8 @@ function EmailHoldings({
       <Text>{t(($) => $.settings.privacy.deliveryRecords, { n: held.deliveryRecords })}</Text>
       <Text>{t(($) => $.settings.privacy.capturedMessages, { n: held.capturedMessages })}</Text>
       <Text>
-        {t(($) => $.settings.privacy.unsettledOrderDeliveries, {
-          n: held.unsettledOrderDeliveries,
+        {t(($) => $.settings.privacy.unsettledDeliveries, {
+          n: held.unsettledDeliveries,
         })}
       </Text>
       <Group mt="xs">

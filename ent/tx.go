@@ -50,6 +50,8 @@ type Tx struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
+	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
@@ -240,8 +242,6 @@ type Tx struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
-	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
-	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -443,6 +443,7 @@ func (tx *Tx) init() {
 	tx.Broadcast = NewBroadcastClient(tx.config)
 	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)
 	tx.BroadcastRecipient = NewBroadcastRecipientClient(tx.config)
+	tx.BusinessEventDelivery = NewBusinessEventDeliveryClient(tx.config)
 	tx.CapturedMessage = NewCapturedMessageClient(tx.config)
 	tx.Confirmation = NewConfirmationClient(tx.config)
 	tx.Connection = NewConnectionClient(tx.config)
@@ -538,7 +539,6 @@ func (tx *Tx) init() {
 	tx.StaffInvitation = NewStaffInvitationClient(tx.config)
 	tx.StaffMember = NewStaffMemberClient(tx.config)
 	tx.StartToken = NewStartTokenClient(tx.config)
-	tx.StoreOrderEvent = NewStoreOrderEventClient(tx.config)
 	tx.Suppression = NewSuppressionClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
 	tx.TestSendReceipt = NewTestSendReceiptClient(tx.config)

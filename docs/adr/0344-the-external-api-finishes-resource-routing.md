@@ -5,6 +5,9 @@ build: [3515]
 
 # The external API finishes resource routing
 
+> **Amended by [[0357-what-a-connection-receives-is-a-business-event-delivery]]:** Store order deliveries are
+> Business event deliveries, at `/business-event-deliveries`.
+
 > Amends [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (errors an operation
 > declares, the Data source an integrator writes through),
 > [[0330-every-url-follows-resource-routing]] (the remaining verbs and the one non-id path

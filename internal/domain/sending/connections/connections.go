@@ -207,8 +207,8 @@ var oauthMetadataFields = append(slices.Clone(metadataFields),
 type Details struct {
 	Account       Account
 	OAuthMetadata *OAuthMetadata
-	// WaitingOrderEvents is how many store deliveries a paused Connection keeps for its resume.
-	WaitingOrderEvents int64
+	// WaitingDeliveries is how many deliveries a paused Connection keeps for its resume.
+	WaitingDeliveries int64
 }
 
 // Details reads the account and the last recorded grant from the same row.
@@ -233,7 +233,7 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 			return Details{}, err
 		}
 	}
-	return Details{Account: account, OAuthMetadata: metadata, WaitingOrderEvents: int64(waiting)}, nil
+	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting)}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {

@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // eraseWhileRecording processes the delivery up to the first event of Unheld that wants matches, which
@@ -55,7 +55,7 @@ func eraseWhileRecording(t *testing.T, env *testhelper.TestEnv, deliveryID int64
 func TestAnErasureTakesTheContactADeliveryIsMaking(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 
-	processed, erased := eraseWhileRecording(t, env, fixtures.StoreOrderEventUnheldIdentifyID, func(ev events.DomainEvent) bool {
+	processed, erased := eraseWhileRecording(t, env, fixtures.BusinessEventDeliveryUnheldIdentifyID, func(ev events.DomainEvent) bool {
 		_, created := ev.(*contactevents.ContactCreated)
 		return created
 	}, contacterasure.Identifier{Email: new(unheldAddress)})
@@ -66,8 +66,8 @@ func TestAnErasureTakesTheContactADeliveryIsMaking(t *testing.T) {
 		Where(contact.Or(contact.Email(unheldAddress), contact.SubjectID("guest-7"))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, left)
-	row, _ := keptDelivery(t, env, fixtures.StoreOrderEventUnheldIdentifyID)
-	assert.Equal(t, storeorderprocessing.Applied, row.ProcessingState)
+	row, _ := keptDelivery(t, env, fixtures.BusinessEventDeliveryUnheldIdentifyID)
+	assert.Equal(t, businesseventprocessing.Applied, row.ProcessingState)
 }
 
 // An Erasure of the Contact whose Track is being recorded waits for the delivery before it takes the
@@ -75,7 +75,7 @@ func TestAnErasureTakesTheContactADeliveryIsMaking(t *testing.T) {
 func TestAnErasureWaitsForTheDeliveryThatTracksItsContact(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 
-	processed, erased := eraseWhileRecording(t, env, fixtures.StoreOrderEventUnheldMonaID, func(ev events.DomainEvent) bool {
+	processed, erased := eraseWhileRecording(t, env, fixtures.BusinessEventDeliveryUnheldMonaID, func(ev events.DomainEvent) bool {
 		_, collected := ev.(*events.CollectedEvent)
 		return collected
 	}, contacterasure.Identifier{ContactID: fixtures.ContactUnheldMonaID})

@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -118,7 +119,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -540,6 +540,21 @@ func init() {
 	broadcastrecipient.DefaultUpdatedAt = broadcastrecipientDescUpdatedAt.Default.(func() time.Time)
 	// broadcastrecipient.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	broadcastrecipient.UpdateDefaultUpdatedAt = broadcastrecipientDescUpdatedAt.UpdateDefault.(func() time.Time)
+	businesseventdeliveryMixin := schema.BusinessEventDelivery{}.Mixin()
+	businesseventdeliveryMixinFields0 := businesseventdeliveryMixin[0].Fields()
+	_ = businesseventdeliveryMixinFields0
+	businesseventdeliveryFields := schema.BusinessEventDelivery{}.Fields()
+	_ = businesseventdeliveryFields
+	// businesseventdeliveryDescCreatedAt is the schema descriptor for created_at field.
+	businesseventdeliveryDescCreatedAt := businesseventdeliveryMixinFields0[0].Descriptor()
+	// businesseventdelivery.DefaultCreatedAt holds the default value on creation for the created_at field.
+	businesseventdelivery.DefaultCreatedAt = businesseventdeliveryDescCreatedAt.Default.(func() time.Time)
+	// businesseventdeliveryDescUpdatedAt is the schema descriptor for updated_at field.
+	businesseventdeliveryDescUpdatedAt := businesseventdeliveryMixinFields0[1].Descriptor()
+	// businesseventdelivery.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	businesseventdelivery.DefaultUpdatedAt = businesseventdeliveryDescUpdatedAt.Default.(func() time.Time)
+	// businesseventdelivery.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	businesseventdelivery.UpdateDefaultUpdatedAt = businesseventdeliveryDescUpdatedAt.UpdateDefault.(func() time.Time)
 	capturedmessageMixin := schema.CapturedMessage{}.Mixin()
 	capturedmessageMixinFields0 := capturedmessageMixin[0].Fields()
 	_ = capturedmessageMixinFields0
@@ -2804,21 +2819,6 @@ func init() {
 	starttokenDescTokenHash := starttokenFields[3].Descriptor()
 	// starttoken.TokenHashValidator is a validator for the "token_hash" field. It is called by the builders before save.
 	starttoken.TokenHashValidator = starttokenDescTokenHash.Validators[0].(func(string) error)
-	storeordereventMixin := schema.StoreOrderEvent{}.Mixin()
-	storeordereventMixinFields0 := storeordereventMixin[0].Fields()
-	_ = storeordereventMixinFields0
-	storeordereventFields := schema.StoreOrderEvent{}.Fields()
-	_ = storeordereventFields
-	// storeordereventDescCreatedAt is the schema descriptor for created_at field.
-	storeordereventDescCreatedAt := storeordereventMixinFields0[0].Descriptor()
-	// storeorderevent.DefaultCreatedAt holds the default value on creation for the created_at field.
-	storeorderevent.DefaultCreatedAt = storeordereventDescCreatedAt.Default.(func() time.Time)
-	// storeordereventDescUpdatedAt is the schema descriptor for updated_at field.
-	storeordereventDescUpdatedAt := storeordereventMixinFields0[1].Descriptor()
-	// storeorderevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	storeorderevent.DefaultUpdatedAt = storeordereventDescUpdatedAt.Default.(func() time.Time)
-	// storeorderevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	storeorderevent.UpdateDefaultUpdatedAt = storeordereventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	suppressionMixin := schema.Suppression{}.Mixin()
 	suppressionMixinFields0 := suppressionMixin[0].Fields()
 	_ = suppressionMixinFields0

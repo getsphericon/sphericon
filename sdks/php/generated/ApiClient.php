@@ -19,6 +19,7 @@ use Sphericon\Generated\AuditEntries\AuditEntriesRequestBuilder;
 use Sphericon\Generated\Automations\AutomationsRequestBuilder;
 use Sphericon\Generated\BrandKit\BrandKitRequestBuilder;
 use Sphericon\Generated\Broadcasts\BroadcastsRequestBuilder;
+use Sphericon\Generated\BusinessEventDeliveries\BusinessEventDeliveriesRequestBuilder;
 use Sphericon\Generated\CapturedMessages\CapturedMessagesRequestBuilder;
 use Sphericon\Generated\Confirmations\ConfirmationsRequestBuilder;
 use Sphericon\Generated\Connections\ConnectionsRequestBuilder;
@@ -46,7 +47,6 @@ use Sphericon\Generated\Rules\RulesRequestBuilder;
 use Sphericon\Generated\Segments\SegmentsRequestBuilder;
 use Sphericon\Generated\SendingDomains\SendingDomainsRequestBuilder;
 use Sphericon\Generated\SmsBroadcasts\SmsBroadcastsRequestBuilder;
-use Sphericon\Generated\StoreOrderDeliveries\StoreOrderDeliveriesRequestBuilder;
 use Sphericon\Generated\Suppressions\SuppressionsRequestBuilder;
 use Sphericon\Generated\Tags\TagsRequestBuilder;
 use Sphericon\Generated\TelegramBroadcasts\TelegramBroadcastsRequestBuilder;
@@ -99,6 +99,13 @@ class ApiClient extends BaseRequestBuilder
     */
     public function broadcasts(): BroadcastsRequestBuilder {
         return new BroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The businessEventDeliveries property
+    */
+    public function businessEventDeliveries(): BusinessEventDeliveriesRequestBuilder {
+        return new BusinessEventDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -288,13 +295,6 @@ class ApiClient extends BaseRequestBuilder
     */
     public function smsBroadcasts(): SmsBroadcastsRequestBuilder {
         return new SmsBroadcastsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The storeOrderDeliveries property
-    */
-    public function storeOrderDeliveries(): StoreOrderDeliveriesRequestBuilder {
-        return new StoreOrderDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

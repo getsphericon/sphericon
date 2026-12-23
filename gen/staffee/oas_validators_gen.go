@@ -69,11 +69,11 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "connection.setup_failed":
 		return nil
-	case "connection.order_event_retry":
+	case "connection.business_event_delivery_retry":
 		return nil
-	case "connection.order_event_discard":
+	case "connection.business_event_delivery_discard":
 		return nil
-	case "connection.order_event_acknowledge":
+	case "connection.business_event_delivery_acknowledge":
 		return nil
 	case "connection.authorization_update":
 		return nil

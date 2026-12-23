@@ -15022,27 +15022,27 @@ func (s *Server) handleSiteConfirmationRequestsCreateRequest(args [2]string, arg
 	}
 }
 
-// handleSiteConnectionsAcknowledgeStoreOrderEventRequest handles SiteConnections_acknowledgeStoreOrderEvent operation.
+// handleSiteConnectionsAcknowledgeBusinessEventDeliveryRequest handles SiteConnections_acknowledgeBusinessEventDelivery operation.
 //
 // Acknowledge a Conflict, keeping the fact already accepted.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
-func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge
+func (s *Server) handleSiteConnectionsAcknowledgeBusinessEventDeliveryRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge"
+	r.Pattern = "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_acknowledgeStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_acknowledgeBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsAcknowledgeStoreOrderEventOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsAcknowledgeBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -15097,15 +15097,15 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteConnectionsAcknowledgeStoreOrderEventOperation,
-			ID:   "SiteConnections_acknowledgeStoreOrderEvent",
+			Name: SiteConnectionsAcknowledgeBusinessEventDeliveryOperation,
+			ID:   "SiteConnections_acknowledgeBusinessEventDelivery",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsAcknowledgeStoreOrderEventOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsAcknowledgeBusinessEventDeliveryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -15147,7 +15147,7 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 			return
 		}
 	}
-	params, err := decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args, argsEscaped, r)
+	params, err := decodeSiteConnectionsAcknowledgeBusinessEventDeliveryParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -15161,13 +15161,13 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 
 	var rawBody []byte
 
-	var response *SiteConnectionsAcknowledgeStoreOrderEventNoContent
+	var response *SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteConnectionsAcknowledgeStoreOrderEventOperation,
+			OperationName:    SiteConnectionsAcknowledgeBusinessEventDeliveryOperation,
 			OperationSummary: "",
-			OperationID:      "SiteConnections_acknowledgeStoreOrderEvent",
+			OperationID:      "SiteConnections_acknowledgeBusinessEventDelivery",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -15176,9 +15176,9 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 					In:   "path",
 				}: params.WorkspaceID,
 				{
-					Name: "orderEventId",
+					Name: "businessEventDeliveryId",
 					In:   "path",
-				}: params.OrderEventID,
+				}: params.BusinessEventDeliveryID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -15186,8 +15186,8 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 
 		type (
 			Request  = struct{}
-			Params   = SiteConnectionsAcknowledgeStoreOrderEventParams
-			Response = *SiteConnectionsAcknowledgeStoreOrderEventNoContent
+			Params   = SiteConnectionsAcknowledgeBusinessEventDeliveryParams
+			Response = *SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -15196,14 +15196,14 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 		](
 			m,
 			mreq,
-			unpackSiteConnectionsAcknowledgeStoreOrderEventParams,
+			unpackSiteConnectionsAcknowledgeBusinessEventDeliveryParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, params)
+				err = s.h.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteConnectionsAcknowledgeStoreOrderEvent(ctx, params)
+		err = s.h.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -15222,7 +15222,7 @@ func (s *Server) handleSiteConnectionsAcknowledgeStoreOrderEventRequest(args [2]
 		return
 	}
 
-	if err := encodeSiteConnectionsAcknowledgeStoreOrderEventResponse(response, w, span); err != nil {
+	if err := encodeSiteConnectionsAcknowledgeBusinessEventDeliveryResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -16939,28 +16939,28 @@ func (s *Server) handleSiteConnectionsDependenciesRequest(args [2]string, argsEs
 	}
 }
 
-// handleSiteConnectionsDiscardStoreOrderEventRequest handles SiteConnections_discardStoreOrderEvent operation.
+// handleSiteConnectionsDiscardBusinessEventDeliveryRequest handles SiteConnections_discardBusinessEventDelivery operation.
 //
-// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
-// own like a retry.
+// Drop a failed Business event delivery without applying what is left of it; its event data is
+// deleted. Addressed on its own like a retry.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
-func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard
+func (s *Server) handleSiteConnectionsDiscardBusinessEventDeliveryRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/order-events/{orderEventId}/discard"
+	r.Pattern = "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_discardStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_discardBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/discard"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsDiscardStoreOrderEventOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsDiscardBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -17015,15 +17015,15 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteConnectionsDiscardStoreOrderEventOperation,
-			ID:   "SiteConnections_discardStoreOrderEvent",
+			Name: SiteConnectionsDiscardBusinessEventDeliveryOperation,
+			ID:   "SiteConnections_discardBusinessEventDelivery",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsDiscardStoreOrderEventOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsDiscardBusinessEventDeliveryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -17065,7 +17065,7 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 			return
 		}
 	}
-	params, err := decodeSiteConnectionsDiscardStoreOrderEventParams(args, argsEscaped, r)
+	params, err := decodeSiteConnectionsDiscardBusinessEventDeliveryParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -17079,13 +17079,13 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 
 	var rawBody []byte
 
-	var response *SiteConnectionsDiscardStoreOrderEventNoContent
+	var response *SiteConnectionsDiscardBusinessEventDeliveryNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteConnectionsDiscardStoreOrderEventOperation,
+			OperationName:    SiteConnectionsDiscardBusinessEventDeliveryOperation,
 			OperationSummary: "",
-			OperationID:      "SiteConnections_discardStoreOrderEvent",
+			OperationID:      "SiteConnections_discardBusinessEventDelivery",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -17094,9 +17094,9 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 					In:   "path",
 				}: params.WorkspaceID,
 				{
-					Name: "orderEventId",
+					Name: "businessEventDeliveryId",
 					In:   "path",
-				}: params.OrderEventID,
+				}: params.BusinessEventDeliveryID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -17104,8 +17104,8 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 
 		type (
 			Request  = struct{}
-			Params   = SiteConnectionsDiscardStoreOrderEventParams
-			Response = *SiteConnectionsDiscardStoreOrderEventNoContent
+			Params   = SiteConnectionsDiscardBusinessEventDeliveryParams
+			Response = *SiteConnectionsDiscardBusinessEventDeliveryNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17114,14 +17114,14 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 		](
 			m,
 			mreq,
-			unpackSiteConnectionsDiscardStoreOrderEventParams,
+			unpackSiteConnectionsDiscardBusinessEventDeliveryParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteConnectionsDiscardStoreOrderEvent(ctx, params)
+				err = s.h.SiteConnectionsDiscardBusinessEventDelivery(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteConnectionsDiscardStoreOrderEvent(ctx, params)
+		err = s.h.SiteConnectionsDiscardBusinessEventDelivery(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -17140,7 +17140,7 @@ func (s *Server) handleSiteConnectionsDiscardStoreOrderEventRequest(args [2]stri
 		return
 	}
 
-	if err := encodeSiteConnectionsDiscardStoreOrderEventResponse(response, w, span); err != nil {
+	if err := encodeSiteConnectionsDiscardBusinessEventDeliveryResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -17770,28 +17770,28 @@ func (s *Server) handleSiteConnectionsListRequest(args [1]string, argsEscaped bo
 	}
 }
 
-// handleSiteConnectionsListStoreOrderEventsRequest handles SiteConnections_listStoreOrderEvents operation.
+// handleSiteConnectionsListBusinessEventDeliveriesRequest handles SiteConnections_listBusinessEventDeliveries operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// Read a page of Business event deliveries of this Connection, newest first, with the total counted
 // for this Connection (ADR 0342).
 //
-// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
+func (s *Server) handleSiteConnectionsListBusinessEventDeliveriesRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/order-events"
+	r.Pattern = "/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_listStoreOrderEvents"),
+		otelogen.OperationID("SiteConnections_listBusinessEventDeliveries"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsListStoreOrderEventsOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsListBusinessEventDeliveriesOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -17846,15 +17846,15 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteConnectionsListStoreOrderEventsOperation,
-			ID:   "SiteConnections_listStoreOrderEvents",
+			Name: SiteConnectionsListBusinessEventDeliveriesOperation,
+			ID:   "SiteConnections_listBusinessEventDeliveries",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsListStoreOrderEventsOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsListBusinessEventDeliveriesOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -17896,7 +17896,7 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 			return
 		}
 	}
-	params, err := decodeSiteConnectionsListStoreOrderEventsParams(args, argsEscaped, r)
+	params, err := decodeSiteConnectionsListBusinessEventDeliveriesParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -17910,13 +17910,13 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 
 	var rawBody []byte
 
-	var response *SiteConnectionsListStoreOrderEventsOK
+	var response *SiteConnectionsListBusinessEventDeliveriesOK
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteConnectionsListStoreOrderEventsOperation,
+			OperationName:    SiteConnectionsListBusinessEventDeliveriesOperation,
 			OperationSummary: "",
-			OperationID:      "SiteConnections_listStoreOrderEvents",
+			OperationID:      "SiteConnections_listBusinessEventDeliveries",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -17943,8 +17943,8 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 
 		type (
 			Request  = struct{}
-			Params   = SiteConnectionsListStoreOrderEventsParams
-			Response = *SiteConnectionsListStoreOrderEventsOK
+			Params   = SiteConnectionsListBusinessEventDeliveriesParams
+			Response = *SiteConnectionsListBusinessEventDeliveriesOK
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -17953,14 +17953,14 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 		](
 			m,
 			mreq,
-			unpackSiteConnectionsListStoreOrderEventsParams,
+			unpackSiteConnectionsListBusinessEventDeliveriesParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteConnectionsListStoreOrderEvents(ctx, params)
+				response, err = s.h.SiteConnectionsListBusinessEventDeliveries(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteConnectionsListStoreOrderEvents(ctx, params)
+		response, err = s.h.SiteConnectionsListBusinessEventDeliveries(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -17979,7 +17979,7 @@ func (s *Server) handleSiteConnectionsListStoreOrderEventsRequest(args [2]string
 		return
 	}
 
-	if err := encodeSiteConnectionsListStoreOrderEventsResponse(response, w, span); err != nil {
+	if err := encodeSiteConnectionsListBusinessEventDeliveriesResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -19722,29 +19722,29 @@ func (s *Server) handleSiteConnectionsResumeRequest(args [2]string, argsEscaped 
 	}
 }
 
-// handleSiteConnectionsRetryStoreOrderEventRequest handles SiteConnections_retryStoreOrderEvent operation.
+// handleSiteConnectionsRetryBusinessEventDeliveryRequest handles SiteConnections_retryBusinessEventDelivery operation.
 //
-// Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed
-// is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays
+// Requeue a Business event delivery that exhausted its processing retries; a delivery that is not
+// failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays
 // under the Connection.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
-func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry
+func (s *Server) handleSiteConnectionsRetryBusinessEventDeliveryRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/order-events/{orderEventId}/retry"
+	r.Pattern = "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_retryStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_retryBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/retry"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsRetryStoreOrderEventOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteConnectionsRetryBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -19799,15 +19799,15 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteConnectionsRetryStoreOrderEventOperation,
-			ID:   "SiteConnections_retryStoreOrderEvent",
+			Name: SiteConnectionsRetryBusinessEventDeliveryOperation,
+			ID:   "SiteConnections_retryBusinessEventDelivery",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsRetryStoreOrderEventOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteConnectionsRetryBusinessEventDeliveryOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -19849,7 +19849,7 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 			return
 		}
 	}
-	params, err := decodeSiteConnectionsRetryStoreOrderEventParams(args, argsEscaped, r)
+	params, err := decodeSiteConnectionsRetryBusinessEventDeliveryParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -19863,13 +19863,13 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 
 	var rawBody []byte
 
-	var response *SiteConnectionsRetryStoreOrderEventNoContent
+	var response *SiteConnectionsRetryBusinessEventDeliveryNoContent
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteConnectionsRetryStoreOrderEventOperation,
+			OperationName:    SiteConnectionsRetryBusinessEventDeliveryOperation,
 			OperationSummary: "",
-			OperationID:      "SiteConnections_retryStoreOrderEvent",
+			OperationID:      "SiteConnections_retryBusinessEventDelivery",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -19878,9 +19878,9 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 					In:   "path",
 				}: params.WorkspaceID,
 				{
-					Name: "orderEventId",
+					Name: "businessEventDeliveryId",
 					In:   "path",
-				}: params.OrderEventID,
+				}: params.BusinessEventDeliveryID,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -19888,8 +19888,8 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 
 		type (
 			Request  = struct{}
-			Params   = SiteConnectionsRetryStoreOrderEventParams
-			Response = *SiteConnectionsRetryStoreOrderEventNoContent
+			Params   = SiteConnectionsRetryBusinessEventDeliveryParams
+			Response = *SiteConnectionsRetryBusinessEventDeliveryNoContent
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -19898,14 +19898,14 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 		](
 			m,
 			mreq,
-			unpackSiteConnectionsRetryStoreOrderEventParams,
+			unpackSiteConnectionsRetryBusinessEventDeliveryParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteConnectionsRetryStoreOrderEvent(ctx, params)
+				err = s.h.SiteConnectionsRetryBusinessEventDelivery(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteConnectionsRetryStoreOrderEvent(ctx, params)
+		err = s.h.SiteConnectionsRetryBusinessEventDelivery(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -19924,7 +19924,7 @@ func (s *Server) handleSiteConnectionsRetryStoreOrderEventRequest(args [2]string
 		return
 	}
 
-	if err := encodeSiteConnectionsRetryStoreOrderEventResponse(response, w, span); err != nil {
+	if err := encodeSiteConnectionsRetryBusinessEventDeliveryResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

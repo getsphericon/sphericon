@@ -9,13 +9,13 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.connections.item.authorization.AuthorizationRequestBuilder;
+import com.sphericon.generated.connections.item.businesseventdeliveries.BusinessEventDeliveriesRequestBuilder;
 import com.sphericon.generated.connections.item.checks.ChecksRequestBuilder;
 import com.sphericon.generated.connections.item.dependencies.DependenciesRequestBuilder;
 import com.sphericon.generated.connections.item.importstreams.ImportStreamsRequestBuilder;
 import com.sphericon.generated.connections.item.pause.PauseRequestBuilder;
 import com.sphericon.generated.connections.item.resume.ResumeRequestBuilder;
 import com.sphericon.generated.connections.item.senderoptions.SenderOptionsRequestBuilder;
-import com.sphericon.generated.connections.item.storeorderdeliveries.StoreOrderDeliveriesRequestBuilder;
 import com.sphericon.generated.connections.item.topicsubscriptions.TopicSubscriptionsRequestBuilder;
 import com.sphericon.generated.models.ConnectionResource;
 import com.sphericon.generated.models.ProblemDetails;
@@ -36,6 +36,14 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public AuthorizationRequestBuilder authorization() {
         return new AuthorizationRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The businessEventDeliveries property
+     * @return a {@link BusinessEventDeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public BusinessEventDeliveriesRequestBuilder businessEventDeliveries() {
+        return new BusinessEventDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The checks property
@@ -84,14 +92,6 @@ public class WithConnectionItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SenderOptionsRequestBuilder senderOptions() {
         return new SenderOptionsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The storeOrderDeliveries property
-     * @return a {@link StoreOrderDeliveriesRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public StoreOrderDeliveriesRequestBuilder storeOrderDeliveries() {
-        return new StoreOrderDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The topicSubscriptions property

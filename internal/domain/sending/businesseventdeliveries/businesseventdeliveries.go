@@ -1,5 +1,5 @@
 // Package businesseventdeliveries owns the verified deliveries of Business events a Connection keeps
-// (StoreOrderEvent, ADR 0324): their processing states, their history, what a Member does with one (Retry, Discard,
+// (BusinessEventDelivery, ADR 0324): their processing states, their history, what a Member does with one (Retry, Discard,
 // acknowledging a Conflict), their pruning and what an Erasure takes from one that has not settled (ADR 0337). It
 // is below the Connections, which queue and count the deliveries a paused Connection keeps, and below the intake
 // (businesseventintake), which verifies a delivery and records its operations and writes the row through this module.

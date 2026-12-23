@@ -9,13 +9,13 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Connections\Item\Authorization\AuthorizationRequestBuilder;
+use Sphericon\Generated\Connections\Item\BusinessEventDeliveries\BusinessEventDeliveriesRequestBuilder;
 use Sphericon\Generated\Connections\Item\Checks\ChecksRequestBuilder;
 use Sphericon\Generated\Connections\Item\Dependencies\DependenciesRequestBuilder;
 use Sphericon\Generated\Connections\Item\ImportStreams\ImportStreamsRequestBuilder;
 use Sphericon\Generated\Connections\Item\Pause\PauseRequestBuilder;
 use Sphericon\Generated\Connections\Item\Resume\ResumeRequestBuilder;
 use Sphericon\Generated\Connections\Item\SenderOptions\SenderOptionsRequestBuilder;
-use Sphericon\Generated\Connections\Item\StoreOrderDeliveries\StoreOrderDeliveriesRequestBuilder;
 use Sphericon\Generated\Connections\Item\TopicSubscriptions\TopicSubscriptionsRequestBuilder;
 use Sphericon\Generated\Models\ConnectionResource;
 use Sphericon\Generated\Models\ProblemDetails;
@@ -31,6 +31,13 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function authorization(): AuthorizationRequestBuilder {
         return new AuthorizationRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The businessEventDeliveries property
+    */
+    public function businessEventDeliveries(): BusinessEventDeliveriesRequestBuilder {
+        return new BusinessEventDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**
@@ -73,13 +80,6 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     */
     public function senderOptions(): SenderOptionsRequestBuilder {
         return new SenderOptionsRequestBuilder($this->pathParameters, $this->requestAdapter);
-    }
-    
-    /**
-     * The storeOrderDeliveries property
-    */
-    public function storeOrderDeliveries(): StoreOrderDeliveriesRequestBuilder {
-        return new StoreOrderDeliveriesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

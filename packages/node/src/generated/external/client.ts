@@ -44,6 +44,10 @@ import type {
   BroadcastReview,
   BroadcastSummary,
   BroadcastsListParams,
+  BusinessEventDeliveriesListParams,
+  BusinessEventDeliveriesRetryHeaders,
+  BusinessEventDeliveryPage,
+  BusinessEventDeliveryResource,
   CapturedMessagePage,
   CapturedMessageResource,
   CapturedMessagesListParams,
@@ -206,10 +210,6 @@ import type {
   SmsBroadcastsUnarchiveHeaders,
   SmsBroadcastsUnscheduleHeaders,
   SmsBroadcastsUpdateHeaders,
-  StoreOrderDeliveriesListParams,
-  StoreOrderDeliveriesRetryHeaders,
-  StoreOrderDeliveryPage,
-  StoreOrderDeliveryResource,
   StreamImport,
   StreamImportsListSyncRunsParams,
   StreamImportsPauseHeaders,
@@ -1414,6 +1414,117 @@ export const broadcastsList = async (params?: BroadcastsListParams, options?: Re
 
 
 
+export type businessEventDeliveriesGetResponse200 = {
+  data: BusinessEventDeliveryResource
+  status: 200
+}
+
+export type businessEventDeliveriesGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type businessEventDeliveriesGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type businessEventDeliveriesGetResponseSuccess = (businessEventDeliveriesGetResponse200) & {
+  headers: Headers;
+};
+export type businessEventDeliveriesGetResponseError = (businessEventDeliveriesGetResponse429 | businessEventDeliveriesGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type businessEventDeliveriesGetResponse = (businessEventDeliveriesGetResponseSuccess | businessEventDeliveriesGetResponseError)
+
+export const getBusinessEventDeliveriesGetUrl = (businessEventDeliveryId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/business-event-deliveries/${encodeURIComponent(String(businessEventDeliveryId))}`
+}
+
+/**
+ * Read one Business event delivery with its operations in the order received.
+ */
+export const businessEventDeliveriesGet = async (businessEventDeliveryId: string, options?: RequestInit): Promise<businessEventDeliveriesGetResponse> => {
+
+  const res = await fetch(getBusinessEventDeliveriesGetUrl(businessEventDeliveryId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: businessEventDeliveriesGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as businessEventDeliveriesGetResponse
+}
+
+
+
+export type businessEventDeliveriesRetryResponse200 = {
+  data: BusinessEventDeliveryResource
+  status: 200
+}
+
+export type businessEventDeliveriesRetryResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type businessEventDeliveriesRetryResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type businessEventDeliveriesRetryResponseSuccess = (businessEventDeliveriesRetryResponse200) & {
+  headers: Headers;
+};
+export type businessEventDeliveriesRetryResponseError = (businessEventDeliveriesRetryResponse429 | businessEventDeliveriesRetryResponseDefault) & {
+  headers: Headers;
+};
+
+export type businessEventDeliveriesRetryResponse = (businessEventDeliveriesRetryResponseSuccess | businessEventDeliveriesRetryResponseError)
+
+export const getBusinessEventDeliveriesRetryUrl = (businessEventDeliveryId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/business-event-deliveries/${encodeURIComponent(String(businessEventDeliveryId))}/retry`
+}
+
+/**
+ * Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409.
+ */
+export const businessEventDeliveriesRetry = async (businessEventDeliveryId: string,
+    headers?: BusinessEventDeliveriesRetryHeaders, options?: RequestInit): Promise<businessEventDeliveriesRetryResponse> => {
+
+  const res = await fetch(getBusinessEventDeliveriesRetryUrl(businessEventDeliveryId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: businessEventDeliveriesRetryResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as businessEventDeliveriesRetryResponse
+}
+
+
+
 export type capturedMessagesListResponse200 = {
   data: CapturedMessagePage
   status: 200
@@ -2160,6 +2271,70 @@ export const connectionsDeleteAuthorization = async (connectionId: string, optio
 
 
 
+export type businessEventDeliveriesListResponse200 = {
+  data: BusinessEventDeliveryPage
+  status: 200
+}
+
+export type businessEventDeliveriesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type businessEventDeliveriesListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type businessEventDeliveriesListResponseSuccess = (businessEventDeliveriesListResponse200) & {
+  headers: Headers;
+};
+export type businessEventDeliveriesListResponseError = (businessEventDeliveriesListResponse429 | businessEventDeliveriesListResponseDefault) & {
+  headers: Headers;
+};
+
+export type businessEventDeliveriesListResponse = (businessEventDeliveriesListResponseSuccess | businessEventDeliveriesListResponseError)
+
+export const getBusinessEventDeliveriesListUrl = (connectionId: EntityId,
+    params?: BusinessEventDeliveriesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/business-event-deliveries?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/business-event-deliveries`
+}
+
+/**
+ * List a Connection's Business event deliveries, newest first, a page at a time, with the exact totals of this Connection's deliveries (ADR 0342).
+ */
+export const businessEventDeliveriesList = async (connectionId: EntityId,
+    params?: BusinessEventDeliveriesListParams, options?: RequestInit): Promise<businessEventDeliveriesListResponse> => {
+
+  const res = await fetch(getBusinessEventDeliveriesListUrl(connectionId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: businessEventDeliveriesListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as businessEventDeliveriesListResponse
+}
+
+
+
 export type connectionsCreateCheckResponse200 = {
   data: ConnectionCheck
   status: 200
@@ -2847,70 +3022,6 @@ export const connectionsSenderOptions = async (connectionId: string,
 
   const data: connectionsSenderOptionsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as connectionsSenderOptionsResponse
-}
-
-
-
-export type storeOrderDeliveriesListResponse200 = {
-  data: StoreOrderDeliveryPage
-  status: 200
-}
-
-export type storeOrderDeliveriesListResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type storeOrderDeliveriesListResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type storeOrderDeliveriesListResponseSuccess = (storeOrderDeliveriesListResponse200) & {
-  headers: Headers;
-};
-export type storeOrderDeliveriesListResponseError = (storeOrderDeliveriesListResponse429 | storeOrderDeliveriesListResponseDefault) & {
-  headers: Headers;
-};
-
-export type storeOrderDeliveriesListResponse = (storeOrderDeliveriesListResponseSuccess | storeOrderDeliveriesListResponseError)
-
-export const getStoreOrderDeliveriesListUrl = (connectionId: EntityId,
-    params?: StoreOrderDeliveriesListParams,) => {
-  const normalizedParams = new URLSearchParams();
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  });
-
-  const stringifiedParams = normalizedParams.toString();
-
-  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/store-order-deliveries?${stringifiedParams}` : `${externalConfig.baseUrl}/connections/${encodeURIComponent(String(connectionId))}/store-order-deliveries`
-}
-
-/**
- * List a Connection's Store order deliveries, newest first, a page at a time, with the exact totals of this Connection's deliveries (ADR 0342).
- */
-export const storeOrderDeliveriesList = async (connectionId: EntityId,
-    params?: StoreOrderDeliveriesListParams, options?: RequestInit): Promise<storeOrderDeliveriesListResponse> => {
-
-  const res = await fetch(getStoreOrderDeliveriesListUrl(connectionId,params),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: storeOrderDeliveriesListResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as storeOrderDeliveriesListResponse
 }
 
 
@@ -8865,117 +8976,6 @@ export const smsBroadcastsUnschedule = async (broadcastId: string,
 
   const data: smsBroadcastsUnscheduleResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as smsBroadcastsUnscheduleResponse
-}
-
-
-
-export type storeOrderDeliveriesGetResponse200 = {
-  data: StoreOrderDeliveryResource
-  status: 200
-}
-
-export type storeOrderDeliveriesGetResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type storeOrderDeliveriesGetResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type storeOrderDeliveriesGetResponseSuccess = (storeOrderDeliveriesGetResponse200) & {
-  headers: Headers;
-};
-export type storeOrderDeliveriesGetResponseError = (storeOrderDeliveriesGetResponse429 | storeOrderDeliveriesGetResponseDefault) & {
-  headers: Headers;
-};
-
-export type storeOrderDeliveriesGetResponse = (storeOrderDeliveriesGetResponseSuccess | storeOrderDeliveriesGetResponseError)
-
-export const getStoreOrderDeliveriesGetUrl = (storeOrderDeliveryId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/store-order-deliveries/${encodeURIComponent(String(storeOrderDeliveryId))}`
-}
-
-/**
- * Read one Store order delivery with its operations in the order received.
- */
-export const storeOrderDeliveriesGet = async (storeOrderDeliveryId: string, options?: RequestInit): Promise<storeOrderDeliveriesGetResponse> => {
-
-  const res = await fetch(getStoreOrderDeliveriesGetUrl(storeOrderDeliveryId),
-  {
-    ...options,
-    method: 'GET',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: storeOrderDeliveriesGetResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as storeOrderDeliveriesGetResponse
-}
-
-
-
-export type storeOrderDeliveriesRetryResponse200 = {
-  data: StoreOrderDeliveryResource
-  status: 200
-}
-
-export type storeOrderDeliveriesRetryResponse429 = {
-  data: ProblemDetails
-  status: 429
-}
-
-export type storeOrderDeliveriesRetryResponseDefault = {
-  data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
-}
-
-export type storeOrderDeliveriesRetryResponseSuccess = (storeOrderDeliveriesRetryResponse200) & {
-  headers: Headers;
-};
-export type storeOrderDeliveriesRetryResponseError = (storeOrderDeliveriesRetryResponse429 | storeOrderDeliveriesRetryResponseDefault) & {
-  headers: Headers;
-};
-
-export type storeOrderDeliveriesRetryResponse = (storeOrderDeliveriesRetryResponseSuccess | storeOrderDeliveriesRetryResponseError)
-
-export const getStoreOrderDeliveriesRetryUrl = (storeOrderDeliveryId: string,) => {
-
-
-
-
-  return `${externalConfig.baseUrl}/store-order-deliveries/${encodeURIComponent(String(storeOrderDeliveryId))}/retry`
-}
-
-/**
- * Requeue a Store order delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409.
- */
-export const storeOrderDeliveriesRetry = async (storeOrderDeliveryId: string,
-    headers?: StoreOrderDeliveriesRetryHeaders, options?: RequestInit): Promise<storeOrderDeliveriesRetryResponse> => {
-
-  const res = await fetch(getStoreOrderDeliveriesRetryUrl(storeOrderDeliveryId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers)
-
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-
-  const data: storeOrderDeliveriesRetryResponse['data'] = body ? JSON.parse(body) : {}
-  return { data, status: res.status, headers: res.headers } as storeOrderDeliveriesRetryResponse
 }
 
 

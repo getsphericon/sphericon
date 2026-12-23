@@ -639,8 +639,8 @@ model SetStreamImportInput {
   fields?: string[];
 }
 
-/** Outcome of one verified store order delivery. */
-enum StoreOrderEventOutcome {
+/** Outcome of one verified Business event delivery. */
+enum BusinessEventDeliveryOutcome {
   ignored,
   pending,
   applied,
@@ -682,10 +682,10 @@ model BusinessOperation {
 }
 
 /** Safe processing details for a verified Business event delivery. */
-model StoreOrderEvent {
+model BusinessEventDelivery {
   id: EntityId;
   kind: string;
-  outcome: StoreOrderEventOutcome;
+  outcome: BusinessEventDeliveryOutcome;
   operations?: BusinessOperation[];
   receivedAt: Timestamp;
 

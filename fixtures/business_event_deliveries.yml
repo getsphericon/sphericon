@@ -1,0 +1,133 @@
+# InRazedAll has a completed store event whose accepted customer data is already cleared.
+- id: 985000
+  workspace_id: 985000
+  connection_id: 985001
+  delivery_key: fixture-delivery-erased
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Acme's store holds one settled delivery and one failed one, read and retried over /api by business_event_deliveries_test.go.
+- id: 985002 # fixture: BusinessEventDeliveryAcmeApplied
+  workspace_id: 1
+  connection_id: 985002
+  delivery_key: fixture-delivery-acme
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 985004 # fixture: BusinessEventDeliveryAcmeFailed
+  workspace_id: 1
+  connection_id: 985002
+  delivery_key: fixture-delivery-acme-failed
+  operations: '[{"Kind":"order","Outcome":"failed"}]'
+  processing_state: failed
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 985003
+  workspace_id: 2
+  connection_id: 985003
+  delivery_key: fixture-delivery-globex
+  processing_state: applied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Initech's store holds unsettled deliveries, each with the digests of the names it gives a person
+# (deliveryperson.Person.Digests), for the Erasure tests (ADR 0337).
+# ContactErasable's order, waiting behind the paused store.
+- id: 985010 # fixture: BusinessEventDeliveryErasableWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-waiting
+  normalized_delivery: '\x0a83016280010a1d666978747572652d696e69746563682d6f726465722d77616974696e671214323032362d31322d30315431303a30303a30305a1a03555344220531392e30302a2a0a0f666978747572652d70726f647563741a07537461706c657222055354502d312801320531392e303032116572696e40696e69746563682e74657374'
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  person_digests: '["c74e6bab2efd776d951dbc55e0d6589e421324f89bd368ba1a7347ba530e1ba3"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# ContactErasable's order, failed until a Member retries or discards it.
+- id: 985011 # fixture: BusinessEventDeliveryErasableFailed
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-failed
+  normalized_delivery: '\x0a7f627d0a1c666978747572652d696e69746563682d6f726465722d6661696c65641214323032362d31322d30315431303a30303a30305a1a035553442204372e30302a290a0f666978747572652d70726f647563741a07537461706c657222055354502d3128013204372e303032116572696e40696e69746563682e74657374'
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  person_digests: '["c74e6bab2efd776d951dbc55e0d6589e421324f89bd368ba1a7347ba530e1ba3"]'
+  processing_state: failed
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# the waiting order of gone@initech.test, an address no Contact holds.
+- id: 985012 # fixture: BusinessEventDeliveryAddressOnlyWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-address-only
+  normalized_delivery: '\x0a83016280010a1d666978747572652d696e69746563682d6f726465722d616464726573731214323032362d31322d30315431303a30303a30305a1a03555344220531322e30302a2a0a0f666978747572652d70726f647563741a07537461706c657222055354502d312801320531322e30303211676f6e6540696e69746563682e74657374'
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  person_digests: '["8c5266adcbfa134a7d63b842bbcabfd05ff82e34f7476e24ec9286491232f4b4"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# ContactBystander's waiting order, which an Erasure of another keeps.
+- id: 985013 # fixture: BusinessEventDeliveryBystanderWaiting
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-bystander
+  normalized_delivery: '\x0a8101627f0a1f666978747572652d696e69746563682d6f726465722d62797374616e6465721214323032362d31322d30315431303a30303a30305a1a035553442204382e30302a290a0f666978747572652d70726f647563741a07537461706c657222055354502d3128013204382e3030321062656e40696e69746563682e74657374'
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  person_digests: '["7b08ce8a994295dfc107080a0e2524262c709f5ff7aca8882a21ec42d5eeedb1"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# ContactErasable's Identify by its subject_id alone and a Track by its phone alone, neither with its email.
+- id: 985014 # fixture: BusinessEventDeliveryErasableIdentify
+  workspace_id: 3
+  connection_id: 985009
+  delivery_key: fixture-delivery-erasable-identify
+  normalized_delivery: '\x0a2e12036d2d351a0d757365722d6572696e2d3330303a180a167b226c6173745f6e616d65223a2245727361747a227d0a4112036d2d365a0c2b3134313535353530333030322c0a0d5469636b657420436c6f736564121b7b226e6f7465223a2243616c6c6564204572696e206261636b227d1219666978747572652d6572617361626c652d6964656e74696679'
+  operations: '[{"Kind":"identify","Outcome":"pending"},{"Kind":"track","Outcome":"pending"}]'
+  person_digests: '["985ac22bff19ddb9d101e14aa0bed79e67d212caabd9d21520b72ecd072b7fab","b39ec1bebc98baa73e0ee42a2524eccc00361941cbe8ddf3885330b037d9720d"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# SxCursor's store holds three settled deliveries, read by number by numbered_pages_test.go; the newest is the highest id.
+- id: 944151 # fixture: SxCursorBusinessEventDeliveryA
+  workspace_id: 944100
+  connection_id: 944150
+  delivery_key: fixture-delivery-sxcursor-a
+  processing_state: applied
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 944152 # fixture: SxCursorBusinessEventDeliveryB
+  workspace_id: 944100
+  connection_id: 944150
+  delivery_key: fixture-delivery-sxcursor-b
+  processing_state: applied
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 944153 # fixture: SxCursorBusinessEventDeliveryC
+  workspace_id: 944100
+  connection_id: 944150
+  delivery_key: fixture-delivery-sxcursor-c
+  processing_state: applied
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Unheld: a delivery that identifies the address no Contact holds, tracks that person without naming them again, and
+# tracks another person.
+- id: 3374000 # fixture: BusinessEventDeliveryUnheldIdentify
+  workspace_id: 3374000
+  connection_id: 3374000
+  delivery_key: fixture-delivery-unheld-identify
+  normalized_delivery: '\x0a6212036d2d311a0767756573742d3752106c65667440756e68656c642e746573745a0c2b31343135353535333339393a320a307b22656d61696c223a226c65667440756e68656c642e74657374222c2266697273745f6e616d65223a224c656e61227d0a3312036d2d32322c0a0d5469636b657420436c6f736564121b7b226e6f7465223a2243616c6c6564204c656e61206261636b227d0a3e12036d2d3352116f7468657240756e68656c642e7465737432240a0d5469636b657420436c6f73656412137b226e6f7465223a22526566756e646564227d1217666978747572652d756e68656c642d6964656e74696679'
+  operations: '[{"Kind":"identify","Outcome":"pending"},{"Kind":"track","Outcome":"pending"},{"Kind":"track","Outcome":"pending"}]'
+  person_digests: '["7e0bcc5126973203e434b325c9f3fdc46cec9f9b0b69b82c46d3b6075a152599","3f009e05f5f483c7ada24f111bc8ab95186fc91bede2a8e42ee8755df4df60ec","993ddb74bf6e6012c1a283e59411f964153da9cca5e95b7b88f45739f0800327","6c3b7e6a5cf63b48cd709a455299dfc932ab51a6558b317b3a3e75d188c540cf"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# Unheld: what Mona did when she had the address, named by her subject_id too.
+- id: 3374001 # fixture: BusinessEventDeliveryUnheldMona
+  workspace_id: 3374000
+  connection_id: 3374000
+  delivery_key: fixture-delivery-unheld-mona
+  normalized_delivery: '\x0a5f12036d2d341a066d6f6e612d3152106c65667440756e68656c642e74657374323e0a0c506c616e204368616e676564122e7b22636f6e74616374223a226c65667440756e68656c642e74657374222c22706c616e223a2273696c766572227d1213666978747572652d756e68656c642d6d6f6e61'
+  operations: '[{"Kind":"track","Outcome":"pending"}]'
+  person_digests: '["097f2a2219e7e78104cf02964fdd31fec4c39a357f6e366e9649833edf8933da","3f009e05f5f483c7ada24f111bc8ab95186fc91bede2a8e42ee8755df4df60ec"]'
+  processing_state: pending
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'

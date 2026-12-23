@@ -5,6 +5,9 @@ build: [3482]
 
 # Erasure removes the customer from an unsettled store order delivery
 
+> **Amended by [[0357-what-a-connection-receives-is-a-business-event-delivery]]:** the record is a Business event
+> delivery, and the Privacy request counts them as `unsettledDeliveries`.
+
 Amends [[0021-gdpr-erasure-and-export]] and
 [[0324-a-stores-order-delivery-is-a-receipt-once-it-is-settled]] (what an Erasure and a Privacy
 request reach).

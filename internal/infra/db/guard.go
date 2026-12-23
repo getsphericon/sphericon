@@ -34,7 +34,8 @@ type Major struct {
 var Majors = []Major{
 	// The floor is the last release before the third history collapse (ADR 0047).
 	{Major: 7, Floor: "v0.17.0"},
-	// Contact imports lost their checkpoint chunk and Sending domain envelopes their SPF include.
+	// Contact imports lost their checkpoint chunk and Sending domain envelopes their SPF include, and the
+	// store order deliveries became Business event deliveries.
 	{Major: 8, Floor: "v0.18.0"},
 }
 

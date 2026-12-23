@@ -15754,11 +15754,11 @@ func decodeSiteConfirmationRequestsCreateResponse(resp *http.Response) (res *Con
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteConnectionsAcknowledgeStoreOrderEventResponse(resp *http.Response) (res *SiteConnectionsAcknowledgeStoreOrderEventNoContent, _ error) {
+func decodeSiteConnectionsAcknowledgeBusinessEventDeliveryResponse(resp *http.Response) (res *SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &SiteConnectionsAcknowledgeStoreOrderEventNoContent{}, nil
+		return &SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
@@ -17564,11 +17564,11 @@ func decodeSiteConnectionsDependenciesResponse(resp *http.Response) (res *SiteCo
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteConnectionsDiscardStoreOrderEventResponse(resp *http.Response) (res *SiteConnectionsDiscardStoreOrderEventNoContent, _ error) {
+func decodeSiteConnectionsDiscardBusinessEventDeliveryResponse(resp *http.Response) (res *SiteConnectionsDiscardBusinessEventDeliveryNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &SiteConnectionsDiscardStoreOrderEventNoContent{}, nil
+		return &SiteConnectionsDiscardBusinessEventDeliveryNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {
@@ -18391,7 +18391,7 @@ func decodeSiteConnectionsListResponse(resp *http.Response) (res []ConnectionRes
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res *SiteConnectionsListStoreOrderEventsOK, _ error) {
+func decodeSiteConnectionsListBusinessEventDeliveriesResponse(resp *http.Response) (res *SiteConnectionsListBusinessEventDeliveriesOK, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -18407,7 +18407,7 @@ func decodeSiteConnectionsListStoreOrderEventsResponse(resp *http.Response) (res
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response SiteConnectionsListStoreOrderEventsOK
+			var response SiteConnectionsListBusinessEventDeliveriesOK
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -20435,11 +20435,11 @@ func decodeSiteConnectionsResumeResponse(resp *http.Response) (res *ConnectionRe
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeSiteConnectionsRetryStoreOrderEventResponse(resp *http.Response) (res *SiteConnectionsRetryStoreOrderEventNoContent, _ error) {
+func decodeSiteConnectionsRetryBusinessEventDeliveryResponse(resp *http.Response) (res *SiteConnectionsRetryBusinessEventDeliveryNoContent, _ error) {
 	switch resp.StatusCode {
 	case 204:
 		// Code 204.
-		return &SiteConnectionsRetryStoreOrderEventNoContent{}, nil
+		return &SiteConnectionsRetryBusinessEventDeliveryNoContent{}, nil
 	}
 	// Convenient error response.
 	defRes, err := func() (res *SiteErrorStatusCodeWithHeaders, err error) {

@@ -60,8 +60,8 @@ const (
 	FieldGrantLeaseEndsAt = "grant_lease_ends_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
-	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
-	EdgeStoreOrderEvents = "store_order_events"
+	// EdgeBusinessEventDeliveries holds the string denoting the business_event_deliveries edge name in mutations.
+	EdgeBusinessEventDeliveries = "business_event_deliveries"
 	// EdgeIntegrations holds the string denoting the integrations edge name in mutations.
 	EdgeIntegrations = "integrations"
 	// EdgeLimiter holds the string denoting the limiter edge name in mutations.
@@ -83,13 +83,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
-	// StoreOrderEventsTable is the table that holds the store_order_events relation/edge.
-	StoreOrderEventsTable = "store_order_events"
-	// StoreOrderEventsInverseTable is the table name for the StoreOrderEvent entity.
-	// It exists in this package in order to avoid circular dependency with the "storeorderevent" package.
-	StoreOrderEventsInverseTable = "store_order_events"
-	// StoreOrderEventsColumn is the table column denoting the store_order_events relation/edge.
-	StoreOrderEventsColumn = "connection_id"
+	// BusinessEventDeliveriesTable is the table that holds the business_event_deliveries relation/edge.
+	BusinessEventDeliveriesTable = "business_event_deliveries"
+	// BusinessEventDeliveriesInverseTable is the table name for the BusinessEventDelivery entity.
+	// It exists in this package in order to avoid circular dependency with the "businesseventdelivery" package.
+	BusinessEventDeliveriesInverseTable = "business_event_deliveries"
+	// BusinessEventDeliveriesColumn is the table column denoting the business_event_deliveries relation/edge.
+	BusinessEventDeliveriesColumn = "connection_id"
 	// IntegrationsTable is the table that holds the integrations relation/edge.
 	IntegrationsTable = "integrations"
 	// IntegrationsInverseTable is the table name for the Integration entity.
@@ -317,17 +317,17 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
-// ByStoreOrderEventsCount orders the results by store_order_events count.
-func ByStoreOrderEventsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByBusinessEventDeliveriesCount orders the results by business_event_deliveries count.
+func ByBusinessEventDeliveriesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newStoreOrderEventsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newBusinessEventDeliveriesStep(), opts...)
 	}
 }
 
-// ByStoreOrderEvents orders the results by store_order_events terms.
-func ByStoreOrderEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByBusinessEventDeliveries orders the results by business_event_deliveries terms.
+func ByBusinessEventDeliveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newStoreOrderEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newBusinessEventDeliveriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -407,11 +407,11 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
-func newStoreOrderEventsStep() *sqlgraph.Step {
+func newBusinessEventDeliveriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(StoreOrderEventsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, StoreOrderEventsTable, StoreOrderEventsColumn),
+		sqlgraph.To(BusinessEventDeliveriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BusinessEventDeliveriesTable, BusinessEventDeliveriesColumn),
 	)
 }
 func newIntegrationsStep() *sqlgraph.Step {
@@ -460,33 +460,33 @@ func newProviderStateStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace              = ""
-	ReadsOf_HasWorkspaceWith          = "Workspace"
-	ReadsOf_ByWorkspaceField          = "Workspace"
-	ReadsOf_HasStoreOrderEvents       = "StoreOrderEvent"
-	ReadsOf_HasStoreOrderEventsWith   = "StoreOrderEvent"
-	ReadsOf_ByStoreOrderEventsCount   = "StoreOrderEvent"
-	ReadsOf_ByStoreOrderEvents        = "StoreOrderEvent"
-	ReadsOf_HasIntegrations           = "Integration"
-	ReadsOf_HasIntegrationsWith       = "Integration"
-	ReadsOf_ByIntegrationsCount       = "Integration"
-	ReadsOf_ByIntegrations            = "Integration"
-	ReadsOf_HasLimiter                = "ConnectionLimiter"
-	ReadsOf_HasLimiterWith            = "ConnectionLimiter"
-	ReadsOf_ByLimiterField            = "ConnectionLimiter"
-	ReadsOf_HasImportStreams          = "ConnectionImportStream"
-	ReadsOf_HasImportStreamsWith      = "ConnectionImportStream"
-	ReadsOf_ByImportStreamsCount      = "ConnectionImportStream"
-	ReadsOf_ByImportStreams           = "ConnectionImportStream"
-	ReadsOf_HasSyncRuns               = "ConnectionSyncRun"
-	ReadsOf_HasSyncRunsWith           = "ConnectionSyncRun"
-	ReadsOf_BySyncRunsCount           = "ConnectionSyncRun"
-	ReadsOf_BySyncRuns                = "ConnectionSyncRun"
-	ReadsOf_HasTopicSubscriptions     = "ConnectionTopicSubscription"
-	ReadsOf_HasTopicSubscriptionsWith = "ConnectionTopicSubscription"
-	ReadsOf_ByTopicSubscriptionsCount = "ConnectionTopicSubscription"
-	ReadsOf_ByTopicSubscriptions      = "ConnectionTopicSubscription"
-	ReadsOf_HasProviderState          = "ConnectionProviderState"
-	ReadsOf_HasProviderStateWith      = "ConnectionProviderState"
-	ReadsOf_ByProviderStateField      = "ConnectionProviderState"
+	ReadsOf_HasWorkspace                   = ""
+	ReadsOf_HasWorkspaceWith               = "Workspace"
+	ReadsOf_ByWorkspaceField               = "Workspace"
+	ReadsOf_HasBusinessEventDeliveries     = "BusinessEventDelivery"
+	ReadsOf_HasBusinessEventDeliveriesWith = "BusinessEventDelivery"
+	ReadsOf_ByBusinessEventDeliveriesCount = "BusinessEventDelivery"
+	ReadsOf_ByBusinessEventDeliveries      = "BusinessEventDelivery"
+	ReadsOf_HasIntegrations                = "Integration"
+	ReadsOf_HasIntegrationsWith            = "Integration"
+	ReadsOf_ByIntegrationsCount            = "Integration"
+	ReadsOf_ByIntegrations                 = "Integration"
+	ReadsOf_HasLimiter                     = "ConnectionLimiter"
+	ReadsOf_HasLimiterWith                 = "ConnectionLimiter"
+	ReadsOf_ByLimiterField                 = "ConnectionLimiter"
+	ReadsOf_HasImportStreams               = "ConnectionImportStream"
+	ReadsOf_HasImportStreamsWith           = "ConnectionImportStream"
+	ReadsOf_ByImportStreamsCount           = "ConnectionImportStream"
+	ReadsOf_ByImportStreams                = "ConnectionImportStream"
+	ReadsOf_HasSyncRuns                    = "ConnectionSyncRun"
+	ReadsOf_HasSyncRunsWith                = "ConnectionSyncRun"
+	ReadsOf_BySyncRunsCount                = "ConnectionSyncRun"
+	ReadsOf_BySyncRuns                     = "ConnectionSyncRun"
+	ReadsOf_HasTopicSubscriptions          = "ConnectionTopicSubscription"
+	ReadsOf_HasTopicSubscriptionsWith      = "ConnectionTopicSubscription"
+	ReadsOf_ByTopicSubscriptionsCount      = "ConnectionTopicSubscription"
+	ReadsOf_ByTopicSubscriptions           = "ConnectionTopicSubscription"
+	ReadsOf_HasProviderState               = "ConnectionProviderState"
+	ReadsOf_HasProviderStateWith           = "ConnectionProviderState"
+	ReadsOf_ByProviderStateField           = "ConnectionProviderState"
 )

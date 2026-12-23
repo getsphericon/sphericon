@@ -85,10 +85,10 @@ func TestSiteManagesNonCommerceTopicSubscriptions(t *testing.T) {
 				return env.Serve(request).Code
 			}
 			require.Equal(t, http.StatusNoContent, delivery())
-			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
-			history, err := owner.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: row.ID})
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+			history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: row.ID})
 			require.NoError(t, err)
-			assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeApplied}, storeOrderOutcomes(history))
+			assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(history))
 
 			provider.LoseNextSubscriptionResponse()
 			input.Parameters["queue"] = "priority"

@@ -1157,6 +1157,102 @@ var (
 			},
 		},
 	}
+	// BusinessEventDeliveriesColumns holds the columns for the "business_event_deliveries" table.
+	BusinessEventDeliveriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "delivery_key", Type: field.TypeString},
+		{Name: "normalized_delivery", Type: field.TypeBytes, Nullable: true},
+		{Name: "person_digests", Type: field.TypeJSON, Nullable: true},
+		{Name: "operations", Type: field.TypeJSON, Nullable: true},
+		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded", "ignored"}},
+		{Name: "conflict_acknowledged_at", Type: field.TypeTime, Nullable: true},
+		{Name: "settled_at", Type: field.TypeTime, Nullable: true},
+		{Name: "identified_contact", Type: field.TypeInt64, Nullable: true},
+		{Name: "conflict_acknowledged_by", Type: field.TypeInt64, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// BusinessEventDeliveriesTable holds the schema information for the "business_event_deliveries" table.
+	BusinessEventDeliveriesTable = &schema.Table{
+		Name:       "business_event_deliveries",
+		Columns:    BusinessEventDeliveriesColumns,
+		PrimaryKey: []*schema.Column{BusinessEventDeliveriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "business_event_deliveries_contacts_identified_person",
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[10]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "business_event_deliveries_users_conflict_acknowledger",
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[11]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "business_event_deliveries_connections_business_event_deliveries",
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[12]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "business_event_deliveries_workspaces_business_event_deliveries",
+				Columns:    []*schema.Column{BusinessEventDeliveriesColumns[13]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "businesseventdelivery_workspace_id_connection_id_delivery_key",
+				Unique:  true,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12], BusinessEventDeliveriesColumns[3]},
+			},
+			{
+				Name:    "businesseventdelivery_workspace_id_connection_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12], BusinessEventDeliveriesColumns[0]},
+			},
+			{
+				Name:    "businesseventdelivery_workspace_id_identified_contact",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[10]},
+			},
+			{
+				Name:    "businesseventdelivery_person_digests",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Type:  "GIN",
+					Where: "person_digests IS NOT NULL",
+				},
+			},
+			{
+				Name:    "businesseventdelivery_conflict_acknowledged_by",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[11]},
+			},
+			{
+				Name:    "businesseventdelivery_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[13], BusinessEventDeliveriesColumns[12]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
+				},
+			},
+			{
+				Name:    "businesseventdelivery_settled_at",
+				Unique:  false,
+				Columns: []*schema.Column{BusinessEventDeliveriesColumns[9]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "settled_at IS NOT NULL",
+				},
+			},
+		},
+	}
 	// CapturedMessagesColumns holds the columns for the "captured_messages" table.
 	CapturedMessagesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -5602,102 +5698,6 @@ var (
 			},
 		},
 	}
-	// StoreOrderEventsColumns holds the columns for the "store_order_events" table.
-	StoreOrderEventsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt64, Increment: true},
-		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
-		{Name: "delivery_key", Type: field.TypeString},
-		{Name: "normalized_delivery", Type: field.TypeBytes, Nullable: true},
-		{Name: "customer_email_hashes", Type: field.TypeJSON, Nullable: true},
-		{Name: "operations", Type: field.TypeJSON, Nullable: true},
-		{Name: "processing_state", Type: field.TypeEnum, Enums: []string{"pending", "applied", "conflict", "invalid", "failed", "discarded", "ignored"}},
-		{Name: "conflict_acknowledged_at", Type: field.TypeTime, Nullable: true},
-		{Name: "settled_at", Type: field.TypeTime, Nullable: true},
-		{Name: "connection_id", Type: field.TypeInt64},
-		{Name: "identified_contact", Type: field.TypeInt64, Nullable: true},
-		{Name: "conflict_acknowledged_by", Type: field.TypeInt64, Nullable: true},
-		{Name: "workspace_id", Type: field.TypeInt64},
-	}
-	// StoreOrderEventsTable holds the schema information for the "store_order_events" table.
-	StoreOrderEventsTable = &schema.Table{
-		Name:       "store_order_events",
-		Columns:    StoreOrderEventsColumns,
-		PrimaryKey: []*schema.Column{StoreOrderEventsColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "store_order_events_connections_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[10]},
-				RefColumns: []*schema.Column{ConnectionsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "store_order_events_contacts_identified_person",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[11]},
-				RefColumns: []*schema.Column{ContactsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "store_order_events_users_conflict_acknowledger",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[12]},
-				RefColumns: []*schema.Column{UsersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "store_order_events_workspaces_store_order_events",
-				Columns:    []*schema.Column{StoreOrderEventsColumns[13]},
-				RefColumns: []*schema.Column{WorkspacesColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "storeorderevent_workspace_id_connection_id_delivery_key",
-				Unique:  true,
-				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10], StoreOrderEventsColumns[3]},
-			},
-			{
-				Name:    "storeorderevent_workspace_id_connection_id_id",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10], StoreOrderEventsColumns[0]},
-			},
-			{
-				Name:    "storeorderevent_workspace_id_identified_contact",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[11]},
-			},
-			{
-				Name:    "storeorderevent_customer_email_hashes",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[5]},
-				Annotation: &entsql.IndexAnnotation{
-					Type:  "GIN",
-					Where: "customer_email_hashes IS NOT NULL",
-				},
-			},
-			{
-				Name:    "storeorderevent_conflict_acknowledged_by",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[12]},
-			},
-			{
-				Name:    "storeorderevent_workspace_id_connection_id",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[13], StoreOrderEventsColumns[10]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "processing_state = 'failed' OR (processing_state = 'conflict' AND conflict_acknowledged_at IS NULL)",
-				},
-			},
-			{
-				Name:    "storeorderevent_settled_at",
-				Unique:  false,
-				Columns: []*schema.Column{StoreOrderEventsColumns[9]},
-				Annotation: &entsql.IndexAnnotation{
-					Where: "settled_at IS NOT NULL",
-				},
-			},
-		},
-	}
 	// SuppressionsColumns holds the columns for the "suppressions" table.
 	SuppressionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6626,6 +6626,7 @@ var (
 		BroadcastsTable,
 		BroadcastAuthorsTable,
 		BroadcastRecipientsTable,
+		BusinessEventDeliveriesTable,
 		CapturedMessagesTable,
 		ConfirmationsTable,
 		ConnectionsTable,
@@ -6721,7 +6722,6 @@ var (
 		StaffInvitationsTable,
 		StaffMembersTable,
 		StartTokensTable,
-		StoreOrderEventsTable,
 		SuppressionsTable,
 		TagsTable,
 		TestSendReceiptsTable,
@@ -6838,6 +6838,13 @@ func init() {
 	BroadcastRecipientsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	BroadcastRecipientsTable.Annotation = &entsql.Annotation{
 		Table: "broadcast_recipients",
+	}
+	BusinessEventDeliveriesTable.ForeignKeys[0].RefTable = ContactsTable
+	BusinessEventDeliveriesTable.ForeignKeys[1].RefTable = UsersTable
+	BusinessEventDeliveriesTable.ForeignKeys[2].RefTable = ConnectionsTable
+	BusinessEventDeliveriesTable.ForeignKeys[3].RefTable = WorkspacesTable
+	BusinessEventDeliveriesTable.Annotation = &entsql.Annotation{
+		Table: "business_event_deliveries",
 	}
 	CapturedMessagesTable.ForeignKeys[0].RefTable = OutboundMessagesTable
 	CapturedMessagesTable.ForeignKeys[1].RefTable = AutomationsTable
@@ -7289,13 +7296,6 @@ func init() {
 	StartTokensTable.ForeignKeys[3].RefTable = WorkspacesTable
 	StartTokensTable.Annotation = &entsql.Annotation{
 		Table: "start_tokens",
-	}
-	StoreOrderEventsTable.ForeignKeys[0].RefTable = ConnectionsTable
-	StoreOrderEventsTable.ForeignKeys[1].RefTable = ContactsTable
-	StoreOrderEventsTable.ForeignKeys[2].RefTable = UsersTable
-	StoreOrderEventsTable.ForeignKeys[3].RefTable = WorkspacesTable
-	StoreOrderEventsTable.Annotation = &entsql.Annotation{
-		Table: "store_order_events",
 	}
 	SuppressionsTable.ForeignKeys[0].RefTable = ContactsTable
 	SuppressionsTable.ForeignKeys[1].RefTable = WorkspacesTable

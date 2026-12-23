@@ -136,6 +136,26 @@ type Handler interface {
 	//
 	// GET /broadcasts
 	BroadcastsList(ctx context.Context, params BroadcastsListParams) (*BroadcastPage, error)
+	// BusinessEventDeliveriesGet implements BusinessEventDeliveries_get operation.
+	//
+	// Read one Business event delivery with its operations in the order received.
+	//
+	// GET /business-event-deliveries/{businessEventDeliveryId}
+	BusinessEventDeliveriesGet(ctx context.Context, params BusinessEventDeliveriesGetParams) (*BusinessEventDeliveryResource, error)
+	// BusinessEventDeliveriesList implements BusinessEventDeliveries_list operation.
+	//
+	// List a Connection's Business event deliveries, newest first, a page at a time, with the exact totals
+	// of this Connection's deliveries (ADR 0342).
+	//
+	// GET /connections/{connectionId}/business-event-deliveries
+	BusinessEventDeliveriesList(ctx context.Context, params BusinessEventDeliveriesListParams) (*BusinessEventDeliveryPage, error)
+	// BusinessEventDeliveriesRetry implements BusinessEventDeliveries_retry operation.
+	//
+	// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands.
+	// A delivery that is not failed is refused with 409.
+	//
+	// POST /business-event-deliveries/{businessEventDeliveryId}/retry
+	BusinessEventDeliveriesRetry(ctx context.Context, params BusinessEventDeliveriesRetryParams) (*BusinessEventDeliveryResource, error)
 	// CapturedMessagesDelete implements CapturedMessages_delete operation.
 	//
 	// Delete one Captured message.
@@ -1061,26 +1081,6 @@ type Handler interface {
 	//
 	// GET /automations/{automationId}/skipped-entries
 	SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (*SkippedEntryPage, error)
-	// StoreOrderDeliveriesGet implements StoreOrderDeliveries_get operation.
-	//
-	// Read one Store order delivery with its operations in the order received.
-	//
-	// GET /store-order-deliveries/{storeOrderDeliveryId}
-	StoreOrderDeliveriesGet(ctx context.Context, params StoreOrderDeliveriesGetParams) (*StoreOrderDeliveryResource, error)
-	// StoreOrderDeliveriesList implements StoreOrderDeliveries_list operation.
-	//
-	// List a Connection's Store order deliveries, newest first, a page at a time, with the exact totals of
-	// this Connection's deliveries (ADR 0342).
-	//
-	// GET /connections/{connectionId}/store-order-deliveries
-	StoreOrderDeliveriesList(ctx context.Context, params StoreOrderDeliveriesListParams) (*StoreOrderDeliveryPage, error)
-	// StoreOrderDeliveriesRetry implements StoreOrderDeliveries_retry operation.
-	//
-	// Requeue a Store order delivery that exhausted its processing retries, and answer it as it stands. A
-	// delivery that is not failed is refused with 409.
-	//
-	// POST /store-order-deliveries/{storeOrderDeliveryId}/retry
-	StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (*StoreOrderDeliveryResource, error)
 	// StreamImportsCreatePreview implements StreamImports_createPreview operation.
 	//
 	// Preview the fields in a page of a stream of customers.

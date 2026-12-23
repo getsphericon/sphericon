@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -96,7 +97,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -1092,19 +1092,19 @@ func (_c *WorkspaceCreate) AddConnections(v ...*Connection) *WorkspaceCreate {
 	return _c.AddConnectionIDs(ids...)
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_c *WorkspaceCreate) AddStoreOrderEventIDs(ids ...int64) *WorkspaceCreate {
-	_c.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_c *WorkspaceCreate) AddBusinessEventDeliveryIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _c
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_c *WorkspaceCreate) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceCreate {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_c *WorkspaceCreate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *WorkspaceCreate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _c.AddStoreOrderEventIDs(ids...)
+	return _c.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
@@ -3099,15 +3099,15 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

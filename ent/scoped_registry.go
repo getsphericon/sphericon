@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -92,7 +93,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -1664,6 +1664,94 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:           Kinds["BusinessEventDelivery"],
+			Name:           "BusinessEventDelivery",
+			Wrapper:        reflect.TypeFor[*BusinessEventDeliveryScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*BusinessEventDeliveryUpdate](), reflect.TypeFor[*BusinessEventDeliveryUpdateOne](), reflect.TypeFor[*BusinessEventDeliveryScopedUpdateOne]()},
+			AuditActions:   []string{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.BusinessEventDelivery.Query().Where(businesseventdelivery.WorkspaceID(ws)).Order(Asc(businesseventdelivery.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.BusinessEventDelivery().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BusinessEventDelivery().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BusinessEventDelivery().Update().Where(businesseventdelivery.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.BusinessEventDelivery().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.BusinessEventDelivery().Delete().Where(businesseventdelivery.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.BusinessEventDelivery.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.BusinessEventDelivery().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetDeliveryKey(src.DeliveryKey)
+				if !reflect.ValueOf(src.NormalizedDelivery).IsZero() {
+					b.SetNormalizedDelivery(src.NormalizedDelivery)
+				}
+				if !reflect.ValueOf(src.PersonDigests).IsZero() {
+					b.SetPersonDigests(src.PersonDigests)
+				}
+				if !reflect.ValueOf(src.Operations).IsZero() {
+					b.SetOperations(src.Operations)
+				}
+				{
+					var stored int64
+					stored = src.IdentifiedContact
+					if to := remap("identified_person", "Contact", stored); to != 0 {
+						b.SetIdentifiedContact(to)
+					}
+				}
+				b.SetProcessingState(src.ProcessingState)
+				if src.ConflictAcknowledgedAt != nil {
+					b.SetConflictAcknowledgedAt(*src.ConflictAcknowledgedAt)
+				}
+				if src.ConflictAcknowledgedBy != nil {
+					b.SetConflictAcknowledgedBy(*src.ConflictAcknowledgedBy)
+				}
+				if src.SettledAt != nil {
+					b.SetSettledAt(*src.SettledAt)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.BusinessEventDelivery().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(businesseventdelivery.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "identified_person", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BusinessEventDelivery().UpdateOneID(id).SetIdentifiedPersonID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
 			Kind:           Kinds["CapturedMessage"],
 			Name:           "CapturedMessage",
 			Wrapper:        reflect.TypeFor[*CapturedMessageScoped](),
@@ -1931,9 +2019,9 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
-					Name: "store_order_events", Target: "StoreOrderEvent", OwnsKey: false,
+					Name: "business_event_deliveries", Target: "BusinessEventDelivery", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.Connection().UpdateOneID(id).AddStoreOrderEventIDs(target).Exec(ctx)
+						return s.Connection().UpdateOneID(id).AddBusinessEventDeliveryIDs(target).Exec(ctx)
 					},
 				},
 				{
@@ -6928,94 +7016,6 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
-		},
-		{
-			Kind:           Kinds["StoreOrderEvent"],
-			Name:           "StoreOrderEvent",
-			Wrapper:        reflect.TypeFor[*StoreOrderEventScoped](),
-			Upsert:         true,
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*StoreOrderEventUpdate](), reflect.TypeFor[*StoreOrderEventUpdateOne](), reflect.TypeFor[*StoreOrderEventScopedUpdateOne]()},
-			AuditActions:   []string{},
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.StoreOrderEvent.Query().Where(storeorderevent.WorkspaceID(ws)).Order(Asc(storeorderevent.FieldID)).IDs(ctx)
-			},
-			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
-				return s.StoreOrderEvent().Get(ctx, id)
-			},
-			Touch: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.StoreOrderEvent().UpdateOneID(id).Exec(ctx)
-			},
-			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.StoreOrderEvent().Update().Where(storeorderevent.ID(id)).Save(ctx)
-			},
-			Delete: func(ctx context.Context, s *Scoped, id int64) error {
-				return s.StoreOrderEvent().DeleteOneID(id).Exec(ctx)
-			},
-			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
-				return s.StoreOrderEvent().Delete().Where(storeorderevent.ID(id)).Exec(ctx)
-			},
-			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
-				src, err := s.c.StoreOrderEvent.Get(ctx, id)
-				if err != nil {
-					return 0, err
-				}
-				b := s.StoreOrderEvent().Create()
-				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
-				b.SetDeliveryKey(src.DeliveryKey)
-				if !reflect.ValueOf(src.NormalizedDelivery).IsZero() {
-					b.SetNormalizedDelivery(src.NormalizedDelivery)
-				}
-				if !reflect.ValueOf(src.CustomerEmailHashes).IsZero() {
-					b.SetCustomerEmailHashes(src.CustomerEmailHashes)
-				}
-				if !reflect.ValueOf(src.Operations).IsZero() {
-					b.SetOperations(src.Operations)
-				}
-				{
-					var stored int64
-					stored = src.IdentifiedContact
-					if to := remap("identified_person", "Contact", stored); to != 0 {
-						b.SetIdentifiedContact(to)
-					}
-				}
-				b.SetProcessingState(src.ProcessingState)
-				if src.ConflictAcknowledgedAt != nil {
-					b.SetConflictAcknowledgedAt(*src.ConflictAcknowledgedAt)
-				}
-				if src.ConflictAcknowledgedBy != nil {
-					b.SetConflictAcknowledgedBy(*src.ConflictAcknowledgedBy)
-				}
-				if src.SettledAt != nil {
-					b.SetSettledAt(*src.SettledAt)
-				}
-				switch via {
-				case ReplantBulk:
-					created, err := s.StoreOrderEvent().CreateBulk(b).Save(ctx)
-					if err != nil {
-						return 0, err
-					}
-					return created[0].WorkspaceID, nil
-				case ReplantUpsert:
-					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
-					if err := b.OnConflictColumns(storeorderevent.FieldID).Ignore().Exec(ctx); err != nil {
-						return 0, err
-					}
-					return s.WorkspaceID(), nil
-				}
-				created, err := b.Save(ctx)
-				if err != nil {
-					return 0, err
-				}
-				return created.WorkspaceID, nil
-			},
-			Refs: []ScopedRef{
-				{
-					Name: "identified_person", Target: "Contact", OwnsKey: true,
-					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
-						return s.StoreOrderEvent().UpdateOneID(id).SetIdentifiedPersonID(target).Exec(ctx)
-					},
-				},
-			},
 		},
 		{
 			Kind:           Kinds["Suppression"],

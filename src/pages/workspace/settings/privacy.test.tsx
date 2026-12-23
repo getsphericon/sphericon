@@ -310,7 +310,7 @@ test.each([
   ['captured messages', holdings({ capturedMessages: 2 }), 'Captured messages: 2'],
   [
     'unsettled deliveries',
-    holdings({ unsettledOrderDeliveries: 1 }),
+    holdings({ unsettledDeliveries: 1 }),
     'Deliveries from connected services waiting to be recorded: 1',
   ],
   ['events', holdings({ events: 3 }), 'Events: 3'],

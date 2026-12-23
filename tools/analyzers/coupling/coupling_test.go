@@ -91,14 +91,14 @@ func TestReportText(t *testing.T) {
 	report := coupling.Report{
 		Since: "2026-11-08",
 		Cycles: []coupling.Cycle{{
-			Owner: interpretation, Reader: connections, Direct: true, Entities: []string{"StoreOrderEvent"}, Places: []string{"order.go:7"},
+			Owner: interpretation, Reader: connections, Direct: true, Entities: []string{"BusinessEventDelivery"}, Places: []string{"order.go:7"},
 		}},
 		Pairs: []coupling.Pair{{A: interpretation, B: connections, Together: 14, Rarer: 23}},
 	}
 
 	assert.Equal(t, `Hidden cycles: 1
 
-internal/domain/sending/callbackinterpretation imports internal/domain/sending/connections, which reads its StoreOrderEvent
+internal/domain/sending/callbackinterpretation imports internal/domain/sending/connections, which reads its BusinessEventDelivery
   order.go:7
 
 Changed together since 2026-11-08: the commits of both, of those of the one that changed less

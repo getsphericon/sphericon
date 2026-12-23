@@ -5039,6 +5039,24 @@ const (
 	BrokenStampContactEmail = "contact@brokenstamp.test"
 	// BrokenStampContactID is from fixtures/contacts.
 	BrokenStampContactID = 950041
+	// BusinessEventDeliveryAcmeAppliedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryAcmeAppliedID = 985002
+	// BusinessEventDeliveryAcmeFailedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryAcmeFailedID = 985004
+	// BusinessEventDeliveryAddressOnlyWaitingID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryAddressOnlyWaitingID = 985012
+	// BusinessEventDeliveryBystanderWaitingID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryBystanderWaitingID = 985013
+	// BusinessEventDeliveryErasableFailedID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryErasableFailedID = 985011
+	// BusinessEventDeliveryErasableIdentifyID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryErasableIdentifyID = 985014
+	// BusinessEventDeliveryErasableWaitingID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryErasableWaitingID = 985010
+	// BusinessEventDeliveryUnheldIdentifyID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryUnheldIdentifyID = 3374000
+	// BusinessEventDeliveryUnheldMonaID is from fixtures/business_event_deliveries.
+	BusinessEventDeliveryUnheldMonaID = 3374001
 	// BygoneCollectKey is from fixtures/workspaces.
 	BygoneCollectKey = "omck_test_bygone_collect_key"
 	// BygoneID is from fixtures/workspaces.
@@ -16999,24 +17017,6 @@ const (
 	StartTokenJtTelegramErasableOpenToken = "fixture-start-token-jttelegram-erasable"
 	// StepRecordErasableID is from fixtures/automation_step_records.
 	StepRecordErasableID = 3000
-	// StoreOrderEventAcmeAppliedID is from fixtures/store_order_events.
-	StoreOrderEventAcmeAppliedID = 985002
-	// StoreOrderEventAcmeFailedID is from fixtures/store_order_events.
-	StoreOrderEventAcmeFailedID = 985004
-	// StoreOrderEventAddressOnlyWaitingID is from fixtures/store_order_events.
-	StoreOrderEventAddressOnlyWaitingID = 985012
-	// StoreOrderEventBystanderWaitingID is from fixtures/store_order_events.
-	StoreOrderEventBystanderWaitingID = 985013
-	// StoreOrderEventErasableFailedID is from fixtures/store_order_events.
-	StoreOrderEventErasableFailedID = 985011
-	// StoreOrderEventErasableIdentifyID is from fixtures/store_order_events.
-	StoreOrderEventErasableIdentifyID = 985014
-	// StoreOrderEventErasableWaitingID is from fixtures/store_order_events.
-	StoreOrderEventErasableWaitingID = 985010
-	// StoreOrderEventUnheldIdentifyID is from fixtures/store_order_events.
-	StoreOrderEventUnheldIdentifyID = 3374000
-	// StoreOrderEventUnheldMonaID is from fixtures/store_order_events.
-	StoreOrderEventUnheldMonaID = 3374001
 	// StrainedCollectKey is from fixtures/workspaces.
 	StrainedCollectKey = "omck_test_strained_collect_key"
 	// StrainedID is from fixtures/workspaces.
@@ -17283,6 +17283,12 @@ const (
 	SxCursorBroadcastBName = "SxCursor broadcast B"
 	// SxCursorBroadcastBSubject is from fixtures/broadcasts.
 	SxCursorBroadcastBSubject = "Globex only"
+	// SxCursorBusinessEventDeliveryAID is from fixtures/business_event_deliveries.
+	SxCursorBusinessEventDeliveryAID = 944151
+	// SxCursorBusinessEventDeliveryBID is from fixtures/business_event_deliveries.
+	SxCursorBusinessEventDeliveryBID = 944152
+	// SxCursorBusinessEventDeliveryCID is from fixtures/business_event_deliveries.
+	SxCursorBusinessEventDeliveryCID = 944153
 	// SxCursorCapturedAID is from fixtures/captured_messages.
 	SxCursorCapturedAID = 944101
 	// SxCursorCapturedARecipient is from fixtures/captured_messages.
@@ -17359,12 +17365,6 @@ const (
 	SxCursorInboxName = "SxCursor test inbox"
 	// SxCursorName is from fixtures/workspaces.
 	SxCursorName = "SxCursor"
-	// SxCursorOrderEventAID is from fixtures/store_order_events.
-	SxCursorOrderEventAID = 944151
-	// SxCursorOrderEventBID is from fixtures/store_order_events.
-	SxCursorOrderEventBID = 944152
-	// SxCursorOrderEventCID is from fixtures/store_order_events.
-	SxCursorOrderEventCID = 944153
 	// SxCursorRuleAID is from fixtures/rules.
 	SxCursorRuleAID = 944101
 	// SxCursorRuleAName is from fixtures/rules.
