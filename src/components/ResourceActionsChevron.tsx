@@ -2,6 +2,8 @@ import { Button, Menu, Tooltip } from '@mantine/core'
 import { IconChevronDown } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
+import { Icon } from './Icon.tsx'
+
 // The menu of a page's actions beside its primary header action: only the chevron is visible, and
 // the label names it in a tooltip. A menu that stands alone names its actions: ResourceActionsMenu.
 export function ResourceActionsChevron({
@@ -19,7 +21,7 @@ export function ResourceActionsChevron({
       <Tooltip label={label}>
         <Menu.Target>
           <Button variant="default" px={8} aria-label={label}>
-            <IconChevronDown size={14} aria-hidden />
+            <Icon icon={IconChevronDown} />
           </Button>
         </Menu.Target>
       </Tooltip>

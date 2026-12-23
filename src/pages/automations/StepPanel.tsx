@@ -15,6 +15,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import type { AutomationStructuralWarning, LintFinding } from '../../generated/site-orval/models.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
@@ -179,7 +180,7 @@ export function StepPanel({
                 aria-label={t(($) => $.automations.copyStep)}
                 onClick={() => onCopy(step.id)}
               >
-                <IconCopy size={16} />
+                <Icon icon={IconCopy} />
               </ActionIcon>
             )}
             <CloseButton aria-label={t(($) => $.automations.closePanel)} onClick={onClose} />
@@ -200,7 +201,7 @@ export function StepPanel({
           <Alert
             mb="md"
             color="orange"
-            icon={<IconAlertTriangle size={16} />}
+            icon={<Icon icon={IconAlertTriangle} />}
             title={t(($) => $.automations.awaitedWarning.title)}
           >
             {t(($) => $.automations.awaitedWarning.panel, {

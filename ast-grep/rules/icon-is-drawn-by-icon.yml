@@ -1,0 +1,26 @@
+id: icon-is-drawn-by-icon
+language: Tsx
+severity: error
+message: 'rule 17: a Tabler icon drawn by hand or in a size of its own; fix: `<Icon icon={IconPlus} />` (src/components/Icon.tsx), with a `size` only of 12, 20 or 32'
+note: >-
+  The size of an icon and its silence to a screen reader come from one place, so no screen repeats
+  them (docs/standards/ui.md, "Icons"). `size={16}` is the theme's default and is left out.
+rule:
+  any:
+    - kind: jsx_self_closing_element
+      has:
+        field: name
+        regex: ^(Icon[A-Z]\w*|resourceIcons\.\w+)$
+    - kind: jsx_attribute
+      has: { kind: property_identifier, regex: ^size$ }
+      any:
+        - has: { kind: string }
+        - has:
+            kind: jsx_expression
+            regex: ^\{\d+\}$
+            not: { regex: '^\{(12|20|32)\}$' }
+      inside:
+        kind: jsx_self_closing_element
+        has: { field: name, regex: ^Icon$ }
+files:
+  - src/**/*.tsx

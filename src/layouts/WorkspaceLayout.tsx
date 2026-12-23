@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMatches, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { UpdateBanner } from '../components/UpdateBanner.tsx'
 import { UserMenu } from '../components/UserMenu.tsx'
 import type { SiteWorkspaceResource } from '../generated/site-orval/models.ts'
@@ -53,7 +54,7 @@ function WorkspaceSwitcher({
       renderOption={({ option }) =>
         option.value === CREATE_OPTION ? (
           <Group gap="xs" wrap="nowrap">
-            <IconPlus size={16} />
+            <Icon icon={IconPlus} />
             <Text size="sm">{option.label}</Text>
           </Group>
         ) : (
@@ -130,7 +131,7 @@ function HoldBanner({ workspace }: { workspace: SiteWorkspaceResource }) {
   return (
     <Alert
       color="yellow"
-      icon={<IconPlayerPause />}
+      icon={<Icon icon={IconPlayerPause} />}
       title={t(($) => $.workspaceHold.title)}
       mb="md"
     >
@@ -180,7 +181,7 @@ export function WorkspaceLayout() {
               page={{
                 route: settingsRoute,
                 label: t(($) => $.nav.settings),
-                icon: <IconSettings size={18} />,
+                icon: <Icon icon={IconSettings} />,
               }}
             />
           </>

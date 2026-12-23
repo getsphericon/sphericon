@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AuthLayout } from '../../components/AuthLayout.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SigninProviders } from '../../components/SigninProviders.tsx'
@@ -226,7 +227,7 @@ export function LoginPage() {
       {browserSupportsWebAuthn() ? (
         <Button
           variant="default"
-          leftSection={<IconFingerprint size={18} />}
+          leftSection={<Icon icon={IconFingerprint} />}
           loading={passkeyButtonPending}
           disabled={loginMutation.isPending}
           onClick={choosePasskey}

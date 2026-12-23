@@ -4,6 +4,7 @@ import { IconArchive, IconArchiveOff, IconEye, IconPencil } from '@tabler/icons-
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -138,7 +139,7 @@ export function SegmentsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconEye size={16} />}
+                  leftSection={<Icon icon={IconEye} />}
                   to={segmentsDetailRoute.to}
                   params={{ workspaceId, segmentId: record.id }}
                 >
@@ -146,7 +147,7 @@ export function SegmentsListPage() {
                 </MenuItemLink>
                 {record.archivedAt ? (
                   <Menu.Item
-                    leftSection={<IconArchiveOff size={16} />}
+                    leftSection={<Icon icon={IconArchiveOff} />}
                     onClick={() => restoreSegment.mutate({ workspaceId, segmentId: record.id })}
                   >
                     {t(($) => $.actions.unarchive)}
@@ -154,14 +155,14 @@ export function SegmentsListPage() {
                 ) : (
                   <>
                     <MenuItemLink
-                      leftSection={<IconPencil size={16} />}
+                      leftSection={<Icon icon={IconPencil} />}
                       to={segmentsEditRoute.to}
                       params={{ workspaceId, segmentId: record.id }}
                     >
                       {t(($) => $.actions.edit)}
                     </MenuItemLink>
                     <Menu.Item
-                      leftSection={<IconArchive size={16} />}
+                      leftSection={<Icon icon={IconArchive} />}
                       onClick={() => archiveSegment.mutate({ workspaceId, segmentId: record.id })}
                     >
                       {t(($) => $.actions.archive)}

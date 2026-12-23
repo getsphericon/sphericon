@@ -10,6 +10,7 @@ import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
+import { Icon } from '../Icon.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { TelegramPreview } from './TelegramPreview.tsx'
 
@@ -44,7 +45,7 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
       <Button
         size="compact-sm"
         variant="default"
-        leftSection={<IconEye size={14} />}
+        leftSection={<Icon icon={IconEye} />}
         onClick={() => {
           render.reset()
           render.mutate({ workspaceId, data: { text: content().text } })

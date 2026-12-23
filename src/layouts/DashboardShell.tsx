@@ -19,6 +19,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 import { docsLink } from '../utils/docs.ts'
 
@@ -199,7 +200,7 @@ export function DashboardShell({
             target="_blank"
             rel="noreferrer"
             label={t(($) => $.nav.docs)}
-            leftSection={<IconBook size={18} />}
+            leftSection={<Icon icon={IconBook} />}
             hiddenFrom="sm"
           />
         </AppShell.Section>

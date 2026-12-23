@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
@@ -148,7 +149,7 @@ export function BroadcastReportView({
           <ResourceActionsChevron label={t(($) => $.broadcasts.actions)}>
             {archivable && broadcast.archivedAt ? (
               <Menu.Item
-                leftSection={<IconArchiveOff size={16} />}
+                leftSection={<Icon icon={IconArchiveOff} />}
                 disabled={restore.isPending}
                 onClick={() => restore.mutate({ workspaceId, broadcastId })}
               >
@@ -157,7 +158,7 @@ export function BroadcastReportView({
             ) : null}
             {archivable && !broadcast.archivedAt ? (
               <Menu.Item
-                leftSection={<IconArchive size={16} />}
+                leftSection={<Icon icon={IconArchive} />}
                 disabled={archive.isPending}
                 onClick={() => archive.mutate({ workspaceId, broadcastId })}
               >
@@ -166,7 +167,7 @@ export function BroadcastReportView({
             ) : null}
             {broadcast.sendState === 'scheduled' ? (
               <Menu.Item
-                leftSection={<IconCalendarOff size={16} />}
+                leftSection={<Icon icon={IconCalendarOff} />}
                 disabled={unscheduleBroadcast.isPending}
                 onClick={() => unscheduleBroadcast.unschedule(broadcastId)}
               >
@@ -175,7 +176,7 @@ export function BroadcastReportView({
             ) : null}
             {broadcast.sendState === 'sending' ? (
               <Menu.Item
-                leftSection={<IconX size={16} />}
+                leftSection={<Icon icon={IconX} />}
                 onClick={() => cancelBroadcast({ ...broadcast, stats })}
               >
                 {t(($) => $.broadcasts.cancel.action)}

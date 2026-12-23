@@ -5,6 +5,7 @@ import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton, AddButtonLink } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
@@ -370,7 +371,7 @@ function BuiltInSenders({
       <Group>
         <ButtonLink
           variant="default"
-          leftSection={<IconInbox size={16} />}
+          leftSection={<Icon icon={IconInbox} />}
           to={capturedMessagesRoute.to}
           params={{ workspaceId }}
         >

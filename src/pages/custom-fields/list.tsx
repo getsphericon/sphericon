@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -128,7 +129,7 @@ function CustomFieldsTable({
               canManage ? (
                 <RowActionsMenu>
                   <Menu.Item
-                    leftSection={<IconPencil size={16} />}
+                    leftSection={<Icon icon={IconPencil} />}
                     onClick={() => setEditing(record)}
                   >
                     {t(($) => $.actions.edit)}

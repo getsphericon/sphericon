@@ -1,0 +1,17 @@
+id: icon-is-drawn-by-icon
+valid:
+  - |
+    <Icon icon={IconPlus} />
+  - |
+    <Icon icon={IconCheck} size={12} />
+  - |
+    <Icon icon={FallbackIcon} size={size * 0.65} />
+  - |
+    <ThemeIcon size={64} />
+invalid:
+  - |
+    <IconPlus size={16} aria-hidden />
+  - |
+    <resourceIcons.contact />
+  - |
+    <Icon icon={IconPlus} size={14} />

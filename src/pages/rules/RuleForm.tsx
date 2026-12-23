@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { EnrollmentTargetSelect } from '../../components/EnrollmentTargetSelect.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
@@ -138,7 +139,7 @@ export const RuleFields = withForm({
                           aria-label={t(($) => $.rules.actionRemove)}
                           onClick={() => actions.removeValue(index)}
                         >
-                          <IconTrash size={16} />
+                          <Icon icon={IconTrash} />
                         </ActionIcon>
                       </Group>
                     }

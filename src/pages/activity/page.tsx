@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
@@ -169,7 +170,7 @@ export function ActivityPage() {
                   p={4}
                   aria-label={t(($) => $.activity.openContact)}
                 >
-                  <IconUser size={18} />
+                  <Icon icon={IconUser} />
                 </AnchorLink>
               </Tooltip>
             ) : null,

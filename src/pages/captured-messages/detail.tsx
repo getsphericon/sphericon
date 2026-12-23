@@ -4,6 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CodeBlock } from '../../components/CodeBlock.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -65,7 +66,7 @@ function CapturedMessage() {
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item
-            leftSection={<IconTrash size={16} />}
+            leftSection={<Icon icon={IconTrash} />}
             disabled={deleteMessage.isPending}
             onClick={() =>
               confirm({

@@ -19,6 +19,7 @@ import {
   BroadcastWhen,
 } from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -193,14 +194,14 @@ export function BroadcastsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconChartBar size={16} />}
+                  leftSection={<Icon icon={IconChartBar} />}
                   to={broadcastRoutes[record.channel].report}
                   params={{ workspaceId, broadcastId: record.id }}
                 >
                   {t(($) => $.actions.report)}
                 </MenuItemLink>
                 <MenuItemLink
-                  leftSection={<IconPencil size={16} />}
+                  leftSection={<Icon icon={IconPencil} />}
                   disabled={record.sendState !== 'draft' || Boolean(record.archivedAt)}
                   to={broadcastRoutes[record.channel].edit}
                   params={{ workspaceId, broadcastId: record.id }}
@@ -209,7 +210,7 @@ export function BroadcastsListPage() {
                 </MenuItemLink>
                 {record.sendState === 'scheduled' && (
                   <Menu.Item
-                    leftSection={<IconCalendarOff size={16} />}
+                    leftSection={<Icon icon={IconCalendarOff} />}
                     disabled={unscheduleBroadcast.isPending}
                     onClick={() => unscheduleBroadcast.unschedule(record.id)}
                   >
@@ -218,7 +219,7 @@ export function BroadcastsListPage() {
                 )}
                 {record.sendState === 'sending' && (
                   <Menu.Item
-                    leftSection={<IconX size={16} />}
+                    leftSection={<Icon icon={IconX} />}
                     onClick={() => cancelBroadcast(record)}
                   >
                     {t(($) => $.broadcasts.cancel.action)}
@@ -228,7 +229,7 @@ export function BroadcastsListPage() {
                   record.sendState !== 'sending' &&
                   (record.archivedAt ? (
                     <Menu.Item
-                      leftSection={<IconArchiveOff size={16} />}
+                      leftSection={<Icon icon={IconArchiveOff} />}
                       onClick={() =>
                         restoreBroadcast.mutate({ workspaceId, broadcastId: record.id })
                       }
@@ -237,7 +238,7 @@ export function BroadcastsListPage() {
                     </Menu.Item>
                   ) : (
                     <Menu.Item
-                      leftSection={<IconArchive size={16} />}
+                      leftSection={<Icon icon={IconArchive} />}
                       onClick={() =>
                         archiveBroadcast.mutate({ workspaceId, broadcastId: record.id })
                       }

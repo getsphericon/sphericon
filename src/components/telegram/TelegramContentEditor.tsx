@@ -11,6 +11,7 @@ import { channelTags, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
 import { TELEGRAM_MAX_BUTTONS, telegramLimit } from '../../utils/telegramContent.ts'
+import { Icon } from '../Icon.tsx'
 import { MergeTagMenu } from '../MergeTagMenu.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import type { TelegramTextEditorHandle } from '../TelegramTextEditor.tsx'
@@ -174,7 +175,7 @@ export const TelegramContentEditor = withFieldGroup({
                       <Button
                         variant="default"
                         size="compact-sm"
-                        leftSection={<IconPlus size={14} />}
+                        leftSection={<Icon icon={IconPlus} />}
                         disabled={buttons.state.value.length >= TELEGRAM_MAX_BUTTONS}
                         onClick={() => buttons.pushValue({ label: '', url: '' })}
                       >
@@ -229,7 +230,7 @@ export const TelegramContentEditor = withFieldGroup({
                                 aria-label={t(($) => $.telegramEditor.removeButton, { n: i + 1 })}
                                 onClick={() => buttons.removeValue(i)}
                               >
-                                <IconTrash size={16} />
+                                <Icon icon={IconTrash} />
                               </ActionIcon>
                             </Grid.Col>
                           </Grid>

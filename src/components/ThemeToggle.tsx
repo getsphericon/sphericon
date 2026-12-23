@@ -2,6 +2,8 @@ import { ActionIcon, useComputedColorScheme, useMantineColorScheme } from '@mant
 import { IconMoon, IconSun } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from './Icon.tsx'
+
 // ThemeToggle flips between light and dark color schemes. It reads the computed
 // scheme (resolving "auto" to the system value) so the first click always moves
 // to the opposite of what the user currently sees. Mantine persists the choice.
@@ -19,7 +21,7 @@ export function ThemeToggle() {
       title={label}
       onClick={() => setColorScheme(computed === 'dark' ? 'light' : 'dark')}
     >
-      {computed === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
+      {computed === 'dark' ? <Icon icon={IconSun} /> : <Icon icon={IconMoon} />}
     </ActionIcon>
   )
 }

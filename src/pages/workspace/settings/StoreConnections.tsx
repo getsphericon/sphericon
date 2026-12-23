@@ -4,6 +4,7 @@ import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -240,7 +241,10 @@ function StoreConnectionTable({
             meta: { type: 'actions' },
             cell: ({ row: { original: store } }) => (
               <RowActionsMenu>
-                <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => openStore(store)}>
+                <Menu.Item
+                  leftSection={<Icon icon={IconPencil} />}
+                  onClick={() => openStore(store)}
+                >
                   {t(($) => $.settings.eventSources.connectionSettings)}
                 </Menu.Item>
               </RowActionsMenu>

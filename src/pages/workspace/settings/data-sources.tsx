@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -161,12 +162,12 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
           meta: { type: 'actions' },
           cell: ({ row: { original: source } }) => (
             <RowActionsMenu>
-              <MenuItemLink {...source.link} leftSection={<IconSettings size={16} />}>
+              <MenuItemLink {...source.link} leftSection={<Icon icon={IconSettings} />}>
                 {t(($) => $.settings.dataSources.openSetup)}
               </MenuItemLink>
               {source.liveEventsSource && (
                 <MenuItemLink
-                  leftSection={<IconActivity size={16} />}
+                  leftSection={<Icon icon={IconActivity} />}
                   to={liveEventsRoute.to}
                   params={path}
                   search={{ source: source.liveEventsSource }}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { chosen } from '../../forms/chosen.ts'
@@ -237,7 +238,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
               {scopes.includes(GrantableScope['contacts:read']) ? (
                 <Group gap="xs" wrap="nowrap" align="flex-start">
                   <ThemeIcon variant="light" color="yellow" size="sm">
-                    <IconAlertTriangle size={14} />
+                    <Icon icon={IconAlertTriangle} />
                   </ThemeIcon>
                   <Text size="sm">{t(($) => $.oauthConsent.contactsReadWarning)}</Text>
                 </Group>

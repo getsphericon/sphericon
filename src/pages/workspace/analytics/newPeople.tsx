@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
@@ -51,7 +52,7 @@ function NewPeopleReport() {
       ) ? (
         <CenteredEmptyState
           height={300}
-          icon={<IconChartBar />}
+          icon={<Icon icon={IconChartBar} />}
           title={t(($) => $.analytics.newPeople.empty)}
         />
       ) : (

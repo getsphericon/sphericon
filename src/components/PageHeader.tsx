@@ -4,6 +4,7 @@ import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
+import { Icon } from './Icon.tsx'
 import { ButtonLink } from './RouterLink.tsx'
 
 // What a resource is: its type's icon and name.
@@ -86,7 +87,7 @@ function Kind({ order, icon, label }: { order: TitleOrder; icon: ReactNode; labe
 
 // The add control reads what it adds ("Add contact"), as the empty state's button does, with its
 // plus at the left like every header control's icon.
-const addIcon = <IconPlus size={14} aria-hidden />
+const addIcon = <Icon icon={IconPlus} />
 
 // Adds in one way: opens a modal.
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
@@ -171,7 +172,7 @@ export function AddSplitButton({
       <Menu position="bottom-end">
         <Menu.Target>
           <Button variant="default" px={8} aria-label={moreLabel}>
-            <IconChevronDown size={14} aria-hidden />
+            <Icon icon={IconChevronDown} />
           </Button>
         </Menu.Target>
         <Menu.Dropdown>{children}</Menu.Dropdown>

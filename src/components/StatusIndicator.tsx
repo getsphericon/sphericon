@@ -13,16 +13,17 @@ import {
 import type { ComponentProps, ReactNode } from 'react'
 
 import { DetailsPopover } from './DetailsPopover.tsx'
+import { Icon } from './Icon.tsx'
 
 const TYPES = {
-  success: { Icon: IconCircleCheck, color: 'green' },
-  info: { Icon: IconInfoCircle, color: 'blue' },
-  warning: { Icon: IconAlertTriangle, color: 'orange' },
-  error: { Icon: IconCircleX, color: 'red' },
-  notStarted: { Icon: IconCircleDashed, color: 'gray' },
-  pending: { Icon: IconClock, color: 'gray' },
-  inProgress: { Icon: IconProgress, color: 'gray' },
-  stopped: { Icon: IconCircleMinus, color: 'gray' },
+  success: { Glyph: IconCircleCheck, color: 'green' },
+  info: { Glyph: IconInfoCircle, color: 'blue' },
+  warning: { Glyph: IconAlertTriangle, color: 'orange' },
+  error: { Glyph: IconCircleX, color: 'red' },
+  notStarted: { Glyph: IconCircleDashed, color: 'gray' },
+  pending: { Glyph: IconClock, color: 'gray' },
+  inProgress: { Glyph: IconProgress, color: 'gray' },
+  stopped: { Glyph: IconCircleMinus, color: 'gray' },
 }
 
 export type StatusType = keyof typeof TYPES
@@ -40,11 +41,11 @@ export function StatusIndicator({
   details?: readonly ReactNode[]
   children: ReactNode
 }) {
-  const { Icon, color } = TYPES[type]
+  const { Glyph, color } = TYPES[type]
   return (
     <Group gap={4} wrap="nowrap">
       <ThemeIcon variant="transparent" size="xs" color={color} aria-hidden>
-        <Icon size={16} />
+        <Icon icon={Glyph} />
       </ThemeIcon>
       <DetailsPopover details={details}>
         {(trigger) =>

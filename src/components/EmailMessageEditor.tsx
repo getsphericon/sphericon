@@ -9,6 +9,7 @@ import type { EmailBlock, MessageStyle } from '../generated/site-orval/models.ts
 import { useUploadImage } from '../hooks/useUploadImage.ts'
 import { withoutSchemeBeforeVariable, channelTags, NOTHING_BOUND } from '../utils/mergeTags.ts'
 import type { BoundTags } from '../utils/mergeTags.ts'
+import { Icon } from './Icon.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
 
 // The editor's code is its own chunk: it loads when a message is first edited.
@@ -69,7 +70,7 @@ export function EmailMessageEditor({
             aria-label={t(($) => $.emailEditor.expand)}
             onClick={open}
           >
-            <IconMaximize size={14} />
+            <Icon icon={IconMaximize} />
           </ActionIcon>
         </Tooltip>
         {preview}

@@ -4,6 +4,7 @@ import { IconPencil, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -110,14 +111,14 @@ export function TemplatesListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconPencil size={16} />}
+                  leftSection={<Icon icon={IconPencil} />}
                   to={templatesEditRoute.to}
                   params={{ workspaceId, templateId: record.id }}
                 >
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
                 <Menu.Item
-                  leftSection={<IconTrash size={16} />}
+                  leftSection={<Icon icon={IconTrash} />}
                   onClick={() => deleteTemplate(record.id)}
                 >
                   {t(($) => $.actions.delete)}

@@ -3,6 +3,7 @@ import { useCountdown } from '@mantine/hooks'
 import { IconKey, IconKeyOff } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import type {
   SiteEventSourceKeyResponse,
@@ -55,7 +56,7 @@ export function EventSourceRotationActions({
   if (previousKey) {
     return (
       <Menu.Item
-        leftSection={<IconKeyOff size={16} />}
+        leftSection={<Icon icon={IconKeyOff} />}
         disabled={retire.isPending}
         onClick={() =>
           confirm({
@@ -79,7 +80,7 @@ export function EventSourceRotationActions({
 
   return (
     <Menu.Item
-      leftSection={<IconKey size={16} />}
+      leftSection={<Icon icon={IconKey} />}
       disabled={rotate.isPending}
       onClick={() => rotate.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
     >

@@ -5,6 +5,7 @@ import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -118,7 +119,7 @@ export function OnsiteFormsListPage() {
             cell: ({ row: { original: form } }) => (
               <RowActionsMenu>
                 <Menu.Item
-                  leftSection={<IconChartBar size={16} />}
+                  leftSection={<Icon icon={IconChartBar} />}
                   onClick={() => setReportForm(form)}
                 >
                   {t(($) => $.onsiteForms.viewReport)}

@@ -4,6 +4,7 @@ import { IconEye } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { PagedTable } from '../components/PagedTable.tsx'
 import { RelativeTime } from '../components/RelativeTime.tsx'
 import { MenuItemLink } from '../components/RouterLink.tsx'
@@ -108,7 +109,7 @@ export function ConsoleWorkspacesPage() {
           meta: { type: 'actions' },
           cell: ({ row: { original: record } }) => (
             <WorkspaceActionsMenu record={record}>
-              <MenuItemLink {...consoleWorkspace(record)} leftSection={<IconEye size={16} />}>
+              <MenuItemLink {...consoleWorkspace(record)} leftSection={<Icon icon={IconEye} />}>
                 {t(($) => $.actions.view)}
               </MenuItemLink>
             </WorkspaceActionsMenu>

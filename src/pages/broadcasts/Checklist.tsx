@@ -4,6 +4,7 @@ import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi, AnyFormState } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 
+import { Icon } from '../../components/Icon.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import type { ChecklistRowId } from './checklistRows.ts'
 
@@ -45,10 +46,14 @@ export function CheckRow({ row }: { row: ChecklistRow }) {
   if (error !== undefined) {
     color = 'red'
     tone = 'red'
-    icon = <IconExclamationMark size={12} />
+    icon = <Icon icon={IconExclamationMark} size={12} />
   } else if (row.done) {
     color = row.warn ? 'orange' : 'teal'
-    icon = row.warn ? <IconAlertTriangle size={12} /> : <IconCheck size={12} />
+    icon = row.warn ? (
+      <Icon icon={IconAlertTriangle} size={12} />
+    ) : (
+      <Icon icon={IconCheck} size={12} />
+    )
   }
   return (
     <Group wrap="nowrap" gap="xs">

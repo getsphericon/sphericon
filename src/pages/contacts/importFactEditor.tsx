@@ -3,6 +3,7 @@ import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
 import {
@@ -183,7 +184,7 @@ export const FactColumnFields = withForm({
                           disabled={column.values.length === 1}
                           onClick={() => void form.removeFieldValue(`columns[${at}].values`, i)}
                         >
-                          <IconTrash size={16} />
+                          <Icon icon={IconTrash} />
                         </ActionIcon>
                       </Group>
                     )}

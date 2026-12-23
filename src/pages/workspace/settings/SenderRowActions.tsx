@@ -2,6 +2,7 @@ import { Menu } from '@mantine/core'
 import { IconMailCheck, IconPower, IconStar, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { hasTestSend } from '../../../components/sending-setup/senderSetup.ts'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
@@ -79,13 +80,13 @@ export function SenderRowActions({
         />
       ) : null}
       {canManage && !sender.isDefault ? (
-        <Menu.Item leftSection={<IconStar size={16} />} onClick={() => makeDefault(sender.id)}>
+        <Menu.Item leftSection={<Icon icon={IconStar} />} onClick={() => makeDefault(sender.id)}>
           {t(($) => $.settings.integrations.makeDefault)}
         </Menu.Item>
       ) : null}
       {canManage && hasTestSend(sender) ? (
         <Menu.Item
-          leftSection={<IconMailCheck size={16} />}
+          leftSection={<Icon icon={IconMailCheck} />}
           onClick={() => testSend.mutate({ workspaceId, integrationId: sender.id })}
         >
           {t(($) => $.settings.sendingProviders.emailSetupDetails.testSender)}
@@ -94,7 +95,7 @@ export function SenderRowActions({
       {canManage ? (
         <>
           <Menu.Item
-            leftSection={<IconPower size={16} />}
+            leftSection={<Icon icon={IconPower} />}
             disabled={!sender.enabled && activationUnavailable}
             onClick={() =>
               toggle.mutate({
@@ -109,7 +110,7 @@ export function SenderRowActions({
               : t(($) => $.settings.integrations.senderStatus.enable)}
           </Menu.Item>
           <Menu.Item
-            leftSection={<IconTrash size={16} />}
+            leftSection={<Icon icon={IconTrash} />}
             onClick={() => deleteIntegration(sender.id, sender.name)}
           >
             {t(($) => $.actions.delete)}

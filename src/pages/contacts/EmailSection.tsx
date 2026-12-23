@@ -4,6 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -120,7 +121,7 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
   return (
     <Button
       variant="default"
-      leftSection={<IconSend size={14} aria-hidden />}
+      leftSection={<Icon icon={IconSend} />}
       loading={confirmationRequest.isPending}
       onClick={() =>
         confirm({

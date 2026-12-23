@@ -4,6 +4,7 @@ import { IconChevronDown, IconChevronUp } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import type {
   ConsentHistoryEntry,
@@ -44,7 +45,7 @@ export function ConsentHistory({ workspaceId, names, history }: Props) {
           variant="subtle"
           size="compact-sm"
           aria-expanded={opened}
-          rightSection={<Chevron size={14} aria-hidden />}
+          rightSection={<Icon icon={Chevron} />}
           onClick={toggle}
         >
           {t(($) => $.contacts.historyTitle)}

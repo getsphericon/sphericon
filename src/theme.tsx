@@ -20,6 +20,7 @@ import type { CSSVariablesResolver } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconInbox } from '@tabler/icons-react'
 
+import { Icon } from './components/Icon.tsx'
 import { i18n } from './i18n.ts'
 import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
@@ -92,6 +93,8 @@ export const theme = createTheme({
     // pages of a group hang on its guideline, so a long navigation reads as its tree.
     NavLink: NavLink.extend({ defaultProps: { variant: 'rail', withGuideline: true } }),
     Notification: Notification.extend({ defaultProps: { closeButtonProps: closeButtonName } }),
+    // Our own component (src/components/Icon.tsx): Cloudscape's normal size, for every icon.
+    Icon: { defaultProps: { size: 16 } },
     // An input's clear button shows only an icon.
     InputClearButton: InputClearButton.extend({
       defaultProps: { 'aria-label': i18n.t(($) => $.actions.clear) },
@@ -152,7 +155,7 @@ export const theme = createTheme({
     // The icon is decoration: a screen reader reads the title alone.
     EmptyState: EmptyState.extend({
       defaultProps: {
-        icon: <IconInbox />,
+        icon: <Icon icon={IconInbox} />,
         withIndicatorBackground: true,
         py: 'xl',
         attributes: { indicator: { 'aria-hidden': true } },

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { DraftActions } from '../../components/DraftControls.tsx'
 import { EventActionCell } from '../../components/EventActionName.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -155,7 +156,7 @@ function RuleDetail() {
               {rule.activityState === 'active' ? (
                 <>
                   <Menu.Item
-                    leftSection={<IconPlayerPause size={16} />}
+                    leftSection={<Icon icon={IconPlayerPause} />}
                     disabled={deactivate.isPending}
                     onClick={() =>
                       confirm({
@@ -171,7 +172,7 @@ function RuleDetail() {
                   <Menu.Divider />
                 </>
               ) : null}
-              <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => deleteRule(ruleId)}>
+              <Menu.Item leftSection={<Icon icon={IconTrash} />} onClick={() => deleteRule(ruleId)}>
                 {t(($) => $.actions.delete)}
               </Menu.Item>
             </ResourceActionsChevron>

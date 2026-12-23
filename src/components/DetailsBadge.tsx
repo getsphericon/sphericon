@@ -4,6 +4,7 @@ import { IconInfoCircle } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
 import { DetailsPopover } from './DetailsPopover.tsx'
+import { Icon } from './Icon.tsx'
 
 // DetailsBadge is a label or a count in a table cell whose explanation opens in a popover when the
 // badge is chosen: which scopes a key has. The cell keeps one word; the details stay one click or
@@ -28,7 +29,7 @@ export function DetailsBadge({
             {...trigger}
             component="button"
             type="button"
-            rightSection={<IconInfoCircle size={12} aria-hidden />}
+            rightSection={<Icon icon={IconInfoCircle} size={12} />}
           >
             {children}
           </Badge>

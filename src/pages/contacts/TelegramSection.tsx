@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -18,7 +19,7 @@ import { channelConsent } from './channelConsent.ts'
 import { ConsentHistory } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
-const copyIcon = <IconCopy size={14} aria-hidden />
+const copyIcon = <Icon icon={IconCopy} />
 
 interface Props {
   workspaceId: string
@@ -86,7 +87,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
                 <Button
                   variant="default"
                   leftSection={copyIcon}
-                  rightSection={<IconChevronDown size={14} aria-hidden />}
+                  rightSection={<Icon icon={IconChevronDown} />}
                   loading={issue.isPending}
                 >
                   {t(($) => $.contacts.telegramCopyLink)}

@@ -10,6 +10,7 @@ import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route
 import { getSiteFieldErrors } from '../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../utils/messageWidth.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
+import { Icon } from './Icon.tsx'
 import { MessageFrame } from './MessageFrame.tsx'
 import { BlockSkeleton } from './Skeletons.tsx'
 
@@ -45,7 +46,7 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
       <Button
         size="compact-sm"
         variant="default"
-        leftSection={<IconEye size={14} />}
+        leftSection={<Icon icon={IconEye} />}
         onClick={() => {
           render.reset()
           render.mutate({ workspaceId, data: content() })

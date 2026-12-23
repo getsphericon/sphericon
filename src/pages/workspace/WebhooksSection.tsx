@@ -31,6 +31,7 @@ import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -425,7 +426,7 @@ export function WebhookEvents({ eventTypes }: { eventTypes: readonly WebhookEven
           type="button"
           variant="light"
           color="gray"
-          rightSection={<IconInfoCircle size={12} aria-hidden />}
+          rightSection={<Icon icon={IconInfoCircle} size={12} />}
         >
           {t(($) => $.settings.webhooks.eventsCount, { count: eventTypes.length })}
         </Badge>
@@ -585,17 +586,17 @@ export function WebhookActions({
           targetId={record.id}
         />
       ) : null}
-      <Menu.Item leftSection={<IconPencil size={16} />} onClick={openEdit}>
+      <Menu.Item leftSection={<Icon icon={IconPencil} />} onClick={openEdit}>
         {t(($) => $.settings.webhooks.edit)}
       </Menu.Item>
       {onPage ? null : (
-        <Menu.Item leftSection={<IconSend size={16} />} onClick={openTest}>
+        <Menu.Item leftSection={<Icon icon={IconSend} />} onClick={openTest}>
           {sendTest}
         </Menu.Item>
       )}
       {/* Turning an endpoint on or off writes that alone, and the last write wins (ADR 0205). */}
       <Menu.Item
-        leftSection={<IconPower size={16} />}
+        leftSection={<Icon icon={IconPower} />}
         onClick={() =>
           updateMutation.mutate({
             workspaceId: path.workspaceId,
@@ -610,7 +611,7 @@ export function WebhookActions({
       </Menu.Item>
       <Menu.Divider />
       <Menu.Item
-        leftSection={<IconKey size={16} />}
+        leftSection={<Icon icon={IconKey} />}
         onClick={() =>
           confirm({
             title: t(($) => $.settings.webhooks.rotateConfirmTitle),
@@ -627,7 +628,7 @@ export function WebhookActions({
         {t(($) => $.settings.webhooks.rotate)}
       </Menu.Item>
       <Menu.Item
-        leftSection={<IconTrash size={16} />}
+        leftSection={<Icon icon={IconTrash} />}
         onClick={() => deleteEndpoint(record.id, record.url)}
       >
         {t(($) => $.settings.webhooks.delete)}
@@ -639,11 +640,7 @@ export function WebhookActions({
     <>
       {onPage ? (
         <Button.Group>
-          <Button
-            variant="default"
-            leftSection={<IconSend size={14} aria-hidden />}
-            onClick={openTest}
-          >
+          <Button variant="default" leftSection={<Icon icon={IconSend} />} onClick={openTest}>
             {sendTest}
           </Button>
           <ResourceActionsChevron label={t(($) => $.settings.webhooks.actions)}>

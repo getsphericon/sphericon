@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { DataTable } from '../components/DataTable.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
@@ -141,7 +142,7 @@ function DeleteItem({ item }: { item: StaffSignupItemResource }) {
 
   return (
     <Menu.Item
-      leftSection={<IconTrash size={16} />}
+      leftSection={<Icon icon={IconTrash} />}
       disabled={mutation.isPending}
       onClick={() =>
         confirm({

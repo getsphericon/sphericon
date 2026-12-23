@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
@@ -127,7 +128,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => (
             <RowActionsMenu>
-              <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record)}>
+              <Menu.Item leftSection={<Icon icon={IconBan} />} onClick={() => onRevoke(record)}>
                 {t(($) => $.settings.agentConnections.revoke)}
               </Menu.Item>
             </RowActionsMenu>

@@ -10,6 +10,7 @@ import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/ro
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { PHONE_WIDTH } from '../../utils/messageWidth.ts'
 import { ApiErrorAlert } from '../ApiErrorAlert.tsx'
+import { Icon } from '../Icon.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { SmsMessage } from './SmsMessage.tsx'
 
@@ -43,7 +44,7 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
       <Button
         size="compact-sm"
         variant="default"
-        leftSection={<IconEye size={14} />}
+        leftSection={<Icon icon={IconEye} />}
         onClick={() => {
           render.reset()
           render.mutate({ workspaceId, data: content() })

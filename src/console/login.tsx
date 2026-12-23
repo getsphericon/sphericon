@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiErrorAlert } from '../components/ApiErrorAlert.tsx'
 import { AuthenticatorSetup } from '../components/AuthenticatorSetup.tsx'
 import { CenteredLayout } from '../components/CenteredLayout.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { placeRefusals, refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
@@ -198,7 +199,7 @@ function StaffCodeStep({
         <Stack gap="lg">
           <Stack align="center" gap="sm">
             <ThemeIcon variant="light" size="xl" radius="md" aria-hidden>
-              <IconShieldLock size={24} />
+              <Icon icon={IconShieldLock} size={20} />
             </ThemeIcon>
             <Title order={1} ta="center">
               {enrolment
@@ -252,7 +253,7 @@ function StaffCodeStep({
             <Button
               type="button"
               variant="subtle"
-              leftSection={<IconArrowLeft size={16} aria-hidden />}
+              leftSection={<Icon icon={IconArrowLeft} />}
               onClick={startOver}
             >
               {t(($) => $.console.login.startOver)}

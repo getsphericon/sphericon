@@ -182,6 +182,19 @@ tables and controls use the width their layout provides.
   among them: a destructive action is always in the menu, and an export of one resource's data is
   too, so the header holds what is done often and nothing that can do harm by a slip.
 
+## Icons
+
+An icon is drawn by `Icon` (`src/components/Icon.tsx`): `<Icon icon={IconEye} />`. Its size, 16px, is
+Cloudscape's normal one and comes from the theme, in a button, a menu, the navigation, a table and
+beside text alike; it is hidden from a screen reader, so the text or the control beside it carries
+the meaning. A `size` is given only to an icon inside a shape or alone on a page:
+
+- 12 inside a `Badge` or a `sm` `ThemeIcon`;
+- 20 for a symbol in a larger `ThemeIcon` (a Step on the canvas, the sign-in shield);
+- 32 for the picture of a whole page (an error).
+
+An empty state sizes its own icon.
+
 ## Deleting
 
 [Delete patterns](https://cloudscape.design/patterns/resource-management/delete/). Pick the lowest

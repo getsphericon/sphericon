@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddSplitButton, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -154,7 +155,7 @@ function ChannelStates({
     <Group gap={4} wrap="nowrap">
       {zChannelStateChannel.options.map((channel) => {
         const state = record[`${channel}State`]
-        const Icon = channelIcons[channel]
+        const Glyph = channelIcons[channel]
         const name = label(channel, state)
         return (
           <Tooltip key={channel} label={name}>
@@ -165,7 +166,7 @@ function ChannelStates({
                 ? { c: 'dimmed', opacity: 0.4 }
                 : { color: channelStateColors[state] })}
             >
-              <Icon size={16} stroke={1.5} aria-hidden />
+              <Icon icon={Glyph} />
               <VisuallyHidden>{name}</VisuallyHidden>
             </ThemeIcon>
           </Tooltip>
@@ -220,7 +221,7 @@ export function ContactsListPage() {
             >
               {can(workspace, 'contacts:import') && (
                 <MenuItemLink
-                  leftSection={<IconUpload size={16} />}
+                  leftSection={<Icon icon={IconUpload} />}
                   to={newImportRoute.to}
                   params={{ workspaceId }}
                 >
@@ -331,14 +332,14 @@ export function ContactsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconEye size={16} />}
+                  leftSection={<Icon icon={IconEye} />}
                   to={contactsDetailRoute.to}
                   params={{ workspaceId, contactId: record.id }}
                 >
                   {t(($) => $.actions.view)}
                 </MenuItemLink>
                 <MenuItemLink
-                  leftSection={<IconPencil size={16} />}
+                  leftSection={<Icon icon={IconPencil} />}
                   to={contactsEditRoute.to}
                   params={{ workspaceId, contactId: record.id }}
                 >

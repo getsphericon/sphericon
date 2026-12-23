@@ -62,6 +62,7 @@ import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tag
 import { useEventActionGroups } from '../../hooks/useEventActionLabel.ts'
 import { tagSuggestionsParams } from '../../utils/listParams.ts'
 import { countableEventActions, systemEventFilterKinds } from '../../utils/systemEvents.ts'
+import { Icon } from '../Icon.tsx'
 import {
   channelStateFieldId,
   customFieldId,
@@ -312,7 +313,9 @@ const controlElements = {
 // take the eye, its controls do not. An adder is a `default` button, as a page header's Add
 // is.
 function AddAction(props: MantineActionProps) {
-  return <MantineActionElement {...props} variant="default" leftSection={<IconPlus size={16} />} />
+  return (
+    <MantineActionElement {...props} variant="default" leftSection={<Icon icon={IconPlus} />} />
+  )
 }
 
 // A remover is a gray icon at the end of its row, named by its title. On a rule that tests an open
@@ -325,7 +328,7 @@ function RemoveAction(props: MantineActionProps) {
       {'field' in ruleOrGroup && ruleTestsOpen(ruleOrGroup) ? <WeakOpenHint /> : null}
       <MantineActionElement
         {...props}
-        label={<IconX size={16} />}
+        label={<Icon icon={IconX} />}
         variant="subtle"
         color="gray"
         px="xs"
@@ -412,7 +415,7 @@ function WeakOpenHint() {
   return (
     <Tooltip label={warning} multiline w={320}>
       <ThemeIcon variant="transparent" color="yellow">
-        <IconAlertTriangle size={18} aria-hidden />
+        <Icon icon={IconAlertTriangle} />
         <VisuallyHidden>{warning}</VisuallyHidden>
       </ThemeIcon>
     </Tooltip>

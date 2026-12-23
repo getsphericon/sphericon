@@ -7,6 +7,7 @@ import { z } from 'zod'
 
 import { CopyField } from '../../components/CopyField.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -349,13 +350,13 @@ function InvitationsTable({
               canManage ? (
                 <RowActionsMenu>
                   <Menu.Item
-                    leftSection={<IconSend size={16} />}
+                    leftSection={<Icon icon={IconSend} />}
                     onClick={() => resend.mutate({ workspaceId, invitationId: record.id })}
                   >
                     {t(($) => $.settings.members.resend)}
                   </Menu.Item>
                   <Menu.Item
-                    leftSection={<IconBan size={16} />}
+                    leftSection={<Icon icon={IconBan} />}
                     onClick={() => onRevoke(record.id)}
                   >
                     {t(($) => $.settings.members.revoke)}

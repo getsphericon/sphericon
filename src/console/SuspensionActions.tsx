@@ -4,6 +4,7 @@ import { IconPlayerPause, IconPlayerPlay, IconShield, IconShieldOff } from '@tab
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
@@ -262,7 +263,7 @@ export function WorkspaceActionsMenu({
         {children}
         {suspension.allowed && (
           <Menu.Item
-            leftSection={<SuspensionIcon size={16} />}
+            leftSection={<Icon icon={SuspensionIcon} />}
             disabled={suspension.pending}
             onClick={suspension.onClick}
           >
@@ -271,7 +272,7 @@ export function WorkspaceActionsMenu({
         )}
         {exemption.allowed && (
           <Menu.Item
-            leftSection={<ExemptionIcon size={16} />}
+            leftSection={<Icon icon={ExemptionIcon} />}
             disabled={exemption.pending}
             onClick={exemption.onClick}
           >

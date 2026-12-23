@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { withFieldGroup } from '../forms/useAppForm.ts'
 import type { HttpStep } from '../generated/site-orval/models.ts'
+import { Icon } from './Icon.tsx'
 
 const noHeaders: Pick<HttpStep, 'headers'> = { headers: [] }
 
@@ -56,7 +57,7 @@ export const HttpHeaderFields = withFieldGroup({
                               aria-label={t(($) => $.httpHeaders.remove)}
                               onClick={() => headers.removeValue(row)}
                             >
-                              <IconTrash size={16} />
+                              <Icon icon={IconTrash} />
                             </ActionIcon>
                           </Group>
                         )}

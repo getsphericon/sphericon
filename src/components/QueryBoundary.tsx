@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import { getProblemMessage } from '../utils/apiErrors.ts'
 import { CenteredEmptyState } from './CenteredEmptyState.tsx'
+import { Icon } from './Icon.tsx'
 import { ProblemDebugPanel } from './ProblemDebugPanel.tsx'
 
 interface FailedLoadProps {
@@ -31,7 +32,7 @@ function FailedLoad({ title, renderError }: FailedLoadProps) {
       role="alert"
       title={title}
       description={getProblemMessage(error)}
-      icon={<IconAlertCircle aria-hidden />}
+      icon={<Icon icon={IconAlertCircle} />}
       color="red"
       variant="light"
       py="xl"

@@ -1,13 +1,14 @@
 import { Button, Divider, Stack } from '@mantine/core'
 import { IconBrandGithub, IconBrandGoogle } from '@tabler/icons-react'
-import type { Icon } from '@tabler/icons-react'
+import type { Icon as TablerIcon } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { getSiteAuthSignInProviderAuthorizationGetUrl } from '../generated/site-orval/site-auth/site-auth.ts'
 import { signinProvidersOptions } from '../hooks/signinProvidersOptions.ts'
+import { Icon } from './Icon.tsx'
 
-const providerIcons: Record<string, Icon> = {
+const providerIcons: Record<string, TablerIcon> = {
   github: IconBrandGithub,
   google: IconBrandGoogle,
 }
@@ -62,7 +63,7 @@ export function SigninProviders({
         return (
           <Button
             key={provider.name}
-            leftSection={ProviderIcon ? <ProviderIcon size={18} /> : undefined}
+            leftSection={ProviderIcon ? <Icon icon={ProviderIcon} /> : undefined}
             component="a"
             href={signinStartUrl(provider.name, returnTo, { invitation, join })}
             variant="default"

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionCell } from '../../components/EventActionName.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import type { AutomationTrigger } from '../../generated/site-orval/models.ts'
 import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/site-custom-fields/site-custom-fields.ts'
 
@@ -11,12 +12,12 @@ import { getSiteCustomFieldsListQueryOptions } from '../../generated/site-orval/
 // tooltip and, hidden, in the text.
 function TriggerKindIcon({ kind }: { kind: AutomationTrigger['kind'] }) {
   const { t } = useTranslation()
-  const Icon = { event: IconBolt, date: IconCalendarEvent }[kind]
+  const Glyph = { event: IconBolt, date: IconCalendarEvent }[kind]
   const name = t(($) => $.automations.triggerKind[kind])
   return (
     <Tooltip label={name}>
       <ThemeIcon variant="transparent" c="dimmed" size="sm">
-        <Icon size={16} stroke={1.5} aria-hidden />
+        <Icon icon={Glyph} />
         <VisuallyHidden>{name}</VisuallyHidden>
       </ThemeIcon>
     </Tooltip>
