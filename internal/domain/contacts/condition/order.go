@@ -56,18 +56,6 @@ type orderLastLeaf struct {
 	lineFilter *conditiontree.LineFilter
 }
 
-func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderCount(l)
-}
-
-func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderRevenue(l)
-}
-
-func (l orderLastLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
-	return c.orderLast(ctx, l)
-}
-
 // storedOrder is an order leaf's stored `test`, with the fields of every measure.
 type storedOrder struct {
 	Measure    conditiontree.OrderMeasure `json:"measure"`
@@ -246,29 +234,29 @@ func (c *compiler) placedIn(withinDays *int) *time.Time {
 	return new(c.since(*withinDays))
 }
 
-// orderCount is: the Contact has at least (or at most) times Orders placed in the window.
-func (c *compiler) orderCount(l orderCountLeaf) (predicate.Contact, error) {
+// compile is: the Contact has at least (or at most) times Orders placed in the window.
+func (l orderCountLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	return c.orderLeaf(OrderSetTest{
 		Measure: conditiontree.MeasureCount, Operator: l.count.operator(), Times: l.times,
 		PlacedSince: c.placedIn(l.withinDays), Line: l.lineFilter, line: l.line,
 	})
 }
 
-// orderRevenue is: the net revenue of the Contact's Orders in the currency, placed in the window, is
+// compile is: the net revenue of the Contact's Orders in the currency, placed in the window, is
 // at least (or at most) the amount. It is the sum of all their Movements, which already floor at
 // zero and take a cancellation to zero, so a refund made after the window lowers an Order placed in
 // it; no Order is a sum of zero.
-func (c *compiler) orderRevenue(l orderRevenueLeaf) (predicate.Contact, error) {
+func (l orderRevenueLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	return c.orderLeaf(OrderSetTest{
 		Measure: conditiontree.MeasureRevenue, Operator: l.count.operator(), Amount: l.amount, Currency: l.currency,
 		PlacedSince: c.placedIn(l.withinDays), Line: l.lineFilter, line: l.line,
 	})
 }
 
-// orderLast is: the Contact's last Order was placed as when says. The last one is the latest
+// compile is: the Contact's last Order was placed as when says. The last one is the latest
 // placed, so "after" and "within" hold when an Order was placed in their range, and "before" when
 // there is an Order and none was placed at or after the start of the day.
-func (c *compiler) orderLast(ctx context.Context, l orderLastLeaf) (predicate.Contact, error) {
+func (l orderLastLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
 	var since time.Time
 	var before bool
 	switch t := l.when.(type) {
@@ -307,12 +295,11 @@ func (c *compiler) orderLeaf(t OrderSetTest) (predicate.Contact, error) {
 // of the Contact's Orders.
 func (c *compiler) orderHolds(t OrderSetTest) (func(*sql.Selector) *sql.Predicate, error) {
 	line := t.line
-	if line == nil && t.Line != nil {
-		path, err := CompileLineFilter(*t.Line)
-		if err != nil {
-			return nil, fmt.Errorf("line: %w", err)
+	if line == nil {
+		var err error
+		if line, err = decodeLine(t.Line); err != nil {
+			return nil, err
 		}
-		line = &path
 	}
 	placed, ws := placedAtOrAfter(t.PlacedSince), c.s.WorkspaceID()
 	count := eventCount{atMost: t.Operator == conditiontree.AtMost}

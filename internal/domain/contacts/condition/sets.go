@@ -138,7 +138,7 @@ func (c *compiler) answered(t SetTest) (_ func(*sql.Selector) *sql.Predicate, ok
 // (CoreSets, a store that is behind or down) or g holding no such test gives m itself. s must run in
 // a transaction, which drops the tables when it ends.
 func (m *Module) WithSetsOf(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (*Module, error) {
-	if m.source == nil {
+	if m.source == nil || m.source == CoreSets {
 		return m, nil
 	}
 	tree, err := decode(g.Group, segmentPlace)

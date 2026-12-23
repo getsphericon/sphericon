@@ -175,23 +175,11 @@ func finished(c *compiler, err error) error {
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
 func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
-	return m.CompileSegmentAt(ctx, s, g, Observation{At: m.now()})
-}
-
-// Observation fixes the time and optional reviewed time zone of a Segment evaluation.
-type Observation struct {
-	At   time.Time
-	Zone *time.Location
-}
-
-// CompileSegmentAt evaluates the Segment at an observation time. A reviewed time zone takes
-// precedence over the current Workspace setting for rolling Event counts.
-func (m *Module) CompileSegmentAt(ctx context.Context, s *ent.Scoped, g conditiontree.Segment, observation Observation) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, invalid(err)
 	}
-	c := &compiler{s: s, now: observation.At, eventWindowZone: observation.Zone, sets: m.sets()}
+	c := &compiler{s: s, now: m.now(), sets: m.sets()}
 	p, err := c.group(ctx, tree)
 	return p, invalid(finished(c, err))
 }
@@ -227,8 +215,8 @@ func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Seg
 	if err != nil {
 		return nil, err
 	}
-	if !CanBeUnknown(g.Group) {
-		return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) }), nil
+	if !tree.canBeUnknown() {
+		return noContact(), nil
 	}
 	now := m.now()
 	read := &compiler{s: s, now: now, sets: m.sets()}
@@ -258,9 +246,8 @@ func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s               *ent.Scoped
-	now             time.Time
-	eventWindowZone *time.Location
+	s   *ent.Scoped
+	now time.Time
 	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
 	cat *catalog
 	// counted reads every engagement count as it stands, two-valued, as if every Destination
@@ -287,10 +274,30 @@ type compiler struct {
 }
 
 // catalog is what compiling reads of the Workspace, each the first time a leaf needs it: the types
-// of its Custom fields by key, and its row (its time zone, its Engagement tracking default).
+// of its Custom fields by key, its row (its time zone, its Engagement tracking default), and whether
+// it has a Tag stored under a name.
 type catalog struct {
 	keys map[string]customfieldtype.Type
 	ws   *ent.Workspace
+	tags map[string]bool
+}
+
+// storedTag reports whether the Workspace has a Tag stored under exactly name (tags.Module.Stored),
+// read once per name.
+func (c *compiler) storedTag(ctx context.Context, name string) (bool, error) {
+	cat := c.catalog()
+	if exists, read := cat.tags[name]; read {
+		return exists, nil
+	}
+	exists, err := tags.New().Stored(ctx, c.s, name)
+	if err != nil {
+		return false, fmt.Errorf("%w: %w", errStorage, err)
+	}
+	if cat.tags == nil {
+		cat.tags = map[string]bool{}
+	}
+	cat.tags[name] = exists
+	return exists, nil
 }
 
 // catalog is c's catalog, made on first use.
@@ -314,17 +321,14 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	for i, n := range g.entries {
 		p, err := n.compile(ctx, c)
 		if err != nil {
-			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-				return nil, fields.Under(fieldpath.Index(fieldname.Entries, i))
-			}
-			return nil, fmt.Errorf("entry %d: %w", i, err)
+			return nil, under(err, fieldpath.Index(fieldname.Entries, i), fmt.Sprintf("entry %d", i))
 		}
 		preds = append(preds, p)
 	}
 
 	if len(preds) == 0 {
 		if g.not {
-			return predicate.Contact(func(s *sql.Selector) { s.Where(sql.False()) }), nil
+			return noContact(), nil
 		}
 		return contact.And(), nil
 	}
@@ -339,9 +343,9 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 	return p, nil
 }
 
-// attribute tests a text attribute of the Contact by a text or presence test, the ones decode
+// compile tests a text attribute of the Contact by a text or presence test, the ones decode
 // reads for it.
-func (c *compiler) attribute(l attributeLeaf) (predicate.Contact, error) {
+func (l attributeLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	switch t := l.test.(type) {
 	case textTest:
 		return t.meaning.contact(l.field, t.value), nil
@@ -352,9 +356,9 @@ func (c *compiler) attribute(l attributeLeaf) (predicate.Contact, error) {
 	}
 }
 
-// birthday places the Contact's date of birth: before or after a day, a date compared with a date in
+// compile places the Contact's date of birth: before or after a day, a date compared with a date in
 // no time zone, or within the last days up to now, the tests decode reads for it.
-func (c *compiler) birthday(l birthdayLeaf) (predicate.Contact, error) {
+func (l birthdayLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	switch t := l.test.(type) {
 	case momentTest:
 		return t.side.birthday(t.bound.Midnight()), nil
@@ -372,11 +376,8 @@ func (c *compiler) since(days int) time.Time {
 	return windowStart(c.now, days)
 }
 
-// EventWindowStart is the inclusive lower bound of a rolling Event count in its time zone.
-func EventWindowStart(at time.Time, days int, zone *time.Location) time.Time {
-	return windowStart(at.In(zone), days)
-}
-
+// windowStart is the inclusive lower bound of a window of the last days up to at, counted on the
+// calendar of at's time zone.
 func windowStart(at time.Time, days int) time.Time {
 	since := at.AddDate(0, 0, -days)
 	if since.Year() < 1 {
@@ -385,11 +386,11 @@ func windowStart(at time.Time, days int) time.Time {
 	return since
 }
 
-// property is a test of one property of an Event: its SQL/JSON path, the one a filter compiles to
+// compile is a test of one property of an Event: its SQL/JSON path, the one a filter compiles to
 // (ADR 0180), on the properties of the Event its source names bound to the query: the triggering
 // Event's, the copy of the Event the Wait for event arrived on (ADR 0136), or the body the HTTP step
 // kept of its response (ADR 0161), an empty object when the Enrollment keeps none, so the test fails.
-func (c *compiler) property(l propertyLeaf) (predicate.Contact, error) {
+func (l propertyLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	b := newPathBuilder()
 	path, err := b.path(b.property(l.key, l.test))
 	if err != nil {
@@ -572,19 +573,19 @@ func atLeast(rows *sql.Selector, n int) *sql.Predicate {
 	})
 }
 
-// event is the subject performed `action` at least (or at most) times times, over all time or
+// compile is the subject performed `action` at least (or at most) times times, over all time or
 // within the last withinDays days, counting only the Events that pass the leaf's filter. Events attach to a Contact by the stable contact_id, so
 // anonymous events stitched onto it at Identify are counted here (ADR 0002), and the count is
 // correlated on it, so an anonymous Event (a NULL contact_id) is in no Contact's count. A count of
 // opens or clicks is unknown, in either direction, for a Contact whose Destination on the Channel
 // of the count is not tracked now (ADR 0123): its Engagement tracking consent, else the
 // Workspace's default; a Contact with no Destination there keeps the count.
-func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Contact, error) {
+func (l eventCountLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
 	named := filterNames(l)
 	for _, name := range named.Tags {
-		exists, err := tags.New().Stored(ctx, c.s, name)
+		exists, err := c.storedTag(ctx, name)
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", errStorage, err)
+			return nil, err
 		}
 		if !exists {
 			return nil, eventFieldError(fieldname.Filter, fmt.Sprintf("the filter names an unknown Tag %q", name))
@@ -603,15 +604,11 @@ func (c *compiler) event(ctx context.Context, l eventCountLeaf) (predicate.Conta
 		Operator: l.count.operator(), Times: l.times, Filter: l.filter, path: l.path,
 	}
 	if l.withinDays != nil {
-		zone := c.eventWindowZone
-		if zone == nil {
-			var err error
-			zone, err = c.location(ctx)
-			if err != nil {
-				return nil, err
-			}
+		zone, err := c.location(ctx)
+		if err != nil {
+			return nil, err
 		}
-		test.Since = new(EventWindowStart(c.now, *l.withinDays, zone))
+		test.Since = new(windowStart(c.now.In(zone), *l.withinDays))
 	}
 	engagement := events.IsEngagement(l.action)
 	counted, fromSet, err := c.answered(SetTest{Event: &test})
@@ -723,11 +720,11 @@ func (m SentMessage) Stamped(e conditiontree.Engagement) bool {
 	return false
 }
 
-// stepMessage is the test of the Enrollment's own message as a boolean bound to the statement: its
+// compile is the test of the Enrollment's own message as a boolean bound to the statement: its
 // stamp while the message is tracked, and NULL otherwise, so Postgres carries the unknown through the
 // tree by Kleene's rules (ADR 0180). Read as counted, it is the stamp as it stands, as an engagement
 // count is: known, whatever the tracking.
-func (c *compiler) stepMessage(l stepMessageLeaf) predicate.Contact {
+func (l stepMessageLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	msg := c.messages[l.step]
 	var value any
 	if msg.Tracked || c.counted {
@@ -738,23 +735,23 @@ func (c *compiler) stepMessage(l stepMessageLeaf) predicate.Contact {
 		s.Where(sql.P(func(b *sql.Builder) {
 			b.WriteString("CAST(").Arg(value).WriteString(" AS boolean)")
 		}))
-	})
+	}), nil
 }
 
-// tagRule is the subject has (or lacks) the Tag. Evaluated live — membership is never
+// compile is the subject has (or lacks) the Tag. Evaluated live — membership is never
 // materialized.
-func (c *compiler) tagRule(l tagLeaf) predicate.Contact {
+func (l tagLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
 	key := tagname.Key(l.name)
 	if applies, hasProjection := c.projectedTags[key]; hasProjection {
 		return func(s *sql.Selector) {
 			// raw sql: ent has no constant predicate; a previewed Tag makes this test constant.
 			s.Where(sql.ExprP("?", applies == l.test.set))
-		}
+		}, nil
 	}
 	// Both tables are read by their Workspace, which leads their indexes.
 	ws := c.s.WorkspaceID()
 	has := contact.HasContactTagsWith(contacttag.WorkspaceID(ws), contacttag.HasTagWith(tag.WorkspaceID(ws), tag.NameKey(key)))
-	return present(has, l.test)
+	return present(has, l.test), nil
 }
 
 // present is p, what a Contact has (a Tag), when the presence test
@@ -766,11 +763,11 @@ func present(p predicate.Contact, t presenceTest) predicate.Contact {
 	return contact.Not(p)
 }
 
-// custom is a test of one Custom field. The key must be in the Workspace's catalogue (ADR 0006)
+// compile is a test of one Custom field. The key must be in the Workspace's catalogue (ADR 0006)
 // and the test must fit its type (fits). Every test compiles to a jsonpath filter on the stored
 // value, read as the field's type (ADR 0247): the filter is false for a missing key, a JSON null
 // and a value of another type, so a negated group is the exact complement of its test.
-func (c *compiler) custom(ctx context.Context, l customFieldLeaf) (predicate.Contact, error) {
+func (l customFieldLeaf) compile(ctx context.Context, c *compiler) (predicate.Contact, error) {
 	t, err := c.customFieldType(ctx, l.key)
 	if err != nil {
 		return nil, err
@@ -1060,10 +1057,10 @@ func NamesCustomField(g conditiontree.Group, key string) bool {
 // another leaf or a test without a filter.
 func filterNames(n node) Definitions {
 	l, ok := n.(eventCountLeaf)
-	if !ok || l.filter == nil {
+	if !ok || l.path == nil {
 		return Definitions{}
 	}
-	return NamedDefinitions(l.action, *l.filter)
+	return definitionsOf(l.action, l.path.tree)
 }
 
 // StepMessageTest is a test of the Enrollment's own message a Branch path's Condition holds (ADR
@@ -1119,7 +1116,12 @@ func sourceNames(g conditiontree.Group, of conditiontree.Source) []string {
 // may have refused, or tests the Enrollment's own message, which may have gone out untracked or never
 // gone out (ADR 0122). A malformed entry counts nothing.
 func CanBeUnknown(g conditiontree.Group) bool {
-	for n := range decodeSkipping(g).leaves() {
+	return decodeSkipping(g).canBeUnknown()
+}
+
+// canBeUnknown is CanBeUnknown of a decoded tree.
+func (g group) canBeUnknown() bool {
+	for n := range g.leaves() {
 		switch l := n.(type) {
 		case eventCountLeaf:
 			if events.IsEngagement(l.action) {

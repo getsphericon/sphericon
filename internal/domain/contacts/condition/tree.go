@@ -58,7 +58,7 @@ type group struct {
 }
 
 // node is an entry of a group: a nested group or one of the leaves below. Each compiles itself to a
-// Contact predicate with what the compiler of the call holds (compile.go).
+// Contact predicate with what the compiler of the call holds.
 type node interface {
 	compile(ctx context.Context, c *compiler) (predicate.Contact, error)
 }
@@ -193,10 +193,7 @@ func decode(g conditiontree.Group, p place) (group, error) {
 	for i, raw := range g.Entries {
 		n, err := decodeEntry(raw, p, func(sub conditiontree.Group) (node, error) { return decode(sub, p) })
 		if err != nil {
-			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-				return group{}, fields.Under(fieldpath.Index(fieldname.Entries, i))
-			}
-			return group{}, fmt.Errorf("entry %d: %w", i, err)
+			return group{}, under(err, fieldpath.Index(fieldname.Entries, i), fmt.Sprintf("entry %d", i))
 		}
 		d.entries = append(d.entries, n)
 	}
@@ -504,10 +501,7 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 		}
 		group, err := decodeFilterOf(*t.Filter, elementFilter)
 		if err != nil {
-			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-				return nil, fields.Under(fieldname.Filter)
-			}
-			return nil, fmt.Errorf("filter: %w", err)
+			return nil, under(err, fieldname.Filter, "filter")
 		}
 		return listTest{filter: group}, nil
 	case conditiontree.TestText:
@@ -582,6 +576,15 @@ func decodeTest(raw json.RawMessage, kinds []conditiontree.TestKind) (test, erro
 	return nil, fmt.Errorf("unknown test kind %q", t.Kind)
 }
 
+// under is err as the refusal of what field holds: a refusal of fields is nested under field, and the
+// text of any other is prefixed with label.
+func under(err error, field, label string) error {
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return fields.Under(field)
+	}
+	return fmt.Errorf("%s: %w", label, err)
+}
+
 func eventFieldError(path, message string) *validation.FieldsError {
 	refusal := &validation.FieldsError{Summary: message}
 	refusal.Add(path, i18n.ID{}, message)
@@ -645,19 +648,14 @@ func decodeEvent(l entry) (node, error) {
 	if times < count.least {
 		return nil, fmt.Errorf("%s takes times of %d or more, got %d", l.Operator, count.least, times)
 	}
-	if l.WithinDays != nil {
-		if err := validation.Min(fieldname.WithinDays, *l.WithinDays, conditionbounds.WithinDaysMin); err != nil {
-			return nil, boundError{err}
-		}
+	if err := checkWindow(l.WithinDays); err != nil {
+		return nil, err
 	}
 	leaf := eventCountLeaf{action: action, channels: l.Selection.Channels, instanceActivity: l.Selection.Kind == eventmatcher.SelectionInstanceActivity, count: count, times: times, withinDays: l.WithinDays}
 	if l.Filter != nil {
 		path, err := CompileSelectedEventFilter(action, l.Selection.Channels, *l.Filter)
 		if err != nil {
-			if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-				return nil, fields.Under(fieldname.Filter)
-			}
-			return nil, fmt.Errorf("filter: %w", err)
+			return nil, under(err, fieldname.Filter, "filter")
 		}
 		leaf.filter, leaf.path = l.Filter, &path
 	}
