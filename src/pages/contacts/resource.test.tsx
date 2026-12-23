@@ -349,10 +349,7 @@ test('a refused field shows under it, and a second Save sends the same values ag
     getSiteContactsGetMockHandler(LOADED_CONTACT),
     http.put<{ workspaceId: string; contactId: string }, SiteUpdateContactInput>(
       getSiteContactsUpdateUrl(':workspaceId', ':contactId'),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(400, { fields: { email: 'Address taken' } })
-      },
+      recording(bodies, () => siteRefusal(400, { fields: { email: 'Address taken' } })),
     ),
   )
   const { screen } = await renderWithRouter(<ContactEditPage />, EDIT_ROUTE)

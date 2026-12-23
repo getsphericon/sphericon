@@ -146,9 +146,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const approve = useSiteOAuthApprove({ mutation })
   const deny = useSiteOAuthDenialsCreate({ mutation })
   const pending = approve.isPending || deny.isPending
-  const forbidden =
-    (approve.isError && isForbiddenError(approve.error)) ||
-    (deny.isError && isForbiddenError(deny.error))
+  const forbidden = isForbiddenError(approve.error) || isForbiddenError(deny.error)
 
   const options = workspaces.map((w) => ({ value: w.id, label: w.name }))
   const selected = useSelector(form.store, (state) => state.values.workspaceId)
@@ -170,10 +168,7 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
     }
     await approve.mutateAsync({
       data: {
-        clientId: request.clientId,
-        redirectUri: request.redirectUri,
-        codeChallenge: request.codeChallenge,
-        state: request.state,
+        ...request,
         scope: offered.join(' '),
         workspaceId: value.workspaceId,
         allowSend: value.allowSend === true,

@@ -13,10 +13,7 @@ import {
   getSitePublicJoinLinksLookupSuspenseQueryOptions,
   useSitePublicJoinLinksAccept,
 } from '../../generated/site-orval/site-join-link/site-join-link.ts'
-import {
-  getSiteWorkspacesListSuspenseQueryOptions,
-  getSiteWorkspacesListQueryOptions,
-} from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
@@ -78,7 +75,7 @@ function JoinWorkspace() {
   const link = useSuspenseQuery(lookupOptions(token)).data
   // A signed-in person joins at once; anyone else signs up here or signs in first. A refused probe
   // means signed out, not a failure, so it stays out of the boundary.
-  const session = useQuery({ ...getSiteWorkspacesListQueryOptions(), retry: false })
+  const session = useQuery(sessionOptions())
   const verificationRequired = requiresEmailVerification()
 
   const join = useSitePublicJoinLinksAccept({

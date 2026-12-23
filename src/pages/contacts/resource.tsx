@@ -10,6 +10,7 @@ import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -85,14 +86,7 @@ function ContactCreate({ onClose }: { onClose: (options?: { replace?: boolean })
     <SaveForm form={form} pending={mutation.isPending}>
       <Stack>
         <ContactFields form={form} profile={false} phoneNote={false} />
-        <Group justify="flex-end">
-          <Button variant="default" onClick={() => onClose()}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={mutation.isPending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Group>
+        <FormActions loading={mutation.isPending} onCancel={() => onClose()} />
       </Stack>
       <form.AppForm>
         <form.LeaveGuard message={t(($) => $.leave.message)} pending={mutation.isPending} />

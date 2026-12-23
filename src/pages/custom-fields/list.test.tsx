@@ -131,17 +131,14 @@ test('the edit shows how many contacts the selected type does not read', async (
     workspace(['custom_fields:manage']),
     getSiteCustomFieldsListMockHandler(page([PLAN])),
     getSiteCustomFieldsGetMockHandler(PLAN),
-    http.get<{ workspaceId: string; customFieldId: string }>(
-      '/site/workspaces/:workspaceId/custom-fields/:customFieldId/unread-count',
-      ({ request }) => {
-        const counts = new Map([
-          ['string', 1],
-          ['number', 3],
-        ])
-        const candidate = new URL(request.url).searchParams.get('type')
-        return Response.json({ count: answerOf(counts, candidate) })
-      },
-    ),
+    getSiteCustomFieldsUnreadCountMockHandler(({ request }) => {
+      const counts = new Map([
+        ['string', 1],
+        ['number', 3],
+      ])
+      const candidate = new URL(request.url).searchParams.get('type')
+      return { count: answerOf(counts, candidate) }
+    }),
   )
   const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
 
