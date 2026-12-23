@@ -7,7 +7,7 @@
 //   mise run check:diff
 import { execFileSync, spawnSync } from 'node:child_process'
 
-import { lintPackages, planFor } from './diff-checks.ts'
+import { handwritten, lintPackages, planFor } from './diff-checks.ts'
 import { changedFiles, changedPackages, importers } from './go-packages.ts'
 
 // The first red check stops the run with its status and one readable line.
@@ -28,17 +28,17 @@ run('check:i18n')
 run('check:upgrade')
 if (plan.go) {
   run('check:vet')
+  // golangci-lint reads an import path as a directory: it is given ./relative ones.
+  const modulePath = execFileSync('go', ['list', '-m'], { encoding: 'utf8' }).trim()
   const changed = changedPackages()
   const { packages, importersLeftToCi } = lintPackages(
-    changed,
-    changed.length === 0 ? [] : importers(new Set(changed)),
+    handwritten(modulePath, changed),
+    changed.length === 0 ? [] : handwritten(modulePath, importers(new Set(changed))),
   )
   if (importersLeftToCi > 0) {
     leftToCi.push(`check:be on importers (${importersLeftToCi} packages)`)
   }
   if (packages.length > 0) {
-    // golangci-lint reads an import path as a directory: it is given ./relative ones.
-    const modulePath = execFileSync('go', ['list', '-m'], { encoding: 'utf8' }).trim()
     run(
       'check:be',
       packages.map((path) => path.replace(modulePath, '.')),

@@ -42,6 +42,17 @@ export function planFor(files: string[]): Plan {
 // A change to a widely imported package would lint most of the repo, through heavy.
 export const maxLintPackages = 40
 
+// The generated trees, which check:be leaves out of a whole run too (mise/tasks.toml): golangci-lint
+// drops every finding there, after half an hour on a cold gen/external.
+function isHandwritten(modulePath: string, path: string): boolean {
+  const [tree, sub] = path.slice(modulePath.length + 1).split('/')
+  return tree !== 'gen' && (tree !== 'ent' || sub === 'schema')
+}
+
+export function handwritten(modulePath: string, packages: string[]): string[] {
+  return packages.filter((path) => isHandwritten(modulePath, path))
+}
+
 // The packages check:be lints: the changed ones and their importers, or the changed ones alone when
 // that is more than maxLintPackages; `importersLeftToCi` is then how many packages that leaves out.
 export function lintPackages(
