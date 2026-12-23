@@ -135,7 +135,13 @@ func specTools(t *testing.T) *mcpserver.Projection {
 
 func specSession(t *testing.T, api *stubAPI) *mcp.ClientSession {
 	t.Helper()
-	h, err := mcpserver.New(specTools(t), api, fakeAuth{}, "")
+	return projectedSession(t, specTools(t), api)
+}
+
+// projectedSession is a client of /mcp over tools, whose calls api answers.
+func projectedSession(t *testing.T, tools *mcpserver.Projection, api *stubAPI) *mcp.ClientSession {
+	t.Helper()
+	h, err := mcpserver.New(tools, api, fakeAuth{}, "")
 	require.NoError(t, err)
 	transport := &mcp.StreamableClientTransport{
 		Endpoint:             "http://local/mcp",

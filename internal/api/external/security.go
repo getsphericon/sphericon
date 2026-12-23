@@ -5,7 +5,6 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
@@ -39,7 +38,7 @@ func (h Security) HandleBearerAuth(ctx context.Context, op externalapi.Operation
 	if err := apiversion.Pin(authed, auth.GetTokenAuth(authed).APIVersion); err != nil {
 		return ctx, validation.UnknownAPIVersion(err)
 	}
-	if err := permitted(authed, op, auth.GetTokenAuth(authed)); err != nil {
+	if err := permitted(authed, op); err != nil {
 		return ctx, err
 	}
 	return authed, nil
@@ -66,26 +65,13 @@ func BootstrapToken(ctx context.Context) string {
 // ErrClosedToTokens refuses an operation the external contract does not open to tokens.
 var ErrClosedToTokens = validation.Denied("external: the operation is not open to API tokens", i18n.ErrorsOperationClosedToTokens)
 
-// permitted reports, as a refusal, whether the token may call op: the contract must declare op,
-// the token must carry each of its scopes, and the User of an Agent connection or a Personal token must
-// hold, in their current Role, the Permission granting each scope needs (memberships.MayGrant) and
-// each Permission op declares, so the token does no more than its User may on /site: a demotion
-// takes effect on the next request.
-func permitted(ctx context.Context, op externalapi.OperationName, token *auth.TokenAuth) error {
+// permitted reports, as a refusal, whether the token of ctx may call op: the contract must declare op,
+// and the token must have the access op declares (auth.RequireAccess), so a User's own token does no
+// more than its User may on /site: a demotion takes effect on the next request.
+func permitted(ctx context.Context, op externalapi.OperationName) error {
 	required, declared := ExternalOperationScopes[op]
 	if !declared {
 		return ErrClosedToTokens.With(op)
 	}
-	if err := auth.RequireTokenScopes(ctx, required...); err != nil {
-		return err
-	}
-	if token.Membership == nil {
-		return nil
-	}
-	for _, p := range ExternalOperationPermissions[op] {
-		if err := memberships.Require(token.Membership.Role, p); err != nil {
-			return err
-		}
-	}
-	return nil
+	return auth.RequireAccess(ctx, required, ExternalOperationPermissions[op])
 }

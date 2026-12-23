@@ -35,7 +35,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     max_per_day: Optional[ConnectionResource_maxPerDay] = None
     # Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set
     max_per_second: Optional[ConnectionResource_maxPerSecond] = None
-    # What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).
+    # At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)
     name: Optional[str] = None
     # Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.
     needs_attention: Optional[bool] = None

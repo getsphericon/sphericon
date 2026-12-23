@@ -14,7 +14,7 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AttributeLeafInput : IBackedModel, IParsable
     {
-        /// <summary>The attribute tested</summary>
+        /// <summary>The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a`locale` as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone`as an E.164 number (`+4930123456`).</summary>
         public global::Sphericon.Generated.Models.ContactAttribute? Attribute
         {
             get { return BackingStore?.Get<global::Sphericon.Generated.Models.ContactAttribute?>("attribute"); }

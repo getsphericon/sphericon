@@ -3403,7 +3403,7 @@
       "EntityId": {
         "type": "string",
         "pattern": "^[1-9][0-9]{0,17}$",
-        "description": "A primary key, written as a decimal string so JavaScript never rounds it. The pattern\nsays what a key is: positive and written without leading zeros, and eighteen digits is the\nmost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is\nrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid\nid without trying it."
+        "description": "An id: a decimal string"
       },
       "FieldProblem": {
         "type": "object",
@@ -3487,7 +3487,7 @@
       "Name": {
         "type": "string",
         "maxLength": 100,
-        "description": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+        "description": "At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)"
       },
       "ProblemCode": {
         "type": "string",

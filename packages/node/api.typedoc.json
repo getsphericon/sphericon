@@ -2719,7 +2719,71 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The attribute tested"
+								"text": "The attribute tested. A Contact holds a "
+							},
+							{
+								"kind": "code",
+								"text": "`country`"
+							},
+							{
+								"kind": "text",
+								"text": " as its ISO 3166-1 alpha-2 code ("
+							},
+							{
+								"kind": "code",
+								"text": "`DE`"
+							},
+							{
+								"kind": "text",
+								"text": "), a\n"
+							},
+							{
+								"kind": "code",
+								"text": "`locale`"
+							},
+							{
+								"kind": "text",
+								"text": " as a language tag ("
+							},
+							{
+								"kind": "code",
+								"text": "`en-US`"
+							},
+							{
+								"kind": "text",
+								"text": "), a "
+							},
+							{
+								"kind": "code",
+								"text": "`time_zone`"
+							},
+							{
+								"kind": "text",
+								"text": " as an IANA name ("
+							},
+							{
+								"kind": "code",
+								"text": "`Europe/Berlin`"
+							},
+							{
+								"kind": "text",
+								"text": ") and a "
+							},
+							{
+								"kind": "code",
+								"text": "`phone`"
+							},
+							{
+								"kind": "text",
+								"text": "\nas an E.164 number ("
+							},
+							{
+								"kind": "code",
+								"text": "`+4930123456`"
+							},
+							{
+								"kind": "text",
+								"text": ")."
 							}
 						]
 					},
@@ -2799,7 +2863,71 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The attribute tested"
+								"text": "The attribute tested. A Contact holds a "
+							},
+							{
+								"kind": "code",
+								"text": "`country`"
+							},
+							{
+								"kind": "text",
+								"text": " as its ISO 3166-1 alpha-2 code ("
+							},
+							{
+								"kind": "code",
+								"text": "`DE`"
+							},
+							{
+								"kind": "text",
+								"text": "), a\n"
+							},
+							{
+								"kind": "code",
+								"text": "`locale`"
+							},
+							{
+								"kind": "text",
+								"text": " as a language tag ("
+							},
+							{
+								"kind": "code",
+								"text": "`en-US`"
+							},
+							{
+								"kind": "text",
+								"text": "), a "
+							},
+							{
+								"kind": "code",
+								"text": "`time_zone`"
+							},
+							{
+								"kind": "text",
+								"text": " as an IANA name ("
+							},
+							{
+								"kind": "code",
+								"text": "`Europe/Berlin`"
+							},
+							{
+								"kind": "text",
+								"text": ") and a "
+							},
+							{
+								"kind": "code",
+								"text": "`phone`"
+							},
+							{
+								"kind": "text",
+								"text": "\nas an E.164 number ("
+							},
+							{
+								"kind": "code",
+								"text": "`+4930123456`"
+							},
+							{
+								"kind": "text",
+								"text": ")."
 							}
 						]
 					},
@@ -131365,7 +131493,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "A primary key, written as a decimal string so JavaScript never rounds it. The pattern\nsays what a key is: positive and written without leading zeros, and eighteen digits is the\nmost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is\nrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid\nid without trying it."
+						"text": "An id: a decimal string"
 					}
 				],
 				"blockTags": [
@@ -139872,7 +140000,7 @@
 				"summary": [
 					{
 						"kind": "text",
-						"text": "What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400)."
+						"text": "At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)"
 					}
 				],
 				"blockTags": [

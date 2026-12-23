@@ -34,7 +34,7 @@ export type EmailAddressOutput = zod.output<typeof EmailAddress>;
 export const EntityIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
 
 
-export const EntityId = zod.string().regex(EntityIdRegExp).describe('A primary key, written as a decimal string so JavaScript never rounds it. The pattern\nsays what a key is: positive and written without leading zeros, and eighteen digits is the\nmost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is\nrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid\nid without trying it.');
+export const EntityId = zod.string().regex(EntityIdRegExp).describe('An id: a decimal string');
 
 export type EntityId = zod.input<typeof EntityId>;
 export type EntityIdOutput = zod.output<typeof EntityId>;
@@ -125,7 +125,7 @@ export const NameMax = 100;
 
 
 
-export const Name = zod.string().max(NameMax).describe('What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a\nBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding\nspaces are trimmed before the name is stored, and a name that is empty then is refused (400).');
+export const Name = zod.string().max(NameMax).describe('At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)');
 
 export type Name = zod.input<typeof Name>;
 export type NameOutput = zod.output<typeof Name>;

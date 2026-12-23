@@ -7,9 +7,9 @@ namespace Sphericon;
 @maxLength(320)
 scalar EmailAddress extends string;
 
-/** What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, a
- * Broadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surrounding
- * spaces are trimmed before the name is stored, and a name that is empty then is refused (400). */
+// What a person calls a named row: a Tag, a Segment, a Rule, an Automation, a Template, a Broadcast, an
+// Integration, a token, a Passkey, a Workspace. The doc comment is short, as EntityId's is.
+/** At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400) */
 @maxLength(100)
 scalar Name extends string;
 
@@ -60,13 +60,12 @@ scalar LocaleTag extends string;
 @maxLength(2048)
 scalar ImageUrl extends string;
 
-/**
- * A primary key, written as a decimal string so JavaScript never rounds it. The pattern
- * says what a key is: positive and written without leading zeros, and eighteen digits is the
- * most it reaches, so every id the schema admits fits a 64-bit integer. A malformed id is
- * refused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a valid
- * id without trying it.
- */
+// A primary key, a string so that JavaScript never rounds it. The pattern says what a key is:
+// positive and written without leading zeros, and eighteen digits is the most it reaches, so every id
+// the schema admits fits a 64-bit integer. A malformed id is refused as a 400 before a handler runs,
+// and a client (or a fuzzer) can tell one from a valid id without trying it. The doc comment is short
+// because the MCP server, a projection of the /api contract, repeats it in every tool that takes an id.
+/** An id: a decimal string */
 @pattern("^[1-9][0-9]{0,17}$")
 scalar EntityId extends string;
 

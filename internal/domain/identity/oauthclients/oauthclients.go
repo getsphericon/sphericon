@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -91,15 +92,18 @@ type Module struct {
 	fetcher webhook.Doer
 	// admit admits the User deciding to the Workspace their decision names.
 	admit *admission.Module
+	// issuer is this authorization server's issuer, the app's public origin.
+	issuer origin.Origin
 	// now is the Instance clock a code and a cached metadata document expire by.
 	now func() time.Time
 }
 
 // New builds the module over the ent client; fetcher downloads Client ID Metadata Documents and
 // must come from webhook.NewClient or NewClientAllowing; admit is the admission module, which
-// admits the User whose decision Decide records; now is the Instance clock.
-func New(client *ent.Client, fetcher webhook.Doer, admit *admission.Module, now func() time.Time) *Module {
-	return &Module{ent: client, fetcher: fetcher, admit: admit, now: now}
+// admits the User whose decision Decide records; issuer is the app's public origin, which the
+// authorization responses name; now is the Instance clock.
+func New(client *ent.Client, fetcher webhook.Doer, admit *admission.Module, issuer origin.Origin, now func() time.Time) *Module {
+	return &Module{ent: client, fetcher: fetcher, admit: admit, issuer: issuer, now: now}
 }
 
 // Request is a validated authorization request, ready for the consent screen.
@@ -181,7 +185,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 		return "", err
 	}
 	if !d.Approve {
-		return RedirectWith(d.RedirectURI, url.Values{"error": {"access_denied"}}, d.State)
+		return s.RedirectWith(d.RedirectURI, url.Values{"error": {"access_denied"}}, d.State)
 	}
 	if !ValidPKCE(d.CodeChallenge) {
 		return "", ErrInvalidRequest.With("code_challenge must be a PKCE S256 challenge")
@@ -215,7 +219,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
+	return s.RedirectWith(d.RedirectURI, url.Values{"code": {code}}, d.State)
 }
 
 // Client loads a registered client, or the client a metadata client_id names, and checks
@@ -272,15 +276,17 @@ func withoutLoopbackPort(raw string) (string, bool) {
 	return "", false
 }
 
-// RedirectWith is redirectURI with params and, when set, state added to its query: where the
-// browser goes back to the client.
-func RedirectWith(redirectURI string, params url.Values, state string) (string, error) {
+// RedirectWith is redirectURI with params, the issuer and, when set, state added to its query: where
+// the browser goes back to the client. A client that talks to several authorization servers checks by
+// the issuer (`iss`, RFC 9207) that the one it asked is the one that answered.
+func (s *Module) RedirectWith(redirectURI string, params url.Values, state string) (string, error) {
 	u, err := url.Parse(redirectURI)
 	if err != nil {
 		return "", ErrInvalidRequest.With("bad redirect_uri")
 	}
 	q := u.Query()
 	maps.Copy(q, params)
+	q.Set("iss", s.issuer.String())
 	if state != "" {
 		q.Set("state", state)
 	}

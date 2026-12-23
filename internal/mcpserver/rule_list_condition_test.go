@@ -13,17 +13,13 @@ import (
 func TestMCPDiscoversAndWritesARuleListCondition(t *testing.T) {
 	env := testhelper.Setup(t)
 	session := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite))
-	tools := listedTools(t, session)
 	for _, tool := range []string{"rules_create", "rules_update"} {
-		require.Contains(t, tools, tool)
-		schema := decode(t, testhelper.Document(t, tools[tool].InputSchema))
-		defs := object(t, schema, "$defs")
-		leaf := object(t, defs, "RulePropertyLeafInput")
-		leafTest := object(t, object(t, leaf, "properties"), "test")
+		_, schema := schemaOf(t, session, tool)
+		defs := schema.Defs
+		leafTest := object(t, object(t, defs["RulePropertyLeafInput"], "properties"), "test")
 		testRef := refOf(leafTest)
 		assert.Equal(t, "#/$defs/EventPropertyTestInput", testRef)
-		propertyTest := object(t, defs, "EventPropertyTestInput")
-		mapping := object(t, object(t, propertyTest, "discriminator"), "mapping")
+		mapping := variants(t, defs, "EventPropertyTestInput", "kind")
 		assert.Equal(t, "#/$defs/ListTestInput", mapping["list"])
 		assert.Contains(t, defs, "ElementFilterNodeInput")
 	}

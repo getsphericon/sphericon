@@ -113,7 +113,7 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the id property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Gets the id property value. An id: a decimal string
      * @return string|null
     */
     public function getId(): ?string {
@@ -244,7 +244,7 @@ class ApiTokenInfo implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the id property value. A primary key, written as a decimal string so JavaScript never rounds it. The patternsays what a key is: positive and written without leading zeros, and eighteen digits is themost it reaches, so every id the schema admits fits a 64-bit integer. A malformed id isrefused as a 400 before a handler runs, and a client (or a fuzzer) can tell one from a validid without trying it.
+     * Sets the id property value. An id: a decimal string
      * @param string|null $value Value to set for the id property.
     */
     public function setId(?string $value): void {

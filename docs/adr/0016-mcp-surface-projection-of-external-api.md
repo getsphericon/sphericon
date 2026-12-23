@@ -150,6 +150,16 @@ Decisions taken while building it, so the contract and code are not the only rec
   snake_case operation id, e.g. `whoami`, `events_record`), `hidden` (token management is never a
   tool) and `send` (send-class: listed and callable only with `mcp:send`). Unscheduling a
   broadcast is send-class; deactivating an automation is not.
+- **The list is as small as the token allows.** A client may load the whole tool list into the model's
+  context, and every tool described at full length did not fit a window of 200,000 tokens. So three
+  things hold:
+  - `tools/list` holds the tools the token may call (its scopes, and its User's current Role): the same
+    check refuses the call. It is marked `private` and may be kept for a minute.
+  - An argument whose schema is over 6 KB (a Condition, a path of Steps, a Rule's actions, a batch of Contacts) is listed by its type and
+    description, and `tool_schema` answers its schema. That is the one tool that is no operation: a
+    caller of `/api` has the OpenAPI document. In a dozen trials with one model it wrote valid Segments
+    and Automations either way: with the schema on demand and with it in the list.
+  - A test holds the list of an Agent connection with the default scopes under a budget.
 - **Untrusted fields.** `x-untrusted` in the contract marks the fields; the projection replaces
   each such value in a tool result with `{"untrusted_data": <value>}` and the server instructions
   say to treat it as data only.
@@ -157,7 +167,8 @@ Decisions taken while building it, so the contract and code are not the only rec
   `/.well-known/oauth-authorization-server`, `POST /oauth/register`, `GET /oauth/authorize`,
   `POST /oauth/token`; the consent screen is the SPA route `/oauth/consent`, backed by
   `/site/oauth/authorization`. Public clients only, PKCE S256 required; the `authorization_code` and `refresh_token` grants (the refresh token
-  is single use and rotates on every use; reuse revokes the grant). A
+  is single use and rotates on every use; reuse revokes the grant). Every authorization response names
+  the issuer (`iss`, RFC 9207), which the metadata announces. A
   `resource` parameter (RFC 8707), when sent to authorize or token, must equal the `/mcp` resource
   URL, otherwise `invalid_target`; an absent one is accepted. The resource lives at
   `${SPHERICON_MCP_URL}/mcp` (`SPHERICON_MCP_URL`, default `SPHERICON_APP_URL`) so a deployment may give MCP its own host while

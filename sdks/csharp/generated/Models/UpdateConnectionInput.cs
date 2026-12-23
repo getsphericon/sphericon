@@ -64,7 +64,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("maxPerSecond", value); }
         }
 #endif
-        /// <summary>What a person calls a named row (a Tag, a Segment, a Rule, an Automation, a Template, aBroadcast, an Integration, a token, a Passkey, a Workspace): at most 100 characters. Surroundingspaces are trimmed before the name is stored, and a name that is empty then is refused (400).</summary>
+        /// <summary>At most 100 characters; surrounding spaces are trimmed, and a name empty then is refused (400)</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public string? Name

@@ -2989,7 +2989,9 @@ func (s *AttentionWebhookObjectType) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/AttributeLeaf
 type AttributeLeaf struct {
 	Kind AttributeLeafKind `json:"kind"`
-	// The attribute tested.
+	// The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a `locale`
+	// as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone` as an
+	// E.164 number (`+4930123456`).
 	Attribute ContactAttribute `json:"attribute"`
 	// What it asks of the attribute.
 	Test AttributeTest `json:"test"`
@@ -3029,7 +3031,9 @@ func (s *AttributeLeaf) SetTest(val AttributeTest) {
 // Ref: #/components/schemas/AttributeLeafInput
 type AttributeLeafInput struct {
 	Kind AttributeLeafInputKind `json:"kind"`
-	// The attribute tested.
+	// The attribute tested. A Contact holds a `country` as its ISO 3166-1 alpha-2 code (`DE`), a `locale`
+	// as a language tag (`en-US`), a `time_zone` as an IANA name (`Europe/Berlin`) and a `phone` as an
+	// E.164 number (`+4930123456`).
 	Attribute ContactAttribute `json:"attribute"`
 	// What it asks of the attribute.
 	Test AttributeTestInput `json:"test"`

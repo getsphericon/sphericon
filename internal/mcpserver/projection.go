@@ -13,6 +13,9 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 )
 
 const (
@@ -46,6 +49,12 @@ type operation struct {
 	// (ADR 0222); empty when the operation takes no body.
 	bodyType string
 	effect   effect
+	// scopes and permissions are the access the contract declares for the operation (ADR 0061).
+	scopes      []apitokens.Scope
+	permissions []memberships.Permission
+	// largeArguments is the input schema of the arguments the list only outlines (deferLarge); nil when
+	// the list gives every argument's.
+	largeArguments json.RawMessage
 }
 
 // Projection is the tool surface of an OpenAPI document: one tool per non-hidden operation, in a
@@ -162,7 +171,11 @@ func (a *arguments) inputSchema(schemas map[string]map[string]any) (json.RawMess
 }
 
 func buildOperation(name, method, path string, raw *openapi3.Operation, schemas map[string]map[string]any) (*operation, error) {
-	op := &operation{method: method, path: path, bodyFields: map[string]bool{}, response: responseSchema(raw)}
+	op := &operation{
+		method: method, path: path, bodyFields: map[string]bool{}, response: responseSchema(raw),
+		scopes:      declared[apitokens.Scope](raw, "x-required-scopes"),
+		permissions: declared[memberships.Permission](raw, "x-required-permissions"),
+	}
 	args := &arguments{props: map[string]any{}}
 	if err := addParameters(op, args, raw.Parameters); err != nil {
 		return nil, err
@@ -173,14 +186,17 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		}
 	}
 
-	declared, explicit := raw.Extensions["x-effect"]
-	value, _ := declared.(string)
+	stated, explicit := raw.Extensions["x-effect"]
+	value, _ := stated.(string)
 	op.effect = effect(value)
 	if method == http.MethodGet && !explicit {
 		op.effect = effectRead
 	}
 	annotations, err := annotationsFor(op.effect, method)
 	if err != nil {
+		return nil, err
+	}
+	if op.largeArguments, err = args.deferLarge(schemas); err != nil {
 		return nil, err
 	}
 	input, err := args.inputSchema(schemas)
@@ -195,6 +211,18 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 		Annotations: annotations,
 	}
 	return op, nil
+}
+
+// declared is the list of names an extension of the operation holds.
+func declared[T ~string](raw *openapi3.Operation, extension string) []T {
+	values, _ := raw.Extensions[extension].([]any)
+	names := make([]T, 0, len(values))
+	for _, value := range values {
+		if name, ok := value.(string); ok {
+			names = append(names, T(name))
+		}
+	}
+	return names
 }
 
 // addParameters makes an argument of each parameter of the operation.
@@ -349,8 +377,8 @@ func rewrite(v any) any {
 					continue
 				}
 			}
+			// OpenAPI's keyword and none of JSON Schema's: each member of the union states its own kind.
 			if k == "discriminator" {
-				out[k] = rewriteDiscriminator(val)
 				continue
 			}
 			out[k] = rewrite(val)
@@ -390,28 +418,6 @@ func orNull(s map[string]any) map[string]any {
 		return s
 	}
 	return s
-}
-
-// rewriteDiscriminator is a discriminator whose mapping names its targets as local `$defs` refs:
-// a recursive union (a place's Condition) maps each `kind` to a component ref, which a tool's
-// schema does not have.
-func rewriteDiscriminator(v any) any {
-	d, ok := v.(map[string]any)
-	if !ok {
-		return v
-	}
-	out := maps.Clone(d)
-	if mapping, ok := d["mapping"].(map[string]any); ok {
-		local := make(map[string]any, len(mapping))
-		for name, target := range mapping {
-			if s, ok := target.(string); ok {
-				target = localRef(s)
-			}
-			local[name] = target
-		}
-		out["mapping"] = local
-	}
-	return out
 }
 
 // collectDefs returns the component schemas transitively referenced by the tool's

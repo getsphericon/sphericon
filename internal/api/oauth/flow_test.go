@@ -109,6 +109,7 @@ func TestConsentRequiresASession(t *testing.T) {
 
 func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 	env := testhelper.Setup(t)
+	issuer := appURL(t)
 	approved := approval("", false)
 	// test writes: the denial is the operation under test: the redirect with access_denied is asserted
 	denial, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthDenialsCreate(t.Context(), &siteapi.SiteOAuthDenialInput{
@@ -119,6 +120,7 @@ func TestDenyingConsentSendsAccessDeniedBack(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, "access_denied", back.Query().Get("error"))
+	assert.Equal(t, issuer, back.Query().Get("iss"))
 	assert.Equal(t, "xyz", back.Query().Get("state"))
 	assert.Empty(t, back.Query().Get("code"))
 }
@@ -146,8 +148,10 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 
 func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	env := testhelper.Setup(t)
+	issuer := appURL(t)
 	back := consent(t, env, approval("contacts:read segments:read", false))
 	require.Equal(t, "xyz", back.Query().Get("state"))
+	assert.Equal(t, issuer, back.Query().Get("iss"), "the client checks that the issuer it asked answered (RFC 9207)")
 
 	rec := exchange(t, env, tokenForm(back.Query().Get("code")))
 
@@ -402,7 +406,7 @@ func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
 			if err != nil {
 				return nil, err
 			}
-			return &auth.AuthorizationResult{Code: back.Query().Get("code"), State: back.Query().Get("state")}, nil
+			return &auth.AuthorizationResult{Code: back.Query().Get("code"), State: back.Query().Get("state"), Iss: back.Query().Get("iss")}, nil
 		},
 	})
 	require.NoError(t, err)

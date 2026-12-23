@@ -66,8 +66,8 @@ func TestMCPShippedPromptsAreListedAndRetrievable(t *testing.T) {
 // agent authors, a human reviews and sends.
 func TestMCPPromptsOnlyReferenceAuthoringTools(t *testing.T) {
 	env := testhelper.Setup(t)
-	// mcp:send lists the whole generated surface, send-class tools included.
-	surface := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMcpSend)))
+	// Every scope lists the whole generated surface, send-class tools included.
+	surface := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.Scopes...)))
 	for _, name := range sendTools {
 		require.Contains(t, surface, name)
 	}

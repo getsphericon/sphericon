@@ -33,6 +33,7 @@ func errorOf(t *testing.T, rec *httptest.ResponseRecorder) string {
 
 func TestAuthorizeRefusesOtherResponseTypesBackToTheClient(t *testing.T) {
 	env := testhelper.Setup(t)
+	issuer := appURL(t)
 
 	rec := authorize(t, env, authorizeQuery(url.Values{"response_type": {"token"}}))
 
@@ -43,6 +44,7 @@ func TestAuthorizeRefusesOtherResponseTypesBackToTheClient(t *testing.T) {
 	assert.Equal(t, "invalid_request", loc.Query().Get("error"))
 	assert.Equal(t, "response_type must be code", loc.Query().Get("error_description"))
 	assert.Equal(t, "xyz", loc.Query().Get("state"))
+	assert.Equal(t, issuer, loc.Query().Get("iss"))
 	assert.Empty(t, loc.Query().Get("code"))
 }
 
@@ -123,7 +125,7 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 func TestStorageFailureIsAServerError(t *testing.T) {
 	mux := http.NewServeMux()
 	closed := testhelper.ClosedClient(t)
-	clients := oauthclients.New(closed, oauthclients.NewFetcher(webhook.Allowlist{}), nil, time.Now)
+	clients := oauthclients.New(closed, oauthclients.NewFetcher(webhook.Allowlist{}), nil, "https://app.test", time.Now)
 	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), nil, clients, nil, "", time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()
