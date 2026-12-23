@@ -11,9 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
 
-// Move takes the delivery from the state it was read in to next. What settles it drops its body and the digests of
-// whom it names (ADR 0337).
-func (m *Module) Move(ctx context.Context, s *ent.Scoped, delivery *ent.StoreOrderEvent, next storeorderprocessing.State) error {
+// SettleIn ends a waiting delivery with the outcome of its processing: applied, ignored, a Conflict, or invalid for
+// one that cannot be processed. What settles drops its body and the digests of whom it names (ADR 0337).
+func (m *Module) SettleIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOrderEvent, outcome storeorderprocessing.State) error {
+	return m.move(ctx, ts, delivery, outcome)
+}
+
+// move takes the delivery from the state it was read in to next.
+func (m *Module) move(ctx context.Context, s *ent.Scoped, delivery *ent.StoreOrderEvent, next storeorderprocessing.State) error {
 	return orderEventMachine(delivery.ProcessingState, lifecycle.Storage[storeorderprocessing.State]{
 		Write: func(ctx context.Context, from, to storeorderprocessing.State) (bool, error) {
 			update := s.StoreOrderEvent().Update().Where(storeorderevent.ID(delivery.ID), storeorderevent.ProcessingStateEQ(from)).

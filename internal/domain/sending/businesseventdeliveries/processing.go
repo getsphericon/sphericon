@@ -24,6 +24,8 @@ var _ = db.Declare(
 // Arrival is a verified delivery to keep.
 type Arrival struct {
 	ConnectionID int64
+	// Paused says the Connection is paused, so the delivery waits for its resume.
+	Paused bool
 	// Key identifies the delivery (Key), so a repeated one is kept once.
 	Key string
 	// Body is the normalized delivery, and Named its operations as the adapter read them.
@@ -34,8 +36,8 @@ type Arrival struct {
 }
 
 // KeepIn keeps a delivery that arrived, waiting, and queues it unless its Connection is paused. One already kept
-// changes nothing. The caller holds the Workspace lock and has checked the Connection.
-func KeepIn(ctx context.Context, l *ent.WorkspaceLocked, q events.Enqueuer, arrival Arrival, paused bool) error {
+// changes nothing. Under the Workspace lock, a pause or a resume of the Connection comes wholly before it or after.
+func (m *Module) KeepIn(ctx context.Context, l *ent.WorkspaceLocked, arrival Arrival) error {
 	ts := l.Scope()
 	create := ts.StoreOrderEvent().Create().SetConnectionID(arrival.ConnectionID).SetDeliveryKey(arrival.Key).
 		SetNormalizedDelivery(arrival.Body).SetOperations(arrival.Operations).SetProcessingState(storeorderprocessing.Pending)
@@ -45,21 +47,21 @@ func KeepIn(ctx context.Context, l *ent.WorkspaceLocked, q events.Enqueuer, arri
 	id, err := create.OnConflictColumns(storeorderevent.FieldWorkspaceID, storeorderevent.FieldConnectionID, storeorderevent.FieldDeliveryKey).
 		DoNothing().ID(ctx)
 	inserted, err := db.Inserted(err)
-	if err != nil || !inserted || paused {
+	if err != nil || !inserted || arrival.Paused {
 		return err
 	}
-	return q.Enqueue(ctx, ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: id}, nil)
+	return m.bus.EnqueueIn(ctx, l, ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: id}, nil)
 }
 
 // Pending reads a delivery that waits, nil when it waits no more.
-func Pending(ctx context.Context, s *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
+func (m *Module) Pending(ctx context.Context, s *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
 	return onePending(ctx, s.StoreOrderEvent().Query(), id)
 }
 
-// HoldPending is Pending holding the delivery to the end of the transaction, for one
+// HoldPendingIn is Pending holding the delivery to the end of the transaction, for one
 // that changes it. The delivery is locked before any Contact, here as in an Erasure
 // (businesseventdeliveriesunchecked.Module.Hold), so the two take turns and never wait in a cycle.
-func HoldPending(ctx context.Context, ts *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
+func (m *Module) HoldPendingIn(ctx context.Context, ts *ent.Scoped, id int64) (*ent.StoreOrderEvent, error) {
 	return onePending(ctx, ts.StoreOrderEvent().Query().ForUpdate(), id)
 }
 
@@ -73,7 +75,7 @@ func onePending(ctx context.Context, query *ent.StoreOrderEventQuery, id int64) 
 
 // SaveProgressIn stores where the operations of the delivery stand, with the Contact its last Identify was recorded
 // as, 0 for none, in the transaction that recorded them.
-func SaveProgressIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOrderEvent, identified int64) error {
+func (m *Module) SaveProgressIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOrderEvent, identified int64) error {
 	update := ts.StoreOrderEvent().UpdateOneID(delivery.ID).SetOperations(delivery.Operations)
 	if identified == 0 {
 		update.ClearIdentifiedContact()
@@ -92,7 +94,7 @@ type Resolution struct {
 }
 
 // SaveResolutionIn stores what the reference the delivery kept resolved to, before any operation of it is attempted.
-func SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOrderEvent, resolution Resolution) error {
+func (m *Module) SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOrderEvent, resolution Resolution) error {
 	update := ts.StoreOrderEvent().UpdateOneID(delivery.ID).SetOperations(resolution.Operations)
 	if resolution.Body != nil {
 		update.SetNormalizedDelivery(resolution.Body)
@@ -109,7 +111,7 @@ func SaveResolutionIn(ctx context.Context, ts *ent.Scoped, delivery *ent.StoreOr
 func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, eventID int64, attemptedPosition int) error {
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		event, err := HoldPending(ctx, ts, eventID)
+		event, err := m.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {
 			return err
 		}
@@ -125,6 +127,6 @@ func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, eventID int64, a
 				return err
 			}
 		}
-		return m.Move(ctx, ts, event, storeorderprocessing.Failed)
+		return m.move(ctx, ts, event, storeorderprocessing.Failed)
 	})
 }

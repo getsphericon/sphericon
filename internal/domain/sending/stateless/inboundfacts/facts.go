@@ -25,8 +25,8 @@ const (
 	MaxFacts = 100
 )
 
-// The ways a request is refused. A caller answers 4xx for the first and the third: the request is
-// the provider's to fix, a retry would not change it. ErrUnavailable and ErrUnreadable are ours:
+// The ways a request is refused. A caller answers 4xx for ErrUnauthentic, ErrMalformed and ErrNoHook: the
+// request is the provider's to fix, a retry would not change it. ErrUnavailable and ErrUnreadable are ours:
 // 5xx.
 var (
 	// ErrUnauthentic: the request did not come from the provider for this Integration.

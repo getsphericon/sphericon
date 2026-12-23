@@ -1249,6 +1249,7 @@ var sendingPackage = do.Package(
 			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), AppURL: do.MustInvoke[*config.Config](i).AppURL,
 			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i), People: do.MustInvoke[*contacts.Intake](i),
 			Recording: do.MustInvoke[*eventrecording.Module](i), Stops: do.MustInvoke[*channelstop.Module](i),
+			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i),
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Module, error) {

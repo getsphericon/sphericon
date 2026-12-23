@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 )
@@ -30,13 +29,13 @@ func (ProcessStoreOrderArgs) InsertOpts() river.InsertOpts {
 
 // QueueWaitingIn queues the deliveries a paused Connection kept, in order of receipt, in the transaction that
 // resumes it.
-func QueueWaitingIn(ctx context.Context, s *ent.Scoped, q events.Enqueuer, id int64) error {
+func (m *Module) QueueWaitingIn(ctx context.Context, s *ent.Scoped, id int64) error {
 	ids, err := waiting(s, id).Order(ent.Asc(storeorderevent.FieldID)).IDs(ctx)
 	if err != nil {
 		return err
 	}
 	for _, eventID := range ids {
-		if err := q.Enqueue(ctx, ProcessStoreOrderArgs{WorkspaceID: s.WorkspaceID(), EventID: eventID}, nil); err != nil {
+		if err := m.bus.EnqueueIn(ctx, s, ProcessStoreOrderArgs{WorkspaceID: s.WorkspaceID(), EventID: eventID}, nil); err != nil {
 			return err
 		}
 	}
@@ -44,7 +43,7 @@ func QueueWaitingIn(ctx context.Context, s *ent.Scoped, q events.Enqueuer, id in
 }
 
 // CountWaiting counts the deliveries a paused Connection keeps for its resume.
-func CountWaiting(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
+func (m *Module) CountWaiting(ctx context.Context, s *ent.Scoped, id int64) (int, error) {
 	return waiting(s, id).Count(ctx)
 }
 
@@ -56,7 +55,7 @@ func waiting(s *ent.Scoped, id int64) *ent.StoreOrderEventQuery {
 
 // Unsettled are the Connections of ids that need a Member: a delivery of theirs failed, or is a Conflict nobody
 // acknowledged.
-func Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+func (m *Module) Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
 	var unsettled []int64
 	err := s.StoreOrderEvent().Query().Where(
 		storeorderevent.ConnectionIDIn(ids...),
@@ -70,7 +69,7 @@ func Unsettled(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error)
 
 // LastReceived reads when each Connection's newest delivery arrived, by the index over its keys, never aggregating the
 // store's history (ADR 0324): a store has few Connections, and each costs one row.
-func LastReceived(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
+func (m *Module) LastReceived(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
 	latest := make(map[int64]*time.Time, len(ids))
 	for _, id := range ids {
 		row, err := s.StoreOrderEvent().Query().Where(storeorderevent.ConnectionID(id)).

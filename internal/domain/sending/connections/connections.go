@@ -63,6 +63,8 @@ type Module struct {
 	people    *contacts.Intake
 	recording *eventrecording.Module
 	stops     *channelstop.Module
+	// deliveries are what the Connections receive, which a pause keeps waiting.
+	deliveries *businesseventdeliveries.Module
 }
 
 // Deps is what the module is built over. Limits counts the sends through an account; People, Recording
@@ -78,12 +80,15 @@ type Deps struct {
 	People    *contacts.Intake
 	Recording *eventrecording.Module
 	Stops     *channelstop.Module
+	// Deliveries are the kept deliveries of Business events, which a resume queues.
+	Deliveries *businesseventdeliveries.Module
 }
 
 func New(deps Deps) *Module {
 	return &Module{
 		appURL: deps.AppURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
 		executor: deps.Executor, limits: deps.Limits, people: deps.People, recording: deps.Recording, stops: deps.Stops,
+		deliveries: deps.Deliveries,
 	}
 }
 
@@ -224,7 +229,7 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	}
 	var waiting int
 	if row.Paused {
-		if waiting, err = businesseventdeliveries.CountWaiting(ctx, s, id); err != nil {
+		if waiting, err = m.deliveries.CountWaiting(ctx, s, id); err != nil {
 			return Details{}, err
 		}
 	}
@@ -494,7 +499,7 @@ func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 
 func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	var row *ent.Connection
-	err := m.bus.WithinWorkspaceLockEnqueueTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher, q events.Enqueuer) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -511,7 +516,7 @@ func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 			return err
 		}
 		if !paused {
-			if err := businesseventdeliveries.QueueWaitingIn(ctx, l.Scope(), q, id); err != nil {
+			if err := m.deliveries.QueueWaitingIn(ctx, l.Scope(), id); err != nil {
 				return err
 			}
 		}

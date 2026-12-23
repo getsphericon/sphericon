@@ -60,13 +60,13 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 	position = -1
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		event, err := businesseventdeliveries.HoldPending(ctx, ts, eventID)
+		event, err := m.deliveries.HoldPendingIn(ctx, ts, eventID)
 		if err != nil || event == nil {
 			return err
 		}
 		row, err := m.connections.BusinessEventConnection(ctx, ts, event.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Invalid)
 		}
 		if err != nil || row.Paused {
 			// A paused delivery stays waiting: resuming the Connection queues it again.
@@ -74,7 +74,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		}
 		var delivery v1.BusinessEvents
 		if proto.Unmarshal(event.NormalizedDelivery, &delivery) != nil || len(delivery.GetOperations()) != len(event.Operations) {
-			return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Invalid)
 		}
 		if delivery.GetNotificationReference() != nil {
 			return errUnresolvedNotification
@@ -86,7 +86,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 				return err
 			}
 			event.Operations[position].Outcome = outcome
-			if err := businesseventdeliveries.SaveProgressIn(ctx, ts, event, identified); err != nil {
+			if err := m.deliveries.SaveProgressIn(ctx, ts, event, identified); err != nil {
 				return err
 			}
 			more = storeorderprocessing.Next(event.Operations) >= 0
@@ -94,7 +94,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		if more {
 			return nil
 		}
-		return m.deliveries.Move(ctx, ts, event, storeorderprocessing.Outcome(event.Operations))
+		return m.deliveries.SettleIn(ctx, ts, event, storeorderprocessing.Outcome(event.Operations))
 	})
 	return more, position, err
 }

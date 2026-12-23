@@ -167,7 +167,7 @@ func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.B
 	}
 	key := businesseventdeliveries.Key(receivingKey, delivery, body, hasOrder, allowOrder)
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	return m.bus.WithinWorkspaceLockEnqueueTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher, q events.Enqueuer) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
 		query := ts.Connection().Query().Where(connection.ID(row.ID), connection.HasWorkspaceWith(workspaces.Live()))
 		if row.ReceptionVerificationEncrypted == "" {
@@ -200,9 +200,9 @@ func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.B
 			}
 		}
 		// A paused Connection acknowledges a verified delivery and keeps it waiting. Resuming queues it.
-		return businesseventdeliveries.KeepIn(ctx, l, q, businesseventdeliveries.Arrival{
-			ConnectionID: row.ID, Key: key, Body: body, Named: operations, Operations: businessOperations(operations, allowOrder),
-		}, current.Paused)
+		return m.deliveries.KeepIn(ctx, l, businesseventdeliveries.Arrival{
+			ConnectionID: row.ID, Paused: current.Paused, Key: key, Body: body, Named: operations, Operations: businessOperations(operations, allowOrder),
+		})
 	})
 }
 

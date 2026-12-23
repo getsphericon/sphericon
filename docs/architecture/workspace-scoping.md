@@ -261,8 +261,9 @@ transaction before a scope exists: `OfUserIn` (`contacts.InternalContacts`, `mem
 `ClaimCodeIn` (`oauthclients`). A module whose rows are looked up by a secret, a key or an id before
 a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`, `idempotencykeys`,
 `holds`, `providerlimit`, `mailboxproviders`, `sendingdomains`,
-`trackingdomains`, `businesseventdeliveries`, `businesseventintake`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
-over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
+`trackingdomains`, `businesseventintake`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
+over an `*ent.Unscoped` through its constructor; `businesseventdeliveries` holds one for the pruning of settled
+deliveries across Workspaces. `connections.Withdrawal` reads affected
 Connections across Workspaces for the operator’s withdrawal preview.
 `integrations.Module.ReviewSettings` judges and rewrites the stored settings of every Connection and its
 senders, one Connection at a time within its Workspace's scope, over the rows

@@ -917,7 +917,7 @@ rules:
   api-tracking:
     because: the tracked links record an open or a click through the Outbound message's engagement and an opt-out through its use case (ADR 0111); the host gate's Workspace comes from the shared auth package, never from the wiring
   api-hooks:
-    because: the Ingest hook hands each callback to the Callback interpretation, which finds the Integration and scopes to its Workspace (ADR 0111)
+    because: the Ingest hook hands an Integration's callback to the Callback interpretation and a Connection's to the intake of Business events, each of which finds its row and scopes to its Workspace (ADR 0111)
   api-sources:
     because: the Event sources' intake authenticates a Key through the shared auth handlers and hands the request to the Event source intake, an operation of the contacts module `eventsourceintake` (ADR 0236)
   api-tlsask:

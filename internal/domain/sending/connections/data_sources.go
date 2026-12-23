@@ -12,7 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
-	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -56,11 +55,11 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 		return nil, err
 	}
 	connectionIDs := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
-	deliveries, err := businesseventdeliveries.LastReceived(ctx, s, connectionIDs)
+	deliveries, err := m.deliveries.LastReceived(ctx, s, connectionIDs)
 	if err != nil {
 		return nil, err
 	}
-	unsettled, err := businesseventdeliveries.Unsettled(ctx, s, connectionIDs)
+	unsettled, err := m.deliveries.Unsettled(ctx, s, connectionIDs)
 	if err != nil {
 		return nil, err
 	}

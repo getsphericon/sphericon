@@ -50,7 +50,7 @@ func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretatio
 // interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
 //
 // The refusals come back as the Inbound adapters' own (inboundfacts.ErrUnauthentic, ErrUnavailable,
-// ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
+// ErrMalformed, ErrUnreadable, ErrNoHook), beside ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
 func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answer, error) {
 	receivedAt := m.now()

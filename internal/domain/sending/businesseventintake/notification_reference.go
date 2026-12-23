@@ -23,7 +23,7 @@ var errUnresolvedNotification = errors.New("notification needs an account read")
 // stores its whole ordered result before any operation is attempted. Later retries continue from
 // those exact facts even if the provider object has since changed.
 func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
-	event, err := businesseventdeliveries.Pending(ctx, s, id)
+	event, err := m.deliveries.Pending(ctx, s, id)
 	if err != nil || event == nil {
 		return false, err
 	}
@@ -70,13 +70,13 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 	ready := false
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
-		current, err := businesseventdeliveries.HoldPending(ctx, ts, id)
+		current, err := m.deliveries.HoldPendingIn(ctx, ts, id)
 		if err != nil || current == nil {
 			return err
 		}
 		row, err := m.connections.BusinessEventConnection(ctx, ts, current.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return m.deliveries.Move(ctx, ts, current, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, current, storeorderprocessing.Invalid)
 		}
 		if err != nil || row.Paused {
 			return err
@@ -86,11 +86,11 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 			return nil
 		}
 		resolution := businesseventdeliveries.Resolution{Body: body, Named: items, Operations: operations}
-		if err := businesseventdeliveries.SaveResolutionIn(ctx, ts, current, resolution); err != nil || body != nil {
+		if err := m.deliveries.SaveResolutionIn(ctx, ts, current, resolution); err != nil || body != nil {
 			return err
 		}
 		ready = false
-		return m.deliveries.Move(ctx, ts, current, storeorderprocessing.Ignored)
+		return m.deliveries.SettleIn(ctx, ts, current, storeorderprocessing.Ignored)
 	})
 	return ready, err
 }

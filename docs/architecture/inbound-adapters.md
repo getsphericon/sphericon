@@ -11,8 +11,8 @@ are the words to use.
   through the provider executor and reads the reply into facts by the Channel of the Integration
   (`emailcallback`, `smscallback` and `handler/telegram.go`). `inboundfacts` holds the closed set of
   three facts (`DeliveryNotice`, `InboundMessage`, `ReachabilityChange`), their limits and
-  `Normalize*` validation, the `Builder` the readers return the facts through and the four typed
-  errors (`ErrUnauthentic` 403, `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500). An
+  `Normalize*` validation, the `Builder` the readers return the facts through, the `Callback` a hook hands over and the five typed
+  errors (`ErrNoHook` 404, `ErrUnauthentic` 403, `ErrUnavailable` 502, `ErrMalformed` 400, `ErrUnreadable` 500). An
   adapter verifies before it parses and reads no meaning into a fact; what a Delivery notice means is
   `internal/domain/sending/stateless/deliverynotice`.
 - **The app knows no adapter.** An Inbound adapter is one of the `inbound_adapters` of its

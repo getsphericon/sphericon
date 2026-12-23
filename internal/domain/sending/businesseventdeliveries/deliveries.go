@@ -87,7 +87,7 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 				return err
 			}
 		}
-		if err := m.Move(ctx, ts, delivery, storeorderprocessing.Pending); err != nil {
+		if err := m.move(ctx, ts, delivery, storeorderprocessing.Pending); err != nil {
 			return err
 		}
 		if err := q.Enqueue(ctx, ProcessStoreOrderArgs{WorkspaceID: ts.WorkspaceID(), EventID: delivery.ID}, nil); err != nil {
@@ -119,7 +119,7 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 		if err := ts.StoreOrderEvent().UpdateOneID(eventID).SetOperations(event.Operations).Exec(ctx); err != nil {
 			return err
 		}
-		if err := m.Move(ctx, ts, event, storeorderprocessing.Discarded); err != nil {
+		if err := m.move(ctx, ts, event, storeorderprocessing.Discarded); err != nil {
 			return err
 		}
 		return m.auditSettled(ctx, pub, ts, account, eventID, events.ActionConnectionOrderEventDiscard)
