@@ -99,9 +99,9 @@ function variableName(value: object): string | null {
   return typeof name === 'string' ? name : null
 }
 
-// refsInCondition are what a Condition (complete or still being typed) tests a property of, at any
-// depth: an awaited Event or an HTTP step's response. Each such test holds its source
-// `{ kind: 'awaited' | 'http', name }`, at whatever depth of the draft.
+// refsInCondition are what a Condition (complete or still being typed) tests a property of, or a
+// Set field's source copies one from, at any depth: an awaited Event or an HTTP step's response.
+// Each holds its source `{ kind: 'awaited' | 'http', name }`, at whatever depth of the draft.
 function refsInCondition(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value.flatMap((item) => refsInCondition(item))
@@ -115,14 +115,6 @@ function refsInCondition(value: unknown): string[] {
     return [`${kind}.${name}`]
   }
   return Object.values(value).flatMap((item) => refsInCondition(item))
-}
-
-// A Set field copying a property of an awaited Event or an HTTP step's response reads it.
-function setFieldRefs({
-  write,
-  source,
-}: Extract<FlowStep, { kind: 'set_field' }>['draft']): string[] {
-  return write === 'property' && source.kind !== 'trigger' ? [`${source.kind}.${source.name}`] : []
 }
 
 // refsUsed are what a Step reads of what earlier Steps kept: in the content a send or HTTP step
@@ -151,7 +143,7 @@ function refsUsed(step: FlowStep): string[] {
       names = refsInText(step.draft.text)
       break
     case 'set_field':
-      names = setFieldRefs(step.draft)
+      names = step.draft.write === 'property' ? refsInCondition(step.draft.source) : []
       break
     case 'wait':
     case 'wait_until':
