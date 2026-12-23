@@ -82,3 +82,43 @@ func TestTheEdgeMeasuresARefusalUnderTheInstancesAddressAndSkipsTheProbes(t *tes
 	require.NotEmpty(t, ports)
 	assert.NotContains(t, ports, "8443")
 }
+
+// No span of a request holds a credential of its path or its query: not the edge's, not the one of
+// the operation below it (ADR 0204).
+func TestSpansHoldNoCredentialOfTheRequestURL(t *testing.T) {
+	spans := testhelper.RecordSpans(t)
+	env := testhelper.Setup(t)
+	for _, target := range []string{
+		paths.Hooks + "secret-credential",
+		paths.LinkUnsubscribe + "secret-credential",
+		paths.Site + "/join-links/secret-credential",
+		"/preferences?token=secret-credential",
+	} {
+		env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, target, nil))
+	}
+
+	recorded := spans.Ended()
+
+	attrs := lo.FlatMap(recorded, func(span sdktrace.ReadOnlySpan, _ int) []attribute.KeyValue {
+		events := lo.FlatMap(span.Events(), func(event sdktrace.Event, _ int) []attribute.KeyValue { return event.Attributes })
+		return append(events, span.Attributes()...)
+	})
+	values := lo.Map(attrs, func(attr attribute.KeyValue, _ int) string { return string(attr.Key) + "=" + attr.Value.String() })
+	named := lo.FlatMap(recorded, func(span sdktrace.ReadOnlySpan, _ int) []string {
+		return []string{span.Name(), span.Status().Description}
+	})
+	leaked := lo.Filter(append(values, named...), func(value string, _ int) bool {
+		return strings.Contains(value, "secret-credential")
+	})
+	assert.Empty(t, leaked)
+	recordedPaths := lo.FilterMap(attrs, func(attr attribute.KeyValue, _ int) (string, bool) {
+		return attr.Value.AsString(), attr.Key == "url.path"
+	})
+	assert.ElementsMatch(t, []string{
+		paths.Hooks + "{redacted}",
+		paths.LinkUnsubscribe + "{redacted}",
+		paths.Site + "/join-links/{redacted}",
+		"/preferences",
+	}, recordedPaths)
+	assert.Contains(t, values, "url.query={redacted}")
+}

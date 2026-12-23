@@ -39,6 +39,8 @@ Those were in the access log and nowhere in metrics or traces.
   caller's trace context instead of continuing it, so a client on the internet neither joins our
   traces nor decides their sampling. The internal listener (ADR 0026) continues its caller's trace.
   ogen extracts no trace context of its own.
+- **The edge's span holds no credential of the URL**, as the access log holds none: `url.path` is
+  `logging.RedactedPath`'s, and a query is recorded as `{redacted}`.
 - **The probes are not measured**, as they are not logged.
 
 ## Considered options
