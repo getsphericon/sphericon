@@ -28,7 +28,7 @@ func TestRefreshSendQuotasWorkerFansOutOneJobPerSESConnection(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, ses)
 
-	require.NoError(t, jobs.NewRefreshSendQuotasWorker(e.Unscoped, testhelper.Module[*connections.Module](e.TestEnv)).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
+	require.NoError(t, jobs.NewPeriodicWorker[jobs.RefreshSendQuotasArgs](jobs.Deps{Unscoped: e.Unscoped, Connections: testhelper.Module[*connections.Module](e.TestEnv)}).Work(e.workCtx(), job(jobs.RefreshSendQuotasArgs{})))
 
 	refreshes := queuedArgs[integrations.RefreshQuotaArgs](t, e.TestEnv, "connection_quota_refresh")
 	refreshed := lo.Map(refreshes, func(args integrations.RefreshQuotaArgs, _ int) int64 { return args.ConnectionID })

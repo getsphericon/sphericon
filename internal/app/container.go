@@ -570,7 +570,6 @@ var infraPackage = do.Package(
 		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
 			Unscoped:              do.MustInvoke[*ent.Unscoped](i),
-			Outbound:              do.MustInvoke[*outboundmessages.Module](i),
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 			BroadcastDelivery:     do.MustInvoke[*broadcasts.Delivery](i),
 			ConfirmationRequests:  do.MustInvoke[*confirmationrequests.Module](i),

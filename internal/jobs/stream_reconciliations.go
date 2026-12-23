@@ -75,7 +75,8 @@ type QueueStreamReconciliationWorker struct {
 }
 
 func (*QueueStreamReconciliationWorker) Work(ctx context.Context, job *river.Job[QueueStreamReconciliationArgs]) error {
-	return jobextension.QueueEach(ctx, []QueueStreamReconciliationArgs{job.Args}, func(args QueueStreamReconciliationArgs) river.JobArgs {
-		return connections.StreamReadArgs{WorkspaceID: args.WorkspaceID, ConnectionID: args.ConnectionID, StreamID: args.StreamID}
-	})
+	_, err := river.ClientFromContext[*sql.Tx](ctx).Insert(ctx, connections.StreamReadArgs{
+		WorkspaceID: job.Args.WorkspaceID, ConnectionID: job.Args.ConnectionID, StreamID: job.Args.StreamID,
+	}, nil)
+	return err
 }

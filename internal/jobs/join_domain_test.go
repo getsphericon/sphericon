@@ -125,7 +125,7 @@ func TestVerifyJoinDomainWorkerSurvivesAFailingMail(t *testing.T) {
 func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	e := newRiverEnv(t)
 
-	err := jobs.NewRecheckJoinDomainsWorker(joinModule(e.TestEnv, dnstest.NewZone(t))).
+	err := jobs.NewPeriodicWorker[jobs.RecheckJoinDomainsArgs](jobs.Deps{JoinDomains: joinModule(e.TestEnv, dnstest.NewZone(t))}).
 		Work(e.workCtx(), job(jobs.RecheckJoinDomainsArgs{}))
 
 	require.NoError(t, err)

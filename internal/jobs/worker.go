@@ -44,7 +44,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -92,7 +91,6 @@ type Deps struct {
 	// Unscoped is the access across Workspaces the wiring builds once: the workers that load a row
 	// naming a Workspace and the instance-wide prunes take it (ADR 0242).
 	Unscoped *ent.Unscoped
-	Outbound *outboundmessages.Module
 	// Broadcasts records an unsubscribe on the Broadcast that sent the message, and
 	// BroadcastDelivery plans and sends a Broadcast, its sends scheduled as RecipientJobs.
 	Broadcasts        *broadcasts.Module
@@ -429,64 +427,64 @@ func corePeriodic(deps Deps) []periodic {
 		// settings, and a send holds an account it cannot open without it.
 		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
 		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
-		scheduled[SweepStreamImportsArgs](every(time.Minute), NewSweepStreamImportsWorker(unscoped, deps.Connections)),
+		scheduled(every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record
 		// that disappears flips the domain back to unverified (ADR 0010).
-		scheduled[RecheckSendingDomainsArgs](every(15*time.Minute), NewRecheckSendingDomainsWorker(deps.SendingDomainRechecks)),
-		scheduled[RecheckJoinDomainsArgs](every(15*time.Minute), NewRecheckJoinDomainsWorker(deps.JoinDomains)),
+		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckSendingDomainsArgs](deps)),
+		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckJoinDomainsArgs](deps)),
 		// Tracking domains are re-checked on their own cadence (ADR 0038, ADR 0071).
-		scheduled[RecheckTrackingDomainsArgs](every(15*time.Minute), NewRecheckTrackingDomainsWorker(deps.TrackingDomains)),
+		scheduled(every(15*time.Minute), NewPeriodicWorker[RecheckTrackingDomainsArgs](deps)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
-		scheduled[DateTickArgs](every(time.Minute), NewDateTickWorker(unscoped, deps.Automations)),
-		scheduled[AttentionTickArgs](every(5*time.Minute), NewAttentionTickWorker(unscoped, deps.Endpoints)),
+		scheduled(every(time.Minute), NewPeriodicWorker[DateTickArgs](deps)),
+		scheduled(every(5*time.Minute), NewPeriodicWorker[AttentionTickArgs](deps)),
 		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
 		// episode (ADR 0273).
-		scheduled[DeliverabilityWarningArgs](every(deliverabilitywarning.Interval), NewDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
+		scheduled(every(deliverabilitywarning.Interval), NewPeriodicWorker[DeliverabilityWarningArgs](deps)),
 		// Refresh provider quotas hourly (ADR 0023). A restart must neither contact
 		// providers nor postpone the next refresh by another hour.
-		scheduled[RefreshSendQuotasArgs](cronUTC("0 * * * *"), NewRefreshSendQuotasWorker(unscoped, deps.Connections)),
+		scheduled(cronUTC("0 * * * *"), NewPeriodicWorker[RefreshSendQuotasArgs](deps)),
 		// Drop failed-attempt rows past their window (ADR 0025).
-		scheduled(every(time.Hour), NewPruneWorker[PurgeAuthAttemptsArgs](deps)),
+		scheduled(every(time.Hour), NewPeriodicWorker[PurgeAuthAttemptsArgs](deps)),
 		// Remind Users a day before their Two-factor grace ends (ADR 0020).
-		scheduled[RemindSecondFactorArgs](every(secondFactorReminderInterval), NewRemindSecondFactorWorker(deps.SecondFactor, unscoped)),
+		scheduled(every(secondFactorReminderInterval), NewPeriodicWorker[RemindSecondFactorArgs](deps)),
 		// Refresh the iCloud Private Relay egress ranges machine detection reads (ADR 0053).
 		scheduled[RefreshPrivateRelayArgs](every(privateRelayRefreshInterval), NewRefreshPrivateRelayWorker(deps.Machine)),
 		// Look up the Mailbox providers of the recipient domains new delivery Events name and of
 		// those due a refresh (ADR 0185); no record is ever deleted (ADR 0215).
 		scheduled[LookUpRecipientDomainsArgs](every(recipientDomainsLookupInterval), NewLookUpRecipientDomainsWorker(deps.MailboxProviders)),
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneReceiptsArgs](deps)),
-		scheduled(dailyUTC(3), NewPruneWorker[PruneSyncRunsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneReceiptsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneSyncRunsArgs](deps)),
 		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneStoreOrderEventsArgs](deps)),
-		scheduled(every(time.Minute), NewPruneWorker[PruneTrackingAttemptsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneStoreOrderEventsArgs](deps)),
+		scheduled(every(time.Minute), NewPeriodicWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the Webhook attempts past their 30 days (ADR 0345).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookAttemptsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookAttemptsArgs](deps)),
 		// Delete the Webhook deliveries past their 30 days (ADR 0345).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneWebhookDeliveriesArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneFrequencyCountsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneFrequencyCountsArgs](deps)),
 		// Delete the Analytics store's removals past their 30 days (ADR 0347).
-		scheduled(dailyUTC(3), NewPruneWorker[PruneAnalyticsRemovalsArgs](deps)),
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneAnalyticsRemovalsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
-		scheduled(every(workspaceErasureInterval), NewPruneWorker[EraseWorkspacesArgs](deps)),
+		scheduled(every(workspaceErasureInterval), NewPeriodicWorker[EraseWorkspacesArgs](deps)),
 		// Delete stale Unverified Users (ADR 0030).
-		scheduled(dailyUTC(4), NewPruneWorker[PruneUnverifiedUsersArgs](deps)),
+		scheduled(dailyUTC(4), NewPeriodicWorker[PruneUnverifiedUsersArgs](deps)),
 		// Delete Captured messages past the Test inbox's retention window (ADR 0058).
-		scheduled(dailyUTC(6), NewPruneWorker[PruneCapturedMessagesArgs](deps)),
-		scheduled(dailyUTC(6), NewPruneWorker[PruneEventSourceIdentifiesArgs](deps)),
+		scheduled(dailyUTC(6), NewPeriodicWorker[PruneCapturedMessagesArgs](deps)),
+		scheduled(dailyUTC(6), NewPeriodicWorker[PruneEventSourceIdentifiesArgs](deps)),
 		// Delete the Idempotency-Keys past their 24 hours (ADR 0222).
-		scheduled(dailyUTC(5), NewPruneWorker[PruneIdempotencyKeysArgs](deps)),
+		scheduled(dailyUTC(5), NewPeriodicWorker[PruneIdempotencyKeysArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).
-		scheduled(dailyUTC(5), NewPruneWorker[PrunePasskeyChallengesArgs](deps)),
+		scheduled(dailyUTC(5), NewPeriodicWorker[PrunePasskeyChallengesArgs](deps)),
 		// Delete the lapsed and used Start tokens (ADR 0076).
-		scheduled(dailyUTC(4), NewPruneWorker[PruneStartTokensArgs](deps)),
+		scheduled(dailyUTC(4), NewPeriodicWorker[PruneStartTokensArgs](deps)),
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).
 		scheduled[SweepContactImportsArgs](every(time.Hour), NewSweepContactImportsWorker(deps.ContactImports, unscoped)),
-		scheduled[RecoverSegmentErasuresArgs](every(time.Hour), NewRecoverSegmentErasuresWorker(unscoped, deps.Segments)),
+		scheduled(every(time.Hour), NewPeriodicWorker[RecoverSegmentErasuresArgs](deps)),
 		// Delete the expired pending sign-ups of the Sign-in providers hourly (ADR 0062).
-		scheduled(every(pendingSignupsInterval), NewPruneWorker[PrunePendingSignupsArgs](deps)),
+		scheduled(every(pendingSignupsInterval), NewPeriodicWorker[PrunePendingSignupsArgs](deps)),
 	}
 }
 

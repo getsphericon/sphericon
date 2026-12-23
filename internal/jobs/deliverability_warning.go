@@ -16,21 +16,10 @@ type DeliverabilityWarningArgs struct{}
 
 func (DeliverabilityWarningArgs) Kind() string { return "deliverability_warning" }
 
-// DeliverabilityWarningWorker fans the tick out into one WorkspaceDeliverabilityWarning job per
-// Workspace the warning has to look at (ADR 0144).
-type DeliverabilityWarningWorker struct {
-	river.WorkerDefaults[DeliverabilityWarningArgs]
-
-	warnings *deliverabilitywarning.UseCase
-}
-
-// NewDeliverabilityWarningWorker builds the tick over the use case.
-func NewDeliverabilityWarningWorker(warnings *deliverabilitywarning.UseCase) *DeliverabilityWarningWorker {
-	return &DeliverabilityWarningWorker{warnings: warnings}
-}
-
-func (w *DeliverabilityWarningWorker) Work(ctx context.Context, _ *river.Job[DeliverabilityWarningArgs]) error {
-	due, err := w.warnings.Due(ctx)
+// run fans the tick out into one WorkspaceDeliverabilityWarning job per Workspace the warning has
+// to look at (ADR 0144).
+func (DeliverabilityWarningArgs) run(ctx context.Context, d Deps) error {
+	due, err := d.DeliverabilityWarning.Due(ctx)
 	if err != nil {
 		return err
 	}

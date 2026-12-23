@@ -105,9 +105,8 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	require.NoError(t, err)
 	cipher := env.Cipher
 	fs := newMailbox()
-	mod := newMod(env, resolvingTo(fs.sender))
 	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
-		Ent: env.DB, Bus: env.Bus, Outbound: mod, SystemSender: env.SystemMail,
+		Ent: env.DB, Bus: env.Bus, SystemSender: env.SystemMail,
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},
 	})
@@ -471,7 +470,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 func TestRecheckSendingDomainsWorkerFansOut(t *testing.T) {
 	e := newRiverEnv(t)
 
-	require.NoError(t, jobs.NewRecheckSendingDomainsWorker(sendingdomains.NewRecheckSchedule(e.Unscoped)).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
+	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckSendingDomainsArgs](jobs.Deps{SendingDomainRechecks: sendingdomains.NewRecheckSchedule(e.Unscoped)}).Work(e.workCtx(), job(jobs.RecheckSendingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifySendingDomainArgs](t, e.TestEnv, jobs.VerifySendingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifySendingDomainArgs, _ int) int64 { return args.SendingDomainID })
@@ -504,7 +503,7 @@ func TestPurgeAuthAttemptsWorkerRemovesStaleRowsOnly(t *testing.T) {
 	e := newRiverEnv(t)
 	ctx := e.workCtx()
 
-	require.NoError(t, jobs.NewPruneWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: e.FixturesNow}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
+	require.NoError(t, jobs.NewPeriodicWorker[jobs.PurgeAuthAttemptsArgs](jobs.Deps{Ent: e.DB, Clock: e.FixturesNow}).Work(ctx, job(jobs.PurgeAuthAttemptsArgs{})))
 
 	_, err := e.DB.AuthAttempt.Get(ctx, fixtures.StaleLoginAttemptID)
 	assert.True(t, ent.IsNotFound(err), "the stale row is purged")
@@ -570,7 +569,7 @@ func TestRecheckTrackingDomainsWorkerFansOutOneJobPerVerifiedHost(t *testing.T) 
 	notDue := []int64{fixtures.TrackingDomainAcmeID, fixtures.TrackingDomainClaimID}
 
 	mod := trackingdomains.New(e.Unscoped, e.Bus, trackingdomains.Config{Now: time.Now})
-	require.NoError(t, jobs.NewRecheckTrackingDomainsWorker(mod).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
+	require.NoError(t, jobs.NewPeriodicWorker[jobs.RecheckTrackingDomainsArgs](jobs.Deps{TrackingDomains: mod}).Work(ctx, job(jobs.RecheckTrackingDomainsArgs{})))
 
 	checks := queuedArgs[jobs.VerifyTrackingDomainArgs](t, e.TestEnv, jobs.VerifyTrackingDomainArgs{}.Kind())
 	checked := lo.Map(checks, func(args jobs.VerifyTrackingDomainArgs, _ int) int64 { return args.TrackingDomainID })

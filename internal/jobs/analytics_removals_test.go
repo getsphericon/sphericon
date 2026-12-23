@@ -17,7 +17,7 @@ import (
 func TestPruneAnalyticsRemovalsDeletesTheOnesOlderThanThirtyDays(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	w := jobs.NewPruneWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{AnalyticsStore: testhelper.Module[*analyticsstore.Pruner](env), Unscoped: env.Unscoped})
+	w := jobs.NewPeriodicWorker[jobs.PruneAnalyticsRemovalsArgs](jobs.Deps{AnalyticsStore: testhelper.Module[*analyticsstore.Pruner](env), Unscoped: env.Unscoped})
 
 	require.NoError(t, w.Work(ctx, job(jobs.PruneAnalyticsRemovalsArgs{})))
 

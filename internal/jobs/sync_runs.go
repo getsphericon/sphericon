@@ -8,7 +8,7 @@ type PruneSyncRunsArgs struct{}
 
 func (PruneSyncRunsArgs) Kind() string { return "connection_sync_runs_prune" }
 
-func (PruneSyncRunsArgs) prune(ctx context.Context, d Deps) error {
+func (PruneSyncRunsArgs) run(ctx context.Context, d Deps) error {
 	deleted, err := d.Connections.PruneSyncRuns(ctx, d.Unscoped)
 	return logPruned(ctx, "finished Sync runs pruned", deleted, err)
 }
