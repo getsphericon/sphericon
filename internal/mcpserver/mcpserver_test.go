@@ -84,7 +84,7 @@ var (
 		"business_event_deliveries_get", "business_event_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
-		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
+		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "contact_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
 	}
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "confirmations_create", "contacts_create",
@@ -140,7 +140,7 @@ func TestMCPListsTheToolsTheTokenMayCall(t *testing.T) {
 	reader := listedTools(t, env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead)))
 
 	assert.ElementsMatch(t, []string{
-		"confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "destination_lookups_create",
+		"confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "destination_lookups_create", "contact_lookups_create",
 		"engagement_tracking_get", "engagement_tracking_list", "suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact",
 		"unsubscribes_get", "unsubscribes_list",
 		"me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",

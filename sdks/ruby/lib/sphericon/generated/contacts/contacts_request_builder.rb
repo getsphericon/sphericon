@@ -4,6 +4,7 @@ require "microsoft_kiota_abstractions"
 require_relative "../models/models"
 require_relative "./batch/batch_request_builder"
 require_relative "./item/with_contact_item_request_builder"
+require_relative "./lookups/lookups_request_builder"
 
 module Sphericon
   module Generated
@@ -13,6 +14,11 @@ module Sphericon
         # The batch property
         def batch
           Sphericon::Generated::Contacts::Batch::BatchRequestBuilder.new(@path_parameters, @request_adapter)
+        end
+
+        # The lookups property
+        def lookups
+          Sphericon::Generated::Contacts::Lookups::LookupsRequestBuilder.new(@path_parameters, @request_adapter)
         end
 
         # Gets an item from the Sphericon::Generated.contacts.item collection

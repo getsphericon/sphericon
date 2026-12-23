@@ -169,6 +169,10 @@ type ContactDataExportsCreateRes interface {
 	contactDataExportsCreateRes()
 }
 
+type ContactLookupsCreateRes interface {
+	contactLookupsCreateRes()
+}
+
 type ContactsBatchUpsertRes interface {
 	contactsBatchUpsertRes()
 }

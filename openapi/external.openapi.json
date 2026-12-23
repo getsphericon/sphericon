@@ -7951,6 +7951,150 @@
         }
       }
     },
+    "/contacts/lookups": {
+      "post": {
+        "operationId": "ContactLookups_create",
+        "description": "Find the contact that holds an email address, a phone number or a subject id, without reading\nthrough the list. The key travels in the body. It only reads.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupContactResult"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupContactInput"
+              }
+            }
+          }
+        },
+        "x-effect": "read",
+        "x-required-scopes": ["contacts:read"]
+      }
+    },
     "/contacts/{contactId}": {
       "get": {
         "operationId": "Contacts_get",
@@ -41725,6 +41869,11 @@
         },
         "description": "A Topic the consent read names, archived or not"
       },
+      "ContactAliasKey": {
+        "type": "string",
+        "enum": ["email", "phone", "subject_id"],
+        "description": "An alias key of a Contact: a value one Contact of the Workspace holds at most"
+      },
       "ContactAttribute": {
         "type": "string",
         "enum": [
@@ -52149,6 +52298,70 @@
         "maxLength": 35,
         "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
         "description": "A BCP 47 language tag: a language, optionally with a script and a region (`de`, `pt-BR`)"
+      },
+      "LookupContactInput": {
+        "type": "object",
+        "required": ["key", "value"],
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/ContactAliasKey",
+            "description": "Which alias key `value` is"
+          },
+          "value": {
+            "type": "string",
+            "description": "The email address in any letter case, the phone number with its country code (`+1 415 555 0100`) or the subject id"
+          }
+        },
+        "description": "The alias key that names the Contact to look up",
+        "examples": [
+          {
+            "key": "email",
+            "value": "ann@example.com"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "LookupContactResult": {
+        "type": "object",
+        "required": ["contact"],
+        "properties": {
+          "contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactResource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the Workspace holds no Contact with the key"
+          }
+        },
+        "description": "The Contact a lookup found",
+        "examples": [
+          {
+            "contact": {
+              "id": "1042",
+              "subjectId": "user_8841",
+              "email": "ann@example.com",
+              "phone": "+14155550100",
+              "firstName": "Ann",
+              "lastName": "Lee",
+              "timeZone": "America/New_York",
+              "country": "US",
+              "locale": "en-US",
+              "birthday": "1990-05-17",
+              "city": "New York",
+              "avatar": "https://example.com/avatars/ann.png",
+              "customFields": {
+                "plan": "pro"
+              },
+              "revision": 2,
+              "createdAt": "2026-03-01T10:00:00Z",
+              "updatedAt": "2026-03-14T09:30:00Z"
+            }
+          }
+        ]
       },
       "LookupDestinationInput": {
         "type": "object",

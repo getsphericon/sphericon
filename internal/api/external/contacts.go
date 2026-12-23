@@ -93,6 +93,16 @@ func (h *Handlers) VisitorsDelete(ctx context.Context, params externalapi.Visito
 	}, tokenRequester(ctx))
 }
 
+// ContactLookupsCreate finds the Contact by the alias key in the body, so that no personal data
+// is in a URL. It only reads.
+func (h *Handlers) ContactLookupsCreate(ctx context.Context, req *externalapi.LookupContactInput) (*externalapi.LookupContactResult, error) {
+	found, err := h.Contacts.Lookup(ctx, auth.TokenScoped(ctx), contacts.AliasKey(req.Key), req.Value)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ContactLookupToResource(found)), nil
+}
+
 // ContactsBatchUpsert upserts each Contact independently and reports a per-item result. A Backfill
 // brings them as history, which starts nothing.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {

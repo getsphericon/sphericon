@@ -21773,6 +21773,56 @@ func (s *ConsentTopic) SetName(val string) {
 	s.Name = val
 }
 
+// An alias key of a Contact: a value one Contact of the Workspace holds at most.
+// Ref: #/components/schemas/ContactAliasKey
+type ContactAliasKey string
+
+const (
+	ContactAliasKeyEmail     ContactAliasKey = "email"
+	ContactAliasKeyPhone     ContactAliasKey = "phone"
+	ContactAliasKeySubjectID ContactAliasKey = "subject_id"
+)
+
+// AllValues returns all ContactAliasKey values.
+func (ContactAliasKey) AllValues() []ContactAliasKey {
+	return []ContactAliasKey{
+		ContactAliasKeyEmail,
+		ContactAliasKeyPhone,
+		ContactAliasKeySubjectID,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactAliasKey) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactAliasKeyEmail:
+		return []byte(s), nil
+	case ContactAliasKeyPhone:
+		return []byte(s), nil
+	case ContactAliasKeySubjectID:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactAliasKey) UnmarshalText(data []byte) error {
+	switch ContactAliasKey(data) {
+	case ContactAliasKeyEmail:
+		*s = ContactAliasKeyEmail
+		return nil
+	case ContactAliasKeyPhone:
+		*s = ContactAliasKeyPhone
+		return nil
+	case ContactAliasKeySubjectID:
+		*s = ContactAliasKeySubjectID
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A text attribute of a Contact.
 // Ref: #/components/schemas/ContactAttribute
 type ContactAttribute string
@@ -43606,6 +43656,114 @@ func (s *LocalTimeScheduleKind) UnmarshalText(data []byte) error {
 
 type LocaleTag string
 
+// The alias key that names the Contact to look up.
+// Ref: #/components/schemas/LookupContactInput
+type LookupContactInput struct {
+	// Which alias key `value` is.
+	Key ContactAliasKey `json:"key"`
+	// The email address in any letter case, the phone number with its country code (`+1 415 555 0100`) or
+	// the subject id.
+	Value string `json:"value"`
+}
+
+// GetKey returns the value of Key.
+func (s *LookupContactInput) GetKey() ContactAliasKey {
+	return s.Key
+}
+
+// GetValue returns the value of Value.
+func (s *LookupContactInput) GetValue() string {
+	return s.Value
+}
+
+// SetKey sets the value of Key.
+func (s *LookupContactInput) SetKey(val ContactAliasKey) {
+	s.Key = val
+}
+
+// SetValue sets the value of Value.
+func (s *LookupContactInput) SetValue(val string) {
+	s.Value = val
+}
+
+// The Contact a lookup found.
+// Ref: #/components/schemas/LookupContactResult
+type LookupContactResult struct {
+	// Null when the Workspace holds no Contact with the key.
+	Contact NilContactResource `json:"contact"`
+}
+
+// GetContact returns the value of Contact.
+func (s *LookupContactResult) GetContact() NilContactResource {
+	return s.Contact
+}
+
+// SetContact sets the value of Contact.
+func (s *LookupContactResult) SetContact(val NilContactResource) {
+	s.Contact = val
+}
+
+// LookupContactResultHeaders wraps LookupContactResult with response headers.
+type LookupContactResultHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           LookupContactResult
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *LookupContactResultHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *LookupContactResultHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *LookupContactResultHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *LookupContactResultHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *LookupContactResultHeaders) GetResponse() LookupContactResult {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *LookupContactResultHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *LookupContactResultHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *LookupContactResultHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *LookupContactResultHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *LookupContactResultHeaders) SetResponse(val LookupContactResult) {
+	s.Response = val
+}
+
+func (*LookupContactResultHeaders) contactLookupsCreateRes() {}
+
 // Request body for looking up a Destination: the address travels in the body, never in a URL.
 // Ref: #/components/schemas/LookupDestinationInput
 type LookupDestinationInput struct {
@@ -47708,6 +47866,72 @@ func NewNilContactNameFromPtr(v *ContactName) NilContactName {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilContactName) Ptr() *ContactName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactResource returns new NilContactResource with value set to v.
+func NewNilContactResource(v ContactResource) NilContactResource {
+	return NilContactResource{
+		Value: v,
+	}
+}
+
+// NilContactResource is nullable ContactResource.
+type NilContactResource struct {
+	Value ContactResource
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactResource) SetTo(v ContactResource) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactResource) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactResource) SetToNull() {
+	o.Null = true
+	var v ContactResource
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactResource) Get() (v ContactResource, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactResource) Or(d ContactResource) ContactResource {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactResourceFromPtr returns new NilContactResource with value set to *v.
+//
+// A nil v is null.
+func NewNilContactResourceFromPtr(v *ContactResource) NilContactResource {
+	if v == nil {
+		return NilContactResource{
+			Null: true,
+		}
+	}
+	return NewNilContactResource(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactResource) Ptr() *ContactResource {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -64149,6 +64373,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateRes()              
 func (*ProblemDetailsStatusCodeWithHeaders) connectionsUpdateTopicSubscriptionRes() {}
 func (*ProblemDetailsStatusCodeWithHeaders) contactConsentsGetRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) contactDataExportsCreateRes()           {}
+func (*ProblemDetailsStatusCodeWithHeaders) contactLookupsCreateRes()               {}
 func (*ProblemDetailsStatusCodeWithHeaders) contactsBatchUpsertRes()                {}
 func (*ProblemDetailsStatusCodeWithHeaders) contactsCreateRes()                     {}
 func (*ProblemDetailsStatusCodeWithHeaders) contactsDeleteRes()                     {}

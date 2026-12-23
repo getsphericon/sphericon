@@ -10,6 +10,7 @@ use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Batch\BatchRequestBuilder;
 use Sphericon\Generated\Contacts\Item\WithContactItemRequestBuilder;
+use Sphericon\Generated\Contacts\Lookups\LookupsRequestBuilder;
 use Sphericon\Generated\Models\ContactPage;
 use Sphericon\Generated\Models\ContactResource;
 use Sphericon\Generated\Models\CreateContactInput;
@@ -25,6 +26,13 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     */
     public function batch(): BatchRequestBuilder {
         return new BatchRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The lookups property
+    */
+    public function lookups(): LookupsRequestBuilder {
+        return new LookupsRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

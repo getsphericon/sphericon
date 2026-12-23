@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.contacts.batch.BatchRequestBuilder;
 import com.sphericon.generated.contacts.item.WithContactItemRequestBuilder;
+import com.sphericon.generated.contacts.lookups.LookupsRequestBuilder;
 import com.sphericon.generated.models.ContactPage;
 import com.sphericon.generated.models.ContactResource;
 import com.sphericon.generated.models.CreateContactInput;
@@ -31,6 +32,14 @@ public class ContactsRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public BatchRequestBuilder batch() {
         return new BatchRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The lookups property
+     * @return a {@link LookupsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public LookupsRequestBuilder lookups() {
+        return new LookupsRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * Gets an item from the com.sphericon.generated.contacts.item collection

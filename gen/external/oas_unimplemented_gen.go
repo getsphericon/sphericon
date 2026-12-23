@@ -463,6 +463,16 @@ func (UnimplementedHandler) ContactDataExportsCreate(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// ContactLookupsCreate implements ContactLookups_create operation.
+//
+// Find the contact that holds an email address, a phone number or a subject id, without reading
+// through the list. The key travels in the body. It only reads.
+//
+// POST /contacts/lookups
+func (UnimplementedHandler) ContactLookupsCreate(ctx context.Context, req *LookupContactInput) (r *LookupContactResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // ContactsBatchUpsert implements ContactsBatch_upsert operation.
 //
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
