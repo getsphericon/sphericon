@@ -62,13 +62,14 @@ func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *
 		SetOccurredAt(env.OccurredAt).
 		SetActorKind(kind).
 		SetAction(e.Action).
-		SetTargetType(e.TargetType)
-	if e.Actor.ID != "" {
-		create.SetActorID(e.Actor.ID)
-	}
-	if e.Actor.Name != "" {
-		create.SetActorName(e.Actor.Name)
-	}
+		SetTargetType(e.TargetType).
+		SetNillableActorID(lo.EmptyableToPtr(e.Actor.ID)).
+		SetNillableActorName(lo.EmptyableToPtr(e.Actor.Name)).
+		SetNillableTargetID(lo.EmptyableToPtr(e.TargetID)).
+		SetNillableTargetName(lo.EmptyableToPtr(e.TargetName)).
+		SetNillableRequestID(lo.EmptyableToPtr(e.RequestID)).
+		SetNillableIP(lo.EmptyableToPtr(e.IP)).
+		SetNillableUserAgent(lo.EmptyableToPtr(e.UserAgent))
 	if c := e.Actor.Credential; c.Kind != "" {
 		create.SetCredentialKind(c.Kind).
 			SetNillableCredentialTokenID(lo.EmptyableToPtr(c.TokenID)).
@@ -76,23 +77,8 @@ func persist(ctx context.Context, client *ent.Unscoped, env events.Envelope, e *
 			SetNillableCredentialClientName(lo.EmptyableToPtr(c.ClientName)).
 			SetNillableCredentialClientHost(lo.EmptyableToPtr(c.ClientHost))
 	}
-	if e.TargetID != "" {
-		create.SetTargetID(e.TargetID)
-	}
-	if e.TargetName != "" {
-		create.SetTargetName(e.TargetName)
-	}
 	if len(e.Diff) > 0 {
 		create.SetDiff(e.Diff)
-	}
-	if e.RequestID != "" {
-		create.SetRequestID(e.RequestID)
-	}
-	if e.IP != "" {
-		create.SetIP(e.IP)
-	}
-	if e.UserAgent != "" {
-		create.SetUserAgent(e.UserAgent)
 	}
 	if err := create.
 		OnConflictColumns(auditentry.FieldWorkspaceID, auditentry.FieldEntryKey).
@@ -194,7 +180,7 @@ func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (auditlog.Facets, error
 		Newest int64   `json:"newest"`
 	}
 	err := s.AuditEntry().Query().
-		Where(auditentry.ActorKindNotIn(auditactor.Staff, auditactor.Service)).
+		Where(auditentry.ActorKindNotIn(events.StaffKinds()...)).
 		GroupBy(auditentry.FieldActorKind, auditentry.FieldActorID, auditentry.FieldActorName).
 		Aggregate(ent.As(ent.Max(auditentry.FieldID), "newest")).
 		Scan(ctx, &rows)
@@ -202,7 +188,7 @@ func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (auditlog.Facets, error
 		return auditlog.Facets{}, fmt.Errorf("audit facets actors: %w", err)
 	}
 	staff, err := s.AuditEntry().Query().
-		Where(auditentry.ActorKindIn(auditactor.Staff, auditactor.Service)).
+		Where(auditentry.ActorKindIn(events.StaffKinds()...)).
 		Exist(ctx)
 	if err != nil {
 		return auditlog.Facets{}, fmt.Errorf("audit facets staff: %w", err)
@@ -258,7 +244,7 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 	// The staff member kind covers every staff identity (a Service credential reads as an
 	// Staff member to a customer), so the filter matches both.
 	if f.ActorKind == events.ActorStaff {
-		ps = append(ps, auditentry.ActorKindIn(auditactor.Staff, auditactor.Service))
+		ps = append(ps, auditentry.ActorKindIn(events.StaffKinds()...))
 	} else if f.ActorKind != "" {
 		// A kind outside the enum names no entry.
 		var kinds []auditactor.Kind
@@ -271,7 +257,7 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 	// staff member kind the id filter is ignored, and without a kind an id filter never
 	// matches a staff entry (ADR 0022).
 	if f.ActorID != "" && f.ActorKind != events.ActorStaff {
-		ps = append(ps, auditentry.ActorID(f.ActorID), auditentry.ActorKindNotIn(auditactor.Staff, auditactor.Service))
+		ps = append(ps, auditentry.ActorID(f.ActorID), auditentry.ActorKindNotIn(events.StaffKinds()...))
 	}
 	if f.Action != "" {
 		ps = append(ps, auditentry.Action(f.Action))

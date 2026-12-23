@@ -195,9 +195,7 @@ func (m *Module) ServiceCredentials(ctx context.Context, name string) ([]*ent.Se
 	return q.All(ctx)
 }
 
-// Active reports whether the credential works at time now: neither revoked nor expired.
-func (m *Module) Active(c *ent.ServiceCredential) bool { return active(c, m.now()) }
-
+// active reports whether the credential works at time now: neither revoked nor expired.
 func active(c *ent.ServiceCredential, now time.Time) bool {
 	return c.RevokedAt == nil && (c.ExpiresAt == nil || now.Before(*c.ExpiresAt))
 }

@@ -12,7 +12,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	staffeeapi "github.com/getsphericon/sphericon/gen/staffee"
 
-	"github.com/getsphericon/sphericon/ee/domain/insights/abusedetector"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -174,9 +173,9 @@ func TestAWorkspaceFrozenByTheDetectorRefusesSendsOnTheAPI(t *testing.T) {
 	scenario := time.Now().Add(-3 * 24 * time.Hour)
 	h := newHarness(t, testhelper.WithStaffVolumeFloor(20), testhelper.WithComplaintRateFloor(20), testhelper.WithClock(func() time.Time { return scenario }))
 	// test writes: the detector's judgement is the operation under test: its Freeze verdict is what the send is refused for
-	outcome, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
+	frozen, err := h.env.Abuse().Judge(t.Context(), fixtures.VandelayID)
 	require.NoError(t, err)
-	require.Equal(t, abusedetector.Frozen, outcome)
+	require.True(t, frozen)
 	vandelay := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.VandelayID, apitokens.ScopeEmailsSend))
 
 	// test writes: the send on the API is the operation under test: a frozen Workspace's send must be refused

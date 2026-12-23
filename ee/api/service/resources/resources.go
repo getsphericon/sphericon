@@ -35,7 +35,7 @@ const PeriodLayout = "2006-01"
 // goverter:extend serviceTimestamp
 // goverter:extend github.com/getsphericon/sphericon/gen/service:NewNilStringFromPtr
 // goverter:extend serviceNilTimestamp
-// goverter:extend serviceOptString
+// goverter:extend github.com/getsphericon/sphericon/gen/service:NewOptString
 // goverter:extend serviceOptEmail
 // goverter:extend serviceOptAddress
 // goverter:extend serviceOptTimestamp
@@ -149,8 +149,6 @@ func tombstoneConsent(*ent.UserTombstone) bool                      { return fal
 func tombstoneNull(*ent.UserTombstone) serviceapi.NilTimestamp {
 	return serviceapi.NilTimestamp{Null: true}
 }
-
-func serviceOptString(v string) serviceapi.OptString { return serviceapi.NewOptString(v) }
 
 func serviceOptAddress(a emailaddress.Address) serviceapi.OptEmailAddress {
 	return serviceOptEmail(a.String())

@@ -109,7 +109,11 @@ func (h *Handlers) StaffWorkspacesClearSendCap(ctx context.Context, params staff
 // setSendCap is the change both Send cap operations make.
 func (h *Handlers) setSendCap(ctx context.Context, wsID staffeeapi.EntityID, in workspaceoversight.SetSendCapInput) (*staffeeapi.StaffWorkspaceChange, error) {
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SetSendCap(ctx, resources.StaffeeEntityKey(wsID), in)
+	return changeResult(h.module.SetSendCap(ctx, resources.StaffeeEntityKey(wsID), in))
+}
+
+// changeResult answers a change of a Workspace with whether it changed anything.
+func changeResult(changed bool, err error) (*staffeeapi.StaffWorkspaceChange, error) {
 	if err != nil {
 		return nil, err
 	}
@@ -121,20 +125,12 @@ func (h *Handlers) setSendCap(ctx context.Context, wsID staffeeapi.EntityID, in 
 func (h *Handlers) StaffWorkspacesSuspend(ctx context.Context, req *staffeeapi.StaffSuspendInput, params staffeeapi.StaffWorkspacesSuspendParams) (*staffeeapi.StaffWorkspaceChange, error) {
 	in := staffInputs.WorkspaceSuspend(req)
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in)
-	if err != nil {
-		return nil, err
-	}
-	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
+	return changeResult(h.module.SuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceID), in))
 }
 
 // StaffWorkspacesUnsuspend lifts a Workspace's suspension as the signed-in Staff member.
 func (h *Handlers) StaffWorkspacesUnsuspend(ctx context.Context, params staffeeapi.StaffWorkspacesUnsuspendParams) (*staffeeapi.StaffWorkspaceChange, error) {
-	changed, err := h.module.UnsuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceID), auth.StaffMember(ctx))
-	if err != nil {
-		return nil, err
-	}
-	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
+	return changeResult(h.module.UnsuspendWorkspace(ctx, resources.StaffeeEntityKey(params.WorkspaceID), auth.StaffMember(ctx)))
 }
 
 // StaffWorkspacesExempt exempts a Workspace from the abuse detector as the signed-in
@@ -155,9 +151,5 @@ func (h *Handlers) StaffWorkspacesUnexempt(ctx context.Context, params staffeeap
 // setExempt is the change both exemption operations make.
 func (h *Handlers) setExempt(ctx context.Context, wsID staffeeapi.EntityID, in workspaceoversight.SetAbuseExemptInput) (*staffeeapi.StaffWorkspaceChange, error) {
 	in.By = auth.StaffMember(ctx)
-	changed, err := h.module.SetAbuseExempt(ctx, resources.StaffeeEntityKey(wsID), in)
-	if err != nil {
-		return nil, err
-	}
-	return new(staffMapper.WorkspaceChangeToResult(resources.WorkspaceChange{Changed: changed})), nil
+	return changeResult(h.module.SetAbuseExempt(ctx, resources.StaffeeEntityKey(wsID), in))
 }

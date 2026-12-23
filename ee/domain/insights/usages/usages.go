@@ -228,20 +228,14 @@ func (m metricDefinition) materialize(ctx context.Context, s *ent.Scoped, p Peri
 	peak := m.metric == Contacts
 	if prior == nil {
 		// The contacts peak (raise) may have inserted the row since it was read.
-		err = s.Usage().Create().
+		inserted, err := insertUsage(ctx, s.Usage().Create().
 			SetPeriodStart(p.Start).SetMetric(string(m.metric)).
-			SetValue(value).SetNillableFinalizedAt(closed).SetComputedAt(now).
-			OnConflictColumns(entusage.FieldWorkspaceID, entusage.FieldPeriodStart, entusage.FieldMetric).
-			DoNothing().
-			Exec(ctx)
-		inserted, err := db.Inserted(err)
+			SetValue(value).SetNillableFinalizedAt(closed).SetComputedAt(now))
 		if err != nil || inserted {
 			return err
 		}
 	}
-	row := func() *ent.UsageScopedUpdate {
-		return s.Usage().Update().Where(entusage.PeriodStart(p.Start), entusage.Metric(string(m.metric)), entusage.FinalizedAtIsNil())
-	}
+	row := func() *ent.UsageScopedUpdate { return openUsage(s, p.Start, m.metric) }
 	if peak {
 		if _, err := row().Where(entusage.ValueLT(value)).SetValue(value).Save(ctx); err != nil {
 			return err
@@ -260,7 +254,7 @@ func (m metricDefinition) materialize(ctx context.Context, s *ent.Scoped, p Peri
 	}
 	// The snapshot is a latch (ADR 0109): once final, a Usage is never rewritten.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := setValue(row().Where(entusage.FinalizedAtIsNil()).SetFinalizedAt(*closed).SetComputedAt(now)).Save(ctx)
+		n, err := setValue(row().SetFinalizedAt(*closed).SetComputedAt(now)).Save(ctx)
 		return n > 0, err
 	})
 	// Another refresh stored the snapshot first.
@@ -268,6 +262,20 @@ func (m metricDefinition) materialize(ctx context.Context, s *ent.Scoped, p Peri
 		return nil
 	}
 	return err
+}
+
+// openUsage is the update of the row of a period and metric while it is open.
+func openUsage(s *ent.Scoped, periodStart time.Time, metric Metric) *ent.UsageScopedUpdate {
+	return s.Usage().Update().Where(entusage.PeriodStart(periodStart), entusage.Metric(string(metric)), entusage.FinalizedAtIsNil())
+}
+
+// insertUsage inserts the row create describes unless its period and metric already have one, and
+// reports whether it did.
+func insertUsage(ctx context.Context, create *ent.UsageScopedCreate) (bool, error) {
+	return db.Inserted(create.
+		OnConflictColumns(entusage.FieldWorkspaceID, entusage.FieldPeriodStart, entusage.FieldMetric).
+		DoNothing().
+		Exec(ctx))
 }
 
 // Figure is one metric's value over a period.
@@ -282,6 +290,17 @@ type Figure struct {
 func figureOf(r *ent.Usage) (Figure, bool) {
 	metric, ok := metricOf(r.Metric)
 	return Figure{Metric: metric, Value: r.Value, Final: r.FinalizedAt != nil, ComputedAt: r.ComputedAt}, ok
+}
+
+// figuresOf are the figures the stored rows hold, in the rows' order.
+func figuresOf(rows []*ent.Usage) []Figure {
+	var figures []Figure
+	for _, r := range rows {
+		if f, ok := figureOf(r); ok {
+			figures = append(figures, f)
+		}
+	}
+	return figures
 }
 
 // WorkspaceUsage is the figures of one Workspace for one period.
@@ -304,13 +323,7 @@ func (m *Module) List(ctx context.Context, period time.Time, p pagination.Params
 		return pagination.Page[WorkspaceUsage]{}, err
 	}
 	return page.Map(func(w *ent.Workspace) WorkspaceUsage {
-		out := WorkspaceUsage{WorkspaceID: w.ID, Period: period}
-		for _, r := range w.Edges.Usages {
-			if f, ok := figureOf(r); ok {
-				out.Figures = append(out.Figures, f)
-			}
-		}
-		return out
+		return WorkspaceUsage{WorkspaceID: w.ID, Period: period, Figures: figuresOf(w.Edges.Usages)}
 	}), nil
 }
 
@@ -325,11 +338,5 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, period time.Time) (Work
 	if err != nil {
 		return WorkspaceUsage{}, err
 	}
-	out := WorkspaceUsage{WorkspaceID: s.WorkspaceID(), Period: period}
-	for _, r := range rows {
-		if f, ok := figureOf(r); ok {
-			out.Figures = append(out.Figures, f)
-		}
-	}
-	return out, nil
+	return WorkspaceUsage{WorkspaceID: s.WorkspaceID(), Period: period, Figures: figuresOf(rows)}, nil
 }

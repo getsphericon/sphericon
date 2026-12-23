@@ -232,8 +232,8 @@ func raise(ctx context.Context, c *ent.Client, now time.Time, id, floor int64) e
 	n = max(n, floor)
 	// A growing import finds the row and raises it: one statement. Only when nothing
 	// was raised (the row is absent, or already at least n) is the row inserted.
-	raised, err := s.Usage().Update().
-		Where(entusage.PeriodStart(period), entusage.Metric(string(Contacts)), entusage.FinalizedAtIsNil(), entusage.ValueLT(n)).
+	raised, err := openUsage(s, period, Contacts).
+		Where(entusage.ValueLT(n)).
 		SetValue(n).SetComputedAt(now).
 		Save(ctx)
 	if err != nil {
@@ -242,12 +242,9 @@ func raise(ctx context.Context, c *ent.Client, now time.Time, id, floor int64) e
 	if raised > 0 {
 		return nil
 	}
-	err = s.Usage().Create().
+	if _, err := insertUsage(ctx, s.Usage().Create().
 		SetPeriodStart(period).SetMetric(string(Contacts)).
-		SetValue(n).SetComputedAt(now).
-		OnConflictColumns(entusage.FieldWorkspaceID, entusage.FieldPeriodStart, entusage.FieldMetric).
-		DoNothing().Exec(ctx)
-	if _, err = db.Inserted(err); err != nil {
+		SetValue(n).SetComputedAt(now)); err != nil {
 		return fmt.Errorf("record contacts peak: %w", err)
 	}
 	return nil

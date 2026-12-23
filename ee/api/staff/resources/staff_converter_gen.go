@@ -164,7 +164,9 @@ func (c *StaffConverterImpl) SendCapToResource(source workspaceoversight.Workspa
 		pInt = source.Workspace.SendCap
 	}
 	staffeeapiStaffSendCap.PerDay = nilMaxPerDay(pInt)
-	staffeeapiStaffSendCap.SentLast24h = sentCount(source.SentLast24h)
+	if source.SentLast24h != nil {
+		staffeeapiStaffSendCap.SentLast24h = count(*source.SentLast24h)
+	}
 	return staffeeapiStaffSendCap
 }
 func (c *StaffConverterImpl) SignupCompanySizeToResource(source signupsurvey.CompanySize) staffee.SignupCompanySize {
@@ -337,8 +339,8 @@ func (c *StaffConverterImpl) WarningToResource(source reputation.Warning) staffe
 	staffeeapiAbuseWarning.Domain = source.Domain
 	staffeeapiAbuseWarning.Metric = c.AbuseMetricToResource(source.Metric)
 	staffeeapiAbuseWarning.Rate = warningRate(source)
-	staffeeapiAbuseWarning.Count = narrowCount(source.Numerator)
-	staffeeapiAbuseWarning.Total = narrowCount(source.Denominator)
+	staffeeapiAbuseWarning.Count = count(source.Numerator)
+	staffeeapiAbuseWarning.Total = count(source.Denominator)
 	return staffeeapiAbuseWarning
 }
 func (c *StaffConverterImpl) WorkspaceChangeToResult(source WorkspaceChange) staffee.StaffWorkspaceChange {

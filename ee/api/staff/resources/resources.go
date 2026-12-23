@@ -66,7 +66,6 @@ type StaffConverter interface {
 	WorkspaceDetailToResource(source workspaceoversight.WorkspaceDetail, staffMemberID int64) staffeeapi.StaffWorkspaceDetailResource
 
 	// goverter:map Workspace.SendCap PerDay | nilMaxPerDay
-	// goverter:map SentLast24h SentLast24h | sentCount
 	SendCapToResource(source workspaceoversight.WorkspaceDetail) staffeeapi.StaffSendCap
 
 	// A Hold the reading Staff member set is marked; any other leaves the mark absent.
@@ -87,8 +86,8 @@ type StaffConverter interface {
 	// goverter:map Warning Warning | abuseWarning
 	AbuseToResource(source workspaceoversight.WorkspaceDetail) staffeeapi.StaffAbuse
 	// goverter:map . Rate | warningRate
-	// goverter:map Numerator Count | narrowCount
-	// goverter:map Denominator Total | narrowCount
+	// goverter:map Numerator Count | count
+	// goverter:map Denominator Total | count
 	WarningToResource(source reputation.Warning) staffeeapi.AbuseWarning
 
 	// goverter:map Complaint ComplaintRate
@@ -172,13 +171,6 @@ func optSendCap(c StaffConverter, d workspaceoversight.WorkspaceDetail) staffeea
 	return staffeeapi.NewOptStaffSendCap(c.SendCapToResource(d))
 }
 
-func sentCount(n *int) int32 {
-	if n == nil {
-		return 0
-	}
-	return narrow.Int32(*n)
-}
-
 // abuseWarning is the core's deliverability warning now: null when the Workspace is under none.
 func abuseWarning(c StaffConverter, w *reputation.Warning) staffeeapi.NilAbuseWarning {
 	if w == nil {
@@ -210,8 +202,6 @@ func abuseFreezeNotifiedAt(w *ent.Workspace) staffeeapi.NilTimestamp {
 }
 
 func warningRate(w reputation.Warning) float64 { return w.Rate() }
-
-func narrowCount(n int) int32 { return narrow.Int32(n) }
 
 // workspaceSuspension is the Workspace's suspension and who set it; absent unless it is suspended.
 func workspaceSuspension(c StaffConverter, w *ent.Workspace) staffeeapi.NilStaffSuspension {

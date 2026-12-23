@@ -165,17 +165,19 @@ func (m *Module) GetWorkspace(ctx context.Context, workspaceID int64) (Workspace
 	if d.Deliverability, err = m.deliverability(ctx, w); err != nil {
 		return WorkspaceDetail{}, err
 	}
-	if d.Holds, err = m.holdsOf(ctx, m.ent.Scoped(w.ID)); err != nil {
+	if d.Holds, err = m.holdsOf(ctx, w); err != nil {
 		return WorkspaceDetail{}, err
 	}
 	if d.Warning, err = m.warning(ctx, w); err != nil {
 		return WorkspaceDetail{}, err
 	}
-	reasons, err := m.reasonsOf(ctx, []int64{w.ID}, allReasons...)
-	if err != nil {
-		return WorkspaceDetail{}, err
+	if workspaces.IsAbuseWatched(w) {
+		reasons, err := m.reasonsOf(ctx, []int64{w.ID}, allReasons...)
+		if err != nil {
+			return WorkspaceDetail{}, err
+		}
+		d.Reasons = reasons[w.ID]
 	}
-	d.Reasons = reasons[w.ID]
 	if m.sendCaps {
 		sent, err := m.sentLast24h(ctx, w)
 		if err != nil {

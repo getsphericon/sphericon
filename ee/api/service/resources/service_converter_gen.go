@@ -275,7 +275,7 @@ func (c *ServiceConverterImpl) pEmailaddressAddressToServiceapiOptEmailAddress(s
 func (c *ServiceConverterImpl) pStringToServiceapiOptString(source *string) service.OptString {
 	var serviceapiOptString service.OptString
 	if source != nil {
-		serviceapiOptString = serviceOptString(*source)
+		serviceapiOptString = service.NewOptString(*source)
 	}
 	return serviceapiOptString
 }

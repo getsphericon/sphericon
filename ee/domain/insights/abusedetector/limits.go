@@ -23,15 +23,6 @@ import (
 // Window is the trailing span the detector judges (ADR 0026).
 const Window = 24 * time.Hour
 
-// Tier is how far a Workspace is over the limits.
-type Tier int
-
-const (
-	TierNone Tier = iota
-	// TierFreeze suspends the Workspace.
-	TierFreeze
-)
-
 // Metric is the rate that breached.
 type Metric = reputation.Metric
 
@@ -68,16 +59,17 @@ func (l Limits) orDefault() Limits {
 	return l
 }
 
-// Breach is the worst standing of a Workspace's Sending domains. The zero value (TierNone)
-// means nothing is over a limit.
+// Breach is the worst standing of a Workspace's Sending domains. The zero value means nothing is
+// over a limit.
 type Breach struct {
-	Tier   Tier
+	// Freeze is a freeze limit reached, which suspends the Workspace.
+	Freeze bool
 	Domain string
 	Metric Metric
 	// Numerator over Denominator is the rate: complaints over deliveries to the providers that
 	// report complaints (ADR 0185), or hard bounces over sent.
 	Numerator, Denominator int
-	// LimitBP is the limit of the tier that was reached.
+	// LimitBP is the limit that was reached.
 	LimitBP int
 }
 
@@ -97,8 +89,8 @@ func (b Breach) Describe() string {
 // reached reports whether num/den is at or over bp basis points, exactly.
 func reached(num, den, bp int) bool { return den > 0 && num*10000 >= bp*den }
 
-// Classify is the one answer to "what tier is this Workspace in", shared by the detector and the
-// console. A rate that is not judged reaches no tier: the Complaint rate while it is undefined
+// Classify is the one answer to "is this Workspace over a limit", shared by the detector and the
+// console. A rate that is not judged reaches no limit: the Complaint rate while it is undefined
 // (under its floor of deliveries to the providers that report complaints, ADR 0185), the Bounce
 // rate while the Sending domain's sends are under the volume floor. The first breach wins, the
 // first domain's and its Complaint rate before its Bounce rate.
@@ -115,7 +107,7 @@ func (l Limits) Classify(rates []reputation.DomainRates) Breach {
 			{Bounce, r.Bounce, r.Bounce.Denominator >= l.VolumeFloor, l.FreezeBounceBP},
 		} {
 			if m.judged && reached(m.rate.Numerator, m.rate.Denominator, m.freeze) {
-				return Breach{Tier: TierFreeze, Domain: r.Domain.Domain, Metric: m.metric, Numerator: m.rate.Numerator, Denominator: m.rate.Denominator, LimitBP: m.freeze}
+				return Breach{Freeze: true, Domain: r.Domain.Domain, Metric: m.metric, Numerator: m.rate.Numerator, Denominator: m.rate.Denominator, LimitBP: m.freeze}
 			}
 		}
 	}

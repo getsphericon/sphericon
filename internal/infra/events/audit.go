@@ -3,6 +3,7 @@ package events
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strconv"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
 )
 
 // NameAuditEntry is the bus type of an Audit entry (ADR 0022). Core only carries the
@@ -32,9 +34,14 @@ const (
 	ActorIngest   = ent.ActorIngest
 )
 
-// IsStaff reports whether an actor kind is the platform's own staff identity, a human
-// Staff member or a Service credential: the kinds no customer-facing read may identify.
-func IsStaff(kind string) bool { return kind == ActorStaff || kind == ActorService }
+// StaffKinds are the actor kinds of the platform's own staff identity, a human Staff member or a
+// Service credential: the kinds no customer-facing read may identify (ADR 0022).
+func StaffKinds() []auditactor.Kind {
+	return []auditactor.Kind{auditactor.Staff, auditactor.Service}
+}
+
+// IsStaff reports whether an actor kind is one of StaffKinds.
+func IsStaff(kind string) bool { return slices.Contains(StaffKinds(), auditactor.Kind(kind)) }
 
 // StaffLabel is how a platform Staff member appears to the customer on every read
 // surface (ADR 0022): the staff identity is never exposed.

@@ -6,8 +6,6 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -43,16 +41,6 @@ func NewDetector(client *ent.Client, watch *Watch, suspender *suspension.Suspend
 	return &Detector{watch: watch, client: client, suspend: suspender, workspaces: ws}
 }
 
-// Outcome is what judging one Workspace did to it.
-type Outcome int
-
-const (
-	// Unchanged is a Workspace not frozen by this pass.
-	Unchanged Outcome = iota
-	// Frozen is a Workspace this pass suspended.
-	Frozen
-)
-
 // inReach matches the Workspaces the detector judges: live, not suspended and not exempt.
 func inReach() predicate.Workspace {
 	return workspace.And(suspension.NotSuspended(), workspace.AbuseExempt(false), workspaces.Live())
@@ -74,34 +62,34 @@ func (d *Detector) Due(ctx context.Context) ([]int64, error) {
 	return ids, nil
 }
 
-// Judge is one pass over the Workspace, at the watch's clock's now. Unlicensed it does nothing. A
+// Judge is one pass over the Workspace, at the watch's clock's now, and reports whether this pass
+// froze it. Unlicensed it does nothing. A
 // suspended, exempt or deleted Workspace is skipped (a suspended one keeps its first actor and
 // reason). The rest is judged over the window since its last clearance: a breach of a freeze limit
 // suspends it as `system`. It never lifts a suspension. The owners are told by the Notice of the
 // suspension, which retries its own send.
-func (d *Detector) Judge(ctx context.Context, workspaceID int64) (Outcome, error) {
+func (d *Detector) Judge(ctx context.Context, workspaceID int64) (bool, error) {
 	if !d.watch.Licensed() {
-		return Unchanged, nil
+		return false, nil
 	}
 	now := d.watch.now()
 	ws, err := d.client.Workspace.Query().
 		Where(workspace.ID(workspaceID), inReach()).
 		Only(ctx)
 	if ent.IsNotFound(err) {
-		return Unchanged, nil
+		return false, nil
 	}
 	if err != nil {
-		return Unchanged, fmt.Errorf("read workspace %d for the abuse detector: %w", workspaceID, err)
+		return false, fmt.Errorf("read workspace %d for the abuse detector: %w", workspaceID, err)
 	}
 	breach, err := d.watch.standing(ctx, d.client.Scoped(ws.ID), ws, now)
 	if err != nil {
-		return Unchanged, fmt.Errorf("rates of workspace %d: %w", ws.ID, err)
+		return false, fmt.Errorf("rates of workspace %d: %w", ws.ID, err)
 	}
-	if breach.Tier != TierFreeze {
-		return Unchanged, nil
+	if !breach.Freeze {
+		return false, nil
 	}
-	frozen, err := d.freeze(ctx, ws, breach)
-	return lo.Ternary(frozen, Frozen, Unchanged), err
+	return d.freeze(ctx, ws, breach)
 }
 
 // freeze suspends the Workspace as the system, which tells its owners. A freeze ends the
