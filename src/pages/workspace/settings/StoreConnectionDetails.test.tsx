@@ -598,7 +598,7 @@ test('configures and copies the receiving address for a manual callback source',
     canChangeAuthorization: false,
     providerId: provider.providerId,
   }
-  const address = 'https://app.example.com/hooks/events/manual-callback-address'
+  const address = 'https://app.example.com/hooks/connections/manual-callback-address'
   let reception: { address: string | null; consentQuestions: Record<string, string> } = {
     address: null,
     consentQuestions: {},

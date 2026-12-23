@@ -164,20 +164,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) ClearIssue() *ConnectionTopicSubscr
 	return _u
 }
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (_u *ConnectionTopicSubscriptionUpdate) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionUpdate {
-	_u.mutation.SetCallbackEncrypted(v)
-	return _u
-}
-
-// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdate) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionUpdate {
-	if v != nil {
-		_u.SetCallbackEncrypted(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ConnectionTopicSubscriptionMutation object of the builder.
 func (_u *ConnectionTopicSubscriptionUpdate) Mutation() *ConnectionTopicSubscriptionMutation {
 	return _u.mutation
@@ -296,9 +282,6 @@ func (_u *ConnectionTopicSubscriptionUpdate) sqlSave(ctx context.Context) (_node
 	}
 	if _u.mutation.IssueCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldIssue, field.TypeString)
-	}
-	if value, ok := _u.mutation.CallbackEncrypted(); ok {
-		_spec.SetField(connectiontopicsubscription.FieldCallbackEncrypted, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -456,20 +439,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) ClearIssue() *ConnectionTopicSub
 	return _u
 }
 
-// SetCallbackEncrypted sets the "callback_encrypted" field.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetCallbackEncrypted(v string) *ConnectionTopicSubscriptionUpdateOne {
-	_u.mutation.SetCallbackEncrypted(v)
-	return _u
-}
-
-// SetNillableCallbackEncrypted sets the "callback_encrypted" field if the given value is not nil.
-func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableCallbackEncrypted(v *string) *ConnectionTopicSubscriptionUpdateOne {
-	if v != nil {
-		_u.SetCallbackEncrypted(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ConnectionTopicSubscriptionMutation object of the builder.
 func (_u *ConnectionTopicSubscriptionUpdateOne) Mutation() *ConnectionTopicSubscriptionMutation {
 	return _u.mutation
@@ -618,9 +587,6 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if _u.mutation.IssueCleared() {
 		_spec.ClearField(connectiontopicsubscription.FieldIssue, field.TypeString)
-	}
-	if value, ok := _u.mutation.CallbackEncrypted(); ok {
-		_spec.SetField(connectiontopicsubscription.FieldCallbackEncrypted, field.TypeString, value)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ConnectionTopicSubscription{config: _u.config}

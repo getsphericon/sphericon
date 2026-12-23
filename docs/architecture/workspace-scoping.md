@@ -160,8 +160,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Integration, so the Callback interpretation (`callbackinterpretation.Receiver.Receive`) finds
    the Integration by key (`integrations.Module.ByIngestKey`, on an `*ent.Unscoped`) and then
    scopes to its Workspace (`row.WorkspaceID`); the hook of a Connection's Business events
-   (`businesseventintake.Module.ReceiveDirect`) finds the Connection by ID and its private subscription URL,
-   verifies the delivery for its account, then scopes to the Connection's Workspace; the tracked links (driver `internal/api/tracking`), where an
+   `/hooks/connections/{key}` (`businesseventintake.Module.ReceiveDirect`) finds the Connection by its own
+   key or by the key of one of its topic subscriptions, verifies the delivery for its account, then scopes to the Connection's Workspace; the tracked links (driver `internal/api/tracking`), where an
    open or click token names an outbound message that the Outbound message's engagement
    (`internal/domain/sending/outboundmessages/engagement`) loads with an `*ent.Unscoped` and scopes
    to its Workspace, and the short link `GET /c/{token}` there,

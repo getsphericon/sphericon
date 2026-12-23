@@ -116,9 +116,14 @@ func RegisteredAt(v time.Time) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldRegisteredAt, v))
 }
 
-// CallbackEncrypted applies equality check predicate on the "callback_encrypted" field. It's identical to CallbackEncryptedEQ.
-func CallbackEncrypted(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackEncrypted, v))
+// CallbackKey applies equality check predicate on the "callback_key" field. It's identical to CallbackKeyEQ.
+func CallbackKey(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackKey, v))
+}
+
+// CallbackURL applies equality check predicate on the "callback_url" field. It's identical to CallbackURLEQ.
+func CallbackURL(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackURL, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -671,69 +676,134 @@ func RegisteredAtLTE(v time.Time) predicate.ConnectionTopicSubscription {
 	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldRegisteredAt, v))
 }
 
-// CallbackEncryptedEQ applies the EQ predicate on the "callback_encrypted" field.
-func CallbackEncryptedEQ(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackEncrypted, v))
+// CallbackKeyEQ applies the EQ predicate on the "callback_key" field.
+func CallbackKeyEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedNEQ applies the NEQ predicate on the "callback_encrypted" field.
-func CallbackEncryptedNEQ(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldCallbackEncrypted, v))
+// CallbackKeyNEQ applies the NEQ predicate on the "callback_key" field.
+func CallbackKeyNEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedIn applies the In predicate on the "callback_encrypted" field.
-func CallbackEncryptedIn(vs ...string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldCallbackEncrypted, vs...))
+// CallbackKeyIn applies the In predicate on the "callback_key" field.
+func CallbackKeyIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldCallbackKey, vs...))
 }
 
-// CallbackEncryptedNotIn applies the NotIn predicate on the "callback_encrypted" field.
-func CallbackEncryptedNotIn(vs ...string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldCallbackEncrypted, vs...))
+// CallbackKeyNotIn applies the NotIn predicate on the "callback_key" field.
+func CallbackKeyNotIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldCallbackKey, vs...))
 }
 
-// CallbackEncryptedGT applies the GT predicate on the "callback_encrypted" field.
-func CallbackEncryptedGT(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldCallbackEncrypted, v))
+// CallbackKeyGT applies the GT predicate on the "callback_key" field.
+func CallbackKeyGT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedGTE applies the GTE predicate on the "callback_encrypted" field.
-func CallbackEncryptedGTE(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldCallbackEncrypted, v))
+// CallbackKeyGTE applies the GTE predicate on the "callback_key" field.
+func CallbackKeyGTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedLT applies the LT predicate on the "callback_encrypted" field.
-func CallbackEncryptedLT(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldCallbackEncrypted, v))
+// CallbackKeyLT applies the LT predicate on the "callback_key" field.
+func CallbackKeyLT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedLTE applies the LTE predicate on the "callback_encrypted" field.
-func CallbackEncryptedLTE(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldCallbackEncrypted, v))
+// CallbackKeyLTE applies the LTE predicate on the "callback_key" field.
+func CallbackKeyLTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedContains applies the Contains predicate on the "callback_encrypted" field.
-func CallbackEncryptedContains(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldContains(FieldCallbackEncrypted, v))
+// CallbackKeyContains applies the Contains predicate on the "callback_key" field.
+func CallbackKeyContains(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContains(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedHasPrefix applies the HasPrefix predicate on the "callback_encrypted" field.
-func CallbackEncryptedHasPrefix(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldHasPrefix(FieldCallbackEncrypted, v))
+// CallbackKeyHasPrefix applies the HasPrefix predicate on the "callback_key" field.
+func CallbackKeyHasPrefix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasPrefix(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedHasSuffix applies the HasSuffix predicate on the "callback_encrypted" field.
-func CallbackEncryptedHasSuffix(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldHasSuffix(FieldCallbackEncrypted, v))
+// CallbackKeyHasSuffix applies the HasSuffix predicate on the "callback_key" field.
+func CallbackKeyHasSuffix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasSuffix(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedEqualFold applies the EqualFold predicate on the "callback_encrypted" field.
-func CallbackEncryptedEqualFold(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldEqualFold(FieldCallbackEncrypted, v))
+// CallbackKeyEqualFold applies the EqualFold predicate on the "callback_key" field.
+func CallbackKeyEqualFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEqualFold(FieldCallbackKey, v))
 }
 
-// CallbackEncryptedContainsFold applies the ContainsFold predicate on the "callback_encrypted" field.
-func CallbackEncryptedContainsFold(v string) predicate.ConnectionTopicSubscription {
-	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldCallbackEncrypted, v))
+// CallbackKeyContainsFold applies the ContainsFold predicate on the "callback_key" field.
+func CallbackKeyContainsFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldCallbackKey, v))
+}
+
+// CallbackURLEQ applies the EQ predicate on the "callback_url" field.
+func CallbackURLEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEQ(FieldCallbackURL, v))
+}
+
+// CallbackURLNEQ applies the NEQ predicate on the "callback_url" field.
+func CallbackURLNEQ(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNEQ(FieldCallbackURL, v))
+}
+
+// CallbackURLIn applies the In predicate on the "callback_url" field.
+func CallbackURLIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldIn(FieldCallbackURL, vs...))
+}
+
+// CallbackURLNotIn applies the NotIn predicate on the "callback_url" field.
+func CallbackURLNotIn(vs ...string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldNotIn(FieldCallbackURL, vs...))
+}
+
+// CallbackURLGT applies the GT predicate on the "callback_url" field.
+func CallbackURLGT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGT(FieldCallbackURL, v))
+}
+
+// CallbackURLGTE applies the GTE predicate on the "callback_url" field.
+func CallbackURLGTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldGTE(FieldCallbackURL, v))
+}
+
+// CallbackURLLT applies the LT predicate on the "callback_url" field.
+func CallbackURLLT(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLT(FieldCallbackURL, v))
+}
+
+// CallbackURLLTE applies the LTE predicate on the "callback_url" field.
+func CallbackURLLTE(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldLTE(FieldCallbackURL, v))
+}
+
+// CallbackURLContains applies the Contains predicate on the "callback_url" field.
+func CallbackURLContains(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContains(FieldCallbackURL, v))
+}
+
+// CallbackURLHasPrefix applies the HasPrefix predicate on the "callback_url" field.
+func CallbackURLHasPrefix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasPrefix(FieldCallbackURL, v))
+}
+
+// CallbackURLHasSuffix applies the HasSuffix predicate on the "callback_url" field.
+func CallbackURLHasSuffix(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldHasSuffix(FieldCallbackURL, v))
+}
+
+// CallbackURLEqualFold applies the EqualFold predicate on the "callback_url" field.
+func CallbackURLEqualFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldEqualFold(FieldCallbackURL, v))
+}
+
+// CallbackURLContainsFold applies the ContainsFold predicate on the "callback_url" field.
+func CallbackURLContainsFold(v string) predicate.ConnectionTopicSubscription {
+	return predicate.ConnectionTopicSubscription(sql.FieldContainsFold(FieldCallbackURL, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

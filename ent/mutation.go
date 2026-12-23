@@ -10786,21 +10786,38 @@ func (m *ConnectionTopicSubscriptionMutation) OldRegisteredAt(ctx context.Contex
 	return oldValue.RegisteredAt, nil
 }
 
-// OldCallbackEncrypted returns the old "callback_encrypted" field's value of the ConnectionTopicSubscription entity.
+// OldCallbackKey returns the old "callback_key" field's value of the ConnectionTopicSubscription entity.
 // If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ConnectionTopicSubscriptionMutation) OldCallbackEncrypted(ctx context.Context) (v string, err error) {
+func (m *ConnectionTopicSubscriptionMutation) OldCallbackKey(ctx context.Context) (v string, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldCallbackEncrypted is only allowed on UpdateOne operations")
+		return v, errors.New("OldCallbackKey is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldCallbackEncrypted requires an ID field in the mutation")
+		return v, errors.New("OldCallbackKey requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCallbackEncrypted: %w", err)
+		return v, fmt.Errorf("querying old value for OldCallbackKey: %w", err)
 	}
-	return oldValue.CallbackEncrypted, nil
+	return oldValue.CallbackKey, nil
+}
+
+// OldCallbackURL returns the old "callback_url" field's value of the ConnectionTopicSubscription entity.
+// If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionTopicSubscriptionMutation) OldCallbackURL(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCallbackURL is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCallbackURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCallbackURL: %w", err)
+	}
+	return oldValue.CallbackURL, nil
 }
 
 // OldField returns the old value of the field from the database. An error is
@@ -10836,8 +10853,10 @@ func (m *ConnectionTopicSubscriptionMutation) OldField(ctx context.Context, name
 		return m.OldIssue(ctx)
 	case connectiontopicsubscription.FieldRegisteredAt:
 		return m.OldRegisteredAt(ctx)
-	case connectiontopicsubscription.FieldCallbackEncrypted:
-		return m.OldCallbackEncrypted(ctx)
+	case connectiontopicsubscription.FieldCallbackKey:
+		return m.OldCallbackKey(ctx)
+	case connectiontopicsubscription.FieldCallbackURL:
+		return m.OldCallbackURL(ctx)
 	}
 	return nil, fmt.Errorf("unknown ConnectionTopicSubscription field %s", name)
 }

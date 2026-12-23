@@ -49,8 +49,10 @@ type ConnectionTopicSubscription struct {
 	Issue string `json:"issue,omitempty"`
 	// RegisteredAt holds the value of the "registered_at" field.
 	RegisteredAt time.Time `json:"registered_at,omitempty"`
-	// CallbackEncrypted holds the value of the "callback_encrypted" field.
-	CallbackEncrypted string `json:"-"`
+	// CallbackKey holds the value of the "callback_key" field.
+	CallbackKey string `json:"-"`
+	// CallbackURL holds the value of the "callback_url" field.
+	CallbackURL string `json:"-"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionTopicSubscriptionQuery when eager-loading is set.
 	Edges        ConnectionTopicSubscriptionEdges `json:"edges"`
@@ -101,7 +103,7 @@ func (*ConnectionTopicSubscription) scanValues(columns []string) ([]any, error) 
 			values[i] = new(sql.NullBool)
 		case connectiontopicsubscription.FieldID, connectiontopicsubscription.FieldWorkspaceID, connectiontopicsubscription.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
-		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldDisplayName, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackEncrypted:
+		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldDisplayName, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackKey, connectiontopicsubscription.FieldCallbackURL:
 			values[i] = new(sql.NullString)
 		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldLeaseEndsAt, connectiontopicsubscription.FieldRegisteredAt:
 			values[i] = new(sql.NullTime)
@@ -213,11 +215,17 @@ func (_m *ConnectionTopicSubscription) assignValues(columns []string, values []a
 			} else if value.Valid {
 				_m.RegisteredAt = value.Time
 			}
-		case connectiontopicsubscription.FieldCallbackEncrypted:
+		case connectiontopicsubscription.FieldCallbackKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field callback_encrypted", values[i])
+				return fmt.Errorf("unexpected type %T for field callback_key", values[i])
 			} else if value.Valid {
-				_m.CallbackEncrypted = value.String
+				_m.CallbackKey = value.String
+			}
+		case connectiontopicsubscription.FieldCallbackURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field callback_url", values[i])
+			} else if value.Valid {
+				_m.CallbackURL = value.String
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -307,7 +315,9 @@ func (_m *ConnectionTopicSubscription) String() string {
 	builder.WriteString("registered_at=")
 	builder.WriteString(_m.RegisteredAt.Format(time.ANSIC))
 	builder.WriteString(", ")
-	builder.WriteString("callback_encrypted=<sensitive>")
+	builder.WriteString("callback_key=<sensitive>")
+	builder.WriteString(", ")
+	builder.WriteString("callback_url=<sensitive>")
 	builder.WriteByte(')')
 	return builder.String()
 }

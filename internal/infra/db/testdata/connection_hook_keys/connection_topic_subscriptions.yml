@@ -1,0 +1,12 @@
+- id: 1
+  workspace_id: 1
+  connection_id: 985007
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '{{daysAgo 1}}'
+  callback_encrypted: '{{ encrypt "{\"Key\":\"sealed-key\",\"URL\":\"https://app.example.com/hooks/events/985007/sealed-key\"}" }}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -18,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
@@ -257,15 +257,10 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		operation, leaseEnd := credentials.GenerateIngestKey(), m.now().Add(topicLease)
 		if state == nil {
 			key := credentials.GenerateIngestKey()
-			sealed, sealErr := secrets.SealJSON(m.cipher, topicCallback{
-				Key: key, URL: hookAddress(id, key, change.Origin),
-			})
-			if sealErr != nil {
-				return sealErr
-			}
 			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).SetDisplayName(definition.GetDisplayName()).
 				SetParameters(change.Parameters).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
-				SetOperation(operation).SetLeaseEndsAt(leaseEnd).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
+				SetOperation(operation).SetLeaseEndsAt(leaseEnd).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).
+				SetCallbackKey(key).SetCallbackURL(hookAddress(key, change.Origin)).Save(ctx)
 			return err
 		}
 		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
@@ -397,17 +392,13 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 // reconcileTopic asks the Provider for what sent wants. A failure of the Provider is an issue the
 // subscription keeps, so the Member can retry, and so is a request that ended before the answer.
 func (m *Module) reconcileTopic(ctx context.Context, row *ent.Connection, account AccountBinding, sent *ent.ConnectionTopicSubscription) (CheckIssue, error) {
-	callback, err := openTopicCallback(m.cipher, sent)
-	if err != nil {
-		return "", err
-	}
 	reception, err := m.savedReception(row)
 	if err != nil {
 		return "", err
 	}
 	result, err := m.catalog.SetTopicSubscription(ctx, &v1.TopicSubscriptionRequest{
 		ProviderId: string(account.ProviderID), SettingsVersion: account.Version,
-		AccountId: account.AccountID, TopicId: sent.TopicID, Url: callback.URL, Active: sent.DesiredActive,
+		AccountId: account.AccountID, TopicId: sent.TopicID, Url: sent.CallbackURL, Active: sent.DesiredActive,
 		Parameters: sent.Parameters, Credentials: account.Credentials, Oauth: account.OAuth,
 		VerificationSettings: reception.Verification,
 	})
@@ -451,22 +442,15 @@ func (m *Module) TopicCallbackAddress(ctx context.Context, s *ent.Scoped, row *e
 	if key == "" || row.AuthorizationEncrypted == "" {
 		return "", nil
 	}
-	items, err := topicRows(ctx, s, row.ID)
+	item, err := s.ConnectionTopicSubscription().Query().
+		Where(connectiontopicsubscription.ConnectionID(row.ID), connectiontopicsubscription.CallbackKey(key)).Only(ctx)
+	if ent.IsNotFound(err) {
+		return "", nil
+	}
 	if err != nil {
 		return "", err
 	}
-	for _, item := range items {
-		callback, err := openTopicCallback(m.cipher, item)
-		if err != nil {
-			// One subscription that does not open stops its own deliveries only (ADR 0349).
-			slog.ErrorContext(ctx, "cannot open the callback of a topic subscription", "connection", row.ID, "topic", item.TopicID, "err", err)
-			continue
-		}
-		if callback.Key == key {
-			return callback.URL, nil
-		}
-	}
-	return "", nil
+	return item.CallbackURL, nil
 }
 
 // TopicOAuthCallback supplies the operator's verification material for OAuth adapters.

@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"strconv"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -45,7 +44,7 @@ func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, appOrig
 		return Reception{}, err
 	}
 	settings, err := m.savedReception(row)
-	return receptionAddress(id, row.ReceptionKey, appOrigin, settings.ConsentQuestions), err
+	return receptionAddress(row.ReceptionKey, appOrigin, settings.ConsentQuestions), err
 }
 
 type ConfigureReceptionInput struct {
@@ -96,7 +95,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		}
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
 	})
-	return receptionAddress(id, key, in.Origin, consentQuestions), err
+	return receptionAddress(key, in.Origin, consentQuestions), err
 }
 
 type Verification struct {
@@ -159,17 +158,17 @@ func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection,
 	return ConsentSelection{Form: form, Answer: selected}, nil
 }
 
-func receptionAddress(id int64, key string, base origin.Origin, consentQuestions map[string]string) Reception {
+func receptionAddress(key string, base origin.Origin, consentQuestions map[string]string) Reception {
 	result := Reception{ConsentQuestions: consentQuestions}
 	if key != "" {
-		result.Address = new(hookAddress(id, key, base))
+		result.Address = new(hookAddress(key, base))
 	}
 	return result
 }
 
 // hookAddress is where a Connection's service delivers its events under key.
-func hookAddress(id int64, key string, base origin.Origin) string {
-	return paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), key).On(base)
+func hookAddress(key string, base origin.Origin) string {
+	return paths.ConnectionHookEndpoint.Link(key).On(base)
 }
 
 // BusinessEventConnection reads only the fields needed to apply an accepted delivery.

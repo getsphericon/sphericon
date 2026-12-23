@@ -8,7 +8,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -44,20 +43,6 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 		Swap: func(ctx context.Context, id int64, previous, next string) (bool, error) {
 			n, err := c.Connection.Update().Where(connection.ID(id), connection.ReceptionVerificationEncryptedEQ(previous)).
 				SetReceptionVerificationEncrypted(next).Save(ctx)
-			return n > 0, err
-		},
-	}, {
-		Column: connectiontopicsubscription.Table + "." + connectiontopicsubscription.FieldCallbackEncrypted,
-		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
-			rows, err := c.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.IDGT(after)).
-				Order(ent.Asc(connectiontopicsubscription.FieldID)).Limit(n).All(ctx)
-			return lo.Map(rows, func(row *ent.ConnectionTopicSubscription, _ int) secrets.Stored {
-				return secrets.Stored{ID: row.ID, Value: row.CallbackEncrypted}
-			}), err
-		},
-		Swap: func(ctx context.Context, id int64, previous, next string) (bool, error) {
-			n, err := c.ConnectionTopicSubscription.Update().Where(connectiontopicsubscription.ID(id), connectiontopicsubscription.CallbackEncryptedEQ(previous)).
-				SetCallbackEncrypted(next).Save(ctx)
 			return n > 0, err
 		},
 	}}

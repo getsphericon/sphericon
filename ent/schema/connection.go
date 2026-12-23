@@ -54,7 +54,12 @@ func (Connection) Fields() []ent.Field {
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("provider_account_id").Optional().Immutable().
 			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),
-		field.String("reception_key").Optional().Sensitive(),
+		// The key of the Connection's own address, /hooks/connections/{key}, which names the Connection
+		// and so its Workspace; unset until event reception is configured.
+		field.String("reception_key").Optional().Unique().Sensitive().
+			Annotations(UniqueOverAll{
+				Reason: "a hook's address names one Connection for ever: a key a discarded Connection held is never served again",
+			}),
 		field.String("reception_verification_encrypted").Optional().Sensitive(),
 		field.Time("last_store_sync_at").Optional().Nillable().
 			Annotations(Attribute("most recent successful store synchronization for display")),
