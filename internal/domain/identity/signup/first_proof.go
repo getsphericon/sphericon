@@ -31,11 +31,11 @@ func NewFirstProof(bus *events.Bus, accounts *users.Module, members *memberships
 func (m *FirstProof) linkToHolder(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
 	var linked *ent.User
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		u, firstProof, err := m.users.LinkToHolderIn(ctx, tx, holderID, in)
+		link, err := m.users.LinkToHolderIn(ctx, tx, holderID, in)
 		if err != nil {
 			return err
 		}
-		linked, err = m.afterProofIn(ctx, tx, u, firstProof)
+		linked, err = m.afterProofIn(ctx, tx, link.User, link.FirstProof)
 		return err
 	})
 	return linked, err

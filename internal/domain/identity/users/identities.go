@@ -352,32 +352,39 @@ func (a *Module) UnlinkIdentity(ctx context.Context, userID, identityID int64) (
 	return saved, err
 }
 
+// HolderLink is what LinkToHolderIn made: the User as it stands afterwards, and whether the
+// provider's proof was the first of its address.
+type HolderLink struct {
+	User       *ent.User
+	FirstProof bool
+}
+
 // LinkToHolderIn attaches the identity to the Verified User holding the provider's email, on the
 // transaction tx, publishing in it. The provider's proof makes the address proven; every link ends
 // the User's other sessions, and a User whose address was not proven before also loses its password
 // and the identities linked before, in the same transaction. It returns the User as it stands
-// afterwards; firstProof reports that case: the caller drops the rest of what was set up before the
+// afterwards; FirstProof reports that case: the caller drops the rest of what was set up before the
 // proof (ADR 0170).
-func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (linked *ent.User, firstProof bool, err error) {
+func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (HolderLink, error) {
 	// Every link ends the other sessions (ADR 0048); the caller starts the new one from
 	// the User returned here, so it holds the new epoch.
 	// The provider's proof proves the address. A password set before its first proof is not
 	// the owner's for sure, so that proof drops it.
 	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
 	if err != nil {
-		return nil, false, err
+		return HolderLink{}, err
 	}
 	upd := tx.User.UpdateOneID(holderID).AddSessionEpoch(1)
 	if stamped {
 		upd.ClearPasswordHash()
 	}
-	linked, err = upd.Save(ctx)
+	linked, err := upd.Save(ctx)
 	if err != nil {
-		return nil, false, err
+		return HolderLink{}, err
 	}
 	if stamped {
 		if _, err := a.Joining.ApplyDomainJoinIn(ctx, tx, linked); err != nil {
-			return nil, false, err
+			return HolderLink{}, err
 		}
 	}
 	var identityID int64
@@ -388,13 +395,13 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		}
 		return err
 	}); err != nil {
-		return nil, false, err
+		return HolderLink{}, err
 	}
 	// The owner is told, with the link that undoes it (ADR 0048, ADR 0176).
 	if err := a.identityLinkedIn(ctx, tx, linked, in.Provider, identityID); err != nil {
-		return nil, false, err
+		return HolderLink{}, err
 	}
-	return linked, stamped, nil
+	return HolderLink{User: linked, FirstProof: stamped}, nil
 }
 
 // dropIdentitiesIn removes every Linked identity of the User on tx: at the first proof of their

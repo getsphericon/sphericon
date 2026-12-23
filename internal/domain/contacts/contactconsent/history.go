@@ -275,8 +275,10 @@ func (r *historyRead) group() {
 // optOutEvent is the latest of the Contact's own Events that opted destination out of src on ch;
 // nil when none is kept. An observation that changed nothing opted nothing out.
 func (r *historyRead) optOutEvent(ch channels.Channel, destination string, src sendingsource.Source) *ent.Event {
-	for _, fe := range slices.Backward(r.facts[eligibility.NamedDestination{Channel: ch, Destination: destination}]) {
-		f := fe.fact
+	facts := r.facts[eligibility.NamedDestination{Channel: ch, Destination: destination}]
+	for i := range slices.Backward(facts) {
+		fe := &facts[i]
+		f := &fe.fact
 		if fe.mine && f.Kind == HistoryOptedOut && !f.ChangedNothing && f.SendingSource != nil && *f.SendingSource == src {
 			return fe.event
 		}

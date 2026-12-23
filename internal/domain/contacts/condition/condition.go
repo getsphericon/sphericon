@@ -345,7 +345,7 @@ func (c *compiler) group(ctx context.Context, g group) (predicate.Contact, error
 
 // compile tests a text attribute of the Contact by a text or presence test, the ones decode
 // reads for it.
-func (l attributeLeaf) compile(_ context.Context, c *compiler) (predicate.Contact, error) {
+func (l attributeLeaf) compile(_ context.Context, _ *compiler) (predicate.Contact, error) {
 	switch t := l.test.(type) {
 	case textTest:
 		return t.meaning.contact(l.field, t.value), nil

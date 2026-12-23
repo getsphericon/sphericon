@@ -163,8 +163,8 @@ func (m *Module) Challenge(u *ent.User, binding, method string, providerLoginAt 
 type store struct{ m *Module }
 
 func (s store) Lookup(ctx context.Context, address string) (login.Account[*ent.User], bool, error) {
-	u, found, err := s.m.users.UserByTypedEmail(ctx, address)
-	if err != nil || !found {
+	u, err := s.m.users.UserByTypedEmail(ctx, address)
+	if err != nil || u == nil {
 		return login.Account[*ent.User]{}, false, err
 	}
 	active, err := s.m.factors.Active(ctx, u.ID)

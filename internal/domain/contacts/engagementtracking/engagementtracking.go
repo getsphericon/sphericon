@@ -425,13 +425,21 @@ type ContactConsents struct {
 	Destinations []Consent
 }
 
-// ContactConsentsOf is the consent of each Destination of the Contact c: its email address, its
-// phone, and each of telegramUsers, the Telegram users of its own chats, which its caller has read.
-// A Contact without any has none. rows are consent rows its caller has read, the rows
-// eligibility.ConsentRows holds of a set of Destinations that includes the Contact's; a
-// Destination's row is the one kept by one of its keys (destkey).
-func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, c *ent.Contact, telegramUsers []string, rows []*ent.EngagementTrackingConsent) (ContactConsents, error) {
-	return m.consentsOf(ctx, s, destinationsOf(c, telegramUsers), rowsByKey(rows))
+// ContactConsentsOfInput is a Contact and what the caller has read of it.
+type ContactConsentsOfInput struct {
+	Contact *ent.Contact
+	// TelegramUsers are the Telegram users of the Contact's own chats.
+	TelegramUsers []string
+	// Rows are the rows eligibility.ConsentRows holds of a set of Destinations that includes the
+	// Contact's.
+	Rows []*ent.EngagementTrackingConsent
+}
+
+// ContactConsentsOf is the consent of each Destination of the Contact: its email address, its phone
+// and its Telegram users. A Contact without any has none. A Destination's row is the one kept by one
+// of its keys (destkey).
+func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, in ContactConsentsOfInput) (ContactConsents, error) {
+	return m.consentsOf(ctx, s, destinationsOf(in.Contact, in.TelegramUsers), rowsByKey(in.Rows))
 }
 
 // consentsOf is the consent of each of held, from the rows by the Channel and the key each is stored
