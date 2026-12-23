@@ -44,6 +44,10 @@ func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped)
 		if !ok || now.Before(deadline.Add(-ReminderLead)) || !now.Before(deadline) {
 			continue
 		}
+		// Reminded of this grace already, so no transaction; remindOnce's claim guards a concurrent run.
+		if at := ms.SecondFactorRemindedAt; at != nil && !at.Before(deadline.Add(-GracePeriod)) {
+			continue
+		}
 		if err := m.remindOnce(ctx, u.Scoped(ms.WorkspaceID), ms, deadline); err != nil {
 			errs = append(errs, err)
 		}

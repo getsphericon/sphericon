@@ -22,6 +22,7 @@
 package noticedelivery
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"net/url"
@@ -29,6 +30,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
@@ -38,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -62,26 +66,11 @@ type Notice struct {
 	Subject      string
 	Text         string
 	Verification bool
-	// Delivery is how its send job is made: a Notice about a Contact is delivered by a job that names
-	// the Contact.
-	Delivery Delivery
-	// ContactID is the Contact a Notice of DeliveryAboutContact is about: the Contact's values are
-	// in its text, so its send job names the Contact for an Erasure to find. 0 for any other Notice.
+	// ContactID is the Contact a Notify's Notice is about, 0 for any other Notice. The Contact's
+	// values are in its text, so the Notices' consumer queues none about an erased Contact, and its
+	// send job names the Contact, loads it first and ends when it is erased.
 	ContactID int64
 }
-
-// Delivery is how a Notice is delivered.
-type Delivery int
-
-// The ways a Notice is delivered.
-const (
-	// DeliveryPlain is a Notice that holds no value of a Contact.
-	DeliveryPlain Delivery = iota
-	// DeliveryAboutContact is a Notify's Notice about a Contact, whose text holds the Contact's
-	// values: the Notices' consumer queues none about an erased Contact, and its send job loads the
-	// Contact first and ends when it is erased.
-	DeliveryAboutContact
-)
 
 // Config is what the copy of the Notices needs from the Instance's configuration.
 type Config struct {
@@ -297,10 +286,7 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	}
 	domain, _ := events.DiffAfter[string](e.Diff, joindomain.FieldDomain)
 	wording := i18n.T(way.wording, map[string]any{"Domain": domain})
-	name := joiner.Edges.User.Name
-	if name == "" {
-		name = joiner.Edges.User.Email.String()
-	}
+	name := cmp.Or(joiner.Edges.User.Name, joiner.Edges.User.Email.String())
 	data := map[string]any{
 		workspaceKey: ws.Name,
 		"Name":       name,
@@ -332,6 +318,8 @@ type linkCopy struct {
 	// stale reports that a queued request cannot issue a fresh credential: the mailbox or the
 	// session it was asked for lost its authority while delivery was pending.
 	stale func(usr *ent.User, e *identityevents.LinkRequested) bool
+	// verification marks a verification link, whose send is not retried for ever (Notice.RetryUntil).
+	verification bool
 }
 
 // addressMoved is the staleness of a link mailed to the User's own address: it moved since.
@@ -342,7 +330,7 @@ func addressMoved(usr *ent.User, e *identityevents.LinkRequested) bool {
 // sessionEnded is the staleness of a link mailed to an address the User asks for, not their own:
 // the session that asked has ended since.
 func sessionEnded(usr *ent.User, e *identityevents.LinkRequested) bool {
-	return e.SessionEpoch != usr.SessionEpoch
+	return !sessions.Current(usr, e.SessionEpoch)
 }
 
 // linkCopies is the mail of every link request.
@@ -356,6 +344,7 @@ var linkCopies = map[string]linkCopy{
 	},
 	identityevents.NameUserVerificationRequested: {
 		subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro,
+		verification: true,
 		mint: func(l *users.Links, usr *ent.User, e *identityevents.LinkRequested) (string, error) {
 			return l.VerificationLink(usr, e.BrowserHash)
 		},
@@ -402,11 +391,7 @@ func (u *AccountNotices) link(ctx context.Context, e *identityevents.LinkRequest
 		return nil, err
 	}
 	body := fmt.Sprintf("%s\n\n%s\n\n%s\n", i18n.T(c.intro, nil), c.page().With(url.Values{"token": {token}}).On(u.appURL), accountFooter())
-	notice := Notice{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body}
-	if e.Action == identityevents.NameUserVerificationRequested {
-		notice.Verification = true
-	}
-	return []Notice{notice}, nil
+	return []Notice{{To: e.Email, Subject: i18n.T(c.subject, nil), Text: body, Verification: c.verification}}, nil
 }
 
 // workspace is the Workspace id, which a Notice of one names.
@@ -446,10 +431,7 @@ func (u *AccountNotices) addressClaimed(e *identityevents.AddressClaimed) []Noti
 
 // welcome greets a User whose Sign-up completed, to an address that is now proven.
 func welcome(e *identityevents.UserSignedUp) Notice {
-	greeting := e.Name
-	if greeting == "" {
-		greeting = i18n.T(i18n.EmailWelcomeGreetingFallback, nil)
-	}
+	greeting := cmp.Or(e.Name, i18n.T(i18n.EmailWelcomeGreetingFallback, nil))
 	return Notice{
 		To:      e.Email,
 		Subject: i18n.T(i18n.EmailWelcomeSubject, nil),
@@ -569,18 +551,7 @@ func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.Mark
 	}
 	notices := make([]Notice, 0, len(members))
 	for _, m := range members {
-		data := map[string]any{
-			workspaceKey: m.Edges.Workspace.Name,
-			"Link":       pagelinks.AccountSecurity().On(u.cfg.AppURL),
-		}
-		if deadline, ok := deadlines[m.ID]; ok {
-			data["Deadline"] = mailTime(deadline, m.Edges.User.Timezone)
-		}
-		notices = append(notices, Notice{
-			To:      m.Edges.User.Email.String(),
-			Subject: i18n.T(i18n.EmailMarketingEmailArmedSubject, data),
-			Text:    i18n.T(body, data),
-		})
+		notices = append(notices, u.secondFactorMail(i18n.EmailMarketingEmailArmedSubject, body, m, deadlines[m.ID]))
 	}
 	return notices, nil
 }
@@ -609,14 +580,16 @@ func (u *Module) secondFactorReminder(ctx context.Context, e *identityevents.Sec
 // workspaceKey is the data key every Notice template reads the Workspace's name under.
 const workspaceKey = "Workspace"
 
-// secondFactorMail is a Second factor mail to the Membership's User. The deadline is shown in the
-// User time zone (ADR 0068); the locale is the Instance's.
+// secondFactorMail is a Second factor mail to the Membership's User. The deadline, zero for a
+// member with none, is shown in the User time zone (ADR 0068); the locale is the Instance's.
 func (u *Module) secondFactorMail(subject, body i18n.ID, m *ent.Membership, deadline time.Time) Notice {
 	usr := m.Edges.User
 	data := map[string]any{
 		workspaceKey: m.Edges.Workspace.Name,
-		"Deadline":   mailTime(deadline, usr.Timezone),
 		"Link":       pagelinks.AccountSecurity().On(u.cfg.AppURL),
+	}
+	if !deadline.IsZero() {
+		data["Deadline"] = mailTime(deadline, usr.Timezone)
 	}
 	return Notice{To: usr.Email.String(), Subject: i18n.T(subject, data), Text: i18n.T(body, data)}
 }
@@ -643,10 +616,7 @@ func (u *Module) suspended(ctx context.Context, e *identityevents.WorkspaceSuspe
 	if !suspension.Is(ws) {
 		return nil, nil
 	}
-	reason := ""
-	if ws.SuspensionReason != nil {
-		reason = *ws.SuspensionReason
-	}
+	reason := lo.FromPtr(ws.SuspensionReason)
 	// The owner never sees a Staff member's id: the CLI and every Staff member are "Sphericon staff".
 	actor := i18n.EmailWorkspaceSuspendedActorStaff
 	if ws.SuspendedByKind != nil && *ws.SuspendedByKind == suspensionactor.System {
@@ -791,7 +761,7 @@ func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued
 	var notices []Notice
 	for _, m := range members {
 		if usr := m.Edges.User; usr != nil && usr.Email != "" {
-			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: text, Delivery: DeliveryAboutContact, ContactID: e.ContactID})
+			notices = append(notices, Notice{To: usr.Email.String(), Subject: subjectText, Text: text, ContactID: e.ContactID})
 		}
 	}
 	return notices, nil

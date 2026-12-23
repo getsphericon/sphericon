@@ -11,8 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/samber/lo"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/oauthclient"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -82,13 +80,9 @@ func (s *Module) metadataClient(ctx context.Context, clientID string) (*ent.OAut
 	if err != nil {
 		return nil, err
 	}
-	name := lo.Substring(strings.TrimSpace(doc.ClientName), 0, maxClientName)
-	if name == "" {
-		name = defaultClient
-	}
 	err = s.ent.OAuthClient.Create().
 		SetClientID(clientID).
-		SetName(name).
+		SetName(clientName(doc.ClientName)).
 		SetRedirectUris(doc.RedirectURIs).
 		SetMetadataExpiresAt(s.now().Add(ttl)).
 		OnConflictColumns(oauthclient.FieldClientID).

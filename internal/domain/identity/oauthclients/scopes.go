@@ -14,24 +14,21 @@ import (
 // SendScope and SetupScope what need the user's explicit opt-in, each with a box of its own
 // (ADR 0016, "Send is a second lock"). Adding a scope means editing TypeSpec and regenerating.
 
-func grantableScopes() []string {
-	return lo.Map(tokenscope.GrantableScopes, func(s tokenscope.GrantableScope, _ int) string { return string(s) })
+// scopeStrings is a list of the contract's scopes as the strings OAuth carries.
+func scopeStrings[S ~string](scopes []S) []string {
+	return lo.Map(scopes, func(s S, _ int) string { return string(s) })
 }
 
-func sendScopes() []string {
-	return lo.Map(tokenscope.SendScopes, func(s tokenscope.SendScope, _ int) string { return string(s) })
-}
+func grantableScopes() []string { return scopeStrings(tokenscope.GrantableScopes) }
 
-func setupScopes() []string {
-	return lo.Map(tokenscope.SetupScopes, func(s tokenscope.SetupScope, _ int) string { return string(s) })
-}
+func sendScopes() []string { return scopeStrings(tokenscope.SendScopes) }
+
+func setupScopes() []string { return scopeStrings(tokenscope.SetupScopes) }
 
 // SupportedScopes lists every scope the authorization server can issue: the contract's
 // PersonalScope, what a User may give a credential of their own (ADR 0061), a Personal token's as
 // much as an Agent connection's.
-func SupportedScopes() []string {
-	return lo.Map(tokenscope.PersonalScopes, func(s tokenscope.PersonalScope, _ int) string { return string(s) })
-}
+func SupportedScopes() []string { return scopeStrings(tokenscope.PersonalScopes) }
 
 // requestedScopes splits an OAuth scope parameter into the scopes granted by default,
 // the send-class scopes and the setup scopes, each of the last two awaiting its own

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -129,7 +130,7 @@ func (p *Module) finishAssertion(ctx context.Context, u *ent.User, purpose cerem
 	if err != nil {
 		return err
 	}
-	if purpose == PurposeCheck && (claims.UID != u.ID || claims.Epoch != u.SessionEpoch) {
+	if purpose == PurposeCheck && (claims.UID != u.ID || !sessions.Current(u, claims.Epoch)) {
 		return ErrCeremony
 	}
 	parsed, err := protocol.ParseCredentialRequestResponseBytes(a.Response)
@@ -146,7 +147,7 @@ func (p *Module) finishAssertion(ctx context.Context, u *ent.User, purpose cerem
 			if !ok || owner != u.ID {
 				return nil, ErrPasskeyUnknown
 			}
-			return waCredentials{waUser: waUser{u}, credentials: credentialsOf(rows)}, nil
+			return waUser{u: u, credentials: credentialsOf(rows)}, nil
 		}
 		_, cred, err := p.party.wa.ValidatePasskeyLogin(handler, *session, parsed)
 		if err != nil {
@@ -201,12 +202,3 @@ func credentialsOf(rows []*ent.Passkey) []webauthn.Credential {
 	}
 	return out
 }
-
-// waCredentials is a User as the library sees them at login: with the credentials they hold.
-type waCredentials struct {
-	waUser
-
-	credentials []webauthn.Credential
-}
-
-func (w waCredentials) WebAuthnCredentials() []webauthn.Credential { return w.credentials }
