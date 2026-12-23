@@ -6,13 +6,8 @@ import (
 	"uuid"
 )
 
-// ParseID reads an ID from its text.
-func ParseID(s string) (ID, error) {
-	u, err := uuid.Parse(s)
-	return ID(u), err
-}
-
-// MustParseID is ParseID that panics on text that is not a UUID: for ids written in code.
+// MustParseID reads an ID from its text and panics on text that is not a UUID: for ids written in
+// code.
 func MustParseID(s string) ID { return ID(uuid.MustParse(s)) }
 
 // String is the UUID's lowercase text.

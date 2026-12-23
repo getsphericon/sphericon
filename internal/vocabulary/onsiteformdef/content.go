@@ -99,17 +99,19 @@ func (c Content) TargetHosts() (links, images []string, err error) {
 	if err := json.Unmarshal(c.raw, &doc); err != nil {
 		return nil, nil, fmt.Errorf("read On-site form targets: %w", err)
 	}
+	byName := blocksByName(blocks())
 	for _, step := range [][]block{doc.Root.Props.Capture, doc.Root.Props.Success} {
 		for _, block := range step {
 			host := targetHost(block.Props.URL)
 			if host == "" {
 				continue
 			}
-			switch block.Type {
-			case urlButtonBlock:
+			switch byName[block.Type].target {
+			case linkTarget:
 				links = append(links, host)
-			case imageBlock:
+			case imageTarget:
 				images = append(images, host)
+			case noTarget:
 			}
 		}
 	}

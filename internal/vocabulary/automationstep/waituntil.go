@@ -230,11 +230,7 @@ func Reach(u Until, c Contact, now time.Time) (Due, error) {
 // order (All): the one walk every reader of a version's date fields takes.
 func OnDates(p Path) iter.Seq2[*Step, OnDate] {
 	return func(yield func(*Step, OnDate) bool) {
-		for _, st := range All(p) {
-			w, ok := st.Payload.(WaitUntil)
-			if !ok {
-				continue
-			}
+		for st, w := range stepsOf[WaitUntil](p) {
 			if d, ok := w.Until.(OnDate); ok && !yield(st, d) {
 				return
 			}

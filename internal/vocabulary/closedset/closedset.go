@@ -7,6 +7,7 @@ package closedset
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 )
 
@@ -17,12 +18,7 @@ type Order[T ~string] map[T]int
 
 // Members is every member, in order.
 func (o Order[T]) Members() []T {
-	members := make([]T, 0, len(o))
-	for m := range o {
-		members = append(members, m)
-	}
-	slices.SortFunc(members, func(a, b T) int { return cmp.Or(cmp.Compare(o[a], o[b]), cmp.Compare(a, b)) })
-	return members
+	return slices.SortedFunc(maps.Keys(o), func(a, b T) int { return cmp.Or(cmp.Compare(o[a], o[b]), cmp.Compare(a, b)) })
 }
 
 // Values is every member as a string, in order, as an ent enum column typed with the enum takes
