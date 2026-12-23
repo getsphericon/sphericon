@@ -80,7 +80,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
@@ -218,9 +217,9 @@ type TestEnv struct {
 	// (the embedded catalog points at it): add bots, script failures, read the calls.
 	Telegram *telegramtest.Server
 
-	// Twilio is the fake REST API every SMS Integration's Twilio account is reached at
-	// (the embedded catalog points at it): add accounts, keys and senders, read the calls.
-	Twilio *twiliotest.Server
+	// SMS answers for the Provider every fixture SMS Integration sends through: script refusals, read
+	// the texts it accepted.
+	SMS *FakeSMS
 
 	PrivateRelay *FakeRelayRanges
 
@@ -684,8 +683,8 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	oauthFetcher := st.fetcher(&cfg)
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
-	twilioAPI := twiliotest.New(t)
-	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL(), twilioAPI.URL())
+	fakeSMS := newFakeSMS()
+	cfg.ProviderOptions = offlineProviderOptions(t, botAPI.URL())
 	relay := &FakeRelayRanges{}
 	confirmations := &Confirmations{}
 
@@ -697,7 +696,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	if !st.useSystemMailProvider {
 		do.OverrideValue(injector, app.SystemSender{EmailSender: systemSender})
 	}
-	st.wireProviderCatalog(t, injector, &cfg, fakeSES, certs)
+	st.wireProviderCatalog(t, injector, &cfg, fakeSES, fakeSMS, certs)
 	systemSender = do.MustInvoke[app.SystemSender](injector).EmailSender
 	st.provideDNS(injector)
 	do.OverrideValue[privaterelayranges.Source](injector, relay)
@@ -801,7 +800,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		CustomerMail:  customerMail,
 		SES:           fakeSES,
 		Telegram:      botAPI,
-		Twilio:        twilioAPI,
+		SMS:           fakeSMS,
 		PrivateRelay:  relay,
 		Confirmations: confirmations,
 	}
@@ -1173,11 +1172,10 @@ func emptyFixtures(txDB *sql.DB, cfg *config.Config, empty string, keep ...strin
 	return fixtures.LoadKeepingSequences(context.Background(), txDB, cipher, empty)
 }
 
-func offlineProviderOptions(t *testing.T, botURL, smsURL string) string {
+func offlineProviderOptions(t *testing.T, botURL string) string {
 	t.Helper()
 	options, err := json.Marshal(map[string]map[string]any{
 		"telegram": {"apiURL": botURL},
-		"twilio":   {"endpoint": smsURL},
 		"smtp":     {"allowPrivateHosts": true},
 	})
 	require.NoError(t, err)

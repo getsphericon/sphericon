@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -18,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -119,8 +119,7 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 }
 
 // An Enrollment whose send waits at its step reads since when, why and until when (ADR 0178); once
-// it moves on, it reads none. Twilio answers the first text "too many requests": the provider's own
-// Deferral.
+// it moves on, it reads none. The Provider throttles the first text: its own Deferral.
 func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -132,10 +131,9 @@ func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	}
 	step := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), unfenced, time.Now)
 	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
-	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
 	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
-	env.Twilio.RefuseNextSend(twiliotest.TooManyRequests)
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
 
 	deferredAt := time.Now()
 	firstStep := env.StepIDAt(t, runID, 0)

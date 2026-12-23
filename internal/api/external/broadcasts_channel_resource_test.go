@@ -19,7 +19,6 @@ import (
 // operations have, and a Broadcast addressed through another Channel's resource is a 404.
 func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	env.AcmeTelegram(t)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	readOnly := env.ScopedBearer(t, apitokens.ScopeBroadcastsRead)

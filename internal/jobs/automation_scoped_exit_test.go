@@ -111,7 +111,6 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			now := time.Now()
 			env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }), testhelper.Committed()) // the Steps send through the run fence
-			env.JcSmsServiceTwilio(t)
 			s := env.DB.Scoped(fixtures.JcSmsID)
 			// test writes: start the active Enrollment whose queued work is under test.
 			enrollInOptOutSequence(t, env, s, fixtures.ContactJcSmsTessID, tc.action, now.Add(-time.Minute))
@@ -131,7 +130,7 @@ func TestScopedEmailExitStopsQueuedStepsOnEveryChannel(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tc.state, run.ProgressState)
 			assert.Empty(t, env.CustomerMail.Messages())
-			assert.ElementsMatch(t, tc.texts, recipientsOf(env.Twilio.Messages()))
+			assert.ElementsMatch(t, tc.texts, recipientsOf(env.SMS.Texts()))
 			records := run.Edges.StepRecords
 			want := lo.Map(tc.reached, func(pos int, _ int) automationstep.ID {
 				return env.StepIDAt(t, runID, pos)

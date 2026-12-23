@@ -42,7 +42,7 @@ const jsonType = "application/json"
 func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndScheduled(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	bearer := env.ScopedBearer(t, broadcastWrite...)
 	segment := strconv.FormatInt(fixtures.SegmentAllContactsAcmeID, 10)
 	cases := []struct {
@@ -50,7 +50,7 @@ func TestExternalBroadcastOfEveryChannelIsCreatedReadUpdatedAtItsOwnAddressAndSc
 	}{
 		{"email", `{"name":"Spring","segmentId":"` + segment + `","content":{"channel":"email","subject":"Hello"}}`,
 			`{"name":"Spring v2","content":{"channel":"email","subject":"Edited"}}`, "subject", "Edited"},
-		{"sms", `{"name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.Integration.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`,
+		{"sms", `{"name":"Flash","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(sms.ID), 10) + `","content":{"channel":"sms","text":"Hi"}}`,
 			`{"name":"Flash v2","content":{"channel":"sms","text":"Edited"}}`, "text", "Edited"},
 		{"telegram", `{"name":"News","segmentId":"` + segment + `","integrationId":"` + strconv.FormatInt(testhelper.Key(bot.Integration.ID), 10) + `","content":{"channel":"telegram","text":"Hi"}}`,
 			`{"name":"News v2","content":{"channel":"telegram","text":"Edited"}}`, "text", "Edited"},

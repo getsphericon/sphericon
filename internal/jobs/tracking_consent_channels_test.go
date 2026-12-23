@@ -84,7 +84,6 @@ func requireTrackedAs(t *testing.T, links []*ent.TrackedLink, paths, urls []stri
 // as written, its opt-out link kept.
 func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.TrackChannelsTwilio(t)
 
 	// test writes: the send to a number that refused tracking is the operation under test: its links must go out as written with the opt-out link kept
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsSmsLinksID)
@@ -92,7 +91,7 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
 	require.Equal(t, []string{fixtures.ContactTrackChannelsRhoPhone}, recipients)
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	assert.Contains(t, sent[0].Body, "Sale: "+smsOffer+" or your cart "+smsCart+". Stop: ", "the links as written")
 	assert.Contains(t, sent[0].Body, "/e/u/", "the opt-out link stays")
 	assert.Empty(t, smsShortLink.FindAllString(sent[0].Body, -1), "no short tracked link")
@@ -102,7 +101,6 @@ func TestAnSMSToANumberThatRefusedTrackingKeepsItsLinksAsWritten(t *testing.T) {
 // of its number changes nothing of it.
 func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.TrackChannelsTwilio(t)
 
 	// test writes: the send of the untracked draft is the operation under test: it must go out as written whatever the consent
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastTrackChannelsSmsUntrackedID)
@@ -110,7 +108,7 @@ func TestAnSMSWithLinkTrackingOffGoesOutAsWrittenWhateverTheConsent(t *testing.T
 	require.NoError(t, sendErr)
 	recipients := textRecipients(env)
 	require.Equal(t, []string{fixtures.ContactTrackChannelsGusPhone}, recipients)
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	assert.Equal(t, "Sale: "+smsOffer+" or "+smsCart, sent[0].Body)
 }
 

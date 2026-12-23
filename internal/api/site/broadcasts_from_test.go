@@ -115,7 +115,6 @@ func TestSiteSchedulingABroadcastFromAnUnverifiedFromIsRefused(t *testing.T) {
 // was held after the send), as are an unverified From override and an SMS text with nothing to send.
 func TestSiteSendingABroadcastRefusesWhatScheduleRefuses(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	send := func(id int64) error {

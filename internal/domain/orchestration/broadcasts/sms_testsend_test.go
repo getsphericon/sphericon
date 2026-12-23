@@ -17,7 +17,6 @@ import (
 // It finds only an SMS Broadcast: Acme's email draft is not found through it.
 func TestSMSTestSendRefusesAnEmailOnlyAskAndFindsOnlyAnSMSBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	m := testhelper.Module[*broadcasts.Module](env)
 	s := env.DB.Scoped(fixtures.AcmeID)
 
@@ -26,6 +25,6 @@ func TestSMSTestSendRefusesAnEmailOnlyAskAndFindsOnlyAnSMSBroadcast(t *testing.T
 
 	require.ErrorIs(t, emailOnly, outboundmessages.ErrTestOtherPhone)
 	require.ErrorIs(t, email, broadcasts.ErrNotFound)
-	texts := env.Twilio.Messages()
+	texts := env.SMS.Texts()
 	assert.Empty(t, texts)
 }

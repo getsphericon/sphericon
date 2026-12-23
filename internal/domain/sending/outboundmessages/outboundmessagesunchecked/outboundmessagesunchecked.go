@@ -97,7 +97,7 @@ func anonymize(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessa
 }
 
 // forgetTexts drops what an SMS Outbound message of the subject holds besides its destination: the
-// provider's reference (Twilio's SID), which names the message, its number and its text in the
+// provider's reference, which names the message, its number and its text in the
 // provider's log. A delivery report that arrives later finds no message and records nothing. It runs
 // before the rows lose the Contact and the number they are found by.
 func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {

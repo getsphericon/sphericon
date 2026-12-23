@@ -36,7 +36,7 @@ type SMSPeriod struct {
 	Unsubscribed, Received int
 }
 
-// UndeliveredCode is the undelivered texts of one code the provider reported (Twilio's ErrorCode),
+// UndeliveredCode is the undelivered texts of one code the provider reported,
 // Code nil for those it reported none for. They are ordered by the most texts, then by code, the
 // texts without one last, and sum to the period's Undelivered.
 type UndeliveredCode struct {

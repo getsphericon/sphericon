@@ -211,7 +211,7 @@ func (smsAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (se
 }
 
 // send hands the text to the provider for the number. The receipt carries the provider's id of the
-// message (Twilio's SID), which a delivery report names it by. A Test send asks for no delivery
+// message, which a delivery report names it by. A Test send asks for no delivery
 // report: there is no message for it to land on.
 func (a smsAdapter) send(ctx context.Context, _ sendAs, msg any, to target, origin messaging.Origin) (messaging.Receipt, error) {
 	m, ok := msg.(smsMessage)

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -17,29 +18,28 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // An SMS Broadcast on the site API (ADR 0080), created, read, saved and test sent through SMS's own
 // endpoints (ADR 0210): its content is a plain text, it goes to the confirmed numbers of its Segment
-// through the fake Twilio, its figures are SMS's, and its Test send goes to a number the author
+// through the Provider, its figures are SMS's, and its Test send goes to a number the author
 // types. What every Channel shares (Send, Schedule, the list) stays on /broadcasts.
 
 // createSMSBroadcast creates an SMS Broadcast of Acme through the account with text, to every
 // Contact, and returns it.
-func createSMSBroadcast(t *testing.T, c *siteapi.Client, account testhelper.TwilioAccount, text string) *siteapi.SiteSMSBroadcastResource {
+func createSMSBroadcast(t *testing.T, c *siteapi.Client, account testhelper.SMSSender, text string) *siteapi.SiteSMSBroadcastResource {
 	t.Helper()
 	return createSMSBroadcastIn(t, c, acme(), account, text, testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID))
 }
 
 // createSMSBroadcastIn creates an SMS Broadcast of the Workspace through the account with text, to
 // the Segment, and returns it.
-func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, account testhelper.TwilioAccount, text string, segment siteapi.EntityID) *siteapi.SiteSMSBroadcastResource {
+func createSMSBroadcastIn(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, account testhelper.SMSSender, text string, segment siteapi.EntityID) *siteapi.SiteSMSBroadcastResource {
 	t.Helper()
 	in := &siteapi.SiteCreateSMSBroadcastInput{
 		Name: "Flash sale", Content: testhelper.SiteSMSContent(text),
-		IntegrationID: siteapi.NewOptNilEntityID(idStr(testhelper.Key(account.Integration.ID))),
+		IntegrationID: siteapi.NewOptNilEntityID(idStr(testhelper.Key(account.ID))),
 		SegmentID:     siteapi.NewOptEntityID(segment),
 	}
 	// test writes: the SMS Broadcast creation is the operation under test: both callers assert its figures and what it sends
@@ -113,7 +113,7 @@ func TestSiteSMSEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	assert.Equal(t, siteapi.Name(fixtures.BroadcastDraftName), email.Name, "the email draft is left as it was")
 	mails := env.CustomerMail.Messages()
 	assert.Empty(t, mails)
-	texts := env.Twilio.Messages()
+	texts := env.SMS.Texts()
 	assert.Empty(t, texts)
 }
 
@@ -135,7 +135,7 @@ func TestSiteSMSReadFindsAnArchivedBroadcast(t *testing.T) {
 func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.KrustyTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
 	c := env.SiteActor(t, fixtures.KrustyOwnerKentEmail)
 	made := createSMSBroadcastIn(t, c, testhelper.EID[siteapi.EntityID](fixtures.KrustyID), account, "Hi {{ first_name }}, 20% off today", idStr(fixtures.SegmentKrustyBayAreaID))
 
@@ -147,8 +147,8 @@ func TestSiteSMSBroadcastToASegmentTextsTheConfirmedNumbersAndReportsItsFigures(
 	require.NoError(t, err)
 
 	assert.Equal(t, "Hi {{ first_name }}, 20% off today", made.Content.Text)
-	texts := env.Twilio.Messages()
-	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	texts := env.SMS.Texts()
+	textedTo := lo.Map(texts, func(m testhelper.Text, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactKrustyBayConfirmedPhone}, textedTo, "the Segment's other phone has no Confirmation")
 	assert.Equal(t, "Hi Tess, 20% off today", texts[0].Body)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, read.SendState)
@@ -178,7 +178,6 @@ func TestSiteSMSBroadcastIsRefusedWithoutAnSMSIntegration(t *testing.T) {
 func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.LacunaTwilio(t)
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	testSend := func(phone string) error {
 		return c.SiteSMSBroadcastsTestSend(ctx, &siteapi.SiteTestSendSMSBroadcastInput{Phone: phone},
@@ -188,12 +187,12 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	require.NoError(t, err)
 	invalid := testSend("415 555 0199")
 
-	texts := env.Twilio.Messages()
-	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	texts := env.SMS.Texts()
+	textedTo := lo.Map(texts, func(m testhelper.Text, _ int) string { return m.To })
 	require.Equal(t, []string{"+14155550199"}, textedTo, "the typed number in E.164")
-	assert.Equal(t, testhelper.TwilioNumber, texts[0].From)
+	assert.Equal(t, testhelper.SMSNumber, texts[0].From)
 	assert.Equal(t, "Hi Alex, stop: ", texts[0].Body, "sample merge data, no unsubscribe link")
-	assert.Empty(t, texts[0].StatusCallback, "no delivery report: there is no message for it to land on")
+	assert.Empty(t, texts[0].HookURL, "no delivery report: there is no message for it to land on")
 	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.Or(
 		outboundmessage.BroadcastID(fixtures.BroadcastLacunaSmsStopID), outboundmessage.Destination("+14155550199"),
 	)).IDsX(ctx)
@@ -202,13 +201,12 @@ func TestSiteSMSBroadcastTestSendGoesToTheTypedNumberAndLeavesNoMessage(t *testi
 	assert.Equal(t, []string{"phone"}, slices.Collect(maps.Keys(map[string]string(refused.Fields))), "at the phone field")
 }
 
-// Twilio's refusal of a Test send is the author's to read: a typed number that reaches no handset
+// The Provider's refusal of a Test send is the author's to read: a typed number that reaches no handset
 // is no Contact's and is not suppressed, and a refusal of the account holds nothing. The draft is
-// Acme's "Hello" through its Twilio account.
-func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *testing.T) {
+// Acme's "Hello" through its SMS account.
+func TestSiteSMSBroadcastTestSendRefusedByTheProviderSuppressesAndHoldsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	draft := idStr(fixtures.BroadcastSmsDraftID)
 	testSend := func() error {
@@ -216,9 +214,9 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 			siteapi.SiteSMSBroadcastsTestSendParams{WorkspaceID: acme(), BroadcastID: draft})
 	}
 
-	env.Twilio.RefuseNextSend(twiliotest.NotMobile)
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_DEAD_NUMBER, 21614)
 	deadNumber := testSend()
-	env.Twilio.RefuseNextSend(twiliotest.AccountNotActive)
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
 	refusedAccount := testSend()
 	_, scheduled := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(draft))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
 		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: acme(), BroadcastID: draft})
@@ -231,7 +229,7 @@ func TestSiteSMSBroadcastTestSendRefusedByTwilioSuppressesAndHoldsNothing(t *tes
 	assert.NoError(t, scheduled, "the Integration is not held by a Test send")
 }
 
-// A save refuses a text longer than Twilio sends as written, as an SMS step's does: 1,600
+// A save refuses a text longer than a Provider sends as written, as an SMS step's does: 1,600
 // characters in GSM-7, 700 in UCS-2.
 func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -260,7 +258,7 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	spaces, err := c.SiteWorkspacesList(ctx)
 	require.NoError(t, err)
@@ -278,7 +276,7 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 	})
 	require.True(t, found)
 	assert.EqualValues(t, linkLength, acme.ShortLinkLength)
-	assert.Equal(t, siteapi.SiteSMSLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SMSMaxLength, "Twilio's limit, for the counter")
+	assert.Equal(t, siteapi.SiteSMSLengthLimit{Gsm7: 1600, Ucs2: 700}, acme.SMSMaxLength, "the limit, for the counter")
 	assert.Greater(t, linkLength, 22, "longer than https://x/c/ and a token of ten")
 	assert.True(t, b.Content.LinkTracking, "tracking is on by default")
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
@@ -287,7 +285,6 @@ func TestSiteSMSBroadcastSaveCountsTrackedLinksAsShortLinks(t *testing.T) {
 
 func TestSiteSMSBroadcastScheduleRefusesABlankText(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	schedule := func(id int64) error {
 		_, err := c.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(id)))), Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},

@@ -30,7 +30,7 @@ type SMSMessage struct {
 }
 
 // SMSSent is what the provider answers to an accepted message: its id of the message, enough on
-// its own to find it again (Twilio's message SID).
+// its own to find it again.
 type SMSSent struct {
 	ID string
 }

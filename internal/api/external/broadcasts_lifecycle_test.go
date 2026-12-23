@@ -31,7 +31,6 @@ var channelDraftFixtures = map[externalapi.BroadcastChannel]int64{
 // It adds the fakes the SMS and Telegram sends go through.
 func channelDrafts(t *testing.T, env *testhelper.TestEnv, bearer string) map[string][2]string {
 	t.Helper()
-	env.AcmeTwilio(t)
 	env.AcmeTelegram(t)
 	drafts := map[string][2]string{}
 	for _, channel := range externalapi.BroadcastChannel("").AllValues() {

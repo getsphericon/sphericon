@@ -85,7 +85,7 @@ func (c TelegramContent) CheckWritten() error {
 
 // Check refuses an SMS text whose Liquid does not render, and one longer than the provider sends:
 // its links counted as short links of linkLength characters when they are tracked, as written when
-// not. Twilio is the one SMS provider, so its limit is the one a text is held to.
+// not. One limit holds for every SMS Provider (messaging.SMSMaxLength).
 func (c SMSContent) Check(linkLength int) error {
 	if c.NoLinkTracking {
 		linkLength = 0

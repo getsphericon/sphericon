@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,7 +9,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -52,22 +50,18 @@ func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
 	assert.False(t, relay.IsDefault, "Acme's email already has its default")
 
 	// Globex has no SMS Integration yet.
-	account := env.Twilio.AddAccount()
-	env.Twilio.AddNumber(account, connectedTwilioNumber)
 	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	connection, err := siteTwilioAccount(t, owner, workspace, account, twiliotest.APIKey{}, "number", connectedTwilioNumber)
+	connection, err := connectSMSAccount(t, owner, workspace)
 	require.NoError(t, err)
 	sms := senderOfAccount(t.Context(), t, owner, workspace, connection)
-	assert.Equal(t, connectedTwilioNumber, sms.Name, "an unnamed sender is named after its address")
+	assert.Equal(t, connectedNumber, sms.Name, "an unnamed sender is named after its address")
 	assert.True(t, sms.IsDefault, "the first SMS Integration is the default")
 
-	t.Run("an account sending with its Auth Token signs its callbacks with it", func(t *testing.T) {
-		status := url.Values{
-			"MessageSid": {"SM0123"}, "MessageStatus": {"delivered"}, "To": {"+14155552671"},
-			"From": {connectedTwilioNumber}, "AccountSid": {account.SID},
-		}
-		signed := env.PostTwilioCallback(t, sms.HookURL, account.AuthToken, status)
+	t.Run("it takes callbacks signed with the account's secret", func(t *testing.T) {
+		callback := testhelper.InboundText("text-1", "+14155552671", "hello")
+		callback.Secret = testhelper.SMSAccount()["authToken"]
+		signed := env.PostSMSCallback(t, sms.HookURL, callback)
 		assert.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
 	})
 }

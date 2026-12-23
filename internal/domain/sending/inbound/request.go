@@ -8,7 +8,7 @@ import "net/http"
 // Request is what arrived at the hook.
 type Request struct {
 	// URL is the full URL the request was posted to (scheme, host, path and query), as the
-	// provider addressed it: a scheme that signs the URL (twilio) checks it.
+	// provider addressed it: a scheme that signs the URL checks it.
 	URL    string
 	Method string
 	Header http.Header

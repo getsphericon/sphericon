@@ -10,6 +10,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -19,7 +20,7 @@ import (
 func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	twilio := env.AcmeTwilio(t).Integration.ID
+	twilio := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).ID
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
@@ -54,7 +55,7 @@ func TestExternalAnSMSStepIsPublishedAndKeepsItsIntegrationInUse(t *testing.T) {
 func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	twilio := env.AcmeTwilio(t).Integration.ID
+	twilio := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey).ID
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
 
 	a, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{

@@ -91,7 +91,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.String("sending_domain").
 			Optional().
 			Nillable(),
-		// The provider's id for the accepted message (SES MessageID, SMTP Message-ID, Twilio's SID).
+		// The provider's id for the accepted message (SES MessageID, SMTP Message-ID).
 		// Cleared on a text when its Contact is erased: it names the number and the text in the
 		// provider's log (ADR 0021).
 		field.String("provider_message_id").
@@ -182,7 +182,7 @@ func (OutboundMessage) Fields() []ent.Field {
 		field.Time("content_refused_at").Optional().Nillable().Annotations(Latch()),
 		field.Time("complained_at").Optional().Nillable().Annotations(Attribute(reasonEarliest)),
 		// A report that the message did not reach the person, on a Channel whose provider reports
-		// it (SMS, ADR 0079), with the provider's error code (Twilio's ErrorCode), nil when it gave
+		// it (SMS, ADR 0079), with the provider's error code, nil when it gave
 		// none. delivered_at and undelivered_at are the final states of a sent message, one latch
 		// over the pair: the first of them stamps and the other never follows.
 		field.Time("undelivered_at").Optional().Nillable().Annotations(Latch()),

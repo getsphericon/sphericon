@@ -51,7 +51,6 @@ func TestResumingAnEmailAutomationIsRefusedWithoutAPostalAddress(t *testing.T) {
 // published without it.
 func TestAnSMSOnlyAutomationIsPublishedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.PostlessSmsTwilio(t)
 	s := env.DB.Scoped(fixtures.PostlessSmsID)
 	m := testhelper.Module[*automations.Module](env)
 

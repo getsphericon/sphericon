@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"testing"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -15,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -26,21 +26,21 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
 
-// SMS through the Instance's own send path (ADR 0079): the Provider limit of the Twilio Integration
+// SMS through the Instance's own send path (ADR 0079): the Provider limit of the Integration
 // paces its texts, and the Workspace's Send cap counts them with every other Channel's messages.
 
 // textTo is the marketing SMS Request of key to the confirmed ContactDomTexter, through the account.
-func textTo(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key string) outboundmessages.Request {
+func textTo(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, key string) outboundmessages.Request {
 	t.Helper()
 	return textToIn(t, env, account, fixtures.ContactDomTexterID, fixtures.BroadcastDmTexterSmsID, key)
 }
 
 // textToIn is the marketing SMS Request of key to the Contact, through the account, for the SMS
 // Broadcast of the Contact's Workspace.
-func textToIn(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, contactID, broadcastID int64, key string) outboundmessages.Request {
+func textToIn(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, contactID, broadcastID int64, key string) outboundmessages.Request {
 	t.Helper()
 	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
-	id := testhelper.Key(account.Integration.ID)
+	id := testhelper.Key(account.ID)
 	return outboundmessages.Request{
 		Ref:           outboundmessages.BroadcastRef{BroadcastID: broadcastID},
 		Key:           key,
@@ -51,23 +51,14 @@ func textToIn(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAc
 	}
 }
 
-// The accounts of DmTexter's fixture Integrations, as fixtures/integrations.yml stores them: the plain
-// one, and the one limited to one text a day.
-const (
-	dmTexterSID       = "AC00000000000000000000000000955100"
-	dmTexterToken     = "fixturedmtextertwilioauthtoken955100"
-	dmTexterDay1SID   = "AC00000000000000000000000000955101"
-	dmTexterDay1Token = "fixturedmtexterday1twilioauthtoken955101"
-)
-
 // dmTexter is the scope of the Workspace the texts of these tests are sent in.
 func dmTexter(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.DmTexterID) }
 
-// connectConfirmedTexter is the account of DmTexter's Twilio Integration, whose texter ContactDomTexter
+// connectConfirmedTexter is DmTexter's SMS Integration, whose texter ContactDomTexter
 // holds the Confirmation of its phone.
-func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.TwilioAccount {
+func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.SMSSender {
 	t.Helper()
-	return env.FixtureTwilio(t, fixtures.DomCap1OwnerEmail, fixtures.DmTexterID, fixtures.IntegrationDmTexterSmsID, dmTexterSID, dmTexterToken)
+	return env.SMSSender(fixtures.IntegrationDmTexterSmsID, fixtures.IntegrationDmTexterSmsIngestKey)
 }
 
 // sendTextIn is sendText through the fixture Workspace ws.
@@ -87,9 +78,9 @@ func sendText(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Reques
 	return res
 }
 
-func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
+func TestTheProviderLimitOfAnSMSIntegrationPacesItsTexts(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.FixtureTwilio(t, fixtures.DomCap1OwnerEmail, fixtures.DmTexterID, fixtures.IntegrationDmTexterSmsDay1ID, dmTexterDay1SID, dmTexterDay1Token)
+	account := env.SMSSender(fixtures.IntegrationDmTexterSmsDay1ID, fixtures.IntegrationDmTexterSmsDay1IngestKey)
 
 	first := sendText(t, env, textTo(t, env, account, "sms:1"))
 	second := sendText(t, env, textTo(t, env, account, "sms:2"))
@@ -99,18 +90,18 @@ func TestTheProviderLimitOfATwilioIntegrationPacesItsTexts(t *testing.T) {
 	assert.Equal(t, deferralcause.ProviderLimit, second.Cause)
 	assert.Positive(t, second.Wait)
 	sentText := providerIDsOf(t, env, first.MessageID)
-	inbox := env.Twilio.Messages()
-	assert.Equal(t, sentText, textSIDs(inbox), "Twilio is not asked for the deferred text")
+	inbox := env.SMS.Texts()
+	assert.Equal(t, sentText, textIDs(inbox), "the Provider is not asked for the deferred text")
 }
 
-// Twilio refuses a text with 21610 to a number that texted STOP to the sender at Twilio: that is the
+// The Provider refuses a text to a number that texted STOP to the sender at its side: that is the
 // number's Channel-wide opt-out here too (ADR 0077), and the message is Skipped as the next one
 // would be.
-func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) {
+func TestATextTheProviderRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	account := connectConfirmedTexter(t, env)
-	env.Twilio.RefuseNextSend(twiliotest.Unsubscribed)
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_OPTED_OUT, 21610)
 
 	res := sendText(t, env, textTo(t, env, account, "sms:1"))
 
@@ -133,15 +124,15 @@ func TestATextTwilioRefusesAsOptedOutRecordsTheOptOutAndIsSkipped(t *testing.T) 
 	again := sendText(t, env, textTo(t, env, account, "sms:2"))
 
 	assert.Equal(t, outboundmessages.Skipped, again.Outcome)
-	inbox := env.Twilio.Messages()
-	assert.Empty(t, inbox, "Twilio is not asked again for a number that stopped, though it would accept now")
+	inbox := env.SMS.Texts()
+	assert.Empty(t, inbox, "the Provider is not asked again for a number that stopped, though it would accept now")
 }
 
 func TestTheSendCapCountsTextsWithEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.DomCap1Twilio(t)
+	account := env.SMSSender(fixtures.IntegrationDomCap1SmsID, fixtures.IntegrationDomCap1SmsIngestKey)
 	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
-	textTo := func(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key string) outboundmessages.Request {
+	textTo := func(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, key string) outboundmessages.Request {
 		t.Helper()
 		return textToIn(t, env, account, fixtures.ContactDomCap1TexterID, fixtures.BroadcastDomCap1SmsID, key)
 	}
@@ -152,15 +143,15 @@ func TestTheSendCapCountsTextsWithEmail(t *testing.T) {
 	require.Equal(t, outboundmessages.Sent, email.Outcome)
 	assert.Equal(t, outboundmessages.Deferral, text.Outcome)
 	assert.Equal(t, deferralcause.SendCap, text.Cause)
-	inbox := env.Twilio.Messages()
+	inbox := env.SMS.Texts()
 	assert.Empty(t, inbox)
 }
 
 func TestAnSMSSentCountsAgainstTheSendCapOfLaterEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.DomCap1Twilio(t)
+	account := env.SMSSender(fixtures.IntegrationDomCap1SmsID, fixtures.IntegrationDomCap1SmsIngestKey)
 	send := sendIn(fixtures.DomCap1ID, fixtures.ContactDomCap1ID)
-	textTo := func(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, key string) outboundmessages.Request {
+	textTo := func(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, key string) outboundmessages.Request {
 		t.Helper()
 		return textToIn(t, env, account, fixtures.ContactDomCap1TexterID, fixtures.BroadcastDomCap1SmsID, key)
 	}

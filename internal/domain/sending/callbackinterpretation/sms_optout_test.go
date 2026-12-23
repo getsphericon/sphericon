@@ -39,11 +39,10 @@ const krustyNumber = fixtures.ContactKrustyConfirmedPhone
 
 func TestRedeliveredSTOPCannotUndoLaterSTART(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	post := func(id, text string) {
 		t.Helper()
-		response := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-			twilioInbound(sms, id, knownNumber, text))
+		response := env.PostText(t, sms.HookURL, id, knownNumber, text)
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 	post("SM-consent-stop", "STOP")
@@ -102,12 +101,11 @@ func smsConfirmationOf(t *testing.T, env *testhelper.TestEnv, number string) *en
 
 func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.KrustyTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
 	before := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.True(t, before.Eligible)
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0101", krustyNumber, " Stop\n"))
+	posted := env.PostText(t, sms.HookURL, "SM0101", krustyNumber, " Stop\n")
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	dec := textable(t, env, fixtures.KrustyID, krustyNumber)
@@ -133,11 +131,10 @@ func TestASTOPFromAContactsNumberOptsTheNumberOutOfEverySMS(t *testing.T) {
 
 func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0102", "+14155550199", "стоп"))
+	posted := env.PostText(t, sms.HookURL, "SM0102", "+14155550199", "стоп")
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	stop := optOutOf(t, env, "+14155550199")
@@ -146,8 +143,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	dec := textable(t, env, fixtures.AcmeID, "+14155550199")
 	assert.Equal(t, skipreason.UnsubscribedEverything, dec.Reason)
 	// A distinct, repeated START cannot create another proof.
-	repeated := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
+	repeated := env.PostText(t, sms.HookURL, "SM0110-repeat", "+14155550199", "START")
 	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
 	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
 	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
@@ -158,10 +154,9 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 
 func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.KrustyTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
 
-	posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0103", krustyNumber, "please don't stop"))
+	posted := env.PostText(t, sms.HookURL, "SM0103", krustyNumber, "please don't stop")
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	stop := optOutOf(t, env, krustyNumber)
@@ -173,11 +168,10 @@ func TestAStopInsideASentenceIsAReplyNotAnOptOut(t *testing.T) {
 
 func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 
 	for range 2 {
-		posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-			twilioInbound(sms, "SM0104", knownNumber, "STOP"))
+		posted := env.PostText(t, sms.HookURL, "SM0104", knownNumber, "STOP")
 		require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	}
 
@@ -187,15 +181,13 @@ func TestARedeliveredSTOPRecordsOneOptOut(t *testing.T) {
 
 func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.KrustyTwilio(t)
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0105", krustyNumber, "STOP"))
+	sms := env.SMSSender(fixtures.IntegrationKrustySmsID, fixtures.IntegrationKrustySmsIngestKey)
+	stopped := env.PostText(t, sms.HookURL, "SM0105", krustyNumber, "STOP")
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	whileStopped := textable(t, env, fixtures.KrustyID, krustyNumber)
 	require.False(t, whileStopped.Eligible)
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0106", krustyNumber, "unstop"))
+	started := env.PostText(t, sms.HookURL, "SM0106", krustyNumber, "unstop")
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	stop := optOutOf(t, env, krustyNumber)
@@ -213,7 +205,7 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	assert.Empty(t, replies, "a START is no reply")
 
 	contact := env.Unscoped.Contact.GetX(t.Context(), int64(fixtures.ContactKrustyConfirmedID))
-	id := testhelper.Key(sms.Integration.ID)
+	id := testhelper.Key(sms.ID)
 	// test writes: the text sent after the lift is the operation under test: it must go out
 	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.KrustyID), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastKrustySmsSentID}, Key: "sms:after-start", Destination: krustyNumber, Contact: contact,
@@ -225,16 +217,14 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 
 func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0107", knownNumber, "STOP"))
-	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0108", knownNumber, "START"))
+	stopped := env.PostText(t, sms.HookURL, "SM0107", knownNumber, "STOP")
+	started := env.PostText(t, sms.HookURL, "SM0108", knownNumber, "START")
 
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	assert.Empty(t, sent, "no text goes back")
 	assert.NotContains(t, stopped.Body.String(), "<Message")
 	assert.NotContains(t, started.Body.String(), "<Message")
@@ -244,14 +234,12 @@ func TestNeitherSTOPNorSTARTIsAnswered(t *testing.T) {
 // as an API client's Confirmation of a number no Contact has is: it creates no Contact.
 func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
-	stopped := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0109", "+14155550199", "STOP"))
+	stopped := env.PostText(t, sms.HookURL, "SM0109", "+14155550199", "STOP")
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0110", "+14155550199", "START"))
+	started := env.PostText(t, sms.HookURL, "SM0110", "+14155550199", "START")
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	stop := optOutOf(t, env, "+14155550199")
@@ -261,8 +249,7 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 	assert.Equal(t, provenance.Keyword, consent.Provenance)
 	assert.Nil(t, consent.ContactID)
 	// A distinct, repeated START cannot create another proof.
-	repeated := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM0110-repeat", "+14155550199", "START"))
+	repeated := env.PostText(t, sms.HookURL, "SM0110-repeat", "+14155550199", "START")
 	require.Equal(t, http.StatusOK, repeated.Code, repeated.Body.String())
 	env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550199", "provenance": "keyword"})
 	contactsAfter := env.Unscoped.Contact.Query().IDsX(t.Context())
@@ -271,10 +258,9 @@ func TestASTARTFromANumberNoContactHasLiftsItsStop(t *testing.T) {
 
 func TestSTARTWithoutARefusalRecordsKeywordProof(t *testing.T) {
 	env := testhelper.Setup(t)
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 
-	started := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-		twilioInbound(sms, "SM3094", "+14155550198", "START"))
+	started := env.PostText(t, sms.HookURL, "SM3094", "+14155550198", "START")
 
 	require.Equal(t, http.StatusOK, started.Code, started.Body.String())
 	proof := env.QueuedOne(t, "sms.confirmed", map[string]any{"phone": "+14155550198", "provenance": "keyword"})

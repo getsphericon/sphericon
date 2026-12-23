@@ -406,11 +406,6 @@ func disableVonageSender(t *testing.T, actor *siteapi.Client, workspace, id site
 
 func setupVonageBroadcast(t *testing.T, executor providerexec.Executor, remote, dropResponse bool) *testhelper.TestEnv {
 	t.Helper()
-	return setupSMSExecutor(t, executor, remote, dropResponse, "vonage")
-}
-
-func setupSMSExecutor(t *testing.T, executor providerexec.Executor, remote, dropResponse bool, provider string) *testhelper.TestEnv {
-	t.Helper()
 	if !remote {
 		return testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	}
@@ -420,7 +415,7 @@ func setupSMSExecutor(t *testing.T, executor providerexec.Executor, remote, drop
 		Routes   map[string]string                `json:"routes"`
 	}{
 		Services: map[string]config.RemoteExecutor{"sms": remoteConfig},
-		Routes:   map[string]string{provider: "sms"},
+		Routes:   map[string]string{vonage.ID: "sms"},
 	}
 	encoded, err := json.Marshal(settings)
 	require.NoError(t, err)

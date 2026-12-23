@@ -25,12 +25,12 @@ import (
 // One clock runs the Instance, so the count, the Enrollment's wait and the step's job agree.
 
 // cappedTexter is a test of the cap on ContactJcCapTess's confirmed number: the Instance on the clock
-// and its Twilio account. Tess's Enrollment (AutomationRunJcCapHiThenTagTess) stands
+// and its SMS account. Tess's Enrollment (AutomationRunJcCapHiThenTagTess) stands
 // on a text, then a tag.
 type cappedTexter struct {
 	env     *testhelper.TestEnv
 	clock   *testhelper.Clock
-	account testhelper.TwilioAccount
+	account testhelper.SMSSender
 	stepper *automations.StepExecution
 	texted  int
 }
@@ -39,7 +39,7 @@ func newCappedTexter(t *testing.T) *cappedTexter {
 	t.Helper()
 	c := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	account := env.JcCapTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationJcCapNumberID, fixtures.IntegrationJcCapNumberIngestKey)
 	return &cappedTexter{
 		env: env, clock: c, account: account, stepper: stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now),
 	}
@@ -59,7 +59,7 @@ func (ct *cappedTexter) queueText(t *testing.T) int64 {
 func (ct *cappedTexter) broadcastTexts(t *testing.T, n int) {
 	t.Helper()
 	c := ct.env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactJcCapTessID)
-	id := testhelper.Key(ct.account.Integration.ID)
+	id := testhelper.Key(ct.account.ID)
 	for range n {
 		ct.texted++
 		// test writes: each Broadcast text takes a place in the cap's window beside the three fixture places: a test sends them to assert what the places the cap counts do to the next Broadcast and Automation sends, which fixture places cannot show because the sends are what takes them
@@ -118,13 +118,13 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	assert.Equal(t, deferralcause.FrequencyCap, lo.FromPtr(waiting.DeferralCause))
 	require.NotNil(t, waiting.ResumeAt)
 	assert.WithinDuration(t, due, *waiting.ResumeAt, time.Microsecond, "until when it waits")
-	early := textBodies(ct.env.Twilio.Messages())
+	early := textBodies(ct.env.SMS.Texts())
 	assert.Empty(t, early, "the Automation's text is not sent yet")
 
 	ct.clock.Set(due)
 	ct.env.RunQueuedSteps(t, ct.stepper)
 
-	texts := textBodies(ct.env.Twilio.Messages())
+	texts := textBodies(ct.env.SMS.Texts())
 	require.Equal(t, []string{"Hi"}, texts)
 	done := ct.env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, done.ProgressState)
@@ -173,6 +173,6 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(skipped.SkippedReason))
 	require.NotNil(t, skipped.DeferredSince)
 	assert.WithinDuration(t, waitedFrom, *skipped.DeferredSince, time.Microsecond)
-	texts := textBodies(ct.env.Twilio.Messages())
+	texts := textBodies(ct.env.SMS.Texts())
 	assert.Equal(t, []string{"Sale", "Sale", "Sale"}, texts, "only the newer Broadcast texts went")
 }

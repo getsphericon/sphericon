@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -21,15 +22,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// contentRefused is the report of a text the carrier filtered for its content.
+var contentRefused = testhelper.TextUndelivered(integrationv1.FailureKind_FAILURE_KIND_CONTENT, "30007")
+
 type contentHoldRun struct {
 	t                        *testing.T
 	env                      *testhelper.TestEnv
-	account                  testhelper.TwilioAccount
+	account                  testhelper.SMSSender
 	owner                    *siteapi.Client
 	broadcastID, firstTextID int
 }
@@ -38,21 +41,21 @@ func newContentHoldRun(t *testing.T, broadcastID, firstTextID, immediate, refuse
 	t.Helper()
 	env := testhelper.Setup(t)
 	r := &contentHoldRun{
-		t: t, env: env, account: env.SmsContentHoldTwilio(t), owner: env.SiteActor(t, fixtures.SmsContentHoldOwnerLenaEmail),
+		t: t, env: env, account: env.SMSSender(fixtures.IntegrationSmsContentHoldID, fixtures.IntegrationSmsContentHoldIngestKey), owner: env.SiteActor(t, fixtures.SmsContentHoldOwnerLenaEmail),
 		broadcastID: broadcastID, firstTextID: firstTextID,
 	}
 	// The immediate refusal is final. Replays and an unrelated code do not add a refusal.
-	env.Twilio.RefuseNextSend(twiliotest.Refusal{Status: http.StatusBadRequest, Code: 30007, Message: "Message filtered"})
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_CONTENT, 30007)
 	err := r.send(immediate)
 	require.NoError(t, err)
 	err = r.send(immediate)
 	require.NoError(t, err)
 	for i := range refused - 1 {
-		r.report(i, "30007")
+		r.report(i, contentRefused)
 	}
-	r.report(0, "30007")
-	r.report(0, "30005")
-	r.report(refused, "30003")
+	r.report(0, contentRefused)
+	r.report(0, testhelper.TextUndelivered(integrationv1.FailureKind_FAILURE_KIND_DEAD_NUMBER, "30005"))
+	r.report(refused, testhelper.TextUndelivered(integrationv1.FailureKind_FAILURE_KIND_AMBIGUOUS, "30003"))
 	got := r.read()
 	assert.EqualValues(t, sent, got.Stats.SentCount)
 	assert.EqualValues(t, refused, got.Stats.ContentRefusedCount)
@@ -82,14 +85,14 @@ func (r *contentHoldRun) send(recipient int) error {
 	}))
 }
 
-func (r *contentHoldRun) report(offset int, code string) {
+func (r *contentHoldRun) report(offset int, reported testhelper.TextReport) {
 	r.t.Helper()
 	text := acceptedText(r.account, r.firstTextID+offset, fmt.Sprintf("+1202555%d", 1000+offset))
-	reportStatus(r.t, r.env, r.account, text, "undelivered", code)
+	reportStatus(r.t, r.env, text, reported)
 }
 
 func (r *contentHoldRun) texted() []string {
-	return lo.Map(r.env.Twilio.Messages(), func(msg twiliotest.Message, _ int) string { return msg.To })
+	return lo.Map(r.env.SMS.Texts(), func(msg testhelper.Text, _ int) string { return msg.To })
 }
 
 func TestSMSContentHoldRequiresBothThresholds(t *testing.T) {
@@ -145,7 +148,7 @@ func TestTenOfTwoHundredAreHeldAndContinueWakesOnlyPendingRecipients(t *testing.
 	// test writes: Continue lifts the Hold and wakes the pending Recipients.
 	_, err = r.owner.SiteBroadcastsContinue(t.Context(), &siteapi.RevisionInput{Revision: got.Revision}, params)
 	require.NoError(t, err)
-	r.report(11, "30007")
+	r.report(11, contentRefused)
 	got = r.read()
 	assert.True(t, got.HoldReason.Null, "a later content refusal cannot reinstate the hold")
 
@@ -185,7 +188,7 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	cancelled, err := client.SMSBroadcastsCancel(t.Context(), externalapi.SMSBroadcastsCancelParams{BroadcastID: id})
 	require.NoError(t, err)
 	assert.EqualValues(t, 2, cancelled.Response.Unsent.Value)
-	r.report(11, "30007")
+	r.report(11, contentRefused)
 	err = r.send(fixtures.BroadcastRecipientSmsContentHoldExactShareWaitingID)
 	require.NoError(t, err)
 	got := r.read()
@@ -195,16 +198,16 @@ func TestTheExternalAPIReadsTheContentHoldAndCancelsItsBroadcast(t *testing.T) {
 	assert.Empty(t, texted)
 }
 
-func TestConcurrentTwilioReportsCanTogetherTriggerTheContentHold(t *testing.T) {
+func TestConcurrentDeliveryReportsCanTogetherTriggerTheContentHold(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
-	account := env.SmsContentHoldTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationSmsContentHoldID, fixtures.IntegrationSmsContentHoldIngestKey)
 	ctx := t.Context()
 	id := int64(fixtures.BroadcastSmsContentHoldExactShareID)
-	text := func(offset int) twiliotest.Message {
+	text := func(offset int) testhelper.Text {
 		return acceptedText(account, fixtures.OutboundSmsContentHoldExactShareFirstID+offset, fmt.Sprintf("+1202555%d", 1000+offset))
 	}
 	for i := range 8 {
-		reportStatus(t, env, account, text(i), "undelivered", "30007")
+		reportStatus(t, env, text(i), contentRefused)
 	}
 
 	release := env.HoldOpen(t, env.DB.Scoped(fixtures.SmsContentHoldID), func(ts *ent.Scoped, _ events.Publisher) error {
@@ -213,9 +216,9 @@ func TestConcurrentTwilioReportsCanTogetherTriggerTheContentHold(t *testing.T) {
 	})
 	report := func(offset int) testhelper.Writer {
 		return testhelper.Writer{Name: fmt.Sprintf("report %d", offset), Run: func() error {
-			answer := env.ReportTwilioStatus(t, account, text(offset), "undelivered", "30007")
+			answer := env.ReportText(t, text(offset), contentRefused)
 			if answer.Code != http.StatusOK {
-				return fmt.Errorf("Twilio report returned %d: %s", answer.Code, answer.Body)
+				return fmt.Errorf("the report returned %d: %s", answer.Code, answer.Body)
 			}
 			return nil
 		}}

@@ -4,11 +4,11 @@ import (
 	"net/http"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	"github.com/getsphericon/integrations/catalog"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/getsphericon/integrations/providers/twilio"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -23,13 +23,12 @@ func TestAnSmsHookRefusesAResultOfAKindItDoesNotAccept(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			response.Outcome = integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED
-			registry := providerexec.NewRegistry()
-			require.NoError(t, registry.Register(twilio.New(nil, "")))
+			registry, err := catalog.New(catalog.Options{})
+			require.NoError(t, err)
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}))
-			sms := env.AcmeTwilio(t)
+			sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 
-			posted := env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken,
-				twilioInbound(sms, "SM0001", "+15550100", "hello"))
+			posted := env.PostText(t, sms.HookURL, "SM0001", "+15550100", "hello")
 
 			require.Equal(t, http.StatusInternalServerError, posted.Code, posted.Body.String())
 		})

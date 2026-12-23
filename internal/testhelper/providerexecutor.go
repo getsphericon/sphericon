@@ -11,7 +11,6 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/smtp"
-	"github.com/getsphericon/integrations/providers/twilio"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/do/v2"
 	"github.com/stretchr/testify/require"
@@ -29,7 +28,7 @@ import (
 // offlineChecks is the embedded registry of a test that gives none of its own. The Providers whose
 // connection check would reach the Provider's network (and be answered, for the fixture credentials
 // a test saves, by a real refusal) answer that they offer no check, as an unsupported one does.
-// Telegram and Twilio are checked against their fakes.
+// Telegram is checked against its fake.
 type offlineChecks struct {
 	offlineCallbacks
 
@@ -37,19 +36,59 @@ type offlineChecks struct {
 	holds *providerHolds
 }
 
+// offlineCallbacks is the registry with FakeSMS in place of the adapter of SMSProviderID.
 type offlineCallbacks struct {
 	*providerexec.Registry
 
 	certs sharedses.Certificates
+	sms   *FakeSMS
 }
 
 // VerifyCallback reads SES's notifications against the test certificates, so a test posts one
 // signed offline; every other callback goes to the registry.
 func (o offlineCallbacks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	if req.GetProviderId() == sharedses.ID {
+	switch req.GetProviderId() {
+	case sharedses.ID:
 		return sharedses.New(nil).WithCertificates(o.certs).VerifyCallback(ctx, req)
+	case SMSProviderID:
+		return o.sms.verifyCallback(req), nil
 	}
 	return o.Registry.VerifyCallback(ctx, req)
+}
+
+func (o offlineCallbacks) SendSMS(ctx context.Context, req *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
+	if req.GetProviderId() == SMSProviderID {
+		return o.sms.sendSMS(req), nil
+	}
+	return o.Registry.SendSMS(ctx, req)
+}
+
+func (o offlineCallbacks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
+	if req.GetProviderId() == SMSProviderID {
+		return o.sms.checkConnection(ctx, req)
+	}
+	return o.Registry.CheckConnection(ctx, req)
+}
+
+func (o offlineCallbacks) ListOptions(ctx context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	if req.GetProviderId() == SMSProviderID {
+		return o.sms.hooks.ListOptions(ctx, req)
+	}
+	return o.Registry.ListOptions(ctx, req)
+}
+
+func (o offlineCallbacks) ConfigureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	if req.GetProviderId() == SMSProviderID {
+		return o.sms.configureHook(ctx, req)
+	}
+	return o.Registry.ConfigureHook(ctx, req)
+}
+
+func (o offlineCallbacks) InspectHook(ctx context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
+	if req.GetProviderId() == SMSProviderID {
+		return o.sms.hooks.InspectHook(ctx, req)
+	}
+	return o.Registry.InspectHook(ctx, req)
 }
 
 func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -63,7 +102,7 @@ func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.C
 	case vonage.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}, nil
 	}
-	return o.Registry.CheckConnection(ctx, req)
+	return o.offlineCallbacks.CheckConnection(ctx, req)
 }
 
 // WorkspaceMailThroughExecutor uses the production workspace dispatch path. The
@@ -82,11 +121,11 @@ func WithEmbeddedProvider(provider providerexec.Provider) Option {
 	return func(s *setup) { s.embeddedProviders = append(s.embeddedProviders, provider) }
 }
 
-func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, certs sharedses.Certificates) {
+func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *config.Config, fakeSES *FakeSES, fakeSMS *FakeSMS, certs sharedses.Certificates) {
 	t.Helper()
 	switch {
 	case s.remoteProviderExecution:
-		do.OverrideValue(injector, remoteProviderFixture(t, cfg.ProviderOptions, certs))
+		do.OverrideValue(injector, remoteProviderFixture(t, cfg.ProviderOptions, fakeSMS, certs))
 	case s.providerExecutor != nil:
 		do.OverrideValue(injector, s.providerExecutor)
 	default:
@@ -94,7 +133,7 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 			for _, provider := range s.embeddedProviders {
 				require.NoError(t, r.Register(provider))
 			}
-			return offlineChecks{Registry: r, certs: certs, ses: fakeSES, holds: s.holds}
+			return offlineChecks{Registry: r, certs: certs, sms: fakeSMS, ses: fakeSES, holds: s.holds}
 		}))
 	}
 	do.Override(injector, fakeSES.providerCatalog)
@@ -117,14 +156,14 @@ func (f *FakeSES) providerCatalog(i do.Injector) (*messaging.Catalog, error) {
 
 const fixtureService = "fixture"
 
-func remoteProviderFixture(t *testing.T, options string, certs sharedses.Certificates) providerexec.Executor {
+func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs sharedses.Certificates) providerexec.Executor {
 	t.Helper()
 	executors, err := catalog.New(catalog.Options{ProviderOptions: options})
 	require.NoError(t, err)
 
 	listener := bufconn.Listen(64 << 10)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, offlineCallbacks{Registry: executors, certs: certs})
+	providerexec.RegisterServer(server, offlineCallbacks{Registry: executors, certs: certs, sms: fakeSMS})
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {
@@ -141,7 +180,7 @@ func remoteProviderFixture(t *testing.T, options string, certs sharedses.Certifi
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
 	router, err := providerexecutor.New(providerexec.NewRegistry(),
 		map[string]providerexec.Executor{fixtureService: providerexec.NewRemote(conn)},
-		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, twilio.ID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
+		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, SMSProviderID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
 	require.NoError(t, err)
 	return router
 }
