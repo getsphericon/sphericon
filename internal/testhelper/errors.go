@@ -20,17 +20,6 @@ func AssertPgViolation(tb testing.TB, err error, code, constraint string) {
 	assert.Equal(tb, constraint, pgErr.ConstraintName)
 }
 
-// ErrorContainsOrNone is the assertion of a table row whose expected error is a text: a row with
-// none expects no error, any other expects an error that contains it.
-func ErrorContainsOrNone(tb testing.TB, err error, want string) {
-	tb.Helper()
-	if want == "" {
-		assert.NoError(tb, err)
-		return
-	}
-	assert.ErrorContains(tb, err, want)
-}
-
 // ErrOf is the error of a call that answers a body and an error, for a test that asks only whether
 // the call failed.
 func ErrOf[T any](_ T, err error) error {

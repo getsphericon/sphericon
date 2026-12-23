@@ -137,40 +137,41 @@ func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 	}
 }
 
+// fixtureExecutor registers providers in a fresh registry, behind the gRPC client when remote.
+func fixtureExecutor(t *testing.T, remote bool, providers ...providerexec.Provider) providerexec.Executor {
+	t.Helper()
+	registry := providerexec.NewRegistry()
+	for _, provider := range providers {
+		if err := registry.Register(provider); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if remote {
+		return integrationstest.Remote(t, registry)
+	}
+	return registry
+}
+
 // FixtureSendingExecutor registers the made-up sending Provider in a fresh registry, the only one
 // the Instance then knows, the way the event source test registers its own. Pass it to
 // WithProviderExecutor.
 func FixtureSendingExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
-	if err := registry.Register(fixtureSendingProvider{}); err != nil {
-		t.Fatal(err)
-	}
-	return integrationstest.Remote(t, registry)
+	return fixtureExecutor(t, true, fixtureSendingProvider{})
 }
 
 // FixtureBuiltInExecutor registers the made-up Built-in provider in a fresh registry, the only one
 // the Instance then knows. Pass it to WithProviderExecutor.
 func FixtureBuiltInExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
-	if err := registry.Register(fixtureBuiltInProvider{}); err != nil {
-		t.Fatal(err)
-	}
-	return integrationstest.Remote(t, registry)
+	return fixtureExecutor(t, true, fixtureBuiltInProvider{})
 }
 
 // FixtureProvidersExecutor registers the made-up sending Provider and the made-up Built-in provider
 // in one fresh registry, the only ones the Instance then knows. Pass it to WithProviderExecutor.
 func FixtureProvidersExecutor(t *testing.T) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
-	for _, provider := range []providerexec.Provider{fixtureSendingProvider{}, fixtureBuiltInProvider{}} {
-		if err := registry.Register(provider); err != nil {
-			t.Fatal(err)
-		}
-	}
-	return integrationstest.Remote(t, registry)
+	return fixtureExecutor(t, true, fixtureSendingProvider{}, fixtureBuiltInProvider{})
 }
 
 // FixtureHookedProviderID is the id of the made-up Provider that registers a sender's hook URL at
@@ -256,16 +257,21 @@ func (r *FixtureHookRecorder) configure(key string, req *integrationv1.Configure
 	return &integrationv1.ConfigureHookResponse{Registered: true}, nil
 }
 
+// record keeps the ConfigureHook call, with the sender's username, and configures the hook under key.
+func (r *FixtureHookRecorder) record(key, username string, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.calls = append(r.calls, FixtureHookCall{
+		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
+		Discard: req.GetDiscardPending(), Username: username,
+	})
+	return r.configure(key, req)
+}
+
 type fixtureHookedProvider struct{ recorder *FixtureHookRecorder }
 
 func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	p.recorder.mu.Lock()
-	defer p.recorder.mu.Unlock()
-	p.recorder.calls = append(p.recorder.calls, FixtureHookCall{
-		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
-		Discard: req.GetDiscardPending(), Username: req.GetSettings()["username"],
-	})
-	return p.recorder.configure(req.GetCredentials()["apiKey"], req)
+	return p.recorder.record(req.GetCredentials()["apiKey"], req.GetSettings()["username"], req)
 }
 
 func (p fixtureHookedProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
@@ -298,14 +304,7 @@ func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 func FixtureHookedExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
 	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
-	registry := providerexec.NewRegistry()
-	if err := registry.Register(fixtureHookedProvider{recorder: recorder}); err != nil {
-		t.Fatal(err)
-	}
-	if remote {
-		return integrationstest.Remote(t, registry), recorder
-	}
-	return registry, recorder
+	return fixtureExecutor(t, remote, fixtureHookedProvider{recorder: recorder}), recorder
 }
 
 // FixtureSMSHookProviderID is the id of the made-up SMS Provider that points its senders' callbacks
@@ -335,13 +334,7 @@ func (fixtureSMSHookProvider) ListOptions(_ context.Context, req *integrationv1.
 }
 
 func (p fixtureSMSHookProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	p.recorder.mu.Lock()
-	defer p.recorder.mu.Unlock()
-	p.recorder.calls = append(p.recorder.calls, FixtureHookCall{
-		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(),
-		APIKey: req.GetCredentials()["apiKey"], Discard: req.GetDiscardPending(), Username: req.GetSettings()["from"],
-	})
-	return p.recorder.configure(req.GetCredentials()["apiKey"]+"/"+req.GetSettings()["from"], req)
+	return p.recorder.record(req.GetCredentials()["apiKey"]+"/"+req.GetSettings()["from"], req.GetSettings()["from"], req)
 }
 
 func (p fixtureSMSHookProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
@@ -372,12 +365,5 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 func FixtureSMSHookExecutor(t *testing.T, remote bool) (providerexec.Executor, *FixtureHookRecorder) {
 	t.Helper()
 	recorder := &FixtureHookRecorder{urls: make(map[string]string)}
-	registry := providerexec.NewRegistry()
-	if err := registry.Register(fixtureSMSHookProvider{recorder: recorder}); err != nil {
-		t.Fatal(err)
-	}
-	if remote {
-		return integrationstest.Remote(t, registry), recorder
-	}
-	return registry, recorder
+	return fixtureExecutor(t, remote, fixtureSMSHookProvider{recorder: recorder}), recorder
 }

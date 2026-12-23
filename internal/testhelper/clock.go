@@ -51,9 +51,15 @@ const StaffHoldWindowAgo = 25 * time.Hour
 // clock there, and moves it on to FixturesNow or after for the hold to lapse.
 func SetupInStaffHoldWindow(t *testing.T, opts ...Option) (*TestEnv, *Clock) {
 	t.Helper()
+	return setupBeforeFixturesNow(t, StaffHoldWindowAgo, opts...)
+}
+
+// setupBeforeFixturesNow is Setup with the Instance's clock, returned, standing ago before FixturesNow.
+func setupBeforeFixturesNow(t *testing.T, ago time.Duration, opts ...Option) (*TestEnv, *Clock) {
+	t.Helper()
 	clock := NewClock(time.Now())
 	env := Setup(t, append(opts, WithClock(clock.Now))...)
-	clock.Set(env.FixturesNow().Add(-StaffHoldWindowAgo))
+	clock.Set(env.FixturesNow().Add(-ago))
 	return env, clock
 }
 
@@ -67,9 +73,8 @@ func SetupAtFixturesNow(t *testing.T, opts ...Option) *TestEnv {
 // SetupAtFixturesDaysAgo is Setup with the Instance's clock standing days before FixturesNow.
 func SetupAtFixturesDaysAgo(t *testing.T, days int, opts ...Option) *TestEnv {
 	t.Helper()
-	clock := NewClock(time.Now())
-	env := Setup(t, append(opts, WithClock(clock.Now))...)
-	clock.Set(env.FixturesNow().AddDate(0, 0, -days))
+	// FixturesNow is in UTC, where every day is 24 hours.
+	env, _ := setupBeforeFixturesNow(t, time.Duration(days)*24*time.Hour, opts...)
 	return env
 }
 

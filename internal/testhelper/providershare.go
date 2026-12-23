@@ -41,10 +41,7 @@ func (h *providerHolds) wait() {
 // of the harness, which is what holds the calls.
 func (env *TestEnv) OccupyProvider(t *testing.T, providerID string, args river.JobArgs) (free func()) {
 	t.Helper()
-	queue := river.QueueDefault
-	if withOpts, ok := args.(river.JobArgsWithInsertOpts); ok && withOpts.InsertOpts().Queue != "" {
-		queue = withOpts.InsertOpts().Queue
-	}
+	queue := queueOf(args)
 	checker, ok := Module[providerexec.Executor](env).(providerexec.ConnectionChecker)
 	require.True(t, ok)
 	workers := jobs.Queues()[queue].MaxWorkers

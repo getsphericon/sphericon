@@ -59,9 +59,7 @@ func (env *TestEnv) User(t *testing.T, id int64) *ent.User {
 // that must outlive an epoch bump.
 func (env *TestEnv) SiteActor(t *testing.T, email string) *siteapi.Client {
 	t.Helper()
-	c, err := siteapi.NewClient(siteBase, sessionSource{env, email}, siteapi.WithClient(env.Transport(nil)))
-	require.NoError(t, err)
-	return c
+	return env.SiteActorVia(t, email)
 }
 
 // SiteActorProven is SiteActor whose session holds a fresh proof (ADR 0176) of the kind a
@@ -71,14 +69,16 @@ func (env *TestEnv) SiteActorProven(t *testing.T, email string) *siteapi.Client 
 	t.Helper()
 	now := Module[app.Clock](env)()
 	token := env.SiteToken(t, email, func(c *apiauth.SessionClaims) { c.Proof = jwt.NewNumericDate(now) })
-	return env.siteClient(t, token)
+	return env.SiteWithToken(t, token)
 }
 
 // SiteWithToken returns a /site client carrying the given raw session token (for
 // tests of tokens in states a login never issues, minted with SiteToken).
 func (env *TestEnv) SiteWithToken(t *testing.T, token string) *siteapi.Client {
 	t.Helper()
-	return env.siteClient(t, token)
+	c, err := siteapi.NewClient(siteBase, cookieSource{token}, siteapi.WithClient(env.Transport(nil)))
+	require.NoError(t, err)
+	return c
 }
 
 // SiteActorVia is SiteActor with options after the harness's own, for tests that change the
@@ -93,7 +93,7 @@ func (env *TestEnv) SiteActorVia(t *testing.T, email string, options ...siteapi.
 // SiteAnonymous returns a /site client carrying no credential.
 func (env *TestEnv) SiteAnonymous(t *testing.T) *siteapi.Client {
 	t.Helper()
-	return env.siteClient(t, "")
+	return env.SiteWithToken(t, "")
 }
 
 // ExternalAnchor returns an /api client bearing the fixture anchor token
@@ -251,9 +251,7 @@ func (env *TestEnv) ExternalAnonymous(t *testing.T) *externalapi.Client {
 // (for wrong-credential tests).
 func (env *TestEnv) ExternalWithToken(t *testing.T, bearer string) *externalapi.Client {
 	t.Helper()
-	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, externalapi.WithClient(env.Transport(nil)))
-	require.NoError(t, err)
-	return c
+	return env.ExternalVia(t, bearer)
 }
 
 // ExternalWithBootstrapToken returns an /api client presenting the given bootstrap token, the
@@ -310,13 +308,6 @@ func (env *TestEnv) CollectVia(t *testing.T, options ...collectapi.ClientOption)
 func (env *TestEnv) collectClient(t *testing.T, key string, transport ht.Client, options ...collectapi.ClientOption) *collectapi.Client {
 	t.Helper()
 	c, err := collectapi.NewClient(collectBase, collectKeySource{key}, append([]collectapi.ClientOption{collectapi.WithClient(transport)}, options...)...)
-	require.NoError(t, err)
-	return c
-}
-
-func (env *TestEnv) siteClient(t *testing.T, jwtValue string) *siteapi.Client {
-	t.Helper()
-	c, err := siteapi.NewClient(siteBase, cookieSource{jwtValue}, siteapi.WithClient(env.Transport(nil)))
 	require.NoError(t, err)
 	return c
 }
@@ -468,16 +459,6 @@ func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, worksp
 	tb.Helper()
 	w, err := env.DB.Workspace.Get(ctx, workspaceID)
 	return revisionOr1(tb, err, func() int64 { return w.Revision })
-}
-
-// SiteWorkspaceRevision is the revision of the Workspace as c reads it, for a test helper with no
-// TestEnv at hand: 1 when c may not read it, a call the test expects refused for its own reason.
-func SiteWorkspaceRevision(ctx context.Context, c *siteapi.Client, workspaceID siteapi.EntityID) siteapi.Revision {
-	read, err := c.SiteWorkspacesGet(ctx, siteapi.SiteWorkspacesGetParams{WorkspaceID: workspaceID})
-	if err != nil {
-		return 1
-	}
-	return read.Revision
 }
 
 // AutomationRevisionIn is AutomationRevision read through the scope s, for a test with no TestEnv
