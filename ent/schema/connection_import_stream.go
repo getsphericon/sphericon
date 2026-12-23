@@ -34,6 +34,8 @@ func (ConnectionImportStream) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		// The stable identifier of the stream in the adapter's manifest.
 		field.String("stream_id").NotEmpty().Immutable(),
+		// The name the manifest last gave the stream, which still names it once no manifest does.
+		field.String("display_name").NotEmpty(),
 		field.JSON("settings", importstream.Settings{}).Sensitive(),
 		// Where the import's run stands.
 		field.Enum("import_state").GoType(importstream.Phase("")).Annotations(Machine()),

@@ -44,6 +44,8 @@ type Progress struct {
 
 // State is the configuration and most recent committed position of a single stream.
 type State struct {
+	// DisplayName is the name the manifest last gave the stream.
+	DisplayName    string
 	Phase          Phase
 	Settings       Settings
 	Progress       Progress

@@ -106,7 +106,7 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(16);
         deserializerMap.put("abuse", (n) -> { this.setAbuse(n.getObjectValue(AbuseWarning::createFromDiscriminatorValue)); });
         deserializerMap.put("affectedAutomations", (n) -> { this.setAffectedAutomations(n.getCollectionOfObjectValues(AttentionAutomationObject::createFromDiscriminatorValue)); });
         deserializerMap.put("bounces", (n) -> { this.setBounces(n.getObjectValue(AttentionBounces::createFromDiscriminatorValue)); });
@@ -120,7 +120,9 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         deserializerMap.put("since", (n) -> { this.setSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("statusCode", (n) -> { this.setStatusCode(n.getObjectValue(AttentionItemStatusCode::createFromDiscriminatorValue)); });
         deserializerMap.put("streamId", (n) -> { this.setStreamId(n.getStringValue()); });
+        deserializerMap.put("streamName", (n) -> { this.setStreamName(n.getStringValue()); });
         deserializerMap.put("topicId", (n) -> { this.setTopicId(n.getStringValue()); });
+        deserializerMap.put("topicName", (n) -> { this.setTopicName(n.getStringValue()); });
         return deserializerMap;
     }
     /**
@@ -188,12 +190,28 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         return this.backingStore.get("streamId");
     }
     /**
+     * Gets the streamName property value. The name the adapter&apos;s manifest last gave that Import stream
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getStreamName() {
+        return this.backingStore.get("streamName");
+    }
+    /**
      * Gets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
      * @return a {@link String}
      */
     @jakarta.annotation.Nullable
     public String getTopicId() {
         return this.backingStore.get("topicId");
+    }
+    /**
+     * Gets the topicName property value. The name the adapter&apos;s manifest last gave that topic
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getTopicName() {
+        return this.backingStore.get("topicName");
     }
     /**
      * Serializes information the current object
@@ -214,7 +232,9 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         writer.writeObjectValue("since", this.getSince());
         writer.writeObjectValue("statusCode", this.getStatusCode());
         writer.writeStringValue("streamId", this.getStreamId());
+        writer.writeStringValue("streamName", this.getStreamName());
         writer.writeStringValue("topicId", this.getTopicId());
+        writer.writeStringValue("topicName", this.getTopicName());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -324,11 +344,25 @@ public class AttentionItem implements AdditionalDataHolder, BackedModel, Parsabl
         this.backingStore.set("streamId", value);
     }
     /**
+     * Sets the streamName property value. The name the adapter&apos;s manifest last gave that Import stream
+     * @param value Value to set for the streamName property.
+     */
+    public void setStreamName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("streamName", value);
+    }
+    /**
      * Sets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
      * @param value Value to set for the topicId property.
      */
     public void setTopicId(@jakarta.annotation.Nullable final String value) {
         this.backingStore.set("topicId", value);
+    }
+    /**
+     * Sets the topicName property value. The name the adapter&apos;s manifest last gave that topic
+     * @param value Value to set for the topicName property.
+     */
+    public void setTopicName(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("topicName", value);
     }
     /**
      * Composed type wrapper for classes {@link AttentionItemStatusCodeMember1}, {@link String}

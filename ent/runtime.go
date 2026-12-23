@@ -644,8 +644,12 @@ func init() {
 	connectionimportstreamDescStreamID := connectionimportstreamFields[2].Descriptor()
 	// connectionimportstream.StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
 	connectionimportstream.StreamIDValidator = connectionimportstreamDescStreamID.Validators[0].(func(string) error)
+	// connectionimportstreamDescDisplayName is the schema descriptor for display_name field.
+	connectionimportstreamDescDisplayName := connectionimportstreamFields[3].Descriptor()
+	// connectionimportstream.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	connectionimportstream.DisplayNameValidator = connectionimportstreamDescDisplayName.Validators[0].(func(string) error)
 	// connectionimportstreamDescRevision is the schema descriptor for revision field.
-	connectionimportstreamDescRevision := connectionimportstreamFields[8].Descriptor()
+	connectionimportstreamDescRevision := connectionimportstreamFields[9].Descriptor()
 	// connectionimportstream.DefaultRevision holds the default value on creation for the revision field.
 	connectionimportstream.DefaultRevision = connectionimportstreamDescRevision.Default.(int64)
 	connectionlimiterMixin := schema.ConnectionLimiter{}.Mixin()
@@ -732,6 +736,10 @@ func init() {
 	connectiontopicsubscriptionDescTopicID := connectiontopicsubscriptionFields[2].Descriptor()
 	// connectiontopicsubscription.TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
 	connectiontopicsubscription.TopicIDValidator = connectiontopicsubscriptionDescTopicID.Validators[0].(func(string) error)
+	// connectiontopicsubscriptionDescDisplayName is the schema descriptor for display_name field.
+	connectiontopicsubscriptionDescDisplayName := connectiontopicsubscriptionFields[3].Descriptor()
+	// connectiontopicsubscription.DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	connectiontopicsubscription.DisplayNameValidator = connectiontopicsubscriptionDescDisplayName.Validators[0].(func(string) error)
 	consentrecordMixin := schema.ConsentRecord{}.Mixin()
 	consentrecordMixinFields0 := consentrecordMixin[0].Fields()
 	_ = consentrecordMixinFields0

@@ -182,13 +182,18 @@ func (d *deskReleases) sweep(t *testing.T) {
 	d.env.PerformEnqueuedJobs(t, jobs.SweepStreamImportsArgs{}, connections.StreamReadArgs{})
 }
 
+// deskNames are the names the desk's manifest gives what a test drops.
+var deskNames = map[string]string{"closures": "Ticket closures", "replies": "Ticket replies", "ticket-closed": "Ticket closed"}
+
 // stoppedFunction is what of a Needs attention item a test compares.
 type stoppedFunction struct {
 	Kind       siteapi.AttentionKind
 	Severity   siteapi.AttentionSeverity
 	Connection siteapi.EntityID
 	Stream     string
+	StreamName string
 	Topic      string
+	TopicName  string
 }
 
 // items are the items about the account.
@@ -196,16 +201,16 @@ func (d *deskReleases) items(t *testing.T) []stoppedFunction {
 	t.Helper()
 	return lo.FilterMap(attentionOf(t, d.owner, d.workspace), func(i siteapi.SiteAttentionItem, _ int) (stoppedFunction, bool) {
 		subject, ok := i.Subject.Value.OneOf.GetSiteAttentionConnectionSubject()
-		return stoppedFunction{i.Kind, i.Severity, subject.ID, i.StreamID.Or(""), i.TopicID.Or("")}, ok && subject.ID == d.connection
+		return stoppedFunction{i.Kind, i.Severity, subject.ID, i.StreamID.Or(""), i.StreamName.Or(""), i.TopicID.Or(""), i.TopicName.Or("")}, ok && subject.ID == d.connection
 	})
 }
 
 func (d *deskReleases) stoppedStream(stream string) stoppedFunction {
-	return stoppedFunction{Kind: siteapi.AttentionKindConnectionImportStreamNotOffered, Severity: siteapi.AttentionSeverityNotice, Connection: d.connection, Stream: stream}
+	return stoppedFunction{Kind: siteapi.AttentionKindConnectionImportStreamNotOffered, Severity: siteapi.AttentionSeverityNotice, Connection: d.connection, Stream: stream, StreamName: deskNames[stream]}
 }
 
 func (d *deskReleases) stoppedTopic(topic string) stoppedFunction {
-	return stoppedFunction{Kind: siteapi.AttentionKindConnectionTopicNotOffered, Severity: siteapi.AttentionSeverityNotice, Connection: d.connection, Topic: topic}
+	return stoppedFunction{Kind: siteapi.AttentionKindConnectionTopicNotOffered, Severity: siteapi.AttentionSeverityNotice, Connection: d.connection, Topic: topic, TopicName: deskNames[topic]}
 }
 
 // assertAccountKeptItsStanding holds the account to no standing of its own and its Provider to
@@ -257,9 +262,9 @@ func TestADroppedStreamAndTopicStopAlone(t *testing.T) {
 		report, err := d.env.ExternalScoped(t, apitokens.ScopeAttentionRead).AttentionGet(ctx)
 		require.NoError(t, err)
 		named := lo.FilterMap(report.Items, func(i externalapi.AttentionItem, _ int) (string, bool) {
-			return i.StreamID.Or("") + i.TopicID.Or(""), i.StreamID.Set || i.TopicID.Set
+			return i.StreamID.Or("") + i.TopicID.Or("") + ": " + i.StreamName.Or("") + i.TopicName.Or(""), i.StreamID.Set || i.TopicID.Set
 		})
-		assert.ElementsMatch(t, []string{"closures", "ticket-closed"}, named)
+		assert.ElementsMatch(t, []string{"closures: Ticket closures", "ticket-closed: Ticket closed"}, named)
 		d.assertAccountKeptItsStanding(t)
 		d.send(t)
 		taken := d.deliver(t, "ticket-resolved", "resolved-1")
@@ -358,11 +363,14 @@ func TestTheSubscriptionOfADroppedTopicCanBeRemoved(t *testing.T) {
 		require.NoError(t, err)
 		offered := lo.SliceToMap(listed, func(s siteapi.SiteTopicSubscription) (string, bool) { return s.ID, s.Offered })
 		assert.Equal(t, map[string]bool{"ticket-closed": false, "ticket-private": true, "ticket-resolved": true}, offered)
+		names := lo.SliceToMap(listed, func(s siteapi.SiteTopicSubscription) (string, string) { return s.ID, s.DisplayName })
+		assert.Equal(t, "Ticket closed", names["ticket-closed"], "the name the manifest last gave")
 
 		removed, err := d.owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}},
 			siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: d.workspace, ConnectionID: d.connection, TopicID: "ticket-closed"})
 		require.NoError(t, err)
 		assert.Equal(t, siteapi.TopicSubscriptionStateInactive, removed.State)
+		assert.Equal(t, "Ticket closed", removed.DisplayName)
 
 		left, err := d.owner.SiteConnectionsListTopicSubscriptions(ctx, at)
 		require.NoError(t, err)
@@ -408,6 +416,36 @@ func TestParametersATopicNoLongerAcceptsStopNothing(t *testing.T) {
 		assert.Equal(t, http.StatusNoContent, taken)
 		_, err := d.subscribe(t.Context(), "ticket-closed", siteapi.ConnectionSettings{"queue": "general"})
 		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	})
+}
+
+// What a release drops is named as the last manifest that offered it did, and a write of the stream
+// or the subscription keeps a new name.
+func TestADroppedStreamAndTopicKeepTheNameLastGiven(t *testing.T) {
+	inBothExecutions(t, func(t *testing.T, execution string) {
+		t.Helper()
+		d := setupDeskReleases(t, execution, nil)
+
+		d.release(func(source *v1.DataSourceDefinition) {
+			for _, stream := range source.GetImportStreams() {
+				stream.DisplayName, stream.SyncModes = "Renamed "+stream.GetId(), []string{"backfill", "all"}
+			}
+			for _, topic := range source.GetSubscriptionTopics() {
+				topic.DisplayName = "Renamed " + topic.GetId()
+			}
+		})
+		// test writes: a change of the settings and of the subscription, which keep the new names.
+		saveStreamImport(t, d.owner, d.streamAt("closures"), &siteapi.SetStreamImportInput{SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}})
+		// test writes: as above.
+		_, err := d.subscribe(t.Context(), "ticket-closed", siteapi.ConnectionSettings{"queue": "priority"})
+		require.NoError(t, err)
+		d.release(drops("closures", "ticket-closed"))
+
+		items := d.items(t)
+
+		stream, topic := d.stoppedStream("closures"), d.stoppedTopic("ticket-closed")
+		stream.StreamName, topic.TopicName = "Renamed closures", "Renamed ticket-closed"
+		assert.ElementsMatch(t, []stoppedFunction{stream, topic}, items)
 	})
 }
 

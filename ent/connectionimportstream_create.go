@@ -69,6 +69,12 @@ func (_c *ConnectionImportStreamCreate) SetStreamID(v string) *ConnectionImportS
 	return _c
 }
 
+// SetDisplayName sets the "display_name" field.
+func (_c *ConnectionImportStreamCreate) SetDisplayName(v string) *ConnectionImportStreamCreate {
+	_c.mutation.SetDisplayName(v)
+	return _c
+}
+
 // SetSettings sets the "settings" field.
 func (_c *ConnectionImportStreamCreate) SetSettings(v importstream.Settings) *ConnectionImportStreamCreate {
 	_c.mutation.SetSettings(v)
@@ -228,6 +234,14 @@ func (_c *ConnectionImportStreamCreate) check() error {
 			return &ValidationError{Name: "stream_id", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.stream_id": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.DisplayName(); !ok {
+		return &ValidationError{Name: "display_name", err: errors.New(`ent: missing required field "ConnectionImportStream.display_name"`)}
+	}
+	if v, ok := _c.mutation.DisplayName(); ok {
+		if err := connectionimportstream.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.display_name": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Settings(); !ok {
 		return &ValidationError{Name: "settings", err: errors.New(`ent: missing required field "ConnectionImportStream.settings"`)}
 	}
@@ -294,6 +308,10 @@ func (_c *ConnectionImportStreamCreate) createSpec() (*ConnectionImportStream, *
 	if value, ok := _c.mutation.StreamID(); ok {
 		_spec.SetField(connectionimportstream.FieldStreamID, field.TypeString, value)
 		_node.StreamID = value
+	}
+	if value, ok := _c.mutation.DisplayName(); ok {
+		_spec.SetField(connectionimportstream.FieldDisplayName, field.TypeString, value)
+		_node.DisplayName = value
 	}
 	if value, ok := _c.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)

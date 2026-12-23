@@ -68,7 +68,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 				return err
 			}
 			reader := stream.GetReader()
-			saved = importstream.State{Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
+			saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
 			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 				return err
 			}
@@ -263,6 +263,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 				return errImportUnavailable
 			}
 		}
+		next.DisplayName = step.access.stream.GetDisplayName()
 		next.Revision++
 		applied := next.Progress
 		synced := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }) == nil

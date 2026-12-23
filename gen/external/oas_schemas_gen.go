@@ -1467,8 +1467,12 @@ type AttentionItem struct {
 	ContentRefusals OptAttentionContentRefusals `json:"contentRefusals"`
 	// The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier.
 	StreamID OptString `json:"streamId"`
+	// The name the adapter's manifest last gave that Import stream.
+	StreamName OptString `json:"streamName"`
 	// The topic a `connectionTopicNotOffered` item is about, by its stable identifier.
 	TopicID OptString `json:"topicId"`
+	// The name the adapter's manifest last gave that topic.
+	TopicName OptString `json:"topicName"`
 	// The reason a broadcast is held or an automation cannot send.
 	HoldReason OptHoldReason `json:"holdReason"`
 	// The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per
@@ -1531,9 +1535,19 @@ func (s *AttentionItem) GetStreamID() OptString {
 	return s.StreamID
 }
 
+// GetStreamName returns the value of StreamName.
+func (s *AttentionItem) GetStreamName() OptString {
+	return s.StreamName
+}
+
 // GetTopicID returns the value of TopicID.
 func (s *AttentionItem) GetTopicID() OptString {
 	return s.TopicID
+}
+
+// GetTopicName returns the value of TopicName.
+func (s *AttentionItem) GetTopicName() OptString {
+	return s.TopicName
 }
 
 // GetHoldReason returns the value of HoldReason.
@@ -1601,9 +1615,19 @@ func (s *AttentionItem) SetStreamID(val OptString) {
 	s.StreamID = val
 }
 
+// SetStreamName sets the value of StreamName.
+func (s *AttentionItem) SetStreamName(val OptString) {
+	s.StreamName = val
+}
+
 // SetTopicID sets the value of TopicID.
 func (s *AttentionItem) SetTopicID(val OptString) {
 	s.TopicID = val
+}
+
+// SetTopicName sets the value of TopicName.
+func (s *AttentionItem) SetTopicName(val OptString) {
+	s.TopicName = val
 }
 
 // SetHoldReason sets the value of HoldReason.

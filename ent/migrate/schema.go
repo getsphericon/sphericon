@@ -1361,6 +1361,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "stream_id", Type: field.TypeString},
+		{Name: "display_name", Type: field.TypeString},
 		{Name: "settings", Type: field.TypeJSON},
 		{Name: "import_state", Type: field.TypeEnum, Enums: []string{"idle", "in_progress", "paused", "complete", "failed"}},
 		{Name: "progress", Type: field.TypeJSON},
@@ -1380,13 +1381,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_import_streams_connections_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[12]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[13]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_import_streams_workspaces_connection_import_streams",
-				Columns:    []*schema.Column{ConnectionImportStreamsColumns[13]},
+				Columns:    []*schema.Column{ConnectionImportStreamsColumns[14]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1395,7 +1396,7 @@ var (
 			{
 				Name:    "connectionimportstream_workspace_id_connection_id_stream_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionImportStreamsColumns[13], ConnectionImportStreamsColumns[12], ConnectionImportStreamsColumns[3]},
+				Columns: []*schema.Column{ConnectionImportStreamsColumns[14], ConnectionImportStreamsColumns[13], ConnectionImportStreamsColumns[3]},
 			},
 		},
 	}
@@ -1537,6 +1538,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "topic_id", Type: field.TypeString},
+		{Name: "display_name", Type: field.TypeString},
 		{Name: "parameters", Type: field.TypeJSON, Nullable: true},
 		{Name: "desired_active", Type: field.TypeBool},
 		{Name: "active", Type: field.TypeBool},
@@ -1557,13 +1559,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_topic_subscriptions_connections_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[13]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[14]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_topic_subscriptions_workspaces_connection_topic_subscriptions",
-				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[14]},
+				Columns:    []*schema.Column{ConnectionTopicSubscriptionsColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1572,7 +1574,7 @@ var (
 			{
 				Name:    "connectiontopicsubscription_workspace_id_connection_id_topic_id",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[14], ConnectionTopicSubscriptionsColumns[13], ConnectionTopicSubscriptionsColumns[3]},
+				Columns: []*schema.Column{ConnectionTopicSubscriptionsColumns[15], ConnectionTopicSubscriptionsColumns[14], ConnectionTopicSubscriptionsColumns[3]},
 			},
 		},
 	}

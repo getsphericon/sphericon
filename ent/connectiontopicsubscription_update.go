@@ -36,6 +36,20 @@ func (_u *ConnectionTopicSubscriptionUpdate) SetUpdatedAt(v time.Time) *Connecti
 	return _u
 }
 
+// SetDisplayName sets the "display_name" field.
+func (_u *ConnectionTopicSubscriptionUpdate) SetDisplayName(v string) *ConnectionTopicSubscriptionUpdate {
+	_u.mutation.SetDisplayName(v)
+	return _u
+}
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdate) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionUpdate {
+	if v != nil {
+		_u.SetDisplayName(*v)
+	}
+	return _u
+}
+
 // SetParameters sets the "parameters" field.
 func (_u *ConnectionTopicSubscriptionUpdate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionUpdate {
 	_u.mutation.SetParameters(v)
@@ -207,6 +221,11 @@ func (_u *ConnectionTopicSubscriptionUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionTopicSubscriptionUpdate) check() error {
+	if v, ok := _u.mutation.DisplayName(); ok {
+		if err := connectiontopicsubscription.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.display_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SubscriptionState(); ok {
 		if err := connectiontopicsubscription.SubscriptionStateValidator(v); err != nil {
 			return &ValidationError{Name: "subscription_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.subscription_state": %w`, err)}
@@ -241,6 +260,9 @@ func (_u *ConnectionTopicSubscriptionUpdate) sqlSave(ctx context.Context) (_node
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DisplayName(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldDisplayName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Parameters(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldParameters, field.TypeJSON, value)
@@ -303,6 +325,20 @@ type ConnectionTopicSubscriptionUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConnectionTopicSubscriptionUpdateOne) SetUpdatedAt(v time.Time) *ConnectionTopicSubscriptionUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetDisplayName sets the "display_name" field.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetDisplayName(v string) *ConnectionTopicSubscriptionUpdateOne {
+	_u.mutation.SetDisplayName(v)
+	return _u
+}
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (_u *ConnectionTopicSubscriptionUpdateOne) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionUpdateOne {
+	if v != nil {
+		_u.SetDisplayName(*v)
+	}
 	return _u
 }
 
@@ -490,6 +526,11 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionTopicSubscriptionUpdateOne) check() error {
+	if v, ok := _u.mutation.DisplayName(); ok {
+		if err := connectiontopicsubscription.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.display_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SubscriptionState(); ok {
 		if err := connectiontopicsubscription.SubscriptionStateValidator(v); err != nil {
 			return &ValidationError{Name: "subscription_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.subscription_state": %w`, err)}
@@ -541,6 +582,9 @@ func (_u *ConnectionTopicSubscriptionUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DisplayName(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldDisplayName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Parameters(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldParameters, field.TypeJSON, value)

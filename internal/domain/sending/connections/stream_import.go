@@ -209,7 +209,7 @@ func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command S
 		if state.Phase == importstream.InProgress {
 			return state, ErrImportRunning
 		}
-		return importstream.State{Settings: state.Settings, Revision: state.Revision}, nil
+		return importstream.State{DisplayName: state.DisplayName, Settings: state.Settings, Revision: state.Revision}, nil
 	})
 }
 
@@ -267,6 +267,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 		if err != nil || next.Phase == importstream.InProgress {
 			return err
 		}
+		next.DisplayName = access.stream.GetDisplayName()
 		next.Phase, next.Progress.Failures = importstream.InProgress, 0
 		fromBeginning := next.Progress.StartedAt == nil
 		if fromBeginning {

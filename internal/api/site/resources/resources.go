@@ -575,6 +575,8 @@ type Converter interface {
 	// reason or rate is left out.
 	AttentionItemsToResources(source []needsattentionreport.Item) []siteapi.SiteAttentionItem
 	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map StreamName StreamName | optNonEmpty
+	// goverter:map TopicName TopicName | optNonEmpty
 	// goverter:map TopicID TopicID | optNonEmpty
 	AttentionItemToResource(source needsattentionreport.Item) siteapi.SiteAttentionItem
 	// The arms of what an item is about, the one of its type that attentionSubject wraps; a

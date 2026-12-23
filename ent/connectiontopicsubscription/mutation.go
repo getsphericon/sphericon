@@ -20,6 +20,7 @@ type Mutation struct {
 	created_at         *time.Time
 	updated_at         *time.Time
 	topic_id           *string
+	display_name       *string
 	parameters         *map[string]string
 	desired_active     *bool
 	active             *bool
@@ -144,6 +145,25 @@ func (m *Mutation) TopicID() (r string, exists bool) {
 // ResetTopicID resets all changes to the "topic_id" field.
 func (m *Mutation) ResetTopicID() {
 	m.topic_id = nil
+}
+
+// SetDisplayName sets the "display_name" field.
+func (m *Mutation) SetDisplayName(s string) {
+	m.display_name = &s
+}
+
+// DisplayName returns the value of the "display_name" field in the mutation.
+func (m *Mutation) DisplayName() (r string, exists bool) {
+	v := m.display_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDisplayName resets all changes to the "display_name" field.
+func (m *Mutation) ResetDisplayName() {
+	m.display_name = nil
 }
 
 // SetParameters sets the "parameters" field.
@@ -457,7 +477,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -472,6 +492,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.topic_id != nil {
 		fields = append(fields, FieldTopicID)
+	}
+	if m.display_name != nil {
+		fields = append(fields, FieldDisplayName)
 	}
 	if m.parameters != nil {
 		fields = append(fields, FieldParameters)
@@ -518,6 +541,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldTopicID:
 		return m.TopicID()
+	case FieldDisplayName:
+		return m.DisplayName()
 	case FieldParameters:
 		return m.Parameters()
 	case FieldDesiredActive:
@@ -586,6 +611,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTopicID(v)
+		return nil
+	case FieldDisplayName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisplayName(v)
 		return nil
 	case FieldParameters:
 		v, ok := value.(map[string]string)
@@ -743,6 +775,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldTopicID:
 		m.ResetTopicID()
+		return nil
+	case FieldDisplayName:
+		m.ResetDisplayName()
 		return nil
 	case FieldParameters:
 		m.ResetParameters()

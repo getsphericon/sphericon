@@ -69,6 +69,12 @@ func (_c *ConnectionTopicSubscriptionCreate) SetTopicID(v string) *ConnectionTop
 	return _c
 }
 
+// SetDisplayName sets the "display_name" field.
+func (_c *ConnectionTopicSubscriptionCreate) SetDisplayName(v string) *ConnectionTopicSubscriptionCreate {
+	_c.mutation.SetDisplayName(v)
+	return _c
+}
+
 // SetParameters sets the "parameters" field.
 func (_c *ConnectionTopicSubscriptionCreate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionCreate {
 	_c.mutation.SetParameters(v)
@@ -230,6 +236,14 @@ func (_c *ConnectionTopicSubscriptionCreate) check() error {
 			return &ValidationError{Name: "topic_id", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.topic_id": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.DisplayName(); !ok {
+		return &ValidationError{Name: "display_name", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.display_name"`)}
+	}
+	if v, ok := _c.mutation.DisplayName(); ok {
+		if err := connectiontopicsubscription.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionTopicSubscription.display_name": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.DesiredActive(); !ok {
 		return &ValidationError{Name: "desired_active", err: errors.New(`ent: missing required field "ConnectionTopicSubscription.desired_active"`)}
 	}
@@ -299,6 +313,10 @@ func (_c *ConnectionTopicSubscriptionCreate) createSpec() (*ConnectionTopicSubsc
 	if value, ok := _c.mutation.TopicID(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldTopicID, field.TypeString, value)
 		_node.TopicID = value
+	}
+	if value, ok := _c.mutation.DisplayName(); ok {
+		_spec.SetField(connectiontopicsubscription.FieldDisplayName, field.TypeString, value)
+		_node.DisplayName = value
 	}
 	if value, ok := _c.mutation.Parameters(); ok {
 		_spec.SetField(connectiontopicsubscription.FieldParameters, field.TypeJSON, value)

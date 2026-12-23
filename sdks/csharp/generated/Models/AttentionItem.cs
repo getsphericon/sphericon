@@ -180,6 +180,22 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("streamId", value); }
         }
 #endif
+        /// <summary>The name the adapter&apos;s manifest last gave that Import stream</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? StreamName
+        {
+            get { return BackingStore?.Get<string?>("streamName"); }
+            set { BackingStore?.Set("streamName", value); }
+        }
+#nullable restore
+#else
+        public string StreamName
+        {
+            get { return BackingStore?.Get<string>("streamName"); }
+            set { BackingStore?.Set("streamName", value); }
+        }
+#endif
         /// <summary>The topic a `connectionTopicNotOffered` item is about, by its stable identifier</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -194,6 +210,22 @@ namespace Sphericon.Generated.Models
         {
             get { return BackingStore?.Get<string>("topicId"); }
             set { BackingStore?.Set("topicId", value); }
+        }
+#endif
+        /// <summary>The name the adapter&apos;s manifest last gave that topic</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? TopicName
+        {
+            get { return BackingStore?.Get<string?>("topicName"); }
+            set { BackingStore?.Set("topicName", value); }
+        }
+#nullable restore
+#else
+        public string TopicName
+        {
+            get { return BackingStore?.Get<string>("topicName"); }
+            set { BackingStore?.Set("topicName", value); }
         }
 #endif
         /// <summary>
@@ -235,7 +267,9 @@ namespace Sphericon.Generated.Models
                 { "since", n => { Since = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "statusCode", n => { StatusCode = n.GetObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>(global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode.CreateFromDiscriminatorValue); } },
                 { "streamId", n => { StreamId = n.GetStringValue(); } },
+                { "streamName", n => { StreamName = n.GetStringValue(); } },
                 { "topicId", n => { TopicId = n.GetStringValue(); } },
+                { "topicName", n => { TopicName = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -258,7 +292,9 @@ namespace Sphericon.Generated.Models
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("since", Since);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AttentionItem.AttentionItem_statusCode>("statusCode", StatusCode);
             writer.WriteStringValue("streamId", StreamId);
+            writer.WriteStringValue("streamName", StreamName);
             writer.WriteStringValue("topicId", TopicId);
+            writer.WriteStringValue("topicName", TopicName);
             writer.WriteAdditionalData(AdditionalData);
         }
         /// <summary>

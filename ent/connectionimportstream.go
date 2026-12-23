@@ -31,6 +31,8 @@ type ConnectionImportStream struct {
 	ConnectionID int64 `json:"connection_id,omitempty"`
 	// StreamID holds the value of the "stream_id" field.
 	StreamID string `json:"stream_id,omitempty"`
+	// DisplayName holds the value of the "display_name" field.
+	DisplayName string `json:"display_name,omitempty"`
 	// Settings holds the value of the "settings" field.
 	Settings importstream.Settings `json:"-"`
 	// ImportState holds the value of the "import_state" field.
@@ -95,7 +97,7 @@ func (*ConnectionImportStream) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case connectionimportstream.FieldID, connectionimportstream.FieldWorkspaceID, connectionimportstream.FieldConnectionID, connectionimportstream.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case connectionimportstream.FieldStreamID, connectionimportstream.FieldImportState:
+		case connectionimportstream.FieldStreamID, connectionimportstream.FieldDisplayName, connectionimportstream.FieldImportState:
 			values[i] = new(sql.NullString)
 		case connectionimportstream.FieldCreatedAt, connectionimportstream.FieldUpdatedAt, connectionimportstream.FieldOccurredBefore, connectionimportstream.FieldReconcileAt:
 			values[i] = new(sql.NullTime)
@@ -149,6 +151,12 @@ func (_m *ConnectionImportStream) assignValues(columns []string, values []any) e
 				return fmt.Errorf("unexpected type %T for field stream_id", values[i])
 			} else if value.Valid {
 				_m.StreamID = value.String
+			}
+		case connectionimportstream.FieldDisplayName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field display_name", values[i])
+			} else if value.Valid {
+				_m.DisplayName = value.String
 			}
 		case connectionimportstream.FieldSettings:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -266,6 +274,9 @@ func (_m *ConnectionImportStream) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("stream_id=")
 	builder.WriteString(_m.StreamID)
+	builder.WriteString(", ")
+	builder.WriteString("display_name=")
+	builder.WriteString(_m.DisplayName)
 	builder.WriteString(", ")
 	builder.WriteString("settings=<sensitive>")
 	builder.WriteString(", ")

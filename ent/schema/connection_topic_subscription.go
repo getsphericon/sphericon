@@ -34,6 +34,8 @@ func (ConnectionTopicSubscription) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		// The stable identifier of the topic in the adapter's manifest.
 		field.String("topic_id").NotEmpty().Immutable(),
+		// The name the manifest last gave the topic, which still names it once no manifest does.
+		field.String("display_name").NotEmpty(),
 		field.JSON("parameters", map[string]string{}).Optional().Sensitive(),
 		field.Bool("desired_active").
 			Annotations(Attribute("what the Member last asked for")),

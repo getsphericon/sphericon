@@ -30,11 +30,12 @@ var (
 )
 
 // NotOffered is a stream or a subscription of a Connection that the adapter no longer offers: one
-// of StreamID and TopicID is set.
+// of StreamID and TopicID is set, and Name is the one the manifest last gave it.
 type NotOffered struct {
 	Connection *ent.Connection
 	StreamID   string
 	TopicID    string
+	Name       string
 }
 
 // NotOffered lists, for the Workspace's kept Connections that are not paused, the streams they have
@@ -63,12 +64,12 @@ func (m *Module) NotOffered(ctx context.Context, s *ent.Scoped) ([]NotOffered, e
 		}
 		for _, stream := range row.Edges.ImportStreams {
 			if streamUsed(stream) && !providerfeatures.OffersStream(source, stream.StreamID, stream.Settings.SyncMode) {
-				found = append(found, NotOffered{Connection: row, StreamID: stream.StreamID})
+				found = append(found, NotOffered{Connection: row, StreamID: stream.StreamID, Name: stream.DisplayName})
 			}
 		}
 		for _, topic := range row.Edges.TopicSubscriptions {
 			if topic.DesiredActive && providercatalog.RequireTopic(source, topic.TopicID) != nil {
-				found = append(found, NotOffered{Connection: row, TopicID: topic.TopicID})
+				found = append(found, NotOffered{Connection: row, TopicID: topic.TopicID, Name: topic.DisplayName})
 			}
 		}
 	}

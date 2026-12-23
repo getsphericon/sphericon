@@ -27972,6 +27972,14 @@ func (x *ConnectionImportStreamScopedCreate) SetStreamID(v string) *ConnectionIm
 
 const RoleOf_ConnectionImportStreamScopedCreate_SetStreamID = RoleStep
 
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionImportStreamScopedCreate) SetDisplayName(v string) *ConnectionImportStreamScopedCreate {
+	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedCreate_SetDisplayName = RoleStep
+
 // SetSettings sets the "settings" field.
 func (x *ConnectionImportStreamScopedCreate) SetSettings(v importstream.Settings) *ConnectionImportStreamScopedCreate {
 	x.set = append(x.set, func(b *ConnectionImportStreamCreate) { b.SetSettings(v) })
@@ -28195,6 +28203,24 @@ func (x *ConnectionImportStreamScopedUpdateOne) SetUpdatedAt(v time.Time) *Conne
 }
 
 const RoleOf_ConnectionImportStreamScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionImportStreamScopedUpdateOne) SetDisplayName(v string) *ConnectionImportStreamScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdateOne) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetDisplayName = RoleStep
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdateOne) SetNillableDisplayName(v *string) *ConnectionImportStreamScopedUpdateOne {
+	if v != nil {
+		x.SetDisplayName(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdateOne_SetNillableDisplayName = RoleStep
 
 // SetSettings sets the "settings" field.
 func (x *ConnectionImportStreamScopedUpdateOne) SetSettings(v importstream.Settings) *ConnectionImportStreamScopedUpdateOne {
@@ -28453,6 +28479,24 @@ func (x *ConnectionImportStreamScopedUpdate) SetUpdatedAt(v time.Time) *Connecti
 }
 
 const RoleOf_ConnectionImportStreamScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionImportStreamScopedUpdate) SetDisplayName(v string) *ConnectionImportStreamScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionImportStreamUpdate) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetDisplayName = RoleStep
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (x *ConnectionImportStreamScopedUpdate) SetNillableDisplayName(v *string) *ConnectionImportStreamScopedUpdate {
+	if v != nil {
+		x.SetDisplayName(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionImportStreamScopedUpdate_SetNillableDisplayName = RoleStep
 
 // SetSettings sets the "settings" field.
 func (x *ConnectionImportStreamScopedUpdate) SetSettings(v importstream.Settings) *ConnectionImportStreamScopedUpdate {
@@ -31920,6 +31964,14 @@ func (x *ConnectionTopicSubscriptionScopedCreate) SetTopicID(v string) *Connecti
 
 const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetTopicID = RoleStep
 
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionTopicSubscriptionScopedCreate) SetDisplayName(v string) *ConnectionTopicSubscriptionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedCreate_SetDisplayName = RoleStep
+
 // SetParameters sets the "parameters" field.
 func (x *ConnectionTopicSubscriptionScopedCreate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionTopicSubscriptionCreate) { b.SetParameters(v) })
@@ -32151,6 +32203,24 @@ func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetUpdatedAt(v time.Time) *
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetDisplayName(v string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdateOne) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetDisplayName = RoleStep
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionScopedUpdateOne {
+	if v != nil {
+		x.SetDisplayName(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdateOne_SetNillableDisplayName = RoleStep
 
 // SetParameters sets the "parameters" field.
 func (x *ConnectionTopicSubscriptionScopedUpdateOne) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedUpdateOne {
@@ -32411,6 +32481,24 @@ func (x *ConnectionTopicSubscriptionScopedUpdate) SetUpdatedAt(v time.Time) *Con
 }
 
 const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetDisplayName sets the "display_name" field.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetDisplayName(v string) *ConnectionTopicSubscriptionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionTopicSubscriptionUpdate) { b.SetDisplayName(v) })
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetDisplayName = RoleStep
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (x *ConnectionTopicSubscriptionScopedUpdate) SetNillableDisplayName(v *string) *ConnectionTopicSubscriptionScopedUpdate {
+	if v != nil {
+		x.SetDisplayName(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionTopicSubscriptionScopedUpdate_SetNillableDisplayName = RoleStep
 
 // SetParameters sets the "parameters" field.
 func (x *ConnectionTopicSubscriptionScopedUpdate) SetParameters(v map[string]string) *ConnectionTopicSubscriptionScopedUpdate {

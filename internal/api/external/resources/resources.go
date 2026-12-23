@@ -581,6 +581,8 @@ type Converter interface {
 	// goverter:useEmptyOnNil:slice no
 	// goverter:map Subject Object
 	// goverter:map StreamID StreamID | optNonEmpty
+	// goverter:map StreamName StreamName | optNonEmpty
+	// goverter:map TopicName TopicName | optNonEmpty
 	// goverter:map TopicID TopicID | optNonEmpty
 	AttentionItemToResource(source needsattentionreport.Item) externalapi.AttentionItem
 	// The rate behind a deliverability warning and the hard bounces behind a held Broadcast, the facts

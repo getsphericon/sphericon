@@ -2739,9 +2739,21 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.StreamName.Set {
+			e.FieldStart("streamName")
+			s.StreamName.Encode(e)
+		}
+	}
+	{
 		if s.TopicID.Set {
 			e.FieldStart("topicId")
 			s.TopicID.Encode(e)
+		}
+	}
+	{
+		if s.TopicName.Set {
+			e.FieldStart("topicName")
+			s.TopicName.Encode(e)
 		}
 	}
 	{
@@ -2756,7 +2768,7 @@ func (s *AttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAttentionItem = [14]string{
+var jsonFieldsNameOfAttentionItem = [16]string{
 	0:  "kind",
 	1:  "severity",
 	2:  "affectedAutomations",
@@ -2768,9 +2780,11 @@ var jsonFieldsNameOfAttentionItem = [14]string{
 	8:  "bounces",
 	9:  "contentRefusals",
 	10: "streamId",
-	11: "topicId",
-	12: "holdReason",
-	13: "abuse",
+	11: "streamName",
+	12: "topicId",
+	13: "topicName",
+	14: "holdReason",
+	15: "abuse",
 }
 
 // Decode decodes AttentionItem from json.
@@ -2901,6 +2915,16 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"streamId\"")
 			}
+		case "streamName":
+			if err := func() error {
+				s.StreamName.Reset()
+				if err := s.StreamName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"streamName\"")
+			}
 		case "topicId":
 			if err := func() error {
 				s.TopicID.Reset()
@@ -2910,6 +2934,16 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"topicId\"")
+			}
+		case "topicName":
+			if err := func() error {
+				s.TopicName.Reset()
+				if err := s.TopicName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicName\"")
 			}
 		case "holdReason":
 			if err := func() error {
@@ -2922,7 +2956,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"holdReason\"")
 			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -2942,7 +2976,7 @@ func (s *AttentionItem) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111011,
-		0b00100001,
+		0b10000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

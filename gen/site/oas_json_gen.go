@@ -110380,9 +110380,21 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.StreamName.Set {
+			e.FieldStart("streamName")
+			s.StreamName.Encode(e)
+		}
+	}
+	{
 		if s.TopicID.Set {
 			e.FieldStart("topicId")
 			s.TopicID.Encode(e)
+		}
+	}
+	{
+		if s.TopicName.Set {
+			e.FieldStart("topicName")
+			s.TopicName.Encode(e)
 		}
 	}
 	{
@@ -110407,7 +110419,7 @@ func (s *SiteAttentionItem) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAttentionItem = [16]string{
+var jsonFieldsNameOfSiteAttentionItem = [18]string{
 	0:  "kind",
 	1:  "severity",
 	2:  "affectedAutomations",
@@ -110418,12 +110430,14 @@ var jsonFieldsNameOfSiteAttentionItem = [16]string{
 	7:  "bounces",
 	8:  "contentRefusals",
 	9:  "streamId",
-	10: "topicId",
-	11: "abuse",
-	12: "mailboxProvider",
-	13: "statusCode",
-	14: "providerAnswer",
-	15: "estimatedCompletionAt",
+	10: "streamName",
+	11: "topicId",
+	12: "topicName",
+	13: "abuse",
+	14: "mailboxProvider",
+	15: "statusCode",
+	16: "providerAnswer",
+	17: "estimatedCompletionAt",
 }
 
 // Decode decodes SiteAttentionItem from json.
@@ -110431,7 +110445,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteAttentionItem to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -110544,6 +110558,16 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"streamId\"")
 			}
+		case "streamName":
+			if err := func() error {
+				s.StreamName.Reset()
+				if err := s.StreamName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"streamName\"")
+			}
 		case "topicId":
 			if err := func() error {
 				s.TopicID.Reset()
@@ -110554,8 +110578,18 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"topicId\"")
 			}
+		case "topicName":
+			if err := func() error {
+				s.TopicName.Reset()
+				if err := s.TopicName.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"topicName\"")
+			}
 		case "abuse":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Abuse.Decode(d); err != nil {
 					return err
@@ -110565,7 +110599,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"abuse\"")
 			}
 		case "mailboxProvider":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.MailboxProvider.Decode(d); err != nil {
 					return err
@@ -110575,7 +110609,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"mailboxProvider\"")
 			}
 		case "statusCode":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.StatusCode.Decode(d); err != nil {
 					return err
@@ -110585,7 +110619,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"statusCode\"")
 			}
 		case "providerAnswer":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.ProviderAnswer.Decode(d); err != nil {
 					return err
@@ -110595,7 +110629,7 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"providerAnswer\"")
 			}
 		case "estimatedCompletionAt":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 1
 			if err := func() error {
 				if err := s.EstimatedCompletionAt.Decode(d); err != nil {
 					return err
@@ -110613,9 +110647,10 @@ func (s *SiteAttentionItem) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111011,
-		0b11111000,
+		0b11100000,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

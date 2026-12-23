@@ -234,9 +234,21 @@ test('a stopped stream and a stopped topic each have a row naming them and their
   worker.use(
     getSiteAttentionGetMockHandler({
       items: [
-        { ...stopped('connectionImportStreamNotOffered'), streamId: 'closures' },
-        { ...stopped('connectionImportStreamNotOffered'), streamId: 'replies' },
-        { ...stopped('connectionTopicNotOffered'), topicId: 'ticket-closed' },
+        {
+          ...stopped('connectionImportStreamNotOffered'),
+          streamId: 'closures',
+          streamName: 'Ticket closures',
+        },
+        {
+          ...stopped('connectionImportStreamNotOffered'),
+          streamId: 'replies',
+          streamName: 'Ticket replies',
+        },
+        {
+          ...stopped('connectionTopicNotOffered'),
+          topicId: 'ticket-closed',
+          topicName: 'Ticket closed',
+        },
       ],
     }),
   )
@@ -244,11 +256,13 @@ test('a stopped stream and a stopped topic each have a row naming them and their
   const { screen } = await renderWithRouter(<AttentionPage />, mount)
 
   await expect
-    .element(screen.getByText('Desk no longer offers the import “closures”'))
+    .element(screen.getByText('Desk no longer offers the import “Ticket closures”'))
     .toBeVisible()
-  await expect.element(screen.getByText('Desk no longer offers the import “replies”')).toBeVisible()
   await expect
-    .element(screen.getByText('Desk no longer offers the subscription “ticket-closed”'))
+    .element(screen.getByText('Desk no longer offers the import “Ticket replies”'))
+    .toBeVisible()
+  await expect
+    .element(screen.getByText('Desk no longer offers the subscription “Ticket closed”'))
     .toBeVisible()
   // The first row is open.
   const link = screen.getByRole('link', { name: 'Open the connection' })
