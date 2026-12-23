@@ -21,3 +21,26 @@ func FuzzParseHTTPBody(f *testing.F) {
 		assert.True(t, !cut || drop == automationstep.BodyTooLarge)
 	})
 }
+
+// PostgreSQL stores no NUL character, so a body holding one in a key or a value at any depth is
+// dropped. The six characters \u0000 written out as text are no NUL, and the body is kept.
+func TestOnlyARealNULDropsAnHTTPBody(t *testing.T) {
+	for name, c := range map[string]struct {
+		raw     string
+		body    map[string]any
+		dropped automationstep.BodyDropped
+	}{
+		"the text in a value":            {`{"code":"a\\u0000"}`, map[string]any{"code": `a\u0000`}, ""},
+		"the text in a key":              {`{"a\\u0000":1}`, map[string]any{`a\u0000`: float64(1)}, ""},
+		"a NUL in a nested value":        {`{"a":[{"b":"\u0000"}]}`, nil, automationstep.BodyNotJSON},
+		"a NUL in a nested key":          {`{"a":[{"\u0000":1}]}`, nil, automationstep.BodyNotJSON},
+		"a backslash, then a NUL itself": {`{"a":"\\\u0000"}`, nil, automationstep.BodyNotJSON},
+	} {
+		t.Run(name, func(t *testing.T) {
+			body, dropped := automations.ParseHTTPBody(webhook.Answer{Body: []byte(c.raw)})
+
+			assert.Equal(t, c.body, body)
+			assert.Equal(t, c.dropped, dropped)
+		})
+	}
+}

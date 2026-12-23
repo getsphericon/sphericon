@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
+	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 )
 
 // noNUL refuses a request that carries a NUL character, in its path, its query or a JSON body
@@ -33,7 +34,7 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 					failures.write(r.Context(), w, r, response.Of(r.Context(), err))
 					return
 				}
-				if containsNUL(body) {
+				if jsonvalue.HoldsNUL(body) {
 					countRefusedRequest(r.Context(), r, body)
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 					return
@@ -44,22 +45,4 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 			next.ServeHTTP(w, r)
 		})
 	}
-}
-
-// containsNUL reports whether a JSON document holds a NUL byte or the escape \u0000. A backslash
-// pairs with the character after it, so the text \\u0000 (an escaped backslash, then u0000) is not
-// an escape.
-func containsNUL(body []byte) bool {
-	for i := 0; i < len(body); i++ {
-		switch body[i] {
-		case 0:
-			return true
-		case '\\':
-			if bytes.HasPrefix(body[i+1:], []byte("u0000")) {
-				return true
-			}
-			i++ // the escaped character, so a pair of backslashes is skipped as one
-		}
-	}
-	return false
 }

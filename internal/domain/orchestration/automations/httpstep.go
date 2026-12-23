@@ -1,7 +1,6 @@
 package automations
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -126,7 +126,7 @@ func ParseHTTPBody(a webhook.Answer) (map[string]any, automationstep.BodyDropped
 	if err != nil {
 		return nil, automationstep.BodyNotJSON
 	}
-	holdsNUL := bytes.Contains(encoded, []byte(`\u0000`))
+	holdsNUL := jsonvalue.HoldsNUL(encoded)
 	if holdsNUL {
 		return nil, automationstep.BodyNotJSON
 	}

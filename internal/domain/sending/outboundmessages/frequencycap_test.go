@@ -1,6 +1,7 @@
 package outboundmessages_test
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"testing"
@@ -21,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
@@ -307,6 +309,32 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 	assert.Equal(t, []string{tiaOtherChat}, chats, "only the failed send reached a chat: the retry reaches neither")
 	n := counted(t, env, fixtures.DomTelegramID, channels.Telegram, tiaChat)
 	assert.Equal(t, 1, n)
+}
+
+// As above, but the source is put on Hold before the retry decides it: the claim the retry took
+// over is released, so the next attempt decides the send and does not wait out the lease.
+func TestAHeldRetryWhoseCountedDestinationsAreGoneReleasesTheClaim(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	bot := env.DomTelegram(t)
+	tia := func() outboundmessages.Request {
+		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, "cap:held")
+	}
+	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusConflict, Description: "Conflict"})
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia())
+	require.Error(t, err)
+	stopTia(t, env, tiaOtherChat)
+	held := tia()
+	held.BeforePendingOutcome = func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {
+		return &outboundmessages.Result{Outcome: outboundmessages.Held, Hold: holdreason.HighBounces}, nil
+	}
+
+	stopped := sendTextIn(t, env, fixtures.DomTelegramID, held)
+	next := sendTextIn(t, env, fixtures.DomTelegramID, tia())
+
+	assert.Equal(t, outboundmessages.Held, stopped.Outcome)
+	assert.Equal(t, outboundmessages.Skipped, next.Outcome)
+	assert.Equal(t, skipreason.NoDestination, next.SkippedReason)
 }
 
 func TestTelegramServerFailureLeavesTheSendUnconfirmed(t *testing.T) {
