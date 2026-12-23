@@ -87,15 +87,14 @@ func (m *Module) reviewRow(ctx context.Context, s *ent.Scoped, manifest *v1.Prov
 func (m *Module) runnableManifests(ctx context.Context) (map[providers.ID]*v1.ProviderManifest, error) {
 	out := map[providers.ID]*v1.ProviderManifest{}
 	if router, ok := m.executor.(interface {
-		Observations(ctx context.Context) ([]providerexecutor.Observation, error)
+		Observations(ctx context.Context) []providerexecutor.Observation
 	}); ok {
-		observations, err := router.Observations(ctx)
-		for _, observed := range observations {
+		for _, observed := range router.Observations(ctx) {
 			if observed.Status == "" {
 				out[providercatalog.ManifestID(observed.Manifest)] = observed.Manifest
 			}
 		}
-		return out, err
+		return out, nil
 	}
 	if m.executor == nil {
 		return out, nil

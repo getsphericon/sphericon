@@ -3,7 +3,6 @@ package connections
 import (
 	"cmp"
 	"context"
-	"slices"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -23,17 +23,8 @@ import (
 
 // manifestOf is what the selected executor declares for the Provider, nil when it offers none.
 func (m *Module) manifestOf(ctx context.Context, provider providers.ID) (*v1.ProviderManifest, error) {
-	manifests, err := m.executor.ListProviders(ctx)
-	if err != nil {
-		return nil, err
-	}
-	i := slices.IndexFunc(manifests, func(manifest *v1.ProviderManifest) bool {
-		return providercatalog.ManifestID(manifest) == provider
-	})
-	if i < 0 {
-		return nil, nil
-	}
-	return manifests[i], nil
+	manifest, _, err := providerexecutor.Manifest(ctx, m.executor, string(provider))
+	return manifest, err
 }
 
 // PresentSettingsInput is the saved values of one sender and the account it sends through.

@@ -1206,7 +1206,7 @@ var sendingPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*outboundmessages.TestDelivery, error) {
 		return outboundmessages.NewTestDelivery(do.MustInvoke[SystemSender](i).EmailSender, do.MustInvoke[*throttle.Attempts](i),
-			do.MustInvoke[*messaging.Resolver](i), do.MustInvoke[*users.Module](i), do.MustInvoke[Clock](i)), nil
+			do.MustInvoke[*users.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*outboundmessages.WorkspacePolicy, error) {
 		return outboundmessages.NewWorkspacePolicy(do.MustInvoke[*holds.Holds](i), do.MustInvoke[*workspaces.Module](i),

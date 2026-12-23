@@ -91,15 +91,14 @@ func NewRecipients(people *contacts.Module, chats *bindings.Chats, consents *eng
 type TestDelivery struct {
 	system     messaging.EmailSender
 	testBudget TestSendBudget
-	echoes     Echoes
 	users      *users.Module
 	testNow    func() time.Time
 }
 
 // NewTestDelivery builds test delivery. A nil system disables fallback to the System sender,
-// a nil budget leaves that sender uncapped, and a nil echoes omits the provider's echo header.
-func NewTestDelivery(system messaging.EmailSender, budget TestSendBudget, echoes Echoes, accounts *users.Module, now func() time.Time) *TestDelivery {
-	return &TestDelivery{system: system, testBudget: budget, echoes: echoes, users: accounts, testNow: now}
+// and a nil budget leaves that sender uncapped.
+func NewTestDelivery(system messaging.EmailSender, budget TestSendBudget, accounts *users.Module, now func() time.Time) *TestDelivery {
+	return &TestDelivery{system: system, testBudget: budget, users: accounts, testNow: now}
 }
 
 // WorkspacePolicy governs Workspace holds and whether marketing email may be armed.

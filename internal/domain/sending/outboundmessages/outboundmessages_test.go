@@ -81,7 +81,7 @@ func moduleOn(env *testhelper.TestEnv, now func() time.Time) *outboundmessages.M
 		outboundmessages.NewLinks(messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, frequencycap.New(env.Bus, now), providerlimit.New(env.Unscoped, now), outboundmessages.Config{}, now),
 		outboundmessages.NewRecipients(testhelper.Module[*contacts.Module](env), bindings.NewChats(env.Bus, now), testhelper.Module[*engagementtracking.Module](env)),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 }
@@ -751,7 +751,7 @@ func emailModule(env *testhelper.TestEnv, sender outboundmessages.Senders, track
 		outboundmessages.NewLinks(tracker, testhelper.Module[*trackingdomains.Module](env), testhelper.Module[*integrations.StartLinks](env)),
 		outboundmessages.NewClaims(env.Bus, testhelper.Module[*frequencycap.Module](env), testhelper.Module[*providerlimit.Module](env), cfg, now),
 		testhelper.Module[*outboundmessages.Recipients](env),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](env), now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](env), now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
 }

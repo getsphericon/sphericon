@@ -1,9 +1,9 @@
 package messaging
 
 import (
+	"cmp"
 	"context"
 	"fmt"
-	"strings"
 	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -64,11 +64,7 @@ func (e *TelegramError) Error() string {
 // held stable by buf lint) without its prefix, in lower case. A diagnostic the executor left unset, or
 // one newer than this build, is a refusal with no closer name.
 func (e *TelegramError) Reason() string {
-	diagnostic := e.Diagnostic
-	if _, known := integrationv1.Diagnostic_name[int32(diagnostic)]; !known || diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_UNSPECIFIED {
-		diagnostic = integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED
-	}
-	return strings.ToLower(strings.TrimPrefix(diagnostic.String(), "DIAGNOSTIC_"))
+	return cmp.Or(diagnosticName(e.Diagnostic), diagnosticName(integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED))
 }
 
 // Blocked reports whether the Bot API refused a send because the person blocked the bot: a 403

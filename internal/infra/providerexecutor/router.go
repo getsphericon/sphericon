@@ -361,14 +361,14 @@ func (r *Router) snapshot(ctx context.Context) map[string]entry {
 }
 
 // Observations returns catalog entries from one snapshot.
-func (r *Router) Observations(ctx context.Context) ([]Observation, error) {
+func (r *Router) Observations(ctx context.Context) []Observation {
 	snapshot := r.snapshot(ctx)
 	out := make([]Observation, 0, len(snapshot))
 	for _, id := range slices.Sorted(maps.Keys(snapshot)) {
 		item := snapshot[id]
 		out = append(out, Observation{Manifest: proto.CloneOf(item.manifest), Status: item.status})
 	}
-	return out, nil
+	return out
 }
 
 func (r *Router) ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error) {
@@ -435,17 +435,8 @@ func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequ
 		}
 		return out, err
 	}
-	if status == Unavailable {
-		return &integrationv1.SendSMSResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
-			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-		}, nil
-	}
-	return &integrationv1.SendSMSResponse{
-		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Diagnostic:  integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
-		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
-	}, nil
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
 }
 
 // SendEmail uses the configured provider executor without falling back during an outage.
@@ -454,17 +445,8 @@ func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmail
 	if executor, ok := selected.(providerexec.EmailExecutor); ok {
 		return sendEmail(ctx, &r.guard, executor, request)
 	}
-	if status == Unavailable {
-		return &integrationv1.SendEmailResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
-			FailureKind: integrationv1.FailureKind_FAILURE_KIND_THROTTLED,
-		}, nil
-	}
-	return &integrationv1.SendEmailResponse{
-		Outcome:     integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Diagnostic:  integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
-		FailureKind: integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED,
-	}, nil
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.SendEmailResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic, FailureKind: kind}, nil
 }
 
 func sendEmail(ctx context.Context, g *guard, executor providerexec.EmailExecutor, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
@@ -490,16 +472,8 @@ func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTe
 		}
 		return out, err
 	}
-	if status == Unavailable {
-		return &integrationv1.SendTelegramResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-			Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
-		}, nil
-	}
-	return &integrationv1.SendTelegramResponse{
-		Outcome:    integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
-	}, nil
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.SendTelegramResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: telegramCode(kind), Diagnostic: diagnostic}, nil
 }
 
 func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1.AcknowledgeTelegramRequest) (*integrationv1.AcknowledgeTelegramResponse, error) {
@@ -514,25 +488,31 @@ func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1
 		}
 		return out, err
 	}
+	diagnostic, kind := notHandedOver(status)
+	return &integrationv1.AcknowledgeTelegramResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: telegramCode(kind), Diagnostic: diagnostic}, nil
+}
+
+// notHandedOver is the refusal of a send that no executor takes, not handed to the Provider: one to
+// try again while the executor is unavailable, else one this Instance does not support.
+func notHandedOver(status Status) (integrationv1.Diagnostic, integrationv1.FailureKind) {
 	if status == Unavailable {
-		return &integrationv1.AcknowledgeTelegramResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, ErrorCode: http.StatusTooManyRequests,
-			Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE,
-		}, nil
+		return integrationv1.Diagnostic_DIAGNOSTIC_EXECUTOR_UNAVAILABLE, integrationv1.FailureKind_FAILURE_KIND_THROTTLED
 	}
-	return &integrationv1.AcknowledgeTelegramResponse{
-		Outcome:    integrationv1.SendOutcome_SEND_OUTCOME_REFUSED,
-		Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE,
-	}, nil
+	return integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE, integrationv1.FailureKind_FAILURE_KIND_UNSUPPORTED
+}
+
+// telegramCode is the error code of a Telegram refusal of that kind: 429 for a throttled one.
+func telegramCode(kind integrationv1.FailureKind) int32 {
+	if kind == integrationv1.FailureKind_FAILURE_KIND_THROTTLED {
+		return http.StatusTooManyRequests
+	}
+	return 0
 }
 
 func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
 	if executor := r.executor(ctx, request.GetProviderId()); executor != nil {
 		if callbacks, ok := executor.(providerexec.CallbackExecutor); ok {
-			var account any = request.GetCredentials()
-			if oauth := request.GetOauth(); oauth != nil {
-				account = oauth.GetAccount()
-			}
+			account := credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth())
 			// A report is checked where it arrived: the service is not called, and it just spoke.
 			return execute(ctx, &r.guard, call{provider: request.GetProviderId(), account: account}, callbacks.VerifyCallback, request)
 		}
@@ -551,14 +531,22 @@ func asking(provider string, account any) call {
 	return call{provider: provider, account: account, identity: account, judge: replied}
 }
 
-// identityOf is the account of a request that names it beside its credentials: the credentials, the
-// OAuth account where there are none, and else the account's id.
-func identityOf(req interface {
+// accountRequest is a request that names its account beside its credentials.
+type accountRequest interface {
+	GetProviderId() string
 	GetAccountId() string
 	GetCredentials() map[string]string
 	GetOauth() *integrationv1.OAuthConnection
-},
-) any {
+}
+
+// namedCall is the call of a request that names its account.
+func namedCall(req accountRequest) call {
+	return call{provider: req.GetProviderId(), account: req.GetAccountId(), identity: identityOf(req), judge: replied}
+}
+
+// identityOf is the account of such a request by what reaches it: the credentials, the
+// OAuth account where there are none, and else the account's id.
+func identityOf(req accountRequest) any {
 	if len(req.GetCredentials()) != 0 {
 		return req.GetCredentials()
 	}
@@ -566,6 +554,18 @@ func identityOf(req interface {
 		return oauth.GetAccount()
 	}
 	return req.GetAccountId()
+}
+
+// credentialsUnlessOAuth is the account of a request: its OAuth account, else its credentials.
+func credentialsUnlessOAuth[O interface {
+	comparable
+	GetAccount() string
+}](credentials map[string]string, oauth O) any {
+	var none O
+	if oauth != none {
+		return oauth.GetAccount()
+	}
+	return credentials
 }
 
 // heldBack is what a send the router did not hand over is refused with.
@@ -600,11 +600,7 @@ func (r *Router) ListOptions(ctx context.Context, request *integrationv1.ListOpt
 
 // CheckConnection uses the selected executor and its current routing policy.
 func checkConnection(ctx context.Context, g *guard, checker providerexec.ConnectionChecker, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	var account any = request.GetCredentials()
-	if oauth := request.GetOauth(); oauth != nil {
-		account = oauth.GetAccount()
-	}
-	operation := asking(request.GetProviderId(), account)
+	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
 	operation.check = true
 	return execute(ctx, g, operation, checker.CheckConnection, request)
 }
@@ -646,8 +642,7 @@ func (r *Router) ConfigureHook(ctx context.Context, req *integrationv1.Configure
 
 func (r *Router) SetTopicSubscription(ctx context.Context, req *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.TopicSubscriber); ok {
-		operation := call{provider: req.GetProviderId(), account: req.GetAccountId(), identity: identityOf(req), judge: replied}
-		return execute(ctx, &r.guard, operation, executor.SetTopicSubscription, req)
+		return execute(ctx, &r.guard, namedCall(req), executor.SetTopicSubscription, req)
 	}
 	return nil, errUnavailable
 }
@@ -655,8 +650,7 @@ func (r *Router) SetTopicSubscription(ctx context.Context, req *integrationv1.To
 // ResolveNotification reads a verified reference through the Provider's selected executor.
 func (r *Router) ResolveNotification(ctx context.Context, req *integrationv1.ResolveNotificationRequest) (*integrationv1.ResolveNotificationResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.NotificationResolver); ok {
-		operation := call{provider: req.GetProviderId(), account: req.GetAccountId(), identity: identityOf(req), judge: replied}
-		return execute(ctx, &r.guard, operation, executor.ResolveNotification, req)
+		return execute(ctx, &r.guard, namedCall(req), executor.ResolveNotification, req)
 	}
 	return nil, errUnavailable
 }
@@ -664,33 +658,43 @@ func (r *Router) ResolveNotification(ctx context.Context, req *integrationv1.Res
 // ReadImportPage reads through the executor selected for the Provider account.
 func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.ReadImportPageRequest) (*integrationv1.ReadImportPageResponse, error) {
 	if executor, ok := r.executor(ctx, request.GetProviderId()).(providerexec.ImportStreamReader); ok {
-		operation := call{provider: request.GetProviderId(), account: request.GetAccountId(), identity: identityOf(request), judge: replied}
-		return execute(ctx, &r.guard, operation, executor.ReadImportPage, request)
+		return execute(ctx, &r.guard, namedCall(request), executor.ReadImportPage, request)
 	}
 	return nil, errUnavailable
+}
+
+// Manifest is what executor lists for the Provider id, nil when it does not list it, and why a
+// Router cannot run it: the zero Status for one it runs and for any other executor.
+func Manifest(ctx context.Context, executor interface {
+	ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
+}, id string,
+) (*integrationv1.ProviderManifest, Status, error) {
+	if router, ok := executor.(*Router); ok {
+		item := router.snapshot(ctx)[id]
+		return proto.CloneOf(item.manifest), item.status, nil
+	}
+	manifests, err := executor.ListProviders(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+	for _, manifest := range manifests {
+		if manifest.GetProviderId() == id {
+			return manifest, "", nil
+		}
+	}
+	return nil, "", nil
 }
 
 // ForwardedSettingsVersion returns the declared settings version of an available forwarded source.
 func ForwardedSettingsVersion(ctx context.Context, executor interface {
 	ListProviders(ctx context.Context) ([]*integrationv1.ProviderManifest, error)
-}, id string) uint32 {
-	if router, ok := executor.(*Router); ok {
-		selected := router.snapshot(ctx)[id]
-		if selected.status != "" {
-			return 0
-		}
-		return forwardedSettingsVersion(selected.manifest)
-	}
-	manifests, err := executor.ListProviders(ctx)
-	if err != nil {
+}, id string,
+) uint32 {
+	manifest, status, err := Manifest(ctx, executor, id)
+	if err != nil || status != "" {
 		return 0
 	}
-	for _, manifest := range manifests {
-		if manifest.GetProviderId() == id {
-			return forwardedSettingsVersion(manifest)
-		}
-	}
-	return 0
+	return forwardedSettingsVersion(manifest)
 }
 
 func forwardedSettingsVersion(manifest *integrationv1.ProviderManifest) uint32 {

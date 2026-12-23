@@ -64,9 +64,7 @@ func TestCatalogSenderCountsSendOutcomes(t *testing.T) {
 	assert.InDelta(t, 1, sesErrors, 0)
 
 	// The decorator keeps the optional DefaultFromer the send path relies on.
-	from, ok := smtp.(messaging.DefaultFromer)
-	require.True(t, ok)
-	addr, _ := from.DefaultFrom()
+	addr, _ := messaging.EffectiveFrom(smtp, "", "")
 	assert.Equal(t, "from@example.com", addr.String())
 }
 

@@ -95,7 +95,7 @@ type DefaultFromSender interface {
 // sender's configured default (DefaultFromer). Outbound send stamps and gates by it, and the Live
 // use of a Sending domain (ADR 0099) finds the domain a send goes out from by it.
 func EffectiveFrom(sender EmailSender, from emailaddress.Address, name string) (address emailaddress.Address, displayName string) {
-	if d, ok := sender.(DefaultFromer); ok {
+	if d, ok := providerAs[DefaultFromer](sender); ok {
 		df, dn := d.DefaultFrom()
 		return cmp.Or(from, df), cmp.Or(name, dn)
 	}

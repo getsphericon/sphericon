@@ -28,7 +28,7 @@ type wireSender struct {
 }
 
 func (s wireSender) DefaultFrom() (address emailaddress.Address, name string) {
-	return s.EmailSender.(messaging.DefaultFromer).DefaultFrom()
+	return messaging.EffectiveFrom(s.EmailSender, "", "")
 }
 
 var _ messaging.DefaultFromer = (*wireSender)(nil)

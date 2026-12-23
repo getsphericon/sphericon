@@ -256,12 +256,6 @@ type Senders interface {
 	EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
 }
 
-// Echoes says what the Inbound adapter that reads an Integration's delivery reports needs its
-// messages to carry. *messaging.Resolver satisfies it.
-type Echoes interface {
-	Echo(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EchoHeaders, error)
-}
-
 // TestSendBudget meters Test sends from the System sender, per User and per Workspace
 // (ADR 0041, ADR 0025). TakeTestSend reserves one slot of each and returns the zero Refusal
 // when it was granted; otherwise the Refusal says how long until a slot frees and which cap

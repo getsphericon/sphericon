@@ -114,7 +114,7 @@ func (e *realEnv) stepper(t *testing.T, sender messaging.EmailSender) *automatio
 		outboundmessages.NewLinks(messagetoken.New(e.env.Cipher, "test-secret", "http://local", time.Now), testhelper.Module[*trackingdomains.Module](e.env), testhelper.Module[*integrations.StartLinks](e.env)),
 		outboundmessages.NewClaims(bus, testhelper.Module[*frequencycap.Module](e.env), testhelper.Module[*providerlimit.Module](e.env), outboundmessages.Config{}, time.Now),
 		testhelper.Module[*outboundmessages.Recipients](e.env),
-		outboundmessages.NewTestDelivery(nil, nil, nil, testhelper.Module[*users.Module](e.env), time.Now),
+		outboundmessages.NewTestDelivery(nil, nil, testhelper.Module[*users.Module](e.env), time.Now),
 		outboundmessages.NewWorkspacePolicy(holds.New(nil, func() bool { return true }, 0, time.Now), testhelper.Module[*workspaces.Module](e.env), false, false),
 	)
 	return automations.NewStepExecution(bus, mod, automations.NewStepEffects(testhelper.Module[*contacts.Module](e.env), testhelper.Module[*notifies.Module](e.env), nil), e.fence, time.Now)
