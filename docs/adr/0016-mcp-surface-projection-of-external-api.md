@@ -111,7 +111,11 @@ modelled and stay out.
   serves the RFC 9728 / RFC 8414 metadata, public-client registration (PKCE S256 only), `/oauth/authorize`
   (hands off to the SPA consent route) and `/oauth/token`, which issues an **ordinary scoped API
   token** that expires after an hour, with a rotating single-use refresh token (30 days): a refresh rotates the secret of the same token row, and replaying a used
-  refresh token revokes it. Send-class scopes are
+  refresh token revokes it. The token is issued for `/mcp` and works there alone, as the MCP
+  specification asks of a token's audience: sent to `/api` from outside it is a 403 (not a 401, which
+  would have the client refresh a good token), while the call `/mcp` dispatches in the process is
+  served. So what only the MCP layer holds (the hidden operations, `mcp:send`, the untrusted
+  wrapping) is not walked around with the same token; a script takes a Personal token. Send-class scopes are
   granted only when the user opts in on the consent screen. A `client_id` that is an https URL is a
   Client ID Metadata Document (MCP spec 2025-11-25): any such client is trusted behind the consent
   screen (no allowlist). The document is fetched through the SSRF-hardened client (the Instance's

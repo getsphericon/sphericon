@@ -336,8 +336,9 @@ func TestEnrollingAPasskeyRestoresAccessThroughUserOwnedTokens(t *testing.T) {
 	env := requirementEnv(t, graceEnds.Add(time.Hour))
 	personal := credentials.APIToken.Value(fixtures.ArmedBearerPersonalTokenPrefix, fixtures.ArmedBearerPersonalTokenSecret)
 	connection := credentials.APIToken.Value(fixtures.ArmedBearerAgentConnectionPrefix, fixtures.ArmedBearerAgentConnectionSecret)
-	for _, token := range []string{personal, connection} {
-		err := env.ListContactsWith(t, token)
+	clients := []*externalapi.Client{env.ExternalWithToken(t, personal), env.ExternalOverMCP(t, connection)}
+	for _, client := range clients {
+		_, err := client.ContactsList(t.Context(), externalapi.ContactsListParams{})
 		refused := testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 		assert.Equal(t, externalapi.ProblemCodeSecondFactorRequired, refused.Code)
 	}
@@ -355,8 +356,8 @@ func TestEnrollingAPasskeyRestoresAccessThroughUserOwnedTokens(t *testing.T) {
 		finishBody(t, fixtures.ArmedBearerOwnerPassword, "Owner’s laptop", authenticator.Attest(creation)))
 	require.Equal(t, http.StatusOK, added.Code, added.Body.String())
 
-	for _, token := range []string{personal, connection} {
-		err := env.ListContactsWith(t, token)
+	for _, client := range clients {
+		_, err := client.ContactsList(t.Context(), externalapi.ContactsListParams{})
 		require.NoError(t, err)
 	}
 }

@@ -244,7 +244,7 @@ func TestPublishByATokenOrAnAgentConnectionMakesNoHostKnown(t *testing.T) {
 			id := int64(fixtures.AutomationReviewPublishingID)
 
 			// test writes: the external publish is the operation under test: which hosts it makes known
-			_, err := env.ExternalWithToken(t, tc.bearer(env)).AutomationsPublish(ctx,
+			_, err := env.ExternalOverMCP(t, tc.bearer(env)).AutomationsPublish(ctx,
 				externalapi.AutomationsPublishParams{AutomationID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, id))})
 			require.NoError(t, err)
 

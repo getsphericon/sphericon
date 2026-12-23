@@ -152,7 +152,8 @@ func (w *Workspace) visit(email, action string, properties collectapi.OptNilJSON
 		Events: []collectapi.CollectEventInput{{VisitorID: visitor, ClientEventID: collectapi.ClientEventID(uniq()), Action: action, Properties: properties}},
 	})
 	require.NoError(w.t, err, "collect event")
-	for _, result := range recorded.Results {
+	for i := range recorded.Results {
+		result := &recorded.Results[i]
 		require.Equal(w.t, collectapi.CollectEventStatusAccepted, result.Status, "collect event: %s", result.Error.Value.Detail.Or(""))
 	}
 }

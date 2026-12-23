@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { lintPackages, maxLintPackages, planFor } from './diff-checks.ts'
+import { handwritten, lintPackages, maxLintPackages, planFor } from './diff-checks.ts'
 
 describe('planFor', () => {
   it('runs nothing for a documentation change', () => {
@@ -51,5 +51,12 @@ describe('lintPackages', () => {
       packages: ['a', 'b'],
       importersLeftToCi: maxLintPackages,
     })
+  })
+})
+
+describe('handwritten', () => {
+  it('leaves out the generated trees and keeps the ent schema', () => {
+    const packages = ['m/gen/site', 'm/ent', 'm/ent/contact', 'm/ent/schema', 'm/internal/gen', 'm']
+    expect(handwritten('m', packages)).toEqual(['m/ent/schema', 'm/internal/gen', 'm'])
   })
 })

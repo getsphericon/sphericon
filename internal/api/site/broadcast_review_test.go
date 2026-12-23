@@ -34,7 +34,7 @@ func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteBroa
 func renameOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
 	t.Helper()
 	// test writes: the rename over the external API is the edit whose author the review lists
-	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalWithToken(t, bearer),
+	_, err := testhelper.UpdateEmailBroadcast(t.Context(), env.ExternalOverMCP(t, bearer),
 		&externalapi.UpdateEmailBroadcastInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.EmailBroadcastsUpdateParams{IfMatch: testhelper.ETag(env.BroadcastRevision(t.Context(), t, id)), BroadcastID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
@@ -76,7 +76,7 @@ func TestTheReviewListsTheAgentConnectionThatDraftedAndTheUserWhoEdited(t *testi
 	env := testhelper.Setup(t)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
 	// test writes: the agent's create over the external API is the draft whose author the review lists
-	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalWithToken(t, agent), &externalapi.CreateEmailBroadcastInput{
+	created, err := testhelper.CreateEmailBroadcast(t.Context(), env.ExternalOverMCP(t, agent), &externalapi.CreateEmailBroadcastInput{
 		Name:      "Agent's draft",
 		SegmentID: externalapi.NewOptEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 		Content:   testhelper.ExternalEmailContent(externalapi.EmailBroadcastContentInput{Subject: externalapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]externalapi.EmailBlock](t, testhelper.ParagraphBlocks("Hi"))}),
