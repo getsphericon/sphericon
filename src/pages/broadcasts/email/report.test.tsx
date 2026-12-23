@@ -859,6 +859,8 @@ test('the broadcast actions menu archives a sent broadcast and restores it', asy
   await screen.getByRole('menuitem', { name: 'Archive' }).click()
   await expect.poll(() => calls).toEqual([`archive ${testId(5)}`])
 
+  // The toast lies over the page's header, so it is dismissed before the menu is opened.
+  await screen.getByRole('alert').getByRole('button', { name: 'Close' }).click()
   await screen.getByRole('button', { name: 'Broadcast actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Restore' }).click()
