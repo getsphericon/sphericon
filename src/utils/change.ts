@@ -1,3 +1,5 @@
+import { round } from 'es-toolkit'
+
 import { numberFormat } from './intlFormats.ts'
 import { formatPercent } from './percent.ts'
 
@@ -37,18 +39,13 @@ export interface Change {
   points: boolean
 }
 
-function roundTo(value: number, digits: number): number {
-  const rounded = Math.round(value * 10 ** digits) / 10 ** digits
-  return rounded === 0 ? 0 : rounded
-}
-
 // The change from the previous period as a share, or null when it has no share.
 export function shareChange(current: number, previous: number): Change | null {
   const share = changeFrom(current, previous)
-  return share === null ? null : { value: roundTo(share, 4), points: false }
+  return share === null ? null : { value: round(share, 4) || 0, points: false }
 }
 
 // The change of a 0–1 rate in percentage points.
 export function pointsChange(current: number, previous: number): Change {
-  return { value: roundTo((current - previous) * 100, 1), points: true }
+  return { value: round((current - previous) * 100, 1) || 0, points: true }
 }

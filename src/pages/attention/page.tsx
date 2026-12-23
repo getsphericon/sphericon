@@ -219,9 +219,10 @@ function AttentionRowItem({
   // Whether the action opens the object an item is about, worked out once for the row: a group's
   // names then link to their objects and the row has no link of its own.
   const linksObjects = action !== null && ACTIONS[action].object
-  const sourceName =
-    first.subject?.type === 'eventSource' ? eventSourceNames.get(first.subject.platform) : undefined
-  const { title, detail } = say(t, items, { format, eventSourceName: sourceName })
+  const { title, detail } = say(t, items, {
+    format,
+    platformName: (providerId) => eventSourceNames.get(providerId),
+  })
 
   return (
     <Accordion.Item value={row.key} component="li" display="block">

@@ -6,7 +6,29 @@
 
 import { splitLiquid } from '@sphericon/liquid'
 
-import { ESCAPES, INLINE_TAGS } from '../../utils/telegramContent.ts'
+// Telegram's escapes for text: only these three (it reads no named entity but &quot;), and &quot;
+// for an attribute value.
+const ESCAPES: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+}
+
+// The inline tags Telegram takes, each spelling under the one it is written as.
+export const INLINE_TAGS: Record<string, string> = {
+  b: 'b',
+  strong: 'b',
+  i: 'i',
+  em: 'i',
+  u: 'u',
+  ins: 'u',
+  s: 's',
+  strike: 's',
+  del: 's',
+  code: 'code',
+  'tg-spoiler': 'tg-spoiler',
+}
 
 const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
 

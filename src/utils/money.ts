@@ -15,7 +15,7 @@ export function minorUnitDigits(currency: string, locale: string): number {
 // An integer amount in the minor unit of an ISO 4217 currency as a currency string in the locale.
 export function formatMoney(minorUnits: number, currency: string, locale: string): string {
   return numberFormat(locale, { style: 'currency', currency }).format(
-    minorUnits / 10 ** minorUnitDigits(currency, locale),
+    toMajorUnits(minorUnits, currency, locale),
   )
 }
 

@@ -29,30 +29,6 @@ export function telegramLimit(imageUrl: string): number {
   return imageUrl.trim() === '' ? TELEGRAM_TEXT_LIMIT : TELEGRAM_CAPTION_LIMIT
 }
 
-// Telegram's escapes for text: only these three (it reads no named entity but &quot;), and &quot;
-// for an attribute value.
-export const ESCAPES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-}
-
-// The inline tags Telegram takes, each spelling under the one it is written as.
-export const INLINE_TAGS: Record<string, string> = {
-  b: 'b',
-  strong: 'b',
-  i: 'i',
-  em: 'i',
-  u: 'u',
-  ins: 'u',
-  s: 's',
-  strike: 's',
-  del: 's',
-  code: 'code',
-  'tg-spoiler': 'tg-spoiler',
-}
-
 // The buttons a draft may send: those with a label and an URL (a half-typed row is dropped).
 export function completeButtons(buttons: TelegramButton[]): TelegramButton[] {
   return buttons.filter((b) => b.label.trim() !== '' && b.url.trim() !== '')
