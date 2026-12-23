@@ -1,6 +1,7 @@
 import { CodeHighlight } from '@mantine/code-highlight'
 import {
   Anchor,
+  Breadcrumbs,
   createTheme,
   Drawer,
   EmptyState,
@@ -26,6 +27,23 @@ import { queryBuilderVariables } from './queryBuilderCssVariables.ts'
 
 const descriptionWidth = '72ch'
 const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
+
+// The path to a page (PageHeader's `trail`), within the app's theme: the page's title is what the
+// person reads first, so the path is small and its links are the color of a link muted halfway to
+// secondary text, in both color schemes. They are underlined on hover, Mantine's default: the app
+// underlines every link because one in a text needs more than its color, and the path holds nothing
+// but links.
+export const trailTheme = createTheme({
+  components: {
+    Breadcrumbs: Breadcrumbs.extend({ defaultProps: { fz: 'xs' } }),
+    Anchor: Anchor.extend({
+      defaultProps: {
+        c: 'color-mix(in oklab, var(--mantine-color-anchor), var(--mantine-color-dimmed))',
+        underline: 'hover',
+      },
+    }),
+  },
+})
 
 // The app's Mantine theme. It starts as Mantine's defaults and grows one decision at a time:
 // a color, a component default, a size. A look is set here and nowhere else: a screen passes a

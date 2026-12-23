@@ -49,7 +49,7 @@ error toast available until dismissed. A success toast closes after the usual de
 Every control has a name and every input a label, through Mantine props and markup, never custom
 CSS. The colors are Mantine's defaults, untuned: its secondary text (dimmed, an input's description
 and placeholder) falls under WCAG AA's 4.5:1 on white, and the check leaves contrast out. A link is
-underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
+underlined, but in the path to a page, which holds only links: there it is on hover (`trailTheme`). A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
 takes the focus, and a table's rows take it in the data grid. The test of a page or a modal
 calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
 rules it automates in the light scheme, but color contrast, and its link rule again in the dark one (rule 17,
@@ -151,8 +151,8 @@ tables and controls use the width their layout provides.
   Settings under another) gives its path, links to the pages it is under, the list first
   (`PageHeader`'s `trail`), which the shell's header shows (ADR 0353), so the way back to the list is in
   view and the path says what the resource is. The page itself is not in it: a departure from
-  Cloudscape, whose last breadcrumb is the page, as its name is the title right below. A list page
-  has no path. A type with sub-kinds says the sub-kind on the status line (a Broadcast its Channel, a
+  Cloudscape, whose last breadcrumb is the page, as its name is the title right below. It is small and its
+  links are muted (`trailTheme`), so the title stays what is read first. A list page has no path. A type with sub-kinds says the sub-kind on the status line (a Broadcast its Channel, a
   sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page edit has it.
 - **The status line.** A resource with a status shows it on the line under the header of every
   page of it, its edit page and report included, not beside the name, and the line says what the

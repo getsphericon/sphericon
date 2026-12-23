@@ -3,6 +3,7 @@ import {
   Breadcrumbs,
   Button,
   Group,
+  MantineThemeProvider,
   Menu,
   Stack,
   Text,
@@ -17,6 +18,7 @@ import { use } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { trailTheme } from '../theme.tsx'
 import { docsLink } from '../utils/docs.ts'
 import { Icon } from './Icon.tsx'
 import { conceptGuides } from './pageConcepts.ts'
@@ -73,24 +75,18 @@ export function PageHeader({
 function Trail({ children }: { children: ReactElement | ReactElement[] }) {
   const { t } = useTranslation()
   const slot = use(PageTrailSlot)
-  const label = t(($) => $.nav.breadcrumbs)
-  return slot ? (
-    createPortal(
+  const path = (
+    <MantineThemeProvider theme={trailTheme}>
       <Breadcrumbs
-        collapse
-        fz="sm"
-        aria-label={label}
+        collapse={slot !== null}
+        aria-label={t(($) => $.nav.breadcrumbs)}
         overflowButtonProps={{ 'aria-label': t(($) => $.nav.breadcrumbsHidden) }}
       >
         {children}
-      </Breadcrumbs>,
-      slot,
-    )
-  ) : (
-    <Breadcrumbs fz="sm" aria-label={label}>
-      {children}
-    </Breadcrumbs>
+      </Breadcrumbs>
+    </MantineThemeProvider>
   )
+  return slot ? createPortal(path, slot) : path
 }
 
 function Description({ concept }: { concept: PageConcept }) {

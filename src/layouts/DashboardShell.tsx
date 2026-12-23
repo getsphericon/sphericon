@@ -47,7 +47,7 @@ function SidebarToggle({
     ? t(($) => $.accessibility.toggleNavigationAttention, { count: attentionCount })
     : t(($) => $.accessibility.toggleNavigation)
   return (
-    <Indicator color="yellow" offset={4} disabled={!marked}>
+    <Indicator display="flex" color="yellow" offset={4} disabled={!marked}>
       {narrow ? (
         <Burger opened={opened} onClick={onClick} size="sm" aria-label={label} />
       ) : (
@@ -193,13 +193,15 @@ export function DashboardShell({
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main id="main-content" tabIndex={-1}>
-        {/* The main area's free height (the viewport less the header and the shell's padding), as
+      {/* No padding under the header: with no line between them, its own height is the space over the
+          page's title. */}
+      <AppShell.Main id="main-content" tabIndex={-1} pt="var(--app-shell-header-offset, 0rem)">
+        {/* The main area's free height (the viewport less the header and the shell's padding under the page), as
             a column: a page whose root takes flex={1} fills it, so an empty list or report centers
             its CenteredEmptyState on the page. A page that does not stays at the top as before. */}
         <Stack
           gap={0}
-          mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--app-shell-padding))"
+          mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - var(--app-shell-padding))"
         >
           {banner}
           <PageTrailSlot value={trailSlot}>{content ?? <Outlet />}</PageTrailSlot>
