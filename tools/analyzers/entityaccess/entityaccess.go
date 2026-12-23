@@ -265,23 +265,20 @@ type checker struct {
 func run(pass *analysis.Pass) (any, error) {
 	entx.ExportWorkspaceOwned(pass)
 	path := pass.Pkg.Path()
-	if strings.HasPrefix(path, tier.Module) {
-		insp, err := analysisx.Inspector(pass)
-		if err != nil {
-			return nil, err
-		}
-		checker{pass: pass, path: path}.rawClient(insp)
+	if !strings.HasPrefix(path, tier.Module) {
+		return nil, nil
 	}
-	if !strings.HasPrefix(path, tier.Module) || tier.IsTestOrGenerated(path) {
+	insp, err := analysisx.Inspector(pass)
+	if err != nil {
+		return nil, err
+	}
+	checker{pass: pass, path: path}.rawClient(insp)
+	if tier.IsTestOrGenerated(path) {
 		return nil, nil
 	}
 	c := checker{
 		pass: pass, path: path, entry: tier.IsDriver(path), reads: tier.IsHandler(path), erase: tier.In(path, eraser),
 		checked: make(map[string]bool), diagnosed: make(map[readSite]bool),
-	}
-	insp, err := analysisx.Inspector(pass)
-	if err != nil {
-		return nil, err
 	}
 	skip := analysisx.SkippedFiles(pass)
 	for fileCur, file := range analysisx.Files(insp) {

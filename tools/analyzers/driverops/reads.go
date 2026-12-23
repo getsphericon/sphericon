@@ -5,6 +5,10 @@ import (
 	"go/types"
 	"strings"
 
+	"golang.org/x/tools/go/ast/edge"
+	"golang.org/x/tools/go/ast/inspector"
+
+	"github.com/getsphericon/sphericon/tools/analyzers/analysisx"
 	"github.com/getsphericon/sphericon/tools/analyzers/entx"
 	"github.com/getsphericon/sphericon/tools/analyzers/rule"
 	"github.com/getsphericon/sphericon/tools/analyzers/tier"
@@ -18,40 +22,35 @@ var scopeTerminals = map[string]bool{"Only": true, "OnlyX": true, "First": true,
 // reads reports a call of an ent method whose role starts a read, in a driver that is no HTTP
 // handler (entityaccess words a handler's read for the handler), unless the call begins the scope
 // lookup. A read chain is one finding, at its first call.
-func (c *checker) reads(files []*ast.File) {
+func (c *checker) reads(insp *inspector.Inspector) {
 	if tier.IsHandler(c.pass.Pkg.Path()) {
 		return
 	}
-	for _, file := range files {
-		var stack []ast.Node
-		var names []string
-		ast.Inspect(file, func(n ast.Node) bool {
-			if n == nil {
-				switch stack[len(stack)-1].(type) {
-				case *ast.FuncDecl, *ast.FuncLit:
-					names = names[:len(names)-1]
-				}
-				stack = stack[:len(stack)-1]
-				return true
+	for fileCur, file := range analysisx.Files(insp) {
+		if analysisx.InTestFile(c.pass, file.Pos()) {
+			continue
+		}
+		for cur := range fileCur.Preorder((*ast.CallExpr)(nil)) {
+			if in, ok := enclosingFunc(cur); ok {
+				c.read(cur, in)
 			}
-			stack = append(stack, n)
-			switch n := n.(type) {
-			case *ast.FuncDecl:
-				names = append(names, n.Name.Name)
-			case *ast.FuncLit:
-				names = append(names, "a function literal")
-			case *ast.CallExpr:
-				if len(names) > 0 {
-					c.read(stack, names[len(names)-1])
-				}
-			}
-			return true
-		})
+		}
 	}
 }
 
-func (c *checker) read(stack []ast.Node, in string) {
-	call, ok := stack[len(stack)-1].(*ast.CallExpr)
+// enclosingFunc names the innermost function around cur, if there is one.
+func enclosingFunc(cur inspector.Cursor) (string, bool) {
+	for fn := range cur.Enclosing((*ast.FuncDecl)(nil), (*ast.FuncLit)(nil)) {
+		if decl, ok := fn.Node().(*ast.FuncDecl); ok {
+			return decl.Name.Name, true
+		}
+		return "a function literal", true
+	}
+	return "", false
+}
+
+func (c *checker) read(cur inspector.Cursor, in string) {
+	call, ok := cur.Node().(*ast.CallExpr)
 	if !ok {
 		return
 	}
@@ -72,53 +71,53 @@ func (c *checker) read(stack []ast.Node, in string) {
 	if entity == "" {
 		entity = named.Obj().Name()
 	}
-	if sel.Sel.Name == "Query" && entx.KindOf(named) == entx.Client && c.scopeLookup(stack, strings.ToLower(entity)) {
+	if sel.Sel.Name == "Query" && entx.KindOf(named) == entx.Client && c.scopeLookup(cur, strings.ToLower(entity)) {
 		return
 	}
 	rule.Report(c.pass, call.Pos(), 5, in+" reads "+entity+" through ent ("+sel.Sel.Name+")", readFix)
 }
 
-// scopeLookup holds when the chain from the Query at the top of stack is
+// scopeLookup holds when the chain from the Query at cur is
 // `.Where(<entity>.ID(...)).Select(<entity>.FieldWorkspaceID).Only(...)`, <entity> being the package
 // of the entity's own generated package.
-func (c *checker) scopeLookup(stack []ast.Node, pkg string) bool {
-	i := len(stack) - 1
-	where, ok := c.next(stack, &i, "Where")
+func (c *checker) scopeLookup(cur inspector.Cursor, pkg string) bool {
+	cur, where, ok := next(cur, "Where")
 	if !ok || len(where.Args) != 1 || !c.names(where.Args[0], pkg, "ID") {
 		return false
 	}
-	sel, ok := c.next(stack, &i, "Select")
+	cur, sel, ok := next(cur, "Select")
 	if !ok || len(sel.Args) != 1 || !c.names(sel.Args[0], pkg, "FieldWorkspaceID") {
 		return false
 	}
 	// The terminal call is the outermost of the chain.
-	_, last, ok := c.nextAny(stack, &i)
+	_, last, ok := nextAny(cur)
 	return ok && scopeTerminals[last]
 }
 
-// next moves *i to the call that invokes the method name on the call at *i.
-func (c *checker) next(stack []ast.Node, i *int, name string) (*ast.CallExpr, bool) {
-	call, method, ok := c.nextAny(stack, i)
+// next is the call that invokes the method name on the call at cur.
+func next(cur inspector.Cursor, name string) (inspector.Cursor, *ast.CallExpr, bool) {
+	outer, method, ok := nextAny(cur)
 	if !ok || method != name {
-		return nil, false
+		return cur, nil, false
 	}
-	return call, true
+	call, ok := outer.Node().(*ast.CallExpr)
+	return outer, call, ok
 }
 
-func (c *checker) nextAny(stack []ast.Node, i *int) (*ast.CallExpr, string, bool) {
-	if *i < 2 {
-		return nil, "", false
+// nextAny is the call that invokes a method on the call at cur, with the method's name.
+func nextAny(cur inspector.Cursor) (inspector.Cursor, string, bool) {
+	if cur.ParentEdgeKind() != edge.SelectorExpr_X {
+		return cur, "", false
 	}
-	sel, ok := stack[*i-1].(*ast.SelectorExpr)
-	if !ok || sel.X != stack[*i] {
-		return nil, "", false
+	sel := cur.Parent()
+	if sel.ParentEdgeKind() != edge.CallExpr_Fun {
+		return cur, "", false
 	}
-	call, ok := stack[*i-2].(*ast.CallExpr)
-	if !ok || call.Fun != sel {
-		return nil, "", false
+	selector, ok := sel.Node().(*ast.SelectorExpr)
+	if !ok {
+		return cur, "", false
 	}
-	*i -= 2
-	return call, sel.Sel.Name, true
+	return sel.Parent(), selector.Sel.Name, true
 }
 
 // names holds when e is a call of, or a reference to, the name of the entity's generated package.

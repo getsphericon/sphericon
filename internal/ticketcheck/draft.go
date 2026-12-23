@@ -55,15 +55,9 @@ func CheckDrafts(ctx context.Context, w io.Writer, adrs []ADR, parent int, paths
 	if err != nil {
 		return err
 	}
-	failed := 0
-	for i, draft := range drafts {
-		report := ReviewDraft(draft, adrs, tickets)
-		if !report.Failed() {
-			continue
-		}
-		failed++
-		report.Write(w, paths[i]+": "+draft.Title)
-	}
+	failed := writeFailed(w, drafts, func(i int) (Report, string) {
+		return ReviewDraft(drafts[i], adrs, tickets), paths[i] + ": " + drafts[i].Title
+	})
 	fmt.Fprintln(w, "not checked in a draft: the native edge of each issue a `Blocked by` line names, and a spec's "+
 		"slices; `mise run tickets:check -- <number>` checks them once it is published")
 	if failed > 0 {

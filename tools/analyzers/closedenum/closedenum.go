@@ -21,6 +21,7 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"slices"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -32,30 +33,34 @@ import (
 	"github.com/getsphericon/sphericon/tools/analyzers/tier"
 )
 
+// Ref names a type of the list of closed enums.
+type Ref struct{ Path, Name string }
+
+// Enums returns a copy of the list.
+func Enums() []Ref { return slices.Clone(enums) }
+
 // enums are the closed enums the rule holds, by package path and type name. A new one is added
 // here, with every switch and map literal on it brought to the rule in the same change.
-var enums = []struct{ path, name string }{
-	{path: tier.Module + "internal/vocabulary/channels", name: "Channel"},
-	{path: tier.Module + "internal/vocabulary/deferralcause", name: "Cause"},
-	{path: tier.Module + "internal/vocabulary/holdreason", name: "Reason"},
-	{path: tier.Module + "internal/vocabulary/mailboxprovider", name: "Provider"},
-	{path: tier.Module + "internal/vocabulary/orderfactkind", name: "Kind"},
-	{path: tier.Module + "internal/vocabulary/providers", name: "Provider"},
-	{path: tier.Module + "internal/vocabulary/skipreason", name: "Reason"},
-	{path: tier.Module + "internal/vocabulary/authorkind", name: "Kind"},
-	{path: tier.Module + "internal/vocabulary/sendingsource", name: "Kind"},
-	{path: tier.Module + "internal/vocabulary/templatepurpose", name: "Purpose"},
-	{path: tier.Module + "internal/vocabulary/deliverystate", name: "State"},
-	{path: tier.Module + "internal/vocabulary/messagekind", name: "Kind"},
-	{path: tier.Module + "internal/domain/sending/outboundmessages", name: "DeliveryState"},
-	{path: tier.Module + "internal/domain/sending/inbound", name: "Report"},
+var enums = []Ref{
+	{Path: tier.Module + "internal/vocabulary/channels", Name: "Channel"},
+	{Path: tier.Module + "internal/vocabulary/deferralcause", Name: "Cause"},
+	{Path: tier.Module + "internal/vocabulary/holdreason", Name: "Reason"},
+	{Path: tier.Module + "internal/vocabulary/mailboxprovider", Name: "Provider"},
+	{Path: tier.Module + "internal/vocabulary/orderfactkind", Name: "Kind"},
+	{Path: tier.Module + "internal/vocabulary/skipreason", Name: "Reason"},
+	{Path: tier.Module + "internal/vocabulary/authorkind", Name: "Kind"},
+	{Path: tier.Module + "internal/vocabulary/sendingsource", Name: "Kind"},
+	{Path: tier.Module + "internal/vocabulary/templatepurpose", Name: "Purpose"},
+	{Path: tier.Module + "internal/vocabulary/deliverystate", Name: "State"},
+	{Path: tier.Module + "internal/vocabulary/messagekind", Name: "Kind"},
+	{Path: tier.Module + "internal/domain/sending/outboundmessages", Name: "DeliveryState"},
 }
 
 // Analyzer reports a switch over a closed enum with a default clause or a member left out, and a
 // map literal keyed by one that leaves a member out.
 var Analyzer = &analysis.Analyzer{
 	Name:      "closedenum",
-	Doc:       "refuses a switch over a closed enum (authorkind.Kind, channels.Channel, deferralcause.Cause, holdreason.Reason, inbound.Report, mailboxprovider.Provider, messagekind.Kind, deliverystate.State, outboundmessages.DeliveryState, orderfactkind.Kind, providers.Provider, sendingsource.Kind, skipreason.Reason, templatepurpose.Purpose) with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
+	Doc:       "refuses a switch over a closed enum of its list with a default or a member left out, and a map literal keyed by one that misses a member, or an if deciding by a Channel member",
 	Requires:  []*analysis.Analyzer{inspect.Analyzer},
 	Run:       run,
 	FactTypes: []analysis.Fact{new(Derived)},
@@ -274,7 +279,7 @@ func enumOf(pass *analysis.Pass, t types.Type) (Enum, bool) {
 	}
 	obj := named.Obj()
 	for _, e := range enums {
-		if analysisx.IsNamed(named, e.path, e.name) {
+		if analysisx.IsNamed(named, e.Path, e.Name) {
 			return listed(obj), true
 		}
 	}

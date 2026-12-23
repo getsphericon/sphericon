@@ -40,12 +40,6 @@ func LoadADRs(dir string) ([]ADR, error) {
 // Tracker reads the issues of the repository through the gh CLI.
 type Tracker struct{}
 
-type ghIssue struct {
-	Number int    `json:"number"`
-	Title  string `json:"title"`
-	Body   string `json:"body"`
-}
-
 type ghLabel struct {
 	Name string `json:"name"`
 }
@@ -157,79 +151,115 @@ func issueStates(ctx context.Context) (map[int]TicketState, error) {
 	return states, nil
 }
 
-// Ready returns the open issues labelled ready-for-agent.
-func (t Tracker) Ready(ctx context.Context) ([]Issue, error) {
-	out, err := gh(ctx, "issue", "list", "--state", "open", "--label", ReadyLabel, "--limit", "10000",
-		"--json", "number,title,body")
+// ticketFields selects what an Issue is made of: a sub-issue waits for what its parent waits for.
+const ticketFields = `fragment ticket on Issue {
+  number title body
+  parent { number blockedBy(first: 100) { nodes { number } } }
+  blockedBy(first: 100) { nodes { number } }
+  subIssues(first: 100) { nodes { number } }
+}`
+
+type ghRefs struct {
+	Nodes []struct {
+		Number int `json:"number"`
+	} `json:"nodes"`
+}
+
+func (r ghRefs) numbers() []int {
+	var numbers []int
+	for _, node := range r.Nodes {
+		numbers = append(numbers, node.Number)
+	}
+	return numbers
+}
+
+type ghTicket struct {
+	Number int    `json:"number"`
+	Title  string `json:"title"`
+	Body   string `json:"body"`
+	Parent *struct {
+		Number    int    `json:"number"`
+		BlockedBy ghRefs `json:"blockedBy"`
+	} `json:"parent"`
+	BlockedBy ghRefs `json:"blockedBy"`
+	SubIssues ghRefs `json:"subIssues"`
+}
+
+func (g *ghTicket) issue() Issue {
+	issue := Issue{Number: g.Number, Title: g.Title, Body: g.Body,
+		BlockedBy: g.BlockedBy.numbers(), SubIssues: g.SubIssues.numbers()}
+	if g.Parent != nil {
+		issue.Parent = g.Parent.Number
+		issue.BlockedBy = append(issue.BlockedBy, g.Parent.BlockedBy.numbers()...)
+	}
+	return issue
+}
+
+// Ready returns the open issues labelled ready-for-agent, newest first, in one paginated query.
+func (Tracker) Ready(ctx context.Context) ([]Issue, error) {
+	const query = `query($owner: String!, $name: String!, $label: String!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    issues(states: OPEN, labels: [$label], orderBy: {field: CREATED_AT, direction: DESC}, first: 100, after: $endCursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes { ...ticket }
+    }
+  }
+}
+` + ticketFields
+	out, err := gh(ctx, "api", "graphql", "--paginate", "--slurp",
+		"-F", "owner={owner}", "-F", "name={repo}", "-f", "label="+ReadyLabel, "-f", "query="+query)
 	if err != nil {
 		return nil, err
 	}
-	var found []ghIssue
-	if err := json.Unmarshal([]byte(out), &found); err != nil {
-		return nil, fmt.Errorf("gh issue list: %w", err)
+	var pages []struct {
+		Data struct {
+			Repository struct {
+				Issues struct {
+					Nodes []ghTicket `json:"nodes"`
+				} `json:"issues"`
+			} `json:"repository"`
+		} `json:"data"`
 	}
-	issues := make([]Issue, 0, len(found))
-	for _, g := range found {
-		issue, err := t.withBlockers(ctx, g)
-		if err != nil {
-			return nil, err
+	if err := json.Unmarshal([]byte(out), &pages); err != nil {
+		return nil, fmt.Errorf("gh api graphql: %w", err)
+	}
+	var issues []Issue
+	for _, page := range pages {
+		found := page.Data.Repository.Issues.Nodes
+		for i := range found {
+			issues = append(issues, found[i].issue())
 		}
-		issues = append(issues, issue)
 	}
 	return issues, nil
 }
 
 // Issue returns one issue.
-func (t Tracker) Issue(ctx context.Context, number int) (Issue, error) {
-	out, err := gh(ctx, "issue", "view", strconv.Itoa(number), "--json", "number,title,body")
+func (Tracker) Issue(ctx context.Context, number int) (Issue, error) {
+	const query = `query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) { issue(number: $number) { ...ticket } }
+}
+` + ticketFields
+	out, err := gh(ctx, "api", "graphql",
+		"-F", "owner={owner}", "-F", "name={repo}", "-F", "number="+strconv.Itoa(number), "-f", "query="+query)
 	if err != nil {
 		return Issue{}, err
 	}
-	var g ghIssue
-	if err := json.Unmarshal([]byte(out), &g); err != nil {
-		return Issue{}, fmt.Errorf("gh issue view: %w", err)
+	var found struct {
+		Data struct {
+			Repository struct {
+				Issue ghTicket `json:"issue"`
+			} `json:"repository"`
+		} `json:"data"`
 	}
-	return t.withBlockers(ctx, g)
+	if err := json.Unmarshal([]byte(out), &found); err != nil {
+		return Issue{}, fmt.Errorf("gh api graphql: %w", err)
+	}
+	return found.Data.Repository.Issue.issue(), nil
 }
 
-// withBlockers adds the issue's parent, its sub-issues and the native blocking edges of the issue
-// and of its parent: a sub-issue waits for what its parent waits for.
-func (Tracker) withBlockers(ctx context.Context, g ghIssue) (Issue, error) {
-	issue := Issue{Number: g.Number, Title: g.Title, Body: g.Body}
-	subIssues, err := numbers(ctx, g.Number, fmt.Sprintf("repos/{owner}/{repo}/issues/%d/sub_issues", g.Number))
-	if err != nil {
-		return Issue{}, err
-	}
-	issue.SubIssues = subIssues
-	parent, err := gh(ctx, "api", fmt.Sprintf("repos/{owner}/{repo}/issues/%d", g.Number),
-		"--jq", `.parent_issue_url // "" | split("/") | last`)
-	if err != nil {
-		return Issue{}, err
-	}
-	if parent = strings.TrimSpace(parent); parent != "" {
-		if issue.Parent, err = strconv.Atoi(parent); err != nil {
-			return Issue{}, fmt.Errorf("parent of #%d: %q is not a number", g.Number, parent)
-		}
-	}
-	for _, n := range []int{issue.Number, issue.Parent} {
-		if n == 0 {
-			continue
-		}
-		blockers, err := nativeBlockers(ctx, n)
-		if err != nil {
-			return Issue{}, err
-		}
-		issue.BlockedBy = append(issue.BlockedBy, blockers...)
-	}
-	return issue, nil
-}
-
+// nativeBlockers reads the issues that natively block one, every page of them.
 func nativeBlockers(ctx context.Context, number int) ([]int, error) {
-	return numbers(ctx, number, fmt.Sprintf("repos/{owner}/{repo}/issues/%d/dependencies/blocked_by", number))
-}
-
-// numbers reads the issue numbers of a list endpoint about an issue, every page of it.
-func numbers(ctx context.Context, number int, endpoint string) ([]int, error) {
+	endpoint := fmt.Sprintf("repos/{owner}/{repo}/issues/%d/dependencies/blocked_by", number)
 	out, err := gh(ctx, "api", "--paginate", endpoint, "--jq", ".[].number")
 	if err != nil {
 		return nil, err
