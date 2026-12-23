@@ -49,7 +49,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> Optional[AutomationPage]:
         """
-        List Automations, a page at a time
+        List Automations, a page at a time, each without its versions, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[AutomationPage]
         """
@@ -94,7 +94,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[AutomationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List Automations, a page at a time
+        List Automations, a page at a time, each without its versions, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -131,7 +131,7 @@ class AutomationsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class AutomationsRequestBuilderGetQueryParameters():
         """
-        List Automations, a page at a time
+        List Automations, a page at a time, each without its versions, which the get answers
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

@@ -126,7 +126,7 @@ func TestExternalTemplatesListByPurpose(t *testing.T) {
 	})
 
 	require.NoError(t, err)
-	ids := lo.Map(list.Items, func(it externalapi.TemplateResource, _ int) externalapi.EntityID { return it.ID })
+	ids := lo.Map(list.Items, func(it externalapi.TemplateSummary, _ int) externalapi.EntityID { return it.ID })
 	assert.Contains(t, ids, entityIDString(fixtures.TemplateWithVariablesID))
 	assert.NotContains(t, ids, entityIDString(fixtures.TemplateWelcomeID))
 }

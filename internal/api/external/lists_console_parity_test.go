@@ -47,7 +47,7 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 
 	t.Run("Segments", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
-		assertSameAsConsole(t, func(page int32) ([]externalapi.SegmentResource, int32, int32) {
+		assertSameAsConsole(t, func(page int32) ([]externalapi.SegmentSummary, int32, int32) {
 			got, err := api.SegmentsList(t.Context(), externalapi.SegmentsListParams{Page: opt(page), PageSize: opt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
@@ -55,7 +55,7 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 			got, err := console.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{WorkspaceID: ws, Page: sopt(page), PageSize: sopt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
-		}, func(it externalapi.SegmentResource) string { return it.Name }, func(it siteapi.SiteSegmentResource) string { return it.Name })
+		}, func(it externalapi.SegmentSummary) string { return it.Name }, func(it siteapi.SiteSegmentResource) string { return it.Name })
 	})
 	t.Run("Segment versions", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeSegmentsRead)
@@ -74,7 +74,7 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 	})
 	t.Run("Templates", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeTemplatesRead)
-		assertSameAsConsole(t, func(page int32) ([]externalapi.TemplateResource, int32, int32) {
+		assertSameAsConsole(t, func(page int32) ([]externalapi.TemplateSummary, int32, int32) {
 			got, err := api.TemplatesList(t.Context(), externalapi.TemplatesListParams{Page: opt(page), PageSize: opt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
@@ -82,7 +82,7 @@ func TestExternalListsAreInTheOrderOfTheConsole(t *testing.T) {
 			got, err := console.SiteTemplatesList(t.Context(), siteapi.SiteTemplatesListParams{WorkspaceID: ws, Page: sopt(page), PageSize: sopt(2)})
 			require.NoError(t, err)
 			return got.Items, got.TotalItems, got.TotalPages
-		}, func(it externalapi.TemplateResource) string { return it.Name }, func(it siteapi.SiteEmailTemplateResource) string { return it.Name })
+		}, func(it externalapi.TemplateSummary) string { return it.Name }, func(it siteapi.SiteEmailTemplateResource) string { return it.Name })
 	})
 	t.Run("Topics", func(t *testing.T) {
 		api := env.ExternalScoped(t, apitokens.ScopeTopicsRead)

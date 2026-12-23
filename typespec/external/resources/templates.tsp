@@ -80,9 +80,35 @@ model TemplateResource {
   updatedAt: Timestamp;
 }
 
+/** A Template in the list; its get answers the document */
+@example(ExampleTemplateSummary)
+model TemplateSummary is OmitProperties<
+  TemplateResource,
+  "doc" | "body" | "style"
+>;
+
+const ExampleTemplateSummary: TemplateSummary = #{
+  id: "7001",
+  name: "Welcome email",
+  purpose: TemplatePurpose.marketing,
+  subject: "Welcome, {{ firstName }}",
+  previewText: "Here is how to get started",
+  authors: #[
+    #{
+      kind: AuthorKind.user,
+      user: #{ id: "11", name: "Ann Lee" },
+      firstWriteAt: "2026-03-01T10:00:00Z",
+      lastWriteAt: "2026-03-14T09:30:00Z",
+    }
+  ],
+  revision: 2,
+  createdAt: "2026-03-01T10:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
 /** A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342) */
-@example(#{ items: #[ExampleTemplate], totalItems: 1, totalPages: 1 })
-model TemplatePage is NumberedPage<TemplateResource>;
+@example(#{ items: #[ExampleTemplateSummary], totalItems: 1, totalPages: 1 })
+model TemplatePage is NumberedPage<TemplateSummary>;
 
 /** The filters of the Templates list */
 model TemplatesListFilter {
@@ -104,3 +130,8 @@ interface Templates
       TemplatesListFilter,
       TemplatePage
     > {}
+
+@@doc(
+  Templates.list,
+  "List Templates, a page at a time, each without its document and style, which the get answers"
+);

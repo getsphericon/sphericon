@@ -2650,236 +2650,44 @@ export interface AutomationOptOutFigures {
   skipped: AutomationOptOutSkippedCounts;
 }
 
-export type EventTriggerKind = typeof EventTriggerKind[keyof typeof EventTriggerKind];
-
-
-export const EventTriggerKind = {
-  event: 'event',
-} as const;
-
-export type AutomationStartSystemSelectionKind = typeof AutomationStartSystemSelectionKind[keyof typeof AutomationStartSystemSelectionKind];
-
-
-export const AutomationStartSystemSelectionKind = {
-  system: 'system',
-} as const;
-
 /**
- * System Event actions eligible to start an Automation on at least one Channel.
+ * An Automation in the list; its get answers the definitions
  */
-export type AutomationStartAction = typeof AutomationStartAction[keyof typeof AutomationStartAction];
-
-
-export const AutomationStartAction = {
-  onsite_formclicked: 'onsite_form.clicked',
-  onsite_formsubmitted: 'onsite_form.submitted',
-  contactcreated: 'contact.created',
-  messageclicked: 'message.clicked',
-  messagedelivered: 'message.delivered',
-  messageundelivered: 'message.undelivered',
-  emailopened: 'email.opened',
-  emailunsubscribed: 'email.unsubscribed',
-  emailconfirmed: 'email.confirmed',
-  contacttagged: 'contact.tagged',
-  contactuntagged: 'contact.untagged',
-  contactfield_changed: 'contact.field_changed',
-  automationenrolled: 'automation.enrolled',
-  automationcompleted: 'automation.completed',
-  automationgoal_reached: 'automation.goal_reached',
-  automationexited: 'automation.exited',
-  telegrambound: 'telegram.bound',
-  telegramreceived: 'telegram.received',
-  telegramunsubscribed: 'telegram.unsubscribed',
-  smsreceived: 'sms.received',
-  smsconfirmed: 'sms.confirmed',
-  smsunsubscribed: 'sms.unsubscribed',
-  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
-  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
-  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
-  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
-  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
-  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
-} as const;
-
-/**
- * A System event selected to start an Automation. All applicable Channels are selected by default.
- */
-export interface AutomationStartSystemSelection {
-  kind: AutomationStartSystemSelectionKind;
-  action: AutomationStartAction;
-  channels?: ChannelStateChannel[];
+export interface AutomationSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Automation name */
+  name: string;
+  /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
+  topicId: EntityId | null;
+  /** The name recipients see on their Preference page, or null when unset. */
+  publicName: Name | null;
+  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
+  activityState: AutomationActivityState;
+  /** When the automation was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Whether it has a published version */
+  hasLive: boolean;
+  /** Whether it has unpublished changes */
+  hasDraft: boolean;
 }
 
 /**
- * The System or customer Event that starts an Automation.
+ * A page of the Workspace's Automations, with the exact totals of the list (ADR 0342)
  */
-export type AutomationStartSelection = AutomationStartSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
-
-/**
- * Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
- * ever; `again` enrolls it again once its previous enrollment ended, however it ended, and the
- * cooldown from that enrollment's beginning passed. Either way a contact has at most one active
- * enrollment in an automation, or one per value of its Enrollment key, by which the policy and the
- * cooldown then count.
- */
-export type EntryPolicy = typeof EntryPolicy[keyof typeof EntryPolicy];
-
-
-export const EntryPolicy = {
-  once: 'once',
-  again: 'again',
-} as const;
-
-/**
- * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
- * automation to the beginning of the next, under the `again` entry policy: at least one hour
- * @minimum 1
- * @maximum 596523
- */
-export type EntryCooldownHours = number;
-
-/**
- * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
- * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
- * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
- */
-export interface EventTrigger {
-  kind: EventTriggerKind;
-  selection: AutomationStartSelection;
-  /**
-     * The tests of the Event's own properties it must pass; absent, every Event of the action
-     * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
-     * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
-     * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
-     * name the Broadcast or Automation that
-     * sent the message (`sentBy`).
-     */
-  filter?: EventFilter;
-  /**
-     * Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a
-     * rule's enroll action
-     */
-  entryPolicy: EntryPolicy;
-  /**
-     * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
-     * to the next; an entry sooner is skipped as `cooldown`
-     */
-  cooldownHours: EntryCooldownHours;
-  /**
-     * The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by
-     * whose value a contact may have several active enrollments at once, one per value; the entry
-     * policy and the cooldown count per value. An Event without the property enrolls no one and is
-     * skipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a
-     * day, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the
-     * property ends only the enrollment of its value. Empty, a contact has one active enrollment.
-     */
-  enrollmentKey: string;
-}
-
-export type DateTriggerKind = typeof DateTriggerKind[keyof typeof DateTriggerKind];
-
-
-export const DateTriggerKind = {
-  date: 'date',
-} as const;
-
-export type BirthdayDateFieldKind = typeof BirthdayDateFieldKind[keyof typeof BirthdayDateFieldKind];
-
-
-export const BirthdayDateFieldKind = {
-  birthday: 'birthday',
-} as const;
-
-/**
- * The Contact's date of birth, a date field every Contact has
- */
-export interface BirthdayDateField {
-  kind: BirthdayDateFieldKind;
-}
-
-export type CustomFieldDateFieldKind = typeof CustomFieldDateFieldKind[keyof typeof CustomFieldDateFieldKind];
-
-
-export const CustomFieldDateFieldKind = {
-  customField: 'customField',
-} as const;
-
-/**
- * A datetime Custom field of the Workspace, its key in a field of its own. Its value's calendar
- * date is read in the Workspace time zone: a value with an offset is moved into it, one without an
- * offset or a bare date keeps its own date.
- */
-export interface CustomFieldDateField {
-  kind: CustomFieldDateFieldKind;
-  /** The Custom field's key */
-  key: string;
-}
-
-/**
- * A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field
- */
-export type DateField = BirthdayDateField | CustomFieldDateField;
-
-/**
- * How often a date comes: `yearly` on each anniversary, from the year after the date's own;
- * `once` on the date itself. The birthday is always past, so it is only yearly.
- */
-export type DateRecurrence = typeof DateRecurrence[keyof typeof DateRecurrence];
-
-
-export const DateRecurrence = {
-  yearly: 'yearly',
-  once: 'once',
-} as const;
-
-/**
- * A whole number of days before (negative) or after the date, within a year
- * @minimum -365
- * @maximum 365
- */
-export type DateOffsetDays = number;
-
-/**
- * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
- * place that holds it names (`09:00`, `18:30`)
- * @pattern ^([01]\d|2[0-3]):[0-5]\d$
- */
-export type LocalTime = string;
-
-/**
- * A Trigger that enrolls a Contact on a date it holds (ADR 0126): on each anniversary of its
- * birthday or of a datetime Custom field, or once on such a field, `offsetDays` before or after it,
- * at `localTime` in the Contact's time zone, or in the Workspace time zone when the Contact has no
- * valid one. A yearly date enrolls a Contact at most once per anniversary year, the year of the date
- * the offset counts from, and a once date at most once ever; an occurrence while the previous
- * enrollment is still active is skipped. Only occurrences after the automation was published
- * enroll, at most 24 hours late, and the enrollment begins at the occurrence's moment with no
- * triggering Event. A date Trigger has no entry policy, cooldown or Enrollment key, and no rule's
- * enroll action may name its automation.
- */
-export interface DateTrigger {
-  kind: DateTriggerKind;
-  /** The date the occurrences come from */
-  field: DateField;
-  /** Every year, or once */
-  recurrence: DateRecurrence;
-  /** Days before (negative) or after the date */
-  offsetDays: DateOffsetDays;
-  /** The time of day of each occurrence, in the Contact's time zone */
-  localTime: LocalTime;
-}
-
-/**
- * What enrolls a Contact in an automation.
- */
-export type AutomationTrigger = EventTrigger | DateTrigger;
-
-/**
- * An Event matcher that reaches the Enrollment's goal (ADR 0133).
- */
-export interface EventMatcher {
-  selection: AutomationGoalSelection;
-  filter?: EventFilter;
+export interface AutomationPage {
+  /** The items of the page, in the order of the list */
+  items: AutomationSummary[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
 }
 
 export type EmailStepType = typeof EmailStepType[keyof typeof EmailStepType];
@@ -3050,6 +2858,13 @@ export const WaitUntilTimeOfDayForm = {
 } as const;
 
 /**
+ * A local time of day, `HH:MM` in whole minutes from 00:00 to 23:59, read in a time zone the
+ * place that holds it names (`09:00`, `18:30`)
+ * @pattern ^([01]\d|2[0-3]):[0-5]\d$
+ */
+export type LocalTime = string;
+
+/**
  * A day of the week, by its ISO name in lower case
  */
 export type Weekday = typeof Weekday[keyof typeof Weekday];
@@ -3083,6 +2898,62 @@ export type WaitUntilDateForm = typeof WaitUntilDateForm[keyof typeof WaitUntilD
 export const WaitUntilDateForm = {
   date: 'date',
 } as const;
+
+export type BirthdayDateFieldKind = typeof BirthdayDateFieldKind[keyof typeof BirthdayDateFieldKind];
+
+
+export const BirthdayDateFieldKind = {
+  birthday: 'birthday',
+} as const;
+
+/**
+ * The Contact's date of birth, a date field every Contact has
+ */
+export interface BirthdayDateField {
+  kind: BirthdayDateFieldKind;
+}
+
+export type CustomFieldDateFieldKind = typeof CustomFieldDateFieldKind[keyof typeof CustomFieldDateFieldKind];
+
+
+export const CustomFieldDateFieldKind = {
+  customField: 'customField',
+} as const;
+
+/**
+ * A datetime Custom field of the Workspace, its key in a field of its own. Its value's calendar
+ * date is read in the Workspace time zone: a value with an offset is moved into it, one without an
+ * offset or a bare date keeps its own date.
+ */
+export interface CustomFieldDateField {
+  kind: CustomFieldDateFieldKind;
+  /** The Custom field's key */
+  key: string;
+}
+
+/**
+ * A date a Contact holds, by `kind`: its `birthday`, or a datetime Custom field
+ */
+export type DateField = BirthdayDateField | CustomFieldDateField;
+
+/**
+ * How often a date comes: `yearly` on each anniversary, from the year after the date's own;
+ * `once` on the date itself. The birthday is always past, so it is only yearly.
+ */
+export type DateRecurrence = typeof DateRecurrence[keyof typeof DateRecurrence];
+
+
+export const DateRecurrence = {
+  yearly: 'yearly',
+  once: 'once',
+} as const;
+
+/**
+ * A whole number of days before (negative) or after the date, within a year
+ * @minimum -365
+ * @maximum 365
+ */
+export type DateOffsetDays = number;
 
 /**
  * Wait until the next occurrence of a date the Contact holds (ADR 0126), at or after the moment
@@ -4409,74 +4280,6 @@ export interface AutomationPath {
   id: StepId;
   /** The path's Steps, in order */
   steps: AutomationStep[];
-}
-
-/**
- * One version of an automation's definition: what publishing makes it do (ADR 0065)
- */
-export interface AutomationVersion {
-  /** 1 for the first version, plus one per version after it */
-  number: number;
-  /** What enrolls a contact */
-  trigger: AutomationTrigger;
-  /**
-     * The Event matchers that end an active enrollment early, as exited. Only an Event that
-     * occurred once the enrollment began counts; machine opens and clicks never do.
-     */
-  exitEvents: AutomationExitMatcher[];
-  /**
-     * The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
-     * an exit reaches the goal. Null when there is none.
-     */
-  goalEvent: EventMatcher | null;
-  /** The version's Steps: its root path */
-  steps: AutomationPath;
-  /** Structural warnings of this exact definition. A warning alone never blocks Publish. */
-  structuralWarnings?: AutomationStructuralWarning[];
-}
-
-/**
- * An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the
- * live version, and only publishing (a send-class operation) changes what it does. Created
- * automations are always inactive, with the definition as their draft.
- */
-export interface AutomationResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** Automation name */
-  name: string;
-  /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
-  topicId: EntityId | null;
-  /** The name recipients see on their Preference page, or null when unset. */
-  publicName: Name | null;
-  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
-  activityState: AutomationActivityState;
-  /** What it does now: the version new enrollments begin on; null until first published */
-  live: AutomationVersion | null;
-  /** Unpublished changes, the one version above live; null when there are none */
-  draft: AutomationVersion | null;
-  /** When the automation was archived; null while it is kept */
-  archivedAt: Timestamp | null;
-  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
-  revision: Revision;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-  /** Last update timestamp */
-  updatedAt: Timestamp;
-  /** The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only. */
-  ended?: number;
-}
-
-/**
- * A page of the Workspace's Automations, with the exact totals of the list (ADR 0342)
- */
-export interface AutomationPage {
-  /** The items of the page, in the order of the list */
-  items: AutomationResource[];
-  /** How many items the whole list holds, whatever the page */
-  totalItems: number;
-  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-  totalPages: number;
 }
 
 /**
@@ -6343,6 +6146,231 @@ export interface AutomationReport {
      * earlier version is read by its number. Empty for a version with no Split
      */
   splits: AutomationSplitFigures[];
+}
+
+export type EventTriggerKind = typeof EventTriggerKind[keyof typeof EventTriggerKind];
+
+
+export const EventTriggerKind = {
+  event: 'event',
+} as const;
+
+export type AutomationStartSystemSelectionKind = typeof AutomationStartSystemSelectionKind[keyof typeof AutomationStartSystemSelectionKind];
+
+
+export const AutomationStartSystemSelectionKind = {
+  system: 'system',
+} as const;
+
+/**
+ * System Event actions eligible to start an Automation on at least one Channel.
+ */
+export type AutomationStartAction = typeof AutomationStartAction[keyof typeof AutomationStartAction];
+
+
+export const AutomationStartAction = {
+  onsite_formclicked: 'onsite_form.clicked',
+  onsite_formsubmitted: 'onsite_form.submitted',
+  contactcreated: 'contact.created',
+  messageclicked: 'message.clicked',
+  messagedelivered: 'message.delivered',
+  messageundelivered: 'message.undelivered',
+  emailopened: 'email.opened',
+  emailunsubscribed: 'email.unsubscribed',
+  emailconfirmed: 'email.confirmed',
+  contacttagged: 'contact.tagged',
+  contactuntagged: 'contact.untagged',
+  contactfield_changed: 'contact.field_changed',
+  automationenrolled: 'automation.enrolled',
+  automationcompleted: 'automation.completed',
+  automationgoal_reached: 'automation.goal_reached',
+  automationexited: 'automation.exited',
+  telegrambound: 'telegram.bound',
+  telegramreceived: 'telegram.received',
+  telegramunsubscribed: 'telegram.unsubscribed',
+  smsreceived: 'sms.received',
+  smsconfirmed: 'sms.confirmed',
+  smsunsubscribed: 'sms.unsubscribed',
+  emailengagement_tracking_granted: 'email.engagement_tracking_granted',
+  emailengagement_tracking_denied: 'email.engagement_tracking_denied',
+  smsengagement_tracking_granted: 'sms.engagement_tracking_granted',
+  smsengagement_tracking_denied: 'sms.engagement_tracking_denied',
+  telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
+  telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
+} as const;
+
+/**
+ * A System event selected to start an Automation. All applicable Channels are selected by default.
+ */
+export interface AutomationStartSystemSelection {
+  kind: AutomationStartSystemSelectionKind;
+  action: AutomationStartAction;
+  channels?: ChannelStateChannel[];
+}
+
+/**
+ * The System or customer Event that starts an Automation.
+ */
+export type AutomationStartSelection = AutomationStartSystemSelection | CustomerEventSelection | InstanceActivityEventSelection;
+
+/**
+ * Whether an automation enrolls a contact again (ADR 0127): `once` enrolls a contact at most once,
+ * ever; `again` enrolls it again once its previous enrollment ended, however it ended, and the
+ * cooldown from that enrollment's beginning passed. Either way a contact has at most one active
+ * enrollment in an automation, or one per value of its Enrollment key, by which the policy and the
+ * cooldown then count.
+ */
+export type EntryPolicy = typeof EntryPolicy[keyof typeof EntryPolicy];
+
+
+export const EntryPolicy = {
+  once: 'once',
+  again: 'again',
+} as const;
+
+/**
+ * The least time, in whole hours, from the beginning of a contact's previous enrollment in an
+ * automation to the beginning of the next, under the `again` entry policy: at least one hour
+ * @minimum 1
+ * @maximum 596523
+ */
+export type EntryCooldownHours = number;
+
+/**
+ * A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on
+ * that Event's own properties, so `order.completed` where `status` is `paid` starts on paid orders
+ * only. An Event that fails the filter is no entry: it enrolls no one and is not a skipped entry.
+ */
+export interface EventTrigger {
+  kind: EventTriggerKind;
+  selection: AutomationStartSelection;
+  /**
+     * The tests of the Event's own properties it must pass; absent, every Event of the action
+     * enrolls. Equality tests of `tag` on contact.tagged and contact.untagged must name a Tag of
+     * the Workspace. Equality tests of `customFieldKey` on contact.field_changed must name a
+     * Custom field of the Workspace. On a message's sent, delivery and engagement Events it may
+     * name the Broadcast or Automation that
+     * sent the message (`sentBy`).
+     */
+  filter?: EventFilter;
+  /**
+     * Whether a contact enrolls again, after its previous enrollment ended, on a later Event or a
+     * rule's enroll action
+     */
+  entryPolicy: EntryPolicy;
+  /**
+     * Under `again`, the least time in hours from the beginning of a contact's previous enrollment
+     * to the next; an entry sooner is skipped as `cooldown`
+     */
+  cooldownHours: EntryCooldownHours;
+  /**
+     * The Enrollment key (ADR 0165): a property of the triggering Event, such as `order_id`, by
+     * whose value a contact may have several active enrollments at once, one per value; the entry
+     * policy and the cooldown count per value. An Event without the property enrolls no one and is
+     * skipped as `no_enrollment_key`; a contact has at most 10 active enrollments and 10 begun in a
+     * day, past which an entry is skipped as `enrollment_ceiling`. An exit or goal Event carrying the
+     * property ends only the enrollment of its value. Empty, a contact has one active enrollment.
+     */
+  enrollmentKey: string;
+}
+
+export type DateTriggerKind = typeof DateTriggerKind[keyof typeof DateTriggerKind];
+
+
+export const DateTriggerKind = {
+  date: 'date',
+} as const;
+
+/**
+ * A Trigger that enrolls a Contact on a date it holds (ADR 0126): on each anniversary of its
+ * birthday or of a datetime Custom field, or once on such a field, `offsetDays` before or after it,
+ * at `localTime` in the Contact's time zone, or in the Workspace time zone when the Contact has no
+ * valid one. A yearly date enrolls a Contact at most once per anniversary year, the year of the date
+ * the offset counts from, and a once date at most once ever; an occurrence while the previous
+ * enrollment is still active is skipped. Only occurrences after the automation was published
+ * enroll, at most 24 hours late, and the enrollment begins at the occurrence's moment with no
+ * triggering Event. A date Trigger has no entry policy, cooldown or Enrollment key, and no rule's
+ * enroll action may name its automation.
+ */
+export interface DateTrigger {
+  kind: DateTriggerKind;
+  /** The date the occurrences come from */
+  field: DateField;
+  /** Every year, or once */
+  recurrence: DateRecurrence;
+  /** Days before (negative) or after the date */
+  offsetDays: DateOffsetDays;
+  /** The time of day of each occurrence, in the Contact's time zone */
+  localTime: LocalTime;
+}
+
+/**
+ * What enrolls a Contact in an automation.
+ */
+export type AutomationTrigger = EventTrigger | DateTrigger;
+
+/**
+ * An Event matcher that reaches the Enrollment's goal (ADR 0133).
+ */
+export interface EventMatcher {
+  selection: AutomationGoalSelection;
+  filter?: EventFilter;
+}
+
+/**
+ * One version of an automation's definition: what publishing makes it do (ADR 0065)
+ */
+export interface AutomationVersion {
+  /** 1 for the first version, plus one per version after it */
+  number: number;
+  /** What enrolls a contact */
+  trigger: AutomationTrigger;
+  /**
+     * The Event matchers that end an active enrollment early, as exited. Only an Event that
+     * occurred once the enrollment began counts; machine opens and clicks never do.
+     */
+  exitEvents: AutomationExitMatcher[];
+  /**
+     * The Event matcher that ends an active enrollment as goal_reached; an Event that matches it and
+     * an exit reaches the goal. Null when there is none.
+     */
+  goalEvent: EventMatcher | null;
+  /** The version's Steps: its root path */
+  steps: AutomationPath;
+  /** Structural warnings of this exact definition. A warning alone never blocks Publish. */
+  structuralWarnings?: AutomationStructuralWarning[];
+}
+
+/**
+ * An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the
+ * live version, and only publishing (a send-class operation) changes what it does. Created
+ * automations are always inactive, with the definition as their draft.
+ */
+export interface AutomationResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Automation name */
+  name: string;
+  /** The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent. */
+  topicId: EntityId | null;
+  /** The name recipients see on their Preference page, or null when unset. */
+  publicName: Name | null;
+  /** Whether it acts: active enrolls Contacts, inactive enrolls nobody */
+  activityState: AutomationActivityState;
+  /** What it does now: the version new enrollments begin on; null until first published */
+  live: AutomationVersion | null;
+  /** Unpublished changes, the one version above live; null when there are none */
+  draft: AutomationVersion | null;
+  /** When the automation was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** The enrollments Deactivate ended: those active when it landed, now `exited` (ADR 0212). Answered by Deactivate only. */
+  ended?: number;
 }
 
 /**
@@ -13955,6 +13983,44 @@ export interface RuleFiringPage {
 }
 
 /**
+ * A Rule in the list; its get answers the definitions
+ */
+export interface RuleSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Rule name */
+  name: string;
+  /** Whether it acts: active reacts to Events, inactive acts on nothing */
+  activityState: RuleActivityState;
+  /** When the Rule last became active by Publish. It acts only on Events recorded after it. */
+  activatedAt: Timestamp | null;
+  /** When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept. */
+  discardedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag` */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** Whether it has a published version */
+  hasLive: boolean;
+  /** Whether it has unpublished changes */
+  hasDraft: boolean;
+}
+
+/**
+ * A page of the Workspace's Rules, with the exact totals of the list (ADR 0342)
+ */
+export interface RulePage {
+  /** The items of the page, in the order of the list */
+  items: RuleSummary[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
  * One Event that can fire a Rule. Its filter applies to the properties of that occurrence.
  */
 export interface RuleTriggerEvent {
@@ -14006,18 +14072,6 @@ export interface RuleResource {
 }
 
 /**
- * A page of the Workspace's Rules, with the exact totals of the list (ADR 0342)
- */
-export interface RulePage {
-  /** The items of the page, in the order of the list */
-  items: RuleResource[];
-  /** How many items the whole list holds, whatever the page */
-  totalItems: number;
-  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-  totalPages: number;
-}
-
-/**
  * Request body for scheduling a broadcast. The broadcast's Revision is the request's `If-Match`: the one of what the person scheduling was shown, so a broadcast changed since is refused with 412 and is not scheduled.
  */
 export interface ScheduleBroadcastInput {
@@ -14052,6 +14106,40 @@ export interface SegmentCondition {
 }
 
 /**
+ * A Segment in the list; its get answers the condition
+ */
+export interface SegmentSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Segment name */
+  name: string;
+  /** When the segment was archived; null while it is kept */
+  archivedAt: Timestamp | null;
+  /** The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves */
+  version: VersionNumber;
+  /** Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved */
+  authors: Author[];
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342)
+ */
+export interface SegmentPage {
+  /** The items of the page, in the order of the list */
+  items: SegmentSummary[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
  * Segment resource
  */
 export interface SegmentResource {
@@ -14073,18 +14161,6 @@ export interface SegmentResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
-}
-
-/**
- * A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342)
- */
-export interface SegmentPage {
-  /** The items of the page, in the order of the list */
-  items: SegmentResource[];
-  /** How many items the whole list holds, whatever the page */
-  totalItems: number;
-  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-  totalPages: number;
 }
 
 /**
@@ -15751,6 +15827,42 @@ export interface TelegramUnsubscribedWebhookEvent {
 }
 
 /**
+ * A Template in the list; its get answers the document
+ */
+export interface TemplateSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Template name */
+  name: string;
+  /** What the template is for, fixed when it was created */
+  purpose: TemplatePurpose;
+  /** Default subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it */
+  authors: Author[];
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match` */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342)
+ */
+export interface TemplatePage {
+  /** The items of the page, in the order of the list */
+  items: TemplateSummary[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
  * Reusable email template
  */
 export interface TemplateResource {
@@ -15778,18 +15890,6 @@ export interface TemplateResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
-}
-
-/**
- * A page of the Workspace's Templates, ascending by id, with the exact totals of the list (ADR 0342)
- */
-export interface TemplatePage {
-  /** The items of the page, in the order of the list */
-  items: TemplateResource[];
-  /** How many items the whole list holds, whatever the page */
-  totalItems: number;
-  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
-  totalPages: number;
 }
 
 /**

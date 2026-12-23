@@ -52,7 +52,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/automations{?archived,page,pageSize}", rawUrl);
     }
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @return a {@link AutomationPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link AutomationPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -105,7 +105,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, AutomationResource::createFromDiscriminatorValue);
     }
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -159,7 +159,7 @@ public class AutomationsRequestBuilder extends BaseRequestBuilder {
         return new AutomationsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Automations;
 
 /**
- * List Automations, a page at a time
+ * List Automations, a page at a time, each without its versions, which the get answers
 */
 class AutomationsRequestBuilderGetQueryParameters 
 {

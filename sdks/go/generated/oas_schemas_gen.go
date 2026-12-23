@@ -7997,7 +7997,7 @@ func (s *AutomationOptOutSkippedCounts) SetNoDestination(val int32) {
 // Ref: #/components/schemas/AutomationPage
 type AutomationPage struct {
 	// The items of the page, in the order of the list.
-	Items []AutomationResource `json:"items"`
+	Items []AutomationSummary `json:"items"`
 	// How many items the whole list holds, whatever the page.
 	TotalItems int32 `json:"totalItems"`
 	// How many pages the list holds at this `pageSize`; 0 for an empty list.
@@ -8005,7 +8005,7 @@ type AutomationPage struct {
 }
 
 // GetItems returns the value of Items.
-func (s *AutomationPage) GetItems() []AutomationResource {
+func (s *AutomationPage) GetItems() []AutomationSummary {
 	return s.Items
 }
 
@@ -8020,7 +8020,7 @@ func (s *AutomationPage) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *AutomationPage) SetItems(val []AutomationResource) {
+func (s *AutomationPage) SetItems(val []AutomationSummary) {
 	s.Items = val
 }
 
@@ -11352,6 +11352,145 @@ func (s *AutomationStructuralWarningCode) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An Automation in the list; its get answers the definitions.
+// Ref: #/components/schemas/AutomationSummary
+type AutomationSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Automation name.
+	Name string `json:"name"`
+	// The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the
+	// automation was sent.
+	TopicID NilEntityID `json:"topicId"`
+	// The name recipients see on their Preference page, or null when unset.
+	PublicName NilName `json:"publicName"`
+	// Whether it acts: active enrolls Contacts, inactive enrolls nobody.
+	ActivityState AutomationActivityState `json:"activityState"`
+	// When the automation was archived; null while it is kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in
+	// `If-Match`; it is the answer's `ETag`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Whether it has a published version.
+	HasLive bool `json:"hasLive"`
+	// Whether it has unpublished changes.
+	HasDraft bool `json:"hasDraft"`
+}
+
+// GetID returns the value of ID.
+func (s *AutomationSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AutomationSummary) GetName() string {
+	return s.Name
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *AutomationSummary) GetTopicID() NilEntityID {
+	return s.TopicID
+}
+
+// GetPublicName returns the value of PublicName.
+func (s *AutomationSummary) GetPublicName() NilName {
+	return s.PublicName
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *AutomationSummary) GetActivityState() AutomationActivityState {
+	return s.ActivityState
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *AutomationSummary) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *AutomationSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AutomationSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *AutomationSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetHasLive returns the value of HasLive.
+func (s *AutomationSummary) GetHasLive() bool {
+	return s.HasLive
+}
+
+// GetHasDraft returns the value of HasDraft.
+func (s *AutomationSummary) GetHasDraft() bool {
+	return s.HasDraft
+}
+
+// SetID sets the value of ID.
+func (s *AutomationSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AutomationSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *AutomationSummary) SetTopicID(val NilEntityID) {
+	s.TopicID = val
+}
+
+// SetPublicName sets the value of PublicName.
+func (s *AutomationSummary) SetPublicName(val NilName) {
+	s.PublicName = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *AutomationSummary) SetActivityState(val AutomationActivityState) {
+	s.ActivityState = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *AutomationSummary) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *AutomationSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AutomationSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *AutomationSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetHasLive sets the value of HasLive.
+func (s *AutomationSummary) SetHasLive(val bool) {
+	s.HasLive = val
+}
+
+// SetHasDraft sets the value of HasDraft.
+func (s *AutomationSummary) SetHasDraft(val bool) {
+	s.HasDraft = val
 }
 
 // Telegram engagement for this Automation.
@@ -69818,7 +69957,7 @@ func (s *RuleFiringResource) SetCreatedAt(val Timestamp) {
 // Ref: #/components/schemas/RulePage
 type RulePage struct {
 	// The items of the page, in the order of the list.
-	Items []RuleResource `json:"items"`
+	Items []RuleSummary `json:"items"`
 	// How many items the whole list holds, whatever the page.
 	TotalItems int32 `json:"totalItems"`
 	// How many pages the list holds at this `pageSize`; 0 for an empty list.
@@ -69826,7 +69965,7 @@ type RulePage struct {
 }
 
 // GetItems returns the value of Items.
-func (s *RulePage) GetItems() []RuleResource {
+func (s *RulePage) GetItems() []RuleSummary {
 	return s.Items
 }
 
@@ -69841,7 +69980,7 @@ func (s *RulePage) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *RulePage) SetItems(val []RuleResource) {
+func (s *RulePage) SetItems(val []RuleSummary) {
 	s.Items = val
 }
 
@@ -70416,6 +70555,133 @@ func (s *RuleResourceHeaders) SetResponse(val RuleResource) {
 }
 
 func (*RuleResourceHeaders) rulesCreateRes() {}
+
+// A Rule in the list; its get answers the definitions.
+// Ref: #/components/schemas/RuleSummary
+type RuleSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Rule name.
+	Name string `json:"name"`
+	// Whether it acts: active reacts to Events, inactive acts on nothing.
+	ActivityState RuleActivityState `json:"activityState"`
+	// When the Rule last became active by Publish. It acts only on Events recorded after it.
+	ActivatedAt NilTimestamp `json:"activatedAt"`
+	// When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and
+	// changes no more. Null while it is kept.
+	DiscardedAt NilTimestamp `json:"discardedAt"`
+	// The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in
+	// `If-Match`; it is the answer's `ETag`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// Whether it has a published version.
+	HasLive bool `json:"hasLive"`
+	// Whether it has unpublished changes.
+	HasDraft bool `json:"hasDraft"`
+}
+
+// GetID returns the value of ID.
+func (s *RuleSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *RuleSummary) GetName() string {
+	return s.Name
+}
+
+// GetActivityState returns the value of ActivityState.
+func (s *RuleSummary) GetActivityState() RuleActivityState {
+	return s.ActivityState
+}
+
+// GetActivatedAt returns the value of ActivatedAt.
+func (s *RuleSummary) GetActivatedAt() NilTimestamp {
+	return s.ActivatedAt
+}
+
+// GetDiscardedAt returns the value of DiscardedAt.
+func (s *RuleSummary) GetDiscardedAt() NilTimestamp {
+	return s.DiscardedAt
+}
+
+// GetRevision returns the value of Revision.
+func (s *RuleSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *RuleSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *RuleSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetHasLive returns the value of HasLive.
+func (s *RuleSummary) GetHasLive() bool {
+	return s.HasLive
+}
+
+// GetHasDraft returns the value of HasDraft.
+func (s *RuleSummary) GetHasDraft() bool {
+	return s.HasDraft
+}
+
+// SetID sets the value of ID.
+func (s *RuleSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *RuleSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetActivityState sets the value of ActivityState.
+func (s *RuleSummary) SetActivityState(val RuleActivityState) {
+	s.ActivityState = val
+}
+
+// SetActivatedAt sets the value of ActivatedAt.
+func (s *RuleSummary) SetActivatedAt(val NilTimestamp) {
+	s.ActivatedAt = val
+}
+
+// SetDiscardedAt sets the value of DiscardedAt.
+func (s *RuleSummary) SetDiscardedAt(val NilTimestamp) {
+	s.DiscardedAt = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *RuleSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *RuleSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *RuleSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetHasLive sets the value of HasLive.
+func (s *RuleSummary) SetHasLive(val bool) {
+	s.HasLive = val
+}
+
+// SetHasDraft sets the value of HasDraft.
+func (s *RuleSummary) SetHasDraft(val bool) {
+	s.HasDraft = val
+}
 
 // A System Event chosen to fire a Rule. Omitted Channels select all applicable Channels.
 // Ref: #/components/schemas/RuleSystemEventSelection
@@ -73549,7 +73815,7 @@ func NewOrderLeafSegmentConditionNodeSum(v OrderLeaf) SegmentConditionNodeSum {
 // Ref: #/components/schemas/SegmentPage
 type SegmentPage struct {
 	// The items of the page, in the order of the list.
-	Items []SegmentResource `json:"items"`
+	Items []SegmentSummary `json:"items"`
 	// How many items the whole list holds, whatever the page.
 	TotalItems int32 `json:"totalItems"`
 	// How many pages the list holds at this `pageSize`; 0 for an empty list.
@@ -73557,7 +73823,7 @@ type SegmentPage struct {
 }
 
 // GetItems returns the value of Items.
-func (s *SegmentPage) GetItems() []SegmentResource {
+func (s *SegmentPage) GetItems() []SegmentSummary {
 	return s.Items
 }
 
@@ -73572,7 +73838,7 @@ func (s *SegmentPage) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *SegmentPage) SetItems(val []SegmentResource) {
+func (s *SegmentPage) SetItems(val []SegmentSummary) {
 	s.Items = val
 }
 
@@ -73900,6 +74166,110 @@ func (s *SegmentResourceHeaders) SetResponse(val SegmentResource) {
 }
 
 func (*SegmentResourceHeaders) segmentsCreateRes() {}
+
+// A Segment in the list; its get answers the condition.
+// Ref: #/components/schemas/SegmentSummary
+type SegmentSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Segment name.
+	Name string `json:"name"`
+	// When the segment was archived; null while it is kept.
+	ArchivedAt NilTimestamp `json:"archivedAt"`
+	// The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each
+	// save that changes its condition. Separate from `revision`, which every write moves.
+	Version VersionNumber `json:"version"`
+	// Every author of a change to the segment's name or condition since it was made, earliest first (ADR
+	// 0132): a segment is never approved.
+	Authors []Author `json:"authors"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *SegmentSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SegmentSummary) GetName() string {
+	return s.Name
+}
+
+// GetArchivedAt returns the value of ArchivedAt.
+func (s *SegmentSummary) GetArchivedAt() NilTimestamp {
+	return s.ArchivedAt
+}
+
+// GetVersion returns the value of Version.
+func (s *SegmentSummary) GetVersion() VersionNumber {
+	return s.Version
+}
+
+// GetAuthors returns the value of Authors.
+func (s *SegmentSummary) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetRevision returns the value of Revision.
+func (s *SegmentSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *SegmentSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *SegmentSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *SegmentSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SegmentSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetArchivedAt sets the value of ArchivedAt.
+func (s *SegmentSummary) SetArchivedAt(val NilTimestamp) {
+	s.ArchivedAt = val
+}
+
+// SetVersion sets the value of Version.
+func (s *SegmentSummary) SetVersion(val VersionNumber) {
+	s.Version = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *SegmentSummary) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SegmentSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *SegmentSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *SegmentSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
 
 // One armed use of a segment (ADR 0316): the version it pinned stays its audience until the use is
 // disarmed or adopts a newer one.
@@ -84680,7 +85050,7 @@ func (s *TelegramUnsubscribedWebhookEventType) UnmarshalText(data []byte) error 
 // Ref: #/components/schemas/TemplatePage
 type TemplatePage struct {
 	// The items of the page, in the order of the list.
-	Items []TemplateResource `json:"items"`
+	Items []TemplateSummary `json:"items"`
 	// How many items the whole list holds, whatever the page.
 	TotalItems int32 `json:"totalItems"`
 	// How many pages the list holds at this `pageSize`; 0 for an empty list.
@@ -84688,7 +85058,7 @@ type TemplatePage struct {
 }
 
 // GetItems returns the value of Items.
-func (s *TemplatePage) GetItems() []TemplateResource {
+func (s *TemplatePage) GetItems() []TemplateSummary {
 	return s.Items
 }
 
@@ -84703,7 +85073,7 @@ func (s *TemplatePage) GetTotalPages() int32 {
 }
 
 // SetItems sets the value of Items.
-func (s *TemplatePage) SetItems(val []TemplateResource) {
+func (s *TemplatePage) SetItems(val []TemplateSummary) {
 	s.Items = val
 }
 
@@ -85057,6 +85427,122 @@ func (s *TemplateResourceHeaders) SetResponse(val TemplateResource) {
 }
 
 func (*TemplateResourceHeaders) templatesCreateRes() {}
+
+// A Template in the list; its get answers the document.
+// Ref: #/components/schemas/TemplateSummary
+type TemplateSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Template name.
+	Name string `json:"name"`
+	// What the template is for, fixed when it was created.
+	Purpose TemplatePurpose `json:"purpose"`
+	// Default subject line.
+	Subject string `json:"subject"`
+	// The line an inbox shows after the subject; empty for none.
+	PreviewText string `json:"previewText"`
+	// Every author of a change to the template's name or content since it was made, earliest first (ADR
+	// 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that
+	// copy it.
+	Authors []Author `json:"authors"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *TemplateSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *TemplateSummary) GetName() string {
+	return s.Name
+}
+
+// GetPurpose returns the value of Purpose.
+func (s *TemplateSummary) GetPurpose() TemplatePurpose {
+	return s.Purpose
+}
+
+// GetSubject returns the value of Subject.
+func (s *TemplateSummary) GetSubject() string {
+	return s.Subject
+}
+
+// GetPreviewText returns the value of PreviewText.
+func (s *TemplateSummary) GetPreviewText() string {
+	return s.PreviewText
+}
+
+// GetAuthors returns the value of Authors.
+func (s *TemplateSummary) GetAuthors() []Author {
+	return s.Authors
+}
+
+// GetRevision returns the value of Revision.
+func (s *TemplateSummary) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *TemplateSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *TemplateSummary) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *TemplateSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *TemplateSummary) SetName(val string) {
+	s.Name = val
+}
+
+// SetPurpose sets the value of Purpose.
+func (s *TemplateSummary) SetPurpose(val TemplatePurpose) {
+	s.Purpose = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *TemplateSummary) SetSubject(val string) {
+	s.Subject = val
+}
+
+// SetPreviewText sets the value of PreviewText.
+func (s *TemplateSummary) SetPreviewText(val string) {
+	s.PreviewText = val
+}
+
+// SetAuthors sets the value of Authors.
+func (s *TemplateSummary) SetAuthors(val []Author) {
+	s.Authors = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *TemplateSummary) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *TemplateSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *TemplateSummary) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
 
 // TemplatesDeleteNoContent is response for TemplatesDelete operation.
 type TemplatesDeleteNoContent struct {

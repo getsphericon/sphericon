@@ -61,7 +61,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/segments{?archived,page,pageSize}", rawUrl);
     }
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @return a {@link SegmentPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -71,7 +71,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SegmentPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -114,7 +114,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentResource::createFromDiscriminatorValue);
     }
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -122,7 +122,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -168,7 +168,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return new SegmentsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

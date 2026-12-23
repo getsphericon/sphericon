@@ -137,7 +137,7 @@ type Invoker interface {
 	AutomationsGet(ctx context.Context, params AutomationsGetParams, options ...RequestOption) (AutomationsGetRes, error)
 	// AutomationsList invokes Automations_list operation.
 	//
-	// List Automations, a page at a time.
+	// List Automations, a page at a time, each without its versions, which the get answers.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (AutomationsListRes, error)
@@ -884,7 +884,7 @@ type Invoker interface {
 	RulesGet(ctx context.Context, params RulesGetParams, options ...RequestOption) (RulesGetRes, error)
 	// RulesList invokes Rules_list operation.
 	//
-	// List Rules, a page at a time.
+	// List Rules, a page at a time, each without its versions, which the get answers.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (RulesListRes, error)
@@ -1088,7 +1088,7 @@ type Invoker interface {
 	SegmentsGet(ctx context.Context, params SegmentsGetParams, options ...RequestOption) (SegmentsGetRes, error)
 	// SegmentsList invokes Segments_list operation.
 	//
-	// List Segments, a page at a time.
+	// List Segments, a page at a time, each without its condition, which the get answers.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (SegmentsListRes, error)
@@ -1414,7 +1414,7 @@ type Invoker interface {
 	TemplatesGet(ctx context.Context, params TemplatesGetParams, options ...RequestOption) (TemplatesGetRes, error)
 	// TemplatesList invokes Templates_list operation.
 	//
-	// List Templates, a page at a time.
+	// List Templates, a page at a time, each without its document and style, which the get answers.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (TemplatesListRes, error)
@@ -3064,7 +3064,7 @@ func (c *Client) sendAutomationsGet(ctx context.Context, params AutomationsGetPa
 
 // AutomationsList invokes Automations_list operation.
 //
-// List Automations, a page at a time.
+// List Automations, a page at a time, each without its versions, which the get answers.
 //
 // GET /automations
 func (c *Client) AutomationsList(ctx context.Context, params AutomationsListParams, options ...RequestOption) (AutomationsListRes, error) {
@@ -19023,7 +19023,7 @@ func (c *Client) sendRulesGet(ctx context.Context, params RulesGetParams, reques
 
 // RulesList invokes Rules_list operation.
 //
-// List Rules, a page at a time.
+// List Rules, a page at a time, each without its versions, which the get answers.
 //
 // GET /rules
 func (c *Client) RulesList(ctx context.Context, params RulesListParams, options ...RequestOption) (RulesListRes, error) {
@@ -23480,7 +23480,7 @@ func (c *Client) sendSegmentsGet(ctx context.Context, params SegmentsGetParams, 
 
 // SegmentsList invokes Segments_list operation.
 //
-// List Segments, a page at a time.
+// List Segments, a page at a time, each without its condition, which the get answers.
 //
 // GET /segments
 func (c *Client) SegmentsList(ctx context.Context, params SegmentsListParams, options ...RequestOption) (SegmentsListRes, error) {
@@ -31372,7 +31372,7 @@ func (c *Client) sendTemplatesGet(ctx context.Context, params TemplatesGetParams
 
 // TemplatesList invokes Templates_list operation.
 //
-// List Templates, a page at a time.
+// List Templates, a page at a time, each without its document and style, which the get answers.
 //
 // GET /templates
 func (c *Client) TemplatesList(ctx context.Context, params TemplatesListParams, options ...RequestOption) (TemplatesListRes, error) {

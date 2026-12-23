@@ -22,7 +22,7 @@ func listedSegmentIDs(t *testing.T, c *externalapi.Client, archived bool) []exte
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) externalapi.EntityID { return s.ID })
+	return lo.Map(list.Items, func(s externalapi.SegmentSummary, _ int) externalapi.EntityID { return s.ID })
 }
 
 // /api archives, lists and restores a Segment.

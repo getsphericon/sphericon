@@ -55,9 +55,35 @@ model AutomationsListFilter {
   @query archived?: boolean;
 }
 
+/** An Automation in the list; its get answers the definitions */
+@example(automationSummaryExample)
+model AutomationSummary {
+  ...OmitProperties<AutomationResource, "live" | "draft" | "ended">;
+
+  /** Whether it has a published version */
+  hasLive: boolean;
+
+  /** Whether it has unpublished changes */
+  hasDraft: boolean;
+}
+
+const automationSummaryExample: AutomationSummary = #{
+  id: "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+  name: "Welcome",
+  topicId: null,
+  publicName: "Welcome messages",
+  activityState: AutomationActivityState.active,
+  archivedAt: null,
+  revision: 2,
+  createdAt: "2026-03-14T09:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+  hasLive: true,
+  hasDraft: false,
+};
+
 /** A page of the Workspace's Automations, with the exact totals of the list (ADR 0342) */
-@example(#{ items: #[automationExample], totalItems: 1, totalPages: 1 })
-model AutomationPage is NumberedPage<AutomationResource>;
+@example(#{ items: #[automationSummaryExample], totalItems: 1, totalPages: 1 })
+model AutomationPage is NumberedPage<AutomationSummary>;
 
 /**
  * An automation is archived, never deleted (ADR 0100): it has no delete. An archived automation is
@@ -194,3 +220,8 @@ namespace AutomationPathPreviews {
     @body input: PathPreviewInput,
   ): RateLimited<PathPreviewResult> | ApiProblem;
 }
+
+@@doc(
+  Automations.list,
+  "List Automations, a page at a time, each without its versions, which the get answers"
+);

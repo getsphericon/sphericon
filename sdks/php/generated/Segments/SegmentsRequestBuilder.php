@@ -53,7 +53,7 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @param SegmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<SegmentPage|null>
      * @throws Exception
@@ -84,7 +84,7 @@ class SegmentsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Segments, a page at a time
+     * List Segments, a page at a time, each without its condition, which the get answers
      * @param SegmentsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Rules;
 
 /**
- * List Rules, a page at a time
+ * List Rules, a page at a time, each without its versions, which the get answers
 */
 class RulesRequestBuilderGetQueryParameters 
 {

@@ -52,7 +52,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/rules{?page,pageSize}", rawUrl);
     }
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @return a {@link RulePage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RulePage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -105,7 +105,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, RuleResource::createFromDiscriminatorValue);
     }
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -159,7 +159,7 @@ public class RulesRequestBuilder extends BaseRequestBuilder {
         return new RulesRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

@@ -6,7 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .rule_resource import RuleResource
+    from .rule_summary import RuleSummary
 
 @dataclass
 class RulePage(AdditionalDataHolder, BackedModel, Parsable):
@@ -19,7 +19,7 @@ class RulePage(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The items of the page, in the order of the list
-    items: Optional[list[RuleResource]] = None
+    items: Optional[list[RuleSummary]] = None
     # How many items the whole list holds, whatever the page
     total_items: Optional[int] = None
     # How many pages the list holds at this `pageSize`; 0 for an empty list
@@ -41,12 +41,12 @@ class RulePage(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .rule_resource import RuleResource
+        from .rule_summary import RuleSummary
 
-        from .rule_resource import RuleResource
+        from .rule_summary import RuleSummary
 
         fields: dict[str, Callable[[Any], None]] = {
-            "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(RuleResource)),
+            "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(RuleSummary)),
             "totalItems": lambda n : setattr(self, 'total_items', n.get_int_value()),
             "totalPages": lambda n : setattr(self, 'total_pages', n.get_int_value()),
         }

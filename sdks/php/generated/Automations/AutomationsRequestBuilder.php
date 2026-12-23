@@ -45,7 +45,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationPage|null>
      * @throws Exception
@@ -76,7 +76,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Automations, a page at a time
+     * List Automations, a page at a time, each without its versions, which the get answers
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

@@ -652,16 +652,12 @@ func (c *ConverterImpl) AutomationHttpHeaderToResource(source automations.Header
 	externalapiAutomationHTTPHeader.Value = blank()
 	return externalapiAutomationHTTPHeader
 }
-func (c *ConverterImpl) AutomationPage(source pagination.Page[*ent.Automation]) (*external.AutomationPage, error) {
+func (c *ConverterImpl) AutomationPage(source pagination.Page[*ent.Automation]) *external.AutomationPage {
 	var externalapiAutomationPage external.AutomationPage
-	externalapiAutomationResourceList, err := c.AutomationsToResources(source.Items)
-	if err != nil {
-		return nil, err
-	}
-	externalapiAutomationPage.Items = externalapiAutomationResourceList
+	externalapiAutomationPage.Items = c.AutomationsToSummaries(source.Items)
 	externalapiAutomationPage.TotalItems = count(source.TotalItems)
 	externalapiAutomationPage.TotalPages = count(source.TotalPages)
-	return &externalapiAutomationPage, nil
+	return &externalapiAutomationPage
 }
 func (c *ConverterImpl) AutomationPathToResource(source automations.PathView) (external.AutomationPath, error) {
 	var externalapiAutomationPath external.AutomationPath
@@ -874,6 +870,23 @@ func (c *ConverterImpl) AutomationToResource(source *ent.Automation) (external.A
 	}
 	return externalapiAutomationResource, nil
 }
+func (c *ConverterImpl) AutomationToSummary(source *ent.Automation) external.AutomationSummary {
+	var externalapiAutomationSummary external.AutomationSummary
+	if source != nil {
+		externalapiAutomationSummary.ID = EntityID((*source).ID)
+		externalapiAutomationSummary.Name = (*source).Name
+		externalapiAutomationSummary.TopicID = nilEntityID((*source).TopicID)
+		externalapiAutomationSummary.PublicName = automationPublicName((*source).PublicName)
+		externalapiAutomationSummary.ActivityState = c.AutomationActivityStateToResource((*source).ActivityState)
+		externalapiAutomationSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiAutomationSummary.Revision = revision((*source).Revision)
+		externalapiAutomationSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiAutomationSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiAutomationSummary.HasLive = hasAutomationVersion((*source).LiveVersion())
+		externalapiAutomationSummary.HasDraft = hasAutomationVersion((*source).DraftVersion())
+	}
+	return externalapiAutomationSummary
+}
 func (c *ConverterImpl) AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) external.AutomationVersionStepFigures {
 	var externalapiAutomationVersionStepFigures external.AutomationVersionStepFigures
 	externalapiAutomationVersionStepFigures.Version = count(source.Version)
@@ -948,17 +961,13 @@ func (c *ConverterImpl) AutomationWarningSetting(source automations.WarningSetti
 	}
 	return externalapiAutomationWarningSetting
 }
-func (c *ConverterImpl) AutomationsToResources(source []*ent.Automation) ([]external.AutomationResource, error) {
-	var externalapiAutomationResourceList []external.AutomationResource
-	externalapiAutomationResourceList = make([]external.AutomationResource, len(source))
+func (c *ConverterImpl) AutomationsToSummaries(source []*ent.Automation) []external.AutomationSummary {
+	var externalapiAutomationSummaryList []external.AutomationSummary
+	externalapiAutomationSummaryList = make([]external.AutomationSummary, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiAutomationResource, err := c.AutomationToResource(source[i])
-		if err != nil {
-			return nil, err
-		}
-		externalapiAutomationResourceList[i] = externalapiAutomationResource
+		externalapiAutomationSummaryList[i] = c.AutomationToSummary(source[i])
 	}
-	return externalapiAutomationResourceList, nil
+	return externalapiAutomationSummaryList
 }
 func (c *ConverterImpl) BodyDroppedToResource(source automationstep.BodyDropped) external.HTTPBodyDropped {
 	var externalapiHTTPBodyDropped external.HTTPBodyDropped
@@ -2437,13 +2446,28 @@ func (c *ConverterImpl) EmailTemplateToResource(source *ent.EmailTemplate) exter
 	}
 	return externalapiTemplateResource
 }
-func (c *ConverterImpl) EmailTemplatesToResources(source []*ent.EmailTemplate) []external.TemplateResource {
-	var externalapiTemplateResourceList []external.TemplateResource
-	externalapiTemplateResourceList = make([]external.TemplateResource, len(source))
-	for i := 0; i < len(source); i++ {
-		externalapiTemplateResourceList[i] = c.EmailTemplateToResource(source[i])
+func (c *ConverterImpl) EmailTemplateToSummary(source *ent.EmailTemplate) external.TemplateSummary {
+	var externalapiTemplateSummary external.TemplateSummary
+	if source != nil {
+		externalapiTemplateSummary.ID = EntityID((*source).ID)
+		externalapiTemplateSummary.Name = (*source).Name
+		externalapiTemplateSummary.Purpose = c.TemplatePurposeToResource((*source).Purpose)
+		externalapiTemplateSummary.Subject = (*source).Subject
+		externalapiTemplateSummary.PreviewText = (*source).PreviewText
+		externalapiTemplateSummary.Authors = templateAuthors(c, (*source).Edges.Authors)
+		externalapiTemplateSummary.Revision = revision((*source).Revision)
+		externalapiTemplateSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiTemplateSummary.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
-	return externalapiTemplateResourceList
+	return externalapiTemplateSummary
+}
+func (c *ConverterImpl) EmailTemplatesToSummaries(source []*ent.EmailTemplate) []external.TemplateSummary {
+	var externalapiTemplateSummaryList []external.TemplateSummary
+	externalapiTemplateSummaryList = make([]external.TemplateSummary, len(source))
+	for i := 0; i < len(source); i++ {
+		externalapiTemplateSummaryList[i] = c.EmailTemplateToSummary(source[i])
+	}
+	return externalapiTemplateSummaryList
 }
 func (c *ConverterImpl) EmailTestSendResultToResource(source outboundmessages.Result) external.TestSendEmailBroadcastResult {
 	var externalapiTestSendEmailBroadcastResult external.TestSendEmailBroadcastResult
@@ -3884,16 +3908,12 @@ func (c *ConverterImpl) RuleFiringsToResources(source []*ent.RuleFiring) []exter
 	}
 	return externalapiRuleFiringResourceList
 }
-func (c *ConverterImpl) RulePage(source pagination.Page[*ent.Rule]) (*external.RulePage, error) {
+func (c *ConverterImpl) RulePage(source pagination.Page[*ent.Rule]) *external.RulePage {
 	var externalapiRulePage external.RulePage
-	externalapiRuleResourceList, err := c.RulesToResources(source.Items)
-	if err != nil {
-		return nil, err
-	}
-	externalapiRulePage.Items = externalapiRuleResourceList
+	externalapiRulePage.Items = c.RulesToSummaries(source.Items)
 	externalapiRulePage.TotalItems = count(source.TotalItems)
 	externalapiRulePage.TotalPages = count(source.TotalPages)
-	return &externalapiRulePage, nil
+	return &externalapiRulePage
 }
 func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource, error) {
 	var externalapiRuleResource external.RuleResource
@@ -3919,6 +3939,22 @@ func (c *ConverterImpl) RuleToResource(source *ent.Rule) (external.RuleResource,
 	}
 	return externalapiRuleResource, nil
 }
+func (c *ConverterImpl) RuleToSummary(source *ent.Rule) external.RuleSummary {
+	var externalapiRuleSummary external.RuleSummary
+	if source != nil {
+		externalapiRuleSummary.ID = EntityID((*source).ID)
+		externalapiRuleSummary.Name = (*source).Name
+		externalapiRuleSummary.ActivityState = c.RuleActivityStateToResource((*source).ActivityState)
+		externalapiRuleSummary.ActivatedAt = nilTimestamp((*source).ActivatedAt)
+		externalapiRuleSummary.DiscardedAt = nilTimestamp((*source).DiscardedAt)
+		externalapiRuleSummary.Revision = revision((*source).Revision)
+		externalapiRuleSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiRuleSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiRuleSummary.HasLive = hasRuleVersion((*source).LiveVersion())
+		externalapiRuleSummary.HasDraft = hasRuleVersion((*source).DraftVersion())
+	}
+	return externalapiRuleSummary
+}
 func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (external.RuleVersion, error) {
 	var externalapiRuleVersion external.RuleVersion
 	if source != nil {
@@ -3937,17 +3973,13 @@ func (c *ConverterImpl) RuleVersionToResource(source *ent.RuleVersion) (external
 	}
 	return externalapiRuleVersion, nil
 }
-func (c *ConverterImpl) RulesToResources(source []*ent.Rule) ([]external.RuleResource, error) {
-	var externalapiRuleResourceList []external.RuleResource
-	externalapiRuleResourceList = make([]external.RuleResource, len(source))
+func (c *ConverterImpl) RulesToSummaries(source []*ent.Rule) []external.RuleSummary {
+	var externalapiRuleSummaryList []external.RuleSummary
+	externalapiRuleSummaryList = make([]external.RuleSummary, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiRuleResource, err := c.RuleToResource(source[i])
-		if err != nil {
-			return nil, err
-		}
-		externalapiRuleResourceList[i] = externalapiRuleResource
+		externalapiRuleSummaryList[i] = c.RuleToSummary(source[i])
 	}
-	return externalapiRuleResourceList, nil
+	return externalapiRuleSummaryList
 }
 func (c *ConverterImpl) SegmentCreated(source *ent.Segment) (external.SegmentResourceHeaders, error) {
 	var externalapiSegmentResourceHeaders external.SegmentResourceHeaders
@@ -3974,16 +4006,12 @@ func (c *ConverterImpl) SegmentETagged(source *ent.Segment) (external.SegmentsGe
 	}
 	return externalapiSegmentsGetOKHeaders, nil
 }
-func (c *ConverterImpl) SegmentPage(source pagination.Page[*ent.Segment]) (*external.SegmentPage, error) {
+func (c *ConverterImpl) SegmentPage(source pagination.Page[*ent.Segment]) *external.SegmentPage {
 	var externalapiSegmentPage external.SegmentPage
-	externalapiSegmentResourceList, err := c.SegmentsToResources(source.Items)
-	if err != nil {
-		return nil, err
-	}
-	externalapiSegmentPage.Items = externalapiSegmentResourceList
+	externalapiSegmentPage.Items = c.SegmentsToSummaries(source.Items)
 	externalapiSegmentPage.TotalItems = count(source.TotalItems)
 	externalapiSegmentPage.TotalPages = count(source.TotalPages)
-	return &externalapiSegmentPage, nil
+	return &externalapiSegmentPage
 }
 func (c *ConverterImpl) SegmentPreviewToResource(source segments.Counts) external.PreviewSegmentResult {
 	var externalapiPreviewSegmentResult external.PreviewSegmentResult
@@ -4018,6 +4046,20 @@ func (c *ConverterImpl) SegmentToResource(source *ent.Segment) (external.Segment
 		externalapiSegmentResource.UpdatedAt = timestamp((*source).UpdatedAt)
 	}
 	return externalapiSegmentResource, nil
+}
+func (c *ConverterImpl) SegmentToSummary(source *ent.Segment) external.SegmentSummary {
+	var externalapiSegmentSummary external.SegmentSummary
+	if source != nil {
+		externalapiSegmentSummary.ID = EntityID((*source).ID)
+		externalapiSegmentSummary.Name = (*source).Name
+		externalapiSegmentSummary.ArchivedAt = nilTimestamp((*source).ArchivedAt)
+		externalapiSegmentSummary.Version = versionNumber((*source).Version)
+		externalapiSegmentSummary.Authors = segmentAuthors(c, (*source).Edges.Authors)
+		externalapiSegmentSummary.Revision = revision((*source).Revision)
+		externalapiSegmentSummary.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiSegmentSummary.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiSegmentSummary
 }
 func (c *ConverterImpl) SegmentUseListPage(source pagination.Page[segmentuses.Use]) *external.SegmentUseList {
 	var externalapiSegmentUseList external.SegmentUseList
@@ -4069,17 +4111,13 @@ func (c *ConverterImpl) SegmentVersionToResource(source *ent.SegmentVersion) (ex
 	}
 	return externalapiSegmentVersionResource, nil
 }
-func (c *ConverterImpl) SegmentsToResources(source []*ent.Segment) ([]external.SegmentResource, error) {
-	var externalapiSegmentResourceList []external.SegmentResource
-	externalapiSegmentResourceList = make([]external.SegmentResource, len(source))
+func (c *ConverterImpl) SegmentsToSummaries(source []*ent.Segment) []external.SegmentSummary {
+	var externalapiSegmentSummaryList []external.SegmentSummary
+	externalapiSegmentSummaryList = make([]external.SegmentSummary, len(source))
 	for i := 0; i < len(source); i++ {
-		externalapiSegmentResource, err := c.SegmentToResource(source[i])
-		if err != nil {
-			return nil, err
-		}
-		externalapiSegmentResourceList[i] = externalapiSegmentResource
+		externalapiSegmentSummaryList[i] = c.SegmentToSummary(source[i])
 	}
-	return externalapiSegmentResourceList, nil
+	return externalapiSegmentSummaryList
 }
 func (c *ConverterImpl) SendCapToResource(source providerlimit.SendCapStatus) external.SendCap {
 	var externalapiSendCap external.SendCap
@@ -5006,7 +5044,7 @@ func (c *ConverterImpl) TemplateETagged(source *ent.EmailTemplate) external.Temp
 }
 func (c *ConverterImpl) TemplatePage(source pagination.Page[*ent.EmailTemplate]) *external.TemplatePage {
 	var externalapiTemplatePage external.TemplatePage
-	externalapiTemplatePage.Items = c.EmailTemplatesToResources(source.Items)
+	externalapiTemplatePage.Items = c.EmailTemplatesToSummaries(source.Items)
 	externalapiTemplatePage.TotalItems = count(source.TotalItems)
 	externalapiTemplatePage.TotalPages = count(source.TotalPages)
 	return &externalapiTemplatePage

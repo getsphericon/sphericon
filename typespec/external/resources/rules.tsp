@@ -44,9 +44,21 @@ model RuleResource {
   updatedAt: Timestamp;
 }
 
+/** A Rule in the list; its get answers the definitions */
+@example(ruleSummaryExample)
+model RuleSummary {
+  ...OmitProperties<RuleResource, "live" | "draft">;
+
+  /** Whether it has a published version */
+  hasLive: boolean;
+
+  /** Whether it has unpublished changes */
+  hasDraft: boolean;
+}
+
 /** A page of the Workspace's Rules, with the exact totals of the list (ADR 0342) */
-@example(#{ items: #[ruleExample], totalItems: 1, totalPages: 1 })
-model RulePage is NumberedPage<RuleResource>;
+@example(#{ items: #[ruleSummaryExample], totalItems: 1, totalPages: 1 })
+model RulePage is NumberedPage<RuleSummary>;
 
 @tag("Rules")
 interface Rules
@@ -147,6 +159,19 @@ const ruleExample: RuleResource = #{
   updatedAt: "2026-03-14T09:30:00Z",
 };
 
+const ruleSummaryExample: RuleSummary = #{
+  id: "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
+  name: "Tag buyers",
+  activityState: RuleActivityState.active,
+  activatedAt: "2026-03-14T09:30:00Z",
+  discardedAt: null,
+  revision: 2,
+  createdAt: "2026-03-14T09:00:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+  hasLive: true,
+  hasDraft: false,
+};
+
 /** A Firing of that Rule */
 const ruleFiringExample: RuleFiringResource = #{
   id: "fir_01HZXB5E6F7G8H9J0K1M2N3P4Q",
@@ -160,3 +185,8 @@ const ruleFiringExample: RuleFiringResource = #{
   completedAt: "2026-03-14T09:31:00Z",
   createdAt: "2026-03-14T09:31:00Z",
 };
+
+@@doc(
+  Rules.list,
+  "List Rules, a page at a time, each without its versions, which the get answers"
+);

@@ -45,7 +45,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<RulePage|null>
      * @throws Exception
@@ -76,7 +76,7 @@ class RulesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Rules, a page at a time
+     * List Rules, a page at a time, each without its versions, which the get answers
      * @param RulesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

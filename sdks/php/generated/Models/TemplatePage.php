@@ -66,7 +66,7 @@ class TemplatePage implements AdditionalDataHolder, BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
-            'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([TemplateResource::class, 'createFromDiscriminatorValue'])),
+            'items' => fn(ParseNode $n) => $o->setItems($n->getCollectionOfObjectValues([TemplateSummary::class, 'createFromDiscriminatorValue'])),
             'totalItems' => fn(ParseNode $n) => $o->setTotalItems($n->getIntegerValue()),
             'totalPages' => fn(ParseNode $n) => $o->setTotalPages($n->getIntegerValue()),
         ];
@@ -74,13 +74,13 @@ class TemplatePage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Gets the items property value. The items of the page, in the order of the list
-     * @return array<TemplateResource>|null
+     * @return array<TemplateSummary>|null
     */
     public function getItems(): ?array {
         $val = $this->getBackingStore()->get('items');
         if (is_array($val) || is_null($val)) {
-            TypeUtils::validateCollectionValues($val, TemplateResource::class);
-            /** @var array<TemplateResource>|null $val */
+            TypeUtils::validateCollectionValues($val, TemplateSummary::class);
+            /** @var array<TemplateSummary>|null $val */
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'items'");
@@ -139,7 +139,7 @@ class TemplatePage implements AdditionalDataHolder, BackedModel, Parsable
 
     /**
      * Sets the items property value. The items of the page, in the order of the list
-     * @param array<TemplateResource>|null $value Value to set for the items property.
+     * @param array<TemplateSummary>|null $value Value to set for the items property.
     */
     public function setItems(?array $value): void {
         $this->getBackingStore()->set('items', $value);

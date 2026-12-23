@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Templates
         {
         }
         /// <summary>
-        /// List Templates, a page at a time
+        /// List Templates, a page at a time, each without its document and style, which the get answers
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TemplatePage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Templates
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TemplateResource>(requestInfo, global::Sphericon.Generated.Models.TemplateResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List Templates, a page at a time
+        /// List Templates, a page at a time, each without its document and style, which the get answers
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Templates
             return new global::Sphericon.Generated.Templates.TemplatesRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List Templates, a page at a time
+        /// List Templates, a page at a time, each without its document and style, which the get answers
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class TemplatesRequestBuilderGetQueryParameters 
