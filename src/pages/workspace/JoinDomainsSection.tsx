@@ -1,5 +1,4 @@
 import {
-  Badge,
   Box,
   Button,
   Card,
@@ -23,6 +22,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -72,13 +72,9 @@ function JoinDomainRow({
       <Group gap="sm">
         <Text fw={600}>{domain.domain}</Text>
         {proof.verified ? (
-          <Badge color="teal" variant="light">
-            {t(($) => $.joinDomains.verified)}
-          </Badge>
+          <StatusIndicator type="success">{t(($) => $.joinDomains.verified)}</StatusIndicator>
         ) : (
-          <Badge color="yellow" variant="light">
-            {t(($) => $.joinDomains.pending)}
-          </Badge>
+          <StatusIndicator type="pending">{t(($) => $.joinDomains.pending)}</StatusIndicator>
         )}
         {proof.verifiedAt ? (
           <Text size="sm" c="dimmed">

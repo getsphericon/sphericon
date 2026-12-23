@@ -1,26 +1,24 @@
 import { useTranslation } from 'react-i18next'
 
-import { DetailsBadge } from '../../components/DetailsBadge.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import type {
   SiteAutomationResource,
   SiteAutomationState as AutomationState,
 } from '../../generated/site-orval/models.ts'
 
-const STATE_COLORS: Record<AutomationState, string> = {
-  draft: 'gray',
-  active: 'teal',
-  inactive: 'orange',
+const STATE_TYPES: Record<AutomationState, StatusType> = {
+  draft: 'notStarted',
+  active: 'success',
+  inactive: 'stopped',
 }
-
-// Yellow, the color of Needs attention, which lists the same fact; orange is Inactive's.
-const HOLD_COLOR = 'yellow'
 
 // The one status of an Automation (docs/standards/ui.md, "Status and its details"): Draft until it
 // is first published, then Active or Inactive, and Can't send in place of Active while a send would
 // be held (ADR 0209), with the reason in its details. Unpublished changes above the live version are not
-// a status of their own: the automation still runs its live version, so they open as the badge's
+// a status of their own: the automation still runs its live version, so they open as its
 // details where `withDraftDetails` asks for them (the list; the detail page has its own controls).
-export function AutomationStateBadge({
+export function AutomationStatus({
   automation,
   withDraftDetails = false,
 }: {
@@ -37,12 +35,8 @@ export function AutomationStateBadge({
     ...(withDraftDetails && pending ? [t(($) => $.automations.pendingDetails)] : []),
   ]
   return (
-    <DetailsBadge
-      variant="light"
-      color={hold === null ? STATE_COLORS[state] : HOLD_COLOR}
-      details={details}
-    >
+    <StatusIndicator type={hold === null ? STATE_TYPES[state] : 'warning'} details={details}>
       {hold === null ? t(($) => $.automations.state[state]) : t(($) => $.automations.cannotSend)}
-    </DetailsBadge>
+    </StatusIndicator>
   )
 }

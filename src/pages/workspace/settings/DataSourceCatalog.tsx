@@ -7,6 +7,7 @@ import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
@@ -163,9 +164,9 @@ function ProviderSources({ workspaceId }: { workspaceId: string }) {
             }
             badge={
               kind !== 'guide' && connectedProviders.has(entry.providerId) ? (
-                <Badge color="teal" variant="light">
+                <StatusIndicator type="success">
                   {t(($) => $.settings.dataSources.connected)}
-                </Badge>
+                </StatusIndicator>
               ) : undefined
             }
           />

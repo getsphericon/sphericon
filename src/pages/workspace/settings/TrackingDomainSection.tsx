@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Card, DataList, Group, Modal, Stack, Text } from '@mantine/core'
+import { Box, Button, Card, DataList, Group, Modal, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
@@ -8,6 +8,8 @@ import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../../components/StatusIndicator.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
@@ -31,10 +33,10 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
-const stateColor: Record<TrackingDomainServingState, string> = {
-  pending: 'gray',
-  dns_verified: 'yellow',
-  serving: 'teal',
+const STATE_TYPES: Record<TrackingDomainServingState, StatusType> = {
+  pending: 'pending',
+  dns_verified: 'inProgress',
+  serving: 'success',
 }
 
 // TrackingState shows where a host's verification stands and, when something holds it back, why.
@@ -48,9 +50,9 @@ function TrackingState({ domain }: { domain: TrackingDomainResource }) {
   return (
     <Group gap="sm">
       <Text fw={600}>{domain.host}</Text>
-      <Badge color={stateColor[domain.servingState]} variant="light">
+      <StatusIndicator type={STATE_TYPES[domain.servingState]}>
         {labels[domain.servingState]}
-      </Badge>
+      </StatusIndicator>
     </Group>
   )
 }

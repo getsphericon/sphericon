@@ -85,7 +85,7 @@ export function OnsiteFormsListPage() {
           {
             accessorKey: 'activityState',
             header: t(($) => $.onsiteForms.status),
-            cell: ({ row: { original: form } }) => <FormStatus form={form} />,
+            cell: ({ row: { original: form } }) => <FormStatus form={form} withDraftDetails />,
           },
           {
             accessorKey: 'views',

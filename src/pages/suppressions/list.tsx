@@ -12,6 +12,7 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -198,9 +199,9 @@ export function SuppressionsListPage() {
             cell: ({ row: { original: record } }) => {
               if (record.liftedAt) {
                 return (
-                  <Badge variant="light" color="gray">
+                  <StatusIndicator type="stopped">
                     {t(($) => $.suppressions.liftedBadge)}
-                  </Badge>
+                  </StatusIndicator>
                 )
               }
               if (!canManage) {

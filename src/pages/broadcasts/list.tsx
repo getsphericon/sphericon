@@ -11,8 +11,8 @@ import {
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { BroadcastHoldBadge } from '../../components/BroadcastHoldBadge.tsx'
-import { BroadcastSendStateBadge } from '../../components/BroadcastSendStateBadge.tsx'
+import { BroadcastHoldStatus } from '../../components/BroadcastHoldStatus.tsx'
+import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
 import {
   BroadcastClickRate,
   BroadcastRecipients,
@@ -151,8 +151,8 @@ export function BroadcastsListPage() {
             filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => (
               <Group gap="xs">
-                <BroadcastSendStateBadge sendState={record.sendState} />
-                {record.holdReason && <BroadcastHoldBadge />}
+                <BroadcastStatus sendState={record.sendState} />
+                {record.holdReason && <BroadcastHoldStatus />}
                 {record.sendState === 'cancelled' && (
                   <Text size="sm" c="dimmed">
                     {t(($) => $.broadcasts.cancel.unsent, { count: record.stats.cancelledCount })}

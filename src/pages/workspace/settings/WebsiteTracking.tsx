@@ -1,6 +1,5 @@
 import {
   Anchor,
-  Badge,
   Box,
   Code,
   Group,
@@ -19,6 +18,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteWorkspacesGetTrackerConsentSuspenseQueryOptions,
@@ -48,7 +48,7 @@ function WebsiteActivity({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Group gap="sm">
-      <Badge color="teal">{t(($) => $.settings.installStatusReceived)}</Badge>
+      <StatusIndicator type="success">{t(($) => $.settings.installStatusReceived)}</StatusIndicator>
       <Text size="sm">
         {t(($) => $.settings.dataSources.lastActivity)}{' '}
         <RelativeTime value={lastEvent.receivedAt} />

@@ -24,6 +24,7 @@ import type {
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { senderUseSchema } from '../../../components/sending-setup/providerSetup.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { schemaDefaults } from '../../../forms/schemaForm.ts'
 import { IntegrationChannel as zIntegrationChannel } from '../../../generated/site-orval/forms.ts'
 import type {
@@ -319,34 +320,32 @@ function AccountStatus({ account }: { account: ProviderAccount }) {
   const { t } = useTranslation()
   const { hold } = account.connection.standing
   // A Connection holds its senders for two causes only (ADR 0327): the provider stopped the account
-  // or refused its credentials; the badge names which.
+  // or refused its credentials; the status names which.
   if (hold !== null) {
     return (
-      <Badge variant="light" color="red">
+      <StatusIndicator type="error">
         {hold === 'provider_stopped'
           ? t(($) => $.settings.sendingProviders.account.accessStopped)
           : t(($) => $.settings.sendingProviders.account.accessRefused)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   if (account.connection.paused) {
     return (
-      <Badge variant="light" color="yellow">
-        {t(($) => $.settings.connections.paused)}
-      </Badge>
+      <StatusIndicator type="stopped">{t(($) => $.settings.connections.paused)}</StatusIndicator>
     )
   }
   if (account.attention) {
     return (
-      <Badge variant="light" color="orange">
+      <StatusIndicator type="warning">
         {t(($) => $.settings.sendingProviders.status.needsAttention)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   return (
-    <Badge variant="light" color="green">
+    <StatusIndicator type="success">
       {t(($) => $.settings.sendingProviders.status.ok)}
-    </Badge>
+    </StatusIndicator>
   )
 }
 

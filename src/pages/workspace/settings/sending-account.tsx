@@ -3,7 +3,6 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
-import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useResourceKind } from '../../../components/resourceKind.tsx'
@@ -13,6 +12,8 @@ import {
 } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { SenderSetupSections } from '../../../components/sending-setup/SenderSetupSections.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../../components/StatusIndicator.tsx'
 import { StatusLine } from '../../../components/StatusLine.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import {
@@ -53,62 +54,64 @@ function AccountStatus({
   const { state, checking } = access
   if (paused) {
     return (
-      <DetailsBadge
-        variant="light"
-        color="yellow"
+      <StatusIndicator
+        type="stopped"
         details={[t(($) => $.settings.sendingProviders.account.pausedDetails)]}
       >
         {t(($) => $.settings.connections.paused)}
-      </DetailsBadge>
+      </StatusIndicator>
     )
   }
   if (checking && access.report === undefined) {
     return (
-      <DetailsBadge variant="light" color="gray">
+      <StatusIndicator type="inProgress">
         {t(($) => $.settings.sendingProviders.account.checking)}
-      </DetailsBadge>
+      </StatusIndicator>
     )
   }
-  const statuses = {
+  const statuses: Record<
+    AccountAccess['state'],
+    { type: StatusType; label: string; details: string | undefined }
+  > = {
     // The server decides what needs attention (ADR 0305): a working access is green only without it.
     working: needsAttention
       ? {
-          color: 'yellow',
+          type: 'warning',
           label: t(($) => $.settings.sendingProviders.account.needsAttention),
           details: t(($) => $.settings.sendingProviders.account.needsAttentionDetails),
         }
       : {
-          color: 'green',
+          type: 'success',
           label: t(($) => $.settings.sendingProviders.account.accessWorks),
           details: undefined,
         },
     refused: {
-      color: 'red',
+      type: 'error',
       label: t(($) => $.settings.sendingProviders.account.accessRefused),
       details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
     },
     unconfirmed: {
-      color: 'yellow',
+      type: 'warning',
       label: t(($) => $.settings.sendingProviders.account.accessUnconfirmed),
       details: t(($) => $.settings.sendingProviders.account.accessUnconfirmedHint),
     },
     unchecked: refused
       ? {
-          color: 'red',
+          type: 'error',
           label: t(($) => $.settings.sendingProviders.authorizationRefused),
           details: t(($) => $.settings.sendingProviders.account.accessRefusedStored),
         }
       : {
-          color: 'gray',
+          type: 'info',
           label: t(($) => $.settings.sendingProviders.authorizationConfigured),
           details: t(($) => $.settings.sendingProviders.account.accessConfigured),
         },
   }
   const status = statuses[state]
   return (
-    <DetailsBadge variant="light" color={status.color} details={[status.details]}>
+    <StatusIndicator type={status.type} details={[status.details]}>
       {status.label}
-    </DetailsBadge>
+    </StatusIndicator>
   )
 }
 

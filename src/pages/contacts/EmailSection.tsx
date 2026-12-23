@@ -4,11 +4,12 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import type {
   ChannelConsent,
   ChannelState,
@@ -22,7 +23,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
-import { channelConsent, channelStateColors } from './channelConsent.ts'
+import { channelConsent } from './channelConsent.ts'
 import { ConfirmationTable } from './ConfirmationTable.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
@@ -136,6 +137,14 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
   )
 }
 
+const CHANNEL_STATE_TYPES: Record<ChannelState, StatusType> = {
+  none: 'notStarted',
+  may_receive: 'success',
+  needs_confirmation: 'pending',
+  opted_out: 'error',
+  suppressed: 'error',
+}
+
 // EmailState is the address's one status, and in its popover why it holds.
 function EmailState({ email }: { email: ChannelConsent }) {
   const { t } = useTranslation()
@@ -166,13 +175,9 @@ function EmailState({ email }: { email: ChannelConsent }) {
   }
   return (
     <Group>
-      <DetailsBadge
-        variant="light"
-        color={channelStateColors[email.state]}
-        details={details[email.state]}
-      >
+      <StatusIndicator type={CHANNEL_STATE_TYPES[email.state]} details={details[email.state]}>
         {t(($) => $.channelStates[email.state])}
-      </DetailsBadge>
+      </StatusIndicator>
     </Group>
   )
 }

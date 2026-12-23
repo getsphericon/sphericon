@@ -15,6 +15,7 @@ import { providerGroups } from '../../../components/sending-setup/providerGroups
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsListSuspenseQueryOptions,
@@ -209,32 +210,30 @@ function GroupStatus({ group }: { group: ProviderGroup }) {
   const { t } = useTranslation()
   if (group.builtIn) {
     return group.senders.length > 0 ? (
-      <Badge variant="light" color="green">
+      <StatusIndicator type="success">
         {t(($) => $.settings.sendingProviders.status.on)}
-      </Badge>
+      </StatusIndicator>
     ) : (
-      <Badge variant="light" color="gray">
+      <StatusIndicator type="stopped">
         {t(($) => $.settings.sendingProviders.status.off)}
-      </Badge>
+      </StatusIndicator>
     )
   }
   if (group.accounts.length > 0 && group.paused === group.accounts.length) {
     return (
-      <Badge variant="light" color="yellow">
-        {t(($) => $.settings.connections.paused)}
-      </Badge>
+      <StatusIndicator type="stopped">{t(($) => $.settings.connections.paused)}</StatusIndicator>
     )
   }
   if (group.attention > 0) {
     return (
-      <Badge variant="light" color="orange" w="max-content">
+      <StatusIndicator type="warning">
         {t(($) => $.settings.sendingProviders.status.attention, { count: group.attention })}
-      </Badge>
+      </StatusIndicator>
     )
   }
   return (
-    <Badge variant="light" color="green">
+    <StatusIndicator type="success">
       {t(($) => $.settings.sendingProviders.status.ok)}
-    </Badge>
+    </StatusIndicator>
   )
 }

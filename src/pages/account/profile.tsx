@@ -1,4 +1,4 @@
-import { Badge, Button, Divider, Group, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Divider, Group, Stack, Text, TextInput } from '@mantine/core'
 import { modals } from '@mantine/modals'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -80,11 +81,11 @@ function ProfileForm({ user }: { user: SiteUserResource }) {
           disabled
           rightSectionWidth={110}
           rightSection={
-            <Badge color={user.emailVerified ? 'teal' : 'gray'} variant="light">
+            <StatusIndicator type={user.emailVerified ? 'success' : 'pending'}>
               {user.emailVerified
                 ? t(($) => $.profile.verifiedBadge)
                 : t(($) => $.profile.unverifiedBadge)}
-            </Badge>
+            </StatusIndicator>
           }
         />
         <form.AppField name="timezone">

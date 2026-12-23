@@ -20,6 +20,8 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import { refusedBy, submitRefusals } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -107,7 +109,7 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   return (
     <Stack flex={1}>
       <Group>
-        <ProgressStateBadge progressState={imp.progressState} />
+        <ProgressStatus progressState={imp.progressState} />
       </Group>
       <Text c="dimmed">
         {t(($) => $.contactImports.fileFacts, { rows: imp.rows, columns: imp.header.length })}
@@ -126,7 +128,16 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   )
 }
 
-function ProgressStateBadge({ progressState }: { progressState: ContactImportProgressState }) {
+const PROGRESS_TYPES: Record<ContactImportProgressState, StatusType> = {
+  uploaded: 'notStarted',
+  ready: 'pending',
+  running: 'inProgress',
+  cancelled: 'stopped',
+  failed: 'error',
+  done: 'success',
+}
+
+function ProgressStatus({ progressState }: { progressState: ContactImportProgressState }) {
   const { t } = useTranslation()
   const labels: Record<ContactImportProgressState, string> = {
     uploaded: t(($) => $.contactImports.states.uploaded),
@@ -136,7 +147,9 @@ function ProgressStateBadge({ progressState }: { progressState: ContactImportPro
     failed: t(($) => $.contactImports.states.failed),
     done: t(($) => $.contactImports.states.done),
   }
-  return <Badge variant="light">{labels[progressState]}</Badge>
+  return (
+    <StatusIndicator type={PROGRESS_TYPES[progressState]}>{labels[progressState]}</StatusIndicator>
+  )
 }
 
 // The labels of what a column writes: the alias keys and core attributes by name.

@@ -1,4 +1,4 @@
-import { Anchor, Badge, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
+import { Anchor, Button, Code, Group, Modal, Stack, Tabs, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,8 @@ import { docsLink } from '../../utils/docs.ts'
 import { HighlightedCode } from '../HighlightedCode.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
+import { StatusIndicator } from '../StatusIndicator.tsx'
+import type { StatusType } from '../StatusIndicator.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
 
 // ReadOnlyValue is a value to copy, in HighlightedCode: selectable, with its copy button
@@ -92,22 +94,22 @@ function BulkReady({ record }: { record: SendingDomainResource }) {
     return null
   }
   return record.dmarcFoundAt ? (
-    <Badge color="teal" variant="light" size="sm">
+    <StatusIndicator type="success">
       {t(($) => $.settings.sendingDomains.bulkReady)}
-    </Badge>
+    </StatusIndicator>
   ) : (
-    <Badge color="yellow" variant="light" size="sm">
+    <StatusIndicator type="warning">
       {t(($) => $.settings.sendingDomains.notBulkReady)}
-    </Badge>
+    </StatusIndicator>
   )
 }
 
-// Colors distinguish the Provider's custom MAIL FROM status.
-const mailFromStatusColor: Record<MailFromStatus, string> = {
-  pending: 'gray',
-  success: 'teal',
-  failed: 'red',
-  temporary_failure: 'yellow',
+// The Provider's custom MAIL FROM status as a status of ours.
+const MAIL_FROM_TYPES: Record<MailFromStatus, StatusType> = {
+  pending: 'pending',
+  success: 'success',
+  failed: 'error',
+  temporary_failure: 'warning',
 }
 
 // EnvelopeDetail shows where the Integration's envelope is configured and its Provider status.
@@ -162,9 +164,9 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
         <Text size="sm">
           {t(($) => $.settings.sendingDomains.envelopeCustom, { domain: mailFrom.domain })}
         </Text>
-        <Badge color={mailFromStatusColor[mailFrom.status]} variant="light" size="sm">
+        <StatusIndicator type={MAIL_FROM_TYPES[mailFrom.status]}>
           {status[mailFrom.status]}
-        </Badge>
+        </StatusIndicator>
       </Group>
       <Text variant="description" c="dimmed" size="xs">
         {onMxFailure[mailFrom.onMxFailure]}

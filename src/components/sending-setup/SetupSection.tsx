@@ -1,9 +1,10 @@
-import { Badge, Stack, Text } from '@mantine/core'
+import { Stack, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../PageHeader.tsx'
+import { StatusIndicator } from '../StatusIndicator.tsx'
 
 // SetupSection is one part of a sender's setup: a region named by its heading, marked done or to
 // do in words. A finished part is its heading and one line; an open one shows what is left. A
@@ -32,11 +33,11 @@ export function SetupSection({
         headingProps={{ id: headingId }}
         rightSection={
           done === undefined ? undefined : (
-            <Badge variant="light" color={done ? 'teal' : 'gray'}>
+            <StatusIndicator type={done ? 'success' : 'notStarted'}>
               {done
                 ? t(($) => $.settings.sendingProviders.setup.done)
                 : t(($) => $.settings.sendingProviders.setup.toDo)}
-            </Badge>
+            </StatusIndicator>
           )
         }
       >

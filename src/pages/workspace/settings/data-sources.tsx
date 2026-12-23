@@ -1,4 +1,4 @@
-import { Badge, Group, Skeleton, Text } from '@mantine/core'
+import { Group, Skeleton, Text } from '@mantine/core'
 import { IconActivity, IconSettings } from '@tabler/icons-react'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions, Outlet } from '@tanstack/react-router'
@@ -7,7 +7,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
-import { DetailsBadge } from '../../../components/DetailsBadge.tsx'
 import { AddButtonLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
@@ -15,6 +14,7 @@ import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteDataSourceSummary } from '../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
@@ -186,9 +186,7 @@ function ServiceStatus({ summary }: { summary: SiteDataSourceSummary }) {
   const { t } = useTranslation()
   if (summary.disabled) {
     return (
-      <Badge variant="light" color="gray">
-        {t(($) => $.settings.eventSources.disabled)}
-      </Badge>
+      <StatusIndicator type="stopped">{t(($) => $.settings.eventSources.disabled)}</StatusIndicator>
     )
   }
   return (
@@ -200,9 +198,9 @@ function ServiceStatus({ summary }: { summary: SiteDataSourceSummary }) {
         })}
       </Text>
       {summary.attentionCount > 0 && (
-        <Badge variant="light" color="yellow">
+        <StatusIndicator type="warning">
           {t(($) => $.settings.dataSources.attentionCount, { count: summary.attentionCount })}
-        </Badge>
+        </StatusIndicator>
       )}
     </Group>
   )
@@ -222,17 +220,13 @@ function WebsiteStatus({ workspaceId }: { workspaceId: string }) {
     )
   }
   return activity.data.items.length > 0 ? (
-    <Badge variant="light" color="teal">
+    <StatusIndicator type="success">
       {t(($) => $.settings.dataSources.websiteReceiving)}
-    </Badge>
+    </StatusIndicator>
   ) : (
-    <DetailsBadge
-      variant="light"
-      color="gray"
-      details={[t(($) => $.settings.installStatusWaiting)]}
-    >
+    <StatusIndicator type="pending" details={[t(($) => $.settings.installStatusWaiting)]}>
       {t(($) => $.settings.dataSources.websiteQuiet)}
-    </DetailsBadge>
+    </StatusIndicator>
   )
 }
 

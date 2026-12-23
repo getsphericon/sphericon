@@ -3,9 +3,10 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { DetailsBadge } from '../../components/DetailsBadge.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
+import type { StatusType } from '../../components/StatusIndicator.tsx'
 import type {
   EngagementTrackingChannel,
   EngagementTrackingConsent,
@@ -105,11 +106,10 @@ function TrackingTable({ workspaceId, contactId }: Props) {
   )
 }
 
-// The color of each reading's badge, beside its word: a refusal red, a grant teal, the default gray.
-const stateColors: Record<EngagementTrackingConsent['state'], string> = {
-  granted: 'teal',
-  denied: 'red',
-  default: 'gray',
+const STATE_TYPES: Record<EngagementTrackingConsent['state'], StatusType> = {
+  granted: 'success',
+  denied: 'error',
+  default: 'notStarted',
 }
 
 function TrackingActions({
@@ -212,8 +212,8 @@ function TrackingStatus({ consent }: { consent: EngagementTrackingConsent }) {
       ]
     : [t(($) => $.contacts.trackingDefaultDetails)]
   return (
-    <DetailsBadge variant="light" color={stateColors[consent.state]} details={details}>
+    <StatusIndicator type={STATE_TYPES[consent.state]} details={details}>
       {status}
-    </DetailsBadge>
+    </StatusIndicator>
   )
 }

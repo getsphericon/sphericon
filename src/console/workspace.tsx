@@ -8,6 +8,7 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { useResourceKind } from '../components/resourceKind.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { StatusLine } from '../components/StatusLine.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
@@ -52,13 +53,13 @@ function SuspensionCard({
         title={t(($) => $.console.workspace.suspensionTitle)}
         rightSection={
           suspension ? (
-            <Badge color="red" variant="light">
+            <StatusIndicator type="error">
               {t(($) => $.console.workspaces.suspended)}
-            </Badge>
+            </StatusIndicator>
           ) : (
-            <Badge color="green" variant="light">
+            <StatusIndicator type="success">
               {t(($) => $.console.workspaces.active)}
-            </Badge>
+            </StatusIndicator>
           )
         }
       />

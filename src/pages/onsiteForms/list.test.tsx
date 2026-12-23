@@ -44,10 +44,19 @@ const FORM = {
   submitRate: 0.5,
 } satisfies SiteOnsiteFormListItem
 
+const NEVER_PUBLISHED = {
+  ...FORM,
+  id: '201',
+  name: 'Spring sale',
+  activityState: 'inactive',
+  liveVersion: null,
+  draftVersion: 1,
+} satisfies SiteOnsiteFormListItem
+
 test('finds a form and distinguishes its draft from the live version', async () => {
   const searches: Array<string | null> = []
   const formsBySearch = new Map<string | null, SiteOnsiteFormListItem[]>([
-    [null, [FORM]],
+    [null, [FORM, NEVER_PUBLISHED]],
     ['no match', []],
   ])
   worker.use(
@@ -67,7 +76,12 @@ test('finds a form and distinguishes its draft from the live version', async () 
   const form = browserPage.getByRole('row', { name: /Newsletter signup/ })
   await expect.element(form.getByText('Popup')).toBeVisible()
   await expect.element(form.getByText('Active', { exact: true })).toBeVisible()
-  await expect.element(form.getByText('Unpublished draft')).toBeVisible()
+  await form.getByRole('button', { name: 'Active' }).click()
+  await expect
+    .element(browserPage.getByText(/^Visitors see its last published version/))
+    .toBeVisible()
+  const neverPublished = browserPage.getByRole('row', { name: /Spring sale/ })
+  await expect.element(neverPublished.getByText('Draft', { exact: true })).toBeVisible()
   await expectAccessible()
 
   await browserPage.getByPlaceholder('Search by name').fill('no match')

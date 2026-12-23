@@ -30,7 +30,7 @@ import { withPage } from '../../searchSchemas.ts'
 import { rulesListParams } from '../../utils/listParams.ts'
 import { offersPublication, publicationLabel } from '../../utils/publicationDecision.ts'
 import { RuleDoesCell } from './RuleDoesCell.tsx'
-import { RuleStateBadge } from './RuleStateBadge.tsx'
+import { RuleStatus } from './RuleStatus.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 // The direction a column sorts in until the person turns it: by name A to Z, by the last change
@@ -159,9 +159,7 @@ export function RulesListPage() {
             accessorKey: 'activityState',
             header: t(($) => $.rules.statusLabel),
             filterFn: selectFilterFn,
-            cell: ({ row: { original: record } }) => (
-              <RuleStateBadge rule={record} withDraftDetails />
-            ),
+            cell: ({ row: { original: record } }) => <RuleStatus rule={record} withDraftDetails />,
           },
           {
             // What the Rule does: its live version, else the draft of one never published.

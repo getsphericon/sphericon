@@ -1,10 +1,11 @@
-import { Badge, Group, Text } from '@mantine/core'
+import { Group, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import type { SiteCapturedMessageSummary } from '../../generated/site-orval/models.ts'
 import {
@@ -87,9 +88,9 @@ export function CapturedMessagesListPage() {
             <Group gap="xs">
               <Text size="sm">{record.subject}</Text>
               {record.fromUnverified ? (
-                <Badge color="yellow" variant="light">
+                <StatusIndicator type="warning">
                   {t(($) => $.capturedMessages.fromUnverified)}
-                </Badge>
+                </StatusIndicator>
               ) : null}
             </Group>
           ),

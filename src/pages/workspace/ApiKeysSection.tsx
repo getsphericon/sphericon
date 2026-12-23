@@ -1,4 +1,4 @@
-import { Box, EmptyState, Badge, Button, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Box, EmptyState, Button, Menu, Modal, Stack, Text } from '@mantine/core'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -11,6 +11,7 @@ import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { ScopesBadge } from '../../components/ScopesBadge.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -88,14 +89,14 @@ function ApiKeysTable({
         {
           id: 'actions',
           header: '',
-          // A revoked key shows its badge here, wider than the grid's 80px actions column.
+          // A revoked key shows its status here, wider than the grid's 80px actions column.
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => {
             if (record.revokedAt) {
               return (
-                <Badge color="red" variant="light">
+                <StatusIndicator type="stopped">
                   {t(($) => $.settings.tokens.revoked)}
-                </Badge>
+                </StatusIndicator>
               )
             }
             if (!canManage) {

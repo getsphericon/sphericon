@@ -12,6 +12,7 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../components/RoutedDialog.tsx'
 import { RowLink } from '../components/RowLink.tsx'
 import { TableSkeleton } from '../components/Skeletons.tsx'
+import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -292,9 +293,9 @@ function SignupItemsTable({ canWrite }: { canWrite: boolean }) {
             record.currentVersion ? (
               <Text size="sm">{record.currentVersion.label}</Text>
             ) : (
-              <Badge color="gray" variant="light">
+              <StatusIndicator type="notStarted">
                 {t(($) => $.console.signupItems.notPublished)}
-              </Badge>
+              </StatusIndicator>
             ),
         },
       ]}

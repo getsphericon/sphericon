@@ -1,12 +1,13 @@
-import { Badge, Text } from '@mantine/core'
+import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { StatusLine, StatusLineValue } from '../../components/StatusLine.tsx'
 import type { SiteRuleResource, SiteRuleVersion } from '../../generated/site-orval/models.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { formatList } from '../../utils/list.ts'
 import { useRuleActionsText } from './ruleActionText.ts'
-import { RuleStateBadge } from './RuleStateBadge.tsx'
+import { RuleStatus } from './RuleStatus.tsx'
 
 // What the live version does, in words: its number, the events that fire it and its Actions in
 // order, by name rather than as badges (as an Automation's status line says its own).
@@ -43,11 +44,9 @@ export function RuleStatusLine({
     <StatusLine
       status={
         rule.discardedAt ? (
-          <Badge variant="light" color="red">
-            {t(($) => $.rules.statusDeleted)}
-          </Badge>
+          <StatusIndicator type="stopped">{t(($) => $.rules.statusDeleted)}</StatusIndicator>
         ) : (
-          <RuleStateBadge rule={rule} />
+          <RuleStatus rule={rule} />
         )
       }
       updatedAt={rule.updatedAt}
