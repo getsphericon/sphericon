@@ -253,8 +253,9 @@ func (m metricDefinition) materialize(ctx context.Context, s *ent.Scoped, p Peri
 		return err
 	}
 	// The snapshot is a latch (ADR 0109): once final, a Usage is never rewritten.
+	// The condition of openUsage is stated again, where the check of the latches reads it.
 	err = lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := setValue(row().SetFinalizedAt(*closed).SetComputedAt(now)).Save(ctx)
+		n, err := setValue(row().Where(entusage.FinalizedAtIsNil()).SetFinalizedAt(*closed).SetComputedAt(now)).Save(ctx)
 		return n > 0, err
 	})
 	// Another refresh stored the snapshot first.
