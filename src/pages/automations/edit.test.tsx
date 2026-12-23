@@ -8,6 +8,7 @@ import type {
   EventFilter,
   SiteAutomationResource,
   PathPreviewInput,
+  PathPreviewResult,
   SiteUpdateAutomationInput,
   RevisionInput,
 } from '../../generated/site-orval/models.ts'
@@ -46,6 +47,7 @@ import {
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  and,
   DEFAULT_STYLE,
   emailTemplate,
   eventActions,
@@ -57,6 +59,7 @@ import {
   TIMESTAMPS,
   page,
   paragraphBlocks,
+  propertyIs,
   stepId,
   testId,
   workspace,
@@ -76,6 +79,21 @@ import { AutomationEditPage } from './edit.tsx'
 
 const NOW = '2026-01-01T00:00:00Z'
 
+// A stored email step in the default style; `fields` overrides its own.
+function emailStep(fields: Partial<Extract<AutomationStep, { type: 'email' }>> = {}) {
+  return {
+    id: stepId(11),
+    type: 'email',
+    subject: 'Hi',
+    previewText: '',
+    style: DEFAULT_STYLE,
+    body: '<p>Hi</p>',
+    integrationId: null,
+    doc: null,
+    ...fields,
+  } satisfies AutomationStep
+}
+
 // The Automation as stored with these steps in its draft, triggered by an email click.
 function stored(steps: AutomationStep[]): SiteAutomationResource {
   return draftAutomation(steps, { trigger: eventTrigger('message.clicked') })
@@ -86,7 +104,9 @@ const STORED = stored([
   { id: stepId(12), type: 'apply_tag', tag: 'vip' },
 ])
 
-test('previews the saved draft for a contact with the sample trigger properties', async () => {
+// Renders the editor over STORED with one Contact, answering a path preview with `response`, and
+// opens Preview path for that Contact with its assumptions shown.
+async function openPreview(response: PathPreviewResult) {
   const requests: unknown[] = []
   const { screen, bodies } = await renderEditor(
     STORED,
@@ -107,10 +127,7 @@ test('previews the saved draft for a contact with the sample trigger properties'
       getSiteAutomationPathPreviewsPreviewUrl(':workspaceId', ':automationId'),
       async ({ request }) => {
         requests.push(await request.json())
-        return HttpResponse.json({
-          steps: [{ stepId: stepId(11), kind: 'wait', reachedAt: NOW }],
-          keyValue: 'order-42',
-        })
+        return HttpResponse.json(response)
       },
     ),
   )
@@ -120,6 +137,14 @@ test('previews the saved draft for a contact with the sample trigger properties'
   await dialog.getByRole('combobox', { name: 'Contact' }).click()
   await screen.getByRole('option', { name: 'alice@example.com' }).click()
   await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
+  return { dialog, bodies, requests }
+}
+
+test('previews the saved draft for a contact with the sample trigger properties', async () => {
+  const { dialog, bodies, requests } = await openPreview({
+    steps: [{ stepId: stepId(11), kind: 'wait', reachedAt: NOW }],
+    keyValue: 'order-42',
+  })
   await dialog
     .getByRole('textbox', { name: 'Sample trigger event properties' })
     .fill('{"order_id":"order-42"}')
@@ -137,36 +162,7 @@ test('previews the saved draft for a contact with the sample trigger properties'
 })
 
 test('sample trigger properties that are no JSON object block the preview under their field', async () => {
-  const requests: unknown[] = []
-  const { screen } = await renderEditor(
-    STORED,
-    getSiteContactsListMockHandler(
-      page([
-        {
-          ...NO_CONTACT_FIELDS,
-          ...NO_CHANNEL_STATES,
-          ...TIMESTAMPS,
-          id: testId(11),
-          email: 'alice@example.com',
-          tags: [],
-          revision: 1,
-        },
-      ]),
-    ),
-    http.post<{ workspaceId: string; automationId: string }, PathPreviewInput>(
-      getSiteAutomationPathPreviewsPreviewUrl(':workspaceId', ':automationId'),
-      async ({ request }) => {
-        requests.push(await request.json())
-        return HttpResponse.json({ steps: [] })
-      },
-    ),
-  )
-
-  await screen.getByRole('button', { name: 'Preview path' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Preview path' })
-  await dialog.getByRole('combobox', { name: 'Contact' }).click()
-  await screen.getByRole('option', { name: 'alice@example.com' }).click()
-  await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
+  const { dialog, requests } = await openPreview({ steps: [] })
   const properties = dialog.getByRole('textbox', { name: 'Sample trigger event properties' })
   await properties.fill('["order-42"]')
   await dialog.getByRole('button', { name: 'Preview path' }).click()
@@ -381,11 +377,7 @@ test("an exit event's filter left half-typed shows as it was left when the Trigg
 
 // An Event filter the way the server stores it: a property test of the Event's status.
 function statusIs(value: string): EventFilter {
-  return {
-    kind: 'group',
-    combinator: 'and',
-    entries: [{ kind: 'property', key: 'status', test: { kind: 'text', operator: 'eq', value } }],
-  }
+  return and(propertyIs('status', value))
 }
 
 test('the stored filters of the Trigger and of an exit event show in their builders, and a Save sends them as they were', async () => {
@@ -575,16 +567,10 @@ test('pages and searches the failed enrollments through the route', async () => 
 })
 
 // An email step written in Email blocks (ADR 0218), in the default style.
-const AUTHORED: AutomationStep = {
-  id: stepId(11),
-  type: 'email',
-  subject: 'Hi',
-  previewText: '',
-  style: DEFAULT_STYLE,
+const AUTHORED: AutomationStep = emailStep({
   body: '<p>Hello</p>',
   doc: paragraphBlocks('Hello'),
-  integrationId: null,
-}
+})
 
 // The email step's message, opened in its dialog from the properties panel.
 async function openMessage(screen: Screen) {
@@ -701,13 +687,7 @@ test('the builder edits the draft and shows it pending above the live version', 
     activityState: 'active',
     live: {
       number: 1,
-      trigger: {
-        kind: 'event',
-        selection: { kind: 'system', action: 'email.opened' },
-        entryPolicy: 'once',
-        cooldownHours: 1,
-        enrollmentKey: '',
-      },
+      trigger: eventTrigger('email.opened'),
       exitEvents: [],
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
@@ -715,13 +695,7 @@ test('the builder edits the draft and shows it pending above the live version', 
     publicationDecision: 'publish',
     draft: {
       number: 2,
-      trigger: {
-        kind: 'event',
-        selection: { kind: 'system', action: 'message.clicked' },
-        entryPolicy: 'once',
-        cooldownHours: 1,
-        enrollmentKey: '',
-      },
+      trigger: eventTrigger('message.clicked'),
       exitEvents: [],
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
@@ -814,18 +788,7 @@ const NO_ADDRESS = workspace({ postalAddress: null })
 
 test('an email step on the canvas shows the missing postal address with a link to the setting', async () => {
   const { screen } = await renderEditor(
-    stored([
-      {
-        id: stepId(11),
-        type: 'email',
-        subject: 'Hi',
-        previewText: '',
-        style: DEFAULT_STYLE,
-        body: '<p>Hi</p>',
-        integrationId: null,
-        doc: null,
-      },
-    ]),
+    stored([emailStep()]),
     getSiteWorkspacesListMockHandler([NO_ADDRESS]),
   )
 
@@ -852,26 +815,8 @@ const missingAlt = {
 }
 
 const EMAILS = stored([
-  {
-    id: stepId(11),
-    type: 'email',
-    subject: 'Hi',
-    previewText: '',
-    style: DEFAULT_STYLE,
-    body: '<img src="https://cdn.example.com/hero.png">',
-    integrationId: null,
-    doc: null,
-  },
-  {
-    id: stepId(12),
-    type: 'email',
-    subject: 'Again',
-    previewText: '',
-    style: DEFAULT_STYLE,
-    body: '<p>Again</p>',
-    integrationId: null,
-    doc: null,
-  },
+  emailStep({ body: '<img src="https://cdn.example.com/hero.png">' }),
+  emailStep({ id: stepId(12), subject: 'Again', body: '<p>Again</p>' }),
 ])
 
 const WARNED: SiteAutomationResource = {
@@ -956,9 +901,16 @@ test('Publish shows the topic and the warnings of the email steps beside the rev
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
 })
 
-test('a purchase ending warning points to its settings and appears in Publish review', async () => {
-  const warnings = [{ code: 'purchase_ending_missing', setting: 'exitEvents' }] as const
-  const automation: SiteAutomationResource = {
+type StructuralWarnings = NonNullable<
+  NonNullable<SiteAutomationResource['draft']>['structuralWarnings']
+>
+
+// The Automation whose draft the server warns of, its parts overridden by `draft`.
+function warned(
+  structuralWarnings: StructuralWarnings,
+  draft: Partial<NonNullable<SiteAutomationResource['draft']>>,
+) {
+  return {
     ...draftAutomation([]),
     draft: {
       number: 1,
@@ -966,16 +918,35 @@ test('a purchase ending warning points to its settings and appears in Publish re
       exitEvents: [],
       goalEvent: null,
       steps: { id: stepId(1), steps: [] },
-      structuralWarnings: [...warnings],
+      structuralWarnings,
+      ...draft,
     },
-  }
-  const { screen } = await renderEditor(
-    automation,
+  } satisfies SiteAutomationResource
+}
+
+// Renders the editor over it, its draft review warning of the same.
+async function renderWarned(
+  warnings: StructuralWarnings,
+  draft: Partial<NonNullable<SiteAutomationResource['draft']>> = {},
+) {
+  return renderEditor(
+    warned(warnings, draft),
     getSiteAutomationsReviewMockHandler({
       ...EMPTY_PUBLICATION_REVIEW,
-      structuralWarnings: [...warnings],
+      structuralWarnings: warnings,
     }),
   )
+}
+
+// An SMS step of the text.
+function smsStep(text: string): AutomationStep {
+  return { id: stepId(11), type: 'sms', text, linkTracking: true, integrationId: null }
+}
+
+test('a purchase ending warning points to its settings and appears in Publish review', async () => {
+  const { screen } = await renderWarned([
+    { code: 'purchase_ending_missing', setting: 'exitEvents' },
+  ])
 
   await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
   const panel = panelOf(screen, 'Trigger')
@@ -987,35 +958,12 @@ test('a purchase ending warning points to its settings and appears in Publish re
 })
 
 test('a repeat Order warning points to the entry settings and appears in Publish review', async () => {
-  const warnings = [{ code: 'repeat_order_skipped', setting: 'entryPolicy' }] as const
-  const automation: SiteAutomationResource = {
-    ...draftAutomation([]),
-    draft: {
-      number: 1,
+  const { screen } = await renderWarned(
+    [{ code: 'repeat_order_skipped', setting: 'entryPolicy' }],
+    {
       trigger: eventTrigger('Order Completed'),
-      exitEvents: [],
-      goalEvent: null,
-      steps: {
-        id: stepId(1),
-        steps: [
-          {
-            id: stepId(11),
-            type: 'sms',
-            text: 'Order received',
-            linkTracking: true,
-            integrationId: null,
-          },
-        ],
-      },
-      structuralWarnings: [...warnings],
+      steps: { id: stepId(1), steps: [smsStep('Order received')] },
     },
-  }
-  const { screen } = await renderEditor(
-    automation,
-    getSiteAutomationsReviewMockHandler({
-      ...EMPTY_PUBLICATION_REVIEW,
-      structuralWarnings: [...warnings],
-    }),
   )
 
   await screen.getByRole('button', { name: 'Review entry settings' }).click()
@@ -1029,36 +977,10 @@ test('a repeat Order warning points to the entry settings and appears in Publish
 })
 
 test('a send-before-wait warning identifies the send Step in the builder and Publish review', async () => {
-  const warnings = [{ code: 'send_before_wait', stepId: stepId(11) }] as const
-  const automation: SiteAutomationResource = {
-    ...draftAutomation([]),
-    draft: {
-      number: 1,
-      trigger: eventTrigger('Cart Updated'),
-      exitEvents: [{ selection: { kind: 'customer', action: 'Order Completed' } }],
-      goalEvent: null,
-      steps: {
-        id: stepId(1),
-        steps: [
-          {
-            id: stepId(11),
-            type: 'sms',
-            text: 'Still shopping?',
-            linkTracking: true,
-            integrationId: null,
-          },
-        ],
-      },
-      structuralWarnings: [...warnings],
-    },
-  }
-  const { screen } = await renderEditor(
-    automation,
-    getSiteAutomationsReviewMockHandler({
-      ...EMPTY_PUBLICATION_REVIEW,
-      structuralWarnings: [...warnings],
-    }),
-  )
+  const { screen } = await renderWarned([{ code: 'send_before_wait', stepId: stepId(11) }], {
+    exitEvents: [{ selection: { kind: 'customer', action: 'Order Completed' } }],
+    steps: { id: stepId(1), steps: [smsStep('Still shopping?')] },
+  })
 
   await screen.getByRole('button', { name: 'Review 1. Send SMS' }).click()
   const panel = panelOf(screen, 'Send SMS')
@@ -1071,21 +993,13 @@ test('a send-before-wait warning identifies the send Step in the builder and Pub
 })
 
 test('structural warnings follow the saved definition after an edit', async () => {
-  const draft = {
-    number: 1,
-    trigger: eventTrigger('Cart Updated'),
-    exitEvents: [],
-    goalEvent: null,
-    steps: { id: stepId(1), steps: [] },
-    structuralWarnings: [{ code: 'purchase_ending_missing', setting: 'exitEvents' }],
-  } satisfies NonNullable<SiteAutomationResource['draft']>
-  const initial = { ...draftAutomation([]), draft }
+  const initial = warned([{ code: 'purchase_ending_missing', setting: 'exitEvents' }], {})
   const saved: SiteAutomationResource = {
     ...initial,
     revision: initial.revision + 1,
     publicationDecision: 'publish',
     draft: {
-      ...draft,
+      ...initial.draft,
       trigger: eventTrigger('Order Completed'),
       structuralWarnings: [],
     },

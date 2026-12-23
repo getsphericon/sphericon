@@ -13,13 +13,21 @@ import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/s
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
   draftAutomation,
+  eventTrigger,
   nodeButton,
   panelOf,
   renderEditor,
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page as pageOf, stepId, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import {
+  NO_CONDITION_TESTS,
+  page as pageOf,
+  stepId,
+  testId,
+  TIMESTAMPS,
+  workspace,
+} from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -30,13 +38,7 @@ const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/
 const anyId = expect.stringMatching(UUID)
 
 const TAG: AutomationStep = { id: stepId(12), type: 'apply_tag', tag: 'vip' }
-const EVENT: AutomationTrigger = {
-  kind: 'event',
-  selection: { kind: 'customer', action: 'order.paid' },
-  entryPolicy: 'once',
-  cooldownHours: 1,
-  enrollmentKey: '',
-}
+const EVENT = eventTrigger('order.paid')
 
 // A Custom field of the catalogue, of the type given.
 function customField({
@@ -49,7 +51,7 @@ function customField({
   return {
     id: testId(id),
     ...field,
-    conditionTests: { text: [], number: [], moment: [], withinLast: false, presence: [] },
+    conditionTests: NO_CONDITION_TESTS,
     revision: 1,
     ...TIMESTAMPS,
   }
@@ -83,6 +85,19 @@ async function pick(screen: Screen, input: ReturnType<typeof select>, option: st
   const listed = screen.getByRole('option', { name: option })
   await expect.element(listed).toBeVisible()
   await listed.click()
+}
+
+// Opens the Trigger's panel, giving it.
+async function openTrigger(screen: Screen) {
+  await nodeButton(screen, 'Trigger').click()
+  return panelOf(screen, 'Trigger')
+}
+
+// Adds a Wait until after the last step, giving its panel.
+async function addWaitUntil(screen: Screen) {
+  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
+  await screen.getByRole('menuitem', { name: 'Wait until' }).click()
+  return panelOf(screen, 'Wait until')
 }
 
 test('switching the Trigger to a date hides the Entry policy, cooldown and key, and saves the date alone', async () => {
@@ -131,14 +146,13 @@ test('switching the Trigger to a date hides the Entry policy, cooldown and key, 
 test('switching the Trigger and a Wait until to a date shows no error before an edit', async () => {
   const { screen } = await editing(EVENT, [])
 
-  await nodeButton(screen, 'Trigger').click()
-  await panelOf(screen, 'Trigger').getByText('A date').click()
+  const trigger = await openTrigger(screen)
+  await trigger.getByText('A date').click()
   await expect.element(select(screen, 'Trigger', 'Date')).toBeVisible()
   await expect.element(screen.getByText(/is required/)).not.toBeInTheDocument()
 
-  await screen.getByRole('button', { name: 'Add a step at the end' }).click()
-  await screen.getByRole('menuitem', { name: 'Wait until' }).click()
-  await panelOf(screen, 'Wait until').getByText('A date').click()
+  const waitUntil = await addWaitUntil(screen)
+  await waitUntil.getByText('A date').click()
   await expect.element(select(screen, 'Wait until', 'Date')).toBeVisible()
   await expect.element(screen.getByText(/is required/)).not.toBeInTheDocument()
 })
@@ -146,8 +160,8 @@ test('switching the Trigger and a Wait until to a date shows no error before an 
 test("the date's field picker lists the birthday and only the catalogue's datetime fields", async () => {
   const { screen } = await editing(EVENT, [])
 
-  await nodeButton(screen, 'Trigger').click()
-  await panelOf(screen, 'Trigger').getByText('A date').click()
+  const trigger = await openTrigger(screen)
+  await trigger.getByText('A date').click()
   await select(screen, 'Trigger', 'Date').click()
 
   await expect.element(screen.getByRole('option', { name: 'Birthday' })).toBeVisible()

@@ -1,3 +1,4 @@
+import { omit } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
@@ -7,8 +8,23 @@ import type {
   BranchCondition,
   EventFilterInput,
 } from '../../generated/site-orval/models.ts'
-import { DEFAULT_STYLE, paragraphBlocks, stepId, testId } from '../../test/payloads.ts'
-import { definitionOf, flowOf, holdsKept, pathInputOf, stepsBefore } from './definition.ts'
+import {
+  and,
+  DEFAULT_STYLE,
+  paragraphBlocks,
+  propertyIs,
+  stepId,
+  testId,
+} from '../../test/payloads.ts'
+import {
+  definitionOf,
+  flowOf,
+  holdsKept,
+  newDateDraft,
+  newTimeOfDayDraft,
+  pathInputOf,
+  stepsBefore,
+} from './definition.ts'
 import type { EventFilterDraft, Flow, FlowStep, TriggerDraft } from './definition.ts'
 import { flowSnapshot, sameName } from './submission.ts'
 
@@ -17,8 +33,9 @@ const ROOT = stepId(1)
 // The draft a step opens with, or null for a step that has none.
 const draftOf = (step: FlowStep) => ('draft' in step ? step.draft : null)
 
-const STEPS: AutomationStep[] = [
-  {
+// An email step in the default style that names no Integration; `fields` overrides its own.
+function emailStep(fields: Partial<Extract<AutomationStep, { type: 'email' }>> = {}) {
+  return {
     id: stepId(11),
     type: 'email',
     subject: 'Hello',
@@ -27,7 +44,17 @@ const STEPS: AutomationStep[] = [
     body: '<p></p>',
     integrationId: null,
     doc: null,
-  },
+    ...fields,
+  } satisfies AutomationStep
+}
+
+// The flow with these steps in its root path.
+function withSteps(flow: Flow, ...steps: FlowStep[]): Flow {
+  return { ...flow, path: { ...flow.path, steps } }
+}
+
+const STEPS: AutomationStep[] = [
+  emailStep(),
   { id: stepId(12), type: 'wait', seconds: 3600 },
   { id: stepId(13), type: 'apply_tag', tag: 'vip' },
   { id: stepId(14), type: 'remove_tag', tag: 'lead' },
@@ -35,18 +62,7 @@ const STEPS: AutomationStep[] = [
 
 // STEPS as a Save sends them: an email step sends its content, never the body the server rendered
 // from it (ADR 0218).
-const STEP_INPUTS = [
-  {
-    id: stepId(11),
-    type: 'email',
-    subject: 'Hello',
-    previewText: '',
-    style: DEFAULT_STYLE,
-    integrationId: null,
-    doc: null,
-  },
-  ...STEPS.slice(1),
-]
+const STEP_INPUTS = [omit(emailStep(), ['body']), ...STEPS.slice(1)]
 
 // A version on the event, with no exit and no goal event, holding the steps.
 function version(steps: AutomationStep[], action = 'email.opened'): AutomationVersion {
@@ -120,11 +136,7 @@ test('a send step opens as it is read and saves as its form holds it', () => {
   expect(pathInputOf(flow)?.steps).toEqual(steps)
 })
 
-const VIP: BranchCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [{ kind: 'tag', name: 'vip', operator: 'has' }],
-}
+const VIP: BranchCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
 
 // A tree of every fork kind and an End (ADR 0124): a Branch with an unknown path, a Split nested in
 // one of its paths, an End finishing another.
@@ -371,23 +383,11 @@ test('a Wait until on a time of day or on a date round-trips', () => {
 // A Wait until whose moment is not set yet (no local time, no date) is never saved.
 test('a Wait until without its local time or its date keeps the version unsaved', () => {
   const flow = flowOf(version([]))
-  const pending: Flow = {
-    ...flow,
-    path: {
-      ...flow.path,
-      steps: [
-        {
-          id: stepId(31),
-          kind: 'wait_until',
-          draft: {
-            form: 'time_of_day',
-            timeOfDay: { localTime: '', weekdays: [] },
-            date: { field: null, recurrence: 'yearly', days: 0, sign: 1, localTime: '' },
-          },
-        },
-      ],
-    },
-  }
+  const pending = withSteps(flow, {
+    id: stepId(31),
+    kind: 'wait_until',
+    draft: { form: 'time_of_day', timeOfDay: newTimeOfDayDraft(), date: newDateDraft() },
+  })
 
   expect(pathInputOf(pending)).toBeNull()
 })
@@ -451,14 +451,8 @@ test('an email step saves its content, not the body it was read with', () => {
 
 test('a wait whose seconds are blank or fractional saves whole seconds', () => {
   const flow = flowOf(version([{ id: stepId(11), type: 'wait', seconds: 60 }]))
-  const blank: Flow = {
-    ...flow,
-    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'wait', draft: { seconds: null } }] },
-  }
-  const fractional: Flow = {
-    ...flow,
-    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'wait', draft: { seconds: 90.7 } }] },
-  }
+  const blank = withSteps(flow, { id: stepId(11), kind: 'wait', draft: { seconds: null } })
+  const fractional = withSteps(flow, { id: stepId(11), kind: 'wait', draft: { seconds: 90.7 } })
 
   expect(pathInputOf(blank)?.steps).toEqual([{ id: stepId(11), type: 'wait', seconds: 0 }])
   expect(pathInputOf(fractional)?.steps).toEqual([{ id: stepId(11), type: 'wait', seconds: 90 }])
@@ -521,10 +515,7 @@ test('an HTTP step with a new URL, header values and secret sends them as typed'
     body: '{}',
     secret: 'whsec_x',
   }
-  const edited: Flow = {
-    ...flow,
-    path: { ...flow.path, steps: [{ id: stepId(11), kind: 'http', draft }] },
-  }
+  const edited = withSteps(flow, { id: stepId(11), kind: 'http', draft })
 
   expect(pathInputOf(edited)?.steps).toEqual([
     {
@@ -540,67 +531,20 @@ test('an HTTP step with a new URL, header values and secret sends them as typed'
 })
 
 test('each email step keeps the Integration it names, and one that names none sends through the default', () => {
-  const steps: AutomationStep[] = [
-    {
-      id: stepId(11),
-      type: 'email',
-      integrationId: testId(21),
-      subject: 'A',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      body: '<p>1</p>',
-      doc: null,
-    },
-    {
-      id: stepId(12),
-      type: 'email',
-      subject: 'B',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      body: '<p>2</p>',
-      integrationId: null,
-      doc: null,
-    },
-  ]
+  const relayed = emailStep({ subject: 'A', body: '<p>1</p>', integrationId: testId(21) })
+  const byDefault = emailStep({ id: stepId(12), subject: 'B', body: '<p>2</p>' })
+  const steps = [relayed, byDefault]
 
   expect(pathInputOf(flowOf(version(steps)))).toEqual({
     id: ROOT,
-    steps: [
-      {
-        id: stepId(11),
-        type: 'email',
-        integrationId: testId(21),
-        subject: 'A',
-        previewText: '',
-        style: DEFAULT_STYLE,
-        doc: null,
-      },
-      {
-        id: stepId(12),
-        type: 'email',
-        subject: 'B',
-        previewText: '',
-        style: DEFAULT_STYLE,
-        integrationId: null,
-        doc: null,
-      },
-    ],
+    steps: [omit(relayed, ['body']), omit(byDefault, ['body'])],
   })
 })
 
 test("the saved snapshot changes with the trigger, the steps or a step's Integration", () => {
   const saved = flowSnapshot(flowOf(version(STEPS, 'contact.created')))
   const throughRelay: AutomationStep[] = [
-    {
-      id: stepId(11),
-      type: 'email',
-      subject: 'Hello',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      body: '<p></p>',
-      integrationId: testId(21),
-      doc: null,
-    },
+    emailStep({ integrationId: testId(21) }),
     ...STEPS.slice(1),
   ]
 
@@ -616,24 +560,13 @@ test('a name typed is the stored one when only spaces around it differ', () => {
   expect(sameName('Welcome 2', 'Welcome')).toBe(false)
 })
 
-const PAID: EventFilterInput = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    { kind: 'property', key: 'status', test: { kind: 'text', operator: 'eq', value: 'paid' } },
-  ],
-}
-const CANCELLED: EventFilterInput = {
-  ...PAID,
-  entries: [
-    { kind: 'property', key: 'status', test: { kind: 'text', operator: 'eq', value: 'cancelled' } },
-  ],
-}
+const PAID: EventFilterInput = and(propertyIs('status', 'paid'))
+const CANCELLED: EventFilterInput = and(propertyIs('status', 'cancelled'))
 // A filter still being typed: its property test has no key yet.
-const BLANK_KEY: EventFilterDraft = {
-  ...PAID,
-  entries: [{ kind: 'property', test: { kind: 'text', operator: 'eq', value: 'paid' } }],
-}
+const BLANK_KEY: EventFilterDraft = and({
+  kind: 'property',
+  test: { kind: 'text', operator: 'eq', value: 'paid' },
+})
 
 test("the Trigger's filter, Entry policy, cooldown and Enrollment key round-trip", () => {
   const stored: AutomationVersion = {

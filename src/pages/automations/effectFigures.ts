@@ -1,3 +1,4 @@
+import { mapValues } from 'es-toolkit'
 import type { TFunction } from 'i18next'
 
 import type { AutomationReport } from '../../generated/site-orval/models.ts'
@@ -30,87 +31,55 @@ export interface SkippedReason {
   count: number
 }
 
-// skippedReasons words every reason of the Step's closed list, at zero too. The `satisfies` makes
+// reasons pairs each reason's words with its count, in the order the words are listed in.
+function reasons<Reason extends string>(
+  skipped: Record<Reason, number>,
+  labels: Record<NoInfer<Reason>, string>,
+): SkippedReason[] {
+  return Object.values(
+    mapValues(labels, (label, reason): SkippedReason => ({ label, count: skipped[reason] })),
+  )
+}
+
+// skippedReasons words every reason of the Step's closed list, at zero too. The labels' type makes
 // a reason the contract adds a compile error here until it has its words.
 export function skippedReasons(t: TFunction, step: EffectStep): SkippedReason[] {
   switch (step.kind) {
     case 'set_field': {
       const { skipped } = step
-      return Object.values({
-        noProperty: {
-          label: t(($) => $.automations.effectFigures.reasons.noProperty),
-          count: skipped.noProperty,
-        },
-        typeMismatch: {
-          label: t(($) => $.automations.effectFigures.reasons.typeMismatch),
-          count: skipped.typeMismatch,
-        },
-        noField: {
-          label: t(($) => $.automations.effectFigures.reasons.noField),
-          count: skipped.noField,
-        },
-      } satisfies Record<keyof typeof skipped, SkippedReason>)
+      return reasons(skipped, {
+        noProperty: t(($) => $.automations.effectFigures.reasons.noProperty),
+        typeMismatch: t(($) => $.automations.effectFigures.reasons.typeMismatch),
+        noField: t(($) => $.automations.effectFigures.reasons.noField),
+      })
     }
     case 'notify': {
       const { skipped } = step
-      return Object.values({
-        noMembers: {
-          label: t(($) => $.automations.effectFigures.reasons.noMembers),
-          count: skipped.noMembers,
-        },
-        notifyCap: {
-          label: t(($) => $.automations.effectFigures.reasons.notifyCap),
-          count: skipped.notifyCap,
-        },
-        noSystemSender: {
-          label: t(($) => $.automations.effectFigures.reasons.noSystemSender),
-          count: skipped.noSystemSender,
-        },
-        renderFailed: {
-          label: t(($) => $.automations.effectFigures.reasons.renderFailed),
-          count: skipped.renderFailed,
-        },
-      } satisfies Record<keyof typeof skipped, SkippedReason>)
+      return reasons(skipped, {
+        noMembers: t(($) => $.automations.effectFigures.reasons.noMembers),
+        notifyCap: t(($) => $.automations.effectFigures.reasons.notifyCap),
+        noSystemSender: t(($) => $.automations.effectFigures.reasons.noSystemSender),
+        renderFailed: t(($) => $.automations.effectFigures.reasons.renderFailed),
+      })
     }
     case 'enroll': {
       const { skipped } = step
-      return Object.values({
-        noEnrollmentKey: {
-          label: t(($) => $.automations.skippedReason.no_enrollment_key),
-          count: skipped.noEnrollmentKey,
-        },
-        cycle: { label: t(($) => $.automations.skippedReason.cycle), count: skipped.cycle },
-        activeEnrollment: {
-          label: t(($) => $.automations.skippedReason.active_enrollment),
-          count: skipped.activeEnrollment,
-        },
-        once: { label: t(($) => $.automations.skippedReason.once), count: skipped.once },
-        cooldown: {
-          label: t(($) => $.automations.skippedReason.cooldown),
-          count: skipped.cooldown,
-        },
-        enrollmentCeiling: {
-          label: t(($) => $.automations.skippedReason.enrollment_ceiling),
-          count: skipped.enrollmentCeiling,
-        },
-        inactiveTarget: {
-          label: t(($) => $.automations.effectFigures.reasons.inactiveTarget),
-          count: skipped.inactiveTarget,
-        },
-        dateTrigger: {
-          label: t(($) => $.automations.effectFigures.reasons.dateTrigger),
-          count: skipped.dateTrigger,
-        },
-      } satisfies Record<keyof typeof skipped, SkippedReason>)
+      return reasons(skipped, {
+        noEnrollmentKey: t(($) => $.automations.skippedReason.no_enrollment_key),
+        cycle: t(($) => $.automations.skippedReason.cycle),
+        activeEnrollment: t(($) => $.automations.skippedReason.active_enrollment),
+        once: t(($) => $.automations.skippedReason.once),
+        cooldown: t(($) => $.automations.skippedReason.cooldown),
+        enrollmentCeiling: t(($) => $.automations.skippedReason.enrollment_ceiling),
+        inactiveTarget: t(($) => $.automations.effectFigures.reasons.inactiveTarget),
+        dateTrigger: t(($) => $.automations.effectFigures.reasons.dateTrigger),
+      })
     }
     case 'record_opt_out': {
       const { skipped } = step
-      return Object.values({
-        noDestination: {
-          label: t(($) => $.outcomes.skippedReason.no_destination),
-          count: skipped.noDestination,
-        },
-      } satisfies Record<keyof typeof skipped, SkippedReason>)
+      return reasons(skipped, {
+        noDestination: t(($) => $.outcomes.skippedReason.no_destination),
+      })
     }
   }
   throw new Error('Unexpected Step', { cause: step satisfies never })

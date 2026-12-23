@@ -32,7 +32,6 @@ import type {
   EventFilter,
   EventMatcher,
   EventMatcherInput,
-  IntegrationChannel,
   MessageEngagement,
   MessageStyle,
   SendingSourceKind,
@@ -49,6 +48,7 @@ import type {
   WaitUntilMomentInput,
   Weekday,
 } from '../../generated/site-orval/models.ts'
+import { IntegrationChannel } from '../../generated/site-orval/models.ts'
 import { fieldNameOfPath } from '../../utils/apiErrors.ts'
 import { automationEventSelection, automationStartSelection } from './eventSelection.ts'
 
@@ -518,10 +518,7 @@ function waitUntilMomentOf(draft: StepDrafts['wait_until']): WaitUntilMomentInpu
 function triggerDraftOf(version: AutomationVersion): TriggerDraft {
   const { trigger } = version
   const endings = {
-    exits: version.exitEvents.map((exit) => ({
-      ...endingDraft(exit),
-      ...(exit.coversAutomationEmail ? { coversAutomationEmail: true } : {}),
-    })),
+    exits: version.exitEvents.map((exit) => endingDraft(exit)),
     goal: version.goalEvent === null ? null : endingDraft(version.goalEvent),
   }
   if (trigger.kind === 'date') {
@@ -657,9 +654,9 @@ export function storedNames(versions: (AutomationVersion | null)[]): Map<string,
     versions.flatMap((version) =>
       version === null
         ? []
-        : allSteps(flowPathOf(version.steps)).flatMap((step) =>
-            step.kind === 'wait_for_event' || step.kind === 'http'
-              ? [[step.id, step.draft.name] as const]
+        : storedSteps(version.steps).flatMap((step) =>
+            step.type === 'wait_for_event' || step.type === 'http'
+              ? [[step.id, step.name] as const]
               : [],
           ),
     ),
@@ -671,28 +668,7 @@ export function storedNames(versions: (AutomationVersion | null)[]): Map<string,
 export function sendsMessage(
   step: FlowStep,
 ): step is Extract<FlowStep, { kind: IntegrationChannel }> {
-  switch (step.kind) {
-    case 'email':
-    case 'telegram':
-    case 'sms':
-      return true
-    case 'http':
-    case 'wait':
-    case 'wait_until':
-    case 'apply_tag':
-    case 'remove_tag':
-    case 'enroll':
-    case 'set_field':
-    case 'notify':
-    case 'record_opt_out':
-    case 'branch':
-    case 'split':
-    case 'wait_for_event':
-    case 'end':
-    case 'kept':
-      break
-  }
-  return false
+  return Object.values(IntegrationChannel).some((channel) => channel === step.kind)
 }
 
 // holdsKept tells whether the flow holds, at any depth, a Step the editor does not edit: the
@@ -710,6 +686,8 @@ function endingDraft(
     ...(matcher.selection.kind === 'system' &&
       matcher.selection.channels && { channels: matcher.selection.channels }),
     filter: matcher.filter ?? emptyGroup,
+    ...('coversAutomationEmail' in matcher &&
+      matcher.coversAutomationEmail && { coversAutomationEmail: true }),
   }
 }
 
@@ -747,7 +725,11 @@ function endingRead<U extends 'exit' | 'goal' | 'wait'>(draft: EndingDraft | nul
   const selection = automationEventSelection(use, matcher.action, draft.channels)
   return [
     {
-      matcher: { selection, ...(matcher.filter !== undefined && { filter: matcher.filter }) },
+      matcher: {
+        selection,
+        ...(matcher.filter !== undefined && { filter: matcher.filter }),
+        ...(draft.coversAutomationEmail && { coversAutomationEmail: true }),
+      },
       incomplete,
     },
   ]
@@ -1027,15 +1009,7 @@ export interface FlowDefinition {
 // holds of a part it cannot send yet.
 export function definitionOf(flow: Flow): FlowDefinition {
   const { trigger, incomplete } = triggerOf(flow.trigger)
-  const exits = flow.trigger.exits.flatMap((draft) =>
-    endingRead(draft, 'exit').map((result) => ({
-      ...result,
-      matcher: {
-        ...result.matcher,
-        ...(draft.coversAutomationEmail ? { coversAutomationEmail: true } : {}),
-      },
-    })),
-  )
+  const exits = flow.trigger.exits.flatMap((draft) => endingRead(draft, 'exit'))
   const [goal] = endingRead(flow.trigger.goal, 'goal')
   const steps = pathInputOf(flow)
   return {
@@ -1066,7 +1040,7 @@ interface DraftNames {
   names?: Record<string, string>
 }
 
-const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
+const STEP_DRAFT_NAMES: Record<AutomationStepInput['type'], DraftNames> = {
   email: {},
   telegram: {},
   sms: {},
@@ -1087,6 +1061,10 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
   notify: {},
   // A Record opt-out's Sending source is the draft's kind and Automation.
   record_opt_out: { names: { sendingSource: 'sourceKind' } },
+}
+
+const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
+  ...STEP_DRAFT_NAMES,
   // An Event Trigger's controls are the draft's own parts, named as the body names them.
   event: {},
   date: { names: { offsetDays: 'days' } },
@@ -1094,12 +1072,7 @@ const DRAFT_NAMES: Record<NodeKind, DraftNames> = {
 
 // Whether a type a body names a node by is a Step's.
 export function isStepType(type: unknown): type is AutomationStepInput['type'] {
-  return (
-    typeof type === 'string' &&
-    type !== 'event' &&
-    type !== 'date' &&
-    Object.hasOwn(DRAFT_NAMES, type)
-  )
+  return typeof type === 'string' && Object.hasOwn(STEP_DRAFT_NAMES, type)
 }
 
 // draftNameOf is the name of the field of a node's panel form that a place below the node in the
