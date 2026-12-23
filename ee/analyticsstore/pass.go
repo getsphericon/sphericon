@@ -140,6 +140,15 @@ func (s *Store) incremental(ctx context.Context, workspaces []int64) {
 		m, _, _ := s.state(ws)
 		metas[ws] = m
 	}
+	p := s.pass(ctx, started, metas, "analytics store: a pass failed")
+	for _, ws := range workspaces {
+		s.settle(ctx, ws, p.file[ws], p.failed[ws])
+	}
+}
+
+// pass brings the files of the Workspaces of metas up to the safe horizon as it is now, logs a failure
+// of the whole pass as failure, and records the pass as begun at started.
+func (s *Store) pass(ctx context.Context, started time.Time, metas map[int64]meta, failure string) *progress {
 	p := newProgress(metas)
 	readAt := s.now()
 	horizon, err := postgres.SafeHorizon(ctx, s.pg)
@@ -147,12 +156,10 @@ func (s *Store) incremental(ctx context.Context, workspaces []int64) {
 		err = s.advance(ctx, p, horizon, readAt)
 	}
 	if err != nil && ctx.Err() == nil {
-		slog.ErrorContext(ctx, "analytics store: a pass failed", "error", err)
+		slog.ErrorContext(ctx, failure, "error", err)
 	}
 	s.met.pass(ctx, s.now().Sub(started), p.rows)
-	for _, ws := range workspaces {
-		s.settle(ctx, ws, p.file[ws], p.failed[ws])
-	}
+	return p
 }
 
 // settle keeps what a pass left of the Workspace's file: rewritten when its deleted bytes have waited
@@ -187,13 +194,20 @@ func (s *Store) classify(ctx context.Context, ws int64) (bool, error) {
 	if _, loaded, _ := s.state(ws); loaded {
 		return true, nil
 	}
+	m, err := s.openState(ctx, ws)
+	return m.Loaded, err
+}
+
+// openState opens the Workspace's file, making it again when it cannot be read, and keeps its
+// watermark as the Workspace's state.
+func (s *Store) openState(ctx context.Context, ws int64) (meta, error) {
 	m, l, err := s.files.open(ctx, ws)
 	if err != nil {
-		return false, err
+		return meta{}, err
 	}
 	l.release()
 	s.setState(ws, m)
-	return m.Loaded, nil
+	return m, nil
 }
 
 // startLoad loads the Workspace from the beginning of its history beside the passes, unless it
@@ -228,26 +242,15 @@ func (s *Store) startLoad(ctx context.Context, ws int64) {
 // firstLoad loads the Workspace from the beginning of its history, and is whether it ended loaded.
 func (s *Store) firstLoad(ctx context.Context, ws int64) bool {
 	started := s.now()
-	m, l, err := s.files.open(ctx, ws)
+	// A file made again is loading, whatever it was: its Workspace is answered by Postgres.
+	m, err := s.openState(ctx, ws)
 	if err != nil {
 		if ctx.Err() == nil {
 			slog.ErrorContext(ctx, "analytics store: a load failed", "workspace", ws, "error", err)
 		}
 		return false
 	}
-	l.release()
-	// A file made again is loading, whatever it was: its Workspace is answered by Postgres.
-	s.setState(ws, m)
-	p := newProgress(map[int64]meta{ws: m})
-	readAt := s.now()
-	horizon, err := postgres.SafeHorizon(ctx, s.pg)
-	if err == nil {
-		err = s.advance(ctx, p, horizon, readAt)
-	}
-	if err != nil && ctx.Err() == nil {
-		slog.ErrorContext(ctx, "analytics store: a load failed", "workspace", ws, "error", err)
-	}
-	s.met.pass(ctx, s.now().Sub(started), p.rows)
+	p := s.pass(ctx, started, map[int64]meta{ws: m}, "analytics store: a load failed")
 	s.settle(ctx, ws, p.file[ws], p.failed[ws])
 	return p.file[ws].Loaded && p.failed[ws] == nil
 }

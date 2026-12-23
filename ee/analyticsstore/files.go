@@ -145,6 +145,40 @@ CREATE TABLE IF NOT EXISTS %[1]s.order_lines (order_id BIGINT NOT NULL, line VAR
 CREATE TABLE IF NOT EXISTS %[1]s.order_movements (
 	id BIGINT NOT NULL, order_id BIGINT NOT NULL, kind VARCHAR NOT NULL, amount BIGINT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL);`
 
+// createTables creates the tables of the file attached as name, those it does not have yet.
+func (f *files) createTables(ctx context.Context, name string) error {
+	for _, stmt := range strings.Split(fmt.Sprintf(schema, name), ";") {
+		if strings.TrimSpace(stmt) == "" {
+			continue
+		}
+		if _, err := f.db.ExecContext(ctx, stmt); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// insertMeta writes the one row of the watermark of the file attached as name.
+func (f *files) insertMeta(ctx context.Context, name string, m meta) error {
+	// raw sql: DuckDB; the table is the Workspace's.
+	_, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", name),
+		format, m.Horizon, m.ReadAt, m.Events.XID, m.Events.ID, m.Orders.XID, m.Orders.ID, m.Movements.XID, m.Movements.ID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted, m.RewrittenAt)
+	return err
+}
+
+// wait lets go of f.mu until a lease ends or ctx does, and holds it again when it returns.
+func (f *files) wait(ctx context.Context) error {
+	released := f.released
+	f.mu.Unlock()
+	defer f.mu.Lock()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-released:
+		return nil
+	}
+}
+
 // lease is the right to use an attached file: it stays attached until released.
 type lease struct {
 	f    *files
@@ -182,15 +216,9 @@ func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lea
 	defer f.mu.Unlock()
 	for {
 		if a, ok := f.attached[ws]; ok && a.swapping {
-			released := f.released
-			f.mu.Unlock()
-			select {
-			case <-ctx.Done():
-				f.mu.Lock()
-				return meta{}, nil, ctx.Err()
-			case <-released:
+			if err := f.wait(ctx); err != nil {
+				return meta{}, nil, err
 			}
-			f.mu.Lock()
 			continue
 		}
 		if a, ok := f.attached[ws]; ok {
@@ -213,15 +241,9 @@ func (f *files) acquire(ctx context.Context, ws int64, rebuild bool) (meta, *lea
 				f.detach(ctx, victim)
 				continue
 			}
-			released := f.released
-			f.mu.Unlock()
-			select {
-			case <-ctx.Done():
-				f.mu.Lock()
-				return meta{}, nil, ctx.Err()
-			case <-released:
+			if err := f.wait(ctx); err != nil {
+				return meta{}, nil, err
 			}
-			f.mu.Lock()
 			continue
 		}
 		if !rebuild {
@@ -290,19 +312,14 @@ func (f *files) attach(ctx context.Context, ws int64) (meta, error) {
 	if _, err := f.db.ExecContext(ctx, fmt.Sprintf("ATTACH '%s' AS %s", f.path(ws), alias(ws))); err != nil {
 		return meta{}, fmt.Errorf("attach the file of Workspace %d: %w", ws, err)
 	}
-	for _, stmt := range strings.Split(fmt.Sprintf(schema, alias(ws)), ";") {
-		if strings.TrimSpace(stmt) == "" {
-			continue
-		}
-		if _, err := f.db.ExecContext(ctx, stmt); err != nil {
-			return meta{}, fmt.Errorf("create the tables of Workspace %d: %w", ws, err)
-		}
+	if err := f.createTables(ctx, alias(ws)); err != nil {
+		return meta{}, fmt.Errorf("create the tables of Workspace %d: %w", ws, err)
 	}
 	m, err := f.meta(ctx, ws)
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
-		_, err = f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, 0, to_timestamp(0), 0, 0, 0, 0, 0, 0, false, 0, 0, 0, ?)", alias(ws)), format, f.now())
-		return meta{ReadAt: time.Unix(0, 0), RewrittenAt: f.now()}, err
+		m = meta{ReadAt: time.Unix(0, 0), RewrittenAt: f.now()}
+		return m, f.insertMeta(ctx, alias(ws), m)
 	case err != nil:
 		return meta{}, err
 	}
@@ -339,10 +356,8 @@ func (f *files) detach(ctx context.Context, ws int64) {
 
 // remove deletes the Workspace's file.
 func (f *files) remove(ws int64) error {
-	for _, p := range []string{f.path(ws), f.path(ws) + ".wal"} {
-		if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
-			return fmt.Errorf("delete the file of Workspace %d: %w", ws, err)
-		}
+	if err := removeAll(f.path(ws), f.path(ws)+".wal"); err != nil {
+		return fmt.Errorf("delete the file of Workspace %d: %w", ws, err)
 	}
 	return nil
 }
@@ -372,13 +387,8 @@ func (f *files) rewrite(ctx context.Context, ws int64) (meta, error) {
 		}
 		// The detach checkpoints the new file.
 		defer func() { _, _ = f.db.ExecContext(context.WithoutCancel(ctx), "DETACH "+tmp) }()
-		for _, stmt := range strings.Split(fmt.Sprintf(schema, tmp), ";") {
-			if strings.TrimSpace(stmt) == "" {
-				continue
-			}
-			if _, err := f.db.ExecContext(ctx, stmt); err != nil {
-				return fmt.Errorf("create the new tables of Workspace %d: %w", ws, err)
-			}
+		if err := f.createTables(ctx, tmp); err != nil {
+			return fmt.Errorf("create the new tables of Workspace %d: %w", ws, err)
 		}
 		for _, table := range []string{"events", "orders", "order_lines", "order_movements"} {
 			if _, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %[1]s.%[3]s SELECT * FROM %[2]s.%[3]s", tmp, alias(ws), table)); err != nil {
@@ -386,9 +396,7 @@ func (f *files) rewrite(ctx context.Context, ws int64) (meta, error) {
 			}
 		}
 		m.Deleted, m.RewrittenAt = 0, f.now()
-		_, err := f.db.ExecContext(ctx, fmt.Sprintf("INSERT INTO %s.meta VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", tmp),
-			format, m.Horizon, m.ReadAt, m.Events.XID, m.Events.ID, m.Orders.XID, m.Orders.ID, m.Movements.XID, m.Movements.ID, m.Loaded, m.RemovalXID, m.RemovalID, m.Deleted, m.RewrittenAt)
-		return err
+		return f.insertMeta(ctx, tmp, m)
 	}()
 	if built != nil {
 		_ = removeAll(fresh, fresh+".wal")
@@ -421,16 +429,10 @@ func (f *files) swap(ctx context.Context, ws int64, change func() error) error {
 	if a, ok := f.attached[ws]; ok {
 		a.swapping = true
 		for a.pins > 0 {
-			released := f.released
-			f.mu.Unlock()
-			select {
-			case <-ctx.Done():
-				f.mu.Lock()
+			if err := f.wait(ctx); err != nil {
 				a.swapping = false
-				return ctx.Err()
-			case <-released:
+				return err
 			}
-			f.mu.Lock()
 		}
 		f.detach(ctx, ws)
 		// Readers waiting on the swap start again.
