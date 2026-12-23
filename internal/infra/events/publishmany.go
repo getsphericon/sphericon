@@ -36,6 +36,7 @@ func (b *Bus) PublishManyIn(ctx context.Context, in InTx, publications []Publica
 // sealed is an event of publishMany with what it is published with.
 type sealed struct {
 	Published
+
 	passing []int64
 }
 

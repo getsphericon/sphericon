@@ -257,6 +257,7 @@ import (
 // goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
 // goverter:extend optSyncRunError
+// goverter:extend optSkippedRecord
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/site:NewOptStringFromPtr
 // goverter:extend nilAttentionSubject
@@ -973,6 +974,8 @@ type Converter interface {
 	SyncRunErrorCodeToResource(source syncrun.ErrorCode) siteapi.SyncRunErrorCode
 	// goverter:enum:transform value
 	SyncRunActionToResource(source syncrun.Action) siteapi.SyncRunAction
+	// goverter:enum:transform value
+	SyncRunSkipReasonToResource(source syncrun.SkipReason) siteapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
 	// goverter:map . Kind | storeOrderEventKind
@@ -2762,6 +2765,14 @@ func optSyncRunError(c Converter, v *connections.SyncRunError) siteapi.OptSyncRu
 	return siteapi.NewOptSyncRunError(siteapi.SyncRunError{
 		Code: c.SyncRunErrorCodeToResource(v.Code), Action: c.SyncRunActionToResource(v.Action),
 	})
+}
+
+// optSkippedRecord leaves the last skipped record of a run that took them all out.
+func optSkippedRecord(c Converter, v *connections.SkippedRecord) siteapi.OptSyncRunSkippedRecord {
+	if v == nil {
+		return siteapi.OptSyncRunSkippedRecord{}
+	}
+	return siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{ID: v.ID, Reason: c.SyncRunSkipReasonToResource(v.Reason)})
 }
 
 func optTimestamp(v *time.Time) siteapi.OptTimestamp {

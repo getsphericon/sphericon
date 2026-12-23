@@ -166,11 +166,11 @@ func (m *Module) unsubscribeCustomer(ctx context.Context, ts *ent.Scoped, email 
 	if at.After(m.now()) {
 		at = time.Time{}
 	}
-	_, err := m.stops.EmailUnsubscribe(events.WithCause(ctx, events.Backfill()), ts, channelstop.HandStop{
+	err := m.stops.EmailUnsubscribeIn(events.WithCause(ctx, events.Backfill()), ts, channelstop.HandStop{
 		Destination: *email, Source: sendingsource.Everything(), Via: events.UnsubscribedByImported, At: at,
 	})
 	// An address the app cannot read has nothing to opt out; its row was refused for it.
-	if ent.IsNotFound(err) || validation.IsRefusal(err) {
+	if validation.IsRefusal(err) {
 		return nil
 	}
 	return err

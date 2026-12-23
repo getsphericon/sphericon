@@ -7849,6 +7849,20 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunK
 	}
 	return siteapiSyncRunKind
 }
+func (c *ConverterImpl) SyncRunSkipReasonToResource(source syncrun.SkipReason) site.SyncRunSkipReason {
+	var siteapiSyncRunSkipReason site.SyncRunSkipReason
+	switch source {
+	case syncrun.DataInvalid:
+		siteapiSyncRunSkipReason = site.SyncRunSkipReasonDataInvalid
+	case syncrun.EmailInvalid:
+		siteapiSyncRunSkipReason = site.SyncRunSkipReasonEmailInvalid
+	case syncrun.PhoneInvalid:
+		siteapiSyncRunSkipReason = site.SyncRunSkipReasonPhoneInvalid
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSyncRunSkipReason
+}
 func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) site.SyncRunState {
 	var siteapiSyncRunState site.SyncRunState
 	switch source {
@@ -7876,6 +7890,7 @@ func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) site.SyncR
 	siteapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	siteapiSyncRun.Counts = c.importstreamProgressToSiteapiStreamImportProgress(source.Counts)
 	siteapiSyncRun.Error = optSyncRunError(c, source.Error)
+	siteapiSyncRun.LastSkipped = optSkippedRecord(c, source.LastSkipped)
 	return siteapiSyncRun
 }
 func (c *ConverterImpl) SyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteStreamImportsListSyncRunsOK {

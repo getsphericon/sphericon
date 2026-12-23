@@ -429,6 +429,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend providerLimitSource
 // goverter:extend optTimestamp
 // goverter:extend optSyncRunError
+// goverter:extend optSkippedRecord
 // goverter:extend optInt32
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewOptStringFromPtr
 // goverter:extend optTrackingReason
@@ -532,6 +533,8 @@ type Converter interface {
 	SyncRunErrorCodeToResource(source syncrun.ErrorCode) externalapi.SyncRunErrorCode
 	// goverter:enum:transform value
 	SyncRunActionToResource(source syncrun.Action) externalapi.SyncRunAction
+	// goverter:enum:transform value
+	SyncRunSkipReasonToResource(source syncrun.SkipReason) externalapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunPage(source pagination.Page[connections.SyncRun]) *externalapi.SyncRunPage
 	// goverter:map . Kind | storeOrderEventKind
@@ -2094,6 +2097,14 @@ func optSyncRunError(c Converter, v *connections.SyncRunError) externalapi.OptSy
 	return externalapi.NewOptSyncRunError(externalapi.SyncRunError{
 		Code: c.SyncRunErrorCodeToResource(v.Code), Action: c.SyncRunActionToResource(v.Action),
 	})
+}
+
+// optSkippedRecord leaves the last skipped record of a run that took them all out.
+func optSkippedRecord(c Converter, v *connections.SkippedRecord) externalapi.OptSyncRunSkippedRecord {
+	if v == nil {
+		return externalapi.OptSyncRunSkippedRecord{}
+	}
+	return externalapi.NewOptSyncRunSkippedRecord(externalapi.SyncRunSkippedRecord{ID: v.ID, Reason: c.SyncRunSkipReasonToResource(v.Reason)})
 }
 
 func optTimestamp(v *time.Time) externalapi.OptTimestamp {

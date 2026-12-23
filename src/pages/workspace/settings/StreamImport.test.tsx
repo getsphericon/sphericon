@@ -86,7 +86,7 @@ test('starts an import that runs on by itself and shows its result', async () =>
   // The server reads on with no request from the page: the page only asks how far it is.
   current = processed('complete', 16)
   await expect.element(screen.getByText('Import complete'), { timeout: 5000 }).toBeVisible()
-  await expect.element(screen.getByText('16 orders processed')).toBeVisible()
+  await expect.element(screen.getByText('16 orders processed.')).toBeVisible()
   await expectAccessible()
 })
 
@@ -104,7 +104,7 @@ test('pauses and resumes a run somebody else started', async () => {
     }),
   )
   const screen = await open()
-  await expect.element(screen.getByText('12 orders processed')).toBeVisible()
+  await expect.element(screen.getByText('12 orders processed.')).toBeVisible()
   await screen.getByRole('button', { name: 'Pause import' }).click()
   await expect.element(screen.getByText('Import paused')).toBeVisible()
   await screen.getByRole('button', { name: 'Resume import' }).click()
@@ -225,7 +225,7 @@ test('lists the recent runs to a Member who may only see the import', async () =
   await expect.element(runs.getByText('Later changes')).toBeVisible()
   await expect.element(runs.getByText('Running')).toBeVisible()
   await expect.element(runs.getByText('Succeeded')).toBeVisible()
-  await expect.element(runs.getByText('16 orders processed').first()).toBeVisible()
+  await expect.element(runs.getByText('16 orders processed.').first()).toBeVisible()
   await expectAccessible()
 })
 
@@ -243,7 +243,7 @@ test('a run names the last record it skipped', async () => {
     ),
   )
   const screen = await open(orders)
-  await expect.element(screen.getByText('Skipped 2.')).toBeVisible()
+  await expect.element(screen.getByText('16 orders processed. Skipped 2.')).toBeVisible()
   await expect
     .element(screen.getByText('Record 1042 was skipped: some of its data is not valid.'))
     .toBeVisible()
@@ -295,6 +295,6 @@ test('a stopped stream says why its run ended', async () => {
   await expect.element(screen.getByText('Import paused')).toBeVisible()
   await expect.element(screen.getByText('The service no longer offers this stream.')).toBeVisible()
   await expect.element(screen.getByText('Wait, then try again later.')).toBeVisible()
-  await expect.element(screen.getByText('12 orders processed').first()).toBeVisible()
+  await expect.element(screen.getByText('12 orders processed.').first()).toBeVisible()
   await expectAccessible()
 })
