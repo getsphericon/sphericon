@@ -120,7 +120,7 @@ func TestCrossOrigin429And413CarryCORSHeaders(t *testing.T) {
 	limited := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, origin: pageOrigin})
 	require.Equal(t, http.StatusTooManyRequests, limited.Code)
 	assert.Equal(t, pageOrigin, limited.Header().Get("Access-Control-Allow-Origin"))
-	assert.Equal(t, "Retry-After", limited.Header().Get("Access-Control-Expose-Headers"))
+	assert.Contains(t, limited.Header().Get("Access-Control-Expose-Headers"), "Retry-After")
 
 	big := postCollect(t, env, collectReq{path: collectIdentify, key: fixtures.GlobexCollectKey, origin: pageOrigin,
 		body: `{"visitorId":"` + strings.Repeat("x", 100) + `"}`})

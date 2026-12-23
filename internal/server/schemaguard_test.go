@@ -73,5 +73,7 @@ func TestSchemaGuardReturnsCollectRetryInstructions(t *testing.T) {
 	assert.Equal(t, http.StatusServiceUnavailable, w.Code)
 	assert.Equal(t, "application/problem+json", w.Header().Get("Content-Type"))
 	assert.Equal(t, "5", w.Header().Get("Retry-After"))
-	assert.Contains(t, w.Body.String(), `"code":"migrations_pending"`)
+	// The code of a development server is not one of this surface's (ADR 0356).
+	assert.Contains(t, w.Body.String(), `"code":"unavailable"`)
+	assert.Contains(t, w.Body.String(), "mise run db:migrate")
 }
