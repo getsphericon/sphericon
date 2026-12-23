@@ -13,7 +13,7 @@ import (
 // Events publish in it. A module that needs a lock takes it itself (LockIn).
 func (b *Bus) WithinCollectionTx(ctx context.Context, s *ent.Scoped, fn func(*ent.Scoped) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		return fn(s.InTx(tx, auditPublisher{pub: pub}))
+		return fn(s.InTx(tx, pub))
 	})
 }
 

@@ -39,7 +39,6 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -656,13 +655,7 @@ func (c *compiler) eventHolds(t EventSetTest) (func(*sql.Selector) *sql.Predicat
 	}
 	capability, _ := systemevent.ForAction(t.Action)
 	if len(capability.ChannelUses) > 1 {
-		preds = append(preds, func(s *sql.Selector) {
-			selected := make([]*sql.Predicate, 0, len(t.Channels))
-			for _, channel := range t.Channels {
-				selected = append(selected, sqljson.ValueEQ(event.FieldProperties, string(channel), sqljson.Path("channel")))
-			}
-			s.Where(sql.Or(selected...))
-		})
+		preds = append(preds, events.OnChannel(t.Channels...))
 	}
 	if events.IsEngagement(t.Action) {
 		// A machine open or click is in the log and in no count (ADR 0053).

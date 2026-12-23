@@ -22,10 +22,9 @@ func (b *Bus) WithinScopedTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent
 // hand-over is the one place a transaction is scoped to a Workspace other than the caller's. pub
 // publishes in the same transaction, for either side.
 func (b *Bus) WithinHandOverTx(ctx context.Context, s *ent.Scoped, fromID int64, fn func(to, from *ent.Scoped, pub Publisher) error) error {
-	return b.WithinTx(ctx, func(tx *ent.Client, pub Publisher) error {
-		ap := auditPublisher{pub: pub}
-		from := tx.Scoped(fromID).As(Actor{Kind: ActorSystem}, b).InTx(tx, ap)
-		return fn(s.InTx(tx, ap), from, pub)
+	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
+		from := tx.Scoped(fromID).As(Actor{Kind: ActorSystem}, b).InTx(tx, pub)
+		return fn(s.InTx(tx, pub), from, pub)
 	})
 }
 
@@ -51,12 +50,10 @@ func Ingest(s *ent.Scoped) *ent.Scoped { return s.As(Actor{Kind: ActorIngest}, n
 // Contact is a data-plane edge, not a field of the Contact.
 func Unaudited(s *ent.Scoped) *ent.Scoped { return s.As(Actor{Kind: ActorIngest}, nil) }
 
-// auditPublisher publishes the scoped client's audit changes through the seam, in the
-// transaction of the underlying Publisher.
-type auditPublisher struct{ pub Publisher }
-
-func (p auditPublisher) PublishAudit(ctx context.Context, workspaceID int64, c ent.AuditChange) error {
-	return RecordAudit(ctx, p.pub, &AuditEntry{
+// PublishAudit publishes the scoped client's audit changes through the seam, in the publisher's
+// transaction (ent.AuditPublisher).
+func (p *txPublisher) PublishAudit(ctx context.Context, workspaceID int64, c ent.AuditChange) error {
+	return RecordAudit(ctx, p, &AuditEntry{
 		WorkspaceID: workspaceID,
 		Actor:       c.Actor,
 		Action:      c.Action,

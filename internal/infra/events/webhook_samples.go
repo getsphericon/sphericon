@@ -86,7 +86,7 @@ func (*AuditEntry) WebhookSample(s Sample) DomainEvent {
 			Kind: CredentialPersonalToken, TokenID: "1", TokenName: "CI",
 		}},
 		Action: ActionWorkspaceUpdate, TargetType: workspace.Label, TargetID: strconv.FormatInt(s.WorkspaceID, 10), TargetName: "Example",
-		Diff:      map[string]any{"name": map[string]any{DiffTo: "Example"}},
+		Diff:      map[string]any{"name": Became("Example")},
 		RequestID: "request-1", IP: "192.0.2.1", UserAgent: "example/1.0",
 	}
 }

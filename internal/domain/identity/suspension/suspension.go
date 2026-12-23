@@ -222,13 +222,5 @@ const diffSuspended = "suspended"
 // recordWorkspaceAudit publishes the Audit entry of a change to the sending standing of ws, the
 // Workspace as the change read it (its name is what the entry shows).
 func recordWorkspaceAudit(ctx context.Context, pub events.Publisher, ws *ent.Workspace, by Actor, action string, diff map[string]any) error {
-	return events.RecordAudit(ctx, pub, &events.AuditEntry{
-		WorkspaceID: ws.ID,
-		Actor:       by.auditActor(),
-		Action:      action,
-		TargetType:  workspace.Label,
-		TargetID:    strconv.FormatInt(ws.ID, 10),
-		TargetName:  ws.Name,
-		Diff:        diff,
-	})
+	return events.RecordAudit(ctx, pub, events.WorkspaceAudit(ws, by.auditActor(), action, diff))
 }

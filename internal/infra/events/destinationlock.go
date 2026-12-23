@@ -30,7 +30,7 @@ func (b *Bus) WithinDestinationLockTx(ctx context.Context, s *ent.Scoped, keys [
 func (b *Bus) WithinDestinationLockEnqueueTx(ctx context.Context, s *ent.Scoped, keys []int64, fn func(*ent.DestinationLocked, Publisher, Enqueuer) error) error {
 	ordered := slices.Compact(slices.Sorted(slices.Values(keys)))
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		l, err := s.InTx(tx, auditPublisher{pub: pub}).LockDestinations(ctx, func(ctx context.Context, tx *ent.Client, _ int64) error {
+		l, err := s.InTx(tx, pub).LockDestinations(ctx, func(ctx context.Context, tx *ent.Client, _ int64) error {
 			return lockDestinations(ctx, tx, ordered)
 		})
 		if err != nil {

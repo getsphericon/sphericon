@@ -35,12 +35,8 @@ func (b *Bus) PublishManyIn(ctx context.Context, in InTx, publications []Publica
 
 // sealed is an event of publishMany with what it is published with.
 type sealed struct {
-	passing    []int64
-	env        Envelope
-	event      DomainEvent
-	projection Projection
-	projected  bool
-	rowID      int64
+	Published
+	passing []int64
 }
 
 // in is ctx for publishing the event: the Automations its chain passes through besides ctx's.
@@ -57,23 +53,23 @@ func (p *txPublisher) publishMany(ctx context.Context, publications []Publicatio
 	var batch []*sealed
 	for _, publication := range publications {
 		ictx := PassingThrough(ctx, publication.Passing...)
-		env, projection, projected, err := p.seal(ictx, publication.Event)
+		published, err := p.seal(ictx, publication.Event)
 		if err != nil {
 			return err
 		}
-		if env.DedupKey != "" {
+		if published.Envelope.DedupKey != "" {
 			if err := p.publish(ictx, publication.Event, false); err != nil {
 				return err
 			}
 			continue
 		}
-		batch = append(batch, &sealed{passing: publication.Passing, env: env, event: publication.Event, projection: projection, projected: projected})
+		batch = append(batch, &sealed{Published: published, passing: publication.Passing})
 	}
 	if err := p.storeEvents(ctx, batch); err != nil {
 		return err
 	}
 	for _, it := range batch {
-		if err := p.react(it.in(ctx), it.env, it.event); err != nil {
+		if err := p.react(it.in(ctx), it.Envelope, it.Event); err != nil {
 			return err
 		}
 	}
@@ -89,8 +85,8 @@ func (p *txPublisher) storeEvents(ctx context.Context, batch []*sealed) error {
 	var rows []*ent.EventCreate
 	var stored []*sealed
 	for _, it := range batch {
-		if it.projected {
-			rows = append(rows, eventCreate(ent.NewUnscoped(p.client), it.env, it.projection))
+		if it.Projected {
+			rows = append(rows, eventCreate(ent.NewUnscoped(p.client), it.Envelope, it.Projection))
 			stored = append(stored, it)
 		}
 	}
@@ -106,9 +102,9 @@ func (p *txPublisher) storeEvents(ctx context.Context, batch []*sealed) error {
 	}
 	for i, row := range saved {
 		it := stored[i]
-		it.rowID = row.ID
+		it.EventRowID = row.ID
 		for _, f := range p.bus.stored {
-			p.committed = append(p.committed, func() { f(context.WithoutCancel(it.in(ctx)), it.event) })
+			p.committed = append(p.committed, func() { f(context.WithoutCancel(it.in(ctx)), it.Event) })
 		}
 	}
 	return nil
@@ -122,23 +118,22 @@ func (p *txPublisher) journalAndQueueMany(ctx context.Context, batch []*sealed) 
 	var journal []*ent.EventJournalEntryCreate
 	held := map[int64]bool{}
 	for _, it := range batch {
-		published := Published{Envelope: it.env, Event: it.event, Projection: it.projection, Projected: it.projected, EventRowID: it.rowID}
-		jobs, inputs, err := p.consumerJobs(published)
+		jobs, inputs, err := p.consumerJobs(it.Published)
 		if err != nil {
 			return err
 		}
-		if !held[it.env.WorkspaceID] {
-			if err := p.holdJournal(ctx, it.env.WorkspaceID); err != nil {
+		if !held[it.Envelope.WorkspaceID] {
+			if err := p.holdJournal(ctx, it.Envelope.WorkspaceID); err != nil {
 				return err
 			}
-			held[it.env.WorkspaceID] = true
+			held[it.Envelope.WorkspaceID] = true
 		}
-		row, err := p.journalRow(it.env, inputs)
+		row, err := p.journalRow(it.Envelope, inputs)
 		if err != nil {
 			return err
 		}
 		journal = append(journal, row)
-		metadata, err := chainMetadata(Handling(it.in(ctx), it.env))
+		metadata, err := chainMetadata(Handling(it.in(ctx), it.Envelope))
 		if err != nil {
 			return err
 		}

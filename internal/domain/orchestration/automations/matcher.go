@@ -6,9 +6,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
-	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqljson"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -65,13 +62,7 @@ func matching(workspaceID int64, m eventmatcher.Matcher, extra ...predicate.Even
 		preds = append(preds, event.SourceIDHasPrefix(events.InstanceSourceIDPrefix(workspaceID)))
 	}
 	if capability, ok := systemevent.ForAction(m.Action); ok && len(capability.ApplicableChannels()) > 1 && len(m.Channels) > 0 {
-		preds = append(preds, func(s *sql.Selector) {
-			values := make([]any, len(m.Channels))
-			for i, channel := range m.Channels {
-				values[i] = string(channel)
-			}
-			s.Where(sqljson.ValueIn(event.FieldProperties, values, sqljson.Path("channel")))
-		})
+		preds = append(preds, events.OnChannel(m.Channels...))
 	}
 	if m.Filter != nil {
 		path, err := compileSelectedFilter(m, *m.Filter)

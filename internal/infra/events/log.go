@@ -8,6 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -47,10 +48,15 @@ func PropertyKeys(ctx context.Context, s *ent.Scoped, action string) ([]string, 
 	return slices.Sorted(maps.Keys(keys)), nil
 }
 
-// OnChannel matches a cross-Channel System event by its occurrence's recorded Channel.
-func OnChannel(channel channels.Channel) predicate.Event {
+// OnChannel matches a cross-Channel System event by its occurrence's recorded Channel, any of chs,
+// which names at least one.
+func OnChannel(chs ...channels.Channel) predicate.Event {
+	values := make([]any, len(chs))
+	for i, ch := range chs {
+		values[i] = string(ch)
+	}
 	return func(sel *sql.Selector) {
-		sel.Where(sqljson.ValueEQ(sel.C(event.FieldProperties), string(channel), sqljson.Path("channel")))
+		sel.Where(sqljson.ValueIn(sel.C(event.FieldProperties), values, sqljson.Path("channel")))
 	}
 }
 
@@ -193,10 +199,7 @@ func NamesMessage() predicate.Event {
 // the id read as a bigint (the default cast of an integer, int, would overflow one); no ids match
 // nothing.
 func NamesMessageIn(ids []int64) predicate.Event {
-	args := make([]any, len(ids))
-	for i, id := range ids {
-		args[i] = id
-	}
+	args := lo.ToAnySlice(ids)
 	return func(selector *sql.Selector) {
 		if len(args) == 0 {
 			selector.Where(sql.False())

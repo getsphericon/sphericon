@@ -50,16 +50,13 @@ func (b *Bus) UseJobs(q JobQueue) {
 // same transaction: a Broadcast's claim and its send job, an Enrollment's move and its next step.
 func (b *Bus) WithinScopedEnqueueTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped, pub Publisher, q Enqueuer) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		return fn(s.InTx(tx, auditPublisher{pub: pub}), pub, pub)
+		return fn(s.InTx(tx, pub), pub, pub)
 	})
 }
 
 // Enqueue inserts a job on the publisher's transaction (Enqueuer).
 func (p *txPublisher) Enqueue(ctx context.Context, args river.JobArgs, opts *river.InsertOpts) error {
-	if p.bus.jobs == nil {
-		return ErrNoJobQueue
-	}
-	_, err := p.bus.jobs.InsertTx(ctx, p.tx.SQL(), args, opts)
+	_, err := p.EnqueueNew(ctx, args, opts)
 	return err
 }
 
