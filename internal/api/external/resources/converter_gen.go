@@ -2084,7 +2084,7 @@ func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.Custo
 	var externalapiCustomerImportPreview external.CustomerImportPreview
 	externalapiCustomerImportPreview.Fields = make([]external.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
-		externalapiCustomerImportPreview.Fields[i] = c.customerimportFieldToExternalapiCustomerImportField(source.Fields[i])
+		externalapiCustomerImportPreview.Fields[i] = c.connectionsCustomerPreviewFieldToExternalapiCustomerImportField(source.Fields[i])
 	}
 	externalapiCustomerImportPreview.NextPageToken = source.NextPageToken
 	return externalapiCustomerImportPreview
@@ -4768,6 +4768,20 @@ func (c *ConverterImpl) SyncRunPage(source pagination.Page[connections.SyncRun])
 	externalapiSyncRunPage.TotalPages = count(source.TotalPages)
 	return &externalapiSyncRunPage
 }
+func (c *ConverterImpl) SyncRunSkipReasonToResource(source syncrun.SkipReason) external.SyncRunSkipReason {
+	var externalapiSyncRunSkipReason external.SyncRunSkipReason
+	switch source {
+	case syncrun.DataInvalid:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonDataInvalid
+	case syncrun.EmailInvalid:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonEmailInvalid
+	case syncrun.PhoneInvalid:
+		externalapiSyncRunSkipReason = external.SyncRunSkipReasonPhoneInvalid
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiSyncRunSkipReason
+}
 func (c *ConverterImpl) SyncRunStateToResource(source syncrun.State) external.SyncRunState {
 	var externalapiSyncRunState external.SyncRunState
 	switch source {
@@ -4795,6 +4809,7 @@ func (c *ConverterImpl) SyncRunToResource(source connections.SyncRun) external.S
 	externalapiSyncRun.FinishedAt = optTimestamp(source.FinishedAt)
 	externalapiSyncRun.Counts = c.importstreamProgressToExternalapiStreamImportProgress(source.Counts)
 	externalapiSyncRun.Error = optSyncRunError(c, source.Error)
+	externalapiSyncRun.LastSkipped = optSkippedRecord(c, source.LastSkipped)
 	return externalapiSyncRun
 }
 func (c *ConverterImpl) TagPage(source pagination.Page[*ent.Tag]) *external.TagPage {
@@ -5747,17 +5762,17 @@ func (c *ConverterImpl) capturedheaderHeaderToExternalapiCapturedMessageHeader(s
 	externalapiCapturedMessageHeader.Value = source.Value
 	return externalapiCapturedMessageHeader
 }
+func (c *ConverterImpl) connectionsCustomerPreviewFieldToExternalapiCustomerImportField(source connections.CustomerPreviewField) external.CustomerImportField {
+	var externalapiCustomerImportField external.CustomerImportField
+	externalapiCustomerImportField.Key = source.Key
+	externalapiCustomerImportField.Example = source.Example
+	return externalapiCustomerImportField
+}
 func (c *ConverterImpl) connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source connections.PermissionCheck) external.ConnectionPermissionCheck {
 	var externalapiConnectionPermissionCheck external.ConnectionPermissionCheck
 	externalapiConnectionPermissionCheck.Permission = source.Permission
 	externalapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return externalapiConnectionPermissionCheck
-}
-func (c *ConverterImpl) customerimportFieldToExternalapiCustomerImportField(source connections.CustomerPreviewField) external.CustomerImportField {
-	var externalapiCustomerImportField external.CustomerImportField
-	externalapiCustomerImportField.Key = source.Key
-	externalapiCustomerImportField.Example = source.Example
-	return externalapiCustomerImportField
 }
 func (c *ConverterImpl) entBroadcastToExternalapiEmailBroadcastContent(source ent.Broadcast) external.EmailBroadcastContent {
 	var externalapiEmailBroadcastContent external.EmailBroadcastContent
