@@ -43,7 +43,8 @@ its path they are un-nested with a `_` suffix (`data-sources_/`), so the list do
   create that opens its editor stays pending once it succeeds (`isPending || isSuccess`).
 - A dialog that shows a secret or a link once refuses closing while its write is pending (`pending`).
 - What the list shows of the dialog's result (the DNS records of a new domain, an invitation's link)
-  goes through `createDialogResult` (`src/hooks/dialogResult.ts`).
+  goes through a context of Mantine's `createSafeContext`: the list provides what shows the result,
+  and a dialog mounted without its list throws rather than losing it.
 - The dialog of a new Topic is the rename's `TopicModal` at an address, and the dialog of a new sender
   closes to its account's page with an access check of its own: both are a `Modal` of their own.
 

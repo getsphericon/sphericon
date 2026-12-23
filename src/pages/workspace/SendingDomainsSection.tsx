@@ -1,4 +1,4 @@
-import { Button, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Button, Menu, Modal, Stack, Text, createSafeContext } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconListDetails, IconPencil, IconRefresh, IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
@@ -35,7 +35,6 @@ import {
   useSiteSendingDomainsUpdate,
   getSiteSendingDomainsListQueryOptions,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import { createDialogResult } from '../../hooks/dialogResult.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
@@ -200,7 +199,9 @@ function DeleteConsequence({ record }: { record: SendingDomainResource }) {
 }
 
 // The list's dialog of a new domain is its child route: what it adds, the list shows.
-const [ShowRecordsContext, useShowRecords] = createDialogResult<SendingDomainResource>()
+const [ShowRecordsContext, useShowRecords] = createSafeContext<
+  (result: SendingDomainResource) => void
+>('a dialog that hands on its result is mounted without its list')
 
 export function SendingDomainsSection({
   workspaceId,

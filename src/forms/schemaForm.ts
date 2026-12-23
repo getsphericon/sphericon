@@ -50,8 +50,6 @@ export function schemaDefaults(text: string): Values {
 export interface Editing {
   // Said after a secret's description.
   secretNote: string
-  // A secret's own description, in place of the manifest's.
-  secretDescription?: string
 }
 
 // The parts of a schema drawn one after the other (the fields up front, the ones under Advanced
@@ -111,9 +109,7 @@ export function partSchema({
         }
         const stored = editing && property.writeOnly
         const description = stored
-          ? compact([editing.secretDescription ?? property.description, editing.secretNote]).join(
-              ' ',
-            )
+          ? compact([property.description, editing.secretNote]).join(' ')
           : property.description
         return [
           name,
