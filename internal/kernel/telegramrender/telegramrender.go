@@ -295,7 +295,8 @@ func VisibleLength(markup string) int {
 		case html.ErrorToken:
 			return n
 		case html.TextToken:
-			n += editorlength.Of(html.UnescapeString(string(z.Text())))
+			// Text has the entities read already.
+			n += editorlength.Of(string(z.Text()))
 		case html.StartTagToken, html.EndTagToken, html.SelfClosingTagToken, html.CommentToken, html.DoctypeToken:
 		}
 	}
