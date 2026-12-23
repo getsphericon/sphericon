@@ -47,8 +47,8 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sso v1.41.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.2 // indirect
 	github.com/aws/aws-sdk-go-v2/service/sts v1.57.2 // indirect
-	github.com/aws/smithy-go v1.31.2 // indirect
-	github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.48 // indirect
+	github.com/aws/smithy-go v1.32.0 // indirect
+	github.com/aws/smithy-go/metrics/smithyotelmetrics v1.0.49 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/bmatcuk/doublestar v1.3.4 // indirect
 	github.com/bojanz/address v1.5.0 // indirect
@@ -78,7 +78,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gaissmai/bart v0.31.2 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
-	github.com/getsphericon/integrations v0.2.1-0.20261222153702-b8cddc51b728 // indirect
+	github.com/getsphericon/integrations v0.2.1-0.20261223030359-d45ba7e1c2c6 // indirect
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-chi/httprate v0.16.1 // indirect
 	github.com/go-crypt/crypt v0.14.15 // indirect
