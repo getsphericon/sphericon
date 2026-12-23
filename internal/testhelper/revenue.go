@@ -3,18 +3,15 @@ package testhelper
 import (
 	"net/http"
 	"net/http/httptest"
-	"regexp"
 	"testing"
 
 	"github.com/go-faster/jx"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/jobs"
 )
 
@@ -24,38 +21,11 @@ import (
 // personBrowser is a person's browser following a link, never software reading it (ADR 0053).
 const personBrowser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
-// shortLink is a Short tracked link inside a text: its `/c/<token>` path is the submatch.
-var shortLink = regexp.MustCompile(`https?://[^/\s]+(/c/[A-Za-z0-9_-]{11})\b`)
-
-// FollowTextLink has the person at phone follow, in a browser, the first Short tracked link of the
-// first text Twilio got for them, and records their click.
-func (env *TestEnv) FollowTextLink(t *testing.T, phone string) {
-	t.Helper()
-	text, found := lo.Find(env.Twilio.Messages(), func(m twiliotest.Message) bool { return m.To == phone })
-	require.True(t, found, "no text was sent to %s", phone)
-	env.followLinkOf(t, text)
-}
-
-// followLinkOf follows the first Short tracked link of the text in a person's browser.
-func (env *TestEnv) followLinkOf(t *testing.T, text twiliotest.Message) {
-	t.Helper()
-	phone := text.To
-	link := shortLink.FindStringSubmatch(text.Body)
-	require.NotNil(t, link, "the text to %s has no Short tracked link", phone)
-	env.followShortPath(t, link[1])
-}
-
 // FollowShortLink follows, in a person's browser, the Short tracked link with the token (a
 // tracked_links row), and records the click.
 func (env *TestEnv) FollowShortLink(t *testing.T, token string) {
 	t.Helper()
-	env.followShortPath(t, "/c/"+token)
-}
-
-// followShortPath follows the Short tracked link at path in a person's browser.
-func (env *TestEnv) followShortPath(t *testing.T, path string) {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, path, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/c/"+token, nil)
 	req.Header.Set("User-Agent", personBrowser)
 	req.Header.Set("X-Forwarded-For", "192.0.2.10")
 	res := env.Serve(req)
@@ -77,13 +47,7 @@ func (env *TestEnv) ShopEmailOrder(t *testing.T, workspaceID int64, email, actio
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 }
 
-// ShopEmailEvent is ShopEvent for the person at the email address.
-func (env *TestEnv) ShopEmailEvent(t *testing.T, workspaceID int64, email, action string) {
-	t.Helper()
-	env.ShopEmailEvents(t, workspaceID, []string{email}, action)
-}
-
-// ShopEmailEvents is ShopEmailEvent for each person at the email addresses, sent to /api as one
+// ShopEmailEvents is ShopEvent for each person at the email addresses, sent to /api as one
 // request and worked together, so the Automations they start run once over all of them.
 func (env *TestEnv) ShopEmailEvents(t *testing.T, workspaceID int64, emails []string, action string) {
 	t.Helper()

@@ -79,8 +79,7 @@ const (
 // (AcmeTelegram reads its Integration as Acme's owner), so it returns the bot alone.
 func (env *TestEnv) OrScenariosTelegram(t *testing.T) TelegramBot {
 	t.Helper()
-	env.Telegram.AddBotToken(OrScenariosTelegramBotID, OrScenariosTelegramUsername, OrScenariosTelegramToken)
-	return TelegramBot{ID: OrScenariosTelegramBotID, Username: OrScenariosTelegramUsername, Token: OrScenariosTelegramToken}
+	return env.addBot(TelegramBot{ID: OrScenariosTelegramBotID, Username: OrScenariosTelegramUsername, Token: OrScenariosTelegramToken})
 }
 
 // The bot of the fixture Integration IntegrationTrackChannelsTelegram, as fixtures/integrations.yml
@@ -96,8 +95,7 @@ const (
 // so it returns the bot alone.
 func (env *TestEnv) TrackChannelsTelegram(t *testing.T) TelegramBot {
 	t.Helper()
-	env.Telegram.AddBotToken(TrackChannelsTelegramBotID, TrackChannelsTelegramUsername, TrackChannelsTelegramToken)
-	return TelegramBot{ID: TrackChannelsTelegramBotID, Username: TrackChannelsTelegramUsername, Token: TrackChannelsTelegramToken}
+	return env.addBot(TelegramBot{ID: TrackChannelsTelegramBotID, Username: TrackChannelsTelegramUsername, Token: TrackChannelsTelegramToken})
 }
 
 // The bot of the fixture Integration IntegrationAcmeSecondTelegram, as fixtures/integrations.yml
@@ -230,8 +228,14 @@ func (env *TestEnv) JlTelegram(t *testing.T, workspace, integrationID int64) Tel
 // API and returns it with the Integration as the Site API reads it to owner.
 func (env *TestEnv) fixtureTelegram(t *testing.T, owner string, workspace, integrationID int64, bot TelegramBot) TelegramBot {
 	t.Helper()
-	env.Telegram.AddBotToken(bot.ID, bot.Username, bot.Token)
+	bot = env.addBot(bot)
 	bot.Integration = env.fixtureIntegration(t, owner, workspace, integrationID)
+	return bot
+}
+
+// addBot adds the bot to the fake Bot API and returns it.
+func (env *TestEnv) addBot(bot TelegramBot) TelegramBot {
+	env.Telegram.AddBotToken(bot.ID, bot.Username, bot.Token)
 	return bot
 }
 

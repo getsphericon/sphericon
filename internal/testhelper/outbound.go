@@ -1,7 +1,6 @@
 package testhelper
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -10,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -43,7 +43,5 @@ func (env *TestEnv) UnsubscribeTokenOf(tb testing.TB, messageID int64) string {
 	}
 	url, err := env.Tracker.UnsubscribeURL(target.ForMessage())
 	require.NoError(tb, err)
-	_, token, ok := strings.Cut(url, "/e/u/")
-	require.True(tb, ok, "the unsubscribe link %q has no /e/u/ path", url)
-	return token
+	return env.tokenOf(tb, url, paths.UnsubscribeEndpoint)
 }

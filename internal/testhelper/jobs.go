@@ -71,14 +71,21 @@ func (env *TestEnv) EnqueueJob(t *testing.T, args river.JobArgs) {
 // no worker runs them again.
 func (env *TestEnv) DeleteJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
+	env.forEachJob(t, only, waitingStates, func(id int64) error {
+		_, err := env.riverClient.JobDelete(t.Context(), id)
+		return err
+	})
+}
+
+// forEachJob calls do on each job of the kinds of only that is in one of states.
+func (env *TestEnv) forEachJob(t *testing.T, only []river.JobArgs, states []rivertype.JobState, do func(id int64) error) {
+	t.Helper()
 	require.NotEmpty(t, only)
-	rc := env.riverClient
-	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
-		States(waitingStates...).First(maxQueuedJobs))
+	res, err := env.riverClient.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
+		States(states...).First(maxQueuedJobs))
 	require.NoError(t, err)
 	for _, job := range res.Jobs {
-		_, err := rc.JobDelete(t.Context(), job.ID)
-		require.NoError(t, err)
+		require.NoError(t, do(job.ID))
 	}
 }
 
@@ -115,6 +122,14 @@ func (env *TestEnv) EnqueueDiscardedJob(t *testing.T, args river.JobArgs) {
 	env.enqueueIn(t, args, rivertype.JobStateDiscarded)
 }
 
+// queueOf is the queue of args: its own InsertOpts', else the default.
+func queueOf(args river.JobArgs) string {
+	if withOpts, ok := args.(river.JobArgsWithInsertOpts); ok && withOpts.InsertOpts().Queue != "" {
+		return withOpts.InsertOpts().Queue
+	}
+	return river.QueueDefault
+}
+
 // enqueueIn puts one job of args into its queue (the args' own InsertOpts, else the default) in
 // state. river's insert API only creates waiting jobs, so this goes through the driver's full
 // insert, which takes a state.
@@ -122,10 +137,7 @@ func (env *TestEnv) enqueueIn(t *testing.T, args river.JobArgs, state rivertype.
 	t.Helper()
 	encoded, err := json.Marshal(args)
 	require.NoError(t, err)
-	queue := river.QueueDefault
-	if withOpts, ok := args.(river.JobArgsWithInsertOpts); ok && withOpts.InsertOpts().Queue != "" {
-		queue = withOpts.InsertOpts().Queue
-	}
+	queue := queueOf(args)
 	now := time.Now()
 	var finalized *time.Time
 	if state == rivertype.JobStateDiscarded {

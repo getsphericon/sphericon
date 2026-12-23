@@ -206,30 +206,20 @@ func (env *TestEnv) PerformEventJobOf(t *testing.T, args river.JobArgs, publishe
 // PerformEnqueuedJobs works them again, as river redelivers a job.
 func (env *TestEnv) RetryJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
-	require.NotEmpty(t, only)
-	rc := env.riverClient
-	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
-		States(rivertype.JobStateCompleted, rivertype.JobStateRetryable).First(maxQueuedJobs))
-	require.NoError(t, err)
-	for _, job := range res.Jobs {
-		_, err := rc.JobRetry(t.Context(), job.ID)
-		require.NoError(t, err)
-	}
+	env.forEachJob(t, only, []rivertype.JobState{rivertype.JobStateCompleted, rivertype.JobStateRetryable}, func(id int64) error {
+		_, err := env.riverClient.JobRetry(t.Context(), id)
+		return err
+	})
 }
 
 // RunScheduledJobs makes the jobs of the kinds of only that were put off to a later time available
 // at once, so the next PerformEnqueuedJobs works them, as river does when their time comes.
 func (env *TestEnv) RunScheduledJobs(t *testing.T, only ...river.JobArgs) {
 	t.Helper()
-	require.NotEmpty(t, only)
-	rc := env.riverClient
-	res, err := rc.JobList(t.Context(), river.NewJobListParams().Kinds(kindsOf(only)...).
-		States(rivertype.JobStateScheduled).First(maxQueuedJobs))
-	require.NoError(t, err)
-	for _, job := range res.Jobs {
-		_, err := rc.JobRetry(t.Context(), job.ID)
-		require.NoError(t, err)
-	}
+	env.forEachJob(t, only, []rivertype.JobState{rivertype.JobStateScheduled}, func(id int64) error {
+		_, err := env.riverClient.JobRetry(t.Context(), id)
+		return err
+	})
 }
 
 // EditionJobs are the jobs of the Enterprise Edition's consumers, the Audit log's, for

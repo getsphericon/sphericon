@@ -49,59 +49,35 @@ func CreateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *ext
 
 // GetEmailBroadcast reads an email Broadcast; one of another Channel is a 404.
 func GetEmailBroadcast(ctx context.Context, c *externalapi.Client, params externalapi.EmailBroadcastsGetParams) (*externalapi.EmailBroadcastResource, error) {
-	res, err := c.EmailBroadcastsGet(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.EmailBroadcastsGet(ctx, params))
 }
 
 // GetSMSBroadcast reads an SMS Broadcast; one of another Channel is a 404.
 func GetSMSBroadcast(ctx context.Context, c *externalapi.Client, params externalapi.SMSBroadcastsGetParams) (*externalapi.SMSBroadcastResource, error) {
-	res, err := c.SMSBroadcastsGet(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.SMSBroadcastsGet(ctx, params))
 }
 
 // GetTelegramBroadcast reads a Telegram Broadcast; one of another Channel is a 404.
 func GetTelegramBroadcast(ctx context.Context, c *externalapi.Client, params externalapi.TelegramBroadcastsGetParams) (*externalapi.TelegramBroadcastResource, error) {
-	res, err := c.TelegramBroadcastsGet(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.TelegramBroadcastsGet(ctx, params))
 }
 
 // UpdateEmailBroadcast patches an email Broadcast on the Revision params names in IfMatch.
 func UpdateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateEmailBroadcastInput, params externalapi.EmailBroadcastsUpdateParams) (*externalapi.EmailBroadcastResource, error) {
 	// test writes: the helper is the Broadcast update call whose response callers assert
-	res, err := c.EmailBroadcastsUpdate(ctx, in, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.EmailBroadcastsUpdate(ctx, in, params))
 }
 
 // UpdateSMSBroadcast patches an SMS Broadcast on the Revision params names in IfMatch.
 func UpdateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateSMSBroadcastInput, params externalapi.SMSBroadcastsUpdateParams) (*externalapi.SMSBroadcastResource, error) {
 	// test writes: the helper is the Broadcast update call whose response callers assert
-	res, err := c.SMSBroadcastsUpdate(ctx, in, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.SMSBroadcastsUpdate(ctx, in, params))
 }
 
 // UpdateTelegramBroadcast patches a Telegram Broadcast on the Revision params names in IfMatch.
 func UpdateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.UpdateTelegramBroadcastInput, params externalapi.TelegramBroadcastsUpdateParams) (*externalapi.TelegramBroadcastResource, error) {
 	// test writes: the helper is the Broadcast update call whose response callers assert
-	res, err := c.TelegramBroadcastsUpdate(ctx, in, params)
-	if err != nil {
-		return nil, err
-	}
-	return &res.Response, nil
+	return ResponseOf(c.TelegramBroadcastsUpdate(ctx, in, params))
 }
 
 // TestSendEmailBroadcast sends the Test send of an email Broadcast.
