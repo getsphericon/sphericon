@@ -21,7 +21,7 @@ export function SecondFactorGraceBanner({ endsAt }: { endsAt: string }) {
         <Text size="sm">
           {t(($) => $.secondFactorRequirement.graceDescription, { date: formatDate(endsAt) })}
         </Text>
-        <ButtonLink to={securityRoute.to} variant="light" color="yellow">
+        <ButtonLink to={securityRoute.to} variant="default">
           {t(($) => $.secondFactorRequirement.setUp)}
         </ButtonLink>
       </Stack>
@@ -71,7 +71,7 @@ function TurnRequirementOff({ workspaceId }: { workspaceId: string }) {
       <Text size="sm">{t(($) => $.secondFactorRequirement.blockedManagerHint)}</Text>
       <Group>
         <Button
-          variant="light"
+          variant="default"
           loading={mutation.isPending}
           onClick={() =>
             confirm({

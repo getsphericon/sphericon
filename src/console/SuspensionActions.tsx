@@ -162,7 +162,7 @@ export function SuspensionActions({
 
   return (
     <Group mt="md">
-      <Button variant="light" loading={pending} onClick={onClick}>
+      <Button variant="default" loading={pending} onClick={onClick}>
         {label}
       </Button>
       {dialog}
@@ -236,7 +236,7 @@ export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; 
 
   return (
     <Group mt="md">
-      <Button variant="light" loading={pending} onClick={onClick}>
+      <Button variant="default" loading={pending} onClick={onClick}>
         {label}
       </Button>
     </Group>

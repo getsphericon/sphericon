@@ -68,7 +68,7 @@ export function ConsentStatementSection({
         <Stack gap="xs">
           {mayState ? (
             <Group>
-              <Button variant="light" loading={mutation.isPending} onClick={state}>
+              <Button variant="default" loading={mutation.isPending} onClick={state}>
                 {t(($) => $.settings.consentStatement.state)}
               </Button>
             </Group>

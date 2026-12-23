@@ -13,7 +13,6 @@ import { useSiteIntegrationsTestSend } from '../../generated/site-orval/site-int
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { can } from '../../utils/permissions.ts'
-import { headerControl } from '../headerControl.ts'
 import { QueryBoundary } from '../QueryBoundary.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { BusinessDetailsSetup } from './BusinessDetailsSetup.tsx'
@@ -197,7 +196,7 @@ function TestSend({
   })
   return (
     <Button
-      {...headerControl}
+      variant="default"
       loading={test.isPending}
       onClick={() => test.mutate({ workspaceId, integrationId: sender.id })}
     >

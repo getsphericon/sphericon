@@ -165,7 +165,7 @@ export const RuleFields = withForm({
                 ))}
                 <Group>
                   <Button
-                    variant="light"
+                    variant="default"
                     size="compact-sm"
                     onClick={() => actions.pushValue(newAction())}
                   >

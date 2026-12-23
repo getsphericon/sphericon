@@ -198,7 +198,7 @@ export function MatcherListControl({
           />
         ))}
         <Button
-          variant="light"
+          variant="default"
           leftSection={<IconPlus size={16} />}
           onClick={() => {
             setKeys([...keys, crypto.randomUUID()])
@@ -262,7 +262,7 @@ export function GoalEventControl({
       <Stack gap="xs">
         {draft === null ? (
           <Button
-            variant="light"
+            variant="default"
             leftSection={<IconPlus size={16} />}
             onClick={() => write(NO_ENDING)}
           >

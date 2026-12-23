@@ -53,7 +53,6 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
       <Group justify="flex-end">
         <CopyTextButton
           value={codes.join('\n')}
-          variant="default"
           label={t(($) => $.security.copyCodes)}
           copiedLabel={t(($) => $.security.copied)}
         />
@@ -432,7 +431,7 @@ function TwoFactor() {
                 count: status.recoveryCodesRemaining,
               })}
             >
-              <Button variant="default" size="xs" onClick={() => setStep('regenerate')}>
+              <Button variant="default" size="compact-sm" onClick={() => setStep('regenerate')}>
                 {t(($) => $.security.regenerateButton)}
               </Button>
             </SecurityRow>

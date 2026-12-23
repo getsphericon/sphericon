@@ -81,12 +81,19 @@ tables and controls use the width their layout provides.
   A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={4}` header, with its Add when it has one.
 - Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
   between them.
-- A header control is the theme's `quiet` button (`headerControl`,
-  `src/components/headerControl.ts`): no fill, the text color and the light border of an input,
-  size `sm`, with the action's icon at the left of its label. A standalone menu button shows its label followed by a
-  chevron. A menu grouped with a visible primary action can use the chevron alone.
-  The variant is defined once in the theme (`src/theme.tsx`), so it reads the same in light and
-  dark; a screen never restyles it.
+- **A button has one of three looks**, after Cloudscape's primary, normal and link buttons, and the
+  look says its rank, not its topic:
+  - filled, Mantine's default: the one action the page or the modal is for ("at most one filled
+    button", below);
+  - `variant="default"`: every other action, in a header, a section, a card or an Alert;
+  - `variant="subtle"`: a step aside that would crowd the text it stands in: what unfolds more in
+    place (Advanced, Consent history), a table cell's action, a change beside the line it changes.
+    Its size is Mantine's `sm`, or `compact-sm` where it stands in a line of text, a table's cell or
+    over an editor. Another variant, size or a color on a button is an ast-grep finding
+    (`button-has-one-of-three-looks`).
+- A header control is a `variant="default"` button with the action's icon at the left of its label.
+  A standalone menu button shows its label followed by a chevron. A menu grouped with a visible
+  primary action can use the chevron alone.
 - A control's label says what its click does, in words a reader needs no context for: "Add
   contact", not "Add"; "Invite member" where the click sends an invitation, not "Add member".
 - **A collection** has one header control, the one that adds to it: a plus and "Add <what>". One way of
@@ -164,7 +171,7 @@ tables and controls use the width their layout provides.
   keep Publish at the top right.
 - A page has at most one filled button, the action of its state: Publish on a resource's page and
   on its edit page; at the end of an editor the operation that delivers the content, or Save when
-  it has none. Every other header control is `quiet`. A list page has none.
+  it has none. Every other header control is `variant="default"`. A list page has none.
 - No Back button or link in a page header: the navigation shows where the page belongs, and the
   browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.

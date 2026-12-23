@@ -170,14 +170,14 @@ function TrackingActions({
         </Text>
       ) : null}
       {denied ? null : (
-        <Button variant="default" size="xs" loading={refuse.isPending} onClick={onRefuse}>
+        <Button variant="default" size="compact-sm" loading={refuse.isPending} onClick={onRefuse}>
           {t(($) => $.contacts.trackingRefuse)}
         </Button>
       )}
       {consent.state === 'granted' ? null : (
         <Button
           variant="default"
-          size="xs"
+          size="compact-sm"
           disabled={denied}
           loading={grant.isPending}
           onClick={() =>

@@ -104,7 +104,7 @@ function EraseAction({
 
   return (
     <Button
-      variant="light"
+      variant="default"
       w="fit-content"
       disabled={!canErase(held)}
       loading={erase.isPending}
@@ -310,7 +310,7 @@ export function PrivacyRequestsSection({ workspaceId }: { workspaceId: string })
       <Text variant="description" c="dimmed" size="sm">
         {t(($) => $.settings.privacy.description)}
       </Text>
-      <Button variant="light" onClick={open}>
+      <Button variant="default" onClick={open}>
         {t(($) => $.settings.privacy.open)}
       </Button>
       <Modal opened={opened} onClose={close} size="xl" title={t(($) => $.settings.privacy.open)}>

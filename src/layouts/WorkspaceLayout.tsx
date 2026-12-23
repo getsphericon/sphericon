@@ -112,7 +112,7 @@ function HoldAction({
     return null
   }
   return canResolve ? (
-    <Button component="a" href={actionUrl} variant="light" color="yellow">
+    <Button component="a" href={actionUrl} variant="default">
       {t(($) => $.workspaceHold.actionLink)}
     </Button>
   ) : (

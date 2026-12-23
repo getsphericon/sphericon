@@ -1,0 +1,90 @@
+id: button-has-one-of-three-looks
+snapshots:
+  "<Button variant=\"default\" size=\"xs\">{label}</Button>\n":
+    labels:
+      - source: size="xs"
+        style: primary
+        start: 26
+        end: 35
+      - source: size
+        style: secondary
+        start: 26
+        end: 30
+      - source: '"xs"'
+        style: secondary
+        start: 31
+        end: 35
+      - source: Button
+        style: secondary
+        start: 1
+        end: 7
+      - source: <Button variant="default" size="xs">
+        style: secondary
+        start: 0
+        end: 36
+  "<Button variant=\"light\">{label}</Button>\n":
+    labels:
+      - source: variant="light"
+        style: primary
+        start: 8
+        end: 23
+      - source: variant
+        style: secondary
+        start: 8
+        end: 15
+      - source: '"light"'
+        style: secondary
+        start: 16
+        end: 23
+      - source: Button
+        style: secondary
+        start: 1
+        end: 7
+      - source: <Button variant="light">
+        style: secondary
+        start: 0
+        end: 24
+  "<ButtonLink variant=\"outline\" to={to}>{label}</ButtonLink>\n":
+    labels:
+      - source: variant="outline"
+        style: primary
+        start: 12
+        end: 29
+      - source: variant
+        style: secondary
+        start: 12
+        end: 19
+      - source: '"outline"'
+        style: secondary
+        start: 20
+        end: 29
+      - source: ButtonLink
+        style: secondary
+        start: 1
+        end: 11
+      - source: <ButtonLink variant="outline" to={to}>
+        style: secondary
+        start: 0
+        end: 38
+  "<CopyTextButton value={value} color=\"red\" />\n":
+    labels:
+      - source: color="red"
+        style: primary
+        start: 30
+        end: 41
+      - source: color
+        style: secondary
+        start: 30
+        end: 35
+      - source: '"red"'
+        style: secondary
+        start: 36
+        end: 41
+      - source: CopyTextButton
+        style: secondary
+        start: 1
+        end: 15
+      - source: <CopyTextButton value={value} color="red" />
+        style: secondary
+        start: 0
+        end: 44

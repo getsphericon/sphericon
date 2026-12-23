@@ -31,7 +31,6 @@ import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -641,7 +640,7 @@ export function WebhookActions({
       {onPage ? (
         <Button.Group>
           <Button
-            {...headerControl}
+            variant="default"
             leftSection={<IconSend size={14} aria-hidden />}
             onClick={openTest}
           >

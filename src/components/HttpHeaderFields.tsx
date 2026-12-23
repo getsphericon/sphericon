@@ -69,7 +69,7 @@ export const HttpHeaderFields = withFieldGroup({
             {headers.state.value.length < limit ? (
               <Group>
                 <Button
-                  variant="light"
+                  variant="default"
                   size="compact-sm"
                   onClick={() => headers.pushValue({ name: '', value: '' })}
                 >

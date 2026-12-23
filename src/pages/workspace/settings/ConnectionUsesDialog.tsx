@@ -144,7 +144,6 @@ function ConnectionUses({
             {t(($) => $.actions.cancel)}
           </Button>
           <Button
-            {...(action !== 'resume' && { color: 'red' })}
             disabled={isFetching || isRefetchError}
             loading={pause.isPending || resume.isPending || revoke.isPending}
             onClick={() => {

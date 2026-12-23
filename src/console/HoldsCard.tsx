@@ -70,7 +70,7 @@ export function HoldsCard({
           title={t(($) => $.console.workspace.holds.title)}
           rightSection={
             canManage && (
-              <Button variant="light" onClick={() => edit(null)}>
+              <Button variant="default" onClick={() => edit(null)}>
                 {t(($) => $.console.workspace.holds.add)}
               </Button>
             )

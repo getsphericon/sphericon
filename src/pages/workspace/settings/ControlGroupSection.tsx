@@ -175,7 +175,7 @@ function ControlGroupSettings({
     <Stack gap="sm">
       <GroupStatus group={group} />
       <Group>
-        <Button variant="light" onClick={open}>
+        <Button variant="default" onClick={open}>
           {group.enabled
             ? t(($) => $.settings.controlGroup.changeShare)
             : t(($) => $.settings.controlGroup.turnOn)}

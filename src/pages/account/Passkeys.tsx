@@ -298,10 +298,10 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
           : t(($) => $.security.passkeys.neverUsed)
       }
     >
-      <Button variant="default" size="xs" onClick={rename.open}>
+      <Button variant="default" size="compact-sm" onClick={rename.open}>
         {t(($) => $.security.passkeys.renameButton)}
       </Button>
-      <Button variant="default" size="xs" onClick={remove.open}>
+      <Button variant="default" size="compact-sm" onClick={remove.open}>
         {t(($) => $.security.passkeys.removeButton)}
       </Button>
       {rename.modal}

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../components/headerControl.ts'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
 import { siteAutomationsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
 import type {
@@ -72,7 +71,7 @@ export function RecordOptOut({ workspaceId, contactId, entry }: Props) {
 
   const everything = (description: string) => (
     <Button
-      {...headerControl}
+      variant="default"
       leftSection={banIcon}
       loading={optOut.isPending}
       onClick={() => record({ kind: 'everything' }, description)}
@@ -130,7 +129,7 @@ function EmailScopes({
       <Menu position="bottom-end" opened={opened} onOpen={open} onClose={close}>
         <Menu.Target>
           <Button
-            {...headerControl}
+            variant="default"
             leftSection={banIcon}
             rightSection={<IconChevronDown size={14} aria-hidden />}
             loading={pending}
