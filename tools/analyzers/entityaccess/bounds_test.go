@@ -72,9 +72,8 @@ func TestNoPackageImportsTheBoundsOfAnotherOwner(t *testing.T) {
 // with what removes it; a new one is a failure of TestNoPackageImportsTheBoundsOfAnotherOwner, and
 // one removed is a failure too, so the list only shrinks.
 var foreignImports = []string{
-	// A contact import checks the columns of the contacts and the consent it imports into itself:
-	// the writes should go through those modules' own checks.
-	"internal/domain/contacts/contactimports imports confirmationbounds",
+	// A contact import checks the columns of the contacts it imports into itself: the writes should
+	// go through that module's own checks.
 	"internal/domain/contacts/contactimports imports contactbounds",
 	// The catalogue of the date offsets of a relative date reads the vocabulary's own bounds.
 	"internal/kernel/validation imports localcalendarbounds",
