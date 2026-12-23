@@ -156,11 +156,11 @@ func TestReleaseCheckRunsWithTelemetryOff(t *testing.T) {
 	require.NoError(t, testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context()))
 
 	// test writes: the read of the release setting is the operation under test, which ensures its row
-	setting, err := testhelper.Module[*instancestates.Settings](env).Setting(t.Context())
+	state, err := testhelper.Module[*instancestates.Settings](env).State(t.Context())
 	require.NoError(t, err)
 	release := latestRelease(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
 	assert.Equal(t, "0.2.0", release.Value)
-	assert.False(t, setting.Enabled)
+	assert.False(t, state.Telemetry.Enabled)
 }
 
 func TestAReleaseThatIsNoLongerNewerIsNotShownAfterAnUpgrade(t *testing.T) {

@@ -50,23 +50,13 @@ func (m *Activity) ClearActivityDestinationOfIn(ctx context.Context, tx *ent.Cli
 	if before.ActivityWorkspaceID == nil || *before.ActivityWorkspaceID != id {
 		return nil
 	}
-	diff, _ := events.ChangeOf(before.ActivityWorkspaceID, nil)
-	if err := tx.InstanceState.UpdateOneID(stateID).ClearActivityWorkspaceID().Exec(ctx); err != nil {
-		return err
-	}
-	return m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
-		Action: instanceauditentries.ActionActivityDestinationChange,
-		Diff:   map[string]any{instancestate.FieldActivityWorkspaceID: diff},
-	})
+	return m.writeActivityDestinationIn(ctx, tx, before.ActivityWorkspaceID, nil, 0)
 }
 
 // HoldActivityDestinationIn holds the selection stable through the handling of a fact, which a
 // change of the selection waits for.
 func (*Activity) HoldActivityDestinationIn(ctx context.Context, tx *ent.Client) (*int64, error) {
-	return activityWorkspaceID(tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForShare().Only(ctx))
-}
-
-func activityWorkspaceID(row *ent.InstanceState, err error) (*int64, error) {
+	row, err := tx.InstanceState.Query().Where(instancestate.ID(stateID)).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -129,19 +119,26 @@ func (m *Activity) setActivityDestinationIn(ctx context.Context, tx *ent.Client,
 	if err := session.RequireRecentTOTP(m.now()); err != nil {
 		return err
 	}
-	diff, changed := events.ChangeOf(before.ActivityWorkspaceID, id)
+	return m.writeActivityDestinationIn(ctx, tx, before.ActivityWorkspaceID, id, session.Member.ID)
+}
+
+// writeActivityDestinationIn moves the selection of the state row, which the caller holds locked,
+// from one Workspace to another (nil for none), and records the change in the Instance audit log
+// with the Staff member who made it, 0 when the Instance did. The same choice changes nothing.
+func (m *Activity) writeActivityDestinationIn(ctx context.Context, tx *ent.Client, from, to *int64, staffMemberID int64) error {
+	diff, changed := events.ChangeOf(from, to)
 	if !changed {
 		return nil
 	}
 	update := tx.InstanceState.UpdateOneID(stateID).ClearActivityWorkspaceID()
-	if id != nil {
-		update.SetActivityWorkspaceID(*id)
+	if to != nil {
+		update.SetActivityWorkspaceID(*to)
 	}
 	if err := update.Exec(ctx); err != nil {
 		return err
 	}
 	return m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
-		StaffMemberID: session.Member.ID,
+		StaffMemberID: staffMemberID,
 		Action:        instanceauditentries.ActionActivityDestinationChange,
 		Diff:          map[string]any{instancestate.FieldActivityWorkspaceID: diff},
 	})

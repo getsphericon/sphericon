@@ -58,6 +58,7 @@ func walk(ctx context.Context, o Options, emit emitter) error {
 		return err
 	}
 	if semver.Compare(buildinfo.Semver(target), current) <= 0 {
+		o.Version = target           // chosen once: the step does not ask the Source again
 		_, err := step(ctx, o, emit) // AlreadyRunning, or the refusal of the downgrade
 		return err
 	}

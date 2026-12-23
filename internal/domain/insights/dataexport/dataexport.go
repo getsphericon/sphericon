@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -113,10 +114,7 @@ func find(ctx context.Context, s *ent.Scoped, id *int64, email *string) (*ent.Co
 		q = q.Where(contact.Email(address))
 	}
 	c, err := q.Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrNotFound
-	}
-	return c, err
+	return c, db.NotFoundAs(err, ErrNotFound)
 }
 
 // chunks yields the export of c.
