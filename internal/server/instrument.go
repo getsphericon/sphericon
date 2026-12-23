@@ -7,7 +7,10 @@ import (
 
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp/filters"
+	semconv "go.opentelemetry.io/otel/semconv/v1.45.0"
+	"go.opentelemetry.io/otel/trace"
 
+	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
@@ -18,6 +21,9 @@ import (
 // (a 413, a 504, a recovered panic) is measured with the status the client got, and so is a route no
 // ogen server serves (tracking, OAuth, the SPA). Inside it the ogen servers keep their own span and
 // ogen.server.* metrics per operation.
+//
+// The span's url.path is logging.RedactedPath's and its url.query holds no query (redactURL), as
+// the access log keeps them.
 //
 // public says whether the listener faces the internet: there a caller's trace context starts no
 // child of ours, only a link from a new trace, so a client neither joins our traces nor decides
@@ -34,7 +40,22 @@ func instrument(app origin.Origin, public bool) func(http.Handler) http.Handler 
 	if public {
 		opts = append(opts, otelhttp.WithPublicEndpointFn(func(*http.Request) bool { return true }))
 	}
-	return otelhttp.NewMiddleware("http.server", opts...)
+	measure := otelhttp.NewMiddleware("http.server", opts...)
+	return func(next http.Handler) http.Handler { return measure(redactURL(next)) }
+}
+
+// redactURL overwrites on the server span the path and the query otelhttp recorded as the client
+// sent them, which may hold a credential; the span is exported when it ends, with what was set
+// last. otelhttp has no option for it, and redactspan sees no attribute given at a span's start.
+func redactURL(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		span := trace.SpanFromContext(r.Context())
+		span.SetAttributes(semconv.URLPath(logging.RedactedPath(r.URL.Path)))
+		if r.URL.RawQuery != "" {
+			span.SetAttributes(semconv.URLQuery("{redacted}"))
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // serverName is the Instance's host with its port, the scheme's when the origin names none:
