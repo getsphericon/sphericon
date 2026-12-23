@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { DestinationConfirmation } from '../../generated/site-orval/models.ts'
 import { useConfirmationProvenances } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
-import { AttributeTable } from './AttributeTable.tsx'
+import { AttributeList } from './AttributeList.tsx'
 
-// A Destination's Confirmation as one table for the email and the SMS section: how and when it was
+// A Destination's Confirmation as one list for the email and the SMS section: how and when it was
 // given, and the evidence an import or the API brought with it, only the parts it brought. The
 // section names its first row, which each Channel words its own way.
-export function ConfirmationTable({
+export function ConfirmationList({
   confirmation,
   confirmedAtLabel,
 }: {
@@ -24,7 +24,7 @@ export function ConfirmationTable({
     { label: t(($) => $.contacts.emailBrand), value: confirmation.brand },
   ].flatMap(({ label, value }) => (value ? [{ label, value }] : []))
   return (
-    <AttributeTable
+    <AttributeList
       rows={[
         { label: confirmedAtLabel, value: formatDateTime(confirmation.confirmedAt) },
         {

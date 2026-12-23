@@ -182,7 +182,7 @@ test('renames the workspace in its modal', async () => {
   await expect
     .element(settingOf(screen, 'Workspace name').getByText('Acme', { exact: true }))
     .toBeInTheDocument()
-  await expect.element(settingOf(screen, 'Postal address').getByText('—')).toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Postal address').getByText('-')).toBeInTheDocument()
   const dialog = await openSetting(screen, 'Edit workspace name')
   const nameInput = dialog.getByLabelText(/^Workspace name/)
   await expect.element(nameInput).toHaveValue('Acme')

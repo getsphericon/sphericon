@@ -31,7 +31,7 @@ import { countryName } from '../../utils/countries.ts'
 import { displayValue } from '../../utils/displayValue.ts'
 import { contactEventsListParams } from '../../utils/listParams.ts'
 import { formatPhone } from '../../utils/phone.ts'
-import { AttributeTable } from './AttributeTable.tsx'
+import { AttributeList } from './AttributeList.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { EmailSection } from './EmailSection.tsx'
@@ -132,7 +132,7 @@ function ContactDetails({ contact }: { contact: SiteContactResource }) {
     value: displayValue(value) ?? '',
   }))
   return (
-    <AttributeTable
+    <AttributeList
       rows={[
         { label: t(($) => $.table.email), value: contact.email },
         { label: t(($) => $.table.subjectId), value: contact.subjectId ?? '' },
@@ -202,7 +202,7 @@ export function ContactChannelsPage() {
     <ContactFrame {...params} activeTab={channelsRoute.to}>
       {(contact) => (
         <Stack>
-          <AttributeTable
+          <AttributeList
             rows={[
               {
                 label: t(($) => $.table.email),
@@ -255,7 +255,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
   return (
     <Stack>
       <PageHeader
-        title={contactIdentifier(contact) ?? '—'}
+        title={contactIdentifier(contact) ?? '-'}
         kind={kind}
         leftSection={<RemoteAvatar size="md" name={contactName(contact)} url={contact.avatar} />}
       >

@@ -75,7 +75,7 @@ test('confirmed opt-in cannot be turned on before the confirmation email is set 
   await expect
     .element(toggle)
     .toHaveAccessibleDescription('Set up the confirmation email above to turn this on')
-  await expect.element(emailSetting(screen).getByText('—')).toBeInTheDocument()
+  await expect.element(emailSetting(screen).getByText('-')).toBeInTheDocument()
   await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
 })
 

@@ -19,7 +19,7 @@ import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
-import { ConfirmationTable } from './ConfirmationTable.tsx'
+import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import { RecordOptOut } from './RecordOptOut.tsx'
 
@@ -92,7 +92,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         </Stack>
       ) : null}
       {confirmation ? (
-        <ConfirmationTable
+        <ConfirmationList
           confirmation={confirmation}
           confirmedAtLabel={t(($) => $.contacts.smsConfirmedAt)}
         />

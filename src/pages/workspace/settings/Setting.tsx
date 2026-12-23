@@ -46,7 +46,7 @@ export function Setting({
   return (
     <SettingItem label={label}>
       <Group gap="xs" align="flex-start" wrap="nowrap">
-        <Box miw={0}>{value === null || value === undefined || value === '' ? '—' : value}</Box>
+        <Box miw={0}>{value === null || value === undefined || value === '' ? '-' : value}</Box>
         {editLabel === undefined ? null : (
           // 20px is the line height of sm text (14px × 1.45): the pencil's center is the center of
           // the value's first line. A named size is off it (sm is 22px) and shows the pencil low.

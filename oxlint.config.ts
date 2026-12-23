@@ -139,6 +139,8 @@ export default defineConfig({
       {
         forbid: [
           'style',
+          // A look is the theme's (src/theme.tsx), never one screen's.
+          'styles',
           {
             propName: 'className',
             allowedFor: ['BlockNoteView', 'RichTextEditor'],

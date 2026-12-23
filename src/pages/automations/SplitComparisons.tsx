@@ -159,7 +159,7 @@ function SplitSection({
                 <Table.Td>{formatNumber(path.enrollments)}</Table.Td>
                 <Table.Td>{formatNumber(path.counted)}</Table.Td>
                 <Table.Td>
-                  {path.conversions === undefined ? '–' : formatNumber(path.conversions)}
+                  {path.conversions === undefined ? '-' : formatNumber(path.conversions)}
                 </Table.Td>
               </Table.Tr>
             ))}

@@ -314,7 +314,9 @@ export function AutomationsListPage() {
               }
               return (
                 <Stack gap={0} align="flex-end">
-                  <Text span>{formatNumber(counts.entered)}</Text>
+                  <Text span size="sm">
+                    {formatNumber(counts.entered)}
+                  </Text>
                   {counts.failed > 0 && (
                     <Text span size="xs" c="dimmed">
                       {t(($) => $.automations.failedCount, { count: counts.failed })}

@@ -29,7 +29,7 @@ export function PathComparisonFigure({
     if (view.measure === 'points') {
       return formatPointChange(value, 0)
     }
-    return currency === undefined || currency === null ? '–' : formatMoney(value, currency)
+    return currency === undefined || currency === null ? '-' : formatMoney(value, currency)
   }
   const { difference, lower, upper } = comparison
   return (

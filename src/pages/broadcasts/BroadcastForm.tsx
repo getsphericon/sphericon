@@ -197,7 +197,6 @@ export const BroadcastShell = withFieldGroup({
         {/* A closed row is hidden, not unmounted, so its fields take the server's refusals. */}
         <Accordion
           variant="contained"
-          styles={{ label: { paddingBlock: 6 } }}
           value={open}
           onChange={(row) => onOpen(isOneOf(checklistRowIds, row) ? row : null)}
           keepMounted

@@ -123,7 +123,7 @@ test('reports delivery and engagement rates against their respective totals', as
   // are a line under the opened count.
   await expect
     .element(row('Click-to-open'))
-    .toHaveTextContent('Click-to-open–25% Low confidenceof opened')
+    .toHaveTextContent('Click-to-open-25% Low confidenceof opened')
   await expect
     .element(row('Opened'))
     .toHaveTextContent(
@@ -781,7 +781,7 @@ test('splits the messages by mailbox provider, a dash where the provider reports
   // provider, sent, unconfirmed, delivered, bounced, clicked (each a rate over its counts), complaints, Complaint rate
   await expect
     .element(screen.getByRole('row', { name: /Gmail and Google Workspace/ }))
-    .toHaveTextContent('Gmail and Google Workspace2450%1 / 250%1 / 2100%1 / 10–')
+    .toHaveTextContent('Gmail and Google Workspace2450%1 / 250%1 / 2100%1 / 10-')
   await expect
     .element(screen.getByRole('row', { name: /Yahoo and AOL/ }))
     .toHaveTextContent('Yahoo and AOL10100%1 / 10%0 / 10%0 / 11100%1 / 1')

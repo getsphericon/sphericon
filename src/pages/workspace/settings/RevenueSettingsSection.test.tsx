@@ -62,7 +62,7 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
     <RevenueSettingsSection workspace={workspace(['revenue:configure'])} />,
   )
 
-  await expect.element(settingOf(screen, 'Reporting currency').getByText('—')).toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Reporting currency').getByText('-')).toBeInTheDocument()
   const pencil = screen.getByRole('button', { name: 'Edit reporting currency' })
   await pencil.click()
   const dialog = screen.getByRole('dialog', { name: 'Reporting currency' })

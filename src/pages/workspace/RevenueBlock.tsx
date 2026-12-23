@@ -30,7 +30,7 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
   const { formatMoney, formatPercent } = useFormat()
   const { comparisonOf } = usePeriodComparison(range)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
-  const formatShare = (share: number | null) => (share === null ? '–' : formatPercent(share))
+  const formatShare = (share: number | null) => (share === null ? '-' : formatPercent(share))
   const revenue = useSuspenseQuery(
     getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
   ).data

@@ -1,4 +1,4 @@
-import { Group, Text } from '@mantine/core'
+import { Box, Group, Text } from '@mantine/core'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -20,7 +20,7 @@ export function StatusLine({
   const { t } = useTranslation()
   return (
     <Group gap="lg" c="dimmed">
-      {status}
+      <Box c="var(--mantine-color-text)">{status}</Box>
       {children}
       {updatedAt === undefined ? null : (
         <Text size="sm">

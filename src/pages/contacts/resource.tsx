@@ -169,7 +169,7 @@ function ContactEdit() {
       {/* The header names the Contact and what it is, as on its page (docs/standards/ui.md, "Page
           header"). */}
       <PageHeader
-        title={contactIdentifier(data) ?? '—'}
+        title={contactIdentifier(data) ?? '-'}
         kind={kind}
         leftSection={<RemoteAvatar size="md" name={contactName(data)} url={data.avatar} />}
       >

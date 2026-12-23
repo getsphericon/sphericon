@@ -1,5 +1,6 @@
 import { CodeHighlight } from '@mantine/code-highlight'
 import {
+  Accordion,
   Anchor,
   createTheme,
   Drawer,
@@ -7,6 +8,7 @@ import {
   InputClearButton,
   InputDescription,
   InputWrapper,
+  List,
   Modal,
   NavLink,
   Notification,
@@ -25,7 +27,8 @@ const descriptionWidth = '72ch'
 const closeButtonName = { 'aria-label': i18n.t(($) => $.actions.close) }
 
 // The app's Mantine theme. It starts as Mantine's defaults and grows one decision at a time:
-// a color, a component default, a size. Both main.tsx and the test providers mount it, so a
+// a color, a component default, a size. A look is set here and nowhere else: a screen passes a
+// component's own props, and `styles` on one is a lint error (oxlint.config.ts). Both main.tsx and the test providers mount it, so a
 // component renders the same in the app and in a test.
 export const theme = createTheme({
   // Mantine animates its transitions even when the person asked the system to reduce motion; with
@@ -47,16 +50,27 @@ export const theme = createTheme({
     },
   },
   components: {
+    // The rows of a contained Accordion are the settings of a Broadcast, which stand above its
+    // content: lower than Mantine's, they leave the content the screen.
+    Accordion: Accordion.extend({
+      styles: (_theme, props) =>
+        props.variant === 'contained' ? { label: { paddingBlock: 6 } } : {},
+    }),
     // A block of code to paste elsewhere carries its own copy button, which shows only an icon:
     // its name and the tooltip after a click are the app's words. A long line scrolls the block
     // sideways, and a keyboard reaches that scroll through its focus (WCAG 2.1.1); CodeHighlight
     // takes no props for its ScrollArea, so they go through the Styles API's attributes.
+    // `variant="wrap"` wraps the code instead, for a value without spaces or a text to copy.
     CodeHighlight: CodeHighlight.extend({
       defaultProps: {
         copyLabel: i18n.t(($) => $.settings.copy),
         copiedLabel: i18n.t(($) => $.settings.copied),
         attributes: { scrollarea: { viewportProps: { tabIndex: 0 } } },
       },
+      styles: (_theme, props) =>
+        props.variant === 'wrap'
+          ? { code: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }
+          : {},
     }),
     // A link without a size of its own takes the size of the text it stands in (a table cell, an
     // Alert, a sentence); Mantine's Anchor otherwise sets the md size wherever it is.
@@ -72,6 +86,8 @@ export const theme = createTheme({
       defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
     }),
     Modal: Modal.extend({ defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } } }),
+    // An item breaks anywhere when it has to: a finding quotes a URL or a tag without spaces.
+    List: List.extend({ styles: { itemLabel: { overflowWrap: 'anywhere' } } }),
     // Every NavLink is an entry of a sidebar: the current one is marked by Mantine's rail, and the
     // pages of a group hang on its guideline, so a long navigation reads as its tree.
     NavLink: NavLink.extend({ defaultProps: { variant: 'rail', withGuideline: true } }),
@@ -101,12 +117,22 @@ export const theme = createTheme({
     }),
     // Size grid columns to their contents. Fixed layout gives spare width to the last column,
     // even when an earlier column clips a contact address or a resource name.
+    // The grid's text is the app's sm (14px), so a cell's plain text, its Text and its status are one
+    // size: the grid's own (13px) is one no other text has.
+    // Rows a click opens have the pointer, as Mantine's own row-click demos set it: the grid
+    // highlights such a row but leaves the cursor as it is. The details an expanded row shows are
+    // not a target.
     DataGrid: DataGrid.extend({
       defaultProps: {
         tableLayout: 'auto',
         textOverflow: 'wrap',
         scrollAreaProps: { viewportProps: { tabIndex: 0 } },
       },
+      vars: () => ({ root: { '--dg-font-size': 'var(--mantine-font-size-sm)' } }),
+      styles: (_theme, props) =>
+        props.onRowClick
+          ? { tbody: { cursor: 'pointer' }, expandedRow: { cursor: 'default' } }
+          : {},
     }),
     // An empty list or report shows an icon in a neutral circle above its title, so it reads as a
     // placeholder and not as a stray line of text. A caller passes its own `icon` when one fits.

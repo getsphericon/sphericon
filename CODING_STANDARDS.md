@@ -580,6 +580,9 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   system, the theme, and the configured breakpoints. Do not add `.css` files, inline
   `style={{…}}`, hardcoded colors, or CSS-in-JS (styled-components/emotion). The library
   stylesheets are imported in `src/main.tsx`.
+  A look Mantine has no prop for is set once in `src/theme.tsx`, by the component's `extend` (its
+  `defaultProps`, `styles`, or a `variant` of ours), so every screen has it; `styles` on a screen is
+  a lint error.
   The one exception is a third-party component that takes no Mantine props and whose documentation
   styles it with a class (BlockNote's view of the message editor, ADRs 0201 and 0218; Tiptap's view
   in the Telegram text editor, whose `.ProseMirror` Mantine's RichTextEditor documents styling so): it gets a CSS module next
