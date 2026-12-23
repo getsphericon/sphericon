@@ -154,18 +154,15 @@ func (a *Module) UserByEmailIn(ctx context.Context, tx *ent.Client, email emaila
 	return tx.User.Query().Where(user.Email(email)).Only(ctx)
 }
 
-// UserByTypedEmail is the User that holds the address as typed; found is false when none does, as
-// for text that is no address.
-func (a *Module) UserByTypedEmail(ctx context.Context, typed string) (u *ent.User, found bool, err error) {
+// UserByTypedEmail is the User that holds the address as typed; nil when none does, as for text that
+// is no address.
+func (a *Module) UserByTypedEmail(ctx context.Context, typed string) (*ent.User, error) {
 	address, err := emailaddress.Parse(typed)
 	if err != nil {
-		return nil, false, nil //nolint:nilerr // what is no address holds no User
+		return nil, nil //nolint:nilerr // what is no address holds no User
 	}
-	u, err = a.UserByEmail(ctx, address)
-	if ent.IsNotFound(err) {
-		return nil, false, nil
-	}
-	return u, err == nil, err
+	u, err := a.UserByEmail(ctx, address)
+	return u, ent.MaskNotFound(err)
 }
 
 // EmailTaken reports whether an account already uses the login email, whatever its case.

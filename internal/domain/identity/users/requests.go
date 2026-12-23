@@ -63,12 +63,12 @@ func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) er
 	if err != nil {
 		return err
 	}
-	u, found, err := r.users.UserByTypedEmail(ctx, email)
+	u, err := r.users.UserByTypedEmail(ctx, email)
 	if err != nil {
 		return err
 	}
 	request := &identityevents.LinkRequested{Action: identityevents.NameUserPasswordResetRequested, Email: email}
-	if found {
+	if u != nil {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted
 	}
 	r.publish(ctx, request)
@@ -108,12 +108,12 @@ func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.V
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
-	u, found, err := r.users.UserByTypedEmail(ctx, email)
+	u, err := r.users.UserByTypedEmail(ctx, email)
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
 	request := &identityevents.LinkRequested{Action: identityevents.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
-	if found {
+	if u != nil {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted && u.EmailVerifiedAt == nil
 		if request.Deliver {
 			request.SessionEpoch = u.SessionEpoch
