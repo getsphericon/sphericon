@@ -2228,6 +2228,7 @@ export default interface Resources {
         "value": "Cell value",
         "valueOf": "Value {{at}} of {{column}}",
         "valuePlaceholder": "unsubscribed",
+        "valuesLimitReached": "You have reached the limit of {{limit, number}} values",
         "wording": "Wording"
       },
       "failed": "The import failed after several tries. The contacts it wrote stay; download the refused rows to see what was not imported.",

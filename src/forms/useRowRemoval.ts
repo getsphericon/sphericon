@@ -1,14 +1,15 @@
 import { useRef } from 'react'
 import type { RefCallback, RefObject } from 'react'
+import { flushSync } from 'react-dom'
 
-// What a list's rows are removed through: its TanStack Form array field (`mode="array"`).
+// What a list's rows are removed through: its TanStack Form array field (`mode="array"`), or the
+// removal of a list that is no such field.
 interface RowList {
-  state: { value: readonly unknown[] }
   removeValue: (row: number) => void
 }
 
 interface RowRemoval {
-  // The list's Add button, which takes the focus once no row is left.
+  // The list's Add button, which takes the focus when no Remove can.
   addRef: RefObject<HTMLButtonElement | null>
   // The props of the Remove button of a row.
   removeProps: (
@@ -18,11 +19,11 @@ interface RowRemoval {
 }
 
 // The removal of a row of a form's list, which keeps the focus in the list (WCAG 2.4.3, Focus Order;
-// docs/standards/ui.md, "Forms and validation"). Rows are keyed by their place, so removing one takes
-// the last row's buttons off the page: when the pressed Remove is that row's, the focus would fall to
-// the page's body and a keyboard user would start again from the top. The focus moves first, to the
-// Remove of the row that is then last, or to Add when none is left. Any other Remove stays on the page
-// and keeps the focus itself.
+// docs/standards/ui.md, "Forms and validation"). The pressed Remove leaves the page with its row (the
+// last one where rows are keyed by their place, any where they have keys of their own) or is disabled
+// on the only row left: the focus would then fall to the page's body and a keyboard user would start
+// again from the top. Once the row is gone (flushSync), the focus goes to the Remove of the row now in
+// its place, else of the row now last, else to Add.
 export function useRowRemoval(): RowRemoval {
   const addRef = useRef<HTMLButtonElement>(null)
   const removes = useRef(new Map<number, HTMLButtonElement>())
@@ -37,11 +38,10 @@ export function useRowRemoval(): RowRemoval {
         }
       },
       onClick: () => {
-        if (row === list.state.value.length - 1) {
-          const next = removes.current.get(row - 1) ?? addRef.current
-          next?.focus()
-        }
-        list.removeValue(row)
+        flushSync(() => list.removeValue(row))
+        const remove = removes.current.get(row) ?? removes.current.get(row - 1)
+        const next = remove === undefined || remove.disabled ? addRef.current : remove
+        next?.focus()
       },
     }),
   }

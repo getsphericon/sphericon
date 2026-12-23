@@ -285,10 +285,12 @@ page writes nothing for it.
 - An item of a list made of several fields (a Rule's Action) is a `Fieldset` whose legend numbers
   it ("Action 2", the number a refusal of it names) and holds its Remove. A list's description
   stands under its label, over the items (`inputWrapperOrder` on its `Input.Wrapper`).
-- **Removing a row keeps the focus in the list**, in a list whose rows are an array field of the form
-  keyed by place (`mode="array"`: a Rule's Actions, HTTP headers). When the last row goes, its
-  Remove goes with it, and the focus moves to the Remove of the row that is now last, or to Add when
-  none is left (`useRowRemoval` in `src/forms`). The reason for this code over the library (ADR 0252)
+- **Removing a row keeps the focus in the list**, whether its rows are keyed by place (a Rule's
+  Actions, HTTP headers, the refusal values of an import's column) or by a key of their own (an
+  Automation's exit events). The focus goes to the Remove of the row now in the removed one's place,
+  or of the row now last when the last one went, or to Add when no Remove can take it: no row is
+  left, or the only one left cannot be removed. A single optional item, such as the goal event, gives
+  it to its Add (`useRowRemoval` in `src/forms`). The reason for this code over the library (ADR 0252)
   is [WCAG 2.4.3, Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html): the
   focus would fall to the page's body, and a keyboard user would start again from the top. After Add
   the focus stays on Add, the browser's default, kept over Cloudscape, which

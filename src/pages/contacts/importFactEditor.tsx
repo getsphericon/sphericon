@@ -1,24 +1,30 @@
-import { ActionIcon, Box, Button, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
+import { ActionIcon, Box, Fieldset, Group, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/Icon.tsx'
+import { AddRowButton } from '../../forms/AddRowButton.tsx'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import { useRowRemoval } from '../../forms/useRowRemoval.ts'
 import {
   ContactImportMappingInput as zContactImportMappingInput,
   ContactImportRefusal as zContactImportRefusal,
   ContactImportRefusalChannel as zContactImportRefusalChannel,
+  ContactImportRefusalColumn as zContactImportRefusalColumn,
 } from '../../generated/site-orval/forms.ts'
 import type {
   ContactImportRefusal,
   ContactImportRefusalChannel,
 } from '../../generated/site-orval/models.ts'
+import { maxItemsOf } from '../../utils/bounds.ts'
 import { keepsBroadcasts, takesNarrowSource } from '../../utils/optOutChannels.ts'
 import { consentChannels, timesFacts } from './importFacts.ts'
 import { blankMapping, blankRefusalValue, columnHeading } from './importMapping.ts'
 import type { MappingColumn } from './importMapping.ts'
+
+const REFUSAL_VALUES_LIMIT = maxItemsOf(zContactImportRefusalColumn.shape.values)
 
 // A column's index as a Select's option, and back: null while none is chosen.
 const indexOption = (at: number | null) => (at === null ? null : String(at))
@@ -61,6 +67,7 @@ export const FactColumnFields = withForm({
   props: factProps,
   render: function Render({ form, at, column, name, header, canSuppress, workspaceId }) {
     const { t } = useTranslation()
+    const { addRef, removeProps } = useRowRemoval()
     // Selected as one string, which compares by value: an array would render again on every change
     // of the form.
     const kinds = useSelector(form.store, (state) =>
@@ -138,6 +145,9 @@ export const FactColumnFields = withForm({
         disabled:
           (value === 'suppression' && !canSuppress) || !allowsRefusal(column.channel, value),
       }))
+      const values = {
+        removeValue: (i: number) => void form.removeFieldValue(`columns[${at}].values`, i),
+      }
       return (
         <Stack gap="xs">
           {channelSelect(zContactImportRefusalChannel.options)}
@@ -186,7 +196,7 @@ export const FactColumnFields = withForm({
                             at: i + 1,
                           })}
                           disabled={column.values.length === 1}
-                          onClick={() => void form.removeFieldValue(`columns[${at}].values`, i)}
+                          {...removeProps(values, i)}
                         >
                           <Icon icon={IconTrash} />
                         </ActionIcon>
@@ -214,12 +224,19 @@ export const FactColumnFields = withForm({
             </Group>
           ))}
           <Group>
-            <Button
-              variant="default"
-              onClick={() => form.pushFieldValue(`columns[${at}].values`, blankRefusalValue)}
+            <AddRowButton
+              ref={addRef}
+              limitReason={
+                column.values.length >= REFUSAL_VALUES_LIMIT
+                  ? t(($) => $.contactImports.facts.valuesLimitReached, {
+                      limit: REFUSAL_VALUES_LIMIT,
+                    })
+                  : undefined
+              }
+              onAdd={() => form.pushFieldValue(`columns[${at}].values`, blankRefusalValue)}
             >
               {t(($) => $.contactImports.facts.addValue)}
-            </Button>
+            </AddRowButton>
           </Group>
         </Stack>
       )
