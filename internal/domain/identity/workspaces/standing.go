@@ -39,17 +39,10 @@ const (
 	triggerUnsuspend standingTrigger = "unsuspend"
 )
 
-// suspension is what a Suspend writes with the moment: who did it and why.
-type suspension struct {
-	kind   suspensionactor.Kind
-	byID   *string
-	reason string
-}
-
 // moveStanding fires trigger on the standing of the Workspace id inside tx and reports whether it
 // moved. A Workspace already in the state the trigger leads to stays as it is, its first actor and
 // reason standing, and so does one that a concurrent move changed first or that does not exist.
-func moveStanding(ctx context.Context, tx *ent.Client, id int64, trigger standingTrigger, by suspension, at time.Time) (bool, error) {
+func moveStanding(ctx context.Context, tx *ent.Client, id int64, trigger standingTrigger, by SuspendInput, at time.Time) (bool, error) {
 	moved := false
 	machine := lifecycle.New(lifecycle.Storage[standing]{
 		Read: func(ctx context.Context) (standing, error) {
@@ -70,8 +63,8 @@ func moveStanding(ctx context.Context, tx *ent.Client, id int64, trigger standin
 				upd.Where(workspace.SuspendedAtIsNil())
 			}
 			if to == standingSuspended {
-				upd.SetSuspendedAt(at).SetSuspendedByKind(by.kind).SetNillableSuspendedByID(by.byID).
-					SetSuspensionReason(by.reason)
+				upd.SetSuspendedAt(at).SetSuspendedByKind(by.Kind).SetNillableSuspendedByID(by.ByID).
+					SetSuspensionReason(by.Reason)
 			} else {
 				upd.ClearSuspendedAt().ClearSuspendedByKind().ClearSuspendedByID().ClearSuspensionReason().
 					SetClearedAt(at)
@@ -101,14 +94,14 @@ type SuspendInput struct {
 // now with who did it and why (in). It reports whether it did: false when the Workspace was
 // already suspended, whose first actor and reason stand.
 func (m *Module) SuspendIn(ctx context.Context, tx *ent.Client, id int64, in SuspendInput) (bool, error) {
-	return moveStanding(ctx, tx, id, triggerSuspend, suspension{kind: in.Kind, byID: in.ByID, reason: in.Reason}, m.now())
+	return moveStanding(ctx, tx, id, triggerSuspend, in, m.now())
 }
 
 // UnsuspendIn lifts the suspension of the Workspace id inside tx while it is suspended: it clears
 // the suspension and its attribution and stamps cleared_at now. It reports whether it did:
 // false when the Workspace was not suspended.
 func (m *Module) UnsuspendIn(ctx context.Context, tx *ent.Client, id int64) (bool, error) {
-	return moveStanding(ctx, tx, id, triggerUnsuspend, suspension{}, m.now())
+	return moveStanding(ctx, tx, id, triggerUnsuspend, SuspendInput{}, m.now())
 }
 
 // SetAbuseExemptIn sets the abuse exemption of the Workspace id inside tx while it differs, and

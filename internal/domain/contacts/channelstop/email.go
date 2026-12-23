@@ -127,10 +127,7 @@ func (m *Module) stopEmailByHand(ctx context.Context, s *ent.Scoped, in HandStop
 	if err != nil {
 		return EmailStopped{}, err
 	}
-	st := EmailStop{Destination: dest, Source: in.Source, Via: in.Via, At: in.At}
-	if st.At.IsZero() {
-		st.At = m.now()
-	}
+	st := EmailStop{Destination: dest, Source: in.Source, Via: in.Via, At: in.occurredAt(m.now)}
 	if st.ContactID, err = s.Contact().Query().Where(contact.EmailEQ(dest)).FirstID(ctx); err != nil && !ent.IsNotFound(err) {
 		return EmailStopped{}, fmt.Errorf("find the address's contact: %w", err)
 	}

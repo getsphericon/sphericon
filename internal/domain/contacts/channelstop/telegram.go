@@ -45,7 +45,8 @@ type TelegramStop struct {
 	AutomationID      int64
 	// At is when the stop occurred.
 	At time.Time
-	// DedupKey is the key of the fact the stop came from: the events derive theirs from it.
+	// DedupKey is the key of the fact the stop came from: the events derive theirs from it. A stop by
+	// link has none, and its events are keyed by the opt-out it wrote.
 	DedupKey string
 	// Source is the sending source the user stopped: the zero Source is `everything`, a stop in
 	// the chat; an import brings `broadcasts` too (TelegramUnsubscribe).
@@ -61,7 +62,7 @@ type TelegramStop struct {
 // recorded as contact.consent_superseded (ADR 0154). Run it inside the bus transaction s is bound
 // to.
 func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop) error {
-	stopped, err := m.stopTelegram(ctx, s, st, func(int64) string { return st.DedupKey })
+	stopped, err := m.stopTelegram(ctx, s, st)
 	if err != nil {
 		return err
 	}
@@ -94,7 +95,7 @@ func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in Teleg
 	return m.stopTelegram(ctx, s, TelegramStop{
 		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At, IntegrationID: in.IntegrationID,
 		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: in.AutomationID, OutboundMessageID: in.OutboundMessageID,
-	}, func(optOutID int64) string { return fmt.Sprintf("opt-out:%d", optOutID) })
+	})
 }
 
 // TelegramStopped is what a Telegram stop recorded: whether it wrote a new opt-out, and the
@@ -120,10 +121,9 @@ func (d TelegramStopped) ContactID() int64 { return d.contactID }
 
 // stopTelegram is the one definition of a Telegram stop's contacts effects but its Events: the
 // opt-out, named for the stop's own Contact or else the first the user is Bound to, or
-// contact.consent_superseded keyed by st.DedupKey. keyed is the key the Events of a new opt-out
-// derive theirs from, given the opt-out's id: the fact's for a stop in the chat, the opt-out's own
-// for a link.
-func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop, keyed func(optOutID int64) string) (TelegramStopped, error) {
+// contact.consent_superseded keyed by st.DedupKey. The Events of a new opt-out derive their keys
+// from the fact's for a stop in the chat (st.DedupKey), from the opt-out's own for a link.
+func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop) (TelegramStopped, error) {
 	contactIDs, err := contactsOf(ctx, s, st.Destination)
 	if err != nil {
 		return TelegramStopped{}, err
@@ -159,7 +159,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 		return TelegramStopped{}, nil
 	}
 	st.Source = o.Source
-	stopped := TelegramStopped{stop: st, contactIDs: contactIDs, dedupKey: keyed(change.ID), recorded: true}
+	stopped := TelegramStopped{stop: st, contactIDs: contactIDs, dedupKey: cmp.Or(st.DedupKey, fmt.Sprintf("opt-out:%d", change.ID)), recorded: true}
 	if st.ContactID != 0 {
 		stopped.contactID = change.ContactID
 	}
@@ -208,14 +208,11 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	switch e.By {
 	case sendingevents.ResumedByStart, sendingevents.ResumedByUnblock:
-		return m.publishResubscribed(ctx, s, e, at)
 	case sendingevents.ResumedByBinding:
 		return nil
+	default:
+		return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)
 	}
-	return fmt.Errorf("telegram resumption %q is none of the known ones", e.By)
-}
-
-func (m *Module) publishResubscribed(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	contactIDs, err := contactsOf(ctx, s, e.Destination)
 	if err != nil {
 		return err
@@ -276,10 +273,7 @@ func (m *Module) TelegramUnsubscribe(ctx context.Context, s *ent.Scoped, in Hand
 	if !AcceptsHand(channels.Telegram, in.Source, in.Via) {
 		return nil, ErrTelegramSource
 	}
-	at := in.At
-	if at.IsZero() {
-		at = m.now()
-	}
+	at := in.occurredAt(m.now)
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
 		return m.StopTelegram(ctx, ts, TelegramStop{
 			Destination: dest, Via: in.Via, At: at, Source: in.Source,

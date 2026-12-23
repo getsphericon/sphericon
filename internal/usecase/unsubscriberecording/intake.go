@@ -64,10 +64,8 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: cmp.Or(in.Via, events.UnsubscribedByManual),
 	}
 	switch in.Channel {
-	case channels.Telegram:
-		return u.stops.TelegramUnsubscribe(ctx, s, hand)
-	case channels.SMS:
-		return u.stops.SMSUnsubscribe(ctx, s, hand)
+	case channels.Telegram, channels.SMS:
+		return u.stops.Unsubscribe(ctx, s, in.Channel, hand)
 	case channels.Email:
 	}
 	return u.unsubscribeAs(ctx, s, in.Destination, in.Source, cmp.Or(in.Via, events.UnsubscribedByManual))
