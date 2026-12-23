@@ -48,7 +48,17 @@ func New(executor providerexec.Executor) *Module {
 // PeriodicQuotaProviders uses the selected adapters' current snapshot. A cached
 // manifest remains visible during an outage, but cannot authorize background work.
 func (m *Module) PeriodicQuotaProviders(ctx context.Context) ([]providers.ID, error) {
-	return m.providersWhere(ctx, func(manifest *integrationv1.ProviderManifest) bool { return manifest.GetPeriodicSendQuota() })
+	manifests, err := m.current(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var result []providers.ID
+	for _, manifest := range manifests {
+		if manifest.GetPeriodicSendQuota() {
+			result = append(result, ManifestID(manifest))
+		}
+	}
+	return result, nil
 }
 
 // MailFromProviders are the Providers whose accounts keep a Sending domain's envelope (the
@@ -63,20 +73,6 @@ func (m *Module) MailFromProviders(ctx context.Context) (map[providers.ID]string
 	for _, manifest := range manifests {
 		if manifest.GetReadsMailFrom() {
 			result[ManifestID(manifest)] = manifest.GetMailFromPermission()
-		}
-	}
-	return result, nil
-}
-
-func (m *Module) providersWhere(ctx context.Context, opted func(*integrationv1.ProviderManifest) bool) ([]providers.ID, error) {
-	manifests, err := m.current(ctx)
-	if err != nil {
-		return nil, err
-	}
-	var result []providers.ID
-	for _, manifest := range manifests {
-		if opted(manifest) {
-			result = append(result, ManifestID(manifest))
 		}
 	}
 	return result, nil
@@ -383,11 +379,11 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		if !m.oauthApps[id].ready() {
 			status = SetupOAuthNotConfigured
 		}
-	} else if !UsesAccountSettings(status) {
+	} else if status != SetupAccountSchema {
 		accountJSON = ""
 	}
 	uses := useSchemas(manifest)
-	if status != SetupOAuth && !UsesAccountSettings(status) && !manifest.GetBuiltIn() {
+	if status != SetupOAuth && status != SetupAccountSchema && !manifest.GetBuiltIn() {
 		// A Built-in provider has no account, and its use schemas are what its senders take.
 		uses = map[Capability]string{}
 	}
@@ -530,7 +526,7 @@ func (m *Module) RequireEventSource(ctx context.Context, platform providers.ID) 
 
 // SMSSetup is the setup of an account whose Provider describes SMS senders.
 func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, error) {
-	setup, err := m.accountSetup(ctx, provider, SetupAccountSchema)
+	setup, err := m.AccountSetup(ctx, provider)
 	if err != nil {
 		return Setup{}, err
 	}
@@ -540,18 +536,8 @@ func (m *Module) SMSSetup(ctx context.Context, provider providers.ID) (Setup, er
 	return setup, nil
 }
 
-// UsesAccountSettings identifies setup flows whose credentials follow the manifest schema.
-func UsesAccountSettings(kind SetupStatus) bool {
-	return slices.Contains(accountKinds, kind)
-}
-
-var accountKinds = []SetupStatus{SetupAccountSchema}
-
+// AccountSetup is the setup of an account whose credentials follow the manifest schema.
 func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup, error) {
-	return m.accountSetup(ctx, provider, accountKinds...)
-}
-
-func (m *Module) accountSetup(ctx context.Context, provider providers.ID, supported ...SetupStatus) (Setup, error) {
 	observation, err := m.observationOf(ctx, provider)
 	if err != nil {
 		return Setup{}, err
@@ -560,7 +546,7 @@ func (m *Module) accountSetup(ctx context.Context, provider providers.ID, suppor
 	if entry.Setup == SetupExecutorUnavailable {
 		return Setup{}, errCatalogUnavailable
 	}
-	if !slices.Contains(supported, entry.Setup) {
+	if entry.Setup != SetupAccountSchema {
 		return Setup{}, ErrSetupUnsupported
 	}
 	return *entry.settings, nil
@@ -696,7 +682,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 	status := setupStatus(manifest)
 	// A schema the app cannot compile or take is no setup flow: the Provider is shown as one that
 	// cannot be set up, and nothing of the schema is dropped silently.
-	if (accountErr != nil || smsErr != nil) && (status == SetupOAuth || UsesAccountSettings(status)) {
+	if (accountErr != nil || smsErr != nil) && (status == SetupOAuth || status == SetupAccountSchema) {
 		return manifestReading{
 			settings: Setup{ProviderID: settings.ProviderID, Version: settings.Version, VersionsRead: settings.VersionsRead},
 			status:   SetupUnsupportedProvider,
@@ -831,18 +817,13 @@ type CheckAccountInput struct {
 
 // CheckAccount inspects the selected implementation for this account.
 func (m *Module) CheckAccount(ctx context.Context, setup Setup, input CheckAccountInput) *integrationv1.CheckConnectionResponse {
-	checker, ok := m.executor.(providerexec.ConnectionChecker)
-	if !ok {
+	if _, ok := m.executor.(providerexec.ConnectionChecker); !ok {
 		return &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_UNSUPPORTED}
 	}
-	report, err := checker.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{
+	return m.InspectConnection(ctx, &integrationv1.CheckConnectionRequest{
 		ProviderId: string(setup.ProviderID), SettingsVersion: input.Version, Credentials: input.Credentials,
 		ExpectedHookUrl: input.ExpectedHookURL, UseSettings: input.UseSettings,
-	})
-	if err != nil || report == nil {
-		report = &integrationv1.CheckConnectionResponse{Issue: integrationv1.CheckIssue_CHECK_ISSUE_TEMPORARILY_UNAVAILABLE}
-	}
-	return report
+	}).Report
 }
 
 // ManifestID is the id a manifest names its adapter by.

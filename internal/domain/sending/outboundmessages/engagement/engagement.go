@@ -96,7 +96,7 @@ func (r *Recorder) Open(ctx context.Context, token string, hit Hit) error {
 	}
 	m := open.Message
 	_, _, err = r.recording.record(ctx, m, hit, privaterelayranges.AnOpen, func(e engaged, machine bool, at time.Time) events.DomainEvent {
-		return e.engagement(systemevent.EmailOpened, "", machine, at)
+		return e.opened(machine, at)
 	})
 	return err
 }
@@ -160,7 +160,7 @@ func (r *Recorder) click(ctx context.Context, m messagetoken.Message, dest strin
 // site. A read or a mint that fails leaves dest as it is, since a tracked link never refuses its
 // recipient (ADR 0025).
 func (r *Recorder) withLinkIdentity(ctx context.Context, e engaged, dest string) string {
-	if e.contact == nil || e.msg.SentAt == nil {
+	if e.contactID == 0 || e.msg.SentAt == nil {
 		return dest
 	}
 	ws, err := r.client.Scoped(e.msg.WorkspaceID).Workspace(ctx)
@@ -171,7 +171,7 @@ func (r *Recorder) withLinkIdentity(ctx context.Context, e engaged, dest string)
 	if !ws.LinkIdentityEnabled {
 		return dest
 	}
-	id := messagetoken.LinkIdentity{WorkspaceID: e.msg.WorkspaceID, ContactID: e.contact.ID}
+	id := messagetoken.LinkIdentity{WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID}
 	link, err := r.tracker.WithLinkIdentity(dest, id, *e.msg.SentAt, ws.LinkIdentityHosts)
 	if err != nil {
 		slog.ErrorContext(ctx, "engagement: link identity token failed", "message_id", e.msg.ID, "err", err)
@@ -220,20 +220,20 @@ func (r *Recording) record(ctx context.Context, m messagetoken.Message, hit Hit,
 	return e, recorded, nil
 }
 
-// engaged is the Outbound message a hit names, with the Contact it went to when there is one. A
-// Transactional send to an address with no Contact is kept by address. email is the message's own
-// Destination on email, never the Contact's current address; a click on another Channel names the
+// engaged is the Outbound message a hit names, with the id of the Contact it went to when there is
+// one. A Transactional send to an address with no Contact is kept by address. email is the message's
+// own Destination on email, never the Contact's current address; a click on another Channel names the
 // message's Destination too (sendingevents.LinkClick).
 type engaged struct {
-	msg     *ent.OutboundMessage
-	contact *ent.Contact // nil: the message has no Contact
-	email   string
+	msg       *ent.OutboundMessage
+	contactID int64 // 0: the message has no Contact and is kept by address
+	email     string
 }
 
-// engagedOf reads the message id names, locked FOR SHARE in the transaction ts is bound to, and
-// its Contact, and says whether a hit on it may be recorded: the message is there and tracked, it
-// has a Destination whose effective consent is to track, and its Contact, when it has one, is
-// still there. Not found anywhere is no failure.
+// engagedOf reads the message id names, locked FOR SHARE in the transaction ts is bound to, checks
+// that its Contact is there, and says whether a hit on it may be recorded: the message is there and
+// tracked, it has a Destination whose effective consent is to track, and its Contact, when it has
+// one, is still there. Not found anywhere is no failure.
 func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (engaged, bool, error) {
 	msg, err := ts.OutboundMessage().Query().Where(outboundmessage.ID(id)).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {
@@ -265,22 +265,15 @@ func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (en
 	if msg.ContactID == nil {
 		return e, true, nil
 	}
-	c, err := r.contacts.Get(ctx, ts, *msg.ContactID)
-	if errors.Is(err, contacts.ErrNotFound) {
-		return engaged{}, false, nil
-	}
+	found, err := r.contacts.Exists(ctx, ts, *msg.ContactID)
 	if err != nil {
 		return engaged{}, false, fmt.Errorf("read the message's contact: %w", err)
 	}
-	e.contact = c
-	return e, true, nil
-}
-
-func (e engaged) contactID() int64 {
-	if e.contact == nil {
-		return 0 // kept by address
+	if !found {
+		return engaged{}, false, nil
 	}
-	return e.contact.ID
+	e.contactID = *msg.ContactID
+	return e, true, nil
 }
 
 // source is what sent the message, as its Events name it: the Broadcast, or the Automation with the
@@ -298,11 +291,11 @@ func (e engaged) source() source {
 	}
 }
 
-func (e engaged) engagement(action, dest string, machine bool, at time.Time) *sendingevents.EmailEngagement {
+func (e engaged) opened(machine bool, at time.Time) *sendingevents.EmailEngagement {
 	from := e.source()
 	return &sendingevents.EmailEngagement{
-		ObservedAt: at, Action: action, WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID(),
-		Email: e.email, BroadcastID: from.broadcastID, URL: dest,
+		ObservedAt: at, Action: systemevent.EmailOpened, WorkspaceID: e.msg.WorkspaceID, ContactID: e.contactID,
+		Email: e.email, BroadcastID: from.broadcastID,
 		AutomationID: from.automationID, AutomationStep: from.step,
 		OutboundMessageID: e.msg.ID,
 		Machine:           machine,
@@ -315,7 +308,7 @@ func clickOn(dest string) func(e engaged, machine bool, at time.Time) events.Dom
 		from := e.source()
 		return &sendingevents.MessageClick{
 			ObservedAt: at, Channel: e.msg.Channel, WorkspaceID: e.msg.WorkspaceID,
-			ContactID: e.contactID(), Email: e.email, Destination: e.msg.Destination, URL: dest,
+			ContactID: e.contactID, Email: e.email, Destination: e.msg.Destination, URL: dest,
 			IntegrationID: lo.FromPtr(e.msg.IntegrationID), OutboundMessageID: e.msg.ID,
 			BroadcastID: from.broadcastID, AutomationID: from.automationID, AutomationStep: from.step,
 			EnrollmentID: lo.FromPtr(e.msg.AutomationRunID), Machine: machine, Surface: outboundmessages.SurfaceOf(e.msg.Kind),

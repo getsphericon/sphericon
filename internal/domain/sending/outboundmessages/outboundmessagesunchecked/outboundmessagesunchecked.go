@@ -70,9 +70,7 @@ func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID 
 	if err := forgetTexts(ctx, s, contactID, phone); err != nil {
 		return err
 	}
-	_, err := s.OutboundMessage().Update().Where(outboundmessage.ContactID(contactID)).
-		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
-	return err
+	return anonymize(ctx, s, outboundmessage.ContactID(contactID))
 }
 
 // AnonymizeDestinations turns the delivery records to the subject's addresses and phone number
@@ -88,7 +86,12 @@ func (m *Module) AnonymizeDestinations(ctx context.Context, s *ent.Scoped, desti
 	if _, err := s.TestSendReceipt().Delete().Where(testsendreceipt.DestinationDigestIn(digests...)).Exec(ctx); err != nil {
 		return err
 	}
-	_, err := s.OutboundMessage().Update().Where(outboundmessage.DestinationIn(destinations...)).
+	return anonymize(ctx, s, outboundmessage.DestinationIn(destinations...))
+}
+
+// anonymize clears from the delivery records which matches everything that names a person.
+func anonymize(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessage) error {
+	_, err := s.OutboundMessage().Update().Where(which).
 		ClearContactID().ClearDestination().ClearDestinations().ClearSubject().Save(ctx)
 	return err
 }

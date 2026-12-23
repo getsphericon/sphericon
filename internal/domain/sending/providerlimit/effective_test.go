@@ -103,18 +103,11 @@ func TestHoldIsTheStopBeforeTheRefusal(t *testing.T) {
 	}
 
 	assert.Equal(t, holdreason.ProviderStopped, hold(ent.ConnectionProviderState{ProviderEnforcement: &stopped, ProviderRefusedAt: &refused}))
+	assert.Equal(t, holdreason.ProviderStopped, hold(ent.ConnectionProviderState{ProviderEnforcement: &stopped}))
 	assert.Equal(t, holdreason.ProviderRefused, hold(ent.ConnectionProviderState{ProviderRefusedAt: &refused}))
 	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderEnforcement: &probation}), "probation still sends")
 	assert.Empty(t, hold(ent.ConnectionProviderState{ProviderSandbox: true}), "so does the sandbox")
 	assert.Empty(t, hold(ent.ConnectionProviderState{}))
-}
-
-func TestStoppedIsTheShutdownAlone(t *testing.T) {
-	stopped, probation := providers.EnforcementShutdown, providers.EnforcementProbation
-	assert.True(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderEnforcement: &stopped})))
-	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderEnforcement: &probation})), "probation still sends")
-	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{ProviderSandbox: true})), "so does the sandbox")
-	assert.False(t, providerlimit.Stopped(integ(ent.Connection{}, ent.ConnectionProviderState{})))
 }
 
 func TestUsageCountsSentMessagesPerConnectionOverTheLastDay(t *testing.T) {

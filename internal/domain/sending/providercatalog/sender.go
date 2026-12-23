@@ -165,13 +165,8 @@ func (m *Module) SendingName(ctx context.Context, provider providers.ID) (string
 		return "", err
 	}
 	for i := range entries {
-		if entries[i].ProviderID != provider {
-			continue
-		}
-		for _, channel := range channels.All() {
-			if capability, ok := SenderCapability(channel); ok && entries[i].UseSchemas[capability] != "" {
-				return entries[i].DisplayName, nil
-			}
+		if entries[i].ProviderID == provider && len(entries[i].SendingChannels) > 0 {
+			return entries[i].DisplayName, nil
 		}
 	}
 	return "", nil

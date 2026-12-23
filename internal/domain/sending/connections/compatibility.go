@@ -171,7 +171,7 @@ func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) 
 		}
 		return judgment{}, ""
 	}
-	if !providercatalog.UsesAccountSettings(c.kind) {
+	if c.kind != providercatalog.SetupAccountSchema {
 		return stopped(providers.SettingsInvalid)
 	}
 	values, err := secrets.OpenJSON[map[string]string](c.cipher, row.AuthorizationEncrypted)
