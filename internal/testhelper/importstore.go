@@ -68,6 +68,9 @@ func (s ImportStore) ReadImportPage(_ context.Context, req *v1.ReadImportPageReq
 func importStoreCustomer(id, email string, subscribedAt time.Time) *v1.ImportOperation {
 	return &v1.ImportOperation{Effect: &v1.ImportOperation_Customer{Customer: &v1.Customer{
 		ExternalId: id, Email: email,
-		EmailSubscription: &v1.EmailSubscription{RecordedAt: timestamppb.New(subscribedAt)},
+		EmailSubscription: &v1.EmailSubscription{
+			State:      v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED,
+			RecordedAt: timestamppb.New(subscribedAt),
+		},
 	}}}
 }

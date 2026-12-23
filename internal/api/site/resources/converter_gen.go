@@ -70,7 +70,6 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	customerimport "github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	datasources "github.com/getsphericon/sphericon/internal/usecase/datasources"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -3026,7 +3025,7 @@ func (c *ConverterImpl) CustomerImportModeToResource(source customerimportmode.M
 	}
 	return siteapiCustomerImportMode
 }
-func (c *ConverterImpl) CustomerImportPreviewToResource(source customerimport.Preview) site.CustomerImportPreview {
+func (c *ConverterImpl) CustomerImportPreviewToResource(source connections.CustomerPreview) site.CustomerImportPreview {
 	var siteapiCustomerImportPreview site.CustomerImportPreview
 	siteapiCustomerImportPreview.Fields = make([]site.CustomerImportField, len(source.Fields))
 	for i := 0; i < len(source.Fields); i++ {
@@ -9324,7 +9323,7 @@ func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionC
 	siteapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return siteapiConnectionPermissionCheck
 }
-func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source customerimport.Field) site.CustomerImportField {
+func (c *ConverterImpl) customerimportFieldToSiteapiCustomerImportField(source connections.CustomerPreviewField) site.CustomerImportField {
 	var siteapiCustomerImportField site.CustomerImportField
 	siteapiCustomerImportField.Key = source.Key
 	siteapiCustomerImportField.Example = source.Example

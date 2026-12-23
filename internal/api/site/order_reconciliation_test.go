@@ -70,9 +70,14 @@ func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImpor
 		ExternalId: req.GetStreamId() + suffix, Email: fixtures.ContactCappedDanEmail,
 		OccurredAt: s.occurredAt.UTC().Format(time.RFC3339), Currency: "USD", Total: "9.00",
 	}
-	page.Operations = []*v1.ImportOperation{{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
-		Operation: &v1.EventSourceResult_Order{Order: fact},
-	}}}}
+	// The app refuses an order without a currency and takes the one after it.
+	refused := proto.CloneOf(fact)
+	refused.ExternalId, refused.Currency = fact.GetExternalId()+"-without-currency", ""
+	for _, order := range []*v1.Order{refused, fact} {
+		page.Operations = append(page.Operations, &v1.ImportOperation{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
+			Operation: &v1.EventSourceResult_Order{Order: order},
+		}}})
+	}
 	return page, nil
 }
 
@@ -134,9 +139,12 @@ func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
 			}
 			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
 			assert.Equal(t, []ran{
-				reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2}),
+				reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2, Skipped: 2}),
 				importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{}),
 			}, ranOf(runs), "the two pages of the window are one run")
+			assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+				ID: "orders-second-without-currency", Reason: siteapi.SyncRunSkipReasonDataInvalid,
+			}), runs[0].LastSkipped)
 		})
 	}
 }

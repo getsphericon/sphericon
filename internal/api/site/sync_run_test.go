@@ -17,6 +17,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -271,6 +272,32 @@ func TestSiteSyncRunsNameRecordsTheAppCannotTake(t *testing.T) {
 	runs := syncRuns(t, d.owner, d.stream())
 	assert.Equal(t, []ran{importRun(siteapi.SyncRunStateRunning, siteapi.StreamImportProgress{}).
 		because(siteapi.SyncRunErrorCodeRecordsRejected, siteapi.SyncRunActionRetry)}, ranOf(runs))
+}
+
+// untimedDesk gives the desk's stream of Events a page whose first Event has no time.
+type untimedDesk struct{ *hookedDesk }
+
+func (untimedDesk) ReadImportPage(context.Context, *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
+	closed := func(id string, at *timestamppb.Timestamp) *v1.ImportOperation {
+		return &v1.ImportOperation{Effect: &v1.ImportOperation_Event{Event: &v1.EventSourceResult{
+			MessageId: id, Email: fixtures.ContactAliceEmail, Call: v1.EventSourceCall_EVENT_SOURCE_CALL_TRACK, OccurredAt: at,
+			Operation: &v1.EventSourceResult_Track{Track: &v1.EventSourceTrack{Action: "Ticket Closed"}},
+		}}}
+	}
+	return &v1.ReadImportPageResponse{Complete: true, Operations: []*v1.ImportOperation{
+		closed("untimed", nil), closed("timed", timestamppb.New(time.Now().Add(-time.Hour))),
+	}}, nil
+}
+
+func TestSiteSyncRunsSkipARecordTheAppRefusesAndTakeTheRest(t *testing.T) {
+	d := setupImportOf(t, "embedded", func(desk *hookedDesk) untimedDesk { return untimedDesk{desk} })
+	done := runStreamImport(t, d.env, d.owner, d.stream())
+	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	runs := syncRuns(t, d.owner, d.stream())
+	require.Equal(t, []ran{importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1, Skipped: 1})}, ranOf(runs))
+	assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+		ID: "untimed", Reason: siteapi.SyncRunSkipReasonDataInvalid,
+	}), runs[0].LastSkipped)
 }
 
 func TestSiteSyncRunsStopWithANewStart(t *testing.T) {

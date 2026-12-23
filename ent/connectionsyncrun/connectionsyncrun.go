@@ -40,6 +40,10 @@ const (
 	FieldSkipped = "skipped"
 	// FieldProcessed holds the string denoting the processed field in the database.
 	FieldProcessed = "processed"
+	// FieldSkippedRecordID holds the string denoting the skipped_record_id field in the database.
+	FieldSkippedRecordID = "skipped_record_id"
+	// FieldSkipReason holds the string denoting the skip_reason field in the database.
+	FieldSkipReason = "skip_reason"
 	// FieldStartedAt holds the string denoting the started_at field in the database.
 	FieldStartedAt = "started_at"
 	// FieldFinishedAt holds the string denoting the finished_at field in the database.
@@ -81,6 +85,8 @@ var Columns = []string{
 	FieldUpdated,
 	FieldSkipped,
 	FieldProcessed,
+	FieldSkippedRecordID,
+	FieldSkipReason,
 	FieldStartedAt,
 	FieldFinishedAt,
 }
@@ -141,6 +147,16 @@ func ErrorCodeValidator(ec syncrun.ErrorCode) error {
 		return nil
 	default:
 		return fmt.Errorf("connectionsyncrun: invalid enum value for error_code field: %q", ec)
+	}
+}
+
+// SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
+func SkipReasonValidator(sr syncrun.SkipReason) error {
+	switch sr {
+	case "email_invalid", "phone_invalid", "data_invalid":
+		return nil
+	default:
+		return fmt.Errorf("connectionsyncrun: invalid enum value for skip_reason field: %q", sr)
 	}
 }
 
@@ -210,6 +226,16 @@ func BySkipped(opts ...sql.OrderTermOption) OrderOption {
 // ByProcessed orders the results by the processed field.
 func ByProcessed(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldProcessed, opts...).ToFunc()
+}
+
+// BySkippedRecordID orders the results by the skipped_record_id field.
+func BySkippedRecordID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSkippedRecordID, opts...).ToFunc()
+}
+
+// BySkipReason orders the results by the skip_reason field.
+func BySkipReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSkipReason, opts...).ToFunc()
 }
 
 // ByStartedAt orders the results by the started_at field.

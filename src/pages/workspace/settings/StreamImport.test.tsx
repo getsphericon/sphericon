@@ -229,6 +229,26 @@ test('lists the recent runs to a Member who may only see the import', async () =
   await expectAccessible()
 })
 
+test('a run names the last record it skipped', async () => {
+  worker.use(
+    getSiteStreamImportsGetMockHandler(processed('complete', 16)),
+    getSiteStreamImportsListSyncRunsMockHandler(
+      runsPage([
+        {
+          ...finished,
+          counts: { ...finished.counts, skipped: 2 },
+          lastSkipped: { id: '1042', reason: 'data_invalid' },
+        },
+      ]),
+    ),
+  )
+  const screen = await open(orders)
+  await expect.element(screen.getByText('Skipped 2.')).toBeVisible()
+  await expect
+    .element(screen.getByText('Record 1042 was skipped: some of its data is not valid.'))
+    .toBeVisible()
+})
+
 test.each([
   [
     { code: 'authorization_rejected', action: 'authorize' },

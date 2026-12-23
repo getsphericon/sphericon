@@ -75,7 +75,7 @@ func (h *Handlers) StreamImportsListSyncRuns(ctx context.Context, params externa
 }
 
 func (h *Handlers) StreamImportsCreatePreview(ctx context.Context, req *externalapi.CustomerImportPageInput, params externalapi.StreamImportsCreatePreviewParams) (*externalapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, auth.TokenScoped(ctx), streamTarget(params.ConnectionID, params.StreamID), inputs.CustomerPreview(req))
+	preview, err := h.Connections.PreviewCustomerImport(ctx, auth.TokenScoped(ctx), streamTarget(params.ConnectionID, params.StreamID), inputs.CustomerPreview(req))
 	if err != nil {
 		return nil, err
 	}

@@ -68,6 +68,15 @@ module Sphericon
           @backing_store.set("kind", value)
         end
 
+        # The last record of the run the app refused. The run skipped it and went on.
+        def last_skipped
+          @backing_store.get("lastSkipped")
+        end
+
+        def last_skipped=(value)
+          @backing_store.set("lastSkipped", value)
+        end
+
         # Where a Sync run stands, or how it ended.
         def run_state
           @backing_store.get("runState")
@@ -111,6 +120,7 @@ module Sphericon
             "finishedAt" => ->(n) { @backing_store.set("finishedAt", n.get_date_time_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
             "kind" => ->(n) { @backing_store.set("kind", n.get_enum_value(Sphericon::Generated::Models::SyncRunKind)) },
+            "lastSkipped" => ->(n) { @backing_store.set("lastSkipped", n.get_object_value(->(pn) { Sphericon::Generated::Models::SyncRunSkippedRecord.create_from_discriminator_value(pn) })) },
             "runState" => ->(n) { @backing_store.set("runState", n.get_enum_value(Sphericon::Generated::Models::SyncRunState)) },
             "startedAt" => ->(n) { @backing_store.set("startedAt", n.get_date_time_value) }
           }
@@ -127,6 +137,7 @@ module Sphericon
           writer.write_date_time_value("finishedAt", @backing_store.get("finishedAt"))
           writer.write_string_value("id", @backing_store.get("id"))
           writer.write_enum_value("kind", @backing_store.get("kind"))
+          writer.write_object_value("lastSkipped", @backing_store.get("lastSkipped"))
           writer.write_enum_value("runState", @backing_store.get("runState"))
           writer.write_date_time_value("startedAt", @backing_store.get("startedAt"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

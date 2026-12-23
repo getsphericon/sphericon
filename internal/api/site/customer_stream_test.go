@@ -34,6 +34,7 @@ func (f *interruptedCustomerFeed) ReadImportPage(ctx context.Context, req *v1.Re
 	reply, err := f.CustomerFeed.ReadImportPage(ctx, req)
 	if err == nil && len(req.GetCheckpoint()) == 0 {
 		reply.GetOperations()[0].GetCustomer().EmailSubscription = &v1.EmailSubscription{
+			State:      v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED,
 			RecordedAt: timestamppb.New(time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)),
 		}
 	}

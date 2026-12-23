@@ -2228,6 +2228,12 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetUpdated(src.Updated)
 				b.SetSkipped(src.Skipped)
 				b.SetProcessed(src.Processed)
+				if src.SkippedRecordID != nil {
+					b.SetSkippedRecordID(*src.SkippedRecordID)
+				}
+				if src.SkipReason != nil {
+					b.SetSkipReason(*src.SkipReason)
+				}
 				b.SetStartedAt(src.StartedAt)
 				if src.FinishedAt != nil {
 					b.SetFinishedAt(*src.FinishedAt)

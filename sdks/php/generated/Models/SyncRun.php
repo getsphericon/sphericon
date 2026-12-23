@@ -92,6 +92,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
             'finishedAt' => fn(ParseNode $n) => $o->setFinishedAt($n->getDateTimeValue()),
             'id' => fn(ParseNode $n) => $o->setId($n->getStringValue()),
             'kind' => fn(ParseNode $n) => $o->setKind($n->getEnumValue(SyncRunKind::class)),
+            'lastSkipped' => fn(ParseNode $n) => $o->setLastSkipped($n->getObjectValue([SyncRunSkippedRecord::class, 'createFromDiscriminatorValue'])),
             'runState' => fn(ParseNode $n) => $o->setRunState($n->getEnumValue(SyncRunState::class)),
             'startedAt' => fn(ParseNode $n) => $o->setStartedAt($n->getDateTimeValue()),
         ];
@@ -134,6 +135,18 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * @return SyncRunSkippedRecord|null
+    */
+    public function getLastSkipped(): ?SyncRunSkippedRecord {
+        $val = $this->getBackingStore()->get('lastSkipped');
+        if (is_null($val) || $val instanceof SyncRunSkippedRecord) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'lastSkipped'");
+    }
+
+    /**
      * Gets the runState property value. Where a Sync run stands, or how it ended.
      * @return SyncRunState|null
     */
@@ -167,6 +180,7 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeDateTimeValue('finishedAt', $this->getFinishedAt());
         $writer->writeStringValue('id', $this->getId());
         $writer->writeEnumValue('kind', $this->getKind());
+        $writer->writeObjectValue('lastSkipped', $this->getLastSkipped());
         $writer->writeEnumValue('runState', $this->getRunState());
         $writer->writeDateTimeValue('startedAt', $this->getStartedAt());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -226,6 +240,14 @@ class SyncRun implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setKind(?SyncRunKind $value): void {
         $this->getBackingStore()->set('kind', $value);
+    }
+
+    /**
+     * Sets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * @param SyncRunSkippedRecord|null $value Value to set for the lastSkipped property.
+    */
+    public function setLastSkipped(?SyncRunSkippedRecord $value): void {
+        $this->getBackingStore()->set('lastSkipped', $value);
     }
 
     /**

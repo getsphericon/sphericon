@@ -151,6 +151,34 @@ func (_c *ConnectionSyncRunCreate) SetNillableProcessed(v *int64) *ConnectionSyn
 	return _c
 }
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (_c *ConnectionSyncRunCreate) SetSkippedRecordID(v string) *ConnectionSyncRunCreate {
+	_c.mutation.SetSkippedRecordID(v)
+	return _c
+}
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (_c *ConnectionSyncRunCreate) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunCreate {
+	if v != nil {
+		_c.SetSkippedRecordID(*v)
+	}
+	return _c
+}
+
+// SetSkipReason sets the "skip_reason" field.
+func (_c *ConnectionSyncRunCreate) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunCreate {
+	_c.mutation.SetSkipReason(v)
+	return _c
+}
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (_c *ConnectionSyncRunCreate) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunCreate {
+	if v != nil {
+		_c.SetSkipReason(*v)
+	}
+	return _c
+}
+
 // SetStartedAt sets the "started_at" field.
 func (_c *ConnectionSyncRunCreate) SetStartedAt(v time.Time) *ConnectionSyncRunCreate {
 	_c.mutation.SetStartedAt(v)
@@ -303,6 +331,11 @@ func (_c *ConnectionSyncRunCreate) check() error {
 	if _, ok := _c.mutation.Processed(); !ok {
 		return &ValidationError{Name: "processed", err: errors.New(`ent: missing required field "ConnectionSyncRun.processed"`)}
 	}
+	if v, ok := _c.mutation.SkipReason(); ok {
+		if err := connectionsyncrun.SkipReasonValidator(v); err != nil {
+			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.skip_reason": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.StartedAt(); !ok {
 		return &ValidationError{Name: "started_at", err: errors.New(`ent: missing required field "ConnectionSyncRun.started_at"`)}
 	}
@@ -383,6 +416,14 @@ func (_c *ConnectionSyncRunCreate) createSpec() (*ConnectionSyncRun, *sqlgraph.C
 	if value, ok := _c.mutation.Processed(); ok {
 		_spec.SetField(connectionsyncrun.FieldProcessed, field.TypeInt64, value)
 		_node.Processed = value
+	}
+	if value, ok := _c.mutation.SkippedRecordID(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkippedRecordID, field.TypeString, value)
+		_node.SkippedRecordID = &value
+	}
+	if value, ok := _c.mutation.SkipReason(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkipReason, field.TypeEnum, value)
+		_node.SkipReason = &value
 	}
 	if value, ok := _c.mutation.StartedAt(); ok {
 		_spec.SetField(connectionsyncrun.FieldStartedAt, field.TypeTime, value)

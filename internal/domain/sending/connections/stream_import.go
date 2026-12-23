@@ -313,40 +313,30 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 	return m.ReadStreamImport(ctx, s, StreamImportCommand{Target: target})
 }
 
-// WorkStreamInput is one try of a stream's job: the stream, how the records of what it reads are
-// applied, by an import and by a reconciliation, and when the try yields.
-type WorkStreamInput struct {
-	Target    ImportTarget
-	Prepare   func(v1.ImportReader) PrepareImportEffects
-	Reconcile func(reader v1.ImportReader, liveSince time.Time) PrepareImportEffects
-	Until     time.Time
-}
-
-// WorkStream reads what is due of a stream page by page until nothing is, or the try's time is up,
+// WorkStream reads and applies what is due of a stream page by page until nothing is, or it is until,
 // when the job yields and its next try goes on. A running import comes before the reconciliation,
 // which waits for it, also when the import is started while the job reads a window. A read of an
 // import that fails is tried again after a growing wait, from the last committed page, and fails the
 // run after importFailureLimit in a row. A try of a Connection that is held or gone ends at once: the
 // sweeps queue it again (ImportsDue, ReconciliationsDue).
-func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, in WorkStreamInput) jobrun.Outcome {
+func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, target ImportTarget, until time.Time) jobrun.Outcome {
 	for {
-		done, out := m.workStep(ctx, s, in)
+		done, out := m.workStep(ctx, s, target)
 		if out.Err != nil && errors.Is(ctx.Err(), context.Canceled) {
 			return jobrun.Outcome{Err: out.Err, Yield: true}
 		}
 		if done {
 			return out
 		}
-		if !m.now().Before(in.Until) {
+		if !m.now().Before(until) {
 			return jobrun.Outcome{Yield: true}
 		}
 	}
 }
 
 // workStep reads and commits one page of the stream; done ends the try with out.
-func (m *Module) workStep(ctx context.Context, s *ent.Scoped, in WorkStreamInput) (done bool, out jobrun.Outcome) {
-	id, streamID := in.Target.ConnectionID, in.Target.StreamID
-	row, saved, err := m.readImportStream(ctx, s, id, streamID)
+func (m *Module) workStep(ctx context.Context, s *ent.Scoped, target ImportTarget) (done bool, out jobrun.Outcome) {
+	row, saved, err := m.readImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if errors.Is(err, ErrNotFound) {
 		return true, jobrun.Outcome{}
 	}
@@ -358,29 +348,28 @@ func (m *Module) workStep(ctx context.Context, s *ent.Scoped, in WorkStreamInput
 		return true, jobrun.Outcome{Err: err}
 	}
 	if saved.Phase != importstream.InProgress {
-		return m.reconcilePage(ctx, s, in)
+		return m.reconcilePage(ctx, s, target)
 	}
-	return m.workPage(ctx, s, in, row, saved)
+	return m.workPage(ctx, s, target, row, saved)
 }
 
 // workPage reads and commits one page of a running import.
-func (m *Module) workPage(ctx context.Context, s *ent.Scoped, in WorkStreamInput, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
-	id, streamID := in.Target.ConnectionID, in.Target.StreamID
-	access, err := m.requireImportStream(ctx, s, id, streamID)
+func (m *Module) workPage(ctx context.Context, s *ent.Scoped, target ImportTarget, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
+	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	switch {
 	case errors.Is(err, errStreamNotOffered):
-		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.StreamUnsupported)
+		return m.stopPage(ctx, s, target, saved.Revision, syncrun.StreamUnsupported)
 	case err != nil:
-		return m.failPage(ctx, s, in.Target, saved.Revision, err)
+		return m.failPage(ctx, s, target, saved.Revision, err)
 	case !providerfeatures.OffersSyncMode(access.stream, saved.Settings.SyncMode):
-		return m.stopPage(ctx, s, in.Target, saved.Revision, syncrun.SettingsRejected)
+		return m.stopPage(ctx, s, target, saved.Revision, syncrun.SettingsRejected)
 	}
-	step := &importStep{target: in.Target, access: access, saved: saved, next: saved}
-	if err := m.readStep(ctx, s, row, step, in.Prepare(access.stream.GetReader())); err != nil {
+	step := &importStep{target: target, access: access, saved: saved, next: saved}
+	if err := m.readStep(ctx, s, row, step); err != nil {
 		return true, jobrun.Outcome{Err: err}
 	}
 	if step.err != nil {
-		return m.failPage(ctx, s, in.Target, saved.Revision, step.err)
+		return m.failPage(ctx, s, target, saved.Revision, step.err)
 	}
 	phase, wait, err := m.commitStep(ctx, s, step)
 	switch {

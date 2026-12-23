@@ -12560,6 +12560,19 @@ export const SyncRunError = zod.object({
 export type SyncRunError = zod.input<typeof SyncRunError>;
 export type SyncRunErrorOutput = zod.output<typeof SyncRunError>;
 
+export const SyncRunSkipReason = zod.enum(['email_invalid', 'phone_invalid', 'data_invalid']).describe('What of a record the app refused.');
+
+export type SyncRunSkipReason = zod.input<typeof SyncRunSkipReason>;
+export type SyncRunSkipReasonOutput = zod.output<typeof SyncRunSkipReason>;
+
+export const SyncRunSkippedRecord = zod.object({
+  "id": zod.string(),
+  "reason": SyncRunSkipReason
+}).describe('A record the app refused: its id at the service, and what of it was refused.');
+
+export type SyncRunSkippedRecord = zod.input<typeof SyncRunSkippedRecord>;
+export type SyncRunSkippedRecordOutput = zod.output<typeof SyncRunSkippedRecord>;
+
 export const SyncRun = zod.object({
   "id": EntityId,
   "kind": SyncRunKind,
@@ -12567,7 +12580,8 @@ export const SyncRun = zod.object({
   "startedAt": Timestamp,
   "finishedAt": Timestamp.exactOptional().describe('Left out while the run goes on.'),
   "counts": StreamImportProgress,
-  "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.')
+  "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.'),
+  "lastSkipped": SyncRunSkippedRecord.exactOptional().describe('The last record of the run the app refused. The run skipped it and went on.')
 }).describe('One execution of an Import stream (ADR 0350), kept for 30 days after it finished.');
 
 export type SyncRun = zod.input<typeof SyncRun>;

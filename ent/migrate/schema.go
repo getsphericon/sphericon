@@ -1495,6 +1495,8 @@ var (
 		{Name: "updated", Type: field.TypeInt64, Default: 0},
 		{Name: "skipped", Type: field.TypeInt64, Default: 0},
 		{Name: "processed", Type: field.TypeInt64, Default: 0},
+		{Name: "skipped_record_id", Type: field.TypeString, Nullable: true},
+		{Name: "skip_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"email_invalid", "phone_invalid", "data_invalid"}},
 		{Name: "started_at", Type: field.TypeTime},
 		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64},
@@ -1508,13 +1510,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_sync_runs_connections_sync_runs",
-				Columns:    []*schema.Column{ConnectionSyncRunsColumns[13]},
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[15]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_sync_runs_workspaces_connection_sync_runs",
-				Columns:    []*schema.Column{ConnectionSyncRunsColumns[14]},
+				Columns:    []*schema.Column{ConnectionSyncRunsColumns[16]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1523,12 +1525,12 @@ var (
 			{
 				Name:    "connectionsyncrun_workspace_id_connection_id_stream_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionSyncRunsColumns[14], ConnectionSyncRunsColumns[13], ConnectionSyncRunsColumns[3], ConnectionSyncRunsColumns[0]},
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[16], ConnectionSyncRunsColumns[15], ConnectionSyncRunsColumns[3], ConnectionSyncRunsColumns[0]},
 			},
 			{
 				Name:    "connectionsyncrun_finished_at",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionSyncRunsColumns[12]},
+				Columns: []*schema.Column{ConnectionSyncRunsColumns[14]},
 			},
 		},
 	}

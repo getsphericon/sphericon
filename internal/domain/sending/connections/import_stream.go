@@ -3,7 +3,6 @@ package connections
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
 	"errors"
 	"slices"
 	"strings"
@@ -41,7 +40,7 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 		settings.Fields = nil
 	}
 	for _, key := range settings.Fields {
-		if slices.ContainsFunc(CustomerImportFields, func(f CustomerField) bool { return f.Key == key }) {
+		if slices.ContainsFunc(customerFields, func(f customerField) bool { return f.key == key }) {
 			continue
 		}
 		raw, ok := strings.CutPrefix(key, string(binding.ProviderID)+".")
@@ -166,37 +165,6 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id 
 	return page, nil
 }
 
-type CustomerPreviewInput struct {
-	SyncMode   string
-	Parameters map[string]string
-	PageToken  string
-}
-
-type CustomerPreview struct {
-	Page    *v1.ReadImportPageResponse
-	Binding AccountBinding
-}
-
-func (m *Module) PreviewCustomerImport(ctx context.Context, s *ent.Scoped, target ImportTarget, in CustomerPreviewInput) (CustomerPreview, error) {
-	checkpoint, err := base64.RawURLEncoding.DecodeString(in.PageToken)
-	if err != nil || len(checkpoint) > maxCustomerCursor {
-		return CustomerPreview{}, ErrCustomerImportSettings
-	}
-	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
-	if err != nil {
-		return CustomerPreview{}, err
-	}
-	binding := access.account
-	if err := providercatalog.ValidateImportStream(access.stream, v1.ImportReader_IMPORT_READER_CUSTOMERS, in.SyncMode, in.Parameters); err != nil {
-		return CustomerPreview{}, err
-	}
-	page, err := m.readImportPage(ctx, binding, target.StreamID, ImportOptions{SyncMode: in.SyncMode, Parameters: in.Parameters}, checkpoint, nil)
-	return CustomerPreview{Page: page, Binding: binding}, err
-}
-
-// PrepareImportEffects assembles a page's effects before the transaction that applies them and its checkpoint.
-type PrepareImportEffects func(context.Context, AccountBinding, importstream.Settings, *v1.ReadImportPageResponse) (func(context.Context, *ent.Scoped, *importstream.Progress) error, error)
-
 // importStep is one page of a stream read outside any transaction, waiting to be committed.
 type importStep struct {
 	target ImportTarget
@@ -206,13 +174,13 @@ type importStep struct {
 	liveTopic     string
 	initialCutoff bool
 	page          *v1.ReadImportPageResponse
-	apply         func(context.Context, *ent.Scoped, *importstream.Progress) error
+	apply         applyRecords
 	// err is why the page was not read.
 	err error
 }
 
-// readStep reads the page at the step's position and prepares its effects.
-func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step *importStep, prepare PrepareImportEffects) error {
+// readStep reads the page at the step's position and prepares its records.
+func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step *importStep) error {
 	window, liveTopic, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
 	if err != nil {
 		return err
@@ -222,7 +190,9 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 	step.page, step.err = m.readImportPage(ctx, step.access.account, step.target.StreamID,
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
 	if step.err == nil {
-		step.apply, step.err = prepare(ctx, step.access.account, settings, step.page)
+		step.apply, step.err = m.prepareRecords(ctx, recordsSource{
+			target: step.target, reader: step.access.stream.GetReader(), account: step.access.account, settings: settings,
+		}, step.page)
 		if step.err != nil {
 			step.err = errors.Join(errRecordsRejected, step.err)
 		}
@@ -265,7 +235,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 		}
 		next.DisplayName = step.access.stream.GetDisplayName()
 		next.Revision++
-		applied := next.Progress
+		applied := appliedPage{Progress: next.Progress}
 		synced := ts.Savepoint(ctx, func() error { return step.apply(ctx, ts, &applied) }) == nil
 		if synced {
 			applied.Failures = 0
@@ -273,7 +243,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			if step.page.GetComplete() {
 				next.Phase = importstream.Complete
 			}
-			next.Progress = applied
+			next.Progress = applied.Progress
 			next.Checkpoint = step.page.GetCheckpoint()
 		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next, errRecordsRejected); err != nil {
 			// Records the app cannot apply count as a failed read, in the transaction that saw them.
@@ -284,7 +254,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			return err
 		}
 		if synced {
-			if err := m.recordImportPage(ctx, ts, step.target, next.Progress, next.Phase == importstream.Complete); err != nil {
+			if err := m.recordImportPage(ctx, ts, step.target, applied, next.Phase == importstream.Complete); err != nil {
 				return err
 			}
 		}

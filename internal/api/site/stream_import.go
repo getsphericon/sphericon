@@ -68,7 +68,7 @@ func (h *Handlers) SiteStreamImportsListSyncRuns(ctx context.Context, params sit
 }
 
 func (h *Handlers) SiteStreamImportsCreatePreview(ctx context.Context, req *siteapi.CustomerImportPageInput, params siteapi.SiteStreamImportsCreatePreviewParams) (*siteapi.CustomerImportPreview, error) {
-	preview, err := h.CustomerImport.Preview(ctx, workspaceScope(ctx), streamTarget(params.ConnectionID, params.StreamID), inputs.CustomerPreview(req))
+	preview, err := h.Connections.PreviewCustomerImport(ctx, workspaceScope(ctx), streamTarget(params.ConnectionID, params.StreamID), inputs.CustomerPreview(req))
 	if err != nil {
 		return nil, err
 	}

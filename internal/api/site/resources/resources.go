@@ -87,7 +87,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	"github.com/getsphericon/sphericon/internal/usecase/customerimport"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -960,7 +959,7 @@ type Converter interface {
 	ProviderCategoryToResource(source providercatalog.Category) siteapi.ProviderCategory
 	// goverter:enum:transform value
 	CustomerImportModeToResource(source customerimportmode.Mode) siteapi.CustomerImportMode
-	CustomerImportPreviewToResource(source customerimport.Preview) siteapi.CustomerImportPreview
+	CustomerImportPreviewToResource(source connections.CustomerPreview) siteapi.CustomerImportPreview
 	// goverter:map State State | streamImportState
 	// goverter:useEmptyOnNil:map
 	// goverter:useEmptyOnNil:slice

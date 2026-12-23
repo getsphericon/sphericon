@@ -78,12 +78,13 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
         deserializerMap.put("counts", (n) -> { this.setCounts(n.getObjectValue(StreamImportProgress::createFromDiscriminatorValue)); });
         deserializerMap.put("error", (n) -> { this.setError(n.getObjectValue(SyncRunError::createFromDiscriminatorValue)); });
         deserializerMap.put("finishedAt", (n) -> { this.setFinishedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("id", (n) -> { this.setId(n.getStringValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(SyncRunKind::forValue)); });
+        deserializerMap.put("lastSkipped", (n) -> { this.setLastSkipped(n.getObjectValue(SyncRunSkippedRecord::createFromDiscriminatorValue)); });
         deserializerMap.put("runState", (n) -> { this.setRunState(n.getEnumValue(SyncRunState::forValue)); });
         deserializerMap.put("startedAt", (n) -> { this.setStartedAt(n.getOffsetDateTimeValue()); });
         return deserializerMap;
@@ -113,6 +114,14 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         return this.backingStore.get("kind");
     }
     /**
+     * Gets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * @return a {@link SyncRunSkippedRecord}
+     */
+    @jakarta.annotation.Nullable
+    public SyncRunSkippedRecord getLastSkipped() {
+        return this.backingStore.get("lastSkipped");
+    }
+    /**
      * Gets the runState property value. Where a Sync run stands, or how it ended.
      * @return a {@link SyncRunState}
      */
@@ -139,6 +148,7 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
         writer.writeOffsetDateTimeValue("finishedAt", this.getFinishedAt());
         writer.writeStringValue("id", this.getId());
         writer.writeEnumValue("kind", this.getKind());
+        writer.writeObjectValue("lastSkipped", this.getLastSkipped());
         writer.writeEnumValue("runState", this.getRunState());
         writer.writeOffsetDateTimeValue("startedAt", this.getStartedAt());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -192,6 +202,13 @@ public class SyncRun implements AdditionalDataHolder, BackedModel, Parsable {
      */
     public void setKind(@jakarta.annotation.Nullable final SyncRunKind value) {
         this.backingStore.set("kind", value);
+    }
+    /**
+     * Sets the lastSkipped property value. The last record of the run the app refused. The run skipped it and went on.
+     * @param value Value to set for the lastSkipped property.
+     */
+    public void setLastSkipped(@jakarta.annotation.Nullable final SyncRunSkippedRecord value) {
+        this.backingStore.set("lastSkipped", value);
     }
     /**
      * Sets the runState property value. Where a Sync run stands, or how it ended.

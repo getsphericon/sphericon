@@ -26,6 +26,7 @@ export default defineConfig({
       'settings.streamImport.runs.actions.*',
       'settings.streamImport.runs.errors.*',
       'settings.streamImport.runs.kinds.*',
+      'settings.streamImport.runs.lastSkipped.*',
       'settings.streamImport.runs.results.*',
       'conditions.attributes.*',
       'conditions.booleanPropertyOperators.*',

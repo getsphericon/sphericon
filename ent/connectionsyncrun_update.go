@@ -154,6 +154,46 @@ func (_u *ConnectionSyncRunUpdate) AddProcessed(v int64) *ConnectionSyncRunUpdat
 	return _u
 }
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (_u *ConnectionSyncRunUpdate) SetSkippedRecordID(v string) *ConnectionSyncRunUpdate {
+	_u.mutation.SetSkippedRecordID(v)
+	return _u
+}
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdate) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunUpdate {
+	if v != nil {
+		_u.SetSkippedRecordID(*v)
+	}
+	return _u
+}
+
+// ClearSkippedRecordID clears the value of the "skipped_record_id" field.
+func (_u *ConnectionSyncRunUpdate) ClearSkippedRecordID() *ConnectionSyncRunUpdate {
+	_u.mutation.ClearSkippedRecordID()
+	return _u
+}
+
+// SetSkipReason sets the "skip_reason" field.
+func (_u *ConnectionSyncRunUpdate) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunUpdate {
+	_u.mutation.SetSkipReason(v)
+	return _u
+}
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdate) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunUpdate {
+	if v != nil {
+		_u.SetSkipReason(*v)
+	}
+	return _u
+}
+
+// ClearSkipReason clears the value of the "skip_reason" field.
+func (_u *ConnectionSyncRunUpdate) ClearSkipReason() *ConnectionSyncRunUpdate {
+	_u.mutation.ClearSkipReason()
+	return _u
+}
+
 // SetFinishedAt sets the "finished_at" field.
 func (_u *ConnectionSyncRunUpdate) SetFinishedAt(v time.Time) *ConnectionSyncRunUpdate {
 	_u.mutation.SetFinishedAt(v)
@@ -227,6 +267,11 @@ func (_u *ConnectionSyncRunUpdate) check() error {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.error_code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SkipReason(); ok {
+		if err := connectionsyncrun.SkipReasonValidator(v); err != nil {
+			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.skip_reason": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionSyncRun.workspace"`)
 	}
@@ -289,6 +334,18 @@ func (_u *ConnectionSyncRunUpdate) sqlSave(ctx context.Context) (_node int, err 
 	}
 	if value, ok := _u.mutation.AddedProcessed(); ok {
 		_spec.AddField(connectionsyncrun.FieldProcessed, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.SkippedRecordID(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkippedRecordID, field.TypeString, value)
+	}
+	if _u.mutation.SkippedRecordIDCleared() {
+		_spec.ClearField(connectionsyncrun.FieldSkippedRecordID, field.TypeString)
+	}
+	if value, ok := _u.mutation.SkipReason(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkipReason, field.TypeEnum, value)
+	}
+	if _u.mutation.SkipReasonCleared() {
+		_spec.ClearField(connectionsyncrun.FieldSkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.FinishedAt(); ok {
 		_spec.SetField(connectionsyncrun.FieldFinishedAt, field.TypeTime, value)
@@ -442,6 +499,46 @@ func (_u *ConnectionSyncRunUpdateOne) AddProcessed(v int64) *ConnectionSyncRunUp
 	return _u
 }
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (_u *ConnectionSyncRunUpdateOne) SetSkippedRecordID(v string) *ConnectionSyncRunUpdateOne {
+	_u.mutation.SetSkippedRecordID(v)
+	return _u
+}
+
+// SetNillableSkippedRecordID sets the "skipped_record_id" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdateOne) SetNillableSkippedRecordID(v *string) *ConnectionSyncRunUpdateOne {
+	if v != nil {
+		_u.SetSkippedRecordID(*v)
+	}
+	return _u
+}
+
+// ClearSkippedRecordID clears the value of the "skipped_record_id" field.
+func (_u *ConnectionSyncRunUpdateOne) ClearSkippedRecordID() *ConnectionSyncRunUpdateOne {
+	_u.mutation.ClearSkippedRecordID()
+	return _u
+}
+
+// SetSkipReason sets the "skip_reason" field.
+func (_u *ConnectionSyncRunUpdateOne) SetSkipReason(v syncrun.SkipReason) *ConnectionSyncRunUpdateOne {
+	_u.mutation.SetSkipReason(v)
+	return _u
+}
+
+// SetNillableSkipReason sets the "skip_reason" field if the given value is not nil.
+func (_u *ConnectionSyncRunUpdateOne) SetNillableSkipReason(v *syncrun.SkipReason) *ConnectionSyncRunUpdateOne {
+	if v != nil {
+		_u.SetSkipReason(*v)
+	}
+	return _u
+}
+
+// ClearSkipReason clears the value of the "skip_reason" field.
+func (_u *ConnectionSyncRunUpdateOne) ClearSkipReason() *ConnectionSyncRunUpdateOne {
+	_u.mutation.ClearSkipReason()
+	return _u
+}
+
 // SetFinishedAt sets the "finished_at" field.
 func (_u *ConnectionSyncRunUpdateOne) SetFinishedAt(v time.Time) *ConnectionSyncRunUpdateOne {
 	_u.mutation.SetFinishedAt(v)
@@ -528,6 +625,11 @@ func (_u *ConnectionSyncRunUpdateOne) check() error {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.error_code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.SkipReason(); ok {
+		if err := connectionsyncrun.SkipReasonValidator(v); err != nil {
+			return &ValidationError{Name: "skip_reason", err: fmt.Errorf(`ent: validator failed for field "ConnectionSyncRun.skip_reason": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "ConnectionSyncRun.workspace"`)
 	}
@@ -607,6 +709,18 @@ func (_u *ConnectionSyncRunUpdateOne) sqlSave(ctx context.Context) (_node *Conne
 	}
 	if value, ok := _u.mutation.AddedProcessed(); ok {
 		_spec.AddField(connectionsyncrun.FieldProcessed, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.SkippedRecordID(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkippedRecordID, field.TypeString, value)
+	}
+	if _u.mutation.SkippedRecordIDCleared() {
+		_spec.ClearField(connectionsyncrun.FieldSkippedRecordID, field.TypeString)
+	}
+	if value, ok := _u.mutation.SkipReason(); ok {
+		_spec.SetField(connectionsyncrun.FieldSkipReason, field.TypeEnum, value)
+	}
+	if _u.mutation.SkipReasonCleared() {
+		_spec.ClearField(connectionsyncrun.FieldSkipReason, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.FinishedAt(); ok {
 		_spec.SetField(connectionsyncrun.FieldFinishedAt, field.TypeTime, value)

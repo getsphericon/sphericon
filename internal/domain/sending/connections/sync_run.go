@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -36,6 +38,8 @@ type SyncRun struct {
 	Counts     importstream.Progress
 	// Error is the last failed read, of a failed run or of a running one that waits to try again.
 	Error *SyncRunError
+	// LastSkipped is the last record the run could not take, nil when it took them all.
+	LastSkipped *SkippedRecord
 }
 
 // SyncRunError is why a read failed and what to do about it.
@@ -114,6 +118,9 @@ func (m *Module) ListSyncRuns(ctx context.Context, s *ent.Scoped, command Stream
 		if run.ErrorCode != nil {
 			read.Error = &SyncRunError{Code: *run.ErrorCode, Action: run.ErrorCode.Action()}
 		}
+		if run.SkipReason != nil {
+			read.LastSkipped = &SkippedRecord{ID: lo.FromPtr(run.SkippedRecordID), Reason: *run.SkipReason}
+		}
 		return read
 	}), nil
 }
@@ -172,14 +179,14 @@ func (m *Module) runImport(ctx context.Context, s *ent.Scoped, target ImportTarg
 }
 
 // recordImportPage records the import's counts after a committed page, and its end.
-func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, progress importstream.Progress, complete bool) error {
+func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target ImportTarget, applied appliedPage, complete bool) error {
 	run, err := latestRun(ctx, s, target, syncrun.Import)
 	if err != nil {
 		return err
 	}
 	// The sweep removed the run of an import that waited longer than a run is kept.
 	if run == nil {
-		if run, err = createRun(ctx, s, target, syncrun.Import, *progress.StartedAt); err != nil {
+		if run, err = createRun(ctx, s, target, syncrun.Import, *applied.StartedAt); err != nil {
 			return err
 		}
 	}
@@ -190,7 +197,8 @@ func (m *Module) recordImportPage(ctx context.Context, s *ent.Scoped, target Imp
 	}
 	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().
-			SetCreated(progress.Created).SetUpdated(progress.Updated).SetSkipped(progress.Skipped).SetProcessed(progress.Processed)
+			SetCreated(applied.Created).SetUpdated(applied.Updated).SetSkipped(applied.Skipped).SetProcessed(applied.Processed)
+		keepRefused(u, applied.refused)
 		if complete {
 			u.SetFinishedAt(m.now())
 		} else {
@@ -230,7 +238,7 @@ func (m *Module) endImportRun(ctx context.Context, s *ent.Scoped, target ImportT
 
 // recordReconciliationPage adds a committed page of a window to the reconciliation's run, which
 // began at started when the page is its first, and ends the run of a window read whole.
-func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, page importstream.Progress, complete bool) error {
+func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, target ImportTarget, started time.Time, page appliedPage, complete bool) error {
 	run, err := latestRun(ctx, s, target, syncrun.Reconciliation)
 	if err != nil {
 		return err
@@ -246,6 +254,7 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 	}
 	err = moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
 		u.ClearErrorCode().AddCreated(page.Created).AddUpdated(page.Updated).AddSkipped(page.Skipped).AddProcessed(page.Processed)
+		keepRefused(u, page.refused)
 		if complete {
 			u.SetFinishedAt(m.now())
 		}
@@ -265,6 +274,14 @@ func (m *Module) recordReconciliationPage(ctx context.Context, s *ent.Scoped, ta
 		return err
 	}
 	return s.ConnectionSyncRun().DeleteOneID(previous.ID).Exec(ctx)
+}
+
+// keepRefused keeps the page's last refused record as the run's; a page that took every record leaves
+// the run's as it was.
+func keepRefused(u *ent.ConnectionSyncRunScopedUpdate, refused *SkippedRecord) {
+	if refused != nil {
+		u.SetSkippedRecordID(refused.ID).SetSkipReason(refused.Reason)
+	}
 }
 
 func foundNothing(run *ent.ConnectionSyncRun) bool {

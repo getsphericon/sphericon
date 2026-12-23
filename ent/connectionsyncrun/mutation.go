@@ -31,6 +31,8 @@ type Mutation struct {
 	addskipped        *int64
 	processed         *int64
 	addprocessed      *int64
+	skipped_record_id *string
+	skip_reason       *syncrun.SkipReason
 	started_at        *time.Time
 	finished_at       *time.Time
 	clearedFields     map[string]struct{}
@@ -376,6 +378,70 @@ func (m *Mutation) ResetProcessed() {
 	m.addprocessed = nil
 }
 
+// SetSkippedRecordID sets the "skipped_record_id" field.
+func (m *Mutation) SetSkippedRecordID(s string) {
+	m.skipped_record_id = &s
+}
+
+// SkippedRecordID returns the value of the "skipped_record_id" field in the mutation.
+func (m *Mutation) SkippedRecordID() (r string, exists bool) {
+	v := m.skipped_record_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSkippedRecordID clears the value of the "skipped_record_id" field.
+func (m *Mutation) ClearSkippedRecordID() {
+	m.skipped_record_id = nil
+	m.clearedFields[FieldSkippedRecordID] = struct{}{}
+}
+
+// SkippedRecordIDCleared returns if the "skipped_record_id" field was cleared in this mutation.
+func (m *Mutation) SkippedRecordIDCleared() bool {
+	_, ok := m.clearedFields[FieldSkippedRecordID]
+	return ok
+}
+
+// ResetSkippedRecordID resets all changes to the "skipped_record_id" field.
+func (m *Mutation) ResetSkippedRecordID() {
+	m.skipped_record_id = nil
+	delete(m.clearedFields, FieldSkippedRecordID)
+}
+
+// SetSkipReason sets the "skip_reason" field.
+func (m *Mutation) SetSkipReason(sr syncrun.SkipReason) {
+	m.skip_reason = &sr
+}
+
+// SkipReason returns the value of the "skip_reason" field in the mutation.
+func (m *Mutation) SkipReason() (r syncrun.SkipReason, exists bool) {
+	v := m.skip_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearSkipReason clears the value of the "skip_reason" field.
+func (m *Mutation) ClearSkipReason() {
+	m.skip_reason = nil
+	m.clearedFields[FieldSkipReason] = struct{}{}
+}
+
+// SkipReasonCleared returns if the "skip_reason" field was cleared in this mutation.
+func (m *Mutation) SkipReasonCleared() bool {
+	_, ok := m.clearedFields[FieldSkipReason]
+	return ok
+}
+
+// ResetSkipReason resets all changes to the "skip_reason" field.
+func (m *Mutation) ResetSkipReason() {
+	m.skip_reason = nil
+	delete(m.clearedFields, FieldSkipReason)
+}
+
 // SetStartedAt sets the "started_at" field.
 func (m *Mutation) SetStartedAt(t time.Time) {
 	m.started_at = &t
@@ -515,7 +581,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -551,6 +617,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.processed != nil {
 		fields = append(fields, FieldProcessed)
+	}
+	if m.skipped_record_id != nil {
+		fields = append(fields, FieldSkippedRecordID)
+	}
+	if m.skip_reason != nil {
+		fields = append(fields, FieldSkipReason)
 	}
 	if m.started_at != nil {
 		fields = append(fields, FieldStartedAt)
@@ -590,6 +662,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Skipped()
 	case FieldProcessed:
 		return m.Processed()
+	case FieldSkippedRecordID:
+		return m.SkippedRecordID()
+	case FieldSkipReason:
+		return m.SkipReason()
 	case FieldStartedAt:
 		return m.StartedAt()
 	case FieldFinishedAt:
@@ -694,6 +770,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetProcessed(v)
 		return nil
+	case FieldSkippedRecordID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSkippedRecordID(v)
+		return nil
+	case FieldSkipReason:
+		v, ok := value.(syncrun.SkipReason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSkipReason(v)
+		return nil
 	case FieldStartedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -792,6 +882,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldErrorCode) {
 		fields = append(fields, FieldErrorCode)
 	}
+	if m.FieldCleared(FieldSkippedRecordID) {
+		fields = append(fields, FieldSkippedRecordID)
+	}
+	if m.FieldCleared(FieldSkipReason) {
+		fields = append(fields, FieldSkipReason)
+	}
 	if m.FieldCleared(FieldFinishedAt) {
 		fields = append(fields, FieldFinishedAt)
 	}
@@ -811,6 +907,12 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldErrorCode:
 		m.ClearErrorCode()
+		return nil
+	case FieldSkippedRecordID:
+		m.ClearSkippedRecordID()
+		return nil
+	case FieldSkipReason:
+		m.ClearSkipReason()
 		return nil
 	case FieldFinishedAt:
 		m.ClearFinishedAt()
@@ -858,6 +960,12 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldProcessed:
 		m.ResetProcessed()
+		return nil
+	case FieldSkippedRecordID:
+		m.ResetSkippedRecordID()
+		return nil
+	case FieldSkipReason:
+		m.ResetSkipReason()
 		return nil
 	case FieldStartedAt:
 		m.ResetStartedAt()

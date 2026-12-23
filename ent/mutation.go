@@ -9959,6 +9959,40 @@ func (m *ConnectionSyncRunMutation) OldProcessed(ctx context.Context) (v int64, 
 	return oldValue.Processed, nil
 }
 
+// OldSkippedRecordID returns the old "skipped_record_id" field's value of the ConnectionSyncRun entity.
+// If the ConnectionSyncRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSyncRunMutation) OldSkippedRecordID(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSkippedRecordID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSkippedRecordID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkippedRecordID: %w", err)
+	}
+	return oldValue.SkippedRecordID, nil
+}
+
+// OldSkipReason returns the old "skip_reason" field's value of the ConnectionSyncRun entity.
+// If the ConnectionSyncRun object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSyncRunMutation) OldSkipReason(ctx context.Context) (v *syncrun.SkipReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSkipReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSkipReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkipReason: %w", err)
+	}
+	return oldValue.SkipReason, nil
+}
+
 // OldStartedAt returns the old "started_at" field's value of the ConnectionSyncRun entity.
 // If the ConnectionSyncRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10022,6 +10056,10 @@ func (m *ConnectionSyncRunMutation) OldField(ctx context.Context, name string) (
 		return m.OldSkipped(ctx)
 	case connectionsyncrun.FieldProcessed:
 		return m.OldProcessed(ctx)
+	case connectionsyncrun.FieldSkippedRecordID:
+		return m.OldSkippedRecordID(ctx)
+	case connectionsyncrun.FieldSkipReason:
+		return m.OldSkipReason(ctx)
 	case connectionsyncrun.FieldStartedAt:
 		return m.OldStartedAt(ctx)
 	case connectionsyncrun.FieldFinishedAt:

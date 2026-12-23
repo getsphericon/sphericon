@@ -1499,11 +1499,13 @@ orders as separate streams.
 
 **Data sync**:
 An import of external records into a Workspace that can continue from saved progress and reconcile
-later changes. A historical import is a Backfill by default.
+later changes. A historical import is a Backfill by default. What a store records of a customer's email
+marketing comes with the customer: a subscription is a **Confirmation**, and an unsubscribe is an
+**Unsubscribe** from everything, which the store never lifts.
 
 **Sync run**:
 One execution of an **Import stream**, a historical import or a reconciliation of later changes, with
-its result and counts. A resumed import goes on in the same run, and the retries of a failing
+its result and counts. A record the app refuses is skipped, and the run names the last one. A resumed import goes on in the same run, and the retries of a failing
 reconciliation are one run.
 _Avoid_: Sync job, import (for one execution)
 

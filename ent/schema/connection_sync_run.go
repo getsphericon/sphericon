@@ -12,8 +12,9 @@ import (
 )
 
 // ConnectionSyncRun is one execution of an Import stream of a Connection (ADR 0350): its start and
-// end, its result, its counts and a safe error code. It holds no record, no credential and no text of
-// the Provider, and the daily sweep removes it 30 days after it finished.
+// end, its result, its counts and a safe error code. Of the records it
+// holds only the id of the last one the app refused, and it holds no credential and no text of the
+// Provider. The daily sweep removes it 30 days after it finished.
 type ConnectionSyncRun struct {
 	ent.Schema
 }
@@ -41,6 +42,9 @@ func (ConnectionSyncRun) Fields() []ent.Field {
 		field.Int64("updated").Default(0),
 		field.Int64("skipped").Default(0),
 		field.Int64("processed").Default(0),
+		// The last record the app refused: its id at the service, and what of it was refused.
+		field.String("skipped_record_id").Optional().Nillable(),
+		field.Enum("skip_reason").GoType(syncrun.SkipReason("")).Optional().Nillable(),
 		field.Time("started_at").Immutable().Annotations(Attribute(reasonFact)),
 		// Unset while the run goes on.
 		field.Time("finished_at").Optional().Nillable().
