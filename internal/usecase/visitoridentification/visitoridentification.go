@@ -110,7 +110,7 @@ func NewStartLinks(people *contacts.Module, visits *visitors.Module, tokens *ide
 var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity token differs from the token's", i18n.ErrorsIdentityTokenKeyMismatch)
 
 // phoneLeftOutNote is what Live Events says of an Identify stored without its phone.
-const phoneLeftOutNote = "Stored, with a warning: the phone is not a phone number and was left out"
+const phoneLeftOutNote = "Stored, with a warning: the phone was left out, since it is no phone number or lacks its country code"
 
 // Identify binds a Visitor to a Contact and asserts that Contact's alias keys (subject_id / email /
 // phone), the core attributes its traits name (ADR 0072) and the defined Custom fields the other

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -80,6 +81,8 @@ func TestCollectIdentifyLeavesOutAPhoneThatIsNoNumberBesideAnotherKey(t *testing
 			created, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Email("typo@example.com")).Only(ctx)
 			require.NoError(t, err)
 			assert.Nil(t, created.Phone)
+			attempt := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID("dev-typo")).OnlyX(ctx)
+			assert.Contains(t, attempt.Reason, "the phone was left out")
 		})
 	}
 }

@@ -656,7 +656,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its\ntraits. Without an Identity token it is a claim, which fills only what the contact lacks; with\none your server signed it is proven. The tracker sends Identify only with Tracker consent.\n\nThe returned promise always resolves. An Identify the instance cannot take now is sent again for\nabout half a minute and then discarded; one it refuses is discarded at once."
+								"text": "Tells Sphericon who the visitor is: binds the visitor to the contact its keys name and writes its\ntraits. Without an Identity token it is a claim, which fills only what the contact lacks; with\none your server signed it is proven. The tracker sends Identify only with Tracker consent.\n\nThe returned promise always resolves, within half a minute. An Identify the instance cannot take\nnow is sent again until then; one it refuses is discarded at once."
 							}
 						]
 					},
@@ -1160,7 +1160,7 @@
 								"summary": [
 									{
 										"kind": "text",
-										"text": "Any JSON object, kept as sent.\n\nAn order event such as "
+										"text": "Any JSON object, read as the call is made. An event whose properties are not JSON\nis reported to the page as an error and not sent.\n\nAn order event such as "
 									},
 									{
 										"kind": "code",

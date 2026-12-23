@@ -104,10 +104,10 @@ func TestCollectRefusesOnlyTheEventOutsideTheContractsBounds(t *testing.T) {
 			env := testhelper.Setup(t)
 
 			items := collect(t, env, fixtures.AcmeID,
-				visitors.CollectEventInput{VisitorID: "dev-bounded", Action: "before"}, bad, visitors.CollectEventInput{VisitorID: "dev-bounded", Action: "after"})
+				visitors.CollectEventInput{VisitorID: "dev-bounded", Action: "viewed"}, bad, visitors.CollectEventInput{VisitorID: "dev-bounded", Action: "signed_up"})
 
 			recorded := lo.Map(queuedCollected(t, env), func(e *events.CollectedEvent, _ int) string { return e.Action })
-			assert.Equal(t, []string{"before", "after"}, recorded)
+			assert.Equal(t, []string{"viewed", "signed_up"}, recorded)
 			require.NoError(t, items[0].Err)
 			assert.True(t, validation.IsRefusal(items[1].Err), "%v", items[1].Err)
 			require.NoError(t, items[2].Err)

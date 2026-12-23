@@ -4,7 +4,8 @@
   "description": "sphericon tracking SDK — module + browser snippet",
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "type": "module",
   "sideEffects": false,
@@ -28,7 +29,7 @@
   },
   "scripts": {
     "build": "vite build && vite build --mode form-display && tsc -p tsconfig.build.json",
-    "prepack": "pnpm build"
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
     "altcha-lib": "2.10.0",

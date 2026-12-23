@@ -156,6 +156,10 @@ test('loads the snippet from the Form host and sends events to the Instance trac
   await expect
     .element(screen.getByText(/curl -X POST "https:\/\/t\.sphericon\.test\/collect\/events"/))
     .toBeInTheDocument()
+  // Both are required, and an id used twice is one Event.
+  await expect
+    .element(screen.getByText(/"sentAt": "\$\(date .+"clientEventId": "\$\(uuidgen\)"/s))
+    .toBeInTheDocument()
 })
 
 test.each([
@@ -210,7 +214,9 @@ test.each([
       .toEqual({
         url: `${trackerUrl}/collect/events`,
         key: collectKey,
-        body: { events: [expect.objectContaining({ action: 'site.opened' })] },
+        body: expect.objectContaining({
+          events: [expect.objectContaining({ action: 'site.opened' })],
+        }),
       })
     expect(scripts).toEqual(['https://forms.sphericon.test/t.js'])
   } finally {

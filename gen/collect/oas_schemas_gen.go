@@ -278,7 +278,8 @@ type CollectIdentifyContext struct {
 	// The browser's IANA time zone.
 	TimeZone OptNilBrowserTimeZone `json:"timeZone"`
 	// The browser's language, a BCP 47 tag.
-	Locale OptNilBrowserLocale `json:"locale"`
+	Locale  OptNilBrowserLocale  `json:"locale"`
+	Library OptNilCollectLibrary `json:"library"`
 }
 
 // GetTimeZone returns the value of TimeZone.
@@ -291,6 +292,11 @@ func (s *CollectIdentifyContext) GetLocale() OptNilBrowserLocale {
 	return s.Locale
 }
 
+// GetLibrary returns the value of Library.
+func (s *CollectIdentifyContext) GetLibrary() OptNilCollectLibrary {
+	return s.Library
+}
+
 // SetTimeZone sets the value of TimeZone.
 func (s *CollectIdentifyContext) SetTimeZone(val OptNilBrowserTimeZone) {
 	s.TimeZone = val
@@ -299,6 +305,11 @@ func (s *CollectIdentifyContext) SetTimeZone(val OptNilBrowserTimeZone) {
 // SetLocale sets the value of Locale.
 func (s *CollectIdentifyContext) SetLocale(val OptNilBrowserLocale) {
 	s.Locale = val
+}
+
+// SetLibrary sets the value of Library.
+func (s *CollectIdentifyContext) SetLibrary(val OptNilCollectLibrary) {
+	s.Library = val
 }
 
 // CollectIdentifyCreateNoContent is response for CollectIdentifyCreate operation.
@@ -408,7 +419,7 @@ func (s *CollectIdentifyInput) SetContext(val OptNilCollectIdentifyContext) {
 	s.Context = val
 }
 
-// The code that sent a batch, so that an Instance can tell an old caller from a new one.
+// The code that sent a request, so that an Instance can tell an old caller from a new one.
 // Ref: #/components/schemas/CollectLibrary
 type CollectLibrary struct {
 	Name    string `json:"name"`

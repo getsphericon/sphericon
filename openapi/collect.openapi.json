@@ -14,7 +14,7 @@
     "/events": {
       "post": {
         "operationId": "CollectEvents_create",
-        "description": "Records up to 100 Events. The answer is `200` with a result per Event, in request order: an\nEvent that is refused (its action, or its size) does not affect the others. A request refused as\na whole records nothing: `400` for a body that is not of this shape, `413` for one over the\nbatch's size. On `429` and `5xx` send the same Events again with the same `clientEventId`s,\nafter the `Retry-After` when there is one: what was recorded before the failure is not recorded\ntwice.",
+        "description": "Records up to 100 Events. The answer is `200` with a result per Event, in request order: an\nEvent that is refused (its action, or its size) does not affect the others. A request refused as\na whole records nothing: `400` for a body that is not of this shape or holds a NUL character\nanywhere, `413` for one over the batch's size. On `429` and `5xx` send the same Events again\nwith the same `clientEventId`s, after the `Retry-After` when there is one: what was recorded\nbefore the failure is not recorded twice.",
         "parameters": [],
         "responses": {
           "200": {
@@ -486,6 +486,16 @@
               }
             ],
             "description": "The browser's language, a BCP 47 tag"
+          },
+          "library": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectLibrary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "description": "The browser's own settings, sent by the tracker with an identify"
@@ -581,7 +591,7 @@
             "maxLength": 32
           }
         },
-        "description": "The code that sent a batch, so that an Instance can tell an old caller from a new one"
+        "description": "The code that sent a request, so that an Instance can tell an old caller from a new one"
       },
       "CollectLinkIdentityInput": {
         "type": "object",

@@ -190,8 +190,8 @@ type collection struct {
 	scoped *ent.Scoped
 	now    time.Time
 	in     CollectInput
-	// resolved is the Visitors of the batch: it is mostly one device's, so each is resolved once, by
-	// the batch's time, and its resolution stands for the batch's later Events of it.
+	// resolved is the identified Visitors of the batch: it is mostly one device's, so the Contact found
+	// for one of its Events stands for the later ones.
 	resolved map[string]Identity
 }
 
@@ -213,7 +213,6 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 				if who, err = resolveIdentity(ctx, ts, Ref{VisitorID: ev.VisitorID}, c.now); err != nil {
 					return err
 				}
-				known = true
 			}
 			ev.ContactID, ev.SubjectID, ev.Email, ev.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
 			trackingintake.Attribute(ctx, who.ContactID)
@@ -222,9 +221,8 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 	}); err != nil {
 		return err
 	}
-	// Only now: a transaction that rolled back took the Visitor it created with it, and a repeated Event
-	// resolves none.
-	if known {
+	// Only a Contact is remembered: an Identify may bind an anonymous Visitor while its batch is recorded.
+	if who.ContactID != 0 {
 		c.resolved[ev.VisitorID] = who
 	}
 	trackingintake.Committed(ctx)

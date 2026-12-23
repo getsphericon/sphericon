@@ -18,6 +18,10 @@ pnpm (npm cannot install a package from a directory of a Git repository):
 pnpm add "github:getsphericon/sphericon#path:packages/analytics"
 ```
 
+Installed from GitHub it is TypeScript source, which your bundler compiles. A server that renders your
+pages has to compile it too: `transpilePackages: ['@sphericon/analytics']` in Next.js,
+`ssr: { noExternal: ['@sphericon/analytics'] }` in Vite. The package on npm will be JavaScript.
+
 The [tracking guide](https://getsphericon.com/docs/guide/tracking) explains identify, identity
 tokens, link identity tokens and the `/collect` API in full.
 
@@ -153,7 +157,7 @@ permission with `getTrackerConsent()` and subscribe to changes with
 - Each event carries a `clientEventId`, so a retried batch counts once.
 - Each batch carries the time it was sent, which corrects a browser clock that is wrong, and the name
   and version of this library.
-- `identify` is retried for about half a minute while the instance cannot take it.
+- `identify` is retried for up to half a minute while the instance cannot take it.
 - `identify` also sends the browser's time zone and language, which fill a contact that has none.
 
 ## Working on the package

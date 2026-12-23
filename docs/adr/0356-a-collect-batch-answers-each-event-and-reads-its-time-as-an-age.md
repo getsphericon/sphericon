@@ -27,10 +27,11 @@ visitor mistyped beside a good email.
   Event keeps its age, and an Event dated after `sentAt` happened when it was received.
 - **An action's length is checked per Event**, so the contract states it in words: a bound of the schema
   refuses the body. Everything else the schema bounds is written by the client's library, not by the site.
+  A NUL character still refuses the body, whoever wrote it: the decoder never sees one.
 - **The size cap counts the Event as JSON, its properties as sent**, once decoded; the cap of the batch
   still stands before the decoder.
-- **A batch names its library** (`context.library`), so an Instance can tell an old caller from a new one.
-  Nothing reads it yet: a caller that is out there without it could never be given it.
+- **A batch and an Identify name their library** (`context.library`), so an Instance can tell an old
+  caller from a new one. Nothing reads it yet: a caller that is out there without it could never be given it.
 - **An Identify leaves out a phone that does not parse** when another key names the Contact, and Live
   Events says so. It answers `204`, as the other calls with nothing to say.
 - **The error catalog lists the codes `/collect` sends**, and no longer those of a License, of an expired

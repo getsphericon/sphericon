@@ -2,7 +2,7 @@ import Cookies from 'js-cookie'
 import { v4 as uuid } from 'uuid'
 
 import { CollectEventsMaxItems } from './bounds.gen.ts'
-import { collectClient, submitEvents } from './collectClient.ts'
+import { collectClient, LIBRARY, submitEvents } from './collectClient.ts'
 import type { CollectClient } from './collectClient.ts'
 import { clearGrantedFormHistory } from './formHistory.ts'
 import { replaceLinkIdentityURL } from './formNavigation.ts'
@@ -18,6 +18,8 @@ import { read, write } from './storage.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
+// A site may await its Identify, so one the instance does not take is given up this long after the call.
+const IDENTIFY_LIFETIME_MS = 30_000
 // The offline queue holds at most the Events one request may carry.
 const QUEUE_LIMIT = CollectEventsMaxItems
 
@@ -75,8 +77,15 @@ interface Runtime {
   /** The Events the collector has not settled, oldest first. */
   pendingEvents: CollectEventInput[]
   sending: boolean
-  /** Settles with the latest Identify. The next one waits for it, so a retried one never lands last. */
-  identified: Promise<unknown>
+  identifying: boolean
+}
+
+interface PendingIdentify {
+  body: CollectIdentifyInput
+  /** Aborted when the page stops waiting for the Identify. */
+  expired: AbortController
+  /** Takes it out of the queue and resolves the site's call. */
+  settle: (landed: boolean) => void
 }
 
 declare global {
@@ -193,6 +202,32 @@ async function sendBatch(runtime: Runtime): Promise<void> {
   flushSoon()
 }
 
+// The Identifies the collector has not settled, oldest first. They outlive a paused runtime, as Events
+// do, and are never stored: one may carry an Identity token.
+let pendingIdentifies: PendingIdentify[] = []
+
+// One Identify is out at a time, so one sent again never lands after a later one.
+async function sendIdentifies(runtime: Runtime): Promise<void> {
+  const [next] = pendingIdentifies
+  if (runtime.identifying || !next) {
+    return
+  }
+  const { signal } = runtime.requests
+  runtime.identifying = true
+  const landed = await runtime.client
+    .collectIdentifyCreate(next.body, { signal: AbortSignal.any([signal, next.expired.signal]) })
+    .then(() => true)
+    .catch(() => false)
+  runtime.identifying = false
+  // A paused runtime leaves it to the next one.
+  if (landed || !signal.aborted) {
+    next.settle(landed)
+  }
+  if (!signal.aborted) {
+    void sendIdentifies(runtime)
+  }
+}
+
 // The page's runtime while the tracker may send, null before it starts and while it is paused.
 let activeRuntime: Runtime | null = null
 let trackerConfig: TrackerConfig | null = null
@@ -255,6 +290,9 @@ function applySiteChoice(state: TrackerConsent): void {
   }
   if (state === 'denied') {
     suspendedEvents = undefined
+    for (const { settle } of pendingIdentifies) {
+      settle(false)
+    }
     identityToken = null
     linkIdentityToken = null
     resetOnResume = true
@@ -340,7 +378,7 @@ function resumeDelivery(): Runtime | null {
     requests: new AbortController(),
     pendingEvents: discardStoredEvents ? [] : (suspendedEvents ?? readQueue(queueKey)),
     sending: false,
-    identified: Promise.resolve(),
+    identifying: false,
   }
   if (resetOnResume) {
     resetOnResume = false
@@ -352,6 +390,7 @@ function resumeDelivery(): Runtime | null {
   }
   activeRuntime = runtime
   flushSoon()
+  void sendIdentifies(runtime)
   presentLinkIdentityOnInteraction()
   return runtime
 }
@@ -385,9 +424,18 @@ function requestFlush(): void {
   }
 }
 
-function flushEventsOnPageHide(): void {
+// The page may not come back: every Identify leaves now, the one being sent too, since it may be
+// waiting for its next attempt. Sending one twice changes nothing.
+function flushOnPageHide(): void {
   cancelScheduledFlush()
   requestFlush()
+  if (!activeRuntime || Date.now() >= policyExpiresAt) {
+    return
+  }
+  const { client, requests } = activeRuntime
+  for (const { body } of pendingIdentifies) {
+    client.collectIdentifyOnce(body, { signal: requests.signal }).catch(() => undefined)
+  }
 }
 
 function enqueue(command: QueueCommand): void {
@@ -517,7 +565,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   }
   initializing = false
 
-  window.addEventListener('pagehide', flushEventsOnPageHide)
+  window.addEventListener('pagehide', flushOnPageHide)
   if (workspacePolicy === undefined) {
     configObserver = observeWorkspaceConfig(resolved, scriptOrigin, {
       apply: configureTrackerConsent,
@@ -615,8 +663,8 @@ function presentLinkIdentityOnInteraction(): void {
  * traits. Without an Identity token it is a claim, which fills only what the contact lacks; with
  * one your server signed it is proven. The tracker sends Identify only with Tracker consent.
  *
- * The returned promise always resolves. An Identify the instance cannot take now is sent again for
- * about half a minute and then discarded; one it refuses is discarded at once.
+ * The returned promise always resolves, within half a minute. An Identify the instance cannot take
+ * now is sent again until then; one it refuses is discarded at once.
  */
 export async function identify(payload: IdentifyInput): Promise<void> {
   const runtime = runtimeForCommand(['identify', payload])
@@ -634,12 +682,21 @@ export async function identify(payload: IdentifyInput): Promise<void> {
     traits: payload.traits ?? null,
     context: browserContext(),
   }
-  const { signal } = runtime.requests
-  const answer = runtime.identified
-    .then(async () => runtime.client.collectIdentifyCreate(body, { signal }))
-    .catch(() => undefined)
-  runtime.identified = answer
-  if ((await answer) && !signal.aborted) {
+  const landed = await new Promise<boolean>((resolve) => {
+    const expired = new AbortController()
+    const settle = (result: boolean) => {
+      pendingIdentifies = pendingIdentifies.filter((pending) => pending.expired !== expired)
+      resolve(result)
+    }
+    // Once it is settled this changes nothing.
+    window.setTimeout(() => {
+      expired.abort()
+      settle(false)
+    }, IDENTIFY_LIFETIME_MS)
+    pendingIdentifies = [...pendingIdentifies, { body, expired, settle }]
+    void sendIdentifies(runtime)
+  })
+  if (landed && activeRuntime) {
     configObserver?.refreshAudience()
   }
 }
@@ -708,11 +765,12 @@ export async function telegramStartLink(): Promise<string | null> {
   }
 }
 
-// The browser's time zone and language: guesses the server uses only for a Contact that has none.
+// The browser's time zone and language are guesses the server uses only for a Contact that has none.
 function browserContext(): NonNullable<CollectIdentifyInput['context']> {
   return {
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
     locale: navigator.language || null,
+    library: LIBRARY,
   }
 }
 
@@ -723,7 +781,8 @@ function browserContext(): NonNullable<CollectIdentifyInput['context']> {
  *
  * @param action The event's name, e.g. `viewed_pricing`, at most 255 characters. Names starting with `email.`,
  * `marketing.` or `contact.` belong to Sphericon and are refused.
- * @param properties Any JSON object, kept as sent.
+ * @param properties Any JSON object, read as the call is made. An event whose properties are not JSON
+ * is reported to the page as an error and not sent.
  *
  * An order event such as `Order Completed` is an ordinary event here: the collect key is public, so
  * orders and revenue are read only from what your server reports.
@@ -734,11 +793,20 @@ export function track(action: string, properties?: EventProperties): void {
     return
   }
 
+  // Read now: a batch sent again carries what the site passed, and one Event that is not JSON would
+  // hold up all the others.
+  let sent: EventProperties
+  try {
+    sent = JSON.parse(JSON.stringify(properties ?? null))
+  } catch (error) {
+    window.reportError(error)
+    return
+  }
   configObserver?.track(action)
   const event: CollectEventInput = {
     visitorId: runtime.visitorId,
     action,
-    properties: properties ?? null,
+    properties: sent,
     occurredAt: new Date().toISOString(),
     clientEventId: uuid(),
   }

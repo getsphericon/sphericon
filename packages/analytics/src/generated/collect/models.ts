@@ -169,7 +169,7 @@ export interface CollectEventResult {
 }
 
 /**
- * The code that sent a batch, so that an Instance can tell an old caller from a new one
+ * The code that sent a request, so that an Instance can tell an old caller from a new one
  */
 export interface CollectLibrary {
   /**
@@ -219,6 +219,7 @@ export interface CollectIdentifyContext {
   timeZone?: BrowserTimeZone | null;
   /** The browser's language, a BCP 47 tag */
   locale?: BrowserLocale | null;
+  library?: CollectLibrary | null;
 }
 
 /**

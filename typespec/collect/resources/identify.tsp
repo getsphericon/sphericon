@@ -50,6 +50,8 @@ model CollectIdentifyContext {
 
   /** The browser's language, a BCP 47 tag */
   locale?: BrowserLocale | null;
+
+  library?: CollectLibrary | null;
 }
 
 // A bound of a value that may be null sits on a scalar of its own: OpenAPI 3.2 writes a bound on the

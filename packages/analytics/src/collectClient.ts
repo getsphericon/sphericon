@@ -4,13 +4,11 @@ import { getSphericonCollectAPI } from './generated/collect/client.ts'
 import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
 import type { TrackerConfig } from './index.ts'
 
-/** What sent the batch, for the Instance. Raise the version with any change to what the tracker sends. */
-const LIBRARY = { name: '@sphericon/analytics', version: '1' }
+/** What sent the request, for the Instance. Raise the version with any change to what the tracker sends. */
+export const LIBRARY = { name: '@sphericon/analytics', version: '1' }
 
 const RETRY_BASE_MS = 1000
 const RETRY_MAX_MS = 60_000
-// About half a minute: a page waits for its Identify, and one that never lands is dropped.
-const IDENTIFY_RETRIES = 5
 // The refusals one Event can bring on its whole batch: a body the contract does not take, or one too large.
 const SPLIT_STATUSES = new Set([400, 413])
 // Fetch fails a keepalive request that takes the page's keepalive bodies in flight over 64 KiB, and
@@ -41,16 +39,18 @@ export function collectClient({ baseUrl, collectKey }: TrackerConfig) {
       hooks: { beforeRetry: [({ request, options }) => sentNow(request, options.body)] },
     }),
   )
-  const { collectOnsiteFormObservationsCreate } = getSphericonCollectAPI(retrying)
-  const { collectIdentifyCreate } = getSphericonCollectAPI(
-    retrying.extend({ retry: { limit: IDENTIFY_RETRIES } }),
-  )
-  const { collectLinkIdentitiesCreate, collectTelegramStartLinksCreate } =
-    getSphericonCollectAPI(once)
+  const { collectOnsiteFormObservationsCreate, collectIdentifyCreate } =
+    getSphericonCollectAPI(retrying)
+  const {
+    collectIdentifyCreate: collectIdentifyOnce,
+    collectLinkIdentitiesCreate,
+    collectTelegramStartLinksCreate,
+  } = getSphericonCollectAPI(once)
   return {
     collectEventsCreate,
     collectOnsiteFormObservationsCreate,
     collectIdentifyCreate,
+    collectIdentifyOnce,
     collectLinkIdentitiesCreate,
     collectTelegramStartLinksCreate,
   }
@@ -99,7 +99,8 @@ export async function submitEvents(
   return submitBatch(client, batch, { signal, keepalive })
 }
 
-// A batch refused as a whole is halved until the Event at fault is alone, so it costs no other.
+// A batch refused as a whole is halved until the Event at fault is alone, so it costs no other. A half
+// that got no answer ends the pass: the Events of the other wait in the queue with it.
 async function submitBatch(
   client: CollectClient,
   batch: CollectEventInput[],
@@ -116,7 +117,12 @@ async function submitBatch(
       return []
     }
     if (batch.length > 1 && SPLIT_STATUSES.has(error.response.status)) {
-      return submitBatch(client, batch.slice(0, Math.ceil(batch.length / 2)), init)
+      const middle = Math.ceil(batch.length / 2)
+      const first = await submitBatch(client, batch.slice(0, middle), init)
+      if (first.length < middle) {
+        return first
+      }
+      return [...first, ...(await submitBatch(client, batch.slice(middle), init))]
     }
     return batch
   }

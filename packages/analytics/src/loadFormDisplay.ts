@@ -12,7 +12,7 @@ interface FormRuntime {
 
 async function loadRuntime(origin: string): Promise<FormRuntime> {
   const url = new URL('/forms/display.js', origin)
-  return import(/* @vite-ignore */ url.href)
+  return import(/* @vite-ignore */ /* webpackIgnore: true */ url.href)
 }
 
 export async function loadFormPreview(

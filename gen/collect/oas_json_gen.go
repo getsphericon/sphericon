@@ -789,11 +789,18 @@ func (s *CollectIdentifyContext) encodeFields(e *jx.Encoder) {
 			s.Locale.Encode(e)
 		}
 	}
+	{
+		if s.Library.Set {
+			e.FieldStart("library")
+			s.Library.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfCollectIdentifyContext = [2]string{
+var jsonFieldsNameOfCollectIdentifyContext = [3]string{
 	0: "timeZone",
 	1: "locale",
+	2: "library",
 }
 
 // Decode decodes CollectIdentifyContext from json.
@@ -823,6 +830,16 @@ func (s *CollectIdentifyContext) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"locale\"")
+			}
+		case "library":
+			if err := func() error {
+				s.Library.Reset()
+				if err := s.Library.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"library\"")
 			}
 		default:
 			return d.Skip()

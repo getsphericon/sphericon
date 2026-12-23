@@ -211,7 +211,7 @@ test('telegramStartLink is null when the request fails, and when tracking never 
   await expect(idle.telegramStartLink()).resolves.toBeNull()
 })
 
-test("identify sends the browser's time zone and language", async () => {
+test("identify sends the browser's time zone and language, and what sent it", async () => {
   const { initTracking, identify } = await loadTracker()
   initTracking(CONFIG)
 
@@ -221,6 +221,7 @@ test("identify sends the browser's time zone and language", async () => {
   expect(body.context).toEqual({
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     locale: navigator.language,
+    library: { name: '@sphericon/analytics', version: expect.any(String) },
   })
 })
 
@@ -246,6 +247,58 @@ test('an identify the instance could not take is sent again, before the one made
   await Promise.all([first, second])
 
   const bodies = await sentBodies('/collect/identify')
+  const sent = bodies.map(({ subjectId }) => subjectId)
+  expect(sent).toEqual(['first', 'first', 'second'])
+})
+
+test('an identify being sent again survives a refresh of the workspace settings', async () => {
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  const { configureTrackerConsent, initTracking, identify } = await loadTracker()
+  initTracking(CONFIG)
+
+  const identified = identify({ subjectId: 'kept' })
+  await vi.advanceTimersByTimeAsync(100)
+  configureTrackerConsent(null)
+  await vi.advanceTimersByTimeAsync(5000)
+  configureTrackerConsent({ requireTrackerConsent: false })
+  await identified
+
+  const bodies = await sentBodies('/collect/identify')
+  const sent = bodies.map(({ subjectId }) => subjectId)
+  expect(sent).toEqual(['kept', 'kept'])
+})
+
+test('a withdrawal drops an identify that has not landed', async () => {
+  fetchStub.mockResolvedValue(new Response(null, { status: 503 }))
+  const { initTracking, identify, setTrackerConsent } = await loadTracker()
+  initTracking(CONFIG)
+
+  const identified = identify({ subjectId: 'withdrawn' })
+  await vi.advanceTimersByTimeAsync(100)
+  setTrackerConsent('denied')
+  await identified
+  setTrackerConsent('granted')
+  await vi.advanceTimersByTimeAsync(60_000)
+
+  const bodies = await sentBodies('/collect/identify')
+  const sent = bodies.map(({ subjectId }) => subjectId)
+  expect(sent).toEqual(['withdrawn'])
+})
+
+test('pagehide sends an identify that waits for the one before it', async () => {
+  fetchStub.mockResolvedValueOnce(new Response(null, { status: 503 }))
+  const { initTracking, identify } = await loadTracker()
+  initTracking(CONFIG)
+  const identified = [identify({ subjectId: 'first' }), identify({ subjectId: 'second' })]
+  await vi.advanceTimersByTimeAsync(100)
+
+  window.dispatchEvent(new Event('pagehide'))
+  await flushMicrotasks()
+  const bodies = await sentBodies('/collect/identify')
+  // Later tests share the page: this tracker is left with nothing to send.
+  await vi.advanceTimersByTimeAsync(1000)
+  await Promise.all(identified)
+
   const sent = bodies.map(({ subjectId }) => subjectId)
   expect(sent).toEqual(['first', 'first', 'second'])
 })
@@ -351,6 +404,36 @@ test('every attempt of a batch says when it was sent and what sent it', async ()
     { sentAt: '2026-03-01T10:00:00.200Z', context: { library }, events: [{ occurredAt }] },
     { sentAt: '2026-03-01T10:00:01.200Z', context: { library }, events: [{ occurredAt }] },
   ])
+})
+
+test('an event the instance answers as failed is not sent again', async () => {
+  const error = { status: 400, code: 'validation_failed' }
+  fetchStub.mockResolvedValue(
+    Response.json({ results: [{ index: 0, status: 'failed', error }] }, { status: 200 }),
+  )
+  const { initTracking, track } = await loadTracker()
+  initTracking(CONFIG)
+
+  track('refused')
+  await vi.advanceTimersByTimeAsync(60_000)
+
+  expect(await sentActions()).toEqual([['refused']])
+  expect(storedQueue()).toEqual([])
+})
+
+test('an event whose properties are not JSON is reported to the page and holds up no other', async () => {
+  const reported = vi.spyOn(window, 'reportError').mockReturnValue()
+  const { initTracking, track } = await loadTracker()
+  initTracking(CONFIG)
+  const circular: Record<string, unknown> = {}
+  circular['self'] = circular
+
+  track('bad', circular)
+  track('good')
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(reported).toHaveBeenCalledExactlyOnceWith(expect.any(TypeError))
+  expect(await sentActions()).toEqual([['good']])
 })
 
 // An instance that refuses a whole batch for the Event named bad and accepts any other.
