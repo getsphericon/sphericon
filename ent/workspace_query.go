@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -101,7 +102,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -156,7 +156,7 @@ type WorkspaceQuery struct {
 	withOauthCodes                     *OAuthCodeQuery
 	withIntegrations                   *IntegrationQuery
 	withConnections                    *ConnectionQuery
-	withStoreOrderEvents               *StoreOrderEventQuery
+	withBusinessEventDeliveries        *BusinessEventDeliveryQuery
 	withProviderOauthAttempts          *ProviderOAuthAttemptQuery
 	withTestSendReceipts               *TestSendReceiptQuery
 	withSendingDomains                 *SendingDomainQuery
@@ -886,9 +886,9 @@ func (_q *WorkspaceQuery) QueryConnections() *ConnectionQuery {
 	return query
 }
 
-// QueryStoreOrderEvents chains the current query on the "store_order_events" edge.
-func (_q *WorkspaceQuery) QueryStoreOrderEvents() *StoreOrderEventQuery {
-	query := (&StoreOrderEventClient{config: _q.config}).Query()
+// QueryBusinessEventDeliveries chains the current query on the "business_event_deliveries" edge.
+func (_q *WorkspaceQuery) QueryBusinessEventDeliveries() *BusinessEventDeliveryQuery {
+	query := (&BusinessEventDeliveryClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
 			return nil, err
@@ -899,8 +899,8 @@ func (_q *WorkspaceQuery) QueryStoreOrderEvents() *StoreOrderEventQuery {
 		}
 		step := sqlgraph.NewStep(
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
-			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.StoreOrderEventsTable, workspace.StoreOrderEventsColumn),
+			sqlgraph.To(businesseventdelivery.Table, businesseventdelivery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BusinessEventDeliveriesTable, workspace.BusinessEventDeliveriesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -2800,7 +2800,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withOauthCodes:                     _q.withOauthCodes.Clone(),
 		withIntegrations:                   _q.withIntegrations.Clone(),
 		withConnections:                    _q.withConnections.Clone(),
-		withStoreOrderEvents:               _q.withStoreOrderEvents.Clone(),
+		withBusinessEventDeliveries:        _q.withBusinessEventDeliveries.Clone(),
 		withProviderOauthAttempts:          _q.withProviderOauthAttempts.Clone(),
 		withTestSendReceipts:               _q.withTestSendReceipts.Clone(),
 		withSendingDomains:                 _q.withSendingDomains.Clone(),
@@ -3192,14 +3192,14 @@ func (_q *WorkspaceQuery) WithConnections(opts ...func(*ConnectionQuery)) *Works
 	return _q
 }
 
-// WithStoreOrderEvents tells the query-builder to eager-load the nodes that are connected to
-// the "store_order_events" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *WorkspaceQuery) WithStoreOrderEvents(opts ...func(*StoreOrderEventQuery)) *WorkspaceQuery {
-	query := (&StoreOrderEventClient{config: _q.config}).Query()
+// WithBusinessEventDeliveries tells the query-builder to eager-load the nodes that are connected to
+// the "business_event_deliveries" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithBusinessEventDeliveries(opts ...func(*BusinessEventDeliveryQuery)) *WorkspaceQuery {
+	query := (&BusinessEventDeliveryClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withStoreOrderEvents = query
+	_q.withBusinessEventDeliveries = query
 	return _q
 }
 
@@ -4146,7 +4146,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withOauthCodes != nil,
 			_q.withIntegrations != nil,
 			_q.withConnections != nil,
-			_q.withStoreOrderEvents != nil,
+			_q.withBusinessEventDeliveries != nil,
 			_q.withProviderOauthAttempts != nil,
 			_q.withTestSendReceipts != nil,
 			_q.withSendingDomains != nil,
@@ -4448,10 +4448,12 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
-	if query := _q.withStoreOrderEvents; query != nil {
-		if err := _q.loadStoreOrderEvents(ctx, query, nodes,
-			func(n *Workspace) { n.Edges.StoreOrderEvents = []*StoreOrderEvent{} },
-			func(n *Workspace, e *StoreOrderEvent) { n.Edges.StoreOrderEvents = append(n.Edges.StoreOrderEvents, e) }); err != nil {
+	if query := _q.withBusinessEventDeliveries; query != nil {
+		if err := _q.loadBusinessEventDeliveries(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.BusinessEventDeliveries = []*BusinessEventDelivery{} },
+			func(n *Workspace, e *BusinessEventDelivery) {
+				n.Edges.BusinessEventDeliveries = append(n.Edges.BusinessEventDeliveries, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -5890,7 +5892,7 @@ func (_q *WorkspaceQuery) loadConnections(ctx context.Context, query *Connection
 	}
 	return nil
 }
-func (_q *WorkspaceQuery) loadStoreOrderEvents(ctx context.Context, query *StoreOrderEventQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *StoreOrderEvent)) error {
+func (_q *WorkspaceQuery) loadBusinessEventDeliveries(ctx context.Context, query *BusinessEventDeliveryQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *BusinessEventDelivery)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
 	for i := range nodes {
@@ -5901,10 +5903,10 @@ func (_q *WorkspaceQuery) loadStoreOrderEvents(ctx context.Context, query *Store
 		}
 	}
 	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(storeorderevent.FieldWorkspaceID)
+		query.ctx.AppendFieldOnce(businesseventdelivery.FieldWorkspaceID)
 	}
-	query.Where(predicate.StoreOrderEvent(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(workspace.StoreOrderEventsColumn), fks...))
+	query.Where(predicate.BusinessEventDelivery(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.BusinessEventDeliveriesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -110,7 +110,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.Empty(t, recorded1)
 
 			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
 			recorded2 := closures(siteapi.NewOptEntityID(person))
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded2))
 			desk.SetCallbackAvailable(false)
@@ -119,7 +119,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded3))
 			desk.SetCallbackAvailable(true)
 			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
 			recorded4 := closures(siteapi.NewOptEntityID(person))
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded4))
 			require.EqualValues(t, 1, received.Load())

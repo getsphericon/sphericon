@@ -15,17 +15,17 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ConnectionSetup_failed,
         #pragma warning restore CS1591
-        [EnumMember(Value = "connection.order_event_retry")]
+        [EnumMember(Value = "connection.business_event_delivery_retry")]
         #pragma warning disable CS1591
-        ConnectionOrder_event_retry,
+        ConnectionBusiness_event_delivery_retry,
         #pragma warning restore CS1591
-        [EnumMember(Value = "connection.order_event_discard")]
+        [EnumMember(Value = "connection.business_event_delivery_discard")]
         #pragma warning disable CS1591
-        ConnectionOrder_event_discard,
+        ConnectionBusiness_event_delivery_discard,
         #pragma warning restore CS1591
-        [EnumMember(Value = "connection.order_event_acknowledge")]
+        [EnumMember(Value = "connection.business_event_delivery_acknowledge")]
         #pragma warning disable CS1591
-        ConnectionOrder_event_acknowledge,
+        ConnectionBusiness_event_delivery_acknowledge,
         #pragma warning restore CS1591
         [EnumMember(Value = "connection.authorization_update")]
         #pragma warning disable CS1591

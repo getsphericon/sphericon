@@ -81,7 +81,7 @@ var (
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list",
 		"integrations_get", "integrations_list", "providers_list", "messages_get", "rule_firings_list", "rules_get", "rules_list", "rules_review",
 		"segment_uses_list", "segment_versions_get", "segment_versions_list", "segments_get", "segments_list", "sending_domains_get", "sending_domains_list", "sending_domains_rates",
-		"store_order_deliveries_get", "store_order_deliveries_list",
+		"business_event_deliveries_get", "business_event_deliveries_list",
 		"suppressions_get", "suppressions_list", "tags_list", "tags_list_for_contact", "templates_get", "templates_list", "topics_get", "topics_list", "tracking_domains_get", "tracking_domains_list",
 		"unsubscribes_get", "unsubscribes_list", "webhooks_get", "webhooks_list", "webhook_attempts_get", "webhook_attempts_list", "me_get", "workspace_control_group_report", "workspace_get", "workspace_sending_rules",
 		"http_step_previews_create", "contact_data_exports_create", "destination_lookups_create", "privacy_data_exports_create", "email_lint_reports_create", "firing_previews_create", "segments_preview",
@@ -95,7 +95,7 @@ var (
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
-		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "store_order_deliveries_retry",
+		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "business_event_deliveries_retry",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhook_redeliveries_create",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
@@ -1108,13 +1108,13 @@ func TestMCPBoundedListToolsAnswerOnlyItems(t *testing.T) {
 	}
 }
 
-// The store order deliveries of a Connection page by number over MCP too (ADR 0342), with the total
+// The Business event deliveries of a Connection page by number over MCP too (ADR 0342), with the total
 // counted for the Connection.
-func TestMCPStoreOrderDeliveriesPageByNumber(t *testing.T) {
+func TestMCPBusinessEventDeliveriesPageByNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.SxCursorID, apitokens.ScopeIntegrationsWrite))
 
-	res := call(t, s, "store_order_deliveries_list", map[string]any{
+	res := call(t, s, "business_event_deliveries_list", map[string]any{
 		"connectionId": testhelper.EID[externalapi.EntityID](fixtures.SxCursorStoreID), "page": 2, "pageSize": 1,
 	})
 	require.False(t, res.IsError, res.Text)
@@ -1125,7 +1125,7 @@ func TestMCPStoreOrderDeliveriesPageByNumber(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &page))
 	require.NotEmpty(t, page.Items)
-	assert.Equal(t, testhelper.ID(fixtures.SxCursorOrderEventBID), page.Items[0]["id"], "the second of three, newest first")
+	assert.Equal(t, testhelper.ID(fixtures.SxCursorBusinessEventDeliveryBID), page.Items[0]["id"], "the second of three, newest first")
 	assert.Equal(t, 3, page.TotalItems)
 	assert.Equal(t, 3, page.TotalPages)
 }

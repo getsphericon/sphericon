@@ -195,6 +195,7 @@ var (
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
+	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}
 	ErrorsCapturedMessageNotFound                         = ID{key: "errors.captured_message_not_found"}
 	ErrorsCheckFields                                     = ID{key: "errors.check_fields"}
 	ErrorsConfirmLinkBad                                  = ID{key: "errors.confirm_link_bad"}
@@ -558,7 +559,6 @@ var (
 	ErrorsStaffSessionRequired                            = ID{key: "errors.staff_session_required"}
 	ErrorsStaffSignInOff                                  = ID{key: "errors.staff_sign_in_off"}
 	ErrorsStaffTotpReconfirmationRequired                 = ID{key: "errors.staff_totp_reconfirmation_required"}
-	ErrorsStoreOrderDeliveryNotFailed                     = ID{key: "errors.store_order_delivery_not_failed"}
 	ErrorsStreamImportConnectionPaused                    = ID{key: "errors.stream_import_connection_paused"}
 	ErrorsStreamImportNotOffered                          = ID{key: "errors.stream_import_not_offered"}
 	ErrorsStreamImportNotPaused                           = ID{key: "errors.stream_import_not_paused"}

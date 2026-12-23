@@ -273,12 +273,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionConnectionConfigure
 	case AuditActionConnectionSetupFailed:
 		*s = AuditActionConnectionSetupFailed
-	case AuditActionConnectionOrderEventRetry:
-		*s = AuditActionConnectionOrderEventRetry
-	case AuditActionConnectionOrderEventDiscard:
-		*s = AuditActionConnectionOrderEventDiscard
-	case AuditActionConnectionOrderEventAcknowledge:
-		*s = AuditActionConnectionOrderEventAcknowledge
+	case AuditActionConnectionBusinessEventDeliveryRetry:
+		*s = AuditActionConnectionBusinessEventDeliveryRetry
+	case AuditActionConnectionBusinessEventDeliveryDiscard:
+		*s = AuditActionConnectionBusinessEventDeliveryDiscard
+	case AuditActionConnectionBusinessEventDeliveryAcknowledge:
+		*s = AuditActionConnectionBusinessEventDeliveryAcknowledge
 	case AuditActionConnectionAuthorizationUpdate:
 		*s = AuditActionConnectionAuthorizationUpdate
 	case AuditActionMembershipUpdate:

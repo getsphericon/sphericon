@@ -12,21 +12,21 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/kernel/forgotten"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // erasedReason is the reason of an operation an Erasure left nothing of.
 const erasedReason = "erased"
 
-// UnsettledDeliveriesOf matches the store order deliveries of the Workspace that wait or have failed and
+// UnsettledDeliveriesOf matches the Business event deliveries of the Workspace that wait or have failed and
 // name person by any of its names: only those keep the digests of whom they name, which a delivery drops
 // when it settles (ADR 0337). A person without a name matches none.
-func UnsettledDeliveriesOf(workspaceID int64, person deliveryperson.Person) predicate.StoreOrderEvent {
+func UnsettledDeliveriesOf(workspaceID int64, person deliveryperson.Person) predicate.BusinessEventDelivery {
 	digests := person.Digests(workspaceID)
 	return func(s *sql.Selector) {
 		if len(digests) == 0 {
@@ -34,7 +34,7 @@ func UnsettledDeliveriesOf(workspaceID int64, person deliveryperson.Person) pred
 			return
 		}
 		s.Where(sql.Or(lo.Map(digests, func(digest string, _ int) *sql.Predicate {
-			return sqljson.ValueContains(storeorderevent.FieldCustomerEmailHashes, digest)
+			return sqljson.ValueContains(businesseventdelivery.FieldPersonDigests, digest)
 		})...))
 	}
 }
@@ -71,7 +71,7 @@ func namedBy(operation *v1.EventSourceResult) []deliveryperson.Person {
 }
 
 // PeopleOf is everyone the unsettled delivery names, and nobody when its body cannot be read.
-func PeopleOf(delivery *ent.StoreOrderEvent) []deliveryperson.Person {
+func PeopleOf(delivery *ent.BusinessEventDelivery) []deliveryperson.Person {
 	kept, err := readKept(delivery.NormalizedDelivery)
 	if err != nil {
 		return nil
@@ -99,7 +99,7 @@ type Erased struct {
 type Remainder struct {
 	Body       []byte
 	Digests    []string
-	Operations []storeorderprocessing.Operation
+	Operations []businesseventprocessing.Operation
 }
 
 // ForgetPerson takes the erased person from an unsettled delivery (ADR 0337). An Order stays without its
@@ -107,7 +107,7 @@ type Remainder struct {
 // it included, and is ignored when the delivery is processed. What names a Contact that stays loses only
 // the erased names and what repeats them, as an Event does (ADR 0021). ok is false for a body that cannot
 // be read or written back, of which nothing can be kept.
-func ForgetPerson(delivery *ent.StoreOrderEvent, erased Erased) (left Remainder, ok bool) {
+func ForgetPerson(delivery *ent.BusinessEventDelivery, erased Erased) (left Remainder, ok bool) {
 	kept, err := readKept(delivery.NormalizedDelivery)
 	if err != nil {
 		return Remainder{}, false
@@ -124,7 +124,7 @@ func ForgetPerson(delivery *ent.StoreOrderEvent, erased Erased) (left Remainder,
 		case deliveryperson.Dropped:
 			operations[position] = withoutPerson(operation)
 			if operation.GetOrder() == nil && position < len(left.Operations) && left.Operations[position].Unfinished() {
-				left.Operations[position].Outcome = storeorderprocessing.OperationIgnored
+				left.Operations[position].Outcome = businesseventprocessing.OperationIgnored
 				left.Operations[position].Reason = new(erasedReason)
 			}
 		}
@@ -137,10 +137,10 @@ func ForgetPerson(delivery *ent.StoreOrderEvent, erased Erased) (left Remainder,
 // whose reads of each operation what says whom it is about, as the recording reads it: an operation that
 // names nobody relies on the Identify before it (businessfacts.UsesIdentify), and the last Identify
 // recorded is of the Contact the delivery keeps.
-func whose(delivery *ent.StoreOrderEvent, operations []*v1.EventSourceResult, contactID int64) []deliveryperson.Operation {
+func whose(delivery *ent.BusinessEventDelivery, operations []*v1.EventSourceResult, contactID int64) []deliveryperson.Operation {
 	recorded := -1
-	if next := storeorderprocessing.Next(delivery.Operations); next >= 0 && contactID != 0 && delivery.IdentifiedContact == contactID {
-		recorded = storeorderprocessing.IdentifyBefore(delivery.Operations[:next])
+	if next := businesseventprocessing.Next(delivery.Operations); next >= 0 && contactID != 0 && delivery.IdentifiedContact == contactID {
+		recorded = businesseventprocessing.IdentifyBefore(delivery.Operations[:next])
 	}
 	identify := -1
 	return lo.Map(operations, func(operation *v1.EventSourceResult, position int) deliveryperson.Operation {

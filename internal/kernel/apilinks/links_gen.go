@@ -47,6 +47,16 @@ func BroadcastsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts").Link()
 }
 
+// BusinessEventDeliveriesGet is the link of GET /api/business-event-deliveries/{businessEventDeliveryId} (BusinessEventDeliveries_get).
+func BusinessEventDeliveriesGet(businessEventDeliveryId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/business-event-deliveries/{businessEventDeliveryId}").Link(businessEventDeliveryId)
+}
+
+// BusinessEventDeliveriesList is the link of GET /api/connections/{connectionId}/business-event-deliveries (BusinessEventDeliveries_list).
+func BusinessEventDeliveriesList(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/business-event-deliveries").Link(connectionId)
+}
+
 // CapturedMessagesGet is the link of GET /api/captured-messages/{capturedMessageId} (CapturedMessages_get).
 func CapturedMessagesGet(capturedMessageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/captured-messages/{capturedMessageId}").Link(capturedMessageId)
@@ -280,16 +290,6 @@ func SMSBroadcastsReport(broadcastId string) applink.Link {
 // SMSBroadcastsReview is the link of GET /api/sms-broadcasts/{broadcastId}/review (SmsBroadcasts_review).
 func SMSBroadcastsReview(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}/review").Link(broadcastId)
-}
-
-// StoreOrderDeliveriesGet is the link of GET /api/store-order-deliveries/{storeOrderDeliveryId} (StoreOrderDeliveries_get).
-func StoreOrderDeliveriesGet(storeOrderDeliveryId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/store-order-deliveries/{storeOrderDeliveryId}").Link(storeOrderDeliveryId)
-}
-
-// StoreOrderDeliveriesList is the link of GET /api/connections/{connectionId}/store-order-deliveries (StoreOrderDeliveries_list).
-func StoreOrderDeliveriesList(connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/store-order-deliveries").Link(connectionId)
 }
 
 // StreamImportsGet is the link of GET /api/connections/{connectionId}/import-streams/{streamId}/import (StreamImports_get).

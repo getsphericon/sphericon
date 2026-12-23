@@ -65,6 +65,18 @@ type BroadcastsListRes interface {
 	broadcastsListRes()
 }
 
+type BusinessEventDeliveriesGetRes interface {
+	businessEventDeliveriesGetRes()
+}
+
+type BusinessEventDeliveriesListRes interface {
+	businessEventDeliveriesListRes()
+}
+
+type BusinessEventDeliveriesRetryRes interface {
+	businessEventDeliveriesRetryRes()
+}
+
 type CapturedMessagesDeleteAllRes interface {
 	capturedMessagesDeleteAllRes()
 }
@@ -531,18 +543,6 @@ type SendingDomainsVerifyRes interface {
 
 type SkippedEntriesListRes interface {
 	skippedEntriesListRes()
-}
-
-type StoreOrderDeliveriesGetRes interface {
-	storeOrderDeliveriesGetRes()
-}
-
-type StoreOrderDeliveriesListRes interface {
-	storeOrderDeliveriesListRes()
-}
-
-type StoreOrderDeliveriesRetryRes interface {
-	storeOrderDeliveriesRetryRes()
 }
 
 type StreamImportsCreatePreviewRes interface {

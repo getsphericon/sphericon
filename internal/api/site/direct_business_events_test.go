@@ -105,26 +105,26 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 	}
 	deliver(integrationstest.SupportDeskChallenge(secret, "prove-address"), http.StatusOK, "prove-address")
 
-	readHistory := func() *siteapi.SiteConnectionsListStoreOrderEventsOK {
+	readHistory := func() *siteapi.SiteConnectionsListBusinessEventDeliveriesOK {
 		t.Helper()
-		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx,
-			siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: row.ID})
+		page, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx,
+			siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: row.ID})
 		require.NoError(t, err)
 		return page
 	}
 
 	deliver(integrationstest.SupportDeskClosure("wrong-secret", "ticket-closed-1", "user:export-subject", "7"), http.StatusForbidden, "")
-	require.Empty(t, storeOrderOutcomes(readHistory()))
+	require.Empty(t, deliveryOutcomes(readHistory()))
 	event := integrationstest.SupportDeskBatch(secret, "ticket-closed-1", "user:export-subject", "7")
 	queue := testhelper.RiverClientOn(t, env.SQLDB)
 	env.Bus.UseJobs(nil)
 	deliver(event, http.StatusInternalServerError, "")
-	require.Empty(t, storeOrderOutcomes(readHistory()))
+	require.Empty(t, deliveryOutcomes(readHistory()))
 	env.Bus.UseJobs(queue)
 	deliver(event, http.StatusNoContent, "")
-	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(readHistory()))
-	exhaustStoreOrderProcessing(t, env)
-	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeFailed}, storeOrderOutcomes(readHistory()))
+	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomePending}, deliveryOutcomes(readHistory()))
+	exhaustDeliveryProcessing(t, env)
+	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeFailed}, deliveryOutcomes(readHistory()))
 	delivery := readHistory().Items[0]
 	assert.Equal(t, []siteapi.BusinessOperation{
 		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
@@ -135,15 +135,15 @@ func directBusinessEventJourney(t *testing.T, env *testhelper.TestEnv) {
 		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomePending},
 		{Kind: siteapi.BusinessOperationKindOrder, Outcome: siteapi.BusinessOperationOutcomeRefused},
 	}, delivery.Operations)
-	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: acme(), OrderEventID: delivery.ID}
+	retry := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: acme(), BusinessEventDeliveryID: delivery.ID}
 	// test writes: a Member without connection management cannot retry the delivery.
-	testhelper.SiteRefusal(t, member.SiteConnectionsRetryStoreOrderEvent(ctx, retry), http.StatusForbidden)
+	testhelper.SiteRefusal(t, member.SiteConnectionsRetryBusinessEventDelivery(ctx, retry), http.StatusForbidden)
 	// test writes: retry processing through the Member-facing recovery control.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
+	require.NoError(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry))
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{})
 	deliver(event, http.StatusNoContent, "")
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
-	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeInvalid}, storeOrderOutcomes(readHistory()))
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{})
+	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeInvalid}, deliveryOutcomes(readHistory()))
 	assertOrderedBusinessOutcomes(t, readHistory().Items[0].Operations)
 
 	// test writes: inspect the Contact's recorded action through the export API.
@@ -201,7 +201,7 @@ func assertLiveContactEnrollments(t *testing.T, env *testhelper.TestEnv, deliver
 	deliver(integrationstest.SupportDeskClosure(secret, "ticket-closed-2", "desk-new-person", "8"), http.StatusNoContent, "")
 	// An ordered Identify also makes a claimed Contact available to its following action.
 	deliver(integrationstest.SupportDeskBatch(secret, "ticket-closed-3", "desk-identified-person", "9"), http.StatusNoContent, "")
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.EvaluateTriggerArgs{})
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{})
 	require.EqualValues(t, 3, segmentCount())
 	enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{
 		WorkspaceID: acme(), AutomationID: automationID,

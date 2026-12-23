@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from .automations.automations_request_builder import AutomationsRequestBuilder
     from .brand_kit.brand_kit_request_builder import BrandKitRequestBuilder
     from .broadcasts.broadcasts_request_builder import BroadcastsRequestBuilder
+    from .business_event_deliveries.business_event_deliveries_request_builder import BusinessEventDeliveriesRequestBuilder
     from .captured_messages.captured_messages_request_builder import CapturedMessagesRequestBuilder
     from .confirmations.confirmations_request_builder import ConfirmationsRequestBuilder
     from .connections.connections_request_builder import ConnectionsRequestBuilder
@@ -48,7 +49,6 @@ if TYPE_CHECKING:
     from .segments.segments_request_builder import SegmentsRequestBuilder
     from .sending_domains.sending_domains_request_builder import SendingDomainsRequestBuilder
     from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
-    from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
     from .suppressions.suppressions_request_builder import SuppressionsRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_broadcasts.telegram_broadcasts_request_builder import TelegramBroadcastsRequestBuilder
@@ -133,6 +133,15 @@ class ApiClient(BaseRequestBuilder):
         from .broadcasts.broadcasts_request_builder import BroadcastsRequestBuilder
 
         return BroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def business_event_deliveries(self) -> BusinessEventDeliveriesRequestBuilder:
+        """
+        The businessEventDeliveries property
+        """
+        from .business_event_deliveries.business_event_deliveries_request_builder import BusinessEventDeliveriesRequestBuilder
+
+        return BusinessEventDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def captured_messages(self) -> CapturedMessagesRequestBuilder:
@@ -376,15 +385,6 @@ class ApiClient(BaseRequestBuilder):
         from .sms_broadcasts.sms_broadcasts_request_builder import SmsBroadcastsRequestBuilder
 
         return SmsBroadcastsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def store_order_deliveries(self) -> StoreOrderDeliveriesRequestBuilder:
-        """
-        The storeOrderDeliveries property
-        """
-        from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
-
-        return StoreOrderDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def suppressions(self) -> SuppressionsRequestBuilder:

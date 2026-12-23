@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -125,7 +126,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -224,6 +224,7 @@ func checkColumn(t, c string) error {
 			broadcast.Table:                     broadcast.ValidColumn,
 			broadcastauthor.Table:               broadcastauthor.ValidColumn,
 			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
+			businesseventdelivery.Table:         businesseventdelivery.ValidColumn,
 			capturedmessage.Table:               capturedmessage.ValidColumn,
 			confirmation.Table:                  confirmation.ValidColumn,
 			connection.Table:                    connection.ValidColumn,
@@ -319,7 +320,6 @@ func checkColumn(t, c string) error {
 			staffinvitation.Table:               staffinvitation.ValidColumn,
 			staffmember.Table:                   staffmember.ValidColumn,
 			starttoken.Table:                    starttoken.ValidColumn,
-			storeorderevent.Table:               storeorderevent.ValidColumn,
 			suppression.Table:                   suppression.ValidColumn,
 			tag.Table:                           tag.ValidColumn,
 			testsendreceipt.Table:               testsendreceipt.ValidColumn,

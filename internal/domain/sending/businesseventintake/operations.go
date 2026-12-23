@@ -11,31 +11,31 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
-func businessOperations(operations []*v1.EventSourceResult, allowOrder bool) []storeorderprocessing.Operation {
-	results := make([]storeorderprocessing.Operation, len(operations))
+func businessOperations(operations []*v1.EventSourceResult, allowOrder bool) []businesseventprocessing.Operation {
+	results := make([]businesseventprocessing.Operation, len(operations))
 	for position, operation := range operations {
-		kind := storeorderprocessing.Other
+		kind := businesseventprocessing.Other
 		switch operation.GetOperation().(type) {
 		case *v1.EventSourceResult_Identify:
-			kind = storeorderprocessing.Identify
+			kind = businesseventprocessing.Identify
 		case *v1.EventSourceResult_Track:
-			kind = storeorderprocessing.Track
+			kind = businesseventprocessing.Track
 		case *v1.EventSourceResult_Order:
-			kind = storeorderprocessing.Order
+			kind = businesseventprocessing.Order
 		}
-		results[position] = storeorderprocessing.Plan(kind, allowOrder, operation.GetIgnore().GetReason())
+		results[position] = businesseventprocessing.Plan(kind, allowOrder, operation.GetIgnore().GetReason())
 	}
 	return results
 }
 
-func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.StoreOrderEvent, position int, operations []*v1.EventSourceResult) (storeorderprocessing.OperationOutcome, int64, error) {
+func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, row *ent.Connection, delivery *ent.BusinessEventDelivery, position int, operations []*v1.EventSourceResult) (businesseventprocessing.OperationOutcome, int64, error) {
 	operation := operations[position]
 	identified := delivery.IdentifiedContact
 	var subject string
-	if previous := storeorderprocessing.IdentifyBefore(delivery.Operations[:position]); previous >= 0 {
+	if previous := businesseventprocessing.IdentifyBefore(delivery.Operations[:position]); previous >= 0 {
 		subject = operations[previous].GetUserId()
 	}
 	in := eventrecording.BusinessEvent{
@@ -61,7 +61,7 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 	}
 	worked := false
 	var err error
-	if delivery.Operations[position].Kind == storeorderprocessing.Identify {
+	if delivery.Operations[position].Kind == businesseventprocessing.Identify {
 		// A new Identify starts a new person context even when the claim is refused.
 		identified, err = m.recording.IdentifyBusinessEventIn(ctx, ts, in)
 		worked = err == nil && identified != 0
@@ -70,12 +70,12 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 	}
 	switch {
 	case errors.Is(err, events.ErrRejected), errors.Is(err, events.ErrReservedAction), validation.IsRefusal(err):
-		return storeorderprocessing.OperationRefused, identified, nil
+		return businesseventprocessing.OperationRefused, identified, nil
 	case err != nil:
 		return "", 0, err
 	case !worked:
-		return storeorderprocessing.OperationIgnored, identified, nil
+		return businesseventprocessing.OperationIgnored, identified, nil
 	default:
-		return storeorderprocessing.OperationAccepted, identified, nil
+		return businesseventprocessing.OperationAccepted, identified, nil
 	}
 }

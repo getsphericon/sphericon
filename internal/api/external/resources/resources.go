@@ -68,6 +68,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -92,7 +93,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -540,21 +540,21 @@ type Converter interface {
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) externalapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunPage(source pagination.Page[connections.SyncRun]) *externalapi.SyncRunPage
-	// goverter:map . Kind | storeOrderEventKind
+	// goverter:map . Kind | businessEventDeliveryKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
-	StoreOrderDeliveryToResource(source *ent.StoreOrderEvent) externalapi.StoreOrderDeliveryResource
+	BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) externalapi.BusinessEventDeliveryResource
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
-	BusinessOperationToResource(source storeorderprocessing.Operation) externalapi.BusinessOperation
+	BusinessOperationToResource(source businesseventprocessing.Operation) externalapi.BusinessOperation
 	// goverter:enum:transform value
-	BusinessOperationKindToResource(source storeorderprocessing.OperationKind) externalapi.BusinessOperationKind
+	BusinessOperationKindToResource(source businesseventprocessing.OperationKind) externalapi.BusinessOperationKind
 	// goverter:enum:transform value
-	BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) externalapi.BusinessOperationOutcome
+	BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) externalapi.BusinessOperationOutcome
 	// goverter:enum:transform value
-	StoreOrderDeliveryOutcomeToResource(source storeorderprocessing.State) externalapi.StoreOrderDeliveryOutcome
-	StoreOrderDeliveriesToResources(source []*ent.StoreOrderEvent) []externalapi.StoreOrderDeliveryResource
+	BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) externalapi.BusinessEventDeliveryOutcome
+	BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []externalapi.BusinessEventDeliveryResource
 	ConnectionsToResources(source []connections.Account) []externalapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) externalapi.ConnectionSender
 	ConnectionDependenciesToResource(source connections.Dependencies) *externalapi.ConnectionDependencies
@@ -567,8 +567,8 @@ type Converter interface {
 	OptionPageToResource(source providercatalog.OptionsPage) externalapi.ConnectionOptionsPage
 	OptionToResource(source providercatalog.ResourceOption) externalapi.ConnectionOption
 	ConnectionPage(source pagination.Page[connections.Account]) externalapi.ConnectionPage
-	// A page of a Connection's order deliveries read by number (ADR 0342).
-	StoreOrderDeliveryPage(source pagination.Page[*ent.StoreOrderEvent]) *externalapi.StoreOrderDeliveryPage
+	// A page of a Connection's Business event deliveries read by number (ADR 0342).
+	BusinessEventDeliveryPage(source pagination.Page[*ent.BusinessEventDelivery]) *externalapi.BusinessEventDeliveryPage
 	// A Confirmation request's status as the contract words its outcome.
 	// goverter:enum:map Accepted ConfirmationRequestOutcomeSent
 	// goverter:enum:map Confirmed ConfirmationRequestOutcomeAlreadyConfirmed
@@ -2932,7 +2932,7 @@ func connectionAccountBalance(balance *connections.AccountBalance) externalapi.O
 	})
 }
 
-func storeOrderEventKind(event *ent.StoreOrderEvent) string {
+func businessEventDeliveryKind(event *ent.BusinessEventDelivery) string {
 	return businesseventdeliveries.DeliveryKind(event)
 }
 

@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 var errUnresolvedNotification = errors.New("notification needs an account read")
@@ -51,9 +51,9 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 	}
 	items := reply.GetOperations().GetItems()
 	var body []byte
-	var operations []storeorderprocessing.Operation
+	var operations []businesseventprocessing.Operation
 	if reason != "" {
-		operations = []storeorderprocessing.Operation{{Kind: storeorderprocessing.Other, Outcome: storeorderprocessing.OperationIgnored, Reason: &reason}}
+		operations = []businesseventprocessing.Operation{{Kind: businesseventprocessing.Other, Outcome: businesseventprocessing.OperationIgnored, Reason: &reason}}
 	} else {
 		if len(items) == 0 || len(items) > providerexec.MaxEventSourceOperations {
 			return false, errUnresolvedNotification
@@ -76,7 +76,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 		}
 		row, err := m.connections.BusinessEventConnection(ctx, ts, current.ConnectionID)
 		if errors.Is(err, connections.ErrNotFound) {
-			return m.deliveries.SettleIn(ctx, ts, current, storeorderprocessing.Invalid)
+			return m.deliveries.SettleIn(ctx, ts, current, businesseventprocessing.Invalid)
 		}
 		if err != nil || row.Paused {
 			return err
@@ -90,12 +90,12 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 			return err
 		}
 		ready = false
-		return m.deliveries.SettleIn(ctx, ts, current, storeorderprocessing.Ignored)
+		return m.deliveries.SettleIn(ctx, ts, current, businesseventprocessing.Ignored)
 	})
 	return ready, err
 }
 
-func notificationOperations(items []*v1.EventSourceResult, key string) ([]storeorderprocessing.Operation, error) {
+func notificationOperations(items []*v1.EventSourceResult, key string) ([]businesseventprocessing.Operation, error) {
 	operations := businessOperations(items, businesseventdeliveries.ResolvesOrders(key))
 	for position, item := range items {
 		asOf := item.GetPropertiesAsOf()

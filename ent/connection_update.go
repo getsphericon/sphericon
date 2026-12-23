@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
@@ -19,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 )
 
 // ConnectionUpdate is the builder for updating Connection entities.
@@ -279,19 +279,19 @@ func (_u *ConnectionUpdate) ClearGrantLeaseEndsAt() *ConnectionUpdate {
 	return _u
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_u *ConnectionUpdate) AddStoreOrderEventIDs(ids ...int64) *ConnectionUpdate {
-	_u.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_u *ConnectionUpdate) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *ConnectionUpdate) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionUpdate {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *ConnectionUpdate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddStoreOrderEventIDs(ids...)
+	return _u.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
@@ -397,25 +397,25 @@ func (_u *ConnectionUpdate) Mutation() *ConnectionMutation {
 	return _u.mutation
 }
 
-// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *ConnectionUpdate) ClearStoreOrderEvents() *ConnectionUpdate {
-	_u.mutation.ClearStoreOrderEvents()
+// ClearBusinessEventDeliveries clears all "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *ConnectionUpdate) ClearBusinessEventDeliveries() *ConnectionUpdate {
+	_u.mutation.ClearBusinessEventDeliveries()
 	return _u
 }
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (_u *ConnectionUpdate) RemoveStoreOrderEventIDs(ids ...int64) *ConnectionUpdate {
-	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (_u *ConnectionUpdate) RemoveBusinessEventDeliveryIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.RemoveBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (_u *ConnectionUpdate) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionUpdate {
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (_u *ConnectionUpdate) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveStoreOrderEventIDs(ids...)
+	return _u.RemoveBusinessEventDeliveryIDs(ids...)
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -674,28 +674,28 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.GrantLeaseEndsAtCleared() {
 		_spec.ClearField(connection.FieldGrantLeaseEndsAt, field.TypeTime)
 	}
-	if _u.mutation.StoreOrderEventsCleared() {
+	if _u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+	if nodes := _u.mutation.RemovedBusinessEventDeliveriesIDs(); len(nodes) > 0 && !_u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -703,15 +703,15 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1222,19 +1222,19 @@ func (_u *ConnectionUpdateOne) ClearGrantLeaseEndsAt() *ConnectionUpdateOne {
 	return _u
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_u *ConnectionUpdateOne) AddStoreOrderEventIDs(ids ...int64) *ConnectionUpdateOne {
-	_u.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_u *ConnectionUpdateOne) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *ConnectionUpdateOne) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionUpdateOne {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *ConnectionUpdateOne) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddStoreOrderEventIDs(ids...)
+	return _u.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
@@ -1340,25 +1340,25 @@ func (_u *ConnectionUpdateOne) Mutation() *ConnectionMutation {
 	return _u.mutation
 }
 
-// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *ConnectionUpdateOne) ClearStoreOrderEvents() *ConnectionUpdateOne {
-	_u.mutation.ClearStoreOrderEvents()
+// ClearBusinessEventDeliveries clears all "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *ConnectionUpdateOne) ClearBusinessEventDeliveries() *ConnectionUpdateOne {
+	_u.mutation.ClearBusinessEventDeliveries()
 	return _u
 }
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (_u *ConnectionUpdateOne) RemoveStoreOrderEventIDs(ids ...int64) *ConnectionUpdateOne {
-	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (_u *ConnectionUpdateOne) RemoveBusinessEventDeliveryIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.RemoveBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (_u *ConnectionUpdateOne) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionUpdateOne {
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (_u *ConnectionUpdateOne) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveStoreOrderEventIDs(ids...)
+	return _u.RemoveBusinessEventDeliveryIDs(ids...)
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -1647,28 +1647,28 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	if _u.mutation.GrantLeaseEndsAtCleared() {
 		_spec.ClearField(connection.FieldGrantLeaseEndsAt, field.TypeTime)
 	}
-	if _u.mutation.StoreOrderEventsCleared() {
+	if _u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+	if nodes := _u.mutation.RemovedBusinessEventDeliveriesIDs(); len(nodes) > 0 && !_u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -1676,15 +1676,15 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   connection.StoreOrderEventsTable,
-			Columns: []string{connection.StoreOrderEventsColumn},
+			Table:   connection.BusinessEventDeliveriesTable,
+			Columns: []string{connection.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

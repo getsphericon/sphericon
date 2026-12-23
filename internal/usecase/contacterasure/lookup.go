@@ -58,9 +58,9 @@ type Holdings struct {
 	Suppressions    int
 	// CapturedMessages are the Captured messages (Test inbox) sent to the address.
 	CapturedMessages int
-	// UnsettledOrderDeliveries are the store order deliveries that wait or have failed and name the
+	// UnsettledDeliveries are the Business event deliveries that wait or have failed and name the
 	// address, a count, never their content (ADR 0337).
-	UnsettledOrderDeliveries int
+	UnsettledDeliveries int
 	// OptOuts are the opt-outs that stand, oldest first, each with its Automation or its Topic
 	// loaded when it is of one, archived or not.
 	OptOuts []*ent.Unsubscribe
@@ -102,7 +102,7 @@ func (u *UseCase) Lookup(ctx context.Context, s *ent.Scoped, address string) (Ho
 
 // lookupEmail counts what the Workspace holds for an address: the Contact with it, that Contact's
 // Events and the Events carrying it, the delivery records to it, the Captured messages sent to it,
-// the store order deliveries that wait or have failed for it, and the Unsubscribes and Suppressions
+// the Business event deliveries that wait or have failed for it, and the Unsubscribes and Suppressions
 // on it; and lists the refusals that stand for it on email.
 func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (Holdings, error) {
 	h := Holdings{AddressKind: AddressEmail}
@@ -128,7 +128,7 @@ func (u *UseCase) lookupEmail(ctx context.Context, s *ent.Scoped, address emaila
 	if err != nil {
 		return h, err
 	}
-	h.UnsettledOrderDeliveries, err = s.StoreOrderEvent().Query().Where(businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), deliveryperson.Person{Email: address.String()})).Count(ctx)
+	h.UnsettledDeliveries, err = s.BusinessEventDelivery().Query().Where(businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), deliveryperson.Person{Email: address.String()})).Count(ctx)
 	if err != nil {
 		return h, err
 	}

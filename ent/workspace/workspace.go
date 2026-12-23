@@ -159,8 +159,8 @@ const (
 	EdgeIntegrations = "integrations"
 	// EdgeConnections holds the string denoting the connections edge name in mutations.
 	EdgeConnections = "connections"
-	// EdgeStoreOrderEvents holds the string denoting the store_order_events edge name in mutations.
-	EdgeStoreOrderEvents = "store_order_events"
+	// EdgeBusinessEventDeliveries holds the string denoting the business_event_deliveries edge name in mutations.
+	EdgeBusinessEventDeliveries = "business_event_deliveries"
 	// EdgeProviderOauthAttempts holds the string denoting the provider_oauth_attempts edge name in mutations.
 	EdgeProviderOauthAttempts = "provider_oauth_attempts"
 	// EdgeTestSendReceipts holds the string denoting the test_send_receipts edge name in mutations.
@@ -511,13 +511,13 @@ const (
 	ConnectionsInverseTable = "connections"
 	// ConnectionsColumn is the table column denoting the connections relation/edge.
 	ConnectionsColumn = "workspace_id"
-	// StoreOrderEventsTable is the table that holds the store_order_events relation/edge.
-	StoreOrderEventsTable = "store_order_events"
-	// StoreOrderEventsInverseTable is the table name for the StoreOrderEvent entity.
-	// It exists in this package in order to avoid circular dependency with the "storeorderevent" package.
-	StoreOrderEventsInverseTable = "store_order_events"
-	// StoreOrderEventsColumn is the table column denoting the store_order_events relation/edge.
-	StoreOrderEventsColumn = "workspace_id"
+	// BusinessEventDeliveriesTable is the table that holds the business_event_deliveries relation/edge.
+	BusinessEventDeliveriesTable = "business_event_deliveries"
+	// BusinessEventDeliveriesInverseTable is the table name for the BusinessEventDelivery entity.
+	// It exists in this package in order to avoid circular dependency with the "businesseventdelivery" package.
+	BusinessEventDeliveriesInverseTable = "business_event_deliveries"
+	// BusinessEventDeliveriesColumn is the table column denoting the business_event_deliveries relation/edge.
+	BusinessEventDeliveriesColumn = "workspace_id"
 	// ProviderOauthAttemptsTable is the table that holds the provider_oauth_attempts relation/edge.
 	ProviderOauthAttemptsTable = "provider_oauth_attempts"
 	// ProviderOauthAttemptsInverseTable is the table name for the ProviderOAuthAttempt entity.
@@ -1798,17 +1798,17 @@ func ByConnections(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByStoreOrderEventsCount orders the results by store_order_events count.
-func ByStoreOrderEventsCount(opts ...sql.OrderTermOption) OrderOption {
+// ByBusinessEventDeliveriesCount orders the results by business_event_deliveries count.
+func ByBusinessEventDeliveriesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newStoreOrderEventsStep(), opts...)
+		sqlgraph.OrderByNeighborsCount(s, newBusinessEventDeliveriesStep(), opts...)
 	}
 }
 
-// ByStoreOrderEvents orders the results by store_order_events terms.
-func ByStoreOrderEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+// ByBusinessEventDeliveries orders the results by business_event_deliveries terms.
+func ByBusinessEventDeliveries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newStoreOrderEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+		sqlgraph.OrderByNeighborTerms(s, newBusinessEventDeliveriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3050,11 +3050,11 @@ func newConnectionsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionsTable, ConnectionsColumn),
 	)
 }
-func newStoreOrderEventsStep() *sqlgraph.Step {
+func newBusinessEventDeliveriesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(StoreOrderEventsInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, StoreOrderEventsTable, StoreOrderEventsColumn),
+		sqlgraph.To(BusinessEventDeliveriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BusinessEventDeliveriesTable, BusinessEventDeliveriesColumn),
 	)
 }
 func newProviderOauthAttemptsStep() *sqlgraph.Step {
@@ -3705,10 +3705,10 @@ const (
 	ReadsOf_HasConnectionsWith                    = "Connection"
 	ReadsOf_ByConnectionsCount                    = "Connection"
 	ReadsOf_ByConnections                         = "Connection"
-	ReadsOf_HasStoreOrderEvents                   = "StoreOrderEvent"
-	ReadsOf_HasStoreOrderEventsWith               = "StoreOrderEvent"
-	ReadsOf_ByStoreOrderEventsCount               = "StoreOrderEvent"
-	ReadsOf_ByStoreOrderEvents                    = "StoreOrderEvent"
+	ReadsOf_HasBusinessEventDeliveries            = "BusinessEventDelivery"
+	ReadsOf_HasBusinessEventDeliveriesWith        = "BusinessEventDelivery"
+	ReadsOf_ByBusinessEventDeliveriesCount        = "BusinessEventDelivery"
+	ReadsOf_ByBusinessEventDeliveries             = "BusinessEventDelivery"
 	ReadsOf_HasProviderOauthAttempts              = "ProviderOAuthAttempt"
 	ReadsOf_HasProviderOauthAttemptsWith          = "ProviderOAuthAttempt"
 	ReadsOf_ByProviderOauthAttemptsCount          = "ProviderOAuthAttempt"

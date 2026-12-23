@@ -22,7 +22,7 @@ func isNotification(key string) bool { return strings.HasPrefix(key, notificatio
 func ResolvesOrders(key string) bool { return strings.HasPrefix(key, orderNotificationKey) }
 
 // DeliveryKind is a safe label for an inbox delivery. The key itself remains private.
-func DeliveryKind(event *ent.StoreOrderEvent) string {
+func DeliveryKind(event *ent.BusinessEventDelivery) string {
 	if strings.HasPrefix(event.DeliveryKey, "paid:") {
 		return "order.paid"
 	}

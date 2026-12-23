@@ -18,13 +18,13 @@ if TYPE_CHECKING:
     from ...models.problem_details import ProblemDetails
     from ...models.update_connection_input import UpdateConnectionInput
     from .authorization.authorization_request_builder import AuthorizationRequestBuilder
+    from .business_event_deliveries.business_event_deliveries_request_builder import BusinessEventDeliveriesRequestBuilder
     from .checks.checks_request_builder import ChecksRequestBuilder
     from .dependencies.dependencies_request_builder import DependenciesRequestBuilder
     from .import_streams.import_streams_request_builder import ImportStreamsRequestBuilder
     from .pause.pause_request_builder import PauseRequestBuilder
     from .resume.resume_request_builder import ResumeRequestBuilder
     from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
-    from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
     from .topic_subscriptions.topic_subscriptions_request_builder import TopicSubscriptionsRequestBuilder
 
 class WithConnectionItemRequestBuilder(BaseRequestBuilder):
@@ -161,6 +161,15 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         return AuthorizationRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
+    def business_event_deliveries(self) -> BusinessEventDeliveriesRequestBuilder:
+        """
+        The businessEventDeliveries property
+        """
+        from .business_event_deliveries.business_event_deliveries_request_builder import BusinessEventDeliveriesRequestBuilder
+
+        return BusinessEventDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
     def checks(self) -> ChecksRequestBuilder:
         """
         The checks property
@@ -213,15 +222,6 @@ class WithConnectionItemRequestBuilder(BaseRequestBuilder):
         from .sender_options.sender_options_request_builder import SenderOptionsRequestBuilder
 
         return SenderOptionsRequestBuilder(self.request_adapter, self.path_parameters)
-    
-    @property
-    def store_order_deliveries(self) -> StoreOrderDeliveriesRequestBuilder:
-        """
-        The storeOrderDeliveries property
-        """
-        from .store_order_deliveries.store_order_deliveries_request_builder import StoreOrderDeliveriesRequestBuilder
-
-        return StoreOrderDeliveriesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def topic_subscriptions(self) -> TopicSubscriptionsRequestBuilder:

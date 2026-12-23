@@ -95,8 +95,8 @@ const referenceTags = #[
     description: "The services and protocols this Instance can connect to.",
   },
   #{
-    name: "Store order deliveries",
-    description: "The orders a store sent through a Connection, each with how its processing went. Retry one that failed.",
+    name: "Business event deliveries",
+    description: "What a connected service sent through a Connection, such as a paid order, each with how its processing went. Retry one that failed.",
   },
   #{
     name: "Webhooks",

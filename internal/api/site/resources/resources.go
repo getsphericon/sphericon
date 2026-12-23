@@ -99,6 +99,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -132,7 +133,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -977,21 +977,21 @@ type Converter interface {
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) siteapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
-	// goverter:map . Kind | storeOrderEventKind
+	// goverter:map . Kind | businessEventDeliveryKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
-	StoreOrderEventToResource(source *ent.StoreOrderEvent) siteapi.StoreOrderEvent
+	BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) siteapi.BusinessEventDelivery
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
-	BusinessOperationToResource(source storeorderprocessing.Operation) siteapi.BusinessOperation
+	BusinessOperationToResource(source businesseventprocessing.Operation) siteapi.BusinessOperation
 	// goverter:enum:transform value
-	BusinessOperationKindToResource(source storeorderprocessing.OperationKind) siteapi.BusinessOperationKind
+	BusinessOperationKindToResource(source businesseventprocessing.OperationKind) siteapi.BusinessOperationKind
 	// goverter:enum:transform value
-	BusinessOperationOutcomeToResource(source storeorderprocessing.OperationOutcome) siteapi.BusinessOperationOutcome
+	BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) siteapi.BusinessOperationOutcome
 	// goverter:enum:transform value
-	StoreOrderEventOutcomeToResource(source storeorderprocessing.State) siteapi.StoreOrderEventOutcome
-	StoreOrderEventsToResources(source []*ent.StoreOrderEvent) []siteapi.StoreOrderEvent
+	BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) siteapi.BusinessEventDeliveryOutcome
+	BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []siteapi.BusinessEventDelivery
 	ConnectionsToResources(source []connections.Account) []siteapi.ConnectionResource
 	ConnectionSenderToResource(source *ent.Integration) siteapi.ConnectionSender
 	// goverter:enum:transform value
@@ -1626,7 +1626,7 @@ type Converter interface {
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
 	TopicSubscriptionsToResource(source []connections.TopicSubscription) []siteapi.SiteTopicSubscription
 
-	StoreOrderEventsListPage(source pagination.Page[*ent.StoreOrderEvent]) *siteapi.SiteConnectionsListStoreOrderEventsOK
+	BusinessEventDeliveriesListPage(source pagination.Page[*ent.BusinessEventDelivery]) *siteapi.SiteConnectionsListBusinessEventDeliveriesOK
 
 	SetupChecklistToResource(source setupchecklist.Checklist) siteapi.SiteSetupProgress
 
@@ -3799,7 +3799,7 @@ func connectionAccountBalance(balance *connections.AccountBalance) siteapi.OptCo
 	})
 }
 
-func storeOrderEventKind(event *ent.StoreOrderEvent) string {
+func businessEventDeliveryKind(event *ent.BusinessEventDelivery) string {
 	return businesseventdeliveries.DeliveryKind(event)
 }
 

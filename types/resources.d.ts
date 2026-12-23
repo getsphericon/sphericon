@@ -418,10 +418,10 @@ export default interface Resources {
       "broadcastUnarchive": "Unarchived a broadcast",
       "broadcastUpdate": "Changed a broadcast",
       "connectionAuthorizationUpdate": "Updated connection credentials",
+      "connectionBusinessEventDeliveryAcknowledge": "Acknowledged a conflicting delivery from a connected service",
+      "connectionBusinessEventDeliveryDiscard": "Discarded a failed delivery from a connected service",
+      "connectionBusinessEventDeliveryRetry": "Retried a failed delivery from a connected service",
       "connectionConfigure": "Changed connection settings",
-      "connectionOrderEventAcknowledge": "Acknowledged a store order conflict",
-      "connectionOrderEventDiscard": "Discarded a failed store order event",
-      "connectionOrderEventRetry": "Retried a store order event",
       "connectionSetupFailed": "Connection setup failed",
       "contactCreate": "Created a contact",
       "contactDelete": "Deleted a contact",
@@ -4051,6 +4051,50 @@ export default interface Resources {
         "track": "Track: every recipient is tracked unless they refused"
       },
       "errorTitle": "Failed to update workspace",
+      "eventDeliveries": {
+        "acknowledge": "Acknowledge",
+        "acknowledgeError": "Could not acknowledge the conflict",
+        "discard": "Discard",
+        "discardDescription": "Unfinished operations will be discarded and the remaining event data will be deleted. Completed operations will be kept.",
+        "discardError": "Could not discard the delivery",
+        "discardTitle": "Discard this delivery?",
+        "empty": "No verified deliveries yet.",
+        "kind": "Event",
+        "objectAccessDenied": "The account can no longer read the referenced object",
+        "objectNotFound": "The referenced object no longer exists",
+        "operation": "{{kind}} · {{outcome}}",
+        "operationKinds": {
+          "identify": "Identify",
+          "order": "Order",
+          "other": "Other operation",
+          "track": "Track"
+        },
+        "operationOutcomes": {
+          "accepted": "Accepted",
+          "conflict": "Conflict",
+          "discarded": "Discarded",
+          "failed": "Failed",
+          "ignored": "Ignored",
+          "pending": "Waiting",
+          "refused": "Refused"
+        },
+        "outcome": "Outcome",
+        "outcomes": {
+          "applied": "Accepted",
+          "conflict": "Conflicts with an accepted order",
+          "discarded": "Discarded",
+          "failed": "Processing retries exhausted",
+          "ignored": "Ignored",
+          "invalid": "Delivery data could not be accepted",
+          "pending": "Waiting for processing"
+        },
+        "propertiesAsOf": "Current properties read",
+        "receivedAt": "Received",
+        "retry": "Retry",
+        "retryError": "Could not retry the delivery",
+        "retryHistory": "Reload deliveries",
+        "title": "Deliveries"
+      },
       "eventSources": {
         "actions": "Source actions",
         "addConnection": "Add connection",
@@ -4350,50 +4394,6 @@ export default interface Resources {
         "trackingIdentity": "Identity",
         "webhooks": "Webhooks"
       },
-      "orderEvents": {
-        "acknowledge": "Acknowledge",
-        "acknowledgeError": "Could not acknowledge the conflict",
-        "discard": "Discard",
-        "discardDescription": "Unfinished operations will be discarded and the remaining event data will be deleted. Completed operations will be kept.",
-        "discardError": "Could not discard the delivery",
-        "discardTitle": "Discard this delivery?",
-        "empty": "No verified deliveries yet.",
-        "kind": "Event",
-        "objectAccessDenied": "The account can no longer read the referenced object",
-        "objectNotFound": "The referenced object no longer exists",
-        "operation": "{{kind}} · {{outcome}}",
-        "operationKinds": {
-          "identify": "Identify",
-          "order": "Order",
-          "other": "Other operation",
-          "track": "Track"
-        },
-        "operationOutcomes": {
-          "accepted": "Accepted",
-          "conflict": "Conflict",
-          "discarded": "Discarded",
-          "failed": "Failed",
-          "ignored": "Ignored",
-          "pending": "Waiting",
-          "refused": "Refused"
-        },
-        "outcome": "Outcome",
-        "outcomes": {
-          "applied": "Accepted",
-          "conflict": "Conflicts with an accepted order",
-          "discarded": "Discarded",
-          "failed": "Processing retries exhausted",
-          "ignored": "Ignored",
-          "invalid": "Delivery data could not be accepted",
-          "pending": "Waiting for processing"
-        },
-        "propertiesAsOf": "Current properties read",
-        "receivedAt": "Received",
-        "retry": "Retry",
-        "retryError": "Could not retry the delivery",
-        "retryHistory": "Reload deliveries",
-        "title": "settings.orderEvents.title"
-      },
       "personalTokens": {
         "add": "Add personal token",
         "create": "Create personal token",
@@ -4437,7 +4437,7 @@ export default interface Resources {
         "contactNotHeld": "Contact: none",
         "deliveryRecords": "Delivery records: {{n, number}}",
         "description": "Look up what this Workspace holds for an email address or a phone number, to answer a GDPR access or erasure request. The lookup shows counts and the opt-outs, suppressions and tracking refusals that still stand.",
-        "eraseConfirmDescription": "Erasure is permanent and cannot be undone. It removes the contact for this address with its visitors, events, tags and custom fields, and cancels its automation runs and queued mail. Delivery records to the address are anonymized and its captured messages are deleted. Store orders still waiting to be recorded lose the customer and keep their amounts. Unsubscribes and suppressions are kept so the person is never mailed again.",
+        "eraseConfirmDescription": "Erasure is permanent and cannot be undone. It removes the contact for this address with its visitors, events, tags and custom fields, and cancels its automation runs and queued mail. Delivery records to the address are anonymized and its captured messages are deleted. Deliveries from connected services still waiting to be recorded lose the person, and an order in one keeps its amounts. Unsubscribes and suppressions are kept so the person is never mailed again.",
         "eraseConfirmTitle": "Erase {{email}}?",
         "erased": "Address erased",
         "events": "Events: {{n, number}}",
@@ -4461,7 +4461,7 @@ export default interface Resources {
         "suppressions": "Suppressions: {{n, number}}",
         "title": "Privacy requests",
         "trackingRefused": "Refused engagement tracking",
-        "unsettledOrderDeliveries": "Deliveries from connected services waiting to be recorded: {{n, number}}",
+        "unsettledDeliveries": "Deliveries from connected services waiting to be recorded: {{n, number}}",
         "unsubscribes": "Unsubscribes: {{n, number}}"
       },
       "providerCatalog": {
@@ -4793,7 +4793,7 @@ export default interface Resources {
         "settings": "Connection settings",
         "setupUnavailable": "Store authorization is unavailable.",
         "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
-        "waitingOrders": "{{count, number}} order delivery is waiting for the connection to resume." | "{{count, number}} order deliveries are waiting for the connection to resume."
+        "waitingDeliveries": "{{count, number}} delivery is waiting for the connection to resume." | "{{count, number}} deliveries are waiting for the connection to resume."
       },
       "streamImport": {
         "all": "Include all supported fields, including newly available fields",

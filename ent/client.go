@@ -33,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -128,7 +129,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/staffinvitation"
 	"github.com/getsphericon/sphericon/ent/staffmember"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -194,6 +194,8 @@ type Client struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
+	BusinessEventDelivery *BusinessEventDeliveryClient
 	// CapturedMessage is the client for interacting with the CapturedMessage builders.
 	CapturedMessage *CapturedMessageClient
 	// Confirmation is the client for interacting with the Confirmation builders.
@@ -384,8 +386,6 @@ type Client struct {
 	StaffMember *StaffMemberClient
 	// StartToken is the client for interacting with the StartToken builders.
 	StartToken *StartTokenClient
-	// StoreOrderEvent is the client for interacting with the StoreOrderEvent builders.
-	StoreOrderEvent *StoreOrderEventClient
 	// Suppression is the client for interacting with the Suppression builders.
 	Suppression *SuppressionClient
 	// Tag is the client for interacting with the Tag builders.
@@ -455,6 +455,7 @@ func (c *Client) init() {
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
+	c.BusinessEventDelivery = NewBusinessEventDeliveryClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
 	c.Confirmation = NewConfirmationClient(c.config)
 	c.Connection = NewConnectionClient(c.config)
@@ -550,7 +551,6 @@ func (c *Client) init() {
 	c.StaffInvitation = NewStaffInvitationClient(c.config)
 	c.StaffMember = NewStaffMemberClient(c.config)
 	c.StartToken = NewStartTokenClient(c.config)
-	c.StoreOrderEvent = NewStoreOrderEventClient(c.config)
 	c.Suppression = NewSuppressionClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.TestSendReceipt = NewTestSendReceiptClient(c.config)
@@ -681,6 +681,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
 		Connection:                    NewConnectionClient(cfg),
@@ -776,7 +777,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
-		StoreOrderEvent:               NewStoreOrderEventClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
@@ -834,6 +834,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
 		Confirmation:                  NewConfirmationClient(cfg),
 		Connection:                    NewConnectionClient(cfg),
@@ -929,7 +930,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		StaffInvitation:               NewStaffInvitationClient(cfg),
 		StaffMember:                   NewStaffMemberClient(cfg),
 		StartToken:                    NewStartTokenClient(cfg),
-		StoreOrderEvent:               NewStoreOrderEventClient(cfg),
 		Suppression:                   NewSuppressionClient(cfg),
 		Tag:                           NewTagClient(cfg),
 		TestSendReceipt:               NewTestSendReceiptClient(cfg),
@@ -983,13 +983,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.BusinessEventDelivery,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSyncRun,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1007,12 +1007,11 @@ func (c *Client) Use(hooks ...Hook) {
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.Topic, c.TrackedLink,
-		c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe,
-		c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1026,13 +1025,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.CapturedMessage,
-		c.Confirmation, c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionTopicSubscription,
-		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.BusinessEventDelivery,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSyncRun,
+		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
+		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
+		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1050,12 +1049,11 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.SegmentAuthor, c.SegmentErasure, c.SegmentErasureCandidate, c.SegmentVersion,
 		c.SendCapLimiter, c.SendingDomain, c.SendingDomainEnvelope, c.SendingWindow,
 		c.ServiceCredential, c.SignUpSetting, c.SignupItem, c.SignupSurveyResponse,
-		c.StaffInvitation, c.StaffMember, c.StartToken, c.StoreOrderEvent,
-		c.Suppression, c.Tag, c.TestSendReceipt, c.Topic, c.TrackedLink,
-		c.TrackingAttempt, c.TrackingDomain, c.TrackingHostChange, c.Unsubscribe,
-		c.Usage, c.User, c.UserIdentity, c.UserTombstone, c.Visitor, c.WebhookAttempt,
-		c.WebhookDelivery, c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace,
-		c.WorkspaceStanding,
+		c.StaffInvitation, c.StaffMember, c.StartToken, c.Suppression, c.Tag,
+		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
+		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
+		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
+		c.WebhookEndpoint, c.WebhookEndpointHealth, c.Workspace, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1100,6 +1098,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BroadcastAuthor.mutate(ctx, m)
 	case *BroadcastRecipientMutation:
 		return c.BroadcastRecipient.mutate(ctx, m)
+	case *BusinessEventDeliveryMutation:
+		return c.BusinessEventDelivery.mutate(ctx, m)
 	case *CapturedMessageMutation:
 		return c.CapturedMessage.mutate(ctx, m)
 	case *ConfirmationMutation:
@@ -1290,8 +1290,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.StaffMember.mutate(ctx, m)
 	case *StartTokenMutation:
 		return c.StartToken.mutate(ctx, m)
-	case *StoreOrderEventMutation:
-		return c.StoreOrderEvent.mutate(ctx, m)
 	case *SuppressionMutation:
 		return c.Suppression.mutate(ctx, m)
 	case *TagMutation:
@@ -4579,6 +4577,203 @@ func (c *BroadcastRecipientClient) mutate(ctx context.Context, m *BroadcastRecip
 	}
 }
 
+// BusinessEventDeliveryClient is a client for the BusinessEventDelivery schema.
+type BusinessEventDeliveryClient struct {
+	config
+}
+
+// NewBusinessEventDeliveryClient returns a client for the BusinessEventDelivery from the given config.
+func NewBusinessEventDeliveryClient(c config) *BusinessEventDeliveryClient {
+	return &BusinessEventDeliveryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `businesseventdelivery.Hooks(f(g(h())))`.
+func (c *BusinessEventDeliveryClient) Use(hooks ...Hook) {
+	c.hooks.BusinessEventDelivery = append(c.hooks.BusinessEventDelivery, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `businesseventdelivery.Intercept(f(g(h())))`.
+func (c *BusinessEventDeliveryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BusinessEventDelivery = append(c.inters.BusinessEventDelivery, interceptors...)
+}
+
+// Create returns a builder for creating a BusinessEventDelivery entity.
+func (c *BusinessEventDeliveryClient) Create() *BusinessEventDeliveryCreate {
+	mutation := newBusinessEventDeliveryMutation(c.config, OpCreate)
+	return &BusinessEventDeliveryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BusinessEventDelivery entities.
+func (c *BusinessEventDeliveryClient) CreateBulk(builders ...*BusinessEventDeliveryCreate) *BusinessEventDeliveryCreateBulk {
+	return &BusinessEventDeliveryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BusinessEventDeliveryClient) MapCreateBulk(slice any, setFunc func(*BusinessEventDeliveryCreate, int)) *BusinessEventDeliveryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BusinessEventDeliveryCreateBulk{err: fmt.Errorf("calling to BusinessEventDeliveryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BusinessEventDeliveryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BusinessEventDeliveryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) Update() *BusinessEventDeliveryUpdate {
+	mutation := newBusinessEventDeliveryMutation(c.config, OpUpdate)
+	return &BusinessEventDeliveryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BusinessEventDeliveryClient) UpdateOne(_m *BusinessEventDelivery) *BusinessEventDeliveryUpdateOne {
+	mutation := newBusinessEventDeliveryMutation(c.config, OpUpdateOne, withBusinessEventDelivery(_m))
+	return &BusinessEventDeliveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BusinessEventDeliveryClient) UpdateOneID(id int64) *BusinessEventDeliveryUpdateOne {
+	mutation := newBusinessEventDeliveryMutation(c.config, OpUpdateOne, withBusinessEventDeliveryID(id))
+	return &BusinessEventDeliveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) Delete() *BusinessEventDeliveryDelete {
+	mutation := newBusinessEventDeliveryMutation(c.config, OpDelete)
+	return &BusinessEventDeliveryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BusinessEventDeliveryClient) DeleteOne(_m *BusinessEventDelivery) *BusinessEventDeliveryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BusinessEventDeliveryClient) DeleteOneID(id int64) *BusinessEventDeliveryDeleteOne {
+	builder := c.Delete().Where(businesseventdelivery.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BusinessEventDeliveryDeleteOne{builder}
+}
+
+// Query returns a query builder for BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) Query() *BusinessEventDeliveryQuery {
+	return &BusinessEventDeliveryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBusinessEventDelivery},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BusinessEventDelivery entity by its id.
+func (c *BusinessEventDeliveryClient) Get(ctx context.Context, id int64) (*BusinessEventDelivery, error) {
+	return c.Query().Where(businesseventdelivery.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BusinessEventDeliveryClient) GetX(ctx context.Context, id int64) *BusinessEventDelivery {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) QueryWorkspace(_m *BusinessEventDelivery) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(businesseventdelivery.Table, businesseventdelivery.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, businesseventdelivery.WorkspaceTable, businesseventdelivery.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) QueryConnection(_m *BusinessEventDelivery) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(businesseventdelivery.Table, businesseventdelivery.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, businesseventdelivery.ConnectionTable, businesseventdelivery.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIdentifiedPerson queries the identified_person edge of a BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) QueryIdentifiedPerson(_m *BusinessEventDelivery) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(businesseventdelivery.Table, businesseventdelivery.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, businesseventdelivery.IdentifiedPersonTable, businesseventdelivery.IdentifiedPersonColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConflictAcknowledger queries the conflict_acknowledger edge of a BusinessEventDelivery.
+func (c *BusinessEventDeliveryClient) QueryConflictAcknowledger(_m *BusinessEventDelivery) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(businesseventdelivery.Table, businesseventdelivery.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, businesseventdelivery.ConflictAcknowledgerTable, businesseventdelivery.ConflictAcknowledgerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BusinessEventDeliveryClient) Hooks() []Hook {
+	return c.hooks.BusinessEventDelivery
+}
+
+// Interceptors returns the client interceptors.
+func (c *BusinessEventDeliveryClient) Interceptors() []Interceptor {
+	return c.inters.BusinessEventDelivery
+}
+
+func (c *BusinessEventDeliveryClient) mutate(ctx context.Context, m *BusinessEventDeliveryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BusinessEventDeliveryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BusinessEventDeliveryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BusinessEventDeliveryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BusinessEventDeliveryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BusinessEventDelivery mutation op: %q", m.Op())
+	}
+}
+
 // CapturedMessageClient is a client for the CapturedMessage schema.
 type CapturedMessageClient struct {
 	config
@@ -5081,15 +5276,15 @@ func (c *ConnectionClient) QueryWorkspace(_m *Connection) *WorkspaceQuery {
 	return query
 }
 
-// QueryStoreOrderEvents queries the store_order_events edge of a Connection.
-func (c *ConnectionClient) QueryStoreOrderEvents(_m *Connection) *StoreOrderEventQuery {
-	query := (&StoreOrderEventClient{config: c.config}).Query()
+// QueryBusinessEventDeliveries queries the business_event_deliveries edge of a Connection.
+func (c *ConnectionClient) QueryBusinessEventDeliveries(_m *Connection) *BusinessEventDeliveryQuery {
+	query := (&BusinessEventDeliveryClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(connection.Table, connection.FieldID, id),
-			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, connection.StoreOrderEventsTable, connection.StoreOrderEventsColumn),
+			sqlgraph.To(businesseventdelivery.Table, businesseventdelivery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.BusinessEventDeliveriesTable, connection.BusinessEventDeliveriesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -20788,203 +20983,6 @@ func (c *StartTokenClient) mutate(ctx context.Context, m *StartTokenMutation) (V
 	}
 }
 
-// StoreOrderEventClient is a client for the StoreOrderEvent schema.
-type StoreOrderEventClient struct {
-	config
-}
-
-// NewStoreOrderEventClient returns a client for the StoreOrderEvent from the given config.
-func NewStoreOrderEventClient(c config) *StoreOrderEventClient {
-	return &StoreOrderEventClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `storeorderevent.Hooks(f(g(h())))`.
-func (c *StoreOrderEventClient) Use(hooks ...Hook) {
-	c.hooks.StoreOrderEvent = append(c.hooks.StoreOrderEvent, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `storeorderevent.Intercept(f(g(h())))`.
-func (c *StoreOrderEventClient) Intercept(interceptors ...Interceptor) {
-	c.inters.StoreOrderEvent = append(c.inters.StoreOrderEvent, interceptors...)
-}
-
-// Create returns a builder for creating a StoreOrderEvent entity.
-func (c *StoreOrderEventClient) Create() *StoreOrderEventCreate {
-	mutation := newStoreOrderEventMutation(c.config, OpCreate)
-	return &StoreOrderEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of StoreOrderEvent entities.
-func (c *StoreOrderEventClient) CreateBulk(builders ...*StoreOrderEventCreate) *StoreOrderEventCreateBulk {
-	return &StoreOrderEventCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *StoreOrderEventClient) MapCreateBulk(slice any, setFunc func(*StoreOrderEventCreate, int)) *StoreOrderEventCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &StoreOrderEventCreateBulk{err: fmt.Errorf("calling to StoreOrderEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*StoreOrderEventCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &StoreOrderEventCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for StoreOrderEvent.
-func (c *StoreOrderEventClient) Update() *StoreOrderEventUpdate {
-	mutation := newStoreOrderEventMutation(c.config, OpUpdate)
-	return &StoreOrderEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *StoreOrderEventClient) UpdateOne(_m *StoreOrderEvent) *StoreOrderEventUpdateOne {
-	mutation := newStoreOrderEventMutation(c.config, OpUpdateOne, withStoreOrderEvent(_m))
-	return &StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *StoreOrderEventClient) UpdateOneID(id int64) *StoreOrderEventUpdateOne {
-	mutation := newStoreOrderEventMutation(c.config, OpUpdateOne, withStoreOrderEventID(id))
-	return &StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for StoreOrderEvent.
-func (c *StoreOrderEventClient) Delete() *StoreOrderEventDelete {
-	mutation := newStoreOrderEventMutation(c.config, OpDelete)
-	return &StoreOrderEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *StoreOrderEventClient) DeleteOne(_m *StoreOrderEvent) *StoreOrderEventDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *StoreOrderEventClient) DeleteOneID(id int64) *StoreOrderEventDeleteOne {
-	builder := c.Delete().Where(storeorderevent.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.SetOp(OpDeleteOne)
-	return &StoreOrderEventDeleteOne{builder}
-}
-
-// Query returns a query builder for StoreOrderEvent.
-func (c *StoreOrderEventClient) Query() *StoreOrderEventQuery {
-	return &StoreOrderEventQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeStoreOrderEvent},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a StoreOrderEvent entity by its id.
-func (c *StoreOrderEventClient) Get(ctx context.Context, id int64) (*StoreOrderEvent, error) {
-	return c.Query().Where(storeorderevent.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *StoreOrderEventClient) GetX(ctx context.Context, id int64) *StoreOrderEvent {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryWorkspace queries the workspace edge of a StoreOrderEvent.
-func (c *StoreOrderEventClient) QueryWorkspace(_m *StoreOrderEvent) *WorkspaceQuery {
-	query := (&WorkspaceClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
-			sqlgraph.To(workspace.Table, workspace.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, storeorderevent.WorkspaceTable, storeorderevent.WorkspaceColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConnection queries the connection edge of a StoreOrderEvent.
-func (c *StoreOrderEventClient) QueryConnection(_m *StoreOrderEvent) *ConnectionQuery {
-	query := (&ConnectionClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
-			sqlgraph.To(connection.Table, connection.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, storeorderevent.ConnectionTable, storeorderevent.ConnectionColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryIdentifiedPerson queries the identified_person edge of a StoreOrderEvent.
-func (c *StoreOrderEventClient) QueryIdentifiedPerson(_m *StoreOrderEvent) *ContactQuery {
-	query := (&ContactClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
-			sqlgraph.To(contact.Table, contact.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, storeorderevent.IdentifiedPersonTable, storeorderevent.IdentifiedPersonColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryConflictAcknowledger queries the conflict_acknowledger edge of a StoreOrderEvent.
-func (c *StoreOrderEventClient) QueryConflictAcknowledger(_m *StoreOrderEvent) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(storeorderevent.Table, storeorderevent.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, storeorderevent.ConflictAcknowledgerTable, storeorderevent.ConflictAcknowledgerColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *StoreOrderEventClient) Hooks() []Hook {
-	return c.hooks.StoreOrderEvent
-}
-
-// Interceptors returns the client interceptors.
-func (c *StoreOrderEventClient) Interceptors() []Interceptor {
-	return c.inters.StoreOrderEvent
-}
-
-func (c *StoreOrderEventClient) mutate(ctx context.Context, m *StoreOrderEventMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&StoreOrderEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&StoreOrderEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&StoreOrderEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&StoreOrderEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("ent: unknown StoreOrderEvent mutation op: %q", m.Op())
-	}
-}
-
 // SuppressionClient is a client for the Suppression schema.
 type SuppressionClient struct {
 	config
@@ -24703,15 +24701,15 @@ func (c *WorkspaceClient) QueryConnections(_m *Workspace) *ConnectionQuery {
 	return query
 }
 
-// QueryStoreOrderEvents queries the store_order_events edge of a Workspace.
-func (c *WorkspaceClient) QueryStoreOrderEvents(_m *Workspace) *StoreOrderEventQuery {
-	query := (&StoreOrderEventClient{config: c.config}).Query()
+// QueryBusinessEventDeliveries queries the business_event_deliveries edge of a Workspace.
+func (c *WorkspaceClient) QueryBusinessEventDeliveries(_m *Workspace) *BusinessEventDeliveryQuery {
+	query := (&BusinessEventDeliveryClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
-			sqlgraph.To(storeorderevent.Table, storeorderevent.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, workspace.StoreOrderEventsTable, workspace.StoreOrderEventsColumn),
+			sqlgraph.To(businesseventdelivery.Table, businesseventdelivery.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BusinessEventDeliveriesTable, workspace.BusinessEventDeliveriesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -26116,14 +26114,14 @@ type (
 		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
 		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
 		Binding, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
-		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
-		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
-		ConnectionTopicSubscription, ConsentRecord, ConsentStamp, Contact, ContactDate,
-		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
-		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
-		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
+		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
+		Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
@@ -26137,25 +26135,25 @@ type (
 		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
 		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
 		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
 		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
 		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
 		Binding, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
-		CapturedMessage, Confirmation, Connection, ConnectionImportStream,
-		ConnectionLimiter, ConnectionProviderState, ConnectionSyncRun,
-		ConnectionTopicSubscription, ConsentRecord, ConsentStamp, Contact, ContactDate,
-		ContactImport, ContactImportChunk, ContactImportReportRow, ContactTag,
-		ControlGroupPeriod, CustomField, DefaultSendCap, DownloadLink,
-		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
-		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
-		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
+		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
+		Contact, ContactDate, ContactImport, ContactImportChunk,
+		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
+		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
+		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
 		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
 		Integration, IntegrationKeyRotation, IntegrationProviderState, Invitation,
@@ -26169,12 +26167,11 @@ type (
 		Segment, SegmentAuthor, SegmentErasure, SegmentErasureCandidate,
 		SegmentVersion, SendCapLimiter, SendingDomain, SendingDomainEnvelope,
 		SendingWindow, ServiceCredential, SignUpSetting, SignupItem,
-		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken,
-		StoreOrderEvent, Suppression, Tag, TestSendReceipt, Topic, TrackedLink,
-		TrackingAttempt, TrackingDomain, TrackingHostChange, Unsubscribe, Usage, User,
-		UserIdentity, UserTombstone, Visitor, WebhookAttempt, WebhookDelivery,
-		WebhookEndpoint, WebhookEndpointHealth, Workspace,
-		WorkspaceStanding []ent.Interceptor
+		SignupSurveyResponse, StaffInvitation, StaffMember, StartToken, Suppression,
+		Tag, TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
+		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
+		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
+		WebhookEndpointHealth, Workspace, WorkspaceStanding []ent.Interceptor
 	}
 )
 

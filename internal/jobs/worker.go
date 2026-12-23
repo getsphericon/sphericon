@@ -243,7 +243,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
-	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.BusinessEvents))
+	river.AddWorker(workers, NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents))
 	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
 	river.AddWorker(workers, NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))
@@ -459,8 +459,8 @@ func corePeriodic(deps Deps) []periodic {
 		// Delete the receipts of external facts past their 30 days (ADR 0215).
 		scheduled(dailyUTC(3), NewPeriodicWorker[PruneReceiptsArgs](deps)),
 		scheduled(dailyUTC(3), NewPeriodicWorker[PruneSyncRunsArgs](deps)),
-		// Delete the store order deliveries settled more than 30 days ago (ADR 0324).
-		scheduled(dailyUTC(3), NewPeriodicWorker[PruneStoreOrderEventsArgs](deps)),
+		// Delete the Business event deliveries settled more than 30 days ago (ADR 0324).
+		scheduled(dailyUTC(3), NewPeriodicWorker[PruneBusinessEventDeliveriesArgs](deps)),
 		scheduled(every(time.Minute), NewPeriodicWorker[PruneTrackingAttemptsArgs](deps)),
 		// Delete the Webhook attempts past their 30 days (ADR 0345).
 		scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookAttemptsArgs](deps)),

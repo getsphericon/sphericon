@@ -4,13 +4,13 @@ using Microsoft.Kiota.Abstractions.Extensions;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Abstractions;
 using Sphericon.Generated.Connections.Item.Authorization;
+using Sphericon.Generated.Connections.Item.BusinessEventDeliveries;
 using Sphericon.Generated.Connections.Item.Checks;
 using Sphericon.Generated.Connections.Item.Dependencies;
 using Sphericon.Generated.Connections.Item.ImportStreams;
 using Sphericon.Generated.Connections.Item.Pause;
 using Sphericon.Generated.Connections.Item.Resume;
 using Sphericon.Generated.Connections.Item.SenderOptions;
-using Sphericon.Generated.Connections.Item.StoreOrderDeliveries;
 using Sphericon.Generated.Connections.Item.TopicSubscriptions;
 using Sphericon.Generated.Models;
 using System.Collections.Generic;
@@ -30,6 +30,11 @@ namespace Sphericon.Generated.Connections.Item
         public global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder Authorization
         {
             get => new global::Sphericon.Generated.Connections.Item.Authorization.AuthorizationRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The businessEventDeliveries property</summary>
+        public global::Sphericon.Generated.Connections.Item.BusinessEventDeliveries.BusinessEventDeliveriesRequestBuilder BusinessEventDeliveries
+        {
+            get => new global::Sphericon.Generated.Connections.Item.BusinessEventDeliveries.BusinessEventDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The checks property</summary>
         public global::Sphericon.Generated.Connections.Item.Checks.ChecksRequestBuilder Checks
@@ -60,11 +65,6 @@ namespace Sphericon.Generated.Connections.Item
         public global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder SenderOptions
         {
             get => new global::Sphericon.Generated.Connections.Item.SenderOptions.SenderOptionsRequestBuilder(PathParameters, RequestAdapter);
-        }
-        /// <summary>The storeOrderDeliveries property</summary>
-        public global::Sphericon.Generated.Connections.Item.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder StoreOrderDeliveries
-        {
-            get => new global::Sphericon.Generated.Connections.Item.StoreOrderDeliveries.StoreOrderDeliveriesRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The topicSubscriptions property</summary>
         public global::Sphericon.Generated.Connections.Item.TopicSubscriptions.TopicSubscriptionsRequestBuilder TopicSubscriptions

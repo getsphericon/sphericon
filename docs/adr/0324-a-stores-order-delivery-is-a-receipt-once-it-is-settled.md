@@ -5,6 +5,9 @@ build: [3368, 3369, 3370]
 
 # A store's order delivery is a receipt once it is settled
 
+> **Amended by [[0357-what-a-connection-receives-is-a-business-event-delivery]]:** the delivery is a Business event
+> delivery, whatever it carries.
+
 Amends [[0215-facts-are-never-deleted-by-age]] and
 [[0294-direct-business-events-and-imports-share-a-connection]] (the life of a delivered order, a
 paused Connection and the recovery of a failed one).

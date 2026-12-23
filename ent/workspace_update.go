@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -99,7 +100,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -1320,19 +1320,19 @@ func (_u *WorkspaceUpdate) AddConnections(v ...*Connection) *WorkspaceUpdate {
 	return _u.AddConnectionIDs(ids...)
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_u *WorkspaceUpdate) AddStoreOrderEventIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_u *WorkspaceUpdate) AddBusinessEventDeliveryIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *WorkspaceUpdate) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdate {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *WorkspaceUpdate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *WorkspaceUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddStoreOrderEventIDs(ids...)
+	return _u.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
@@ -3045,25 +3045,25 @@ func (_u *WorkspaceUpdate) RemoveConnections(v ...*Connection) *WorkspaceUpdate 
 	return _u.RemoveConnectionIDs(ids...)
 }
 
-// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *WorkspaceUpdate) ClearStoreOrderEvents() *WorkspaceUpdate {
-	_u.mutation.ClearStoreOrderEvents()
+// ClearBusinessEventDeliveries clears all "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *WorkspaceUpdate) ClearBusinessEventDeliveries() *WorkspaceUpdate {
+	_u.mutation.ClearBusinessEventDeliveries()
 	return _u
 }
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (_u *WorkspaceUpdate) RemoveStoreOrderEventIDs(ids ...int64) *WorkspaceUpdate {
-	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBusinessEventDeliveryIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (_u *WorkspaceUpdate) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdate {
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (_u *WorkspaceUpdate) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *WorkspaceUpdate {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveStoreOrderEventIDs(ids...)
+	return _u.RemoveBusinessEventDeliveryIDs(ids...)
 }
 
 // ClearProviderOauthAttempts clears all "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
@@ -6219,28 +6219,28 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.StoreOrderEventsCleared() {
+	if _u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+	if nodes := _u.mutation.RemovedBusinessEventDeliveriesIDs(); len(nodes) > 0 && !_u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -6248,15 +6248,15 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -10841,19 +10841,19 @@ func (_u *WorkspaceUpdateOne) AddConnections(v ...*Connection) *WorkspaceUpdateO
 	return _u.AddConnectionIDs(ids...)
 }
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (_u *WorkspaceUpdateOne) AddStoreOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.AddStoreOrderEventIDs(ids...)
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBusinessEventDeliveryIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *WorkspaceUpdateOne) AddStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdateOne {
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *WorkspaceUpdateOne) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *WorkspaceUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.AddStoreOrderEventIDs(ids...)
+	return _u.AddBusinessEventDeliveryIDs(ids...)
 }
 
 // AddProviderOauthAttemptIDs adds the "provider_oauth_attempts" edge to the ProviderOAuthAttempt entity by IDs.
@@ -12566,25 +12566,25 @@ func (_u *WorkspaceUpdateOne) RemoveConnections(v ...*Connection) *WorkspaceUpda
 	return _u.RemoveConnectionIDs(ids...)
 }
 
-// ClearStoreOrderEvents clears all "store_order_events" edges to the StoreOrderEvent entity.
-func (_u *WorkspaceUpdateOne) ClearStoreOrderEvents() *WorkspaceUpdateOne {
-	_u.mutation.ClearStoreOrderEvents()
+// ClearBusinessEventDeliveries clears all "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (_u *WorkspaceUpdateOne) ClearBusinessEventDeliveries() *WorkspaceUpdateOne {
+	_u.mutation.ClearBusinessEventDeliveries()
 	return _u
 }
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (_u *WorkspaceUpdateOne) RemoveStoreOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
-	_u.mutation.RemoveStoreOrderEventIDs(ids...)
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBusinessEventDeliveryIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBusinessEventDeliveryIDs(ids...)
 	return _u
 }
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (_u *WorkspaceUpdateOne) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *WorkspaceUpdateOne {
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (_u *WorkspaceUpdateOne) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *WorkspaceUpdateOne {
 	ids := make([]int64, len(v))
 	for i := range v {
 		ids[i] = v[i].ID
 	}
-	return _u.RemoveStoreOrderEventIDs(ids...)
+	return _u.RemoveBusinessEventDeliveryIDs(ids...)
 }
 
 // ClearProviderOauthAttempts clears all "provider_oauth_attempts" edges to the ProviderOAuthAttempt entity.
@@ -15770,28 +15770,28 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.StoreOrderEventsCleared() {
+	if _u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.RemovedStoreOrderEventsIDs(); len(nodes) > 0 && !_u.mutation.StoreOrderEventsCleared() {
+	if nodes := _u.mutation.RemovedBusinessEventDeliveriesIDs(); len(nodes) > 0 && !_u.mutation.BusinessEventDeliveriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -15799,15 +15799,15 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.StoreOrderEventsIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.BusinessEventDeliveriesIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   workspace.StoreOrderEventsTable,
-			Columns: []string{workspace.StoreOrderEventsColumn},
+			Table:   workspace.BusinessEventDeliveriesTable,
+			Columns: []string{workspace.BusinessEventDeliveriesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(storeorderevent.FieldID, field.TypeInt64),
+				IDSpec: sqlgraph.NewFieldSpec(businesseventdelivery.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

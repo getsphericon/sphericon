@@ -19,6 +19,7 @@ import com.sphericon.generated.auditentries.AuditEntriesRequestBuilder;
 import com.sphericon.generated.automations.AutomationsRequestBuilder;
 import com.sphericon.generated.brandkit.BrandKitRequestBuilder;
 import com.sphericon.generated.broadcasts.BroadcastsRequestBuilder;
+import com.sphericon.generated.businesseventdeliveries.BusinessEventDeliveriesRequestBuilder;
 import com.sphericon.generated.capturedmessages.CapturedMessagesRequestBuilder;
 import com.sphericon.generated.confirmations.ConfirmationsRequestBuilder;
 import com.sphericon.generated.connections.ConnectionsRequestBuilder;
@@ -46,7 +47,6 @@ import com.sphericon.generated.rules.RulesRequestBuilder;
 import com.sphericon.generated.segments.SegmentsRequestBuilder;
 import com.sphericon.generated.sendingdomains.SendingDomainsRequestBuilder;
 import com.sphericon.generated.smsbroadcasts.SmsBroadcastsRequestBuilder;
-import com.sphericon.generated.storeorderdeliveries.StoreOrderDeliveriesRequestBuilder;
 import com.sphericon.generated.suppressions.SuppressionsRequestBuilder;
 import com.sphericon.generated.tags.TagsRequestBuilder;
 import com.sphericon.generated.telegrambroadcasts.TelegramBroadcastsRequestBuilder;
@@ -106,6 +106,14 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public BroadcastsRequestBuilder broadcasts() {
         return new BroadcastsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The businessEventDeliveries property
+     * @return a {@link BusinessEventDeliveriesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public BusinessEventDeliveriesRequestBuilder businessEventDeliveries() {
+        return new BusinessEventDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The capturedMessages property
@@ -322,14 +330,6 @@ public class ApiClient extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public SmsBroadcastsRequestBuilder smsBroadcasts() {
         return new SmsBroadcastsRequestBuilder(pathParameters, requestAdapter);
-    }
-    /**
-     * The storeOrderDeliveries property
-     * @return a {@link StoreOrderDeliveriesRequestBuilder}
-     */
-    @jakarta.annotation.Nonnull
-    public StoreOrderDeliveriesRequestBuilder storeOrderDeliveries() {
-        return new StoreOrderDeliveriesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The suppressions property

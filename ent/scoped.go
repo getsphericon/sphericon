@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -102,7 +103,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomainenvelope"
 	"github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/ent/starttoken"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
 	"github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/testsendreceipt"
@@ -123,6 +123,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/bindingchannel"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedheader"
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -159,7 +160,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -349,6 +349,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_recipients", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_recipients", "contact_id"}]["BroadcastRecipient"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"business_event_deliveries", "connection_id"}] == nil {
+		serves[column{"business_event_deliveries", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"business_event_deliveries", "connection_id"}]["BusinessEventDelivery"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"business_event_deliveries", "identified_contact"}] == nil {
+		serves[column{"business_event_deliveries", "identified_contact"}] = map[string]edgeRef{}
+	}
+	serves[column{"business_event_deliveries", "identified_contact"}]["BusinessEventDelivery"] = edgeRef{edge: "identified_person", entity: "Contact"}
 	if serves[column{"captured_messages", "integration_id"}] == nil {
 		serves[column{"captured_messages", "integration_id"}] = map[string]edgeRef{}
 	}
@@ -369,10 +377,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"confirmations", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"confirmations", "contact_id"}]["Confirmation"] = edgeRef{edge: "contact", entity: "Contact"}
-	if serves[column{"store_order_events", "connection_id"}] == nil {
-		serves[column{"store_order_events", "connection_id"}] = map[string]edgeRef{}
+	if serves[column{"business_event_deliveries", "connection_id"}] == nil {
+		serves[column{"business_event_deliveries", "connection_id"}] = map[string]edgeRef{}
 	}
-	serves[column{"store_order_events", "connection_id"}]["Connection"] = edgeRef{edge: "store_order_events", entity: "StoreOrderEvent"}
+	serves[column{"business_event_deliveries", "connection_id"}]["Connection"] = edgeRef{edge: "business_event_deliveries", entity: "BusinessEventDelivery"}
 	if serves[column{"integrations", "connection_id"}] == nil {
 		serves[column{"integrations", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -829,14 +837,6 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"start_tokens", "visitor_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"start_tokens", "visitor_id"}]["StartToken"] = edgeRef{edge: "visitor", entity: "Visitor"}
-	if serves[column{"store_order_events", "connection_id"}] == nil {
-		serves[column{"store_order_events", "connection_id"}] = map[string]edgeRef{}
-	}
-	serves[column{"store_order_events", "connection_id"}]["StoreOrderEvent"] = edgeRef{edge: "connection", entity: "Connection"}
-	if serves[column{"store_order_events", "identified_contact"}] == nil {
-		serves[column{"store_order_events", "identified_contact"}] = map[string]edgeRef{}
-	}
-	serves[column{"store_order_events", "identified_contact"}]["StoreOrderEvent"] = edgeRef{edge: "identified_person", entity: "Contact"}
 	if serves[column{"suppressions", "contact_id"}] == nil {
 		serves[column{"suppressions", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -22419,6 +22419,1536 @@ const (
 	RoleOf_BroadcastRecipientScopedUpdate_Exec   = RoleStep
 )
 
+// BusinessEventDeliveryScoped reaches BusinessEventDelivery entities of one Workspace.
+type BusinessEventDeliveryScoped struct{ s *Scoped }
+
+// BusinessEventDelivery returns the BusinessEventDelivery entities of the Workspace.
+func (s *Scoped) BusinessEventDelivery() *BusinessEventDeliveryScoped {
+	return &BusinessEventDeliveryScoped{s: s}
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScoped             = TypeWrapper
+	EntityOf_BusinessEventDeliveryScoped           = "BusinessEventDelivery"
+	RoleOf_Scoped_BusinessEventDelivery            = RoleNone
+	RoleOf_BusinessEventDeliveryScoped_Query       = RoleRead
+	RoleOf_BusinessEventDeliveryScoped_Get         = RoleRead
+	RoleOf_BusinessEventDeliveryScoped_DeleteOneID = RoleStart
+	RoleOf_BusinessEventDeliveryScoped_UpdateOneID = RoleStart
+	RoleOf_BusinessEventDeliveryScoped_Delete      = RoleStart
+	RoleOf_BusinessEventDeliveryScoped_Create      = RoleStart
+	RoleOf_BusinessEventDeliveryScoped_CreateBulk  = RoleStart
+	RoleOf_BusinessEventDeliveryScoped_Update      = RoleStart
+)
+
+// inBusinessEventDelivery confines predicates of BusinessEventDelivery rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inBusinessEventDelivery(ps ...predicate.BusinessEventDelivery) []predicate.BusinessEventDelivery {
+	return append([]predicate.BusinessEventDelivery{businesseventdelivery.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a BusinessEventDelivery query already confined to the Workspace.
+func (t *BusinessEventDeliveryScoped) Query() *BusinessEventDeliveryQuery {
+	return t.s.c.BusinessEventDelivery.Query().Where(t.s.inBusinessEventDelivery()...)
+}
+
+// Get returns the BusinessEventDelivery with the id; a row of another Workspace is not found.
+func (t *BusinessEventDeliveryScoped) Get(ctx context.Context, id int64) (*BusinessEventDelivery, error) {
+	return t.Query().Where(businesseventdelivery.ID(id)).Only(ctx)
+}
+
+// writeBusinessEventDelivery runs a write of BusinessEventDelivery rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeBusinessEventDelivery(ctx context.Context, verb string, where []predicate.BusinessEventDelivery, unchanged unchangedRows, run func(s *Scoped) (wrote[BusinessEventDelivery], error)) error {
+	return refusedReference(s.unrefusedWriteBusinessEventDelivery(ctx, verb, where, unchanged, run), "BusinessEventDelivery")
+}
+
+// refusedParentsBusinessEventDelivery is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// BusinessEventDelivery rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsBusinessEventDelivery(ctx context.Context, err error, ms ...*BusinessEventDeliveryMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteBusinessEventDelivery is writeBusinessEventDelivery before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteBusinessEventDelivery(ctx context.Context, verb string, where []predicate.BusinessEventDelivery, unchanged unchangedRows, run func(s *Scoped) (wrote[BusinessEventDelivery], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// BusinessEventDeliveryScopedDeleteOne deletes one BusinessEventDelivery: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type BusinessEventDeliveryScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BusinessEventDelivery
+}
+
+// DeleteOneID deletes the BusinessEventDelivery with the id; a row of another Workspace is not found.
+func (t *BusinessEventDeliveryScoped) DeleteOneID(id int64) *BusinessEventDeliveryScopedDeleteOne {
+	return &BusinessEventDeliveryScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BusinessEventDeliveryScopedDeleteOne) Where(ps ...predicate.BusinessEventDelivery) *BusinessEventDeliveryScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedDeleteOne       = TypeScopedDelete
+	EntityOf_BusinessEventDeliveryScopedDeleteOne     = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedDeleteOne_Where = RoleStep
+	RoleOf_BusinessEventDeliveryScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *BusinessEventDeliveryScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inBusinessEventDelivery(x.where...)
+	return x.s.writeBusinessEventDelivery(ctx, "delete", append([]predicate.BusinessEventDelivery{businesseventdelivery.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		return wrote[BusinessEventDelivery]{gone: true}, s.c.BusinessEventDelivery.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// BusinessEventDeliveryScopedDelete deletes the BusinessEventDelivery rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type BusinessEventDeliveryScopedDelete struct {
+	s     *Scoped
+	where []predicate.BusinessEventDelivery
+}
+
+// Delete deletes the BusinessEventDelivery entities of the Workspace that match the predicates.
+func (t *BusinessEventDeliveryScoped) Delete() *BusinessEventDeliveryScopedDelete {
+	return &BusinessEventDeliveryScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BusinessEventDeliveryScopedDelete) Where(ps ...predicate.BusinessEventDelivery) *BusinessEventDeliveryScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedDelete       = TypeScopedDelete
+	EntityOf_BusinessEventDeliveryScopedDelete     = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedDelete_Where = RoleStep
+	RoleOf_BusinessEventDeliveryScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *BusinessEventDeliveryScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inBusinessEventDelivery(x.where...)
+	var n int
+	err := x.s.writeBusinessEventDelivery(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		var err error
+		n, err = s.c.BusinessEventDelivery.Delete().Where(where...).Exec(ctx)
+		return wrote[BusinessEventDelivery]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// BusinessEventDeliveryScopedCreate creates a BusinessEventDelivery of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type BusinessEventDeliveryScopedCreate struct {
+	s   *Scoped
+	set []func(*BusinessEventDeliveryCreate)
+}
+
+// Create starts a BusinessEventDelivery in the Workspace.
+func (t *BusinessEventDeliveryScoped) Create() *BusinessEventDeliveryScopedCreate {
+	return &BusinessEventDeliveryScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *BusinessEventDeliveryScopedCreate) raw(s *Scoped) *BusinessEventDeliveryCreate {
+	b := s.c.BusinessEventDelivery.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *BusinessEventDeliveryScopedCreate) build(s *Scoped) *BusinessEventDeliveryCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *BusinessEventDeliveryScopedCreate) SetCreatedAt(v time.Time) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableCreatedAt(v *time.Time) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BusinessEventDeliveryScopedCreate) SetUpdatedAt(v time.Time) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableUpdatedAt(v *time.Time) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *BusinessEventDeliveryScopedCreate) SetConnectionID(v int64) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConnectionID = RoleStep
+
+// SetDeliveryKey sets the "delivery_key" field.
+func (x *BusinessEventDeliveryScopedCreate) SetDeliveryKey(v string) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetDeliveryKey(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetDeliveryKey = RoleStep
+
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *BusinessEventDeliveryScopedCreate) SetNormalizedDelivery(v []byte) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetNormalizedDelivery(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNormalizedDelivery = RoleStep
+
+// SetPersonDigests sets the "person_digests" field.
+func (x *BusinessEventDeliveryScopedCreate) SetPersonDigests(v []string) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetPersonDigests(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetPersonDigests = RoleStep
+
+// SetOperations sets the "operations" field.
+func (x *BusinessEventDeliveryScopedCreate) SetOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *BusinessEventDeliveryScopedCreate) SetIdentifiedContact(v int64) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetIdentifiedContact(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableIdentifiedContact = RoleStep
+
+// SetProcessingState sets the "processing_state" field.
+func (x *BusinessEventDeliveryScopedCreate) SetProcessingState(v businesseventprocessing.State) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetProcessingState(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetProcessingState = RoleStep
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *BusinessEventDeliveryScopedCreate) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConflictAcknowledgedAt = RoleStep
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableConflictAcknowledgedAt(v *time.Time) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableConflictAcknowledgedAt = RoleStep
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *BusinessEventDeliveryScopedCreate) SetConflictAcknowledgedBy(v int64) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableConflictAcknowledgedBy(v *int64) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (x *BusinessEventDeliveryScopedCreate) SetSettledAt(v time.Time) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableSettledAt(v *time.Time) *BusinessEventDeliveryScopedCreate {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableSettledAt = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *BusinessEventDeliveryScopedCreate) SetConnection(v *Connection) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConnection = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *BusinessEventDeliveryScopedCreate) SetIdentifiedPersonID(id int64) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableIdentifiedPersonID(id *int64) *BusinessEventDeliveryScopedCreate {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *BusinessEventDeliveryScopedCreate) SetIdentifiedPerson(v *Contact) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetIdentifiedPerson = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *BusinessEventDeliveryScopedCreate) SetConflictAcknowledgerID(id int64) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedCreate) SetNillableConflictAcknowledgerID(id *int64) *BusinessEventDeliveryScopedCreate {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *BusinessEventDeliveryScopedCreate) SetConflictAcknowledger(v *User) *BusinessEventDeliveryScopedCreate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryCreate) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedCreate_SetConflictAcknowledger = RoleStep
+
+const (
+	TypeOf_BusinessEventDeliveryScopedCreate                        = TypeScopedCreate
+	EntityOf_BusinessEventDeliveryScopedCreate                      = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedCreate_Save                   = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreate_Exec                   = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_BusinessEventDeliveryScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the BusinessEventDelivery.
+func (x *BusinessEventDeliveryScopedCreate) Save(ctx context.Context) (*BusinessEventDelivery, error) {
+	var created *BusinessEventDelivery
+	err := x.s.writeBusinessEventDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsBusinessEventDelivery(ctx, err, b.Mutation())
+			return wrote[BusinessEventDelivery]{}, err
+		}
+		return wrote[BusinessEventDelivery]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BusinessEventDeliveryScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// BusinessEventDeliveryScopedCreateBulk creates several BusinessEventDelivery entities of one Workspace at once.
+type BusinessEventDeliveryScopedCreateBulk struct {
+	s  *Scoped
+	xs []*BusinessEventDeliveryScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *BusinessEventDeliveryScoped) CreateBulk(xs ...*BusinessEventDeliveryScopedCreate) *BusinessEventDeliveryScopedCreateBulk {
+	return &BusinessEventDeliveryScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *BusinessEventDeliveryScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("BusinessEventDelivery: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *BusinessEventDeliveryScopedCreateBulk) build(s *Scoped) *BusinessEventDeliveryCreateBulk {
+	builders := make([]*BusinessEventDeliveryCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.BusinessEventDelivery.CreateBulk(builders...)
+}
+
+// Save creates the BusinessEventDelivery entities.
+func (b *BusinessEventDeliveryScopedCreateBulk) Save(ctx context.Context) ([]*BusinessEventDelivery, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*BusinessEventDelivery
+	err := b.s.writeBusinessEventDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsBusinessEventDelivery(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[BusinessEventDelivery]{}, err
+		}
+		return wrote[BusinessEventDelivery]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *BusinessEventDeliveryScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedCreateBulk                   = TypeScopedCreate
+	EntityOf_BusinessEventDeliveryScopedCreateBulk                 = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_Save              = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_Exec              = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_OnConflictColumns = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// BusinessEventDeliveryScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type BusinessEventDeliveryScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_BusinessEventDeliveryScopedUpsert   = TypeScopedUpsert
+	EntityOf_BusinessEventDeliveryScopedUpsert = "BusinessEventDelivery"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetUpdatedAt(v time.Time) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateUpdatedAt() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetNormalizedDelivery(v []byte) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldNormalizedDelivery, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetNormalizedDelivery = RoleStep
+
+// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateNormalizedDelivery() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldNormalizedDelivery)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateNormalizedDelivery = RoleStep
+
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearNormalizedDelivery() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldNormalizedDelivery)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearNormalizedDelivery = RoleStep
+
+// SetPersonDigests sets the "person_digests" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldPersonDigests, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetPersonDigests = RoleStep
+
+// UpdatePersonDigests sets the "person_digests" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdatePersonDigests() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldPersonDigests)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdatePersonDigests = RoleStep
+
+// ClearPersonDigests clears the value of the "person_digests" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearPersonDigests() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldPersonDigests)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearPersonDigests = RoleStep
+
+// SetOperations sets the "operations" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldOperations, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetOperations = RoleStep
+
+// UpdateOperations sets the "operations" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateOperations() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldOperations)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearOperations() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldOperations)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearOperations = RoleStep
+
+// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateIdentifiedContact() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldIdentifiedContact)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateIdentifiedContact = RoleStep
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearIdentifiedContact() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldIdentifiedContact)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearIdentifiedContact = RoleStep
+
+// SetProcessingState sets the "processing_state" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetProcessingState(v businesseventprocessing.State) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldProcessingState, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpsert_SetProcessingState = "ProcessingState"
+
+// UpdateProcessingState sets the "processing_state" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateProcessingState() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldProcessingState)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpsert_UpdateProcessingState = "ProcessingState"
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldConflictAcknowledgedAt, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpsert_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateConflictAcknowledgedAt() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldConflictAcknowledgedAt)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpsert_UpdateConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearConflictAcknowledgedAt() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldConflictAcknowledgedAt)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_BusinessEventDeliveryScopedUpsert_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetConflictAcknowledgedBy(v int64) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldConflictAcknowledgedBy, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetConflictAcknowledgedBy = RoleStep
+
+// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateConflictAcknowledgedBy() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldConflictAcknowledgedBy)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearConflictAcknowledgedBy() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldConflictAcknowledgedBy)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (u *BusinessEventDeliveryScopedUpsert) SetSettledAt(v time.Time) *BusinessEventDeliveryScopedUpsert {
+	u.u.Set(businesseventdelivery.FieldSettledAt, v)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_SetSettledAt = RoleStep
+
+// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
+func (u *BusinessEventDeliveryScopedUpsert) UpdateSettledAt() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetExcluded(businesseventdelivery.FieldSettledAt)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_UpdateSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (u *BusinessEventDeliveryScopedUpsert) ClearSettledAt() *BusinessEventDeliveryScopedUpsert {
+	u.u.SetNull(businesseventdelivery.FieldSettledAt)
+	return u
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpsert_ClearSettledAt = RoleStep
+
+// BusinessEventDeliveryScopedUpsertOne is the "upsert" of one BusinessEventDelivery: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type BusinessEventDeliveryScopedUpsertOne struct {
+	x        *BusinessEventDeliveryScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*BusinessEventDeliveryUpsertOne)
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_BusinessEventDeliveryScopedUpsertOne               = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_Update          = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_Exec            = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *BusinessEventDeliveryScopedCreate) OnConflictColumns(columns ...string) *BusinessEventDeliveryScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *BusinessEventDeliveryScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BusinessEventDeliveryScopedUpsertOne {
+	return &BusinessEventDeliveryScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BusinessEventDeliveryScopedUpsertOne) UpdateNewValues() *BusinessEventDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BusinessEventDeliveryScopedUpsertOne) Ignore() *BusinessEventDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BusinessEventDeliveryScopedUpsertOne) DoNothing() *BusinessEventDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BusinessEventDeliveryScopedUpsertOne) Update(set func(*BusinessEventDeliveryScopedUpsert)) *BusinessEventDeliveryScopedUpsertOne {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertOne) {
+		r.Update(func(s *BusinessEventDeliveryUpsert) { set(&BusinessEventDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *BusinessEventDeliveryScopedUpsertOne) build(s *Scoped) (*BusinessEventDeliveryUpsertOne, *BusinessEventDeliveryMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *BusinessEventDeliveryScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *BusinessEventDeliveryScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeBusinessEventDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsBusinessEventDelivery(ctx, err, m)
+			return wrote[BusinessEventDelivery]{}, err
+		}
+		return wrote[BusinessEventDelivery]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// BusinessEventDeliveryScopedUpsertBulk is the "upsert" of several BusinessEventDelivery entities.
+type BusinessEventDeliveryScopedUpsertBulk struct {
+	b        *BusinessEventDeliveryScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*BusinessEventDeliveryUpsertBulk)
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_BusinessEventDeliveryScopedUpsertBulk               = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertBulk_Update          = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *BusinessEventDeliveryScopedCreateBulk) OnConflictColumns(columns ...string) *BusinessEventDeliveryScopedUpsertBulk {
+	return &BusinessEventDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *BusinessEventDeliveryScopedUpsertBulk) UpdateNewValues() *BusinessEventDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *BusinessEventDeliveryScopedUpsertBulk) Ignore() *BusinessEventDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *BusinessEventDeliveryScopedUpsertBulk) DoNothing() *BusinessEventDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *BusinessEventDeliveryScopedUpsertBulk) Update(set func(*BusinessEventDeliveryScopedUpsert)) *BusinessEventDeliveryScopedUpsertBulk {
+	u.set = append(u.set, func(r *BusinessEventDeliveryUpsertBulk) {
+		r.Update(func(s *BusinessEventDeliveryUpsert) { set(&BusinessEventDeliveryScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *BusinessEventDeliveryScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeBusinessEventDelivery(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[BusinessEventDelivery]{}, s.refusedParentsBusinessEventDelivery(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// BusinessEventDeliveryScopedUpdateOne updates one BusinessEventDelivery. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type BusinessEventDeliveryScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.BusinessEventDelivery
+	set   []func(*BusinessEventDeliveryUpdateOne)
+}
+
+// UpdateOneID updates the BusinessEventDelivery with the id; a row of another Workspace is not found.
+func (t *BusinessEventDeliveryScoped) UpdateOneID(id int64) *BusinessEventDeliveryScopedUpdateOne {
+	return &BusinessEventDeliveryScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *BusinessEventDeliveryScopedUpdateOne) Where(ps ...predicate.BusinessEventDelivery) *BusinessEventDeliveryScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetUpdatedAt(v time.Time) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNormalizedDelivery(v []byte) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetNormalizedDelivery(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNormalizedDelivery = RoleStep
+
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearNormalizedDelivery() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearNormalizedDelivery() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearNormalizedDelivery = RoleStep
+
+// SetPersonDigests sets the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetPersonDigests(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetPersonDigests = RoleStep
+
+// AppendPersonDigests appends value to the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) AppendPersonDigests(v []string) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.AppendPersonDigests(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_AppendPersonDigests = RoleStep
+
+// ClearPersonDigests clears the value of the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearPersonDigests() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearPersonDigests() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearPersonDigests = RoleStep
+
+// SetOperations sets the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetOperations = RoleStep
+
+// AppendOperations appends value to the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) AppendOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.AppendOperations(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_AppendOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearOperations() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearOperations() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetIdentifiedContact(v int64) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetIdentifiedContact(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableIdentifiedContact = RoleStep
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearIdentifiedContact() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearIdentifiedContact() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearIdentifiedContact = RoleStep
+
+// SetProcessingState sets the "processing_state" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetProcessingState(v businesseventprocessing.State) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetProcessingState(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdateOne_SetProcessingState = "ProcessingState"
+
+// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableProcessingState(v *businesseventprocessing.State) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetProcessingState(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdateOne_SetNillableProcessingState = "ProcessingState"
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdateOne_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableConflictAcknowledgedAt(v *time.Time) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdateOne_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearConflictAcknowledgedAt() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearConflictAcknowledgedAt() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_BusinessEventDeliveryScopedUpdateOne_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetConflictAcknowledgedBy(v int64) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearConflictAcknowledgedBy() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearConflictAcknowledgedBy() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetSettledAt(v time.Time) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableSettledAt(v *time.Time) *BusinessEventDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearSettledAt() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearSettledAt() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearSettledAt = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetIdentifiedPersonID(id int64) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableIdentifiedPersonID(id *int64) *BusinessEventDeliveryScopedUpdateOne {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetIdentifiedPerson(v *Contact) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetIdentifiedPerson = RoleStep
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearIdentifiedPerson() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearIdentifiedPerson() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearIdentifiedPerson = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetConflictAcknowledgerID(id int64) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetNillableConflictAcknowledgerID(id *int64) *BusinessEventDeliveryScopedUpdateOne {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *BusinessEventDeliveryScopedUpdateOne) SetConflictAcknowledger(v *User) *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_SetConflictAcknowledger = RoleStep
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (x *BusinessEventDeliveryScopedUpdateOne) ClearConflictAcknowledger() *BusinessEventDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdateOne) { b.ClearConflictAcknowledger() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdateOne_ClearConflictAcknowledger = RoleStep
+
+// Save updates the BusinessEventDelivery.
+func (x *BusinessEventDeliveryScopedUpdateOne) Save(ctx context.Context) (*BusinessEventDelivery, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *BusinessEventDeliveryScopedUpdateOne) build(s *Scoped) *BusinessEventDeliveryUpdateOne {
+	b := s.c.BusinessEventDelivery.UpdateOneID(x.id).Where(s.inBusinessEventDelivery(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *BusinessEventDeliveryScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*BusinessEventDelivery, error) {
+	where := x.s.inBusinessEventDelivery(x.where...)
+	var updated *BusinessEventDelivery
+	err := x.s.writeBusinessEventDelivery(ctx, verb, append([]predicate.BusinessEventDelivery{businesseventdelivery.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsBusinessEventDelivery(ctx, err, b.Mutation())
+		return wrote[BusinessEventDelivery]{rows: []*BusinessEventDelivery{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *BusinessEventDeliveryScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_BusinessEventDeliveryScopedUpdateOne     = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedUpdateOne_Where = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpdateOne_Save  = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpdateOne_Exec  = RoleStep
+)
+
+// BusinessEventDeliveryScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type BusinessEventDeliveryScopedUpdate struct {
+	s     *Scoped
+	where []predicate.BusinessEventDelivery
+	set   []func(*BusinessEventDeliveryUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the BusinessEventDelivery entities of the Workspace that match the predicates.
+func (t *BusinessEventDeliveryScoped) Update() *BusinessEventDeliveryScopedUpdate {
+	return &BusinessEventDeliveryScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *BusinessEventDeliveryScopedUpdate) Where(ps ...predicate.BusinessEventDelivery) *BusinessEventDeliveryScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *BusinessEventDeliveryScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *BusinessEventDeliveryScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(businesseventdelivery.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetUpdatedAt(v time.Time) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetNormalizedDelivery sets the "normalized_delivery" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetNormalizedDelivery(v []byte) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetNormalizedDelivery(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNormalizedDelivery = RoleStep
+
+// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearNormalizedDelivery() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearNormalizedDelivery() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearNormalizedDelivery = RoleStep
+
+// SetPersonDigests sets the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetPersonDigests(v []string) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetPersonDigests(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetPersonDigests = RoleStep
+
+// AppendPersonDigests appends value to the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdate) AppendPersonDigests(v []string) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.AppendPersonDigests(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_AppendPersonDigests = RoleStep
+
+// ClearPersonDigests clears the value of the "person_digests" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearPersonDigests() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearPersonDigests() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearPersonDigests = RoleStep
+
+// SetOperations sets the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetOperations(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetOperations = RoleStep
+
+// AppendOperations appends value to the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdate) AppendOperations(v []businesseventprocessing.Operation) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.AppendOperations(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_AppendOperations = RoleStep
+
+// ClearOperations clears the value of the "operations" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearOperations() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearOperations() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearOperations = RoleStep
+
+// SetIdentifiedContact sets the "identified_contact" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetIdentifiedContact(v int64) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetIdentifiedContact(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetIdentifiedContact = RoleStep
+
+// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableIdentifiedContact(v *int64) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetIdentifiedContact(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableIdentifiedContact = RoleStep
+
+// ClearIdentifiedContact clears the value of the "identified_contact" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearIdentifiedContact() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearIdentifiedContact() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearIdentifiedContact = RoleStep
+
+// SetProcessingState sets the "processing_state" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetProcessingState(v businesseventprocessing.State) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetProcessingState(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdate_SetProcessingState = "ProcessingState"
+
+// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableProcessingState(v *businesseventprocessing.State) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetProcessingState(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableProcessingState = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdate_SetNillableProcessingState = "ProcessingState"
+
+// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetConflictAcknowledgedAt(v time.Time) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetConflictAcknowledgedAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdate_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableConflictAcknowledgedAt(v *time.Time) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetConflictAcknowledgedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableConflictAcknowledgedAt = RoleStep
+
+const SetsState_BusinessEventDeliveryScopedUpdate_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearConflictAcknowledgedAt() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearConflictAcknowledgedAt() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearConflictAcknowledgedAt = RoleStep
+
+const ClearsState_BusinessEventDeliveryScopedUpdate_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
+
+// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetConflictAcknowledgedBy(v int64) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetConflictAcknowledgedBy(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetConflictAcknowledgedBy = RoleStep
+
+// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableConflictAcknowledgedBy(v *int64) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetConflictAcknowledgedBy(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableConflictAcknowledgedBy = RoleStep
+
+// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearConflictAcknowledgedBy() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearConflictAcknowledgedBy() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearConflictAcknowledgedBy = RoleStep
+
+// SetSettledAt sets the "settled_at" field.
+func (x *BusinessEventDeliveryScopedUpdate) SetSettledAt(v time.Time) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetSettledAt(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetSettledAt = RoleStep
+
+// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableSettledAt(v *time.Time) *BusinessEventDeliveryScopedUpdate {
+	if v != nil {
+		x.SetSettledAt(*v)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableSettledAt = RoleStep
+
+// ClearSettledAt clears the value of the "settled_at" field.
+func (x *BusinessEventDeliveryScopedUpdate) ClearSettledAt() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearSettledAt() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearSettledAt = RoleStep
+
+// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
+func (x *BusinessEventDeliveryScopedUpdate) SetIdentifiedPersonID(id int64) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetIdentifiedPersonID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetIdentifiedPersonID = RoleStep
+
+// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableIdentifiedPersonID(id *int64) *BusinessEventDeliveryScopedUpdate {
+	if id != nil {
+		x.SetIdentifiedPersonID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableIdentifiedPersonID = RoleStep
+
+// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
+func (x *BusinessEventDeliveryScopedUpdate) SetIdentifiedPerson(v *Contact) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetIdentifiedPerson(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetIdentifiedPerson = RoleStep
+
+// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
+func (x *BusinessEventDeliveryScopedUpdate) ClearIdentifiedPerson() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearIdentifiedPerson() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearIdentifiedPerson = RoleStep
+
+// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
+func (x *BusinessEventDeliveryScopedUpdate) SetConflictAcknowledgerID(id int64) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetConflictAcknowledgerID(id) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetConflictAcknowledgerID = RoleStep
+
+// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
+func (x *BusinessEventDeliveryScopedUpdate) SetNillableConflictAcknowledgerID(id *int64) *BusinessEventDeliveryScopedUpdate {
+	if id != nil {
+		x.SetConflictAcknowledgerID(*id)
+	}
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetNillableConflictAcknowledgerID = RoleStep
+
+// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
+func (x *BusinessEventDeliveryScopedUpdate) SetConflictAcknowledger(v *User) *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.SetConflictAcknowledger(v) })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_SetConflictAcknowledger = RoleStep
+
+// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
+func (x *BusinessEventDeliveryScopedUpdate) ClearConflictAcknowledger() *BusinessEventDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *BusinessEventDeliveryUpdate) { b.ClearConflictAcknowledger() })
+	return x
+}
+
+const RoleOf_BusinessEventDeliveryScopedUpdate_ClearConflictAcknowledger = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *BusinessEventDeliveryScopedUpdate) build(s *Scoped) *BusinessEventDeliveryUpdate {
+	b := s.c.BusinessEventDelivery.Update().Where(s.inBusinessEventDelivery(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *BusinessEventDeliveryScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inBusinessEventDelivery(x.where...)
+	var n int
+	err := x.s.writeBusinessEventDelivery(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[BusinessEventDelivery], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsBusinessEventDelivery(ctx, err, b.Mutation())
+		return wrote[BusinessEventDelivery]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *BusinessEventDeliveryScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_BusinessEventDeliveryScopedUpdate        = TypeScopedUpdate
+	EntityOf_BusinessEventDeliveryScopedUpdate      = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedUpdate_Where  = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpdate_Modify = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpdate_Save   = RoleStep
+	RoleOf_BusinessEventDeliveryScopedUpdate_Exec   = RoleStep
+)
+
 // CapturedMessageScoped reaches CapturedMessage entities of one Workspace.
 type CapturedMessageScoped struct{ s *Scoped }
 
@@ -24456,13 +25986,13 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
-			ids = append(ids, m.StoreOrderEventsIDs()...)
+			ids = append(ids, m.BusinessEventDeliveriesIDs()...)
 		}
 		slices.Sort(ids)
 		ids = slices.Compact(ids)
 		if len(ids) > 0 {
-			if n, countErr := s.c.StoreOrderEvent.Query().Where(storeorderevent.IDIn(ids...), storeorderevent.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
-				return fmt.Errorf("store_order_events: StoreOrderEvent: %w", ErrNotInWorkspace)
+			if n, countErr := s.c.BusinessEventDelivery.Query().Where(businesseventdelivery.IDIn(ids...), businesseventdelivery.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("business_event_deliveries: BusinessEventDelivery: %w", ErrNotInWorkspace)
 			}
 		}
 	}
@@ -24966,21 +26496,21 @@ func (x *ConnectionScopedCreate) SetNillableGrantLeaseEndsAt(v *time.Time) *Conn
 
 const RoleOf_ConnectionScopedCreate_SetNillableGrantLeaseEndsAt = RoleStep
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (x *ConnectionScopedCreate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.AddStoreOrderEventIDs(ids...) })
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (x *ConnectionScopedCreate) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddBusinessEventDeliveryIDs(ids...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_AddStoreOrderEventIDs = RoleStep
+const RoleOf_ConnectionScopedCreate_AddBusinessEventDeliveryIDs = RoleStep
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (x *ConnectionScopedCreate) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionScopedCreate {
-	x.set = append(x.set, func(b *ConnectionCreate) { b.AddStoreOrderEvents(v...) })
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (x *ConnectionScopedCreate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddBusinessEventDeliveries(v...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedCreate_AddStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedCreate_AddBusinessEventDeliveries = RoleStep
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (x *ConnectionScopedCreate) AddIntegrationIDs(ids ...int64) *ConnectionScopedCreate {
@@ -25530,45 +27060,45 @@ func (x *ConnectionScopedUpdateOne) ClearGrantLeaseEndsAt() *ConnectionScopedUpd
 
 const RoleOf_ConnectionScopedUpdateOne_ClearGrantLeaseEndsAt = RoleStep
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (x *ConnectionScopedUpdateOne) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddStoreOrderEventIDs(ids...) })
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (x *ConnectionScopedUpdateOne) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddBusinessEventDeliveryIDs(ids...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_AddStoreOrderEventIDs = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_AddBusinessEventDeliveryIDs = RoleStep
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (x *ConnectionScopedUpdateOne) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddStoreOrderEvents(v...) })
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (x *ConnectionScopedUpdateOne) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddBusinessEventDeliveries(v...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_AddStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_AddBusinessEventDeliveries = RoleStep
 
-// ClearStoreOrderEvents clears the "store_order_events" edges to the StoreOrderEvent entity.
-func (x *ConnectionScopedUpdateOne) ClearStoreOrderEvents() *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearStoreOrderEvents() })
+// ClearBusinessEventDeliveries clears the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (x *ConnectionScopedUpdateOne) ClearBusinessEventDeliveries() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearBusinessEventDeliveries() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_ClearStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_ClearBusinessEventDeliveries = RoleStep
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (x *ConnectionScopedUpdateOne) RemoveStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveStoreOrderEventIDs(ids...) })
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (x *ConnectionScopedUpdateOne) RemoveBusinessEventDeliveryIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveBusinessEventDeliveryIDs(ids...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_RemoveStoreOrderEventIDs = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_RemoveBusinessEventDeliveryIDs = RoleStep
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (x *ConnectionScopedUpdateOne) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionScopedUpdateOne {
-	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveStoreOrderEvents(v...) })
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (x *ConnectionScopedUpdateOne) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveBusinessEventDeliveries(v...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdateOne_RemoveStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdateOne_RemoveBusinessEventDeliveries = RoleStep
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (x *ConnectionScopedUpdateOne) AddIntegrationIDs(ids ...int64) *ConnectionScopedUpdateOne {
@@ -26198,45 +27728,45 @@ func (x *ConnectionScopedUpdate) ClearGrantLeaseEndsAt() *ConnectionScopedUpdate
 
 const RoleOf_ConnectionScopedUpdate_ClearGrantLeaseEndsAt = RoleStep
 
-// AddStoreOrderEventIDs adds the "store_order_events" edge to the StoreOrderEvent entity by IDs.
-func (x *ConnectionScopedUpdate) AddStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddStoreOrderEventIDs(ids...) })
+// AddBusinessEventDeliveryIDs adds the "business_event_deliveries" edge to the BusinessEventDelivery entity by IDs.
+func (x *ConnectionScopedUpdate) AddBusinessEventDeliveryIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddBusinessEventDeliveryIDs(ids...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_AddStoreOrderEventIDs = RoleStep
+const RoleOf_ConnectionScopedUpdate_AddBusinessEventDeliveryIDs = RoleStep
 
-// AddStoreOrderEvents adds the "store_order_events" edges to the StoreOrderEvent entity.
-func (x *ConnectionScopedUpdate) AddStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddStoreOrderEvents(v...) })
+// AddBusinessEventDeliveries adds the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (x *ConnectionScopedUpdate) AddBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddBusinessEventDeliveries(v...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_AddStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdate_AddBusinessEventDeliveries = RoleStep
 
-// ClearStoreOrderEvents clears the "store_order_events" edges to the StoreOrderEvent entity.
-func (x *ConnectionScopedUpdate) ClearStoreOrderEvents() *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearStoreOrderEvents() })
+// ClearBusinessEventDeliveries clears the "business_event_deliveries" edges to the BusinessEventDelivery entity.
+func (x *ConnectionScopedUpdate) ClearBusinessEventDeliveries() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearBusinessEventDeliveries() })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_ClearStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdate_ClearBusinessEventDeliveries = RoleStep
 
-// RemoveStoreOrderEventIDs removes the "store_order_events" edge to StoreOrderEvent entities by IDs.
-func (x *ConnectionScopedUpdate) RemoveStoreOrderEventIDs(ids ...int64) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveStoreOrderEventIDs(ids...) })
+// RemoveBusinessEventDeliveryIDs removes the "business_event_deliveries" edge to BusinessEventDelivery entities by IDs.
+func (x *ConnectionScopedUpdate) RemoveBusinessEventDeliveryIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveBusinessEventDeliveryIDs(ids...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_RemoveStoreOrderEventIDs = RoleStep
+const RoleOf_ConnectionScopedUpdate_RemoveBusinessEventDeliveryIDs = RoleStep
 
-// RemoveStoreOrderEvents removes "store_order_events" edges to StoreOrderEvent entities.
-func (x *ConnectionScopedUpdate) RemoveStoreOrderEvents(v ...*StoreOrderEvent) *ConnectionScopedUpdate {
-	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveStoreOrderEvents(v...) })
+// RemoveBusinessEventDeliveries removes "business_event_deliveries" edges to BusinessEventDelivery entities.
+func (x *ConnectionScopedUpdate) RemoveBusinessEventDeliveries(v ...*BusinessEventDelivery) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveBusinessEventDeliveries(v...) })
 	return x
 }
 
-const RoleOf_ConnectionScopedUpdate_RemoveStoreOrderEvents = RoleStep
+const RoleOf_ConnectionScopedUpdate_RemoveBusinessEventDeliveries = RoleStep
 
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (x *ConnectionScopedUpdate) AddIntegrationIDs(ids ...int64) *ConnectionScopedUpdate {
@@ -96597,1534 +98127,6 @@ const (
 	RoleOf_StartTokenScopedUpdate_Modify = RoleStep
 	RoleOf_StartTokenScopedUpdate_Save   = RoleStep
 	RoleOf_StartTokenScopedUpdate_Exec   = RoleStep
-)
-
-// StoreOrderEventScoped reaches StoreOrderEvent entities of one Workspace.
-type StoreOrderEventScoped struct{ s *Scoped }
-
-// StoreOrderEvent returns the StoreOrderEvent entities of the Workspace.
-func (s *Scoped) StoreOrderEvent() *StoreOrderEventScoped { return &StoreOrderEventScoped{s: s} }
-
-const (
-	TypeOf_StoreOrderEventScoped             = TypeWrapper
-	EntityOf_StoreOrderEventScoped           = "StoreOrderEvent"
-	RoleOf_Scoped_StoreOrderEvent            = RoleNone
-	RoleOf_StoreOrderEventScoped_Query       = RoleRead
-	RoleOf_StoreOrderEventScoped_Get         = RoleRead
-	RoleOf_StoreOrderEventScoped_DeleteOneID = RoleStart
-	RoleOf_StoreOrderEventScoped_UpdateOneID = RoleStart
-	RoleOf_StoreOrderEventScoped_Delete      = RoleStart
-	RoleOf_StoreOrderEventScoped_Create      = RoleStart
-	RoleOf_StoreOrderEventScoped_CreateBulk  = RoleStart
-	RoleOf_StoreOrderEventScoped_Update      = RoleStart
-)
-
-// inStoreOrderEvent confines predicates of StoreOrderEvent rows to the Workspace of s: every read and write of
-// them goes through it.
-func (s *Scoped) inStoreOrderEvent(ps ...predicate.StoreOrderEvent) []predicate.StoreOrderEvent {
-	return append([]predicate.StoreOrderEvent{storeorderevent.WorkspaceID(s.ws)}, ps...)
-}
-
-// Query returns a StoreOrderEvent query already confined to the Workspace.
-func (t *StoreOrderEventScoped) Query() *StoreOrderEventQuery {
-	return t.s.c.StoreOrderEvent.Query().Where(t.s.inStoreOrderEvent()...)
-}
-
-// Get returns the StoreOrderEvent with the id; a row of another Workspace is not found.
-func (t *StoreOrderEventScoped) Get(ctx context.Context, id int64) (*StoreOrderEvent, error) {
-	return t.Query().Where(storeorderevent.ID(id)).Only(ctx)
-}
-
-// writeStoreOrderEvent runs a write of StoreOrderEvent rows: run builds it on the client of the scope it is
-// given and executes it, and reaches no other client. The
-// entity is not audited, so run gets the scope itself.
-func (s *Scoped) writeStoreOrderEvent(ctx context.Context, verb string, where []predicate.StoreOrderEvent, unchanged unchangedRows, run func(s *Scoped) (wrote[StoreOrderEvent], error)) error {
-	return refusedReference(s.unrefusedWriteStoreOrderEvent(ctx, verb, where, unchanged, run), "StoreOrderEvent")
-}
-
-// refusedParentsStoreOrderEvent is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
-// StoreOrderEvent rows set an edge whose key is a column of the target's table (the write sets that column on
-// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
-// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
-// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
-// asked here; the targets are read again only after the write has failed, in the Workspace.
-func (s *Scoped) refusedParentsStoreOrderEvent(ctx context.Context, err error, ms ...*StoreOrderEventMutation) error {
-	if err == nil || !IsConstraintError(err) {
-		return err
-	}
-	return err
-}
-
-// unrefusedWriteStoreOrderEvent is writeStoreOrderEvent before the database's refusal of a reference is read.
-func (s *Scoped) unrefusedWriteStoreOrderEvent(ctx context.Context, verb string, where []predicate.StoreOrderEvent, unchanged unchangedRows, run func(s *Scoped) (wrote[StoreOrderEvent], error)) error {
-	_, err := run(s)
-	return err
-}
-
-// StoreOrderEventScopedDeleteOne deletes one StoreOrderEvent: it keeps the row's id and its fences, and builds the
-// ent delete on the client the delete runs on.
-type StoreOrderEventScopedDeleteOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.StoreOrderEvent
-}
-
-// DeleteOneID deletes the StoreOrderEvent with the id; a row of another Workspace is not found.
-func (t *StoreOrderEventScoped) DeleteOneID(id int64) *StoreOrderEventScopedDeleteOne {
-	return &StoreOrderEventScopedDeleteOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *StoreOrderEventScopedDeleteOne) Where(ps ...predicate.StoreOrderEvent) *StoreOrderEventScopedDeleteOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_StoreOrderEventScopedDeleteOne       = TypeScopedDelete
-	EntityOf_StoreOrderEventScopedDeleteOne     = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedDeleteOne_Where = RoleStep
-	RoleOf_StoreOrderEventScopedDeleteOne_Exec  = RoleStep
-)
-
-// Exec deletes the row; a missing row is a NotFoundError.
-func (x *StoreOrderEventScopedDeleteOne) Exec(ctx context.Context) error {
-	where := x.s.inStoreOrderEvent(x.where...)
-	return x.s.writeStoreOrderEvent(ctx, "delete", append([]predicate.StoreOrderEvent{storeorderevent.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		return wrote[StoreOrderEvent]{gone: true}, s.c.StoreOrderEvent.DeleteOneID(x.id).Where(where...).Exec(ctx)
-	})
-}
-
-// StoreOrderEventScopedDelete deletes the StoreOrderEvent rows of one Workspace that match its predicates, which it
-// keeps until the delete is built on the client it runs on.
-type StoreOrderEventScopedDelete struct {
-	s     *Scoped
-	where []predicate.StoreOrderEvent
-}
-
-// Delete deletes the StoreOrderEvent entities of the Workspace that match the predicates.
-func (t *StoreOrderEventScoped) Delete() *StoreOrderEventScopedDelete {
-	return &StoreOrderEventScopedDelete{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *StoreOrderEventScopedDelete) Where(ps ...predicate.StoreOrderEvent) *StoreOrderEventScopedDelete {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-const (
-	TypeOf_StoreOrderEventScopedDelete       = TypeScopedDelete
-	EntityOf_StoreOrderEventScopedDelete     = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedDelete_Where = RoleStep
-	RoleOf_StoreOrderEventScopedDelete_Exec  = RoleStep
-)
-
-// Exec deletes the rows and returns how many were deleted.
-func (x *StoreOrderEventScopedDelete) Exec(ctx context.Context) (int, error) {
-	where := x.s.inStoreOrderEvent(x.where...)
-	var n int
-	err := x.s.writeStoreOrderEvent(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		var err error
-		n, err = s.c.StoreOrderEvent.Delete().Where(where...).Exec(ctx)
-		return wrote[StoreOrderEvent]{}, err
-	})
-	return written(n, err)
-}
-
-// ---------------------------------------------------------------- create
-
-// StoreOrderEventScopedCreate creates a StoreOrderEvent of one Workspace. It has no way to name a Workspace: it
-// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
-// runs on.
-type StoreOrderEventScopedCreate struct {
-	s   *Scoped
-	set []func(*StoreOrderEventCreate)
-}
-
-// Create starts a StoreOrderEvent in the Workspace.
-func (t *StoreOrderEventScoped) Create() *StoreOrderEventScopedCreate {
-	return &StoreOrderEventScopedCreate{s: t.s}
-}
-
-// raw makes the ent create on the client of s, in its Workspace.
-func (x *StoreOrderEventScopedCreate) raw(s *Scoped) *StoreOrderEventCreate {
-	b := s.c.StoreOrderEvent.Create().SetWorkspaceID(s.ws)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// build makes the ent create on the client of s.
-func (x *StoreOrderEventScopedCreate) build(s *Scoped) *StoreOrderEventCreate {
-	return x.raw(s)
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (x *StoreOrderEventScopedCreate) SetCreatedAt(v time.Time) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetCreatedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetCreatedAt = RoleStep
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableCreatedAt(v *time.Time) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetCreatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableCreatedAt = RoleStep
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *StoreOrderEventScopedCreate) SetUpdatedAt(v time.Time) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetUpdatedAt = RoleStep
-
-// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableUpdatedAt(v *time.Time) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetUpdatedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableUpdatedAt = RoleStep
-
-// SetConnectionID sets the "connection_id" field.
-func (x *StoreOrderEventScopedCreate) SetConnectionID(v int64) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConnectionID(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConnectionID = RoleStep
-
-// SetDeliveryKey sets the "delivery_key" field.
-func (x *StoreOrderEventScopedCreate) SetDeliveryKey(v string) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetDeliveryKey(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetDeliveryKey = RoleStep
-
-// SetNormalizedDelivery sets the "normalized_delivery" field.
-func (x *StoreOrderEventScopedCreate) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetNormalizedDelivery(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNormalizedDelivery = RoleStep
-
-// SetCustomerEmailHashes sets the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedCreate) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetCustomerEmailHashes(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetCustomerEmailHashes = RoleStep
-
-// SetOperations sets the "operations" field.
-func (x *StoreOrderEventScopedCreate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetOperations(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetOperations = RoleStep
-
-// SetIdentifiedContact sets the "identified_contact" field.
-func (x *StoreOrderEventScopedCreate) SetIdentifiedContact(v int64) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedContact(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedContact = RoleStep
-
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetIdentifiedContact(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableIdentifiedContact = RoleStep
-
-// SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedCreate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetProcessingState(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetProcessingState = RoleStep
-
-// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
-func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgedAt = RoleStep
-
-// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetConflictAcknowledgedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgedAt = RoleStep
-
-// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
-func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgedBy(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgedBy = RoleStep
-
-// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetConflictAcknowledgedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgedBy = RoleStep
-
-// SetSettledAt sets the "settled_at" field.
-func (x *StoreOrderEventScopedCreate) SetSettledAt(v time.Time) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetSettledAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetSettledAt = RoleStep
-
-// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedCreate {
-	if v != nil {
-		x.SetSettledAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableSettledAt = RoleStep
-
-// SetConnection sets the "connection" edge to the Connection entity.
-func (x *StoreOrderEventScopedCreate) SetConnection(v *Connection) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConnection(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConnection = RoleStep
-
-// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
-func (x *StoreOrderEventScopedCreate) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedPersonID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedPersonID = RoleStep
-
-// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedCreate {
-	if id != nil {
-		x.SetIdentifiedPersonID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableIdentifiedPersonID = RoleStep
-
-// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
-func (x *StoreOrderEventScopedCreate) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetIdentifiedPerson(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetIdentifiedPerson = RoleStep
-
-// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
-func (x *StoreOrderEventScopedCreate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledgerID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledgerID = RoleStep
-
-// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedCreate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedCreate {
-	if id != nil {
-		x.SetConflictAcknowledgerID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetNillableConflictAcknowledgerID = RoleStep
-
-// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
-func (x *StoreOrderEventScopedCreate) SetConflictAcknowledger(v *User) *StoreOrderEventScopedCreate {
-	x.set = append(x.set, func(b *StoreOrderEventCreate) { b.SetConflictAcknowledger(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedCreate_SetConflictAcknowledger = RoleStep
-
-const (
-	TypeOf_StoreOrderEventScopedCreate                        = TypeScopedCreate
-	EntityOf_StoreOrderEventScopedCreate                      = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedCreate_Save                   = RoleStep
-	RoleOf_StoreOrderEventScopedCreate_Exec                   = RoleStep
-	RoleOf_StoreOrderEventScopedCreate_OnConflictColumns      = RoleStart
-	RoleOf_StoreOrderEventScopedCreate_OnConflictColumnsWhere = RoleStart
-)
-
-// Save creates the StoreOrderEvent.
-func (x *StoreOrderEventScopedCreate) Save(ctx context.Context) (*StoreOrderEvent, error) {
-	var created *StoreOrderEvent
-	err := x.s.writeStoreOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		b := x.build(s)
-		var err error
-		if created, err = b.Save(ctx); err != nil {
-			err = s.refusedParentsStoreOrderEvent(ctx, err, b.Mutation())
-			return wrote[StoreOrderEvent]{}, err
-		}
-		return wrote[StoreOrderEvent]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *StoreOrderEventScopedCreate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-// ---------------------------------------------------------------- create bulk
-
-// StoreOrderEventScopedCreateBulk creates several StoreOrderEvent entities of one Workspace at once.
-type StoreOrderEventScopedCreateBulk struct {
-	s  *Scoped
-	xs []*StoreOrderEventScopedCreate
-}
-
-// CreateBulk batches creates started on this Workspace.
-func (t *StoreOrderEventScoped) CreateBulk(xs ...*StoreOrderEventScopedCreate) *StoreOrderEventScopedCreateBulk {
-	return &StoreOrderEventScopedCreateBulk{s: t.s, xs: xs}
-}
-
-// refuseForeign refuses a create started on another Workspace's scope.
-func (b *StoreOrderEventScopedCreateBulk) refuseForeign() error {
-	for _, x := range b.xs {
-		if x.s.ws != b.s.ws {
-			return fmt.Errorf("StoreOrderEvent: builder of another scope: %w", ErrNotInWorkspace)
-		}
-	}
-	return nil
-}
-
-// build makes the ent bulk create on the client of s, every create of it in the Workspace.
-func (b *StoreOrderEventScopedCreateBulk) build(s *Scoped) *StoreOrderEventCreateBulk {
-	builders := make([]*StoreOrderEventCreate, len(b.xs))
-	for i, x := range b.xs {
-		builders[i] = x.raw(s)
-	}
-	return s.c.StoreOrderEvent.CreateBulk(builders...)
-}
-
-// Save creates the StoreOrderEvent entities.
-func (b *StoreOrderEventScopedCreateBulk) Save(ctx context.Context) ([]*StoreOrderEvent, error) {
-	if err := b.refuseForeign(); err != nil {
-		return nil, err
-	}
-	var created []*StoreOrderEvent
-	err := b.s.writeStoreOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		raw := b.build(s)
-		var err error
-		if created, err = raw.Save(ctx); err != nil {
-			err = s.refusedParentsStoreOrderEvent(ctx, err, bulkMutations(raw.builders)...)
-			return wrote[StoreOrderEvent]{}, err
-		}
-		return wrote[StoreOrderEvent]{}, nil
-	})
-	return written(created, err)
-}
-
-// Exec is like Save, discarding the entities.
-func (b *StoreOrderEventScopedCreateBulk) Exec(ctx context.Context) error {
-	_, err := b.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_StoreOrderEventScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_StoreOrderEventScopedCreateBulk                 = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedCreateBulk_Save              = RoleStep
-	RoleOf_StoreOrderEventScopedCreateBulk_Exec              = RoleStep
-	RoleOf_StoreOrderEventScopedCreateBulk_OnConflictColumns = RoleStart
-)
-
-// ---------------------------------------------------------------- upsert
-
-// StoreOrderEventScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
-// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
-type StoreOrderEventScopedUpsert struct{ u *sql.UpdateSet }
-
-const (
-	TypeOf_StoreOrderEventScopedUpsert   = TypeScopedUpsert
-	EntityOf_StoreOrderEventScopedUpsert = "StoreOrderEvent"
-)
-
-// SetUpdatedAt sets the "updated_at" field.
-func (u *StoreOrderEventScopedUpsert) SetUpdatedAt(v time.Time) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldUpdatedAt, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetUpdatedAt = RoleStep
-
-// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateUpdatedAt() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldUpdatedAt)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateUpdatedAt = RoleStep
-
-// SetNormalizedDelivery sets the "normalized_delivery" field.
-func (u *StoreOrderEventScopedUpsert) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldNormalizedDelivery, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetNormalizedDelivery = RoleStep
-
-// UpdateNormalizedDelivery sets the "normalized_delivery" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateNormalizedDelivery() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldNormalizedDelivery)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateNormalizedDelivery = RoleStep
-
-// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
-func (u *StoreOrderEventScopedUpsert) ClearNormalizedDelivery() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldNormalizedDelivery)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearNormalizedDelivery = RoleStep
-
-// SetCustomerEmailHashes sets the "customer_email_hashes" field.
-func (u *StoreOrderEventScopedUpsert) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldCustomerEmailHashes, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetCustomerEmailHashes = RoleStep
-
-// UpdateCustomerEmailHashes sets the "customer_email_hashes" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateCustomerEmailHashes() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldCustomerEmailHashes)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateCustomerEmailHashes = RoleStep
-
-// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
-func (u *StoreOrderEventScopedUpsert) ClearCustomerEmailHashes() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldCustomerEmailHashes)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearCustomerEmailHashes = RoleStep
-
-// SetOperations sets the "operations" field.
-func (u *StoreOrderEventScopedUpsert) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldOperations, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetOperations = RoleStep
-
-// UpdateOperations sets the "operations" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateOperations() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldOperations)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateOperations = RoleStep
-
-// ClearOperations clears the value of the "operations" field.
-func (u *StoreOrderEventScopedUpsert) ClearOperations() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldOperations)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearOperations = RoleStep
-
-// UpdateIdentifiedContact sets the "identified_contact" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateIdentifiedContact() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldIdentifiedContact)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateIdentifiedContact = RoleStep
-
-// ClearIdentifiedContact clears the value of the "identified_contact" field.
-func (u *StoreOrderEventScopedUpsert) ClearIdentifiedContact() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldIdentifiedContact)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearIdentifiedContact = RoleStep
-
-// SetProcessingState sets the "processing_state" field.
-func (u *StoreOrderEventScopedUpsert) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldProcessingState, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpsert_SetProcessingState = "ProcessingState"
-
-// UpdateProcessingState sets the "processing_state" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateProcessingState() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldProcessingState)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpsert_UpdateProcessingState = "ProcessingState"
-
-// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
-func (u *StoreOrderEventScopedUpsert) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldConflictAcknowledgedAt, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpsert_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// UpdateConflictAcknowledgedAt sets the "conflict_acknowledged_at" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateConflictAcknowledgedAt() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldConflictAcknowledgedAt)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
-func (u *StoreOrderEventScopedUpsert) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldConflictAcknowledgedAt)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedAt = RoleStep
-
-const ClearsState_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
-func (u *StoreOrderEventScopedUpsert) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldConflictAcknowledgedBy, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetConflictAcknowledgedBy = RoleStep
-
-// UpdateConflictAcknowledgedBy sets the "conflict_acknowledged_by" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateConflictAcknowledgedBy() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldConflictAcknowledgedBy)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateConflictAcknowledgedBy = RoleStep
-
-// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
-func (u *StoreOrderEventScopedUpsert) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldConflictAcknowledgedBy)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearConflictAcknowledgedBy = RoleStep
-
-// SetSettledAt sets the "settled_at" field.
-func (u *StoreOrderEventScopedUpsert) SetSettledAt(v time.Time) *StoreOrderEventScopedUpsert {
-	u.u.Set(storeorderevent.FieldSettledAt, v)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_SetSettledAt = RoleStep
-
-// UpdateSettledAt sets the "settled_at" field to the value that was provided on create.
-func (u *StoreOrderEventScopedUpsert) UpdateSettledAt() *StoreOrderEventScopedUpsert {
-	u.u.SetExcluded(storeorderevent.FieldSettledAt)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_UpdateSettledAt = RoleStep
-
-// ClearSettledAt clears the value of the "settled_at" field.
-func (u *StoreOrderEventScopedUpsert) ClearSettledAt() *StoreOrderEventScopedUpsert {
-	u.u.SetNull(storeorderevent.FieldSettledAt)
-	return u
-}
-
-const RoleOf_StoreOrderEventScopedUpsert_ClearSettledAt = RoleStep
-
-// StoreOrderEventScopedUpsertOne is the "upsert" of one StoreOrderEvent: the create it was started on, which a setter
-// called later still changes, and what to do on a conflict.
-type StoreOrderEventScopedUpsertOne struct {
-	x        *StoreOrderEventScopedCreate
-	conflict []sql.ConflictOption
-	set      []func(*StoreOrderEventUpsertOne)
-}
-
-const (
-	TypeOf_StoreOrderEventScopedUpsertOne                 = TypeScopedUpsert
-	EntityOf_StoreOrderEventScopedUpsertOne               = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedUpsertOne_UpdateNewValues = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertOne_Ignore          = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertOne_DoNothing       = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertOne_Update          = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertOne_Exec            = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertOne_ID              = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (x *StoreOrderEventScopedCreate) OnConflictColumns(columns ...string) *StoreOrderEventScopedUpsertOne {
-	return x.OnConflictColumnsWhere(nil, columns...)
-}
-
-// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
-// index's predicate, which Postgres needs to infer the index from the columns.
-func (x *StoreOrderEventScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *StoreOrderEventScopedUpsertOne {
-	return &StoreOrderEventScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *StoreOrderEventScopedUpsertOne) UpdateNewValues() *StoreOrderEventScopedUpsertOne {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertOne) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *StoreOrderEventScopedUpsertOne) Ignore() *StoreOrderEventScopedUpsertOne {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertOne) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *StoreOrderEventScopedUpsertOne) DoNothing() *StoreOrderEventScopedUpsertOne {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertOne) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *StoreOrderEventScopedUpsertOne) Update(set func(*StoreOrderEventScopedUpsert)) *StoreOrderEventScopedUpsertOne {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertOne) {
-		r.Update(func(s *StoreOrderEventUpsert) { set(&StoreOrderEventScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// build makes the ent upsert on the client of s.
-func (u *StoreOrderEventScopedUpsertOne) build(s *Scoped) (*StoreOrderEventUpsertOne, *StoreOrderEventMutation) {
-	b := u.x.build(s)
-	r := b.OnConflict(u.conflict...)
-	for _, set := range u.set {
-		set(r)
-	}
-	return r, b.Mutation()
-}
-
-// Exec executes the upsert.
-func (u *StoreOrderEventScopedUpsertOne) Exec(ctx context.Context) error {
-	_, err := u.ID(ctx)
-	return err
-}
-
-// ID is like Exec, returning the inserted or updated id.
-func (u *StoreOrderEventScopedUpsertOne) ID(ctx context.Context) (int64, error) {
-	var id int64
-	err := u.x.s.writeStoreOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		r, m := u.build(s)
-		var err error
-		if id, err = r.ID(ctx); err != nil {
-			err = s.refusedParentsStoreOrderEvent(ctx, err, m)
-			return wrote[StoreOrderEvent]{}, err
-		}
-		return wrote[StoreOrderEvent]{created: []int64{id}}, nil
-	})
-	return written(id, err)
-}
-
-// StoreOrderEventScopedUpsertBulk is the "upsert" of several StoreOrderEvent entities.
-type StoreOrderEventScopedUpsertBulk struct {
-	b        *StoreOrderEventScopedCreateBulk
-	conflict []sql.ConflictOption
-	set      []func(*StoreOrderEventUpsertBulk)
-}
-
-const (
-	TypeOf_StoreOrderEventScopedUpsertBulk                 = TypeScopedUpsert
-	EntityOf_StoreOrderEventScopedUpsertBulk               = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedUpsertBulk_UpdateNewValues = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertBulk_Ignore          = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertBulk_DoNothing       = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertBulk_Update          = RoleStep
-	RoleOf_StoreOrderEventScopedUpsertBulk_Exec            = RoleStep
-)
-
-// OnConflictColumns configures the columns as conflict target. A conflicting row of
-// another Workspace is never updated.
-func (b *StoreOrderEventScopedCreateBulk) OnConflictColumns(columns ...string) *StoreOrderEventScopedUpsertBulk {
-	return &StoreOrderEventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
-}
-
-// UpdateNewValues updates the mutable fields using the new values set on create.
-func (u *StoreOrderEventScopedUpsertBulk) UpdateNewValues() *StoreOrderEventScopedUpsertBulk {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertBulk) { r.UpdateNewValues() })
-	return u
-}
-
-// Ignore sets each column to itself in case of conflict.
-func (u *StoreOrderEventScopedUpsertBulk) Ignore() *StoreOrderEventScopedUpsertBulk {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertBulk) { r.Ignore() })
-	return u
-}
-
-// DoNothing configures the conflict_action to `DO NOTHING`.
-func (u *StoreOrderEventScopedUpsertBulk) DoNothing() *StoreOrderEventScopedUpsertBulk {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertBulk) { r.DoNothing() })
-	return u
-}
-
-// Update overrides fields' `UPDATE` values.
-func (u *StoreOrderEventScopedUpsertBulk) Update(set func(*StoreOrderEventScopedUpsert)) *StoreOrderEventScopedUpsertBulk {
-	u.set = append(u.set, func(r *StoreOrderEventUpsertBulk) {
-		r.Update(func(s *StoreOrderEventUpsert) { set(&StoreOrderEventScopedUpsert{u: s.UpdateSet}) })
-	})
-	return u
-}
-
-// Exec executes the upsert.
-func (u *StoreOrderEventScopedUpsertBulk) Exec(ctx context.Context) error {
-	if err := u.b.refuseForeign(); err != nil {
-		return err
-	}
-	return u.b.s.writeStoreOrderEvent(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		raw := u.b.build(s)
-		r := raw.OnConflict(u.conflict...)
-		for _, set := range u.set {
-			set(r)
-		}
-		return wrote[StoreOrderEvent]{}, s.refusedParentsStoreOrderEvent(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
-	})
-}
-
-// ---------------------------------------------------------------- update
-
-// StoreOrderEventScopedUpdateOne updates one StoreOrderEvent. It has no way to move the row to another Workspace: it
-// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
-// the update runs on.
-type StoreOrderEventScopedUpdateOne struct {
-	s     *Scoped
-	id    int64
-	where []predicate.StoreOrderEvent
-	set   []func(*StoreOrderEventUpdateOne)
-}
-
-// UpdateOneID updates the StoreOrderEvent with the id; a row of another Workspace is not found.
-func (t *StoreOrderEventScoped) UpdateOneID(id int64) *StoreOrderEventScopedUpdateOne {
-	return &StoreOrderEventScopedUpdateOne{s: t.s, id: id}
-}
-
-// Where appends predicates the row must also match (fencing).
-func (x *StoreOrderEventScopedUpdateOne) Where(ps ...predicate.StoreOrderEvent) *StoreOrderEventScopedUpdateOne {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *StoreOrderEventScopedUpdateOne) SetUpdatedAt(v time.Time) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetUpdatedAt = RoleStep
-
-// SetNormalizedDelivery sets the "normalized_delivery" field.
-func (x *StoreOrderEventScopedUpdateOne) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetNormalizedDelivery(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNormalizedDelivery = RoleStep
-
-// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearNormalizedDelivery() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearNormalizedDelivery() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearNormalizedDelivery = RoleStep
-
-// SetCustomerEmailHashes sets the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdateOne) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetCustomerEmailHashes(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetCustomerEmailHashes = RoleStep
-
-// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdateOne) AppendCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.AppendCustomerEmailHashes(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_AppendCustomerEmailHashes = RoleStep
-
-// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearCustomerEmailHashes() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearCustomerEmailHashes() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearCustomerEmailHashes = RoleStep
-
-// SetOperations sets the "operations" field.
-func (x *StoreOrderEventScopedUpdateOne) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetOperations(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetOperations = RoleStep
-
-// AppendOperations appends value to the "operations" field.
-func (x *StoreOrderEventScopedUpdateOne) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.AppendOperations(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_AppendOperations = RoleStep
-
-// ClearOperations clears the value of the "operations" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearOperations() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearOperations() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearOperations = RoleStep
-
-// SetIdentifiedContact sets the "identified_contact" field.
-func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedContact(v int64) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedContact(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedContact = RoleStep
-
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedUpdateOne {
-	if v != nil {
-		x.SetIdentifiedContact(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableIdentifiedContact = RoleStep
-
-// ClearIdentifiedContact clears the value of the "identified_contact" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearIdentifiedContact() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearIdentifiedContact() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearIdentifiedContact = RoleStep
-
-// SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedUpdateOne) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetProcessingState(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdateOne_SetProcessingState = "ProcessingState"
-
-// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventScopedUpdateOne {
-	if v != nil {
-		x.SetProcessingState(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdateOne_SetNillableProcessingState = "ProcessingState"
-
-// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
-func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedUpdateOne {
-	if v != nil {
-		x.SetConflictAcknowledgedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledgedAt() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedAt = RoleStep
-
-const ClearsState_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
-func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgedBy(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgedBy = RoleStep
-
-// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedUpdateOne {
-	if v != nil {
-		x.SetConflictAcknowledgedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgedBy = RoleStep
-
-// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledgedBy() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledgedBy = RoleStep
-
-// SetSettledAt sets the "settled_at" field.
-func (x *StoreOrderEventScopedUpdateOne) SetSettledAt(v time.Time) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetSettledAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetSettledAt = RoleStep
-
-// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedUpdateOne {
-	if v != nil {
-		x.SetSettledAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableSettledAt = RoleStep
-
-// ClearSettledAt clears the value of the "settled_at" field.
-func (x *StoreOrderEventScopedUpdateOne) ClearSettledAt() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearSettledAt() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearSettledAt = RoleStep
-
-// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
-func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedPersonID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedPersonID = RoleStep
-
-// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedUpdateOne {
-	if id != nil {
-		x.SetIdentifiedPersonID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableIdentifiedPersonID = RoleStep
-
-// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
-func (x *StoreOrderEventScopedUpdateOne) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetIdentifiedPerson(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetIdentifiedPerson = RoleStep
-
-// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
-func (x *StoreOrderEventScopedUpdateOne) ClearIdentifiedPerson() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearIdentifiedPerson() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearIdentifiedPerson = RoleStep
-
-// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
-func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledgerID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledgerID = RoleStep
-
-// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedUpdateOne) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedUpdateOne {
-	if id != nil {
-		x.SetConflictAcknowledgerID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetNillableConflictAcknowledgerID = RoleStep
-
-// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
-func (x *StoreOrderEventScopedUpdateOne) SetConflictAcknowledger(v *User) *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.SetConflictAcknowledger(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_SetConflictAcknowledger = RoleStep
-
-// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
-func (x *StoreOrderEventScopedUpdateOne) ClearConflictAcknowledger() *StoreOrderEventScopedUpdateOne {
-	x.set = append(x.set, func(b *StoreOrderEventUpdateOne) { b.ClearConflictAcknowledger() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdateOne_ClearConflictAcknowledger = RoleStep
-
-// Save updates the StoreOrderEvent.
-func (x *StoreOrderEventScopedUpdateOne) Save(ctx context.Context) (*StoreOrderEvent, error) {
-	return x.save(ctx, "update", skipUnchanged)
-}
-
-// build makes the ent update on the client of s.
-func (x *StoreOrderEventScopedUpdateOne) build(s *Scoped) *StoreOrderEventUpdateOne {
-	b := s.c.StoreOrderEvent.UpdateOneID(x.id).Where(s.inStoreOrderEvent(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// save is Save under a verb, doing with an unchanged row what unchanged says.
-func (x *StoreOrderEventScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*StoreOrderEvent, error) {
-	where := x.s.inStoreOrderEvent(x.where...)
-	var updated *StoreOrderEvent
-	err := x.s.writeStoreOrderEvent(ctx, verb, append([]predicate.StoreOrderEvent{storeorderevent.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		b := x.build(s)
-		var err error
-		updated, err = b.Save(ctx)
-		err = s.refusedParentsStoreOrderEvent(ctx, err, b.Mutation())
-		return wrote[StoreOrderEvent]{rows: []*StoreOrderEvent{updated}}, err
-	})
-	return written(updated, err)
-}
-
-// Exec is like Save, discarding the entity.
-func (x *StoreOrderEventScopedUpdateOne) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_StoreOrderEventScopedUpdateOne       = TypeScopedUpdate
-	EntityOf_StoreOrderEventScopedUpdateOne     = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedUpdateOne_Where = RoleStep
-	RoleOf_StoreOrderEventScopedUpdateOne_Save  = RoleStep
-	RoleOf_StoreOrderEventScopedUpdateOne_Exec  = RoleStep
-)
-
-// StoreOrderEventScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
-// what its setters and modifiers set, and builds the ent update on the client the update runs on.
-type StoreOrderEventScopedUpdate struct {
-	s     *Scoped
-	where []predicate.StoreOrderEvent
-	set   []func(*StoreOrderEventUpdate)
-	// modErr is set when a Modify modifier tried to assign workspace_id.
-	modErr error
-}
-
-// Update updates the StoreOrderEvent entities of the Workspace that match the predicates.
-func (t *StoreOrderEventScoped) Update() *StoreOrderEventScopedUpdate {
-	return &StoreOrderEventScopedUpdate{s: t.s}
-}
-
-// Where appends predicates the rows must match.
-func (x *StoreOrderEventScopedUpdate) Where(ps ...predicate.StoreOrderEvent) *StoreOrderEventScopedUpdate {
-	x.where = append(x.where, ps...)
-	return x
-}
-
-// Modify adds a statement modifier for computed assignments the typed setters cannot
-// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
-// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
-// workspace_id is refused: each modifier is probed against a scratch statement here, and
-// Save fails with ErrWorkspaceAssign.
-func (x *StoreOrderEventScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *StoreOrderEventScopedUpdate {
-	for _, m := range modifiers {
-		probe := &ScopedAssign{u: sql.Update(storeorderevent.Table)}
-		m(probe)
-		if probe.workspace {
-			x.modErr = ErrWorkspaceAssign
-		}
-		x.set = append(x.set, func(b *StoreOrderEventUpdate) {
-			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
-		})
-	}
-	return x
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (x *StoreOrderEventScopedUpdate) SetUpdatedAt(v time.Time) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetUpdatedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetUpdatedAt = RoleStep
-
-// SetNormalizedDelivery sets the "normalized_delivery" field.
-func (x *StoreOrderEventScopedUpdate) SetNormalizedDelivery(v []byte) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetNormalizedDelivery(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNormalizedDelivery = RoleStep
-
-// ClearNormalizedDelivery clears the value of the "normalized_delivery" field.
-func (x *StoreOrderEventScopedUpdate) ClearNormalizedDelivery() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearNormalizedDelivery() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearNormalizedDelivery = RoleStep
-
-// SetCustomerEmailHashes sets the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdate) SetCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetCustomerEmailHashes(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetCustomerEmailHashes = RoleStep
-
-// AppendCustomerEmailHashes appends value to the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdate) AppendCustomerEmailHashes(v []string) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.AppendCustomerEmailHashes(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_AppendCustomerEmailHashes = RoleStep
-
-// ClearCustomerEmailHashes clears the value of the "customer_email_hashes" field.
-func (x *StoreOrderEventScopedUpdate) ClearCustomerEmailHashes() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearCustomerEmailHashes() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearCustomerEmailHashes = RoleStep
-
-// SetOperations sets the "operations" field.
-func (x *StoreOrderEventScopedUpdate) SetOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetOperations(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetOperations = RoleStep
-
-// AppendOperations appends value to the "operations" field.
-func (x *StoreOrderEventScopedUpdate) AppendOperations(v []storeorderprocessing.Operation) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.AppendOperations(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_AppendOperations = RoleStep
-
-// ClearOperations clears the value of the "operations" field.
-func (x *StoreOrderEventScopedUpdate) ClearOperations() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearOperations() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearOperations = RoleStep
-
-// SetIdentifiedContact sets the "identified_contact" field.
-func (x *StoreOrderEventScopedUpdate) SetIdentifiedContact(v int64) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedContact(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedContact = RoleStep
-
-// SetNillableIdentifiedContact sets the "identified_contact" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableIdentifiedContact(v *int64) *StoreOrderEventScopedUpdate {
-	if v != nil {
-		x.SetIdentifiedContact(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableIdentifiedContact = RoleStep
-
-// ClearIdentifiedContact clears the value of the "identified_contact" field.
-func (x *StoreOrderEventScopedUpdate) ClearIdentifiedContact() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearIdentifiedContact() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearIdentifiedContact = RoleStep
-
-// SetProcessingState sets the "processing_state" field.
-func (x *StoreOrderEventScopedUpdate) SetProcessingState(v storeorderprocessing.State) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetProcessingState(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdate_SetProcessingState = "ProcessingState"
-
-// SetNillableProcessingState sets the "processing_state" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableProcessingState(v *storeorderprocessing.State) *StoreOrderEventScopedUpdate {
-	if v != nil {
-		x.SetProcessingState(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableProcessingState = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdate_SetNillableProcessingState = "ProcessingState"
-
-// SetConflictAcknowledgedAt sets the "conflict_acknowledged_at" field.
-func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgedAt(v time.Time) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgedAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdate_SetConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// SetNillableConflictAcknowledgedAt sets the "conflict_acknowledged_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgedAt(v *time.Time) *StoreOrderEventScopedUpdate {
-	if v != nil {
-		x.SetConflictAcknowledgedAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedAt = RoleStep
-
-const SetsState_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// ClearConflictAcknowledgedAt clears the value of the "conflict_acknowledged_at" field.
-func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledgedAt() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledgedAt() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedAt = RoleStep
-
-const ClearsState_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedAt = "ConflictAcknowledgedAt"
-
-// SetConflictAcknowledgedBy sets the "conflict_acknowledged_by" field.
-func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgedBy(v int64) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgedBy(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgedBy = RoleStep
-
-// SetNillableConflictAcknowledgedBy sets the "conflict_acknowledged_by" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgedBy(v *int64) *StoreOrderEventScopedUpdate {
-	if v != nil {
-		x.SetConflictAcknowledgedBy(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgedBy = RoleStep
-
-// ClearConflictAcknowledgedBy clears the value of the "conflict_acknowledged_by" field.
-func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledgedBy() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledgedBy() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledgedBy = RoleStep
-
-// SetSettledAt sets the "settled_at" field.
-func (x *StoreOrderEventScopedUpdate) SetSettledAt(v time.Time) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetSettledAt(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetSettledAt = RoleStep
-
-// SetNillableSettledAt sets the "settled_at" field if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableSettledAt(v *time.Time) *StoreOrderEventScopedUpdate {
-	if v != nil {
-		x.SetSettledAt(*v)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableSettledAt = RoleStep
-
-// ClearSettledAt clears the value of the "settled_at" field.
-func (x *StoreOrderEventScopedUpdate) ClearSettledAt() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearSettledAt() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearSettledAt = RoleStep
-
-// SetIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID.
-func (x *StoreOrderEventScopedUpdate) SetIdentifiedPersonID(id int64) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedPersonID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedPersonID = RoleStep
-
-// SetNillableIdentifiedPersonID sets the "identified_person" edge to the Contact entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableIdentifiedPersonID(id *int64) *StoreOrderEventScopedUpdate {
-	if id != nil {
-		x.SetIdentifiedPersonID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableIdentifiedPersonID = RoleStep
-
-// SetIdentifiedPerson sets the "identified_person" edge to the Contact entity.
-func (x *StoreOrderEventScopedUpdate) SetIdentifiedPerson(v *Contact) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetIdentifiedPerson(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetIdentifiedPerson = RoleStep
-
-// ClearIdentifiedPerson clears the "identified_person" edge to the Contact entity.
-func (x *StoreOrderEventScopedUpdate) ClearIdentifiedPerson() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearIdentifiedPerson() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearIdentifiedPerson = RoleStep
-
-// SetConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID.
-func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledgerID(id int64) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledgerID(id) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledgerID = RoleStep
-
-// SetNillableConflictAcknowledgerID sets the "conflict_acknowledger" edge to the User entity by ID if the given value is not nil.
-func (x *StoreOrderEventScopedUpdate) SetNillableConflictAcknowledgerID(id *int64) *StoreOrderEventScopedUpdate {
-	if id != nil {
-		x.SetConflictAcknowledgerID(*id)
-	}
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetNillableConflictAcknowledgerID = RoleStep
-
-// SetConflictAcknowledger sets the "conflict_acknowledger" edge to the User entity.
-func (x *StoreOrderEventScopedUpdate) SetConflictAcknowledger(v *User) *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.SetConflictAcknowledger(v) })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_SetConflictAcknowledger = RoleStep
-
-// ClearConflictAcknowledger clears the "conflict_acknowledger" edge to the User entity.
-func (x *StoreOrderEventScopedUpdate) ClearConflictAcknowledger() *StoreOrderEventScopedUpdate {
-	x.set = append(x.set, func(b *StoreOrderEventUpdate) { b.ClearConflictAcknowledger() })
-	return x
-}
-
-const RoleOf_StoreOrderEventScopedUpdate_ClearConflictAcknowledger = RoleStep
-
-// build makes the ent update on the client of s.
-func (x *StoreOrderEventScopedUpdate) build(s *Scoped) *StoreOrderEventUpdate {
-	b := s.c.StoreOrderEvent.Update().Where(s.inStoreOrderEvent(x.where...)...)
-	for _, set := range x.set {
-		set(b)
-	}
-	return b
-}
-
-// Save updates the rows and
-// returns how many changed.
-func (x *StoreOrderEventScopedUpdate) Save(ctx context.Context) (int, error) {
-	if x.modErr != nil {
-		return 0, x.modErr
-	}
-	where := x.s.inStoreOrderEvent(x.where...)
-	var n int
-	err := x.s.writeStoreOrderEvent(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[StoreOrderEvent], error) {
-		b := x.build(s)
-		var err error
-		n, err = b.Save(ctx)
-		err = s.refusedParentsStoreOrderEvent(ctx, err, b.Mutation())
-		return wrote[StoreOrderEvent]{}, err
-	})
-	return written(n, err)
-}
-
-// Exec is like Save, discarding the count.
-func (x *StoreOrderEventScopedUpdate) Exec(ctx context.Context) error {
-	_, err := x.Save(ctx)
-	return err
-}
-
-const (
-	TypeOf_StoreOrderEventScopedUpdate        = TypeScopedUpdate
-	EntityOf_StoreOrderEventScopedUpdate      = "StoreOrderEvent"
-	RoleOf_StoreOrderEventScopedUpdate_Where  = RoleStep
-	RoleOf_StoreOrderEventScopedUpdate_Modify = RoleStep
-	RoleOf_StoreOrderEventScopedUpdate_Save   = RoleStep
-	RoleOf_StoreOrderEventScopedUpdate_Exec   = RoleStep
 )
 
 // SuppressionScoped reaches Suppression entities of one Workspace.

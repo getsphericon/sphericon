@@ -17,7 +17,7 @@ import {
   getSiteConnectionsPutReceptionMockHandler,
   getSiteConnectionsListTopicSubscriptionsMockHandler,
   getSiteConnectionsPutTopicSubscriptionMockHandler,
-  getSiteConnectionsListStoreOrderEventsMockHandler,
+  getSiteConnectionsListBusinessEventDeliveriesMockHandler,
   getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsCheckMockHandler,
   getSiteStreamImportsGetMockHandler,
@@ -29,10 +29,10 @@ import {
   getSiteConnectionsPutTopicSubscriptionUrl,
   getSiteConnectionsPauseUrl,
   getSiteConnectionsCreateOAuthAttemptUrl,
-  getSiteConnectionsDiscardStoreOrderEventUrl,
-  getSiteConnectionsListStoreOrderEventsUrl,
-  getSiteConnectionsRetryStoreOrderEventUrl,
-  getSiteConnectionsAcknowledgeStoreOrderEventUrl,
+  getSiteConnectionsDiscardBusinessEventDeliveryUrl,
+  getSiteConnectionsListBusinessEventDeliveriesUrl,
+  getSiteConnectionsRetryBusinessEventDeliveryUrl,
+  getSiteConnectionsAcknowledgeBusinessEventDeliveryUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
@@ -70,7 +70,7 @@ const store: ConnectionDetails = {
 
   ...noProviderLimit(),
   standing: standing(),
-  waitingOrderEvents: 0,
+  waitingDeliveries: 0,
   needsAttention: false,
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -120,12 +120,12 @@ test('a paused store says how many deliveries wait for its resume', async () => 
     getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
-    getSiteConnectionsGetMockHandler({ ...store, paused: true, waitingOrderEvents: 3 }),
+    getSiteConnectionsGetMockHandler({ ...store, paused: true, waitingDeliveries: 3 }),
   )
 
   const { screen } = await openStore()
   await expect
-    .element(screen.getByText('3 order deliveries are waiting for the connection to resume.'))
+    .element(screen.getByText('3 deliveries are waiting for the connection to resume.'))
     .toBeVisible()
 })
 
@@ -207,7 +207,7 @@ test('starts live order delivery independently and resumes a failed historical i
         return HttpResponse.json(subscription)
       },
     ),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
     getSiteStreamImportsGetMockHandler(() => run),
     getSiteStreamImportsResumeMockHandler(() => {
       run = orderRun('complete', 16)
@@ -281,7 +281,7 @@ test('reviews all affected store and sending uses before pausing the account', a
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler(() => [record]),
     getSiteConnectionsGetMockHandler(() => record),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
     getSiteConnectionsDependenciesMockHandler({
       topicSubscriptions: true,
       deleteBlockedBy: 'topicSubscriptions',
@@ -327,7 +327,7 @@ test('offers to reauthorize the same store when the connection check reports a m
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
     getSiteConnectionsCheckMockHandler({
       access: 'available',
       features: [],
@@ -378,7 +378,7 @@ test('a store the catalog declares by capabilities and setup gets the same scree
     getSiteConnectionsGetMockHandler(example),
     getSiteStreamImportsGetMockHandler(orderRun('idle', 0)),
     getSiteConnectionsListTopicSubscriptionsMockHandler([inactiveOrderTopic]),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
   )
 
   const { screen } = await openStore(example.providerId)
@@ -443,7 +443,7 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsListStoreOrderEventsMockHandler({
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler({
       items: [
         {
           id: testId(57),
@@ -476,24 +476,27 @@ test('a Member who manages Connections inspects operation outcomes and recovers 
       totalItems: 3,
       totalPages: 1,
     }),
-    http.post<{ workspaceId: string; orderEventId: string }>(
-      getSiteConnectionsRetryStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+    http.post<{ workspaceId: string; businessEventDeliveryId: string }>(
+      getSiteConnectionsRetryBusinessEventDeliveryUrl(':workspaceId', ':businessEventDeliveryId'),
       ({ params }) => {
-        settled.push(`retry ${params.orderEventId}`)
+        settled.push(`retry ${params.businessEventDeliveryId}`)
         return new HttpResponse(null, { status: 204 })
       },
     ),
-    http.post<{ workspaceId: string; orderEventId: string }>(
-      getSiteConnectionsDiscardStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+    http.post<{ workspaceId: string; businessEventDeliveryId: string }>(
+      getSiteConnectionsDiscardBusinessEventDeliveryUrl(':workspaceId', ':businessEventDeliveryId'),
       ({ params }) => {
-        settled.push(`discard ${params.orderEventId}`)
+        settled.push(`discard ${params.businessEventDeliveryId}`)
         return new HttpResponse(null, { status: 204 })
       },
     ),
-    http.post<{ workspaceId: string; orderEventId: string }>(
-      getSiteConnectionsAcknowledgeStoreOrderEventUrl(':workspaceId', ':orderEventId'),
+    http.post<{ workspaceId: string; businessEventDeliveryId: string }>(
+      getSiteConnectionsAcknowledgeBusinessEventDeliveryUrl(
+        ':workspaceId',
+        ':businessEventDeliveryId',
+      ),
       ({ params }) => {
-        settled.push(`acknowledge ${params.orderEventId}`)
+        settled.push(`acknowledge ${params.businessEventDeliveryId}`)
         return new HttpResponse(null, { status: 204 })
       },
     ),
@@ -530,7 +533,7 @@ test('a Member without the right to manage Connections sees no delivery to settl
     getSiteWorkspacesListMockHandler([workspace({ role: 'member' })]),
     getSiteConnectionsListMockHandler([store]),
     getSiteConnectionsGetMockHandler(store),
-    getSiteConnectionsListStoreOrderEventsMockHandler({
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler({
       items: [
         {
           id: testId(57),
@@ -614,7 +617,7 @@ test('configures and copies the receiving address for a manual callback source',
       reception = { address, consentQuestions: { 'ticket-form': 'required' } }
       return reception
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
   )
 
   const { screen } = await openStore(provider.providerId)
@@ -707,7 +710,7 @@ test('renders subscription settings and recovers from a failed topic change', as
       subscription = nextResponse()
       return subscription
     }),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
   )
   const { screen } = await openStore(provider.providerId)
   await expect.element(screen.getByRole('heading', { name: 'Ticket closed' })).toBeVisible()
@@ -728,7 +731,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     .not.toBeInTheDocument()
 })
 
-// One page of a store's order events, of 26 deliveries at 25 a page.
+// One page of a store's deliveries, of 26 deliveries at 25 a page.
 const eventsPage = (number: number, kind: string) => () =>
   HttpResponse.json({
     items: [
@@ -740,7 +743,7 @@ const eventsPage = (number: number, kind: string) => () =>
     totalPages: 2,
   })
 
-test("pages a store's order events by number, the page in the URL, with the total", async () => {
+test("pages a store's deliveries by number, the page in the URL, with the total", async () => {
   const asked: (string | null)[][] = []
   const answers = new Map<string | null, () => Response>([
     ['1', eventsPage(1, 'order.paid')],
@@ -753,7 +756,7 @@ test("pages a store's order events by number, the page in the URL, with the tota
     getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
+      getSiteConnectionsListBusinessEventDeliveriesUrl(':workspaceId', ':connectionId'),
       ({ request }) => {
         const query = new URL(request.url).searchParams
         asked.push([query.get('page'), query.get('pageSize')])
@@ -772,7 +775,7 @@ test("pages a store's order events by number, the page in the URL, with the tota
   expect(asked).toContainEqual(['2', '25'])
 })
 
-test("opens the order events page of the route's search", async () => {
+test("opens the deliveries page of the route's search", async () => {
   const asked: (string | null)[] = []
   worker.use(
     getSiteConnectionsCatalogMockHandler([SHOPIFY_SETUP_PROVIDER]),
@@ -781,7 +784,7 @@ test("opens the order events page of the route's search", async () => {
     getSiteConnectionsGetMockHandler(store),
     getSiteConnectionsListTopicSubscriptionsMockHandler([activeOrderTopic]),
     http.get<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsListStoreOrderEventsUrl(':workspaceId', ':connectionId'),
+      getSiteConnectionsListBusinessEventDeliveriesUrl(':workspaceId', ':connectionId'),
       ({ request }) => {
         asked.push(new URL(request.url).searchParams.get('page'))
         return HttpResponse.json({
@@ -816,7 +819,7 @@ test('a subscription the service no longer offers can only be removed', async ()
     getSiteConnectionsListTopicSubscriptionsMockHandler([
       { ...activeOrderTopic, offered: false, canActivate: false },
     ]),
-    getSiteConnectionsListStoreOrderEventsMockHandler(page([])),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
   )
   const { screen } = await openStore()
   await expect

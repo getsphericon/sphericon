@@ -85,9 +85,9 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	t.Helper()
 	ctx := t.Context()
 	owner, connection, deliver := notifiedDesk(t, env)
-	history := func() *siteapi.SiteConnectionsListStoreOrderEventsOK {
+	history := func() *siteapi.SiteConnectionsListBusinessEventDeliveriesOK {
 		t.Helper()
-		page, err := owner.SiteConnectionsListStoreOrderEvents(ctx, siteapi.SiteConnectionsListStoreOrderEventsParams{
+		page, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, siteapi.SiteConnectionsListBusinessEventDeliveriesParams{
 			WorkspaceID: acme(), ConnectionID: connection,
 		})
 		require.NoError(t, err)
@@ -96,23 +96,23 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 
 	deliver("current")
 	deliver("current")
-	require.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(history()))
+	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomePending}, deliveryOutcomes(history()))
 	for attempt := range 5 {
-		env.TryPerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+		env.TryPerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 		if attempt < 4 {
-			env.RetryJobs(t, jobs.ProcessStoreOrderArgs{})
+			env.RetryJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 		}
 	}
 	failed := history().Items[0]
-	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, failed.Outcome)
+	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeFailed, failed.Outcome)
 	unavailable.Store(false)
 	clock.Set(readAt)
-	retry := siteapi.SiteConnectionsRetryStoreOrderEventParams{WorkspaceID: acme(), OrderEventID: failed.ID}
+	retry := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: acme(), BusinessEventDeliveryID: failed.ID}
 	// test writes: recover the kept delivery after the original live window has passed.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
-	exhaustStoreOrderProcessing(t, env)
+	require.NoError(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry))
+	exhaustDeliveryProcessing(t, env)
 	partial := history().Items[0]
-	require.Equal(t, siteapi.StoreOrderEventOutcomeFailed, partial.Outcome)
+	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeFailed, partial.Outcome)
 	asOf := siteapi.NewOptTimestamp(siteapi.Timestamp(readAt))
 	assert.Equal(t, []siteapi.BusinessOperation{
 		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
@@ -120,10 +120,10 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	}, partial.Operations)
 	unavailable.Store(true)
 	// test writes: the saved results let the worker retry the Track during another provider outage.
-	require.NoError(t, owner.SiteConnectionsRetryStoreOrderEvent(ctx, retry))
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	require.NoError(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry))
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	processed := history().Items[0]
-	require.Equal(t, siteapi.StoreOrderEventOutcomeApplied, processed.Outcome)
+	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeApplied, processed.Outcome)
 	assert.Equal(t, []siteapi.BusinessOperation{
 		{Kind: siteapi.BusinessOperationKindIdentify, Outcome: siteapi.BusinessOperationOutcomeAccepted},
 		{Kind: siteapi.BusinessOperationKindTrack, Outcome: siteapi.BusinessOperationOutcomeAccepted, PropertiesAsOf: asOf},
@@ -148,14 +148,14 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: acme(), ConnectionID: connection})
 	require.NoError(t, err)
 	deliver("missing")
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
-	require.Equal(t, siteapi.StoreOrderEventOutcomePending, history().Items[0].Outcome)
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+	require.Equal(t, siteapi.BusinessEventDeliveryOutcomePending, history().Items[0].Outcome)
 	// test writes: resuming must release the pending notification.
 	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: connection})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	ignored := history().Items[0]
-	require.Equal(t, siteapi.StoreOrderEventOutcomeIgnored, ignored.Outcome)
+	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeIgnored, ignored.Outcome)
 	assert.Equal(t, []siteapi.BusinessOperation{{
 		Kind: siteapi.BusinessOperationKindOther, Outcome: siteapi.BusinessOperationOutcomeIgnored, Reason: siteapi.NewOptString("not_found"),
 	}}, ignored.Operations)
@@ -171,24 +171,24 @@ func TestNotificationReferenceOverTheShareWaits(t *testing.T) {
 	}
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
 	owner, connection, deliver := notifiedDesk(t, env)
-	free := env.OccupyProvider(t, integrationstest.SupportDeskProviderID, jobs.ProcessStoreOrderArgs{})
+	free := env.OccupyProvider(t, integrationstest.SupportDeskProviderID, jobs.ProcessBusinessEventDeliveryArgs{})
 	deliver("current")
 
 	// More tries than a delivery has attempts.
 	for range 8 {
-		env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
-		env.RunScheduledJobs(t, jobs.ProcessStoreOrderArgs{})
+		env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+		env.RunScheduledJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	}
-	outcomes := func() []siteapi.StoreOrderEventOutcome {
-		page, err := owner.SiteConnectionsListStoreOrderEvents(t.Context(), siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: acme(), ConnectionID: connection})
+	outcomes := func() []siteapi.BusinessEventDeliveryOutcome {
+		page, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: connection})
 		require.NoError(t, err)
-		return storeOrderOutcomes(page)
+		return deliveryOutcomes(page)
 	}
 	waiting := outcomes()
-	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, waiting)
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomePending}, waiting)
 
 	free()
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{})
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	applied := outcomes()
-	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeApplied}, applied)
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied}, applied)
 }

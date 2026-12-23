@@ -8585,6 +8585,192 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge": {
+      "post": {
+        "operationId": "SiteConnections_acknowledgeBusinessEventDelivery",
+        "description": "Acknowledge a Conflict, keeping the fact already accepted.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "businessEventDeliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard": {
+      "post": {
+        "operationId": "SiteConnections_discardBusinessEventDelivery",
+        "description": "Drop a failed Business event delivery without applying what is left of it; its event data is deleted. Addressed on its own like a retry.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "businessEventDeliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry": {
+      "post": {
+        "operationId": "SiteConnections_retryBusinessEventDelivery",
+        "description": "Requeue a Business event delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays under the Connection.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "businessEventDeliveryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/captured-messages": {
       "get": {
         "operationId": "SiteCapturedMessages_list",
@@ -9455,6 +9641,102 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries": {
+      "get": {
+        "operationId": "SiteConnections_listBusinessEventDeliveries",
+        "description": "Read a page of Business event deliveries of this Connection, newest first, with the total counted for this Connection (ADR 0342).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BusinessEventDelivery"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/check": {
       "post": {
         "operationId": "SiteConnections_check",
@@ -10060,102 +10342,6 @@
         },
         "tags": ["Site Connections"],
         "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/connections/{connectionId}/order-events": {
-      "get": {
-        "operationId": "SiteConnections_listStoreOrderEvents",
-        "description": "Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342).",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
-          },
-          {
-            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.page"
-          },
-          {
-            "$ref": "#/components/parameters/PageQuery.pageSize"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The request has succeeded.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/StoreOrderEvent"
-                      },
-                      "description": "List of items"
-                    },
-                    "page": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page number (1-based)"
-                    },
-                    "pageSize": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Page size"
-                    },
-                    "totalItems": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of elements"
-                    },
-                    "totalPages": {
-                      "type": "integer",
-                      "format": "int32",
-                      "description": "Total number of pages"
-                    }
-                  },
-                  "description": "Paginated response"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Connections"],
-        "x-required-permissions": ["integrations:manage"]
       }
     },
     "/workspaces/{workspaceId}/connections/{connectionId}/pause": {
@@ -17966,192 +18152,6 @@
         },
         "tags": ["Site On-site forms"],
         "x-required-permissions": []
-      }
-    },
-    "/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge": {
-      "post": {
-        "operationId": "SiteConnections_acknowledgeStoreOrderEvent",
-        "description": "Acknowledge a Conflict, keeping the fact already accepted.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "orderEventId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Connections"],
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/order-events/{orderEventId}/discard": {
-      "post": {
-        "operationId": "SiteConnections_discardStoreOrderEvent",
-        "description": "Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "orderEventId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Connections"],
-        "x-required-permissions": ["integrations:manage"]
-      }
-    },
-    "/workspaces/{workspaceId}/order-events/{orderEventId}/retry": {
-      "post": {
-        "operationId": "SiteConnections_retryStoreOrderEvent",
-        "description": "Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection.",
-        "parameters": [
-          {
-            "name": "workspaceId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          },
-          {
-            "name": "orderEventId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/EntityId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "There is no content to send for this request, but the headers may be useful."
-          },
-          "default": {
-            "description": "An unexpected error response.",
-            "headers": {
-              "Retry-After": {
-                "required": false,
-                "schema": {
-                  "type": "integer",
-                  "format": "int32"
-                }
-              },
-              "RateLimit": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "RateLimit-Policy": {
-                "required": false,
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SiteError"
-                }
-              }
-            }
-          }
-        },
-        "tags": ["Site Connections"],
-        "x-required-permissions": ["integrations:manage"]
       }
     },
     "/workspaces/{workspaceId}/personal-token-scopes": {
@@ -26511,9 +26511,9 @@
         "enum": [
           "connection.configure",
           "connection.setup_failed",
-          "connection.order_event_retry",
-          "connection.order_event_discard",
-          "connection.order_event_acknowledge",
+          "connection.business_event_delivery_retry",
+          "connection.business_event_delivery_discard",
+          "connection.business_event_delivery_acknowledge",
           "connection.authorization_update",
           "membership.update",
           "membership.deactivate",
@@ -30246,6 +30246,44 @@
         "enum": ["draft", "scheduled", "sending", "sent", "failed", "cancelled"],
         "description": "Where a Broadcast is in its sending"
       },
+      "BusinessEventDelivery": {
+        "type": "object",
+        "required": ["id", "kind", "outcome", "receivedAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/BusinessEventDeliveryOutcome"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessOperation"
+            }
+          },
+          "receivedAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          },
+          "acknowledgedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When a Member acknowledged this Conflict; only a conflicting delivery has it."
+          },
+          "acknowledgedBy": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The User id of the Member who acknowledged this Conflict; absent once that User is erased."
+          }
+        },
+        "description": "Safe processing details for a verified Business event delivery."
+      },
+      "BusinessEventDeliveryOutcome": {
+        "type": "string",
+        "enum": ["ignored", "pending", "applied", "conflict", "invalid", "failed", "discarded"],
+        "description": "Outcome of one verified Business event delivery."
+      },
       "BusinessOperation": {
         "type": "object",
         "required": ["kind", "outcome"],
@@ -30760,7 +30798,7 @@
           "providerLimit",
           "standing",
           "needsAttention",
-          "waitingOrderEvents"
+          "waitingDeliveries"
         ],
         "properties": {
           "id": {
@@ -30839,10 +30877,10 @@
             "$ref": "#/components/schemas/ConnectionOAuthMetadata",
             "description": "Present for a Connection tied to an OAuth account."
           },
-          "waitingOrderEvents": {
+          "waitingDeliveries": {
             "type": "integer",
             "format": "int64",
-            "description": "How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused."
+            "description": "How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused."
           }
         }
       },
@@ -48136,7 +48174,7 @@
           "unsubscribes",
           "suppressions",
           "capturedMessages",
-          "unsettledOrderDeliveries",
+          "unsettledDeliveries",
           "standingOptOuts",
           "activeSuppressions",
           "trackingRefusals"
@@ -48175,10 +48213,10 @@
             "format": "int32",
             "description": "Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number"
           },
-          "unsettledOrderDeliveries": {
+          "unsettledDeliveries": {
             "type": "integer",
             "format": "int32",
-            "description": "Store order deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number"
+            "description": "Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number"
           },
           "standingOptOuts": {
             "type": "array",
@@ -57470,8 +57508,8 @@
           "oauthMetadata": {
             "description": "The resource's `oauthMetadata` as read: taken and ignored"
           },
-          "waitingOrderEvents": {
-            "description": "The resource's `waitingOrderEvents` as read: taken and ignored"
+          "waitingDeliveries": {
+            "description": "The resource's `waitingDeliveries` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a Connection from the console. It takes what an update takes, and the\nread's other members are taken and ignored (ADR 0206).",
@@ -60122,44 +60160,6 @@
           "render_failed"
         ],
         "description": "Why a Step is skipped: a send's reasons (SkippedReason's, under the same values), an Enroll step's, a Set field step's and a Notify step's."
-      },
-      "StoreOrderEvent": {
-        "type": "object",
-        "required": ["id", "kind", "outcome", "receivedAt"],
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/EntityId"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "outcome": {
-            "$ref": "#/components/schemas/StoreOrderEventOutcome"
-          },
-          "operations": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BusinessOperation"
-            }
-          },
-          "receivedAt": {
-            "$ref": "#/components/schemas/Timestamp"
-          },
-          "acknowledgedAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When a Member acknowledged this Conflict; only a conflicting delivery has it."
-          },
-          "acknowledgedBy": {
-            "$ref": "#/components/schemas/EntityId",
-            "description": "The User id of the Member who acknowledged this Conflict; absent once that User is erased."
-          }
-        },
-        "description": "Safe processing details for a verified Business event delivery."
-      },
-      "StoreOrderEventOutcome": {
-        "type": "string",
-        "enum": ["ignored", "pending", "applied", "conflict", "invalid", "failed", "discarded"],
-        "description": "Outcome of one verified store order delivery."
       },
       "StreamImport": {
         "type": "object",

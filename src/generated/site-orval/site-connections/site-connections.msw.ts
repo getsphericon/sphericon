@@ -19,6 +19,7 @@ import type {
 } from 'msw';
 
 import {
+  BusinessEventDeliveryOutcome,
   BusinessOperationKind,
   BusinessOperationOutcome,
   ConnectionCheckIssue,
@@ -42,7 +43,6 @@ import {
   ProviderSetupKind,
   ProviderSetupStep,
   SenderWarningCode,
-  StoreOrderEventOutcome,
   StreamImportState,
   SyncRunAction,
   SyncRunErrorCode,
@@ -65,7 +65,7 @@ import type {
   SiteCompleteConnectionOAuthInput,
   SiteConnectionDependencies,
   SiteConnectionOAuthRedirect,
-  SiteConnectionsListStoreOrderEvents200,
+  SiteConnectionsListBusinessEventDeliveries200,
   SiteCreateConnectionInput,
   SiteProviderCatalogEntry,
   SiteReception,
@@ -87,9 +87,11 @@ export const getSiteConnectionsListResponseMock = (overrideResponse?: Connection
 
 export const getSiteConnectionsCreateResponseMock = (overrideResponse: Partial<Extract<ConnectionResource, object>> = {}): ConnectionResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), settingsFault: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionSettingsFault)),null,]), settingsStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, needsAttention: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteConnectionsGetResponseMock = (overrideResponse: Partial<Extract<ConnectionDetails, object>> = {}): ConnectionDetails => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), settingsFault: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionSettingsFault)),null,]), settingsStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, needsAttention: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {oauthMetadata: {account: faker.string.alpha({length: {min: 10, max: 20}}), hasAuthorization: faker.datatype.boolean(), grantedScopes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))}} : {}), waitingOrderEvents: faker.number.int(), ...overrideResponse})
+export const getSiteConnectionsGetResponseMock = (overrideResponse: Partial<Extract<ConnectionDetails, object>> = {}): ConnectionDetails => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), settingsFault: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionSettingsFault)),null,]), settingsStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, needsAttention: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {oauthMetadata: {account: faker.string.alpha({length: {min: 10, max: 20}}), hasAuthorization: faker.datatype.boolean(), grantedScopes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}})))}} : {}), waitingDeliveries: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsUpdateResponseMock = (overrideResponse: Partial<Extract<ConnectionResource, object>> = {}): ConnectionResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), settingsFault: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionSettingsFault)),null,]), settingsStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, needsAttention: faker.datatype.boolean(), ...overrideResponse})
+
+export const getSiteConnectionsListBusinessEventDeliveriesResponseMock = (overrideResponse: Partial<Extract<SiteConnectionsListBusinessEventDeliveries200, object>> = {}): SiteConnectionsListBusinessEventDeliveries200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(BusinessEventDeliveryOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsCheckResponseMock = (overrideResponse: Partial<Extract<ConnectionCheck, object>> = {}): ConnectionCheck => ({access: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {}), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({permission: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState))})), features: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({capability: faker.helpers.arrayElement(Object.values(ProviderCapability)), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {}), ...(faker.datatype.boolean() ? {hookState: faker.helpers.arrayElement(Object.values(ConnectionHookState))} : {})})), ...(faker.datatype.boolean() ? {importStreams: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {})}))} : {}), ...(faker.datatype.boolean() ? {subscriptionTopics: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), availability: faker.helpers.arrayElement(Object.values(ConnectionCheckState)), ...(faker.datatype.boolean() ? {issue: faker.helpers.arrayElement(Object.values(ConnectionCheckIssue))} : {})}))} : {}), warnings: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.arrayElement(Object.values(SenderWarningCode)), property: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {accountBalance: {amount: faker.number.float({fractionDigits: 2}), currency: faker.string.alpha({length: {min: 10, max: 20}})}} : {}), ...overrideResponse})
 
@@ -118,8 +120,6 @@ export const getSiteStreamImportsStartResponseMock = (overrideResponse: Partial<
       }, mode: faker.helpers.arrayElement(Object.values(CustomerImportMode)), fields: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), progress: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...overrideResponse})
 
 export const getSiteStreamImportsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteStreamImportsListSyncRuns200, object>> = {}): SiteStreamImportsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.helpers.arrayElement(Object.values(SyncRunKind)), runState: faker.helpers.arrayElement(Object.values(SyncRunState)), startedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {finishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), counts: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...(faker.datatype.boolean() ? {error: {code: faker.helpers.arrayElement(Object.values(SyncRunErrorCode)), action: faker.helpers.arrayElement(Object.values(SyncRunAction))}} : {}), ...(faker.datatype.boolean() ? {lastSkipped: {id: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.helpers.arrayElement(Object.values(SyncRunSkipReason))}} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
-
-export const getSiteConnectionsListStoreOrderEventsResponseMock = (overrideResponse: Partial<Extract<SiteConnectionsListStoreOrderEvents200, object>> = {}): SiteConnectionsListStoreOrderEvents200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(StoreOrderEventOutcome)), ...(faker.datatype.boolean() ? {operations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(BusinessOperationKind)), outcome: faker.helpers.arrayElement(Object.values(BusinessOperationOutcome)), ...(faker.datatype.boolean() ? {reason: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {propertiesAsOf: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})}))} : {}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {acknowledgedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...(faker.datatype.boolean() ? {acknowledgedBy: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteConnectionsPauseResponseMock = (overrideResponse: Partial<Extract<ConnectionResource, object>> = {}): ConnectionResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), settingsVersion: faker.number.int(), paused: faker.datatype.boolean(), managed: faker.datatype.boolean(), canChangeAuthorization: faker.datatype.boolean(), canSetPause: faker.datatype.boolean(), canDelete: faker.datatype.boolean(), maxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), maxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), providerLimit: {perSecond: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, perDay: {limit: faker.helpers.arrayElement([faker.number.int(),null,]), source: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderLimitSource)),null,])}, sentLast24h: faker.number.int(), warnings: faker.helpers.arrayElements(Object.values(ProviderLimitWarning))}, standing: {reportedMaxPerSecond: faker.helpers.arrayElement([faker.number.int(),null,]), reportedMaxPerDay: faker.helpers.arrayElement([faker.number.int(),null,]), enforcement: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ProviderEnforcement)),null,]), sandbox: faker.datatype.boolean(), quotaCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), quotaUnavailableSince: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), refusedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), settingsFault: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(ConnectionSettingsFault)),null,]), settingsStoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), hold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), warnings: faker.helpers.arrayElements(Object.values(ConnectionStandingWarning))}, needsAttention: faker.datatype.boolean(), ...overrideResponse})
 
@@ -153,6 +153,36 @@ export const getSiteConnectionsCatalogResponseMock = (overrideResponse?: SitePro
 
 export const getSiteConnectionsLogoResponseMock = (): Blob => ((() => new Blob())())
 
+
+export const getSiteConnectionsAcknowledgeBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/acknowledge', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getSiteConnectionsDiscardBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/discard', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getSiteConnectionsRetryBusinessEventDeliveryMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; businessEventDeliveryId: string }>('*/site/workspaces/:workspaceId/business-event-deliveries/:businessEventDeliveryId/retry', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; businessEventDeliveryId: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
 
 export const getSiteConnectionsPreviewAccountOptionsMockHandler = (overrideResponse?: ConnectionOptionsPage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewAccountOptionsInput>>[0]) => Promise<ConnectionOptionsPage> | ConnectionOptionsPage), options?: RequestHandlerOptions) => {
   return http.post<{ workspaceId: string }, PreviewAccountOptionsInput>('*/site/workspaces/:workspaceId/connection-previews/account-options', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, PreviewAccountOptionsInput>>[0]) => {
@@ -242,6 +272,18 @@ export const getSiteConnectionsDeleteAuthorizationMockHandler = (overrideRespons
 
     return new HttpResponse(null,
       { status: 204
+      })
+  }, options)
+}
+
+export const getSiteConnectionsListBusinessEventDeliveriesMockHandler = (overrideResponse?: SiteConnectionsListBusinessEventDeliveries200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionsListBusinessEventDeliveries200> | SiteConnectionsListBusinessEventDeliveries200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/business-event-deliveries', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteConnectionsListBusinessEventDeliveriesResponseMock(),
+      { status: 200
       })
   }, options)
 }
@@ -349,18 +391,6 @@ export const getSiteStreamImportsListSyncRunsMockHandler = (overrideResponse?: S
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSiteStreamImportsListSyncRunsResponseMock(),
-      { status: 200
-      })
-  }, options)
-}
-
-export const getSiteConnectionsListStoreOrderEventsMockHandler = (overrideResponse?: SiteConnectionsListStoreOrderEvents200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteConnectionsListStoreOrderEvents200> | SiteConnectionsListStoreOrderEvents200), options?: RequestHandlerOptions) => {
-  return http.get<{ workspaceId: string; connectionId: string }>('*/site/workspaces/:workspaceId/connections/:connectionId/order-events', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
-
-
-    return HttpResponse.json(overrideResponse !== undefined
-    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
-    : getSiteConnectionsListStoreOrderEventsResponseMock(),
       { status: 200
       })
   }, options)
@@ -474,36 +504,6 @@ export const getSiteConnectionsCreateOAuthAttemptMockHandler = (overrideResponse
   }, options)
 }
 
-export const getSiteConnectionsAcknowledgeStoreOrderEventMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; orderEventId: string }>('*/site/workspaces/:workspaceId/order-events/:orderEventId/acknowledge', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => {
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-
-    return new HttpResponse(null,
-      { status: 204
-      })
-  }, options)
-}
-
-export const getSiteConnectionsDiscardStoreOrderEventMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; orderEventId: string }>('*/site/workspaces/:workspaceId/order-events/:orderEventId/discard', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => {
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-
-    return new HttpResponse(null,
-      { status: 204
-      })
-  }, options)
-}
-
-export const getSiteConnectionsRetryStoreOrderEventMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; orderEventId: string }>('*/site/workspaces/:workspaceId/order-events/:orderEventId/retry', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; orderEventId: string }>>[0]) => {
-  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
-
-    return new HttpResponse(null,
-      { status: 204
-      })
-  }, options)
-}
-
 export const getSiteConnectionsCatalogMockHandler = (overrideResponse?: SiteProviderCatalogEntry[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteProviderCatalogEntry[]> | SiteProviderCatalogEntry[]), options?: RequestHandlerOptions) => {
   return http.get<{ workspaceId: string }>('*/site/workspaces/:workspaceId/provider-catalog', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
 
@@ -529,6 +529,9 @@ export const getSiteConnectionsLogoMockHandler = (overrideResponse?: Blob | ((in
   }, options)
 }
 export const getSiteConnectionsMock = () => [
+  getSiteConnectionsAcknowledgeBusinessEventDeliveryMockHandler(),
+  getSiteConnectionsDiscardBusinessEventDeliveryMockHandler(),
+  getSiteConnectionsRetryBusinessEventDeliveryMockHandler(),
   getSiteConnectionsPreviewAccountOptionsMockHandler(),
   getSiteConnectionsPreviewSenderOptionsMockHandler(),
   getSiteConnectionsListMockHandler(),
@@ -537,6 +540,7 @@ export const getSiteConnectionsMock = () => [
   getSiteConnectionsUpdateMockHandler(),
   getSiteConnectionsDeleteMockHandler(),
   getSiteConnectionsDeleteAuthorizationMockHandler(),
+  getSiteConnectionsListBusinessEventDeliveriesMockHandler(),
   getSiteConnectionsCheckMockHandler(),
   getSiteConnectionsDependenciesMockHandler(),
   getSiteStreamImportsGetMockHandler(),
@@ -546,7 +550,6 @@ export const getSiteConnectionsMock = () => [
   getSiteStreamImportsResumeMockHandler(),
   getSiteStreamImportsStartMockHandler(),
   getSiteStreamImportsListSyncRunsMockHandler(),
-  getSiteConnectionsListStoreOrderEventsMockHandler(),
   getSiteConnectionsPauseMockHandler(),
   getSiteConnectionsGetReceptionMockHandler(),
   getSiteConnectionsPutReceptionMockHandler(),
@@ -556,9 +559,6 @@ export const getSiteConnectionsMock = () => [
   getSiteConnectionsPutTopicSubscriptionMockHandler(),
   getSiteConnectionsCreateOAuthAttemptCompletionMockHandler(),
   getSiteConnectionsCreateOAuthAttemptMockHandler(),
-  getSiteConnectionsAcknowledgeStoreOrderEventMockHandler(),
-  getSiteConnectionsDiscardStoreOrderEventMockHandler(),
-  getSiteConnectionsRetryStoreOrderEventMockHandler(),
   getSiteConnectionsCatalogMockHandler(),
   getSiteConnectionsLogoMockHandler()
 ]

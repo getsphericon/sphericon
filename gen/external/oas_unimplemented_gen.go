@@ -189,6 +189,35 @@ func (UnimplementedHandler) BroadcastsList(ctx context.Context, params Broadcast
 	return r, ht.ErrNotImplemented
 }
 
+// BusinessEventDeliveriesGet implements BusinessEventDeliveries_get operation.
+//
+// Read one Business event delivery with its operations in the order received.
+//
+// GET /business-event-deliveries/{businessEventDeliveryId}
+func (UnimplementedHandler) BusinessEventDeliveriesGet(ctx context.Context, params BusinessEventDeliveriesGetParams) (r *BusinessEventDeliveryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BusinessEventDeliveriesList implements BusinessEventDeliveries_list operation.
+//
+// List a Connection's Business event deliveries, newest first, a page at a time, with the exact totals
+// of this Connection's deliveries (ADR 0342).
+//
+// GET /connections/{connectionId}/business-event-deliveries
+func (UnimplementedHandler) BusinessEventDeliveriesList(ctx context.Context, params BusinessEventDeliveriesListParams) (r *BusinessEventDeliveryPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// BusinessEventDeliveriesRetry implements BusinessEventDeliveries_retry operation.
+//
+// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands.
+// A delivery that is not failed is refused with 409.
+//
+// POST /business-event-deliveries/{businessEventDeliveryId}/retry
+func (UnimplementedHandler) BusinessEventDeliveriesRetry(ctx context.Context, params BusinessEventDeliveriesRetryParams) (r *BusinessEventDeliveryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CapturedMessagesDelete implements CapturedMessages_delete operation.
 //
 // Delete one Captured message.
@@ -1462,35 +1491,6 @@ func (UnimplementedHandler) SendingDomainsVerify(ctx context.Context, params Sen
 //
 // GET /automations/{automationId}/skipped-entries
 func (UnimplementedHandler) SkippedEntriesList(ctx context.Context, params SkippedEntriesListParams) (r *SkippedEntryPage, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StoreOrderDeliveriesGet implements StoreOrderDeliveries_get operation.
-//
-// Read one Store order delivery with its operations in the order received.
-//
-// GET /store-order-deliveries/{storeOrderDeliveryId}
-func (UnimplementedHandler) StoreOrderDeliveriesGet(ctx context.Context, params StoreOrderDeliveriesGetParams) (r *StoreOrderDeliveryResource, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StoreOrderDeliveriesList implements StoreOrderDeliveries_list operation.
-//
-// List a Connection's Store order deliveries, newest first, a page at a time, with the exact totals of
-// this Connection's deliveries (ADR 0342).
-//
-// GET /connections/{connectionId}/store-order-deliveries
-func (UnimplementedHandler) StoreOrderDeliveriesList(ctx context.Context, params StoreOrderDeliveriesListParams) (r *StoreOrderDeliveryPage, _ error) {
-	return r, ht.ErrNotImplemented
-}
-
-// StoreOrderDeliveriesRetry implements StoreOrderDeliveries_retry operation.
-//
-// Requeue a Store order delivery that exhausted its processing retries, and answer it as it stands. A
-// delivery that is not failed is refused with 409.
-//
-// POST /store-order-deliveries/{storeOrderDeliveryId}/retry
-func (UnimplementedHandler) StoreOrderDeliveriesRetry(ctx context.Context, params StoreOrderDeliveriesRetryParams) (r *StoreOrderDeliveryResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

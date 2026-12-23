@@ -31,8 +31,8 @@ model ConnectionDetails {
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
 
-  /** How many store order deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
-  waitingOrderEvents: int64;
+  /** How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
+  waitingDeliveries: int64;
 }
 
 /** The first business rule preventing a Connection from being deleted. */
@@ -504,44 +504,44 @@ namespace SiteStreamImports {
 }
 
 namespace SiteConnections {
-  /** Read a page of verified order deliveries for this Connection, newest first, with the total counted for this Connection (ADR 0342). */
-  @segment("order-events")
+  /** Read a page of Business event deliveries of this Connection, newest first, with the total counted for this Connection (ADR 0342). */
+  @segment("business-event-deliveries")
   @get
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
-  op listStoreOrderEvents(
+  op listBusinessEventDeliveries(
     ...ResourceParameters<ConnectionResource>,
     ...PageQuery,
-  ): Page<StoreOrderEvent> | SiteErrorResponse;
+  ): Page<BusinessEventDelivery> | SiteErrorResponse;
 
-  /** Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
-  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
-  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/retry")
+  /** Requeue a Business event delivery that exhausted its processing retries; a delivery that is not failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays under the Connection. */
+  // A delivery is addressed by `{businessEventDeliveryId}` and has no resource model on this surface.
+  @route("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op retryStoreOrderEvent(
+  op retryBusinessEventDelivery(
     @path workspaceId: EntityId,
-    @path orderEventId: EntityId,
+    @path businessEventDeliveryId: EntityId,
   ): NoContentResponse | SiteErrorResponse;
 
-  /** Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its own like a retry. */
-  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
-  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/discard")
+  /** Drop a failed Business event delivery without applying what is left of it; its event data is deleted. Addressed on its own like a retry. */
+  // A delivery is addressed by `{businessEventDeliveryId}` and has no resource model on this surface.
+  @route("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op discardStoreOrderEvent(
+  op discardBusinessEventDelivery(
     @path workspaceId: EntityId,
-    @path orderEventId: EntityId,
+    @path businessEventDeliveryId: EntityId,
   ): NoContentResponse | SiteErrorResponse;
 
   /** Acknowledge a Conflict, keeping the fact already accepted. */
-  // An order delivery is addressed by `{orderEventId}` and has no resource model on this surface.
-  @route("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge")
+  // A delivery is addressed by `{businessEventDeliveryId}` and has no resource model on this surface.
+  @route("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge")
   @post
   @requiresPermissions(#[Permission.integrationsManage])
-  op acknowledgeStoreOrderEvent(
+  op acknowledgeBusinessEventDelivery(
     @path workspaceId: EntityId,
-    @path orderEventId: EntityId,
+    @path businessEventDeliveryId: EntityId,
   ): NoContentResponse | SiteErrorResponse;
 }
 

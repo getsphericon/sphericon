@@ -15,11 +15,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent/storeorderevent"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // A delivery that arrives keeps the digest of each name it gives a person beside its operations while it
@@ -56,8 +56,8 @@ func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
 	posted := env.Serve(req)
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	kept, err := env.DB.Scoped(fixtures.AcmeID).StoreOrderEvent().Query().
-		Where(storeorderevent.ConnectionID(fixtures.ConnectionAcmeSubscribedShopifyID)).Only(t.Context())
+	kept, err := env.DB.Scoped(fixtures.AcmeID).BusinessEventDelivery().Query().
+		Where(businesseventdelivery.ConnectionID(fixtures.ConnectionAcmeSubscribedShopifyID)).Only(t.Context())
 	require.NoError(t, err)
 	// The digests in Acme (Workspace 1) of buyer@example.com, as deliveryperson's tests pin it, buyer-7 and +14155550107.
 	want := []string{
@@ -65,6 +65,6 @@ func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
 		"8df38a75a5f15e4e8393acf705181024911edd89c898f0354919630eb9b80a59",
 		"44c6c44f0b21dd8d69f6346ca6a1238de2fda070547079ec3e43d5dc22d8990b",
 	}
-	assert.Equal(t, storeorderprocessing.Pending, kept.ProcessingState)
-	assert.Equal(t, want, kept.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Pending, kept.ProcessingState)
+	assert.Equal(t, want, kept.PersonDigests)
 }

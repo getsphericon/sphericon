@@ -10852,13 +10852,13 @@ func decodeSiteConfirmationRequestsCreateParams(args [2]string, argsEscaped bool
 	return params, nil
 }
 
-// SiteConnectionsAcknowledgeStoreOrderEventParams is parameters of SiteConnections_acknowledgeStoreOrderEvent operation.
-type SiteConnectionsAcknowledgeStoreOrderEventParams struct {
-	WorkspaceID  EntityID
-	OrderEventID EntityID
+// SiteConnectionsAcknowledgeBusinessEventDeliveryParams is parameters of SiteConnections_acknowledgeBusinessEventDelivery operation.
+type SiteConnectionsAcknowledgeBusinessEventDeliveryParams struct {
+	WorkspaceID             EntityID
+	BusinessEventDeliveryID EntityID
 }
 
-func unpackSiteConnectionsAcknowledgeStoreOrderEventParams(packed middleware.Parameters) (params SiteConnectionsAcknowledgeStoreOrderEventParams) {
+func unpackSiteConnectionsAcknowledgeBusinessEventDeliveryParams(packed middleware.Parameters) (params SiteConnectionsAcknowledgeBusinessEventDeliveryParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -10868,15 +10868,15 @@ func unpackSiteConnectionsAcknowledgeStoreOrderEventParams(packed middleware.Par
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 		}
-		params.OrderEventID = packed[key].(EntityID)
+		params.BusinessEventDeliveryID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsAcknowledgeStoreOrderEventParams, _ error) {
+func decodeSiteConnectionsAcknowledgeBusinessEventDeliveryParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsAcknowledgeBusinessEventDeliveryParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -10937,7 +10937,7 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args [2]string, argsE
 			Err:  err,
 		}
 	}
-	// Decode path: orderEventId.
+	// Decode path: businessEventDeliveryId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -10949,14 +10949,14 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args [2]string, argsE
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "orderEventId",
+				Param:   "businessEventDeliveryId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotOrderEventIDVal string
+				var paramsDotBusinessEventDeliveryIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -10968,18 +10968,18 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args [2]string, argsE
 						return err
 					}
 
-					paramsDotOrderEventIDVal = c
+					paramsDotBusinessEventDeliveryIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OrderEventID = EntityID(paramsDotOrderEventIDVal)
+				params.BusinessEventDeliveryID = EntityID(paramsDotBusinessEventDeliveryIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OrderEventID.Validate(); err != nil {
+				if err := params.BusinessEventDeliveryID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -10992,7 +10992,7 @@ func decodeSiteConnectionsAcknowledgeStoreOrderEventParams(args [2]string, argsE
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 			Err:  err,
 		}
@@ -11922,13 +11922,13 @@ func decodeSiteConnectionsDependenciesParams(args [2]string, argsEscaped bool, r
 	return params, nil
 }
 
-// SiteConnectionsDiscardStoreOrderEventParams is parameters of SiteConnections_discardStoreOrderEvent operation.
-type SiteConnectionsDiscardStoreOrderEventParams struct {
-	WorkspaceID  EntityID
-	OrderEventID EntityID
+// SiteConnectionsDiscardBusinessEventDeliveryParams is parameters of SiteConnections_discardBusinessEventDelivery operation.
+type SiteConnectionsDiscardBusinessEventDeliveryParams struct {
+	WorkspaceID             EntityID
+	BusinessEventDeliveryID EntityID
 }
 
-func unpackSiteConnectionsDiscardStoreOrderEventParams(packed middleware.Parameters) (params SiteConnectionsDiscardStoreOrderEventParams) {
+func unpackSiteConnectionsDiscardBusinessEventDeliveryParams(packed middleware.Parameters) (params SiteConnectionsDiscardBusinessEventDeliveryParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -11938,15 +11938,15 @@ func unpackSiteConnectionsDiscardStoreOrderEventParams(packed middleware.Paramet
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 		}
-		params.OrderEventID = packed[key].(EntityID)
+		params.BusinessEventDeliveryID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeSiteConnectionsDiscardStoreOrderEventParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsDiscardStoreOrderEventParams, _ error) {
+func decodeSiteConnectionsDiscardBusinessEventDeliveryParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsDiscardBusinessEventDeliveryParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -12007,7 +12007,7 @@ func decodeSiteConnectionsDiscardStoreOrderEventParams(args [2]string, argsEscap
 			Err:  err,
 		}
 	}
-	// Decode path: orderEventId.
+	// Decode path: businessEventDeliveryId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -12019,14 +12019,14 @@ func decodeSiteConnectionsDiscardStoreOrderEventParams(args [2]string, argsEscap
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "orderEventId",
+				Param:   "businessEventDeliveryId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotOrderEventIDVal string
+				var paramsDotBusinessEventDeliveryIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -12038,18 +12038,18 @@ func decodeSiteConnectionsDiscardStoreOrderEventParams(args [2]string, argsEscap
 						return err
 					}
 
-					paramsDotOrderEventIDVal = c
+					paramsDotBusinessEventDeliveryIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OrderEventID = EntityID(paramsDotOrderEventIDVal)
+				params.BusinessEventDeliveryID = EntityID(paramsDotBusinessEventDeliveryIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OrderEventID.Validate(); err != nil {
+				if err := params.BusinessEventDeliveryID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -12062,7 +12062,7 @@ func decodeSiteConnectionsDiscardStoreOrderEventParams(args [2]string, argsEscap
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 			Err:  err,
 		}
@@ -12452,8 +12452,8 @@ func decodeSiteConnectionsListParams(args [1]string, argsEscaped bool, r *http.R
 	return params, nil
 }
 
-// SiteConnectionsListStoreOrderEventsParams is parameters of SiteConnections_listStoreOrderEvents operation.
-type SiteConnectionsListStoreOrderEventsParams struct {
+// SiteConnectionsListBusinessEventDeliveriesParams is parameters of SiteConnections_listBusinessEventDeliveries operation.
+type SiteConnectionsListBusinessEventDeliveriesParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID  EntityID
@@ -12464,7 +12464,7 @@ type SiteConnectionsListStoreOrderEventsParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 }
 
-func unpackSiteConnectionsListStoreOrderEventsParams(packed middleware.Parameters) (params SiteConnectionsListStoreOrderEventsParams) {
+func unpackSiteConnectionsListBusinessEventDeliveriesParams(packed middleware.Parameters) (params SiteConnectionsListBusinessEventDeliveriesParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -12500,7 +12500,7 @@ func unpackSiteConnectionsListStoreOrderEventsParams(packed middleware.Parameter
 	return params
 }
 
-func decodeSiteConnectionsListStoreOrderEventsParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsListStoreOrderEventsParams, _ error) {
+func decodeSiteConnectionsListBusinessEventDeliveriesParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsListBusinessEventDeliveriesParams, _ error) {
 	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
@@ -13913,13 +13913,13 @@ func decodeSiteConnectionsResumeParams(args [2]string, argsEscaped bool, r *http
 	return params, nil
 }
 
-// SiteConnectionsRetryStoreOrderEventParams is parameters of SiteConnections_retryStoreOrderEvent operation.
-type SiteConnectionsRetryStoreOrderEventParams struct {
-	WorkspaceID  EntityID
-	OrderEventID EntityID
+// SiteConnectionsRetryBusinessEventDeliveryParams is parameters of SiteConnections_retryBusinessEventDelivery operation.
+type SiteConnectionsRetryBusinessEventDeliveryParams struct {
+	WorkspaceID             EntityID
+	BusinessEventDeliveryID EntityID
 }
 
-func unpackSiteConnectionsRetryStoreOrderEventParams(packed middleware.Parameters) (params SiteConnectionsRetryStoreOrderEventParams) {
+func unpackSiteConnectionsRetryBusinessEventDeliveryParams(packed middleware.Parameters) (params SiteConnectionsRetryBusinessEventDeliveryParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -13929,15 +13929,15 @@ func unpackSiteConnectionsRetryStoreOrderEventParams(packed middleware.Parameter
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 		}
-		params.OrderEventID = packed[key].(EntityID)
+		params.BusinessEventDeliveryID = packed[key].(EntityID)
 	}
 	return params
 }
 
-func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsRetryStoreOrderEventParams, _ error) {
+func decodeSiteConnectionsRetryBusinessEventDeliveryParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteConnectionsRetryBusinessEventDeliveryParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -13998,7 +13998,7 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 			Err:  err,
 		}
 	}
-	// Decode path: orderEventId.
+	// Decode path: businessEventDeliveryId.
 	if err := func() error {
 		param := args[1]
 		if argsEscaped {
@@ -14010,14 +14010,14 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 		}
 		if len(param) > 0 {
 			d := uri.NewPathDecoder(uri.PathDecoderConfig{
-				Param:   "orderEventId",
+				Param:   "businessEventDeliveryId",
 				Value:   param,
 				Style:   uri.PathStyleSimple,
 				Explode: false,
 			})
 
 			if err := func() error {
-				var paramsDotOrderEventIDVal string
+				var paramsDotBusinessEventDeliveryIDVal string
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -14029,18 +14029,18 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 						return err
 					}
 
-					paramsDotOrderEventIDVal = c
+					paramsDotBusinessEventDeliveryIDVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.OrderEventID = EntityID(paramsDotOrderEventIDVal)
+				params.BusinessEventDeliveryID = EntityID(paramsDotBusinessEventDeliveryIDVal)
 				return nil
 			}(); err != nil {
 				return err
 			}
 			if err := func() error {
-				if err := params.OrderEventID.Validate(); err != nil {
+				if err := params.BusinessEventDeliveryID.Validate(); err != nil {
 					return err
 				}
 				return nil
@@ -14053,7 +14053,7 @@ func decodeSiteConnectionsRetryStoreOrderEventParams(args [2]string, argsEscaped
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "orderEventId",
+			Name: "businessEventDeliveryId",
 			In:   "path",
 			Err:  err,
 		}

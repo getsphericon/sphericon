@@ -207,9 +207,9 @@ func ConnectionsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/connections").Link(workspaceId)
 }
 
-// ConnectionsListStoreOrderEvents is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/order-events (SiteConnections_listStoreOrderEvents).
-func ConnectionsListStoreOrderEvents(workspaceId, connectionId string) applink.Link {
-	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/order-events").Link(workspaceId, connectionId)
+// ConnectionsListBusinessEventDeliveries is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries (SiteConnections_listBusinessEventDeliveries).
+func ConnectionsListBusinessEventDeliveries(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries").Link(workspaceId, connectionId)
 }
 
 // ConnectionsListTopicSubscriptions is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions (SiteConnections_listTopicSubscriptions).

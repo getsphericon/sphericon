@@ -685,12 +685,12 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams, options ...RequestOption) (*ConfirmationRequestResult, error)
-	// SiteConnectionsAcknowledgeStoreOrderEvent invokes SiteConnections_acknowledgeStoreOrderEvent operation.
+	// SiteConnectionsAcknowledgeBusinessEventDelivery invokes SiteConnections_acknowledgeBusinessEventDelivery operation.
 	//
 	// Acknowledge a Conflict, keeping the fact already accepted.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
-	SiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams, options ...RequestOption) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge
+	SiteConnectionsAcknowledgeBusinessEventDelivery(ctx context.Context, params SiteConnectionsAcknowledgeBusinessEventDeliveryParams, options ...RequestOption) error
 	// SiteConnectionsCatalog invokes SiteConnections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance.
@@ -743,13 +743,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams, options ...RequestOption) (*SiteConnectionDependencies, error)
-	// SiteConnectionsDiscardStoreOrderEvent invokes SiteConnections_discardStoreOrderEvent operation.
+	// SiteConnectionsDiscardBusinessEventDelivery invokes SiteConnections_discardBusinessEventDelivery operation.
 	//
-	// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
-	// own like a retry.
+	// Drop a failed Business event delivery without applying what is left of it; its event data is
+	// deleted. Addressed on its own like a retry.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
-	SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams, options ...RequestOption) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard
+	SiteConnectionsDiscardBusinessEventDelivery(ctx context.Context, params SiteConnectionsDiscardBusinessEventDeliveryParams, options ...RequestOption) error
 	// SiteConnectionsGet invokes SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
@@ -766,13 +766,13 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams, options ...RequestOption) ([]ConnectionResource, error)
-	// SiteConnectionsListStoreOrderEvents invokes SiteConnections_listStoreOrderEvents operation.
+	// SiteConnectionsListBusinessEventDeliveries invokes SiteConnections_listBusinessEventDeliveries operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+	// Read a page of Business event deliveries of this Connection, newest first, with the total counted
 	// for this Connection (ADR 0342).
 	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*SiteConnectionsListStoreOrderEventsOK, error)
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
+	SiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams, options ...RequestOption) (*SiteConnectionsListBusinessEventDeliveriesOK, error)
 	// SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -819,14 +819,14 @@ type Invoker interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/resume
 	SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error)
-	// SiteConnectionsRetryStoreOrderEvent invokes SiteConnections_retryStoreOrderEvent operation.
+	// SiteConnectionsRetryBusinessEventDelivery invokes SiteConnections_retryBusinessEventDelivery operation.
 	//
-	// Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed
-	// is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays
+	// Requeue a Business event delivery that exhausted its processing retries; a delivery that is not
+	// failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays
 	// under the Connection.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
-	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams, options ...RequestOption) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry
+	SiteConnectionsRetryBusinessEventDelivery(ctx context.Context, params SiteConnectionsRetryBusinessEventDeliveryParams, options ...RequestOption) error
 	// SiteConnectionsSenderOptions invokes SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -15835,21 +15835,21 @@ func (c *Client) sendSiteConfirmationRequestsCreate(ctx context.Context, params 
 	return result, nil
 }
 
-// SiteConnectionsAcknowledgeStoreOrderEvent invokes SiteConnections_acknowledgeStoreOrderEvent operation.
+// SiteConnectionsAcknowledgeBusinessEventDelivery invokes SiteConnections_acknowledgeBusinessEventDelivery operation.
 //
 // Acknowledge a Conflict, keeping the fact already accepted.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
-func (c *Client) SiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams, options ...RequestOption) error {
-	_, err := c.sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx, params, options...)
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge
+func (c *Client) SiteConnectionsAcknowledgeBusinessEventDelivery(ctx context.Context, params SiteConnectionsAcknowledgeBusinessEventDeliveryParams, options ...RequestOption) error {
+	_, err := c.sendSiteConnectionsAcknowledgeBusinessEventDelivery(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams, requestOptions ...RequestOption) (res *SiteConnectionsAcknowledgeStoreOrderEventNoContent, err error) {
+func (c *Client) sendSiteConnectionsAcknowledgeBusinessEventDelivery(ctx context.Context, params SiteConnectionsAcknowledgeBusinessEventDeliveryParams, requestOptions ...RequestOption) (res *SiteConnectionsAcknowledgeBusinessEventDeliveryNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_acknowledgeStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_acknowledgeBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -15865,7 +15865,7 @@ func (c *Client) sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Conte
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsAcknowledgeStoreOrderEventOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsAcknowledgeBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -15915,16 +15915,16 @@ func (c *Client) sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Conte
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/order-events/"
+	pathParts[2] = "/business-event-deliveries/"
 	{
-		// Encode "orderEventId" parameter.
+		// Encode "businessEventDeliveryId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "orderEventId",
+			Param:   "businessEventDeliveryId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.OrderEventID); true {
+			if unwrapped := string(params.BusinessEventDeliveryID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -15951,7 +15951,7 @@ func (c *Client) sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Conte
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsAcknowledgeStoreOrderEventOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsAcknowledgeBusinessEventDeliveryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -16010,7 +16010,7 @@ func (c *Client) sendSiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Conte
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsAcknowledgeStoreOrderEventResponse(resp)
+	result, err := decodeSiteConnectionsAcknowledgeBusinessEventDeliveryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -17406,22 +17406,22 @@ func (c *Client) sendSiteConnectionsDependencies(ctx context.Context, params Sit
 	return result, nil
 }
 
-// SiteConnectionsDiscardStoreOrderEvent invokes SiteConnections_discardStoreOrderEvent operation.
+// SiteConnectionsDiscardBusinessEventDelivery invokes SiteConnections_discardBusinessEventDelivery operation.
 //
-// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
-// own like a retry.
+// Drop a failed Business event delivery without applying what is left of it; its event data is
+// deleted. Addressed on its own like a retry.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
-func (c *Client) SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams, options ...RequestOption) error {
-	_, err := c.sendSiteConnectionsDiscardStoreOrderEvent(ctx, params, options...)
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard
+func (c *Client) SiteConnectionsDiscardBusinessEventDelivery(ctx context.Context, params SiteConnectionsDiscardBusinessEventDeliveryParams, options ...RequestOption) error {
+	_, err := c.sendSiteConnectionsDiscardBusinessEventDelivery(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendSiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams, requestOptions ...RequestOption) (res *SiteConnectionsDiscardStoreOrderEventNoContent, err error) {
+func (c *Client) sendSiteConnectionsDiscardBusinessEventDelivery(ctx context.Context, params SiteConnectionsDiscardBusinessEventDeliveryParams, requestOptions ...RequestOption) (res *SiteConnectionsDiscardBusinessEventDeliveryNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_discardStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_discardBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/discard"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -17437,7 +17437,7 @@ func (c *Client) sendSiteConnectionsDiscardStoreOrderEvent(ctx context.Context, 
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsDiscardStoreOrderEventOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsDiscardBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -17487,16 +17487,16 @@ func (c *Client) sendSiteConnectionsDiscardStoreOrderEvent(ctx context.Context, 
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/order-events/"
+	pathParts[2] = "/business-event-deliveries/"
 	{
-		// Encode "orderEventId" parameter.
+		// Encode "businessEventDeliveryId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "orderEventId",
+			Param:   "businessEventDeliveryId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.OrderEventID); true {
+			if unwrapped := string(params.BusinessEventDeliveryID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -17523,7 +17523,7 @@ func (c *Client) sendSiteConnectionsDiscardStoreOrderEvent(ctx context.Context, 
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsDiscardStoreOrderEventOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsDiscardBusinessEventDeliveryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -17582,7 +17582,7 @@ func (c *Client) sendSiteConnectionsDiscardStoreOrderEvent(ctx context.Context, 
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsDiscardStoreOrderEventResponse(resp)
+	result, err := decodeSiteConnectionsDiscardBusinessEventDeliveryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -18114,22 +18114,22 @@ func (c *Client) sendSiteConnectionsList(ctx context.Context, params SiteConnect
 	return result, nil
 }
 
-// SiteConnectionsListStoreOrderEvents invokes SiteConnections_listStoreOrderEvents operation.
+// SiteConnectionsListBusinessEventDeliveries invokes SiteConnections_listBusinessEventDeliveries operation.
 //
-// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+// Read a page of Business event deliveries of this Connection, newest first, with the total counted
 // for this Connection (ADR 0342).
 //
-// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-func (c *Client) SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, options ...RequestOption) (*SiteConnectionsListStoreOrderEventsOK, error) {
-	res, err := c.sendSiteConnectionsListStoreOrderEvents(ctx, params, options...)
+// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
+func (c *Client) SiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams, options ...RequestOption) (*SiteConnectionsListBusinessEventDeliveriesOK, error) {
+	res, err := c.sendSiteConnectionsListBusinessEventDeliveries(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams, requestOptions ...RequestOption) (res *SiteConnectionsListStoreOrderEventsOK, err error) {
+func (c *Client) sendSiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams, requestOptions ...RequestOption) (res *SiteConnectionsListBusinessEventDeliveriesOK, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_listStoreOrderEvents"),
+		otelogen.OperationID("SiteConnections_listBusinessEventDeliveries"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/order-events"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -18145,7 +18145,7 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsListStoreOrderEventsOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsListBusinessEventDeliveriesOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -18217,7 +18217,7 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 		}
 		pathParts[3] = encoded
 	}
-	pathParts[4] = "/order-events"
+	pathParts[4] = "/business-event-deliveries"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeQueryParams"
@@ -18269,7 +18269,7 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsListStoreOrderEventsOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsListBusinessEventDeliveriesOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -18328,7 +18328,7 @@ func (c *Client) sendSiteConnectionsListStoreOrderEvents(ctx context.Context, pa
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsListStoreOrderEventsResponse(resp)
+	result, err := decodeSiteConnectionsListBusinessEventDeliveriesResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -19797,23 +19797,23 @@ func (c *Client) sendSiteConnectionsResume(ctx context.Context, params SiteConne
 	return result, nil
 }
 
-// SiteConnectionsRetryStoreOrderEvent invokes SiteConnections_retryStoreOrderEvent operation.
+// SiteConnectionsRetryBusinessEventDelivery invokes SiteConnections_retryBusinessEventDelivery operation.
 //
-// Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed
-// is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays
+// Requeue a Business event delivery that exhausted its processing retries; a delivery that is not
+// failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays
 // under the Connection.
 //
-// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
-func (c *Client) SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams, options ...RequestOption) error {
-	_, err := c.sendSiteConnectionsRetryStoreOrderEvent(ctx, params, options...)
+// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry
+func (c *Client) SiteConnectionsRetryBusinessEventDelivery(ctx context.Context, params SiteConnectionsRetryBusinessEventDeliveryParams, options ...RequestOption) error {
+	_, err := c.sendSiteConnectionsRetryBusinessEventDelivery(ctx, params, options...)
 	return err
 }
 
-func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams, requestOptions ...RequestOption) (res *SiteConnectionsRetryStoreOrderEventNoContent, err error) {
+func (c *Client) sendSiteConnectionsRetryBusinessEventDelivery(ctx context.Context, params SiteConnectionsRetryBusinessEventDeliveryParams, requestOptions ...RequestOption) (res *SiteConnectionsRetryBusinessEventDeliveryNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteConnections_retryStoreOrderEvent"),
+		otelogen.OperationID("SiteConnections_retryBusinessEventDelivery"),
 		semconv.HTTPRequestMethodKey.String("POST"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/order-events/{orderEventId}/retry"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -19829,7 +19829,7 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsRetryStoreOrderEventOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsRetryBusinessEventDeliveryOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -19879,16 +19879,16 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/order-events/"
+	pathParts[2] = "/business-event-deliveries/"
 	{
-		// Encode "orderEventId" parameter.
+		// Encode "businessEventDeliveryId" parameter.
 		e := uri.NewPathEncoder(uri.PathEncoderConfig{
-			Param:   "orderEventId",
+			Param:   "businessEventDeliveryId",
 			Style:   uri.PathStyleSimple,
 			Explode: false,
 		})
 		if err := func() error {
-			if unwrapped := string(params.OrderEventID); true {
+			if unwrapped := string(params.BusinessEventDeliveryID); true {
 				return e.EncodeValue(conv.StringToString(unwrapped))
 			}
 			return nil
@@ -19915,7 +19915,7 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsRetryStoreOrderEventOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsRetryBusinessEventDeliveryOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -19974,7 +19974,7 @@ func (c *Client) sendSiteConnectionsRetryStoreOrderEvent(ctx context.Context, pa
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteConnectionsRetryStoreOrderEventResponse(resp)
+	result, err := decodeSiteConnectionsRetryBusinessEventDeliveryResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

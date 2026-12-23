@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
-	"github.com/getsphericon/sphericon/internal/vocabulary/storeorderprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // The Initech store (ConnectionInitechStore) is paused and holds unsettled deliveries: two of
@@ -27,9 +27,9 @@ import (
 const addressOnlyCustomer = "gone@initech.test"
 
 // storeDelivery reads a delivery of the Initech store, with the order it keeps.
-func storeDelivery(t *testing.T, env *testhelper.TestEnv, id int64) (*ent.StoreOrderEvent, *integrationv1.Order) {
+func storeDelivery(t *testing.T, env *testhelper.TestEnv, id int64) (*ent.BusinessEventDelivery, *integrationv1.Order) {
 	t.Helper()
-	row, err := env.DB.Scoped(fixtures.InitechID).StoreOrderEvent().Get(t.Context(), id)
+	row, err := env.DB.Scoped(fixtures.InitechID).BusinessEventDelivery().Get(t.Context(), id)
 	require.NoError(t, err)
 	var kept integrationv1.BusinessEvents
 	require.NoError(t, proto.Unmarshal(row.NormalizedDelivery, &kept))
@@ -59,19 +59,19 @@ func TestAnErasureRemovesTheCustomerFromTheContactsUnsettledStoreOrders(t *testi
 
 	eraseErasable(t, env)
 
-	waiting, waitingOrder := storeDelivery(t, env, fixtures.StoreOrderEventErasableWaitingID)
-	failed, failedOrder := storeDelivery(t, env, fixtures.StoreOrderEventErasableFailedID)
-	bystander, bystanderOrder := storeDelivery(t, env, fixtures.StoreOrderEventBystanderWaitingID)
+	waiting, waitingOrder := storeDelivery(t, env, fixtures.BusinessEventDeliveryErasableWaitingID)
+	failed, failedOrder := storeDelivery(t, env, fixtures.BusinessEventDeliveryErasableFailedID)
+	bystander, bystanderOrder := storeDelivery(t, env, fixtures.BusinessEventDeliveryBystanderWaitingID)
 	waitingKept := proto.Equal(customerless("fixture-initech-order-waiting", "19.00"), waitingOrder)
 	failedKept := proto.Equal(customerless("fixture-initech-order-failed", "7.00"), failedOrder)
-	assert.Equal(t, storeorderprocessing.Pending, waiting.ProcessingState)
-	assert.Nil(t, waiting.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Pending, waiting.ProcessingState)
+	assert.Nil(t, waiting.PersonDigests)
 	assert.True(t, waitingKept, "the waiting order keeps all but its customer: %v", waitingOrder)
-	assert.Equal(t, storeorderprocessing.Failed, failed.ProcessingState)
-	assert.Nil(t, failed.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Failed, failed.ProcessingState)
+	assert.Nil(t, failed.PersonDigests)
 	assert.True(t, failedKept, "the failed order keeps all but its customer: %v", failedOrder)
-	assert.Equal(t, storeorderprocessing.Pending, bystander.ProcessingState)
-	assert.NotNil(t, bystander.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Pending, bystander.ProcessingState)
+	assert.NotNil(t, bystander.PersonDigests)
 	assert.Equal(t, fixtures.ContactBystanderEmail, bystanderOrder.GetEmail())
 }
 
@@ -83,10 +83,10 @@ func TestAPrivacyRequestOfAnAddressNoContactHoldsRemovesItFromItsUnsettledStoreO
 	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: new(addressOnlyCustomer)})
 
 	require.NoError(t, err)
-	delivery, kept := storeDelivery(t, env, fixtures.StoreOrderEventAddressOnlyWaitingID)
+	delivery, kept := storeDelivery(t, env, fixtures.BusinessEventDeliveryAddressOnlyWaitingID)
 	customerGone := proto.Equal(customerless("fixture-initech-order-address", "12.00"), kept)
-	assert.Equal(t, storeorderprocessing.Pending, delivery.ProcessingState)
-	assert.Nil(t, delivery.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Pending, delivery.ProcessingState)
+	assert.Nil(t, delivery.PersonDigests)
 	assert.True(t, customerGone, "the order keeps all but its customer: %v", kept)
 }
 
@@ -104,12 +104,12 @@ func TestAStoreOrderAppliedAfterAnErasureHasNoKnownContact(t *testing.T) {
 		ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionInitechStoreID),
 	})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 
-	applied, err := scope.StoreOrderEvent().Get(t.Context(), fixtures.StoreOrderEventErasableWaitingID)
+	applied, err := scope.BusinessEventDelivery().Get(t.Context(), fixtures.BusinessEventDeliveryErasableWaitingID)
 	require.NoError(t, err)
-	assert.Equal(t, storeorderprocessing.Applied, applied.ProcessingState)
-	assert.Nil(t, applied.CustomerEmailHashes)
+	assert.Equal(t, businesseventprocessing.Applied, applied.ProcessingState)
+	assert.Nil(t, applied.PersonDigests)
 	assert.Nil(t, applied.NormalizedDelivery)
 	recorded, err := scope.Order().Query().Where(order.OrderID("fixture-initech-order-waiting")).Only(t.Context())
 	require.NoError(t, err)
@@ -134,8 +134,8 @@ func TestTheLookupCountsTheUnsettledStoreOrdersOfTheAddress(t *testing.T) {
 	erased, err := erasure.Lookup(t.Context(), initech, fixtures.ContactErasableEmail)
 	require.NoError(t, err)
 
-	assert.Equal(t, 2, held.UnsettledOrderDeliveries)
-	assert.Equal(t, 1, addressOnly.UnsettledOrderDeliveries)
+	assert.Equal(t, 2, held.UnsettledDeliveries)
+	assert.Equal(t, 1, addressOnly.UnsettledDeliveries)
 	assert.False(t, addressOnly.ContactHeld)
-	assert.Equal(t, 0, erased.UnsettledOrderDeliveries)
+	assert.Equal(t, 0, erased.UnsettledDeliveries)
 }

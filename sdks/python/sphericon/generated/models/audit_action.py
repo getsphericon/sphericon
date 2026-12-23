@@ -3,9 +3,9 @@ from enum import Enum
 class AuditAction(str, Enum):
     ConnectionConfigure = "connection.configure",
     ConnectionSetup_failed = "connection.setup_failed",
-    ConnectionOrder_event_retry = "connection.order_event_retry",
-    ConnectionOrder_event_discard = "connection.order_event_discard",
-    ConnectionOrder_event_acknowledge = "connection.order_event_acknowledge",
+    ConnectionBusiness_event_delivery_retry = "connection.business_event_delivery_retry",
+    ConnectionBusiness_event_delivery_discard = "connection.business_event_delivery_discard",
+    ConnectionBusiness_event_delivery_acknowledge = "connection.business_event_delivery_acknowledge",
     ConnectionAuthorization_update = "connection.authorization_update",
     MembershipUpdate = "membership.update",
     MembershipDeactivate = "membership.deactivate",

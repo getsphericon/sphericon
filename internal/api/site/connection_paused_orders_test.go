@@ -105,7 +105,7 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 		require.NoError(t, getErr)
 		return details
 	}
-	history := siteapi.SiteConnectionsListStoreOrderEventsParams{WorkspaceID: workspace, ConnectionID: store.ID}
+	history := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: workspace, ConnectionID: store.ID}
 	orders := func() int32 {
 		return revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)).Current.Orders
 	}
@@ -116,38 +116,38 @@ func exercisePausedStoreConnection(t *testing.T, mode string) {
 	assert.Equal(t, http.StatusForbidden, post(false), "an unverified delivery is refused while paused")
 	assert.Equal(t, http.StatusOK, post(true))
 	assert.Equal(t, http.StatusOK, post(true), "a redelivery is acknowledged and kept once")
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	waiting, err := owner.SiteConnectionsListStoreOrderEvents(ctx, history)
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	waiting, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, history)
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(waiting))
-	assert.EqualValues(t, 1, get().WaitingOrderEvents)
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomePending}, deliveryOutcomes(waiting))
+	assert.EqualValues(t, 1, get().WaitingDeliveries)
 	assert.EqualValues(t, 0, orders())
 
 	// test writes: a delivery that waits is kept however old it grows, and the sweep ends only settled ones.
 	waitingSince := clock.Now()
 	clock.Advance(31 * 24 * time.Hour)
-	env.EnqueueJob(t, jobs.PruneStoreOrderEventsArgs{})
-	env.PerformEnqueuedJobs(t, jobs.PruneStoreOrderEventsArgs{})
+	env.EnqueueJob(t, jobs.PruneBusinessEventDeliveriesArgs{})
+	env.PerformEnqueuedJobs(t, jobs.PruneBusinessEventDeliveriesArgs{})
 	clock.Set(waitingSince)
-	stillWaiting, err := owner.SiteConnectionsListStoreOrderEvents(ctx, history)
+	stillWaiting, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, history)
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomePending}, storeOrderOutcomes(stillWaiting))
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomePending}, deliveryOutcomes(stillWaiting))
 
 	// test writes: resuming queues what waited.
 	_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: workspace, ConnectionID: store.ID})
 	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	processed, err := owner.SiteConnectionsListStoreOrderEvents(ctx, history)
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	processed, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, history)
 	require.NoError(t, err)
-	assert.Equal(t, []siteapi.StoreOrderEventOutcome{siteapi.StoreOrderEventOutcomeApplied}, storeOrderOutcomes(processed))
-	assert.EqualValues(t, 0, get().WaitingOrderEvents)
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(processed))
+	assert.EqualValues(t, 0, get().WaitingDeliveries)
 	assert.EqualValues(t, 1, orders())
 	enrolled := shopifyEnrollments(t, owner, workspace)
 	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
 
 	// test writes: the resumed reconciliation sees a conflicting amount and a missed live purchase.
 	clock.Advance(time.Hour + 6*time.Minute)
-	reconcileStreams(t, env, jobs.ProcessStoreOrderArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	reconcileStreams(t, env, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	reconciled := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 	assert.EqualValues(t, 2, reconciled.Current.Orders)
 	assert.EqualValues(t, 2600, reconciled.Current.Total)

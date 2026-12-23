@@ -1241,9 +1241,9 @@
         "enum": [
           "connection.configure",
           "connection.setup_failed",
-          "connection.order_event_retry",
-          "connection.order_event_discard",
-          "connection.order_event_acknowledge",
+          "connection.business_event_delivery_retry",
+          "connection.business_event_delivery_discard",
+          "connection.business_event_delivery_acknowledge",
           "connection.authorization_update",
           "membership.update",
           "membership.deactivate",

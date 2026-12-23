@@ -228,7 +228,7 @@ func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Targe
 	return u.outbound.AnonymizeDestinations(ctx, s, t.destinations())
 }
 
-// eraseFromDeliveries removes the subject from the store order deliveries that wait or have failed and name
+// eraseFromDeliveries removes the subject from the Business event deliveries that wait or have failed and name
 // it by its address, its number or its subject_id (ADR 0337); each settles as any other.
 func (u *UseCase) eraseFromDeliveries(ctx context.Context, s *ent.Scoped, t *Target) error {
 	return u.deliveries.ErasePerson(ctx, s, t.InDeliveries)

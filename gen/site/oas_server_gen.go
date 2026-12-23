@@ -605,12 +605,12 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/contacts/{contactId}/confirmation-requests
 	SiteConfirmationRequestsCreate(ctx context.Context, params SiteConfirmationRequestsCreateParams) (*ConfirmationRequestResult, error)
-	// SiteConnectionsAcknowledgeStoreOrderEvent implements SiteConnections_acknowledgeStoreOrderEvent operation.
+	// SiteConnectionsAcknowledgeBusinessEventDelivery implements SiteConnections_acknowledgeBusinessEventDelivery operation.
 	//
 	// Acknowledge a Conflict, keeping the fact already accepted.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/acknowledge
-	SiteConnectionsAcknowledgeStoreOrderEvent(ctx context.Context, params SiteConnectionsAcknowledgeStoreOrderEventParams) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/acknowledge
+	SiteConnectionsAcknowledgeBusinessEventDelivery(ctx context.Context, params SiteConnectionsAcknowledgeBusinessEventDeliveryParams) error
 	// SiteConnectionsCatalog implements SiteConnections_catalog operation.
 	//
 	// Discover the effective Provider implementations on this Instance.
@@ -663,13 +663,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/dependencies
 	SiteConnectionsDependencies(ctx context.Context, params SiteConnectionsDependenciesParams) (*SiteConnectionDependencies, error)
-	// SiteConnectionsDiscardStoreOrderEvent implements SiteConnections_discardStoreOrderEvent operation.
+	// SiteConnectionsDiscardBusinessEventDelivery implements SiteConnections_discardBusinessEventDelivery operation.
 	//
-	// Drop a failed store order delivery without applying it; its order data is deleted. Addressed on its
-	// own like a retry.
+	// Drop a failed Business event delivery without applying what is left of it; its event data is
+	// deleted. Addressed on its own like a retry.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/discard
-	SiteConnectionsDiscardStoreOrderEvent(ctx context.Context, params SiteConnectionsDiscardStoreOrderEventParams) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/discard
+	SiteConnectionsDiscardBusinessEventDelivery(ctx context.Context, params SiteConnectionsDiscardBusinessEventDeliveryParams) error
 	// SiteConnectionsGet implements SiteConnections_get operation.
 	//
 	// Read a Connection's metadata.
@@ -686,13 +686,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections
 	SiteConnectionsList(ctx context.Context, params SiteConnectionsListParams) ([]ConnectionResource, error)
-	// SiteConnectionsListStoreOrderEvents implements SiteConnections_listStoreOrderEvents operation.
+	// SiteConnectionsListBusinessEventDeliveries implements SiteConnections_listBusinessEventDeliveries operation.
 	//
-	// Read a page of verified order deliveries for this Connection, newest first, with the total counted
+	// Read a page of Business event deliveries of this Connection, newest first, with the total counted
 	// for this Connection (ADR 0342).
 	//
-	// GET /workspaces/{workspaceId}/connections/{connectionId}/order-events
-	SiteConnectionsListStoreOrderEvents(ctx context.Context, params SiteConnectionsListStoreOrderEventsParams) (*SiteConnectionsListStoreOrderEventsOK, error)
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
+	SiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams) (*SiteConnectionsListBusinessEventDeliveriesOK, error)
 	// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -739,14 +739,14 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/connections/{connectionId}/resume
 	SiteConnectionsResume(ctx context.Context, params SiteConnectionsResumeParams) (*ConnectionResource, error)
-	// SiteConnectionsRetryStoreOrderEvent implements SiteConnections_retryStoreOrderEvent operation.
+	// SiteConnectionsRetryBusinessEventDelivery implements SiteConnections_retryBusinessEventDelivery operation.
 	//
-	// Requeue a store order delivery that exhausted its processing retries; a delivery that is not failed
-	// is refused with 409. An order delivery has its own id, so it is addressed on its own: its list stays
+	// Requeue a Business event delivery that exhausted its processing retries; a delivery that is not
+	// failed is refused with 409. A delivery has its own id, so it is addressed on its own: its list stays
 	// under the Connection.
 	//
-	// POST /workspaces/{workspaceId}/order-events/{orderEventId}/retry
-	SiteConnectionsRetryStoreOrderEvent(ctx context.Context, params SiteConnectionsRetryStoreOrderEventParams) error
+	// POST /workspaces/{workspaceId}/business-event-deliveries/{businessEventDeliveryId}/retry
+	SiteConnectionsRetryBusinessEventDelivery(ctx context.Context, params SiteConnectionsRetryBusinessEventDeliveryParams) error
 	// SiteConnectionsSenderOptions implements SiteConnections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.

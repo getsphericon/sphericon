@@ -660,11 +660,11 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "connection.setup_failed":
 		return nil
-	case "connection.order_event_retry":
+	case "connection.business_event_delivery_retry":
 		return nil
-	case "connection.order_event_discard":
+	case "connection.business_event_delivery_discard":
 		return nil
-	case "connection.order_event_acknowledge":
+	case "connection.business_event_delivery_acknowledge":
 		return nil
 	case "connection.authorization_update":
 		return nil
@@ -5870,6 +5870,104 @@ func (s BroadcastSendState) Validate() error {
 	case "failed":
 		return nil
 	case "cancelled":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *BusinessEventDelivery) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.ID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "id",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Outcome.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "outcome",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		var failures []validate.FieldError
+		for i, elem := range s.Operations {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operations",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.AcknowledgedBy.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "acknowledgedBy",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s BusinessEventDeliveryOutcome) Validate() error {
+	switch s {
+	case "ignored":
+		return nil
+	case "pending":
+		return nil
+	case "applied":
+		return nil
+	case "conflict":
+		return nil
+	case "invalid":
+		return nil
+	case "failed":
+		return nil
+	case "discarded":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -30667,7 +30765,7 @@ func (s *SiteConnectionDependencies) Validate() error {
 	return nil
 }
 
-func (s *SiteConnectionsListStoreOrderEventsOK) Validate() error {
+func (s *SiteConnectionsListBusinessEventDeliveriesOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -46913,104 +47011,6 @@ func (s StepSkipReason) Validate() error {
 	case "notify_cap":
 		return nil
 	case "render_failed":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
-func (s *StoreOrderEvent) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.ID.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "id",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if err := s.Outcome.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "outcome",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		var failures []validate.FieldError
-		for i, elem := range s.Operations {
-			if err := func() error {
-				if err := elem.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				failures = append(failures, validate.FieldError{
-					Name:  fmt.Sprintf("[%d]", i),
-					Error: err,
-				})
-			}
-		}
-		if len(failures) > 0 {
-			return &validate.Error{Fields: failures}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "operations",
-			Error: err,
-		})
-	}
-	if err := func() error {
-		if value, ok := s.AcknowledgedBy.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "acknowledgedBy",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
-func (s StoreOrderEventOutcome) Validate() error {
-	switch s {
-	case "ignored":
-		return nil
-	case "pending":
-		return nil
-	case "applied":
-		return nil
-	case "conflict":
-		return nil
-	case "invalid":
-		return nil
-	case "failed":
-		return nil
-	case "discarded":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

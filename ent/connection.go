@@ -75,8 +75,8 @@ type Connection struct {
 type ConnectionEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
-	// StoreOrderEvents holds the value of the store_order_events edge.
-	StoreOrderEvents []*StoreOrderEvent `json:"store_order_events,omitempty"`
+	// BusinessEventDeliveries holds the value of the business_event_deliveries edge.
+	BusinessEventDeliveries []*BusinessEventDelivery `json:"business_event_deliveries,omitempty"`
 	// Integrations holds the value of the integrations edge.
 	Integrations []*Integration `json:"integrations,omitempty"`
 	// Limiter holds the value of the limiter edge.
@@ -105,13 +105,13 @@ func (e ConnectionEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
-// StoreOrderEventsOrErr returns the StoreOrderEvents value or an error if the edge
+// BusinessEventDeliveriesOrErr returns the BusinessEventDeliveries value or an error if the edge
 // was not loaded in eager-loading.
-func (e ConnectionEdges) StoreOrderEventsOrErr() ([]*StoreOrderEvent, error) {
+func (e ConnectionEdges) BusinessEventDeliveriesOrErr() ([]*BusinessEventDelivery, error) {
 	if e.loadedTypes[1] {
-		return e.StoreOrderEvents, nil
+		return e.BusinessEventDeliveries, nil
 	}
-	return nil, &NotLoadedError{edge: "store_order_events"}
+	return nil, &NotLoadedError{edge: "business_event_deliveries"}
 }
 
 // IntegrationsOrErr returns the Integrations value or an error if the edge
@@ -362,9 +362,9 @@ func (_m *Connection) QueryWorkspace() *WorkspaceQuery {
 	return NewConnectionClient(_m.config).QueryWorkspace(_m)
 }
 
-// QueryStoreOrderEvents queries the "store_order_events" edge of the Connection entity.
-func (_m *Connection) QueryStoreOrderEvents() *StoreOrderEventQuery {
-	return NewConnectionClient(_m.config).QueryStoreOrderEvents(_m)
+// QueryBusinessEventDeliveries queries the "business_event_deliveries" edge of the Connection entity.
+func (_m *Connection) QueryBusinessEventDeliveries() *BusinessEventDeliveryQuery {
+	return NewConnectionClient(_m.config).QueryBusinessEventDeliveries(_m)
 }
 
 // QueryIntegrations queries the "integrations" edge of the Connection entity.
