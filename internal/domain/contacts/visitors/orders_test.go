@@ -112,7 +112,7 @@ func TestAnotherForwardedVisitorRepeatingTheGuestsOrderIsNotGivenIt(t *testing.T
 		eventrecording.SourceDelivery{Input: input, Platform: "segment", Admit: func(context.Context, *ent.Scoped) error { return nil }},
 		eventrecording.AnonymousInput{
 			VisitorID: "vis-repeater", Action: orders.ActionCompleted, ClientEventID: "repeat-1",
-			Properties: map[string]any{"order_id": "guest-order-1", "total": "25.00", "currency": "USD"},
+			Properties: map[string]any{"order_id": "guest-order-1", "total": 25.0, "currency": "USD"},
 		})
 	require.NoError(t, err)
 

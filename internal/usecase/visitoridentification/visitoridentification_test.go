@@ -201,7 +201,8 @@ func TestIdentifyRefusesWhatCannotBeIdentified(t *testing.T) {
 }
 
 // An Identify whose keys or browser guesses are longer than the contract allows is refused, every
-// such field named, and nothing is created.
+// such field named, and nothing is created. A phone too long to be one is not among them: it is a bad
+// phone, which is left out (ADR 0356).
 func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -216,8 +217,8 @@ func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 
 	form, ok := errors.AsType[*validation.FieldsError](err)
 	require.True(t, ok, "a form refusal: %v", err)
-	assert.ElementsMatch(t, []string{"subjectId", "phone", "timeZone", "locale"}, slices.Collect(maps.Keys(form.Messages())))
-	assert.Equal(t, "check the phone, subjectId, timeZone and locale", form.Detail(), "a form without labels names its fields")
+	assert.ElementsMatch(t, []string{"subjectId", "timeZone", "locale"}, slices.Collect(maps.Keys(form.Messages())))
+	assert.Equal(t, "check the subjectId, timeZone and locale", form.Detail(), "a form without labels names its fields")
 	seen, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-overlong")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, seen, "the device is not recorded")

@@ -37,7 +37,7 @@ func TestFormRequestsFromAnAddressThatSpentItsCollectBudgetAreRefused(t *testing
 
 	for i := range limit {
 		served := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: spentAddr})
-		require.Equal(t, http.StatusNoContent, served.Code, "request %d", i+1)
+		require.Equal(t, http.StatusOK, served.Code, "request %d", i+1)
 	}
 	limited := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, ip: spentAddr})
 	collect := rateLimitAnswerOf(t, limited)
@@ -65,7 +65,7 @@ func TestAFormSubmitUnderAWorkspaceThatSpentItsCollectBudgetIsRefused(t *testing
 	// The challenge spends the first request of the Workspace's budget, /collect the second.
 	submission := formSubmission(t, env, form, version, fixtures.SqConfirmerCollectKey, "spent-workspace-filling", answers, false)
 	served := postCollect(t, env, collectReq{key: fixtures.SqConfirmerCollectKey})
-	require.Equal(t, http.StatusNoContent, served.Code, served.Body.String())
+	require.Equal(t, http.StatusOK, served.Code, served.Body.String())
 	limited := postCollect(t, env, collectReq{key: fixtures.SqConfirmerCollectKey})
 	collect := rateLimitAnswerOf(t, limited)
 	assertCollectRefusal(t, collect, ratelimit.PolicyCollect, limit)
