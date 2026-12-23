@@ -307,6 +307,10 @@ func (*CollectedEvent) EventVersion() int  { return 1 }
 func (e *CollectedEvent) Workspace() int64 { return e.WorkspaceID }
 func (e *CollectedEvent) EventID() string  { return e.DedupID }
 
+// FromTracker reports whether the Event came through the public collect key: the Event of a Visitor
+// in the tracker's namespace. Anyone who loads the customer's page can send one.
+func (e *CollectedEvent) FromTracker() bool { return e.VisitorID != "" && e.EventSourceID == 0 }
+
 // OnErasure deletes a customer's own Event: tracked, not ours to keep.
 func (*CollectedEvent) OnErasure() Erasure { return ErasureDeleted }
 

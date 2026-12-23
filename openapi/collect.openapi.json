@@ -342,7 +342,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 255,
-            "description": "The customer's own action; one in the namespace of a System event is\nrefused"
+            "description": "The customer's own action; one in the namespace of a System event is\nrefused. An order event (`Order Completed` and the rest) is an ordinary Event here: the\ncollect key is public, so Orders and revenue are read only from what the shop's server\nreports over the external API or an Event source"
           },
           "clientEventId": {
             "anyOf": [
@@ -353,7 +353,7 @@
                 "type": "null"
               }
             ],
-            "description": "Generate one ID per Event and reuse it on retries to this intake in the same Workspace.\nA repeat of an Order Completed also matches by order_id, and an Order Refunded with a\nrefund_id matches by order_id and refund_id, even without a clientEventId. A repeated\nfinancial identity must agree on the Order, action, amount, currency, any refund_id and,\nwhen both send a products list, the products (a repeat without products agrees with any).\nAn explicit occurredAt must match the accepted time. Omitting it on a retry reuses that time.\nConflicting financial input is refused. Other Events without an ID are recorded individually."
+            "description": "Generate one ID per Event and reuse it on retries to this intake in the same Workspace: a\nrepeat is not recorded again. Events without an ID are recorded individually"
           },
           "properties": {
             "anyOf": [

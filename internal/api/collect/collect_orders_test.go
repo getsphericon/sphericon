@@ -1,97 +1,69 @@
 package collect_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/go-faster/jx"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/ordermovement"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func orderCompleted(total string) collectapi.CollectEventInput {
-	return collectapi.CollectEventInput{
-		VisitorID: "v-1",
-		Action:    "Order Completed",
-		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
-			"order_id": jx.Raw(`"T-1"`), "total": jx.Raw(total), "currency": jx.Raw(`"USD"`),
-		}),
-	}
+// An order Event of the tracker is an ordinary Event (ADR 0355): the shop's server reports Orders.
+
+func browserOrder(action string, props collectapi.JSONObject) collectapi.CollectEventInput {
+	return collectapi.CollectEventInput{VisitorID: "v-1", Action: action, Properties: collectapi.NewOptNilJSONObject(props)}
 }
 
-func TestTheTrackerRefusesAnOrderAmountWithTooManyPlaces(t *testing.T) {
+func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{orderCompleted("9.999")},
-	})
-
-	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "total has more than 2 decimal places")
-	collected := env.QueuedEnvelopes(t, events.NameCollected)
-	assert.Empty(t, collected)
-}
-
-func TestTheTrackerTakesAValidOrder(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{orderCompleted("9.99")},
-	})
+	// The last one is no order Event of the spec: the tracker's properties are kept as sent, unread.
+	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
+		browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)}),
+		browserOrder("Order Refunded", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99")}),
+		browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw("17"), "total": jx.Raw(`"a lot"`)}),
+	}})
 
 	require.NoError(t, err)
-	order := env.QueuedOne(t, events.NameCollected, map[string]any{"action": "Order Completed"})
-	assert.Equal(t, "v-1", order.Data["visitorId"])
+	recorded := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	assert.Equal(t, []string{"Order Completed", "Order Refunded", "Order Completed"},
+		lo.Map(recorded, func(e *events.CollectedEvent, _ int) string { return e.Action }))
+	orderJobs := env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())
+	assert.Empty(t, orderJobs)
 }
 
-func TestTheTrackerRefusesAnOrderCompletedWithoutACurrency(t *testing.T) {
+// The shop's server reports an Order in its own amount, whatever the browser said of it before.
+func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing.T) {
 	env := testhelper.Setup(t)
-	in := orderCompleted("9.99")
-	delete(in.Properties.Value, "currency")
+	browser := browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)})
+	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{browser}})
+	require.NoError(t, err)
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{in},
-	})
-
-	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "currency is required")
-	collected := env.QueuedEnvelopes(t, events.NameCollected)
-	assert.Empty(t, collected)
-}
-
-func TestTheTrackerRefusesAnUnknownCurrencyCode(t *testing.T) {
-	env := testhelper.Setup(t)
-	in := orderCompleted("9.99")
-	in.Properties.Value["currency"] = jx.Raw(`"QQQ"`)
-
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{
-		Events: []collectapi.CollectEventInput{in},
-	})
-
-	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), `currency "QQQ" is not a known ISO 4217 code`)
-	collected := env.QueuedEnvelopes(t, events.NameCollected)
-	assert.Empty(t, collected)
-}
-
-func TestTheTrackerRefusesARepeatedOrderWithOtherProductsAndSaysSo(t *testing.T) {
-	env := testhelper.Setup(t)
-	// fixture-order-lines is Acme's, accepted in USD for 10 with one product A.
-	in := collectapi.CollectEventInput{
-		VisitorID: "v-1",
-		Action:    "Order Completed",
-		Properties: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
-			"order_id": jx.Raw(`"fixture-order-lines"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
-			"products": jx.Raw(`[{"sku":"B","quantity":1}]`),
+	// test writes: the server's report of the order is the operation asserted to be accepted
+	err = testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
+		SubjectID: "buyer", Action: "Order Completed",
+		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
+			"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("25"), "currency": jx.Raw(`"USD"`),
 		}),
-	}
+	}}})
 
-	err := env.CollectAcme(t).CollectEventsCreate(t.Context(), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{in}})
-
-	refused := testhelper.CollectRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), "its lines differ")
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	reported, err := acme.Order().Query().Where(order.OrderID("T-1")).Only(t.Context())
+	require.NoError(t, err)
+	purchase, err := acme.OrderMovement().Query().Where(ordermovement.OrderID(reported.ID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.EqualValues(t, 2500, purchase.Amount)
 }

@@ -17,16 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 )
 
-// Check validates the shape of a financial Event during Collect's batch preflight. Its identity
-// is checked again under the Orders lock, where a conflict refuses the individual transaction.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) error {
-	if !IsOrderAction(ev.Action) {
-		return nil
-	}
-	_, err := inspect(ctx, s, ev)
-	return err
-}
-
 // What an Event that disagrees with an accepted financial identity is refused with.
 const (
 	conflictIdentity = "order fact conflicts with an accepted financial identity"

@@ -258,11 +258,11 @@ func (h *OrderReactions) WorkEnd(ctx context.Context, job *rivertype.JobRow, err
 	return err
 }
 
-// isOrder wants a collected order Event, loaded history included: a Backfill triggers no
+// isOrder wants an order Event the shop reported (orders.Reports), loaded history included: a Backfill triggers no
 // Automation and no Rule, but its Orders are revenue all the same.
 func isOrder(p events.Published) bool {
 	collected, ok := p.Event.(*events.CollectedEvent)
-	return ok && orders.IsOrderAction(collected.Action)
+	return ok && orders.Reports(collected)
 }
 
 // OrderEventWorker reads an order Event into the Workspace's Orders. Jobs run concurrently and in

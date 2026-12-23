@@ -155,6 +155,20 @@ func TestABackfilledOrderEventQueuesNoReactions(t *testing.T) {
 	assert.Empty(t, triggers)
 }
 
+// An order Event of the tracker reports no Order (ADR 0355): no orders job waits for it, and its Rule
+// and Trigger jobs are queued at publish as any other Event's.
+func TestAnOrderEventOfTheTrackerQueuesItsReactionsAtPublish(t *testing.T) {
+	env := testhelper.Setup(t)
+	ev := orderEvent(orders.ActionCompleted, map[string]any{"order_id": "R-8", "total": 20.0, "currency": "USD"})
+	ev.VisitorID = "alice-laptop"
+	publishEvent(t, env, ev)
+	stored := sourcesOf(t, env, orders.ActionCompleted)
+
+	orderJobs := env.JobRowsOf(t, jobs.OrderEventArgs{}.Kind())
+	assert.Empty(t, orderJobs)
+	requireReactionsQueued(t, env, stored)
+}
+
 // An Event that is no order Event keeps ADR 0101's fan-out: its Rule and Trigger jobs are queued at
 // publish.
 func TestANonOrderEventQueuesItsReactionsAtPublish(t *testing.T) {

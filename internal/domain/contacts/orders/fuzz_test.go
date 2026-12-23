@@ -18,7 +18,7 @@ var (
 	fuzzFallbacks = []*string{nil, new("EUR"), new("JPY"), new("KWD")}
 )
 
-// decodeProps reads the properties as the collect API does (numbers kept as json.Number); a body
+// decodeProps reads the properties as the external API does (numbers kept as json.Number); a body
 // that is no JSON object is an Event without properties.
 func decodeProps(data []byte) map[string]any {
 	dec := json.NewDecoder(bytes.NewReader(data))
@@ -30,7 +30,7 @@ func decodeProps(data []byte) map[string]any {
 	return props
 }
 
-// An order Event's properties come from a shop over the collect API: whatever they hold, Parse
+// An order Event's properties come from a shop over the external API: whatever they hold, Parse
 // either refuses them with a reason for the sender or reads an Order it can store, never a panic.
 func FuzzParseReadsAnOrderOrRefusesIt(f *testing.F) {
 	f.Add(uint8(0), uint8(1), []byte(`{"order_id":"A-1","total":"12.50","currency":"USD"}`))
