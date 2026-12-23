@@ -26,12 +26,7 @@ func NewPageMigrations(url string, timeout time.Duration, watch *SchemaWatch) *P
 // migration; the timeout bounds it instead.
 func (m *PageMigrations) Apply(ctx context.Context) (int, error) {
 	ctx = context.WithoutCancel(ctx)
-	if m.timeout > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, m.timeout)
-		defer cancel()
-	}
-	applied, err := ApplyMigrations(ctx, m.url)
+	applied, err := applyWithin(ctx, m.url, m.timeout)
 	m.watch.Forget()
 	if err != nil {
 		return 0, err

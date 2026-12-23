@@ -60,11 +60,7 @@ func WithTx(ctx context.Context, t *Tx) context.Context {
 	return context.WithValue(ctx, joinedKey{}, t)
 }
 
-// Joined is the transaction ctx joins (WithTx); ok is false when it joins none.
-func Joined(ctx context.Context) (*Tx, bool) {
-	return joined(ctx)
-}
-
+// joined is the transaction ctx joins (WithTx); ok is false when it joins none.
 func joined(ctx context.Context) (*Tx, bool) {
 	t, ok := ctx.Value(joinedKey{}).(*Tx)
 	return t, ok
@@ -195,15 +191,21 @@ func (t *Tx) BeforeCommit(key any, mk func() PreCommit) PreCommit {
 	return w
 }
 
-// InTransaction runs fn in the transaction m runs in or ctx joins (WithTx); with none, in one it opens
+// Current is the transaction m runs in, or else the one ctx joins (WithTx); ok is false when there is
+// neither.
+func Current(ctx context.Context, m ent.Mutation) (*Tx, bool) {
+	if t, ok := Of(m); ok {
+		return t, true
+	}
+	return joined(ctx)
+}
+
+// InTransaction runs fn in the transaction of m (Current), which fn is given; with none, in one it opens
 // on m's client for it, the context joined to it, and commits when fn returns. A hook that must write
 // beside a mutation in one transaction, whether or not its caller began one, takes it so.
-func InTransaction(ctx context.Context, m ent.Mutation, fn func(context.Context) (ent.Value, error)) (ent.Value, error) {
-	if _, ok := Of(m); ok {
-		return fn(ctx)
-	}
-	if _, ok := Joined(ctx); ok {
-		return fn(ctx)
+func InTransaction(ctx context.Context, m ent.Mutation, fn func(context.Context, *Tx) (ent.Value, error)) (ent.Value, error) {
+	if tx, ok := Current(ctx, m); ok {
+		return fn(ctx, tx)
 	}
 	cm, ok := m.(interface{ Client() *ent.Client })
 	if !ok {
@@ -224,7 +226,7 @@ func InTransaction(ctx context.Context, m ent.Mutation, fn func(context.Context)
 			_ = entTx.Rollback()
 		}
 	}()
-	v, err := fn(WithTx(ctx, tx))
+	v, err := fn(WithTx(ctx, tx), tx)
 	if err != nil {
 		return nil, err
 	}

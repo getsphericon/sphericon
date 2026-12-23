@@ -36,7 +36,7 @@ func Hook(next entgo.Mutator) entgo.Mutator {
 		if !ok {
 			return next.Mutate(ctx, m)
 		}
-		return db.InTransaction(ctx, m, func(ctx context.Context) (entgo.Value, error) {
+		return db.InTransaction(ctx, m, func(ctx context.Context, _ *db.Tx) (entgo.Value, error) {
 			rows, err := matched(ctx, m)
 			if err != nil {
 				return nil, err

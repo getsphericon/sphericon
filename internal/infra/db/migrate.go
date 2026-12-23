@@ -48,11 +48,7 @@ func Migrate(ctx context.Context, sqlDB *sql.DB) (int, error) {
 
 // Status reads the schema state and the embedded migrations without changing anything.
 func Status(ctx context.Context, sqlDB *sql.DB) (SchemaStatus, error) {
-	files, err := embeddedMigrations()
-	if err != nil {
-		return SchemaStatus{}, err
-	}
-	st, err := statusFS(ctx, sqlDB, files, goMigrations())
+	st, err := embeddedStatus(ctx, sqlDB)
 	if err != nil {
 		return SchemaStatus{}, err
 	}
@@ -61,6 +57,15 @@ func Status(ctx context.Context, sqlDB *sql.DB) (SchemaStatus, error) {
 	}
 	st.BinaryMajor = Majors[len(Majors)-1].Major
 	return st, nil
+}
+
+// embeddedStatus is the status of the embedded migrations alone, without the state row.
+func embeddedStatus(ctx context.Context, sqlDB *sql.DB) (SchemaStatus, error) {
+	files, err := embeddedMigrations()
+	if err != nil {
+		return SchemaStatus{}, err
+	}
+	return statusFS(ctx, sqlDB, files, goMigrations())
 }
 
 // MigrateFS is Migrate over any migrations directory of SQL files.

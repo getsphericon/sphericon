@@ -174,7 +174,7 @@ func (g Guard) Check(ctx context.Context, sqlDB *sql.DB) error {
 }
 
 func pendingMigrations(ctx context.Context, sqlDB *sql.DB) (int, error) {
-	st, err := Status(ctx, sqlDB)
+	st, err := embeddedStatus(ctx, sqlDB)
 	if err != nil {
 		return 0, fmt.Errorf("read pending migrations: %w", err)
 	}
