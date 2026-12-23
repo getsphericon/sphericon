@@ -58,9 +58,7 @@ export function AutomationActionsMenu({
         <Menu.Item
           leftSection={<Icon icon={IconArchiveOff} />}
           disabled={restore.isPending}
-          onClick={() =>
-            restore.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })
-          }
+          onClick={() => restore.mutate(path)}
         >
           {t(($) => $.actions.unarchive)}
         </Menu.Item>
@@ -81,9 +79,7 @@ export function AutomationActionsMenu({
       <Menu.Item
         leftSection={<Icon icon={IconArchive} />}
         disabled={archive.isPending}
-        onClick={() =>
-          archive.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })
-        }
+        onClick={() => archive.mutate(path)}
       >
         {t(($) => $.actions.archive)}
       </Menu.Item>

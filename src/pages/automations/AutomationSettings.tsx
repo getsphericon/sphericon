@@ -1,7 +1,8 @@
-import { Button, Group, Modal, Stack } from '@mantine/core'
+import { Button, Modal, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 
+import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
@@ -85,14 +86,7 @@ function SettingsForm({
             />
           )}
         </form.AppField>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
-            {t(($) => $.actions.cancel)}
-          </Button>
-          <Button type="submit" loading={update.isPending}>
-            {t(($) => $.actions.save)}
-          </Button>
-        </Group>
+        <FormActions loading={update.isPending} onCancel={onClose} />
       </Stack>
     </SaveForm>
   )

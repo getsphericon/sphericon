@@ -17,6 +17,7 @@ import { getSiteLegalDocumentsSignUpItemsListUrl } from '../../generated/site-or
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -60,10 +61,7 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   worker.use(
     http.post<PathParams, SiteSigninPendingSubmitInput>(
       getSiteAuthPendingSignUpAcceptUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return new HttpResponse(null, { status: 204 })
-      },
+      recording(bodies),
     ),
   )
   const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
@@ -145,10 +143,7 @@ test('declining sends the reference and goes back to sign up', async () => {
   worker.use(
     http.post<PathParams, SiteSigninPendingDeclineInput>(
       getSiteAuthPendingSignUpDeclineUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return new HttpResponse(null, { status: 204 })
-      },
+      recording(bodies),
     ),
   )
   const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)

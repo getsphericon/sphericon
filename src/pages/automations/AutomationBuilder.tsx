@@ -115,7 +115,6 @@ export function AutomationBuilder({
   // the API's), started from the read and put back to the Automation each Save or Revert answers.
   const [flow, setFlow] = useState(() => editedFlow(automation))
   const [saved, setSaved] = useState(automation)
-  const edit = (change: (current: Flow) => Flow) => setFlow(change)
   const { stored, storedSnapshot, flowShown, structuralWarnings } = useStoredDefinition(
     automation,
     saved,
@@ -242,11 +241,7 @@ export function AutomationBuilder({
       return
     }
     sent.current = { body, flow }
-    await update.mutateAsync({
-      workspaceId: path.workspaceId,
-      automationId: path.automationId,
-      data: body,
-    })
+    await update.mutateAsync({ ...path, data: body })
   }
 
   const onSave = () => {
@@ -284,7 +279,7 @@ export function AutomationBuilder({
     workspaceId,
     flow,
     editable,
-    setUnknown: (id, present) => edit((current) => setUnknownPath(current, id, present)),
+    setUnknown: (id, present) => setFlow((current) => setUnknownPath(current, id, present)),
     confirmRemoval: (branch) =>
       confirm({
         title: t(($) => $.automations.removeUnknownPathTitle),
@@ -292,7 +287,7 @@ export function AutomationBuilder({
           count: branch.unknown?.steps.length ?? 0,
         }),
         confirmLabel: t(($) => $.automations.removeConfirm),
-        onConfirm: () => edit((current) => setUnknownPath(current, branch.id, false)),
+        onConfirm: () => setFlow((current) => setUnknownPath(current, branch.id, false)),
       }),
   })
 
@@ -322,6 +317,7 @@ export function AutomationBuilder({
       },
       onConfirm,
     )
+  const stepOf = (id: string) => allSteps(flow.path).find((step) => step.id === id)
   // The open node as its panel's form sees it (stepValidator.ts).
   const panelNode = (id: string): PanelNodeValue => ({
     shown: shown(id),
@@ -338,12 +334,12 @@ export function AutomationBuilder({
     null
   const forks: ForkControls = {
     storedName: (id) => names.get(id),
-    onWaitForEvent: (id, draft) => edit((current) => updateWaitForEvent(current, id, draft)),
+    onWaitForEvent: (id, draft) => setFlow((current) => updateWaitForEvent(current, id, draft)),
     // The Event form is never unknown: switching to it removes the unknown path, asking first when
     // the path holds Steps, naming how many go with it.
     onAwaitedForm: (id, awaited) => {
       unrefuse(id, null)
-      const step = allSteps(flow.path).find((s) => s.id === id)
+      const step = stepOf(id)
       const unknown = step?.kind === 'wait_for_event' ? step.unknown : null
       const count = awaited === 'event' && unknown !== null ? allSteps(unknown).length : 0
       confirmIfSteps(
@@ -352,32 +348,32 @@ export function AutomationBuilder({
           title: t(($) => $.automations.removeUnknownPathTitle),
           description: t(($) => $.automations.waitForEvent.removeUnknownPathConfirm, { count }),
         },
-        () => edit((current) => setAwaitedForm(current, id, awaited)),
+        () => setFlow((current) => setAwaitedForm(current, id, awaited)),
       )
     },
-    onPaths: (id, patches) => edit((current) => updateFork(current, id, patches)),
-    onConversionWindow: (id, days) => edit((current) => setConversionWindow(current, id, days)),
+    onPaths: (id, patches) => setFlow((current) => updateFork(current, id, patches)),
+    onConversionWindow: (id, days) => setFlow((current) => setConversionWindow(current, id, days)),
     // A path added, removed or moved changes which path each message is about, so the fork's
     // refusal goes; an edit of a path's own field goes through its form (usePanelForm).
     onAddPath: (id) => {
       unrefuse(id, null)
-      edit((current) => addPath(current, id))
+      setFlow((current) => addPath(current, id))
     },
     onRemovePath: (id, pathId) => {
-      const fork = allSteps(flow.path).find((step) => step.id === id)
+      const fork = stepOf(id)
       const removed = fork === undefined ? undefined : forkPaths(fork).find((p) => p.id === pathId)
       removeWithSteps(
         removed === undefined ? 0 : allSteps(removed).length,
         t(($) => $.automations.pathLabel),
         () => {
           unrefuse(id, null)
-          edit((current) => removePath(current, id, pathId))
+          setFlow((current) => removePath(current, id, pathId))
         },
       )
     },
     onMovePath: (id, move) => {
       unrefuse(id, null)
-      edit((current) => movePath(current, id, move))
+      setFlow((current) => movePath(current, id, move))
     },
   }
 
@@ -435,14 +431,14 @@ export function AutomationBuilder({
               setSelected(step.id)
             }}
             remove={(id) => {
-              const step = allSteps(flow.path).find((s) => s.id === id)
+              const step = stepOf(id)
               removeWithSteps(
                 step === undefined ? 0 : nestedSteps(step),
                 step === undefined ? '' : stepInfo(step).label,
-                () => edit((current) => removeStep(current, id)),
+                () => setFlow((current) => removeStep(current, id)),
               )
             }}
-            addPath={(id) => edit((current) => addPath(current, id))}
+            addPath={(id) => setFlow((current) => addPath(current, id))}
             errorOf={errorOf}
             figures={figures}
           />
@@ -498,20 +494,10 @@ export function AutomationBuilder({
                   onPublish={() => {
                     publishReview.review({
                       automationId: automation.id,
-                      publish: (revision) =>
-                        publish.mutate({
-                          workspaceId: path.workspaceId,
-                          automationId: path.automationId,
-                          data: { revision },
-                        }),
+                      publish: (revision) => publish.mutate({ ...path, data: { revision } }),
                     })
                   }}
-                  onRevert={() =>
-                    revert.mutate({
-                      workspaceId: path.workspaceId,
-                      automationId: path.automationId,
-                    })
-                  }
+                  onRevert={() => revert.mutate(path)}
                 />
               </Group>
             </Group>
@@ -531,9 +517,9 @@ export function AutomationBuilder({
                 structuralWarnings={structuralWarnings}
                 lint={lint.find((entry) => entry.stepId === selected)?.warnings}
                 onTrigger={(patch) =>
-                  edit((current) => updateTrigger(current, { ...current.trigger, ...patch }))
+                  setFlow((current) => updateTrigger(current, { ...current.trigger, ...patch }))
                 }
-                onStep={(step) => edit((current) => updateStep(current, step))}
+                onStep={(step) => setFlow((current) => updateStep(current, step))}
                 forks={forks}
                 onCopy={(id) => {
                   const copied = copyStep(flow, id)

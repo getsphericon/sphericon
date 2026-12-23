@@ -9,6 +9,7 @@ import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSiteAuthPasswordUpdate } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -18,6 +19,7 @@ import { passwordSchema } from './passwordSchema.ts'
 export function ResetPasswordPage() {
   const { t } = useTranslation()
   const notify = useNotify()
+  const actionFeedback = useMutationFeedback()
   const navigate = useNavigate()
   const { token = '' } = resetPasswordRoute.useSearch()
 
@@ -33,11 +35,7 @@ export function ResetPasswordPage() {
   const mutation = useSiteAuthPasswordUpdate({
     mutation: {
       onSuccess: () => {
-        notify({
-          outcome: 'success',
-          title: t(($) => $.notifications.successTitle),
-          message: t(($) => $.resetPassword.successMessage),
-        })
+        actionFeedback.success(t(($) => $.resetPassword.successMessage))
         void navigate({ to: loginRoute.to })
       },
       onError: (error) => {

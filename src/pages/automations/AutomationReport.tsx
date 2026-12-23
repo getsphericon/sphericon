@@ -10,7 +10,7 @@ import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { LinkClickTable } from '../../components/LinkClickTable.tsx'
 import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
-import { OutcomeLines } from '../../components/OutcomeCounts.tsx'
+import { CountLines, OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import {
   RevenuePerRecipientCard,
@@ -67,10 +67,10 @@ function StepFigures({
     return null
   }
   const byVersion = new Set(report.versionSteps.map((figures) => figures.version)).size > 1
-  const rows =
-    byVersion && view === 'version'
-      ? report.versionSteps
-      : report.steps.map((figures) => ({ ...figures, version: null }))
+  const showVersions = byVersion && view === 'version'
+  const rows = showVersions
+    ? report.versionSteps
+    : report.steps.map((figures) => ({ ...figures, version: null }))
 
   return (
     <Stack gap="xs">
@@ -101,9 +101,7 @@ function StepFigures({
         <Table withTableBorder>
           <Table.Thead>
             <Table.Tr>
-              {view === 'version' && byVersion && (
-                <Table.Th>{t(($) => $.automations.stepFigures.version)}</Table.Th>
-              )}
+              {showVersions && <Table.Th>{t(($) => $.automations.stepFigures.version)}</Table.Th>}
               <Table.Th>{t(($) => $.automations.stepFigures.step)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.sent)}</Table.Th>
               <Table.Th>{t(($) => $.automations.stepFigures.unconfirmed)}</Table.Th>
@@ -249,13 +247,7 @@ function EffectFigures({
                 <Table.Td>{formatNumber(step.done)}</Table.Td>
                 <Table.Td>
                   {formatNumber(step.skippedTotal)}
-                  {skippedReasons(t, step)
-                    .filter(({ count }) => count > 0)
-                    .map(({ label, count }) => (
-                      <Text key={label} size="xs" c="dimmed">
-                        {label}: {formatNumber(count)}
-                      </Text>
-                    ))}
+                  <CountLines counts={skippedReasons(t, step)} />
                 </Table.Td>
               </Table.Tr>
             ))}
@@ -442,12 +434,6 @@ export function AutomationReport({
 }) {
   const { t } = useTranslation()
   const [picked, setPicked] = useState<AutomationReportPeriod>()
-  const reportOptions = getSiteAutomationReportsGetSuspenseQueryOptions(
-    workspaceId,
-    automationId,
-    picked === undefined ? undefined : { period: picked },
-  )
-
   return (
     <QueryBoundary
       fallback={<BlockSkeleton />}
@@ -459,7 +445,6 @@ export function AutomationReport({
         liveSteps={liveSteps}
         hasGoal={hasGoal}
         liveNumber={liveNumber}
-        options={reportOptions}
         picked={picked}
         // A transition, so the report of the period on screen stays while the next one loads.
         onPick={(period) => startTransition(() => setPicked(period))}
@@ -476,7 +461,6 @@ function ReportView({
   liveSteps,
   hasGoal,
   liveNumber,
-  options,
   picked,
   onPick,
   enrollments,
@@ -487,7 +471,6 @@ function ReportView({
   liveSteps: AutomationStep[]
   hasGoal: boolean
   liveNumber: number | undefined
-  options: ReturnType<typeof getSiteAutomationReportsGetSuspenseQueryOptions<AutomationReport>>
   picked: AutomationReportPeriod | undefined
   onPick: (period: AutomationReportPeriod | undefined) => void
   enrollments: ReactNode
@@ -495,6 +478,11 @@ function ReportView({
 }) {
   const { t } = useTranslation()
   const { formatDate } = useFormat()
+  const options = getSiteAutomationReportsGetSuspenseQueryOptions(
+    workspaceId,
+    automationId,
+    picked === undefined ? undefined : { period: picked },
+  )
   const reportQuery = useSuspenseQuery(options)
   const report = reportQuery.data
   const { current } = report.results
