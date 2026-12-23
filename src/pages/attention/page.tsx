@@ -13,7 +13,11 @@ import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { connectionPageLink, senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { HoldReason } from '../../generated/site-orval/models.ts'
-import type { SiteAttentionItem, SiteAttentionSubject } from '../../generated/site-orval/models.ts'
+import type {
+  SiteAttentionItem,
+  SiteAttentionSubject,
+  SiteProviderCatalogEntry,
+} from '../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsCatalogQueryOptions,
   getSiteConnectionsListQueryOptions,
@@ -31,15 +35,7 @@ import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
 import type { Action, AttentionRow } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
-
-// The page a sender is looked after on, from its id: an item names its sender by the id alone, and the
-// page needs its Provider and account, which AttentionRows reads once for every item.
-const SenderPages = createContext<(senderId: string) => LinkOptions | undefined>(() => undefined)
-
-// The page a Connection is looked after on, from its id: an item names its Connection by the id alone.
-const ConnectionPages = createContext<(connectionId: string) => LinkOptions | undefined>(
-  () => undefined,
-)
+import { catalogEntry } from '../../utils/catalogEntry.ts'
 
 interface Subject {
   workspaceId: string
@@ -49,6 +45,15 @@ interface Subject {
   // The page a Connection is looked after on, which an item names by its id alone.
   connectionPage: (connectionId: string) => LinkOptions | undefined
 }
+
+type SubjectPages = Pick<Subject, 'senderPage' | 'connectionPage'>
+
+// The pages of the senders and Connections the items name by their ids alone: a page needs more
+// than the id, which AttentionRows reads once for every item.
+const SubjectPagesContext = createContext<SubjectPages>({
+  senderPage: () => undefined,
+  connectionPage: () => undefined,
+})
 
 // workspacePage is an action that opens a page of the Workspace, the same for every item.
 const workspacePage = (to: WorkspacePage) => ({
@@ -133,11 +138,10 @@ function ActionLink({
   action,
   label,
   ...subject
-}: Omit<Subject, 'senderPage' | 'connectionPage'> & { action: Action; label?: string }) {
+}: Omit<Subject, keyof SubjectPages> & { action: Action; label?: string }) {
   const { t } = useTranslation()
-  const senderPage = use(SenderPages)
-  const connectionPage = use(ConnectionPages)
-  const link = ACTIONS[action].link({ ...subject, senderPage, connectionPage })
+  const pages = use(SubjectPagesContext)
+  const link = ACTIONS[action].link({ ...subject, ...pages })
   if (link === undefined) {
     return label ?? null
   }
@@ -202,11 +206,11 @@ function Names({
 function AttentionRowItem({
   row,
   workspaceId,
-  eventSourceNames,
+  catalog,
 }: {
   row: AttentionRow
   workspaceId: string
-  eventSourceNames: ReadonlyMap<string, string>
+  catalog: SiteProviderCatalogEntry[] | undefined
 }) {
   const { items } = row
   const { t } = useTranslation()
@@ -221,7 +225,7 @@ function AttentionRowItem({
   const linksObjects = action !== null && ACTIONS[action].object
   const { title, detail } = say(t, items, {
     format,
-    platformName: (providerId) => eventSourceNames.get(providerId),
+    platformName: (providerId) => catalogEntry(catalog, providerId)?.displayName,
   })
 
   return (
@@ -239,7 +243,7 @@ function AttentionRowItem({
               workspaceId={workspaceId}
             />
           )}
-          {Boolean(first.affectedAutomations?.length) && (
+          {affectedAutomations.length > 0 && (
             <Stack gap={4}>
               <Text size="sm">{t(($) => $.attention.affectedAutomations)}</Text>
               <Group gap="xs">
@@ -273,24 +277,19 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
     ...getSiteConnectionsCatalogQueryOptions(workspaceId),
     enabled: rows.some((row) => row.items[0].kind === 'eventSourceQuiet'),
   })
-  const eventSourceNames = new Map(catalog?.map((entry) => [entry.providerId, entry.displayName]))
-  const aboutSenders = rows.some((row) =>
-    row.items.some((item) => item.subject?.type === 'integration'),
-  )
+  const hasSubject = (type: SiteAttentionSubject['type']) =>
+    rows.some((row) => row.items.some((item) => item.subject?.type === type))
   const { data: senders = [] } = useQuery({
     ...getSiteIntegrationsListQueryOptions(workspaceId),
-    enabled: aboutSenders,
+    enabled: hasSubject('integration'),
   })
   const senderPage = (senderId: string) => {
     const record = senders.find(({ id }) => id === senderId)
     return record && senderPageLink(workspaceId, record)
   }
-  const aboutConnections = rows.some((row) =>
-    row.items.some((item) => item.subject?.type === 'connection'),
-  )
   const { data: connections = [] } = useQuery({
     ...getSiteConnectionsListQueryOptions(workspaceId),
-    enabled: aboutConnections,
+    enabled: hasSubject('connection'),
   })
   const connectionPage = (connectionId: string) => {
     const record = connections.find(({ id }) => id === connectionId)
@@ -302,28 +301,15 @@ function AttentionRows({ workspaceId }: { workspaceId: string }) {
   }
 
   return (
-    <SenderPages value={senderPage}>
-      <ConnectionPages value={connectionPage}>
-        <Accordion
-          key={workspaceId}
-          variant="separated"
-          defaultValue={first.key}
-          order={2}
-          maw={820}
-        >
-          <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
-            {rows.map((row) => (
-              <AttentionRowItem
-                key={row.key}
-                row={row}
-                workspaceId={workspaceId}
-                eventSourceNames={eventSourceNames}
-              />
-            ))}
-          </Box>
-        </Accordion>
-      </ConnectionPages>
-    </SenderPages>
+    <SubjectPagesContext value={{ senderPage, connectionPage }}>
+      <Accordion key={workspaceId} variant="separated" defaultValue={first.key} order={2} maw={820}>
+        <Box component="ul" p={0} m={0} aria-label={t(($) => $.attention.title)}>
+          {rows.map((row) => (
+            <AttentionRowItem key={row.key} row={row} workspaceId={workspaceId} catalog={catalog} />
+          ))}
+        </Box>
+      </Accordion>
+    </SubjectPagesContext>
   )
 }
 

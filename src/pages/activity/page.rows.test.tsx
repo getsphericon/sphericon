@@ -13,7 +13,7 @@ import {
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { eventActions, page, testId } from '../../test/payloads.ts'
+import { eventActions, page, siteEvent, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -25,26 +25,8 @@ const mount = routeMount(activityRoute, { workspaceId: WORKSPACE_ID })
 
 // An Event as the feed answers it: what its row names comes resolved by the server, none unless
 // a test spreads it in.
-const event = (
-  id: string,
-  action: string,
-  properties: Record<string, unknown>,
-): SiteEventResource => ({
-  id,
-  subjectId: `s:${id}`,
-  email: null,
-  contactId: null,
-  emailSubject: null,
-  tag: null,
-  customField: null,
-  automation: null,
-  topic: null,
-  broadcast: null,
-  action,
-  properties,
-  occurredAt: '2026-01-02T00:00:00Z',
-  createdAt: '2026-01-02T00:00:00Z',
-})
+const event = (id: string, action: string, properties: Record<string, unknown>) =>
+  siteEvent({ id, subjectId: `s:${id}`, action, properties })
 
 // The vip Tag, the plan field named Plan, the Onboarding Automation and the Launch Broadcast as the
 // Workspace has them; a Tag or a field it no longer has keeps the name or the key the Event recorded.

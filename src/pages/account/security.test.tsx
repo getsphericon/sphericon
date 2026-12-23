@@ -23,9 +23,10 @@ import {
 import { Route as securityRoute } from '../../routes/account/security.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
+import { secondFactorStatus, testId } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -109,19 +110,8 @@ function serveSecurity(
   )
 }
 
-const withPassword = { passwordSet: true, identityProofFresh: false }
-const off: SiteSecondFactorStatus = {
-  enabled: false,
-  pending: false,
-  recoveryCodesRemaining: 0,
-  ...withPassword,
-}
-const on: SiteSecondFactorStatus = {
-  enabled: true,
-  pending: false,
-  recoveryCodesRemaining: 3,
-  ...withPassword,
-}
+const off = secondFactorStatus()
+const on = secondFactorStatus({ enabled: true, recoveryCodesRemaining: 3 })
 
 const renderPage = async () => renderWithRouter(<SecurityPage />, routeMount(securityRoute))
 
@@ -186,24 +176,22 @@ test('shows the recovery codes once the confirmed status has loaded', async () =
   await enterEnrollment(screen)
 
   // The status refetch the confirmation sets off is held until the test lets it answer.
-  const refetch = Promise.withResolvers<undefined>()
-  let refetched = false
+  const refetch = requestGate()
   worker.use(
     http.get(getSiteSecondFactorGetStatusUrl(), async () => {
-      refetched = true
-      await refetch.promise
+      await refetch.hold()
       return HttpResponse.json({ ...on, recoveryCodesRemaining: codes.length })
     }),
   )
   await screen.getByRole('button', { name: 'Turn on' }).click()
 
   // Confirm has answered and the status is being refetched: no codes yet.
-  await expect.poll(() => refetched).toBe(true)
+  await refetch.received
   const codesBeforeStatus = screen.getByText('Save your recovery codes').elements()
   expect(codesBeforeStatus).toEqual([])
 
   // The refetch answers `enabled: true`, and only then are the codes shown.
-  refetch.resolve(undefined)
+  refetch.release()
   await expect.element(screen.getByText('Save your recovery codes')).toBeInTheDocument()
   await expect.element(screen.getByText(codes[0])).toBeInTheDocument()
   await expect.element(authenticatorSwitch(screen)).toBeChecked()

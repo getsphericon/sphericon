@@ -6,7 +6,7 @@ import {
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { eventActions, page, testId } from '../../test/payloads.ts'
+import { eventActions, page, siteEvent, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
@@ -19,22 +19,14 @@ const noActions = () => getSiteEventsActionsMockHandler(eventActions())
 const eventsPage = () =>
   getSiteEventsListMockHandler(
     page([
-      {
+      siteEvent({
         contactId: testId(8),
-        emailSubject: null,
-        tag: null,
-        customField: null,
-        automation: null,
-        topic: null,
-        broadcast: null,
         id: testId(2),
         subjectId: 'user:bob@example.com',
         email: 'bob@example.com',
         action: 'purchase',
         properties: { plan: 'pro', amount: 42 },
-        occurredAt: '2026-01-02T00:00:00Z',
-        createdAt: '2026-01-02T00:00:00Z',
-      },
+      }),
     ]),
   )
 
@@ -71,14 +63,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
     noActions(),
     getSiteEventsListMockHandler(
       page([
-        {
-          contactId: null,
-          emailSubject: null,
-          tag: null,
-          customField: null,
-          automation: null,
-          topic: null,
-          broadcast: null,
+        siteEvent({
           id: testId(3),
           subjectId: 'user:cy@example.com',
           email: 'cy@example.com',
@@ -87,7 +72,7 @@ test('says an email event of a send through a Test inbox was captured, not deliv
           properties: { captured: true },
           occurredAt: '2026-01-03T00:00:00Z',
           createdAt: '2026-01-03T00:00:00Z',
-        },
+        }),
       ]),
     ),
   )

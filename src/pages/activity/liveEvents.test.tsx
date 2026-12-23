@@ -39,10 +39,8 @@ test('looks up a rejected Identify and keeps its payload visible while paused', 
       return HttpResponse.json(
         page([
           {
-            id: testId(1),
+            ...attempt(1),
             requestId: 'request-one',
-            receivedAt: '2026-01-02T00:00:00Z',
-            source: 'browser',
             call: 'identify',
             action: '',
             outcome: 'rejected',
@@ -114,23 +112,7 @@ test('shows the call of an attempt, an action only for an Event, and the token o
 test('names a tracked action the system words, its code under the name', async () => {
   worker.use(
     http.get<{ workspaceId: string }>(getSiteLiveEventsListUrl(':workspaceId'), () =>
-      HttpResponse.json(
-        page([
-          {
-            id: testId(1),
-            requestId: 'request-one',
-            receivedAt: '2026-01-02T00:00:00Z',
-            source: 'browser',
-            call: 'event',
-            action: 'page.view',
-            outcome: 'accepted',
-            reason: '',
-            payload: null,
-            identityTokenPresent: false,
-            identityVerification: '',
-          },
-        ]),
-      ),
+      HttpResponse.json(page([{ ...attempt(1), reason: '' }])),
     ),
   )
   const { screen } = await renderWithRouter(
