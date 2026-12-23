@@ -20,9 +20,8 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../forms/useSubmitActions.ts'
 import type {
   BroadcastChannel,
-  SiteReviewRefusal,
-  ReviewWarning,
   SiteBroadcastFields,
+  SiteBroadcastReview,
   SiteBroadcastScheduleInput,
   SiteBroadcastState,
   SiteScheduleBroadcastInput,
@@ -62,13 +61,10 @@ export type BroadcastAction =
   | { action: 'send'; revision: number }
 export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastAction>>
 type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
-type Confirming = Omit<SiteScheduleBroadcastInput, 'schedule'> & {
+// What the review read (the Recipients it counted, every refusal it lists, ADR 0272, and what it
+// warns of) and the schedule the delivery is by, null for now.
+type Confirming = Pick<SiteBroadcastReview, 'revision' | 'recipients' | 'refusals' | 'warnings'> & {
   schedule: SiteBroadcastScheduleInput | null
-  // What the review read: the Recipients it counted and every refusal it lists (ADR 0272).
-  recipients: number | undefined
-  refusals: readonly SiteReviewRefusal[]
-  // What the review warns of: the Content checks, the Send cap, a jump in volume.
-  warnings: readonly ReviewWarning[]
 }
 
 // No time picked yet: Schedule's form starts blank.
@@ -260,13 +256,7 @@ export function BroadcastEditor({
   submits.handle(async (meta) => {
     if (meta.action === 'review') {
       const reviewed = await review.mutateAsync()
-      setConfirming({
-        schedule: meta.schedule,
-        revision: reviewed.revision,
-        recipients: reviewed.recipients,
-        refusals: reviewed.refusals,
-        warnings: reviewed.warnings,
-      })
+      setConfirming({ ...reviewed, schedule: meta.schedule })
       // The dialog lists every refusal; each about a field is placed on it too, as a refused Save's is.
       const refusedFields = reviewed.refusals.filter((r) => r.field !== undefined)
       if (refusedFields.length > 0) {

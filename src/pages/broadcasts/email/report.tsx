@@ -80,7 +80,7 @@ function EmailBroadcastReport() {
         )
       }
       preview={
-        <BroadcastPreviewButton mergeTags>
+        <BroadcastPreviewButton>
           <EmailMessage content={broadcast.content} />
         </BroadcastPreviewButton>
       }

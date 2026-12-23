@@ -82,26 +82,25 @@ function sharedRows(
   }: { sendState: BroadcastSendState; stats: SiteBroadcastFigures; send: Send },
 ) {
   const recipients = stats.recipientsTotal
+  const ofRecipients = (count: number) => ({
+    count,
+    rate: shareOf(count, recipients),
+    base: 'recipients' as const,
+  })
   const sending: Row[] = [
     { label: t(($) => $.broadcasts.stats.recipients), count: recipients },
     {
       label: t(($) => $.broadcasts.stats.sent),
-      count: stats.sentCount,
-      rate: shareOf(stats.sentCount, recipients),
-      base: 'recipients',
+      ...ofRecipients(stats.sentCount),
     },
     {
       label: t(($) => $.broadcasts.stats.pending),
-      count: stats.pendingCount,
-      rate: shareOf(stats.pendingCount, recipients),
-      base: 'recipients',
+      ...ofRecipients(stats.pendingCount),
       details: <OutcomeLines waitingByCause={stats.waitingByCause} />,
     },
     {
       label: t(($) => $.broadcasts.stats.skipped),
-      count: stats.skippedCount,
-      rate: shareOf(stats.skippedCount, recipients),
-      base: 'recipients',
+      ...ofRecipients(stats.skippedCount),
       details: <OutcomeLines skippedByReason={stats.skippedByReason} />,
     },
     {
@@ -117,18 +116,14 @@ function sharedRows(
   if (stats.unconfirmedCount > 0) {
     sending.push({
       label: t(($) => $.broadcasts.stats.unconfirmed),
-      count: stats.unconfirmedCount,
-      rate: shareOf(stats.unconfirmedCount, recipients),
-      base: 'recipients',
+      ...ofRecipients(stats.unconfirmedCount),
     })
   }
   // The cancelled figure is a cancelled Broadcast's own: on any other it is zero, and has no row.
   if (sendState === 'cancelled') {
     sending.push({
       label: t(($) => $.broadcasts.stats.cancelled),
-      count: stats.cancelledCount,
-      rate: shareOf(stats.cancelledCount, recipients),
-      base: 'recipients',
+      ...ofRecipients(stats.cancelledCount),
     })
   }
   const engagement: Row[] = [

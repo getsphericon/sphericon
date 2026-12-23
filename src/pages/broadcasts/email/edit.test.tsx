@@ -17,13 +17,13 @@ import type {
   SiteTestSendEmailBroadcastInput,
 } from '../../../generated/site-orval/models.ts'
 import {
+  getSiteBroadcastsListMockHandler,
   getSiteBroadcastsReviewMockHandler,
   getSiteSendingWindowForecastsCreateMockHandler,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.msw.ts'
 import {
   getSiteEmailBroadcastsUpdateUrl,
   getSiteBroadcastsSendUrl,
-  getSiteBroadcastsListUrl,
   getSiteEmailBroadcastsGetUrl,
   getSiteBroadcastsScheduleUrl,
   getSiteSendingWindowForecastsCreateUrl,
@@ -42,7 +42,7 @@ import {
   getSiteSegmentsListUrl,
 } from '../../../generated/site-orval/site-segments/site-segments.ts'
 import { getSiteSendingDomainsListUrl } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
-import { getSiteTemplatesListUrl } from '../../../generated/site-orval/site-templates/site-templates.ts'
+import { getSiteTemplatesListMockHandler } from '../../../generated/site-orval/site-templates/site-templates.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
@@ -52,6 +52,7 @@ import {
   EVERYONE,
   openRow,
   REVIEWED,
+  reviewOf,
   scheduleAt,
   scheduleForLocalTime,
 } from '../../../test/broadcastEditor.ts'
@@ -60,14 +61,17 @@ import {
   DEFAULT_STYLE,
   TIMESTAMPS,
   broadcastSummary,
+  agentConnectionAuthor,
   emailIntegration,
   genericEmailConfig,
+  inAppAuthor,
   page,
   paragraphBlocks,
   noProviderLimit,
   standing,
   testId,
   workspace as workspacePayload,
+  WRITES,
 } from '../../../test/payloads.ts'
 import { pickBroadcastTime } from '../../../test/pickBroadcastTime.ts'
 import { recording } from '../../../test/recording.ts'
@@ -125,15 +129,17 @@ const INTEGRATIONS = [
   { ...emailIntegration(testId(30), 'SMS gateway'), channel: 'sms' as const, enabled: false },
 ]
 
+const INBOX = emailIntegration(testId(40), 'Inbox', {
+  provider: 'generic',
+  builtIn: true,
+  config: { kind: 'generic', providerId: 'inbox', channel: 'email', values: {}, address: '' },
+})
+
 const WORKSPACE = workspacePayload({
   postalAddress: null,
 })
 
 const workspaces = getSiteWorkspacesListMockHandler([WORKSPACE])
-
-function empty() {
-  return HttpResponse.json(page([]))
-}
 
 function sendingDomain(domain: string, verified: boolean) {
   return { id: domain, domain, dkimSelector: 'sphericon', verified }
@@ -164,6 +170,14 @@ function domainReads(domains: ReturnType<typeof sendingDomain>[]) {
   )
 }
 
+// The edit page's read answering another Broadcast than the one `serve` does.
+function readAs(stored: object) {
+  return http.get<{ workspaceId: string; broadcastId: string }>(
+    getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
+    () => HttpResponse.json(stored),
+  )
+}
+
 // Serves the broadcasts API and records the write bodies. The Workspace has one
 // verified Sending domain unless `domains` says otherwise.
 function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.com', true)]) {
@@ -178,12 +192,12 @@ function serve(sendState: BroadcastSendState, domains = [sendingDomain('example.
       getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
       () => HttpResponse.json(broadcastSummary({ sendState })),
     ),
-    http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), empty),
+    getSiteBroadcastsListMockHandler(page([])),
     http.get<{ workspaceId: string; broadcastId: string }>(
       getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
       () => HttpResponse.json(broadcast(sendState)),
     ),
-    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), empty),
+    getSiteTemplatesListMockHandler(page([])),
     domainReads(domains),
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     getSiteConnectionsListMockHandler([]),
@@ -266,13 +280,7 @@ const DOC = paragraphBlocks('Hello there')
 // it, the body it was read with beside the document, which the server does not read (ADR 0206).
 test('saving a broadcast written in the editor sends its document beside the body it was read with', async () => {
   const { bodies } = serve('draft')
-  worker.use(
-    workspaces,
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { body: '<p>Hello there</p>', doc: DOC })),
-    ),
-  )
+  worker.use(readAs(broadcast('draft', { body: '<p>Hello there</p>', doc: DOC })))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByText('Hello there')).toBeVisible()
@@ -289,10 +297,7 @@ test('a broadcast written in the editor opens clean: Send now asks without a Sav
   const saves: unknown[] = []
   serve('draft')
   worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(written),
-    ),
+    readAs(written),
     http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>(
       getSiteEmailBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
       recording(saves, written),
@@ -312,11 +317,7 @@ test('a broadcast written in the editor opens clean: Send now asks without a Sav
 test('a refused save shows the reason the server gave', async () => {
   serve('draft')
   worker.use(
-    workspaces,
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { doc: DOC })),
-    ),
+    readAs(broadcast('draft', { doc: DOC })),
     http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>(
       getSiteEmailBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
       () => siteRefusal(400, { fields: {}, form: 'heading level 9 is not allowed' }),
@@ -334,12 +335,7 @@ test('the From is a local part on a verified Sending domain', async () => {
     sendingDomain('news.example.com', true),
     sendingDomain('pending.example.com', false),
   ])
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
-    ),
-  )
+  worker.use(readAs(broadcast('draft', { fromName: '', fromEmail: '' })))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
@@ -360,12 +356,7 @@ test('a verified domain at row 101 is offered without verifying a different From
     ),
     sendingDomain('ready.example.com', true),
   ])
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromEmail: 'ada@PENDING.example.com' })),
-    ),
-  )
+  worker.use(readAs(broadcast('draft', { fromEmail: 'ada@PENDING.example.com' })))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
@@ -403,10 +394,7 @@ test('a mixed case From stays selected when its exact lookup fails', async () =>
     ],
   ])
   worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromEmail: 'ada@Example.COM' })),
-    ),
+    readAs(broadcast('draft', { fromEmail: 'ada@Example.COM' })),
     http.get<{ workspaceId: string }>(
       getSiteSendingDomainsListUrl(':workspaceId'),
       async ({ request }) => answerOf(answers, new URL(request.url).searchParams.get('domain'))(),
@@ -433,12 +421,7 @@ test('a mixed case verified From keeps its address even when it is outside the c
     sendingDomain('second-page.example.com', true),
     sendingDomain('example.com', true),
   ])
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromEmail: 'ada@Example.COM' })),
-    ),
-  )
+  worker.use(readAs(broadcast('draft', { fromEmail: 'ada@Example.COM' })))
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
   await screen.getByRole('button', { name: 'Advanced From override' }).click()
@@ -461,12 +444,7 @@ test('a mixed case verified From keeps its address even when it is outside the c
 
 test('a workspace with no verified Sending domain sees a hint with a link to set one up', async () => {
   serve('draft', [sendingDomain('pending.example.com', false)])
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
-    ),
-  )
+  worker.use(readAs(broadcast('draft', { fromName: '', fromEmail: '' })))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
@@ -490,28 +468,11 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
         return HttpResponse.json(page([]))
       },
     ),
-    getSiteIntegrationsListMockHandler([
-      ...INTEGRATIONS,
-      emailIntegration(testId(40), 'Inbox', {
-        provider: 'generic',
-        builtIn: true,
-        config: {
-          kind: 'generic',
-          providerId: 'inbox',
-          channel: 'email',
-          values: {},
-          address: '',
-        },
-      }),
-    ]),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () =>
-        HttpResponse.json({
-          ...broadcast('draft', { fromEmail: 'ada@pending.example.com' }),
-          integrationId: testId(40),
-        }),
-    ),
+    getSiteIntegrationsListMockHandler([...INTEGRATIONS, INBOX]),
+    readAs({
+      ...broadcast('draft', { fromEmail: 'ada@pending.example.com' }),
+      integrationId: testId(40),
+    }),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -528,24 +489,8 @@ test('a Broadcast sent through the Test inbox needs no verified Sending domain a
 test('a Broadcast naming no Integration shows no hint when the Channel default is the Test inbox', async () => {
   serve('draft', [])
   worker.use(
-    getSiteIntegrationsListMockHandler([
-      emailIntegration(testId(40), 'Inbox', {
-        provider: 'generic',
-        builtIn: true,
-        isDefault: true,
-        config: {
-          kind: 'generic',
-          providerId: 'inbox',
-          channel: 'email',
-          values: {},
-          address: '',
-        },
-      }),
-    ]),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft', { fromName: '', fromEmail: '' })),
-    ),
+    getSiteIntegrationsListMockHandler([{ ...INBOX, isDefault: true }]),
+    readAs(broadcast('draft', { fromName: '', fromEmail: '' })),
   )
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
@@ -614,10 +559,7 @@ test('identical senders can be distinguished by account, including a paused acco
   worker.use(
     getSiteConnectionsListMockHandler([account, paused]),
     getSiteIntegrationsListMockHandler([...INTEGRATIONS, newsletters, announcements]),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...broadcast('draft'), integrationId: announcements.id }),
-    ),
+    readAs({ ...broadcast('draft'), integrationId: announcements.id }),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -633,12 +575,7 @@ test('identical senders can be distinguished by account, including a paused acco
 
 test('a removed explicit sender stays selected when reopening and editing the draft', async () => {
   const { bodies } = serve('draft')
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...broadcast('draft'), integrationId: testId(99) }),
-    ),
-  )
+  worker.use(readAs({ ...broadcast('draft'), integrationId: testId(99) }))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
@@ -656,13 +593,7 @@ test('a removed explicit sender stays selected when reopening and editing the dr
 
 test('a saved Integration is shown, and switching back to the default clears it', async () => {
   const { bodies } = serve('draft')
-  worker.use(
-    workspaces,
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...broadcast('draft'), integrationId: testId(21) }),
-    ),
-  )
+  worker.use(readAs({ ...broadcast('draft'), integrationId: testId(21) }))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await openRow(screen, 'From')
@@ -702,23 +633,12 @@ test.each([
 
 const SEND_FAILED = 'Failed to send broadcast'
 
-// The draft the edit page opens.
-function serveDraft() {
-  serve('draft')
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json(broadcast('draft')),
-    ),
-  )
-}
-
 // Send now and the test send deliver the saved draft (ADR 0205): both wait while the form holds an
 // edit, and Send now waits for the Save that stores it, then delivers what it saved.
 test('Send now and the test send wait for an edit to be saved, then Send now delivers it', async () => {
   const gate = requestGate()
   const sent: string[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     http.put<{ workspaceId: string; broadcastId: string }, SiteUpdateEmailBroadcastInput>(
       getSiteEmailBroadcastsUpdateUrl(':workspaceId', ':broadcastId'),
@@ -757,7 +677,7 @@ test('Send now and the test send wait for an edit to be saved, then Send now del
 test("scheduling a draft posts the chosen time as the Workspace's clock reads it and opens the report", async () => {
   const bodies: unknown[] = []
   const asked: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
     http.post<{ workspaceId: string }, SiteSendingWindowForecastInput>(
@@ -798,7 +718,7 @@ test("scheduling a draft posts the chosen time as the Workspace's clock reads it
 // says when the send starts and ends in the User's zone: 10:00 reaches UTC+14 first and UTC-12 last.
 test('scheduling for a local time posts the union and shows the start and end of the span', async () => {
   const bodies: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
     getSiteSendingWindowForecastsCreateMockHandler({
@@ -840,7 +760,7 @@ test('scheduling for a local time posts the union and shows the start and end of
 
 // A local time whose start has come is a 409 local_time_passed: its detail names the earliest date.
 test('a local time that has passed shows the detail of the 409', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     getSiteSegmentsPreviewMockHandler({ count: 3, recipients: 2, unknownEngagement: 0 }),
     http.post<{ workspaceId: string; broadcastId: string }, SiteScheduleBroadcastInput>(
@@ -869,7 +789,7 @@ test('a local time that has passed shows the detail of the 409', async () => {
 
 // The form needs its date and time of day before it asks.
 test('a local time with no date is refused at its field before anything is asked', async () => {
-  serveDraft()
+  serve('draft')
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
   await openRow(screen, 'Send')
@@ -903,7 +823,7 @@ const VIP_SEGMENT: SiteSegmentResource = {
 }
 
 test('a saved audience outside the first page survives search, paging and an unrelated save', async () => {
-  serveDraft()
+  serve('draft')
   let stored: Omit<ReturnType<typeof broadcast>, 'segmentId'> &
     Pick<SiteUpdateEmailBroadcastInput, 'segmentId'> = {
     ...broadcast('draft'),
@@ -1005,7 +925,7 @@ test('a saved audience outside the first page survives search, paging and an unr
 })
 
 test('an inaccessible saved audience never uses a label from the suggestion page', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
@@ -1024,7 +944,7 @@ test('an inaccessible saved audience never uses a label from the suggestion page
 })
 
 test('a temporarily failed selected audience read can be retried', async () => {
-  serveDraft()
+  serve('draft')
   const gate = requestGate()
   const answer = inTurn(
     () => siteRefusal(503, { fields: {}, form: 'Temporarily unavailable' }),
@@ -1058,7 +978,7 @@ test('a temporarily failed selected audience read can be retried', async () => {
 })
 
 test('a refused Send now shows the error toast and stays on the page', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
       getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
@@ -1076,7 +996,7 @@ test('a refused Send now shows the error toast and stays on the page', async () 
 })
 
 test('a rejected test send shows the error toast', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
@@ -1095,7 +1015,7 @@ test('a rejected test send shows the error toast', async () => {
 // The Send is the form's submit (ADR 0228): a refusal of the write itself that names a field lands
 // on it as a refused Save's does, after the review passed and the confirmation was answered.
 test("a Send now refused at a field shows in the closed To row's place, with no toast", async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
       getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
@@ -1119,7 +1039,7 @@ async function openTestSend(screen: Screen) {
 
 test('a test send posts the typed address and confirms without navigating', async () => {
   const bodies: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
@@ -1141,7 +1061,7 @@ test('a test send posts the typed address and confirms without navigating', asyn
 })
 
 test('a test send captured by a Test inbox says it was not sent to the address named', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
@@ -1163,7 +1083,7 @@ test('a test send captured by a Test inbox says it was not sent to the address n
 // A test usually goes to its author: the address starts as the signed-in User's (src/test/worker.ts).
 test("a test send goes to the signed-in User, and one the System sender made explains that its From is not the contacts'", async () => {
   const bodies: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     http.post<{ workspaceId: string; broadcastId: string }, SiteTestSendEmailBroadcastInput>(
       getSiteEmailBroadcastsTestSendUrl(':workspaceId', ':broadcastId'),
@@ -1228,10 +1148,6 @@ test('a save updates the warning count and hovering reveals its findings', async
 // The review of what is about to be armed (ADR 0132): every author since the last Schedule or Send,
 // who last changed the Segment, and every host the message reaches. Names come as the API sends
 // them; the client's name and host are what the client declared.
-const WRITES = { firstWriteAt: '2030-01-01T10:00:00Z', lastWriteAt: '2030-01-02T10:00:00Z' }
-
-const inApp = (name: string): Author => ({ kind: 'user', user: { name }, ...WRITES })
-
 const personalToken: Author = {
   kind: 'api_token',
   user: { id: testId(3), name: 'Mel Rowe' },
@@ -1245,33 +1161,17 @@ const workspaceToken: Author = {
   ...WRITES,
 }
 
-const agent = (host: string | null): Author => ({
-  kind: 'agent_connection',
-  user: { id: testId(5), name: 'Lena Park' },
-  token: { id: testId(6), name: 'Example Agent' },
-  client: { name: 'Example Agent', host },
-  ...WRITES,
-})
-
 const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
-
-// A review with nothing to read but what a test says: the Recipients and the refusals.
-function reviewOf(over: Partial<SiteBroadcastReview>): SiteBroadcastReview {
-  return {
-    revision: REVIEWED,
-    authors: [],
-    hosts: [],
-    recipients: 0,
-    refusals: [],
-    warnings: [],
-    ...over,
-  }
-}
 
 const REVIEW: SiteBroadcastReview = {
   revision: REVIEWED,
-  authors: [agent('agent.example'), inApp('Ada Lovelace'), personalToken, workspaceToken],
-  segmentAuthor: inApp('Grace Hopper'),
+  authors: [
+    agentConnectionAuthor('agent.example'),
+    inAppAuthor('Ada Lovelace'),
+    personalToken,
+    workspaceToken,
+  ],
+  segmentAuthor: inAppAuthor('Grace Hopper'),
   hosts: [
     { host: 'acme.com', new: false, uses: [HostUse.link] },
     { host: 'shopfront.io', new: true, uses: [HostUse.link, HostUse.image] },
@@ -1287,10 +1187,7 @@ test('scheduling shows the review and its Content checks beside the count, a new
   const bodies: unknown[] = []
   serve('draft')
   worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...broadcast('draft'), segmentId: VIP_SEGMENT.id }),
-    ),
+    readAs({ ...broadcast('draft'), segmentId: VIP_SEGMENT.id }),
     getSiteSegmentsListMockHandler(page([VIP_SEGMENT])),
     getSiteSegmentsGetMockHandler(VIP_SEGMENT),
     getSiteBroadcastsReviewMockHandler({
@@ -1346,7 +1243,7 @@ test('scheduling shows the review and its Content checks beside the count, a new
 // confirmed. Cancel sends nothing.
 test('Send now asks for confirmation with the review and sends only once confirmed', async () => {
   const sent: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     getSiteBroadcastsReviewMockHandler({ ...REVIEW, recipients: 2 }),
     http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
@@ -1383,7 +1280,7 @@ test('Send now asks for confirmation with the review and sends only once confirm
 // do not show the review an earlier opening read, which an edit by someone else may have outdated.
 test('every Send now and Schedule confirmation reads the review again', async () => {
   const reviewed: string[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     http.get<{ workspaceId: string; broadcastId: string }>(
       getSiteBroadcastsReviewUrl(':workspaceId', ':broadcastId'),
@@ -1415,22 +1312,20 @@ test('every Send now and Schedule confirmation reads the review again', async ()
 // no toast.
 test('a draft the server would refuse lists every refusal, placed on its fields too', async () => {
   const sent: unknown[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      warnings: [],
-      refusals: [
-        { message: 'Choose who it goes to', field: 'segmentId' },
-        {
-          message: 'From must be on a verified domain',
-          field: 'content.fromEmail',
-        },
-        { code: 'postal_address_required', message: 'Set a postal address' },
-      ],
-    }),
+    getSiteBroadcastsReviewMockHandler(
+      reviewOf({
+        refusals: [
+          { message: 'Choose who it goes to', field: 'segmentId' },
+          {
+            message: 'From must be on a verified domain',
+            field: 'content.fromEmail',
+          },
+          { code: 'postal_address_required', message: 'Set a postal address' },
+        ],
+      }),
+    ),
     http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
       getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
       recording(sent, broadcastSummary({ sendState: 'sending' })),
@@ -1464,15 +1359,13 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
 
 // A review that lists the missing Consent statement (ADR 0268) leads to where it is given.
 test('a missing consent statement is listed with a link to the workspace settings', async () => {
-  serveDraft()
+  serve('draft')
   worker.use(
-    getSiteBroadcastsReviewMockHandler({
-      revision: REVIEWED,
-      authors: [],
-      hosts: [],
-      warnings: [],
-      refusals: [{ code: 'consent_statement_required', message: 'State that your list agreed' }],
-    }),
+    getSiteBroadcastsReviewMockHandler(
+      reviewOf({
+        refusals: [{ code: 'consent_statement_required', message: 'State that your list agreed' }],
+      }),
+    ),
   )
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -1491,7 +1384,7 @@ test('a missing consent statement is listed with a link to the workspace setting
 // The time is picked on the Workspace's clock (ADR 0206), which the field names, and the Send row
 // shows it as it was picked, whatever zone the browser is in.
 test("a time is picked on the Workspace's clock and shown as it was picked", async () => {
-  serveDraft()
+  serve('draft')
   worker.use(getSiteWorkspacesListMockHandler([{ ...WORKSPACE, timezone: 'America/New_York' }]))
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
 
@@ -1511,7 +1404,7 @@ test("a time is picked on the Workspace's clock and shown as it was picked", asy
 // Schedule asks for its time first: without one, nothing is reviewed or scheduled.
 test('Schedule without a time asks for one and schedules nothing', async () => {
   const reviewed: string[] = []
-  serveDraft()
+  serve('draft')
   worker.use(
     http.get<{ workspaceId: string; broadcastId: string }>(
       getSiteBroadcastsReviewUrl(':workspaceId', ':broadcastId'),

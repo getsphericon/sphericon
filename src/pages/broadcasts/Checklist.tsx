@@ -49,11 +49,7 @@ export function CheckRow({ row }: { row: ChecklistRow }) {
     icon = <Icon icon={IconExclamationMark} size={12} />
   } else if (row.done) {
     color = row.warn ? 'orange' : 'teal'
-    icon = row.warn ? (
-      <Icon icon={IconAlertTriangle} size={12} />
-    ) : (
-      <Icon icon={IconCheck} size={12} />
-    )
+    icon = <Icon icon={row.warn ? IconAlertTriangle : IconCheck} size={12} />
   }
   return (
     <Group wrap="nowrap" gap="xs">

@@ -25,6 +25,7 @@ import {
   EVERYONE,
   openRow,
   REVIEWED,
+  reviewOf,
   scheduleAt,
   scheduleForLocalTime,
 } from '../../../test/broadcastEditor.ts'
@@ -89,14 +90,7 @@ function serve(stored = smsBroadcast()) {
 
 // What the review before a send answers: nothing to report but what the test names.
 function review(overrides: Partial<SiteBroadcastReview>) {
-  return getSiteBroadcastsReviewMockHandler({
-    revision: REVIEWED,
-    authors: [],
-    hosts: [],
-    refusals: [],
-    warnings: [],
-    ...overrides,
-  })
+  return getSiteBroadcastsReviewMockHandler(reviewOf(overrides))
 }
 
 test('an SMS broadcast is written as a plain text and saved through its own endpoint', async () => {

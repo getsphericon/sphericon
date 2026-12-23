@@ -41,7 +41,7 @@ function SmsBroadcastReport() {
       tabs={[]}
       details={null}
       preview={
-        <BroadcastPreviewButton mergeTags>
+        <BroadcastPreviewButton>
           <SmsMessage text={broadcast.content.text} />
         </BroadcastPreviewButton>
       }

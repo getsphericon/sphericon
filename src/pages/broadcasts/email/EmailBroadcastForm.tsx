@@ -1,6 +1,5 @@
 import { Accordion, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -48,28 +47,7 @@ const blankEmail: EmailBroadcastValues = {
   integrationId: null,
 }
 
-const noDomains: ComponentProps<typeof FromAddressInputs> = {
-  verifiedDomains: [],
-  unverified: false,
-}
 const noWarnings: Required<Pick<SiteEmailBroadcastResource, 'warnings'>> = { warnings: [] }
-
-// The From's address, shown as its local part beside a domain picked from the verified Sending
-// domains (ADR 0010): a widget's own shape. The field is the address as the contract writes it,
-// which the server trims and checks; a saved From whose domain lost verification stays visible,
-// marked, so the reason for a hold can be seen.
-const FromAddress = withForm({
-  defaultValues: blankEmail,
-  validators: { onDynamic: emailBroadcastUpdate, onSubmitAsync: submitRefusals },
-  props: noDomains,
-  render: function Render({ form, verifiedDomains, unverified }) {
-    return (
-      <form.AppField name="content.fromEmail">
-        {() => <FromAddressInputs verifiedDomains={verifiedDomains} unverified={unverified} />}
-      </form.AppField>
-    )
-  },
-})
 
 // The editor of an email Broadcast: the shared checklist, its From, subject and message. It
 // reaches every Contact of the Segment with an address, so the Send cap counts the Segment's match.
@@ -139,11 +117,19 @@ export const EmailBroadcastForm = withForm({
                             <field.TextField label={t(($) => $.broadcasts.fromNameLabel)} />
                           )}
                         </form.AppField>
-                        <FromAddress
-                          form={form}
-                          verifiedDomains={verification.verifiedDomains}
-                          unverified={verification.unverified}
-                        />
+                        {/* The From's address, shown as its local part beside a domain picked from
+                            the verified Sending domains (ADR 0010): a widget's own shape. The field
+                            is the address as the contract writes it, which the server trims and
+                            checks; a saved From whose domain lost verification stays visible,
+                            marked, so the reason for a hold can be seen. */}
+                        <form.AppField name="content.fromEmail">
+                          {() => (
+                            <FromAddressInputs
+                              verifiedDomains={verification.verifiedDomains}
+                              unverified={verification.unverified}
+                            />
+                          )}
+                        </form.AppField>
                       </Group>
                       <DomainChoicePaging domains={verification.domains} />
                     </Stack>

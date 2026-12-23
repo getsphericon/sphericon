@@ -5,7 +5,6 @@ import { userEvent } from 'vitest/browser'
 import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
 import type {
   MessageStyle,
-  SegmentCondition,
   SiteEmailTemplateResource,
   SendingDomainResource,
   SiteUpdateEmailBroadcastInput,
@@ -19,10 +18,11 @@ import {
   getSiteConnectionsCatalogMockHandler,
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
-import { getSiteSegmentsGetMockHandler } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
-import { getSiteSegmentsListUrl } from '../../../generated/site-orval/site-segments/site-segments.ts'
+import {
+  getSiteSegmentsGetMockHandler,
+  getSiteSegmentsListMockHandler,
+} from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
-import { getSiteSendingDomainsListUrl } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
 import {
   getSiteTemplatesListUrl,
@@ -102,18 +102,6 @@ const workspace = workspacePayload({
   postalAddress: null,
 })
 
-const VIPS: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    {
-      kind: 'attribute',
-      attribute: 'email',
-      test: { kind: 'text', operator: 'contains', value: 'vip' },
-    },
-  ],
-}
-
 // The Workspace's one Integration: email is the Channel a new Broadcast is offered.
 const EMAIL_INTEGRATION = emailIntegration(testId(1), 'Primary SMTP', { isDefault: true })
 
@@ -137,17 +125,17 @@ function savedTexts(bodies: unknown[]) {
     .map((inline: { text?: string }) => inline.text)
 }
 
-// Serves the draft, with `content` in place of none, and what the editor reads beside it; the
+// Serves the draft, with a test's `overrides` of it, and what the editor reads beside it; the
 // bodies of its Saves are recorded and returned.
 function serve({
   templates = [],
-  content = DRAFT.content,
+  overrides = {},
 }: {
   templates?: SiteEmailTemplateResource[]
-  content?: object
+  overrides?: object
 } = {}) {
   const bodies: unknown[] = []
-  const draft = { ...DRAFT, content }
+  const draft = { ...DRAFT, ...overrides }
   worker.use(
     http.get<{ workspaceId: string; broadcastId: string }>(
       getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
@@ -159,9 +147,7 @@ function serve({
     ),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteSegmentsGetMockHandler(EVERYONE),
-    http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([EVERYONE, { id: testId(9), name: 'VIPs', condition: VIPS }])),
-    ),
+    getSiteSegmentsListMockHandler(page([EVERYONE])),
     // The server lists the purposes the request names, every purpose when it names none.
     http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       const purposes = new URL(request.url).searchParams.getAll('purpose')
@@ -175,9 +161,7 @@ function serve({
       getSiteTemplatesGetUrl(':workspaceId', ':templateId'),
       ({ params }) => HttpResponse.json(templates.find((tpl) => tpl.id === params.templateId)),
     ),
-    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), () =>
-      HttpResponse.json(page([])),
-    ),
+    getSiteSendingDomainsListMockHandler(page([])),
     getSiteTopicChoicesListMockHandler(page([])),
     getSiteIntegrationsListMockHandler([EMAIL_INTEGRATION]),
     getSiteConnectionsListMockHandler([]),
@@ -224,7 +208,9 @@ test('picking a template copies its subject, preview text, style and document, a
 test('a template replaces a written message once confirmed, and keeps a typed subject it has none of', async () => {
   serve({
     templates: [{ ...WELCOME, subject: '' }],
-    content: { ...DRAFT.content, subject: 'My subject', doc: paragraphBlocks('Hello there') },
+    overrides: {
+      content: { ...DRAFT.content, subject: 'My subject', doc: paragraphBlocks('Hello there') },
+    },
   })
   const screen = await openEditor()
 
@@ -299,15 +285,9 @@ test('search finds a topic beyond the first 100 and saves it with the broadcast'
 })
 
 test('editing the subject keeps a saved archived topic and explains its availability', async () => {
-  const bodies = serve()
   const topic = { id: testId(131), name: 'Retired promotions', archived: true }
-  worker.use(
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...DRAFT, topicId: topic.id }),
-    ),
-    getSiteTopicsGetMockHandler(topic),
-  )
+  const bodies = serve({ overrides: { topicId: topic.id } })
+  worker.use(getSiteTopicsGetMockHandler(topic))
   const screen = await openEditor()
 
   await openRow(screen, 'To')
@@ -329,12 +309,12 @@ test('editing the subject keeps a saved archived topic and explains its availabi
 })
 
 test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {
-  const bodies = serve()
   const sender = emailIntegration(testId(30), 'Newsletter', {
     config: genericEmailConfig(testId(19), 'news@example.com', 'Newsletter'),
     warnings: [],
     inboundAdapters: [],
   })
+  const bodies = serve({ overrides: { integrationId: sender.id } })
   const verified: SendingDomainResource = {
     ...TIMESTAMPS,
     id: testId(40),
@@ -354,10 +334,6 @@ test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast 
   }
   worker.use(
     getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['integrations:manage'] }]),
-    http.get<{ workspaceId: string; broadcastId: string }>(
-      getSiteEmailBroadcastsGetUrl(':workspaceId', ':broadcastId'),
-      () => HttpResponse.json({ ...DRAFT, integrationId: sender.id }),
-    ),
     getSiteIntegrationsListMockHandler([sender]),
     getSiteConnectionsCatalogMockHandler([SMTP_SETUP_PROVIDER]),
     getSiteConnectionsListMockHandler([]),
