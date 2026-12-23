@@ -130,6 +130,8 @@ function ConnectionUses({
           loading={remove.isPending}
           onClick={() =>
             confirm({
+              title: t(($) => $.settings.connections.remove),
+              name: connection.name,
               description: t(($) => $.settings.connections.deleteDescription),
               onConfirm: () => remove.mutate(path),
             })

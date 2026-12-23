@@ -140,7 +140,7 @@ function JoinDomainsList({
   workspaceId: string
   verifyingId: string | null
   onVerify: (id: string) => void
-  onRemove: (id: string) => void
+  onRemove: (domain: SiteJoinDomainResource) => void
 }) {
   const { t } = useTranslation()
   const domains = useSuspenseQuery(getSiteJoinDomainsListSuspenseQueryOptions(workspaceId)).data
@@ -166,7 +166,7 @@ function JoinDomainsList({
       domain={domain}
       verifying={verifyingId === domain.id}
       onVerify={() => onVerify(domain.id)}
-      onRemove={() => onRemove(domain.id)}
+      onRemove={() => onRemove(domain)}
     />
   ))
 }
@@ -266,7 +266,7 @@ export function JoinDomainsSection({ workspaceId }: { workspaceId: string }) {
             workspaceId={workspaceId}
             verifyingId={verifyMutation.isPending ? verifyMutation.variables.joinDomainId : null}
             onVerify={(id) => verifyMutation.mutate({ workspaceId, joinDomainId: id })}
-            onRemove={onRemove}
+            onRemove={(domain) => onRemove(domain.id, { name: domain.domain })}
           />
         </QueryBoundary>
       </Stack>

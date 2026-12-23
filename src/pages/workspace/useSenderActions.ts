@@ -23,6 +23,7 @@ export function useSenderActions(workspaceId: string) {
     },
   })
   const deleteIntegration = useDeleteResource({
+    title: t(($) => $.settings.integrations.deleteTitle),
     consequence: t(($) => $.settings.integrations.deleteConsequence),
     remove: (id) => deleteIntegrationMutation.mutate({ workspaceId, integrationId: id }),
   })

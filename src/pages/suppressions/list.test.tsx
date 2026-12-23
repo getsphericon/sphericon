@@ -137,6 +137,16 @@ test('a number erased with its Contact shows as an erased number, never as its h
   await expect.element(screen.getByText('+14155550132')).toBeInTheDocument()
   await expect.element(screen.getByText('Erased number')).toBeInTheDocument()
   expect(screen.getByText(hash).query()).toBeNull()
+
+  // The confirmation names the record as its row does.
+  await screen
+    .getByRole('row', { name: /Erased number/ })
+    .getByRole('button', { name: 'More actions' })
+    .click()
+  await screen.getByRole('menuitem', { name: 'Lift' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Lift suppression' })
+  await expect.element(dialog.getByText('Erased number', { exact: true })).toBeVisible()
+  expect(screen.getByText(hash).query()).toBeNull()
 })
 
 test('a suppressed destination is sent and closes the dialog on the first page, the sent form out of history', async () => {
@@ -258,9 +268,10 @@ test('lifts a suppression after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Lift' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Lift suppression' })
+  await expect.element(dialog.getByText('bounced@example.com', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Lift' }).click()
+  await dialog.getByRole('button', { name: 'Lift' }).click()
 
   await expect.poll(() => deleted).toBe(true)
 })

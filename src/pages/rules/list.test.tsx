@@ -245,9 +245,10 @@ test('deactivating an active rule asks first, then calls deactivate', async () =
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Deactivate rule' })
+  await expect.element(dialog.getByText('Untag churned', { exact: true })).toBeVisible()
   expect(deactivated).toEqual([])
-  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
+  await dialog.getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(2)])
   await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()
@@ -293,9 +294,10 @@ test('a rule is deleted, never archived, after a confirmation', async () => {
   await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Delete rule' })
+  await expect.element(dialog.getByText('Tag signups', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])
   await expect.element(screen.getByText('Rule deleted')).toBeInTheDocument()

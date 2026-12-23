@@ -170,7 +170,7 @@ test('revokes a token after confirmation', async () => {
 
   await expect.element(screen.getByText('Mary (mary@acme.test)')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Revoke Import script' }).click()
-  await expect.element(screen.getByText('Revoke this personal token?')).toBeInTheDocument()
+  await expect.element(screen.getByText('Revoke personal token')).toBeInTheDocument()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText('Type Import script to confirm').fill('Import script')
   await expectAccessible()

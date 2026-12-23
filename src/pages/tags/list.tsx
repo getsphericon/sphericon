@@ -48,6 +48,7 @@ export function TagsListPage() {
     },
   })
   const deleteTag = useDeleteResource({
+    title: t(($) => $.confirmations.deleteTagTitle),
     consequence: t(($) => $.confirmations.deleteTag),
     remove: (id) => deleteTagMutation.mutate({ workspaceId, tagId: id }),
   })
@@ -94,7 +95,7 @@ export function TagsListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<Icon icon={IconTrash} />}
-                  onClick={() => deleteTag(record.id)}
+                  onClick={() => deleteTag(record.id, { name: record.name })}
                 >
                   {t(($) => $.actions.delete)}
                 </Menu.Item>

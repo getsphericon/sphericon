@@ -21,6 +21,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteCreateSuppressionInput as zSiteCreateSuppressionInput } from '../../generated/site-orval/forms.ts'
 import type {
   SiteCreateSuppressionInput,
+  SiteSuppressionResource,
   SuppressionChannel,
   SuppressionReason,
 } from '../../generated/site-orval/models.ts'
@@ -81,6 +82,10 @@ const destinationField: Record<
     canShowErasedNumber: true,
   },
 }
+
+// A destination erased with its Contact is kept as a hash, which no one is shown.
+const showsErasedNumber = ({ channel, destination }: SiteSuppressionResource) =>
+  destinationField[channel].canShowErasedNumber && isErasedNumber(destination)
 
 // SuppressionsListPage manages the workspace do-not-send list: hard bounces and
 // complaints land here automatically; destinations can also be added manually.
@@ -155,8 +160,7 @@ export function SuppressionsListPage() {
             accessorKey: 'destination',
             header: t(($) => $.suppressions.destinationColumn),
             cell: ({ row: { original: record } }) =>
-              destinationField[record.channel].canShowErasedNumber &&
-              isErasedNumber(record.destination) ? (
+              showsErasedNumber(record) ? (
                 <Text size="sm" c="dimmed" fs="italic">
                   {t(($) => $.suppressions.erasedNumber)}
                 </Text>
@@ -207,7 +211,13 @@ export function SuppressionsListPage() {
                 <RowActionsMenu>
                   <Menu.Item
                     leftSection={<Icon icon={IconLockOpen} />}
-                    onClick={() => onLift(record.id)}
+                    onClick={() =>
+                      onLift(record.id, {
+                        name: showsErasedNumber(record)
+                          ? t(($) => $.suppressions.erasedNumber)
+                          : record.destination,
+                      })
+                    }
                   >
                     {t(($) => $.suppressions.lift)}
                   </Menu.Item>

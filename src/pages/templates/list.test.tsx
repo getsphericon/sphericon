@@ -56,9 +56,10 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
     .click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Delete template' })
+  await expect.element(dialog.getByText('Welcome', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])
   await expect.element(screen.getByText('Template deleted')).toBeInTheDocument()

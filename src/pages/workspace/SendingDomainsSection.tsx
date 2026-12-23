@@ -217,6 +217,7 @@ export function SendingDomainsSection({
   // the domain's own records, so it is set per delete, which useDeleteResource does not do.
   const deleteDomain = (record: SendingDomainResource) =>
     confirmDelete({
+      title: t(($) => $.settings.sendingDomains.deleteTitle),
       description: <DeleteConsequence record={record} />,
       typedName: record.domain,
       onConfirm: () => deletion.mutate({ workspaceId, sendingDomainId: record.id }),

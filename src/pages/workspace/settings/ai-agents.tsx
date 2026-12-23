@@ -129,7 +129,7 @@ function AgentConnectionsTable({ workspaceId }: { workspaceId: string }) {
             <RowActionsMenu>
               <Menu.Item
                 leftSection={<Icon icon={IconBan} />}
-                onClick={() => revoke(record.id, record.name)}
+                onClick={() => revoke(record.id, { typedName: record.name })}
               >
                 {t(($) => $.settings.agentConnections.revoke)}
               </Menu.Item>

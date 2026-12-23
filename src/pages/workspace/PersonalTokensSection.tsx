@@ -259,7 +259,10 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
         fallback={<TableSkeleton />}
         errorTitle={t(($) => $.settings.personalTokens.loadError)}
       >
-        <PersonalTokensTable workspaceId={workspaceId} onRevoke={revoke} />
+        <PersonalTokensTable
+          workspaceId={workspaceId}
+          onRevoke={(id, name) => revoke(id, { typedName: name })}
+        />
       </QueryBoundary>
     </Box>
   )

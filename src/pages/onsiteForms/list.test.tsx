@@ -139,14 +139,16 @@ test('deactivates, archives and restores through the list', async () => {
 
   await browserPage.getByRole('button', { name: 'More actions' }).click()
   await browserPage.getByRole('menuitem', { name: 'Deactivate' }).click()
-  const deactivate = browserPage.getByRole('dialog', { name: 'Deactivate this form?' })
+  const deactivate = browserPage.getByRole('dialog', { name: 'Deactivate form' })
+  await expect.element(deactivate.getByText('Newsletter signup', { exact: true })).toBeVisible()
   await expect.element(deactivate.getByText(/have one hour/)).toBeVisible()
   await deactivate.getByRole('button', { name: 'Deactivate' }).click()
   await expect.element(browserPage.getByText('Inactive', { exact: true })).toBeVisible()
 
   await browserPage.getByRole('button', { name: 'More actions' }).click()
   await browserPage.getByRole('menuitem', { name: 'Archive' }).click()
-  const archive = browserPage.getByRole('dialog', { name: 'Archive this form?' })
+  const archive = browserPage.getByRole('dialog', { name: 'Archive form' })
+  await expect.element(archive.getByText('Newsletter signup', { exact: true })).toBeVisible()
   await expect.element(archive.getByText(/stops accepting responses immediately/)).toBeVisible()
   await archive.getByRole('button', { name: 'Archive' }).click()
   await expect.element(browserPage.getByText('No on-site forms yet')).toBeVisible()

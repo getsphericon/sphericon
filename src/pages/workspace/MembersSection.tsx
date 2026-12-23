@@ -38,6 +38,9 @@ export function MembersSection({ workspace }: { workspace: SiteWorkspaceResource
   )
 }
 
+// What a confirmation calls a member: a User may have no name, and then their row shows the address.
+const nameOf = (member: SiteMembershipResource) => member.name || member.email
+
 function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const actionFeedback = useMutationFeedback()
 
@@ -82,6 +85,7 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const onDeactivate = (member: SiteMembershipResource) =>
     confirm({
       title: t(($) => $.settings.members.deactivateConfirmTitle),
+      name: nameOf(member),
       description: withJoinLinkNote(
         t(($) => $.settings.members.deactivateConfirmDescription),
         member,
@@ -103,6 +107,7 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const onDeleteForGood = (member: SiteMembershipResource) =>
     confirm({
       title: t(($) => $.settings.members.deleteForGoodConfirmTitle),
+      name: nameOf(member),
       description: withJoinLinkNote(
         t(($) => $.settings.members.deleteForGoodConfirmDescription),
         member,
@@ -132,12 +137,13 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
     },
   })
 
-  const onResetSecondFactor = (id: string) =>
+  const onResetSecondFactor = (member: SiteMembershipResource) =>
     confirm({
       title: t(($) => $.settings.members.resetSecondFactorConfirmTitle),
+      name: nameOf(member),
       description: t(($) => $.settings.members.resetSecondFactorConfirmDescription),
       confirmLabel: t(($) => $.settings.members.resetSecondFactorConfirm),
-      onConfirm: () => resetMutation.mutate({ workspaceId, membershipId: id }),
+      onConfirm: () => resetMutation.mutate({ workspaceId, membershipId: member.id }),
     })
 
   return (
@@ -239,7 +245,7 @@ function MembersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
                   <Menu.Item
                     leftSection={<Icon icon={IconShieldOff} />}
                     color="orange"
-                    onClick={() => onResetSecondFactor(record.id)}
+                    onClick={() => onResetSecondFactor(record)}
                   >
                     {t(($) => $.settings.members.resetSecondFactor)}
                   </Menu.Item>

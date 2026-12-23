@@ -66,6 +66,7 @@ export function FormLifecycleActions({
           onClick={() =>
             confirm({
               title: t(($) => $.onsiteForms.deactivateTitle),
+              name: form.name,
               description: t(($) => $.onsiteForms.deactivateDescription),
               confirmLabel: t(($) => $.onsiteForms.deactivate),
               onConfirm: () =>
@@ -85,6 +86,7 @@ export function FormLifecycleActions({
         onClick={() =>
           confirm({
             title: t(($) => $.onsiteForms.archiveTitle),
+            name: form.name,
             description: t(($) => $.onsiteForms.archiveDescription),
             confirmLabel: t(($) => $.actions.archive),
             onConfirm: () =>

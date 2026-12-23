@@ -80,6 +80,7 @@ export function RulesListPage() {
     },
   })
   const deleteRule = useDeleteResource({
+    title: t(($) => $.confirmations.deleteRuleTitle),
     consequence: t(($) => $.confirmations.deleteRule),
     remove: (id) => deleteRuleMutation.mutate({ workspaceId, ruleId: id }),
   })
@@ -203,6 +204,7 @@ export function RulesListPage() {
                     onClick={() =>
                       confirm({
                         title: t(($) => $.rules.deactivateTitle),
+                        name: record.name,
                         description: t(($) => $.rules.deactivateDescription),
                         confirmLabel: t(($) => $.rules.deactivate),
                         onConfirm: () => deactivate.mutate({ workspaceId, ruleId: record.id }),
@@ -235,7 +237,7 @@ export function RulesListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<Icon icon={IconTrash} />}
-                  onClick={() => deleteRule(record.id)}
+                  onClick={() => deleteRule(record.id, { name: record.name })}
                 >
                   {t(($) => $.actions.delete)}
                 </Menu.Item>

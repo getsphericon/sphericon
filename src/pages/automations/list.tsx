@@ -150,7 +150,7 @@ export function AutomationsListPage() {
         {record.activityState === 'active' ? (
           <Menu.Item
             leftSection={<Icon icon={IconPlayerPause} />}
-            onClick={() => deactivation.deactivate(record.id)}
+            onClick={() => deactivation.deactivate(record)}
           >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>

@@ -228,10 +228,9 @@ test('refreshes affected uses when deletion is refused after a sender was attach
   const review = await openReviewUses(screen)
   await review.getByRole('button', { name: 'Delete connection' }).click()
   uses = { topicSubscriptions: false, deleteBlockedBy: 'senders', senders: [sender] }
-  await screen
-    .getByRole('dialog', { name: 'Are you sure?' })
-    .getByRole('button', { name: 'Delete', exact: true })
-    .click()
+  const dialog = screen.getByRole('dialog', { name: 'Delete connection' })
+  await expect.element(dialog.getByText(reviewedAccount.name, { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
   await expect.element(review.getByText(sender.name)).toBeVisible()
   await expect
     .element(review.getByText('Move or remove dependent senders before deleting this connection.'))

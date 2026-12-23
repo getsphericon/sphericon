@@ -111,7 +111,7 @@ export function SenderRowActions({
           </Menu.Item>
           <Menu.Item
             leftSection={<Icon icon={IconTrash} />}
-            onClick={() => deleteIntegration(sender.id, sender.name)}
+            onClick={() => deleteIntegration(sender.id, { typedName: sender.name })}
           >
             {t(($) => $.actions.delete)}
           </Menu.Item>

@@ -830,6 +830,7 @@ function ServerOnlySwitch({
         }
         confirm({
           title: t(($) => $.settings.eventSources.serverOnlyConfirmTitle),
+          name: source.inputName,
           description: t(($) => $.settings.eventSources.serverOnlyConfirmDescription),
           confirmLabel: t(($) => $.settings.eventSources.serverOnlyConfirm),
           typedName: source.keyPrefix === null ? undefined : source.inputName,

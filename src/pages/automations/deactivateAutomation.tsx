@@ -29,9 +29,10 @@ export function useDeactivateAutomation(workspaceId: string) {
 
   return {
     isPending: deactivate.isPending,
-    deactivate: (automationId: string) =>
+    deactivate: ({ id: automationId, name }: { id: string; name: string }) =>
       confirm({
         title: t(($) => $.automations.deactivateTitle),
+        name,
         description: (
           <DeactivateDescription workspaceId={workspaceId} automationId={automationId} />
         ),

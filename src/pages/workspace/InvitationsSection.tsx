@@ -281,6 +281,7 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const onRevoke = useDeleteResource({
     title: t(($) => $.settings.members.revokeConfirmTitle),
     consequence: t(($) => $.settings.members.revokeConfirmDescription),
+    confirmLabel: t(($) => $.settings.members.revoke),
     remove: (id) => revokeMutation.mutate({ workspaceId, invitationId: id }),
   })
 
@@ -335,7 +336,7 @@ function InvitationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
                   </Menu.Item>
                   <Menu.Item
                     leftSection={<Icon icon={IconBan} />}
-                    onClick={() => onRevoke(record.id)}
+                    onClick={() => onRevoke(record.id, { name: record.email })}
                   >
                     {t(($) => $.settings.members.revoke)}
                   </Menu.Item>

@@ -89,6 +89,7 @@ export function EventSourceLifecycleActions({
           onClick={() =>
             confirm({
               title: t(($) => $.settings.eventSources.disableTitle),
+              name: source.inputName,
               description: t(($) => $.settings.eventSources.disableDescription),
               confirmLabel: t(($) => $.settings.eventSources.disable),
               onConfirm: () => disable.mutate(path),
@@ -113,6 +114,7 @@ export function EventSourceLifecycleActions({
         onClick={() =>
           confirm({
             title: t(($) => $.settings.eventSources.archiveTitle),
+            name: source.inputName,
             description: t(($) => $.settings.eventSources.archiveDescription),
             confirmLabel: t(($) => $.settings.eventSources.archive),
             typedName: source.keyPrefix === null ? undefined : source.inputName,

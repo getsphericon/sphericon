@@ -366,14 +366,13 @@ test('deactivating an active automation asks first with the active enrollments i
   const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
-  await expect
-    .element(screen.getByRole('dialog').getByText(/7 active enrollments end now/))
-    .toBeInTheDocument()
+  const dialog = screen.getByRole('dialog', { name: 'Deactivate automation' })
+  await expect.element(dialog.getByText('Welcome flow', { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText(/7 active enrollments end now/)).toBeInTheDocument()
   await expectAccessible()
   expect(counted).toEqual([`${testId(1)} active`])
   expect(deactivated).toEqual([])
-  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
+  await dialog.getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toEqual([testId(1)])
   await expect
