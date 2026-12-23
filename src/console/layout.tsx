@@ -1,6 +1,5 @@
-import { Avatar, Group, Menu, NavLink, Stack, Text, UnstyledButton } from '@mantine/core'
+import { Menu, NavLink, Stack } from '@mantine/core'
 import {
-  IconChevronDown,
   IconHome,
   IconLogout,
   IconMailPlus,
@@ -13,6 +12,7 @@ import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
+import { IdentityButton } from '../components/IdentityButton.tsx'
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
@@ -31,6 +31,29 @@ import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import { InstanceNotice } from './InstanceNotice.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
+
+function ConsoleJobsLink() {
+  const { t } = useTranslation()
+  const can = useStaffAccess()
+
+  if (!can(StaffPermission.jobsread)) {
+    return null
+  }
+
+  const label = t(($) => $.console.nav.jobs)
+  const icon = <Icon icon={IconStack2} />
+  const riverAccess =
+    can(StaffPermission.jobsretry) &&
+    can(StaffPermission.jobscancel) &&
+    can(StaffPermission.jobsdelete) &&
+    can(StaffPermission.queueswrite)
+
+  return riverAccess ? (
+    <NavLink href={STAFF_JOBS_URL} label={label} leftSection={icon} />
+  ) : (
+    <NavLinkLink to={consoleJobsRoute.to} label={label} leftSection={icon} />
+  )
+}
 
 // The Workspaces section is available to licensed Staff with the viewing grant.
 // Their console opens there, so it needs no separate Home link.
@@ -89,6 +112,7 @@ function ConsoleNavbar() {
           leftSection={<Icon icon={resourceIcons.workspace} />}
         />
       )}
+      <ConsoleJobsLink />
     </Stack>
   )
 }
@@ -110,17 +134,9 @@ function StaffMenu() {
   })
 
   return (
-    <Menu position="bottom-end">
+    <Menu position="top-start" width="target">
       <Menu.Target>
-        <UnstyledButton>
-          <Group gap="xs" wrap="nowrap">
-            <Avatar color="initials" name={staff.email} />
-            <Text size="sm" visibleFrom="sm">
-              {staff.email}
-            </Text>
-            <Icon icon={IconChevronDown} />
-          </Group>
-        </UnstyledButton>
+        <IdentityButton label={t(($) => $.userMenu.label)} name={staff.email} />
       </Menu.Target>
       <Menu.Dropdown>
         <MenuItemLink to={consoleAccountRoute.to} leftSection={<Icon icon={IconSettings} />}>
@@ -134,35 +150,11 @@ function StaffMenu() {
   )
 }
 
-function ConsoleJobsLink() {
-  const { t } = useTranslation()
-  const can = useStaffAccess()
-
-  if (!can(StaffPermission.jobsread)) {
-    return null
-  }
-
-  const label = t(($) => $.console.nav.jobs)
-  const icon = <Icon icon={IconStack2} />
-  const riverAccess =
-    can(StaffPermission.jobsretry) &&
-    can(StaffPermission.jobscancel) &&
-    can(StaffPermission.jobsdelete) &&
-    can(StaffPermission.queueswrite)
-
-  return riverAccess ? (
-    <NavLink href={STAFF_JOBS_URL} label={label} leftSection={icon} />
-  ) : (
-    <NavLinkLink to={consoleJobsRoute.to} label={label} leftSection={icon} />
-  )
-}
-
 export function ConsoleLayout() {
   return (
     <DashboardShell
       sidebar={<ConsoleNavbar />}
-      sidebarBottom={<ConsoleJobsLink />}
-      headerRight={<StaffMenu />}
+      person={<StaffMenu />}
       banner={<InstanceNotice />}
     />
   )

@@ -26,13 +26,13 @@ export function DeletedWorkspacesMenuSection() {
   const restoreMutation = useSiteWorkspaceDeletionsRestore({
     mutation: {
       onSuccess: async (restored) => {
-        actionFeedback.success(t(($) => $.userMenu.restored))
+        actionFeedback.success(t(($) => $.deletedWorkspaces.restored))
         return navigate({ to: overviewRoute.to, params: { workspaceId: restored.id } })
       },
       onError: (error) =>
         actionFeedback.error(
           error,
-          t(($) => $.userMenu.restoreErrorTitle),
+          t(($) => $.deletedWorkspaces.restoreErrorTitle),
         ),
     },
   })
@@ -45,20 +45,20 @@ export function DeletedWorkspacesMenuSection() {
   return (
     <>
       <Menu.Divider />
-      <Menu.Label>{t(($) => $.userMenu.deletedWorkspaces)}</Menu.Label>
+      <Menu.Label>{t(($) => $.deletedWorkspaces.title)}</Menu.Label>
       {items.map((workspace) => (
         <Menu.Item
           key={workspace.id}
           closeMenuOnClick={false}
           leftSection={<Icon icon={IconRestore} />}
-          aria-label={t(($) => $.userMenu.restore, { name: workspace.name })}
+          aria-label={t(($) => $.deletedWorkspaces.restore, { name: workspace.name })}
           disabled={restoreMutation.isPending}
           onClick={() => restoreMutation.mutate({ workspaceId: workspace.id })}
         >
           <Group gap="xs" wrap="nowrap">
             <Text size="sm">{workspace.name}</Text>
             <Text size="xs" c="dimmed">
-              {t(($) => $.userMenu.erasedOn, { date: formatDate(workspace.eraseAt) })}
+              {t(($) => $.deletedWorkspaces.erasedOn, { date: formatDate(workspace.eraseAt) })}
             </Text>
           </Group>
         </Menu.Item>

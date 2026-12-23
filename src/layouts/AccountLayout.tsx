@@ -10,12 +10,12 @@ import { DashboardShell } from './DashboardShell.tsx'
 const ACCOUNT_PAGE_WIDTH = 640
 
 // AccountLayout is the shell for workspace-independent account pages (profile,
-// and future account-level settings): account sidebar, no workspace switcher.
+// and future account-level settings): account sidebar, no Workspace menu.
 export function AccountLayout() {
   return (
     <DashboardShell
       sidebar={<AccountNavbar />}
-      headerRight={<UserMenu />}
+      person={<UserMenu />}
       banner={<UpdateBanner />}
       content={
         <Box maw={ACCOUNT_PAGE_WIDTH}>
