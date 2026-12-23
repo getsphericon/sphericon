@@ -52,7 +52,7 @@ func occurrenceOf(t *rapid.T, d datetrigger.Date, h datetrigger.Holder, contactZ
 	require.NoError(t, err)
 	held, ok := d.Field.Of(h, workspace)
 	require.True(t, ok, "the holder holds a date")
-	year := held.Year()
+	year := held.Midnight().Year()
 	if d.Recurrence == localcalendar.Yearly {
 		year += rapid.IntRange(1, 40).Draw(t, "years")
 	}

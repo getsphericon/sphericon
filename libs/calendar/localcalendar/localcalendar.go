@@ -37,9 +37,6 @@ func DateOf(t time.Time) Date {
 	return Date{year: year, month: month, day: day}
 }
 
-// Year is the date's year.
-func (d Date) Year() int { return d.year }
-
 // String is the date as YYYY-MM-DD.
 func (d Date) String() string { return d.Midnight().Format(time.DateOnly) }
 
@@ -185,11 +182,11 @@ func MinuteOfDay(value string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("%w: %q", ErrLocalTime, value)
 	}
-	return minuteOf(clock), nil
+	return MinuteOf(clock), nil
 }
 
-// minuteOf is the minute of the day t's clock reads.
-func minuteOf(t time.Time) int { return t.Hour()*60 + t.Minute() }
+// MinuteOf is the minute of the day t's clock reads.
+func MinuteOf(t time.Time) int { return t.Hour()*60 + t.Minute() }
 
 // localDateTimeLayout is a local date and time of the contract's shape (LocalDateTime).
 const localDateTimeLayout = "2006-01-02T15:04"
@@ -206,7 +203,7 @@ func Moment(value string, loc *time.Location) (time.Time, error) {
 		// The pattern admits a day past its month's end, which no instant reads as.
 		return time.Time{}, fmt.Errorf("%w: %q", ErrLocalDateTime, value)
 	}
-	return DateOf(wall).At(minuteOf(wall), loc), nil
+	return DateOf(wall).At(MinuteOf(wall), loc), nil
 }
 
 // readWith is the instant the wall-clock time wall names under the offset loc has at probe.

@@ -55,13 +55,16 @@ const trailing = `.,;:!?'"`
 // sentence marks, and a `)` with no `(` to close inside the link.
 func trim(candidate string) int {
 	end := len(candidate)
+	// No `(` is ever cut, so both counts stay those of the part kept.
+	opening, closing := strings.Count(candidate, "("), strings.Count(candidate, ")")
 	for end > 0 {
 		c := candidate[end-1]
 		switch {
 		case strings.IndexByte(trailing, c) >= 0:
 			end--
-		case c == ')' && strings.Count(candidate[:end], "(") < strings.Count(candidate[:end], ")"):
+		case c == ')' && opening < closing:
 			end--
+			closing--
 		default:
 			return end
 		}

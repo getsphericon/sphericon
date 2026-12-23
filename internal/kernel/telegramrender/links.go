@@ -64,10 +64,8 @@ func webHref(n *html.Node) (string, bool) {
 			continue
 		}
 		href := strings.TrimSpace(a.Val)
-		tag := len(href)
-		if spans := liquid.Spans(href); len(spans) > 0 {
-			tag = spans[0][0]
-		}
+		// Where the first merge tag opens, or the href's end when it has none.
+		tag := len(liquid.Split(href)[0])
 		s := strings.ToLower(writtenScheme.FindString(href[:tag]))
 		return a.Val, s == "http:" || s == "https:" || (s == "" && tag < len(href))
 	}

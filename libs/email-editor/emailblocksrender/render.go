@@ -307,7 +307,7 @@ func (r renderer) inline(content []inline) string {
 			fmt.Fprintf(&sb, `<a href="%s" target="_blank" style="color:%s;text-decoration:underline">%s</a>`,
 				attrURL(in.Href), r.style.AccentColor, r.inline(in.Content))
 		case inlineVariable:
-			fmt.Fprintf(&sb, "{{ %s }}", str(in.Props, "name", ""))
+			sb.WriteString(liquid.MergeTag(str(in.Props, "name", "")))
 		}
 	}
 	return sb.String()
@@ -358,15 +358,11 @@ func colorStyle(text, background string) string {
 // kept as they are so that Liquid reads them at send (Check refused a quote or an angle bracket
 // inside one).
 func attrURL(u string) string {
-	var sb strings.Builder
-	last := 0
-	for _, loc := range liquid.Spans(u) {
-		sb.WriteString(html.EscapeString(u[last:loc[0]]))
-		sb.WriteString(u[loc[0]:loc[1]])
-		last = loc[1]
+	parts := liquid.Split(u)
+	for i := 0; i < len(parts); i += 2 {
+		parts[i] = html.EscapeString(parts[i])
 	}
-	sb.WriteString(html.EscapeString(u[last:]))
-	return sb.String()
+	return strings.Join(parts, "")
 }
 
 func str(m map[string]any, key, fallback string) string {

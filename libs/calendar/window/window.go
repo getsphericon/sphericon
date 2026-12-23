@@ -70,19 +70,18 @@ func NewWindow(hours []OpenHours) Window {
 	return Window{days: days}
 }
 
-// openIn reports whether the window is open at t in loc: t reads there as a minute inside its
-// day's hours.
-func (w Window) openIn(t time.Time, loc *time.Location) bool {
-	local := t.In(loc)
+// openFor reports whether the window is open at local, which reads as a minute inside its day's
+// hours, and the minutes from that minute to their end.
+func (w Window) openFor(local time.Time) (minutes int, open bool) {
 	h, ok := w.days[localcalendar.DateOf(local).Weekday()]
-	minute := local.Hour()*60 + local.Minute()
-	return ok && h.StartMinute <= minute && minute < h.EndMinute
+	minute := localcalendar.MinuteOf(local)
+	return h.EndMinute - minute, ok && h.StartMinute <= minute && minute < h.EndMinute
 }
 
 // openInAll reports whether the window is open at t in every one of zones.
 func (w Window) openInAll(t time.Time, zones []*time.Location) bool {
 	for _, loc := range zones {
-		if !w.openIn(t, loc) {
+		if _, open := w.openFor(t.In(loc)); !open {
 			return false
 		}
 	}
@@ -130,7 +129,9 @@ func (w Window) Evaluate(at time.Time, zones []*time.Location) Evaluation {
 	for _, loc := range zones {
 		candidates = append(candidates, w.starts(at, until, loc)...)
 	}
-	slices.SortFunc(candidates, func(a, b time.Time) int { return a.Compare(b) })
+	slices.SortFunc(candidates, time.Time.Compare)
+	// Zones with one offset give the same instant.
+	candidates = slices.CompactFunc(candidates, time.Time.Equal)
 	for _, c := range candidates {
 		if w.openInAll(c, zones) {
 			return Evaluation{change: &c}
@@ -178,10 +179,12 @@ func (w Window) closes(at time.Time, zones []*time.Location) *time.Time {
 	var earliest time.Time
 	for _, zone := range zones {
 		cursor := at
-		for w.openIn(cursor, zone) {
+		for {
 			local := cursor.In(zone)
-			hours := w.days[localcalendar.DateOf(local).Weekday()]
-			remainingMinutes := hours.EndMinute - (local.Hour()*60 + local.Minute())
+			remainingMinutes, open := w.openFor(local)
+			if !open {
+				break
+			}
 			end := cursor.Add(time.Duration(remainingMinutes)*time.Minute -
 				time.Duration(local.Second())*time.Second - time.Duration(local.Nanosecond()))
 			if _, change := local.ZoneBounds(); change.After(cursor) && change.Before(end) {

@@ -186,27 +186,21 @@ func documentSchema() *jsonschema.Schema {
 	}
 	defs[defBlock] = discriminated(defBlock, blockTypes)
 
-	inline := map[string]*jsonschema.Schema{
-		inlineText: object([]string{keyType, keyText},
-			property{keyType, constant(inlineText)},
-			property{keyText, &jsonschema.Schema{Type: jsonString}},
-			property{keyStyles, ref(defStyles)}),
-		inlineLink: object([]string{keyType, keyHref, keyContent},
-			property{keyType, constant(inlineLink)},
-			property{keyHref, &jsonschema.Schema{Type: jsonString, Format: formatLinkURL, Description: urlDescription(formatLinkURL)}},
-			property{keyContent, &jsonschema.Schema{Type: jsonArray, Items: ref(defLinkInline)}}),
-		inlineVariable: object([]string{keyType, keyProps},
-			property{keyType, constant(inlineVariable)},
-			property{keyProps, object([]string{"name"}, property{"name", &jsonschema.Schema{
-				Type: jsonString, Format: formatVariableName,
-				Description: "A Liquid variable: a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.",
-			}})}),
-	}
-	inlineTypes := []string{inlineText, inlineLink, inlineVariable}
-	for _, name := range inlineTypes {
-		defs[defInline+"."+name] = inline[name]
-	}
-	defs[defInline] = discriminated(defInline, inlineTypes)
+	defs[defInline+"."+inlineText] = object([]string{keyType, keyText},
+		property{keyType, constant(inlineText)},
+		property{keyText, &jsonschema.Schema{Type: jsonString}},
+		property{keyStyles, ref(defStyles)})
+	defs[defInline+"."+inlineLink] = object([]string{keyType, keyHref, keyContent},
+		property{keyType, constant(inlineLink)},
+		property{keyHref, &jsonschema.Schema{Type: jsonString, Format: formatLinkURL, Description: urlDescription(formatLinkURL)}},
+		property{keyContent, &jsonschema.Schema{Type: jsonArray, Items: ref(defLinkInline)}})
+	defs[defInline+"."+inlineVariable] = object([]string{keyType, keyProps},
+		property{keyType, constant(inlineVariable)},
+		property{keyProps, object([]string{"name"}, property{"name", &jsonschema.Schema{
+			Type: jsonString, Format: formatVariableName,
+			Description: "A Liquid variable: a name such as first_name or a dotted path such as event.action, letters, digits, _ and - only.",
+		}})})
+	defs[defInline] = discriminated(defInline, []string{inlineText, inlineLink, inlineVariable})
 	// A link holds text only: no link inside a link, no variable in its text.
 	defs[defLinkInline] = discriminated(defInline, []string{inlineText})
 

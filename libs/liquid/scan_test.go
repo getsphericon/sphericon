@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/libs/liquid"
 )
 
-func TestSpansAgreeWithTheSharedTable(t *testing.T) {
+func TestSplitAgreesWithTheSharedTable(t *testing.T) {
 	raw, err := os.ReadFile("testdata/scan.json")
 	require.NoError(t, err)
 	var table struct {
@@ -26,10 +26,10 @@ func TestSpansAgreeWithTheSharedTable(t *testing.T) {
 	require.NoError(t, json.Unmarshal(raw, &table))
 	for _, c := range table.Cases {
 		t.Run(c.Name, func(t *testing.T) {
-			spans := liquid.Spans(c.Text)
-			found := make([]string, 0, len(spans))
-			for _, s := range spans {
-				found = append(found, c.Text[s[0]:s[1]])
+			parts := liquid.Split(c.Text)
+			found := make([]string, 0, len(parts)/2)
+			for i := 1; i < len(parts); i += 2 {
+				found = append(found, parts[i])
 			}
 			require.Equal(t, c.Tags, found)
 		})

@@ -79,10 +79,7 @@ func orNil(refused *ValidationError) error {
 
 // checkStyle adds the style's violations under root.
 func checkStyle(style emailblocks.Style, root string, refused *ValidationError) {
-	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(mustJSON(style)))
-	if err != nil {
-		panic(fmt.Sprintf("emailblocks: a style is always JSON: %v", err))
-	}
+	value := mustDecode(mustJSON(style))
 	addViolations(refused, value, root, compiled().style.Validate(value))
 }
 
@@ -181,10 +178,11 @@ var compiled = sync.OnceValue(func() schemas {
 	return schemas{document: c.MustCompile(documentResource), style: c.MustCompile(styleResource), json: decoded}
 })
 
-func mustDecode(schema json.RawMessage) any {
-	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(schema))
+// mustDecode reads JSON this package wrote itself, as the validator takes a value.
+func mustDecode(written json.RawMessage) any {
+	value, err := jsonschema.UnmarshalJSON(bytes.NewReader(written))
 	if err != nil {
-		panic(fmt.Sprintf("emailblocks: a schema is not JSON: %v", err))
+		panic(fmt.Sprintf("emailblocks: what was written is not JSON: %v", err))
 	}
 	return value
 }
@@ -219,7 +217,7 @@ func addViolations(refused *ValidationError, value any, root string, err error) 
 		}
 	}
 	walk(failure)
-	slices.SortStableFunc(found, func(a, b violation) int { return compareLocations(a.at, b.at) })
+	slices.SortStableFunc(found, func(a, b violation) int { return slices.CompareFunc(a.at, b.at, compareTokens) })
 	for _, v := range found {
 		refused.add(pathOf(root, value, v.at), v.reason)
 	}
@@ -363,16 +361,8 @@ func pathOf(root string, value any, at []string) string {
 	return path
 }
 
-// compareLocations orders two locations as the value holds them: indexes by number, keys by name.
-func compareLocations(a, b []string) int {
-	for i := range min(len(a), len(b)) {
-		if c := compareTokens(a[i], b[i]); c != 0 {
-			return c
-		}
-	}
-	return cmp.Compare(len(a), len(b))
-}
-
+// compareTokens orders two steps of a location as the value holds them: indexes by number, keys by
+// name.
 func compareTokens(a, b string) int {
 	x, xErr := strconv.Atoi(a)
 	y, yErr := strconv.Atoi(b)
@@ -393,7 +383,7 @@ func quoted(names []string) string {
 	return strings.Join(lo.Map(names, func(n string, _ int) string { return strconv.Quote(n) }), ", ")
 }
 
-// clip cuts a name of the document short for a path, so a huge key cannot flood it.
+// clip cuts a text of the document short, so a huge key or value cannot flood a path or a reason.
 func clip(name string) string {
 	const limit = 60
 	if len(name) > limit {
@@ -408,9 +398,5 @@ func show(value any) string {
 	if err != nil {
 		return "a value that is not JSON"
 	}
-	const limit = 60
-	if len(text) > limit {
-		return string(text[:limit]) + "..."
-	}
-	return string(text)
+	return clip(string(text))
 }
