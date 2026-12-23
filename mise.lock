@@ -1151,97 +1151,98 @@ url = "https://github.com/daveshanley/vacuum/releases/download/v0.43.2/vacuum_0.
 url_api = "https://api.github.com/repos/daveshanley/vacuum/releases/assets/883039047"
 
 [[tools."github:go-gremlins/gremlins"]]
-version = "0.10.0"
+version = "0.10.1"
 backend = "github:go-gremlins/gremlins"
-specifiers = ["0.10.0"]
+specifiers = ["0.10.1"]
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-arm64"]
-checksum = "sha256:ae38f4a744b60602f19bf6ad2ec812c405ec8133b1e10cd24f05022b6f28fcc8"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894259"
+checksum = "sha256:a2d4b59f3f6f1c4be3a8770c2b91f818408e57de33fdf75b5e6965332c7e0a0f"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708221"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-arm64-musl"]
-checksum = "sha256:ae38f4a744b60602f19bf6ad2ec812c405ec8133b1e10cd24f05022b6f28fcc8"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894259"
+checksum = "sha256:a2d4b59f3f6f1c4be3a8770c2b91f818408e57de33fdf75b5e6965332c7e0a0f"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708221"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-x64"]
-checksum = "sha256:9bdf6dc19f5686499ff3a7345f0e06694674bd9ac7c892ddfecc9209cb465f33"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894163"
+checksum = "sha256:17072e014690bc9afd4bb249d1a3eca7ed1d8ea80fa85a81fc5e2b3b00f39b7c"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708119"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.linux-x64-musl"]
-checksum = "sha256:9bdf6dc19f5686499ff3a7345f0e06694674bd9ac7c892ddfecc9209cb465f33"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894163"
+checksum = "sha256:17072e014690bc9afd4bb249d1a3eca7ed1d8ea80fa85a81fc5e2b3b00f39b7c"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708119"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.macos-arm64"]
-checksum = "sha256:0e78d43f7ae2be90495a2aa170aa5e9a7d0b1a4b430704635a029cf0ae34c515"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894273"
+checksum = "sha256:da937d3bc9d4b985d7aaaad2071f3fdc960c9840593363d800acfaf4b7a8f54d"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708110"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.macos-x64"]
-checksum = "sha256:9e1e4d7c6f4c9b1adeb0a40d0bf967f9a808b2c75bbf245d87db6998e4787940"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894264"
+checksum = "sha256:f61c853b85466209b255c9dac0c2c180623017fdee00c971396a3db0e147dd70"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708240"
 provenance = "github-attestations"
 
 [tools."github:go-gremlins/gremlins"."platforms.windows-x64"]
-checksum = "sha256:f1e25ddc211557dbcc91bb0644ca59afdf00219e783a053432506cda7fa61bdb"
-url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.0/gremlins_0.10.0_windows_amd64.zip"
-url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/914894398"
+checksum = "sha256:82e9d0ebd67f92c4bdaca31bc7a153dd4d0d4e6c0adbfc64578b051acc89bfab"
+url = "https://github.com/go-gremlins/gremlins/releases/download/v0.10.1/gremlins_0.10.1_windows_amd64.zip"
+url_api = "https://api.github.com/repos/go-gremlins/gremlins/releases/assets/921708362"
 provenance = "github-attestations"
 
 [[tools."github:google/osv-scanner"]]
-version = "2.8.0"
+version = "2.8.1"
 backend = "github:google/osv-scanner"
 specifiers = ["latest"]
 
 [tools."github:google/osv-scanner"."platforms.linux-arm64"]
-checksum = "sha256:ec0fa80a543d7d932b9dbc2e8dab5ccf683a10ca236dde51070509bb04a43f63"
+checksum = "sha256:883a9bd165b837e92a745ec87d7a307d663420009f553d1a78415a399a7d63fc"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_arm64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654677"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_arm64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886885"
 
 [tools."github:google/osv-scanner"."platforms.linux-arm64-musl"]
-checksum = "sha256:ec0fa80a543d7d932b9dbc2e8dab5ccf683a10ca236dde51070509bb04a43f63"
+checksum = "sha256:883a9bd165b837e92a745ec87d7a307d663420009f553d1a78415a399a7d63fc"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_arm64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654677"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_arm64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886885"
 
 [tools."github:google/osv-scanner"."platforms.linux-x64"]
-checksum = "sha256:8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494"
+checksum = "sha256:57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654807"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886681"
 
 [tools."github:google/osv-scanner"."platforms.linux-x64-musl"]
-checksum = "sha256:8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494"
+checksum = "sha256:57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654807"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886681"
 
 [tools."github:google/osv-scanner"."platforms.macos-arm64"]
-checksum = "sha256:43dae2cfd45e3ccddeef50218a098a89b35e6f72aad500b94095cea58fad3ee8"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_arm64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654673"
+checksum = "sha256:93c32a5854767fe0d99a5065ee082d9d9f62a20499b3dae2d0d7d21e62d84fe5"
+checksum_source = "mise-versions"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_darwin_arm64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886679"
 
 [tools."github:google/osv-scanner"."platforms.macos-x64"]
-checksum = "sha256:50661472be93586c427e9bcb285663570e1498f1fa6524e3de539cf6fe23b784"
+checksum = "sha256:a4c9f489224ef5e0696fb7bb4d85bacdf24b668107af0c072f91298d68662c45"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_darwin_amd64"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654676"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_darwin_amd64"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886686"
 
 [tools."github:google/osv-scanner"."platforms.windows-x64"]
-checksum = "sha256:ab2fb619a98d3288f99d275e4076054abf70d0acdc79b27a88c083533d2aed47"
+checksum = "sha256:aa70d283726977941ff7a0f227601f763b359b68d81f24e8514e7fe7b90809af"
 checksum_source = "mise-versions"
-url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe"
-url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654841"
+url = "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_windows_amd64.exe"
+url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/919886684"
 
 [[tools."github:mokevnin/easement"]]
 version = "0.11.4"
@@ -2200,7 +2201,7 @@ url_api = "https://api.github.com/repos/suzuki-shunsuke/pinact/releases/assets/6
 provenance = "github-attestations"
 
 [[tools.pitchfork]]
-version = "2.39.0"
+version = "2.40.0"
 backend = "packslip:github.com/jdx/pitchfork"
 specifiers = ["latest"]
 unsupported_platforms = [
@@ -2210,26 +2211,26 @@ unsupported_platforms = [
 ]
 
 [tools.pitchfork."platforms.linux-arm64"]
-checksum = "sha256:29511bdfc0249a68e83de63cff6a21e043b952cde4a1aa001a08396c1064b6cf"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-aarch64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:74e8fd77fb87b4c539668d1f724268a9b807103a956469cdbb35ff7206b18292"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.40.0/pitchfork-aarch64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
 repository_ids = { repository = "899500793" }
 
 [tools.pitchfork."platforms.linux-x64"]
-checksum = "sha256:dcb8ad5e896fb1ec60f7d18d16c9f4ea45f11d0ff280485b8f8cf69cd26f293c"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:6ae558c9e760a542666d33979467a08e052783fed59c4006de903d081d681477"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.40.0/pitchfork-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
 repository_ids = { repository = "899500793" }
 
 [tools.pitchfork."platforms.macos-arm64"]
-checksum = "sha256:8143402bc4a8811533c2382113f520d6468db4b7e4f313d7a68b036a93fbae48"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-aarch64-apple-darwin.tar.gz"
+checksum = "sha256:1aafde30d928ac5f68002c73c16dd68dce3274c8ebfcb7795529a82c074fa6e7"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.40.0/pitchfork-aarch64-apple-darwin.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
 repository_ids = { repository = "899500793" }
 
 [tools.pitchfork."platforms.windows-x64"]
-checksum = "sha256:a3fdb4dfcad7bdfaa9896a88bcdf1a165b8768089c105ccec58b41ab69e56193"
-url = "https://github.com/jdx/pitchfork/releases/download/v2.39.0/pitchfork-x86_64-pc-windows-msvc.zip"
+checksum = "sha256:b4f17353bc554d2950f47c63f4927effab9210fa347bdb09f11ec3e6850ebf78"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.40.0/pitchfork-x86_64-pc-windows-msvc.zip"
 signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
 repository_ids = { repository = "899500793" }
 
