@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"go.uber.org/goleak"
@@ -225,6 +227,76 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	for range 2 {
 		require.NoError(t, <-done)
 	}
+}
+
+// releasedExecutor runs the manifest it was last given, and is down with none.
+type releasedExecutor struct {
+	fixtureExecutor
+
+	runs atomic.Pointer[integrationv1.ProviderManifest]
+}
+
+func (e *releasedExecutor) release(name string, version uint32) {
+	e.runs.Store(manifest(name, version, integrationv1.Maturity_MATURITY_STABLE))
+}
+
+func (e *releasedExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {
+	if running := e.runs.Load(); running != nil {
+		return []*integrationv1.ProviderManifest{running}, nil
+	}
+	return nil, errors.New("executor offline")
+}
+
+// A new manifest judges the stored settings anew (ADR 0349), whoever's refresh found it, and one
+// that was not taken up is announced again.
+func TestPollAnnouncesWhatTheExecutorsNowRun(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		remote := &releasedExecutor{}
+		remote.release("First", 1)
+		router, err := providerexecutor.New(&fixtureExecutor{}, map[string]providerexec.Executor{"remote": remote},
+			providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})
+		require.NoError(t, err)
+		_, err = router.Refresh(t.Context())
+		require.NoError(t, err)
+
+		ctx, stop := context.WithCancel(t.Context())
+		defer stop()
+		var announced, refusing atomic.Int64
+		go router.Poll(ctx, func(context.Context) bool {
+			announced.Add(1)
+			return refusing.Load() == 0
+		})
+		after := func(d time.Duration) int {
+			synctest.Sleep(d)
+			return int(announced.Swap(0))
+		}
+		atStart := after(time.Second)
+		assert.Equal(t, 1, atStart, "a replica that starts brings manifests of its own")
+		unchanged := after(10 * time.Minute)
+		assert.Zero(t, unchanged)
+
+		remote.release("Second", 2)
+		_, err = router.Refresh(t.Context())
+		require.NoError(t, err)
+		atOnce := after(time.Second)
+		assert.Equal(t, 1, atOnce)
+
+		refusing.Store(1)
+		remote.release("Third", 3)
+		refused := after(3 * time.Minute)
+		assert.GreaterOrEqual(t, refused, 2)
+		refusing.Store(0)
+		_ = after(time.Minute)
+		settled := after(10 * time.Minute)
+		assert.Zero(t, settled)
+
+		remote.runs.Store(nil)
+		down := after(5 * time.Minute)
+		assert.Zero(t, down)
+		remote.release("Third", 3)
+		back := after(time.Minute)
+		assert.Equal(t, 1, back, "a Provider out of reach was not judged meanwhile")
+	})
 }
 
 func awaitProviderCall(ctx context.Context, started <-chan struct{}) error {

@@ -88,6 +88,8 @@ type accountKey struct {
 type admission struct {
 	// share is the percent of a queue's workers one Provider takes.
 	share int
+	// perAccount is how many calls one account takes at once.
+	perAccount int
 
 	mu        sync.Mutex
 	providers map[providerPool]int
@@ -106,7 +108,7 @@ func (a *admission) acquire(key accountKey, of pool) (func(), bool) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	taken := providerPool{provider: key.provider, queue: of.queue}
-	if a.providers[taken] >= a.limit(of) || a.accounts[key] >= maxCallsPerAccount {
+	if a.providers[taken] >= a.limit(of) || a.accounts[key] >= a.perAccount {
 		return nil, false
 	}
 	if a.providers == nil {
@@ -152,10 +154,23 @@ func keyOf(provider string, account any) (accountKey, error) {
 	return accountKey{provider: provider, identity: sha256.Sum256(identity)}, nil
 }
 
+// guard is what every operation passes on its way to an executor.
+type guard struct {
+	admission admission
+	breakers  breakers
+}
+
+func newGuard(now func() time.Time, share, perAccount int) guard {
+	return guard{
+		admission: admission{share: share, perAccount: perAccount},
+		breakers:  breakers{now: now, circuits: make(map[accountKey]*circuit), openings: make(map[accountKey]uint64)},
+	}
+}
+
 // execute is the one place an operation reaches an executor: past the breakers, then admitted without
 // waiting in a worker. The executor's result after admission still determines whether a send was
 // accepted, refused or unconfirmed.
-func execute[Request, Response any](ctx context.Context, r *Router, c call, operation func(context.Context, *Request) (*Response, error), req *Request) (*Response, error) {
+func execute[Request, Response any](ctx context.Context, g *guard, c call, operation func(context.Context, *Request) (*Response, error), req *Request) (*Response, error) {
 	var admitted pass
 	said := unknown
 	if c.judge != nil {
@@ -163,12 +178,12 @@ func execute[Request, Response any](ctx context.Context, r *Router, c call, oper
 		if err != nil {
 			return nil, err
 		}
-		if admitted, err = r.breakers.admit(ctx, key); err != nil {
+		if admitted, err = g.breakers.admit(ctx, key); err != nil {
 			return nil, err
 		}
 		admitted.check = c.check
 		// Deferred, so that a test call is given back whatever ends the operation.
-		defer func() { r.breakers.done(context.WithoutCancel(ctx), admitted, said) }()
+		defer func() { g.breakers.done(context.WithoutCancel(ctx), admitted, said) }()
 	}
 	key, err := keyOf(c.provider, c.account)
 	if err != nil {
@@ -179,7 +194,7 @@ func execute[Request, Response any](ctx context.Context, r *Router, c call, oper
 	if c.judge != nil {
 		workers, _ = ctx.Value(poolKey{}).(pool)
 	}
-	release, ok := r.admission.acquire(key, workers)
+	release, ok := g.admission.acquire(key, workers)
 	if !ok {
 		return nil, errSaturated
 	}

@@ -3,12 +3,15 @@ package providerexecutor_test
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
@@ -38,6 +41,7 @@ type copiedExecutor struct {
 	copies  map[string]*executorCopy
 	asked   []string          // the recipients, once for each time a copy was asked
 	by      map[string]string // the copy that was asked last for each recipient
+	dials   atomic.Int64
 	options []grpc.ServerOption
 }
 
@@ -51,6 +55,8 @@ type executorCopy struct {
 	health   *health.Server
 	// send answers a send in place of accepting it.
 	send func(context.Context) error
+	// cut is set once the copy vanished without closing its connections.
+	cut atomic.Bool
 }
 
 func newCopies(options ...grpc.ServerOption) *copiedExecutor {
@@ -111,7 +117,27 @@ func (all *copiedExecutor) dial(ctx context.Context, name string) (net.Conn, err
 	all.mu.Lock()
 	c := all.copies[name]
 	all.mu.Unlock()
-	return c.listener.DialContext(ctx)
+	all.dials.Add(1)
+	conn, err := c.listener.DialContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &wire{Conn: conn, cut: &c.cut}, nil
+}
+
+// wire is a connection to a copy whose machine can vanish: from then on nothing written arrives,
+// and nobody says so.
+type wire struct {
+	net.Conn
+
+	cut *atomic.Bool
+}
+
+func (w *wire) Write(p []byte) (int, error) {
+	if w.cut.Load() {
+		return len(p), nil
+	}
+	return w.Conn.Write(p)
 }
 
 // connect is the app's client of a name that resolves to names.
@@ -162,7 +188,9 @@ func (all *copiedExecutor) sendOne(t *testing.T, client providerexec.Executor) (
 	recipients.n++
 	to := fmt.Sprintf("+1555%07d", recipients.n)
 	recipients.Unlock()
-	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	_, err := client.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
 	if err != nil {
 		return "", err
 	}
@@ -333,6 +361,57 @@ func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, accepted, response.GetOutcome(), response.GetDiagnostic())
 	}
+}
+
+// The health check keeps a stream open to every copy, so the client notices a vanished one also while
+// no call is under way.
+func TestACopyThatVanishedLosesItsCallsWithinSeconds(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		// As cmd/integrationsd allows.
+		all := newCopies(grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 5 * time.Second}))
+		all.start(t, "a")
+		b := all.start(t, "b")
+		client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a", "b")
+		// The first call makes the client connect to both.
+		_ = all.takenBy(t, client, 1)
+		synctest.Wait()
+		taken := all.takenBy(t, client, 20)
+		require.Equal(t, []string{"a", "b"}, slices.Sorted(maps.Keys(taken)))
+
+		b.cut.Store(true)
+		synctest.Sleep(15 * time.Second)
+		taken = all.takenBy(t, client, 20)
+		assert.Equal(t, map[string]int{"a": 20}, taken)
+	})
+}
+
+// The pings of an idle client are no offence to an executor: it closes no connection for them.
+func TestAnIdleClientKeepsItsConnections(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		all := newCopies(grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 5 * time.Second}))
+		all.start(t, "a")
+		client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a")
+		_ = all.takenBy(t, client, 1)
+		synctest.Sleep(10 * time.Minute)
+		assert.EqualValues(t, 1, all.dials.Load())
+	})
+}
+
+func TestACopyBackAfterALongOutageIsReachedWithinSeconds(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		all := newCopies()
+		all.start(t, "a")
+		client := all.connect(t, manual.NewBuilderWithScheme("copies"), "a")
+		_ = all.takenBy(t, client, 1)
+		all.copies["a"].server.Stop()
+		synctest.Sleep(10 * time.Minute)
+
+		all.start(t, "a")
+		// The 5 seconds of the cap, and the fifth gRPC adds to spread its clients.
+		synctest.Sleep(6 * time.Second)
+		taken := all.takenBy(t, client, 1)
+		assert.Equal(t, map[string]int{"a": 1}, taken)
+	})
 }
 
 // A name is resolved again when a connection closes, so a copy it gained is found once an

@@ -29,8 +29,9 @@ type SystemSender struct {
 }
 
 // NewSystemSender builds the operator's sender and validates its settings against the selected catalog.
-func NewSystemSender(ctx context.Context, cfg *config.Config) (SystemSender, error) {
-	return newSystemSender(ctx, cfg, func(registry *providerexec.Registry) providerexec.Executor { return registry })
+// now is the clock its pauses run on.
+func NewSystemSender(ctx context.Context, cfg *config.Config, now Clock) (SystemSender, error) {
+	return newSystemSender(ctx, cfg, func(registry *providerexec.Registry) providerexec.Executor { return registry }, now)
 }
 
 // Shutdown closes an explicitly configured remote System sender connection.
@@ -49,7 +50,7 @@ func (s SystemSender) Probe(ctx context.Context) error {
 	return s.probe(ctx)
 }
 
-func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedProviders) (SystemSender, error) {
+func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedProviders, now Clock) (SystemSender, error) {
 	if !cfg.SystemMailConfigured() {
 		if cfg.SystemEmailCredentials != "" || cfg.SystemEmailSettings != "" || cfg.SystemEmailExecutor != "" {
 			return SystemSender{}, fmt.Errorf("%w: set SPHERICON_SYSTEM_EMAIL_PROVIDER to use system email credentials, settings or an executor", messaging.ErrSenderConfiguration)
@@ -69,7 +70,7 @@ func newSystemSender(ctx context.Context, cfg *config.Config, embedded EmbeddedP
 		return SystemSender{}, err
 	}
 	closer, _ := executor.(io.Closer)
-	sender, err := buildSystemSender(ctx, cfg, executor, policy)
+	sender, err := buildSystemSender(ctx, cfg, executor, policy, now)
 	if err != nil {
 		return SystemSender{}, errors.Join(err, (SystemSender{connection: closer}).Shutdown())
 	}
@@ -96,7 +97,7 @@ func systemProviderExecutor(cfg *config.Config, policy providerExecutionConfig, 
 	return executor, nil
 }
 
-func buildSystemSender(ctx context.Context, cfg *config.Config, executor providerexec.Executor, policy providerExecutionConfig) (systemEmailSender, error) {
+func buildSystemSender(ctx context.Context, cfg *config.Config, executor providerexec.Executor, policy providerExecutionConfig, now Clock) (systemEmailSender, error) {
 	from, err := emailaddress.Parse(cfg.SystemEmailFrom)
 	if err != nil {
 		return systemEmailSender{}, fmt.Errorf("%w: SPHERICON_SYSTEM_EMAIL_FROM must be one bare address", messaging.ErrSenderConfiguration)
@@ -110,7 +111,7 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 		replyTo = address.String()
 	}
 
-	account, err := systemEmailValues(cfg.SystemEmailCredentials, "SPHERICON_SYSTEM_EMAIL_CREDENTIALS")
+	accountValues, err := systemEmailValues(cfg.SystemEmailCredentials, "SPHERICON_SYSTEM_EMAIL_CREDENTIALS")
 	if err != nil {
 		return systemEmailSender{}, err
 	}
@@ -145,13 +146,18 @@ func buildSystemSender(ctx context.Context, cfg *config.Config, executor provide
 	}
 	checker, _ := executor.(providerexec.ConnectionChecker)
 	name := cmp.Or(cfg.SystemEmailFromName, "sphericon")
-	if err := providercatalog.ValidateSystemEmail(manifest, account, settings, from.String(), name); err != nil {
+	if err := providercatalog.ValidateSystemEmail(manifest, accountValues, settings, from.String(), name); err != nil {
 		return systemEmailSender{}, fmt.Errorf("%w: System sender Provider %q: %w", messaging.ErrSenderConfiguration, id, err)
 	}
+	account := providerexecutor.NewOperatorAccount(send, checker, now)
+	// A sender with no Checker says that its Provider offers no check of the account.
+	if checker != nil {
+		checker = account
+	}
 	return systemEmailSender{
-		Address: from, Name: name, Settings: settings, Executor: send, Checker: checker,
+		Address: from, Name: name, Settings: settings, Executor: account, Checker: checker,
 		Authorization: messaging.AccountAuthorization{
-			Provider: cfg.SystemEmailProvider, SettingsVersion: manifest.GetSettingsVersion(), Credentials: account,
+			Provider: cfg.SystemEmailProvider, SettingsVersion: manifest.GetSettingsVersion(), Credentials: accountValues,
 		},
 		replyTo: replyTo,
 	}, nil

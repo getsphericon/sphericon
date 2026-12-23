@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 	"sync/atomic"
@@ -28,6 +29,8 @@ type heldGrants struct {
 	held atomic.Pointer[heldAnswer]
 	// revocation, when set, is the answer to a revocation instead of the store's.
 	revocation atomic.Pointer[v1.OAuthResponse]
+	// broken fails every refresh with a text only the Provider knows.
+	broken atomic.Bool
 }
 
 // holdNext keeps back the answer to the next exchange, refresh or revocation.
@@ -40,6 +43,9 @@ func (g *heldGrants) holdNext() *heldAnswer {
 func (g *heldGrants) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
 	if req.GetBegin() != nil {
 		return g.Adapter.OAuth(ctx, req)
+	}
+	if req.GetRefresh() != nil && g.broken.Load() {
+		return nil, errors.New(providerText)
 	}
 	response, err := g.revocation.Load(), error(nil)
 	if req.GetRevoke() == nil || response == nil {

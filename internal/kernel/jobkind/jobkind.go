@@ -39,6 +39,11 @@ const QueueWebhooks = "webhooks"
 // queue. It is here because both the Automations and the Rules modules queue into it.
 const QueueHTTPCalls = "http_steps"
 
+// QueueStreamReads isolates the reads of Import streams, both imports and reconciliations. A page of a
+// slow service can take its whole timeout, and several such services take every worker of the queue
+// (ADR 0351): they may hold up each other, and nothing else.
+const QueueStreamReads = "stream_reads"
+
 // QueuedOnce is the uniqueness of work that may be queued again while it is still under way, by a
 // periodic tick, a recovery or a Member: one job of the args waits or runs at a time, and a job that
 // finished does not block the next one, as river's default states (which keep a completed job) would

@@ -347,10 +347,11 @@ func WorkerConfig(ws *workspaces.Module, reactions *OrderReactions) *river.Confi
 // Queues are the queues the worker client works, each with its number of workers.
 func Queues() map[string]river.QueueConfig {
 	return map[string]river.QueueConfig{
-		river.QueueDefault:     {MaxWorkers: 5},
-		broadcasts.Queue:       {MaxWorkers: 10},
-		jobkind.QueueWebhooks:  {MaxWorkers: 5},
-		jobkind.QueueHTTPCalls: {MaxWorkers: 5},
+		river.QueueDefault:       {MaxWorkers: 5},
+		broadcasts.Queue:         {MaxWorkers: 10},
+		jobkind.QueueWebhooks:    {MaxWorkers: 5},
+		jobkind.QueueHTTPCalls:   {MaxWorkers: 5},
+		jobkind.QueueStreamReads: {MaxWorkers: 5},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
 	}

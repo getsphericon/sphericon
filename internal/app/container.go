@@ -478,7 +478,7 @@ var infraPackage = do.Package(
 			})), nil
 	}),
 	do.Lazy(func(i do.Injector) (SystemSender, error) {
-		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i))
+		return newSystemSender(context.Background(), do.MustInvoke[*config.Config](i), do.MustInvoke[EmbeddedProviders](i), do.MustInvoke[Clock](i))
 	}),
 	// The DKIM DNS resolver of Sending domain and Join domain verification (ADR 0010): published
 	// DNS records on every Instance; a development stack points the resolver at its own DNS

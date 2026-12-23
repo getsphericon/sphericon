@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -12,6 +13,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
@@ -32,6 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/sidelistener"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
@@ -285,16 +288,31 @@ func (a *App) start(ctx context.Context) error {
 		return err
 	}
 
-	if poller, ok := executor.(interface{ Poll(ctx context.Context) }); ok {
+	if poller, ok := executor.(interface {
+		Poll(ctx context.Context, announce func(context.Context) bool)
+	}); ok {
 		a.providerPollDone = make(chan struct{})
 		go func() {
 			defer close(a.providerPollDone)
-			poller.Poll(ctx)
+			poller.Poll(ctx, a.reviewConnectionSettings)
 		}()
 	}
 
 	go func() { a.done <- a.Server.Serve() }()
 	return nil
+}
+
+// reviewConnectionSettings has the stored settings judged by the manifests the executors now run, and
+// answers whether it could ask for that.
+func (a *App) reviewConnectionSettings(ctx context.Context) bool {
+	if a.deferred != nil {
+		select {
+		case <-a.deferred:
+		default:
+			return false
+		}
+	}
+	return jobs.QueueSettingsSweep(ctx, do.MustInvoke[*river.Client[*sql.Tx]](a.injector))
 }
 
 // migrationsPending is whether a development build started on a database that has not run its

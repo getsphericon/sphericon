@@ -9,6 +9,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/backoff"
 	_ "google.golang.org/grpc/health" // the client side of healthCheckConfig
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/stats"
 )
 
@@ -27,7 +28,11 @@ func NewConn(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
 	// leave a restarted copy out for that long, and the other copy may be restarted meanwhile.
 	reconnect := backoff.DefaultConfig
 	reconnect.MaxDelay = 5 * time.Second
-	return grpc.NewClient(target, append(opts,
+	// A copy whose machine vanished closes nothing. The pings find that out in 15 seconds, and the
+	// calls go to the other copies; TCP alone takes about 15 minutes. 10 seconds is the shortest
+	// interval gRPC allows, and the executor has to allow it too, as cmd/integrationsd does.
+	pings := keepalive.ClientParameters{Time: 10 * time.Second, Timeout: 5 * time.Second}
+	return grpc.NewClient(target, append(opts, grpc.WithKeepaliveParams(pings),
 		grpc.WithDisableServiceConfig(), grpc.WithDisableRetry(), grpc.WithDefaultServiceConfig(remoteServiceConfig),
 		grpc.WithConnectParams(grpc.ConnectParams{Backoff: reconnect, MinConnectTimeout: 20 * time.Second}),
 		grpc.WithChainUnaryInterceptor(noteCall), grpc.WithStatsHandler(headerWatch{}))...)
