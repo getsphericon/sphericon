@@ -247,7 +247,7 @@ func TestSettingsSweepStoppedInTheMiddleGoesOnWithWhatIsLeft(t *testing.T) {
 		return nil, nil
 	}
 	// test writes: a job cancelled between two accounts, as a stop of the app cancels it.
-	err := settingsJudge(apps.env, apps.env.Cipher, apps.active).ReviewSettings(ctx, apps.env.Unscoped, integrations.SenderSettingsWriter())
+	err := settingsJudge(apps.env, apps.env.Cipher, apps.active).ReviewSettings(ctx, apps.env.Unscoped)
 	require.ErrorIs(t, err, context.Canceled)
 	apps.assertStored(first, 2, "")
 	apps.assertStored(second, 1, "")
@@ -262,12 +262,12 @@ func TestSettingsSweepStoppedInTheMiddleGoesOnWithWhatIsLeft(t *testing.T) {
 func TestSettingsSweepOpensNoTransactionWhenNothingChanged(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	account := apps.connect("Gazette account")
-	accounts := connections.New(connections.Deps{
-		Cipher: apps.env.Cipher, Catalog: testhelper.Module[*providercatalog.Module](apps.env), Now: time.Now, Executor: apps.active,
-	})
+	catalog := testhelper.Module[*providercatalog.Module](apps.env)
+	accounts := connections.New(connections.Deps{Cipher: apps.env.Cipher, Catalog: catalog, Now: time.Now, Executor: apps.active})
+	senders := integrations.New(nil, apps.env.Cipher, accounts, catalog, time.Now, integrations.Config{})
 
 	// test writes: the background job over settings already judged is the operation under test.
-	err := accounts.ReviewSettings(t.Context(), apps.env.Unscoped, integrations.SenderSettingsWriter())
+	err := senders.ReviewSettings(t.Context(), apps.env.Unscoped)
 
 	require.NoError(t, err)
 	apps.assertStored(account, 1, "")

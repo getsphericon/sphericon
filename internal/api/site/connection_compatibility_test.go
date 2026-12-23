@@ -170,10 +170,10 @@ func TestProviderExecutorStopsAConnectionItsSettingsDoNotOpenFor(t *testing.T) {
 
 // settingsJudge is the connections module of env over cipher and executor, as an Instance started
 // with them judges and rewrites its stored settings.
-func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) *connections.Module {
-	return connections.New(connections.Deps{
-		Cipher: cipher, Catalog: testhelper.Module[*providercatalog.Module](env), Bus: env.Bus, Now: time.Now, Executor: executor,
-	})
+func settingsJudge(env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) *integrations.Module {
+	catalog := testhelper.Module[*providercatalog.Module](env)
+	accounts := connections.New(connections.Deps{Cipher: cipher, Catalog: catalog, Bus: env.Bus, Now: time.Now, Executor: executor})
+	return integrations.New(env.Bus, cipher, accounts, catalog, time.Now, integrations.Config{})
 }
 
 // listing is an executor that declares manifests and answers nothing else.
@@ -191,7 +191,7 @@ func (l listing) ListProviders(context.Context) ([]*v1.ProviderManifest, error) 
 func review(ctx context.Context, t *testing.T, env *testhelper.TestEnv, cipher *secrets.Cipher, executor providerexec.Executor) {
 	t.Helper()
 	// test writes: the background job over the stored settings is the operation under test.
-	require.NoError(t, settingsJudge(env, cipher, executor).ReviewSettings(ctx, env.Unscoped, integrations.SenderSettingsWriter()))
+	require.NoError(t, settingsJudge(env, cipher, executor).ReviewSettings(ctx, env.Unscoped))
 }
 
 // assertSettingsFault holds the standing of a Connection to the fault of its stored settings, ""

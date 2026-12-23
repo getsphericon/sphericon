@@ -72,7 +72,7 @@ func syncErrorCode(cause error) syncrun.ErrorCode {
 		return syncrun.AuthorizationRejected
 	case errors.Is(cause, providercatalog.ErrSetupUnsupported):
 		return syncrun.StreamUnsupported
-	case errors.Is(cause, errImportUnavailable), errors.Is(cause, errVerificationUnavailable):
+	case errors.Is(cause, errImportUnavailable), errors.Is(cause, ErrVerificationUnavailable):
 		return syncrun.ServiceUnavailable
 	}
 	if refusal, ok := errors.AsType[*validation.RefusalError](cause); ok && refusal.Kind() != validation.KindUnavailable {

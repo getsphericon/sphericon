@@ -458,15 +458,6 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.viewOf(ctx, s, updated)
 }
 
-// rewriteAccount brings the account a sender is about to be saved through to the version its
-// settings are written in (connections.Module.RewriteSettings); nil is a sender with no account.
-func (m *Module) rewriteAccount(ctx context.Context, s *ent.Scoped, connectionID *int64) ([]int64, error) {
-	if connectionID == nil {
-		return nil, nil
-	}
-	return m.connections.RewriteSettings(ctx, s, *connectionID, SenderSettingsWriter())
-}
-
 func (m *Module) editableRevision(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Integration, error) {
 	row, err := m.editable(ctx, s, id)
 	if err != nil {

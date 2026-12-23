@@ -84,7 +84,7 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 		case <-ctx.Done():
 			return nil, false, ctx.Err()
 		case <-expired:
-			return nil, false, errVerificationUnavailable
+			return nil, false, ErrVerificationUnavailable
 		case <-time.After(pauses.Duration()):
 		}
 	}
@@ -141,7 +141,7 @@ func (m *Module) settleGrant(ctx context.Context, s *ent.Scoped, leased *ent.Con
 			return err
 		}
 		if current.GrantOperation != leased.GrantOperation {
-			return errVerificationUnavailable
+			return ErrVerificationUnavailable
 		}
 		if err := record(ctx, ts, pub, current); err != nil {
 			return err
