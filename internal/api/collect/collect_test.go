@@ -23,9 +23,11 @@ func TestCollectKeyAuth(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
+	// test writes: collecting with no key is the operation under test: its refusal is asserted
 	err := testhelper.CollectEvents(ctx, env.CollectAnonymous(t), &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
+	// test writes: collecting with a wrong key is the operation under test: its refusal is asserted
 	err = testhelper.CollectEvents(ctx, env.CollectWithKey(t, "wrong-key"), &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 }
@@ -35,6 +37,7 @@ func TestCollectKeyOfADeletedWorkspaceIsRefused(t *testing.T) {
 	ctx := t.Context()
 	doomed := env.CollectWithKey(t, fixtures.DoomedCollectKey)
 
+	// test writes: collecting with a deleted Workspace's key is the operation under test: its refusal is asserted
 	err := testhelper.CollectEvents(ctx, doomed, &collectapi.CollectEventsInput{})
 	testhelper.CollectRefusal(t, err, http.StatusUnauthorized)
 
@@ -77,6 +80,7 @@ func TestCollectIdentifyAndEvents(t *testing.T) {
 	assert.False(t, visitsDefined)
 
 	// Events with properties — same conversion path.
+	// test writes: collecting the Event is the operation under test: what it records is asserted
 	err = testhelper.CollectEvents(ctx, c, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{
 			VisitorID: "v1",
@@ -156,6 +160,7 @@ func TestCollectSkipsAFieldItDoesNotKnow(t *testing.T) {
 		body["events"].([]any)[0].(map[string]any)["futureField"] = true
 	})))
 
+	// test writes: collecting the Event is the operation under test: it is asserted to be recorded without the unknown field
 	err := testhelper.CollectEvents(t.Context(), c, &collectapi.CollectEventsInput{
 		Events: []collectapi.CollectEventInput{{VisitorID: "v1", Action: "page_view"}},
 	})

@@ -29,6 +29,7 @@ func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// The last one is no order Event of the spec: the tracker's properties are kept as sent, unread.
+	// test writes: collecting the order Events is the operation under test: they are asserted to be recorded as sent
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{
 		browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)}),
 		browserOrder("Order Refunded", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99")}),
@@ -51,6 +52,7 @@ func TestAnOrderEventOfTheTrackerIsAnEventAndNoOrder(t *testing.T) {
 func TestTheServersOrderIsAcceptedAfterTheTrackersEventOfTheSameOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 	browser := browserOrder("Order Completed", collectapi.JSONObject{"order_id": jx.Raw(`"T-1"`), "total": jx.Raw("9.99"), "currency": jx.Raw(`"USD"`)})
+	// test writes: the tracker's Event of the order comes first: the state the server's report is asserted over
 	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), &collectapi.CollectEventsInput{Events: []collectapi.CollectEventInput{browser}})
 	require.NoError(t, err)
 
