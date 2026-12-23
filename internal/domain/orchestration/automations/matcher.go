@@ -28,13 +28,19 @@ func startsFrom(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, acti
 	if !m.Selection().Valid(systemevent.UseStart) {
 		return false, nil
 	}
-	extra := []predicate.Event{event.ContactID(contactID), liveOccurrence(), event.SendLocked(false)}
+	extra := []predicate.Event{event.ContactID(contactID), startingOccurrence()}
 	return matchesEvent(ctx, s, m, action, event.SourceID(sourceID), extra...)
 }
 
 // liveOccurrence narrows reactions to human, live Events linked when first recorded.
 func liveOccurrence() predicate.Event {
 	return event.And(events.Live(), events.HumanOnly(), event.LinkedOnRecording(true), reactions.ReactiveOutcome())
+}
+
+// startingOccurrence narrows to the live occurrences that may start a send: not written through an
+// Agent connection without mcp:send (ADR 0132).
+func startingOccurrence() predicate.Event {
+	return event.And(liveOccurrence(), event.SendLocked(false))
 }
 
 // selectedChannels resolves the default Channel set of a selection.
@@ -83,7 +89,12 @@ func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, ac
 	if err != nil {
 		return false, err
 	}
-	matched, err := s.Event().Query().Where(row, p).Exist(ctx)
+	return storedMatch(ctx, s, row, p)
+}
+
+// storedMatch reports whether a stored Event passes all of where.
+func storedMatch(ctx context.Context, s *ent.Scoped, where ...predicate.Event) (bool, error) {
+	matched, err := s.Event().Query().Where(where...).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("match stored event: %w", err)
 	}

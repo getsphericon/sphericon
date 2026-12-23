@@ -234,16 +234,21 @@ func (m *StepExecution) start(ctx context.Context, s *ent.Scoped, makeEnrollment
 			return err
 		}
 		made.Enrolled = true
-		if !e.stepping {
-			return nil
-		}
-		// A first Step that is a wait is due later: its job runs then.
-		return q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
+		return enqueueFirst(ctx, ts, q, e)
 	})
 	if err != nil {
 		return EnrollOnRuleResult{}, err
 	}
 	return made, nil
+}
+
+// enqueueFirst queues the job of the first step of the Enrollment e made, when a step is to run.
+func enqueueFirst(ctx context.Context, s *ent.Scoped, q events.Enqueuer, e entered) error {
+	if e.first.IsZero() {
+		return nil
+	}
+	// A first Step that is a wait is due later: its job runs then.
+	return q.Enqueue(ctx, RunStepArgs{WorkspaceID: s.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
 }
 
 // standing loads the Enrollment runID and the version it began on, when the Enrollment can still
@@ -443,12 +448,10 @@ func messagesOf(ctx context.Context, s *ent.Scoped, runID int64, b automationste
 	if err != nil {
 		return nil, fmt.Errorf("read the messages the branch tests: %w", err)
 	}
-	out := make(map[automationstep.ID]condition.SentMessage, len(sent))
-	for _, msg := range sent {
+	return lo.SliceToMap(sent, func(msg *ent.OutboundMessage) (automationstep.ID, condition.SentMessage) {
 		// The query names a Step, so every message it reads has one.
-		out[lo.FromPtr(msg.AutomationStepID)] = sentMessageOf(msg)
-	}
-	return out, nil
+		return lo.FromPtr(msg.AutomationStepID), sentMessageOf(msg)
+	}), nil
 }
 
 // sentMessageOf is what a Step reads of the message msg a send Step sent to the Enrollment (ADR
@@ -506,13 +509,7 @@ func (m *StepExecution) enrollStep(ctx context.Context, s *ent.Scoped, run *ent.
 			}
 			return leaving{skipped: e.skipped}, nil
 		}
-		if e.stepping {
-			err := q.Enqueue(ctx, RunStepArgs{WorkspaceID: ts.WorkspaceID(), RunID: e.runID, StepID: e.first}, scheduled(e.due))
-			if err != nil {
-				return leaving{}, err
-			}
-		}
-		return leaving{}, nil
+		return leaving{}, enqueueFirst(ctx, ts, q, e)
 	}})
 }
 
@@ -604,12 +601,11 @@ func (m *StepEffects) optOutStep(ctx context.Context, s *ent.Scoped, call execut
 	if err != nil {
 		return err
 	}
+	var mv stepMove
 	if out.NoDestination {
-		var skip stepMove
-		skip.skipped = automationstep.SkipNoDestination
-		return call.exec.advance(ctx, s, run.ID, at, skip)
+		mv.skipped = automationstep.SkipNoDestination
 	}
-	return call.exec.advance(ctx, s, run.ID, at, stepMove{})
+	return call.exec.advance(ctx, s, run.ID, at, mv)
 }
 
 func (m *StepEffects) applyTag(ctx context.Context, s *ent.Scoped, call executingStep, p automationstep.ApplyTag) error {

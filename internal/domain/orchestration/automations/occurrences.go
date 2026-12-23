@@ -133,7 +133,7 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 	if err := m.decideWindow(ctx, s, reached, nil); err != nil {
 		return err
 	}
-	floor := later(now.Add(-lateBound), cur.SpanStartedAt)
+	floor := lo.Latest(cur.SpanStartedAt, now.Add(-lateBound))
 	if !floor.After(watermark) {
 		late := base
 		late.window, late.late = window{from: floor, to: watermark}, true
@@ -150,14 +150,6 @@ func (m *StepExecution) DecideOccurrences(ctx context.Context, s *ent.Scoped, au
 		return nil // a Publish reset the cursor meanwhile: it stands where the Publish put it
 	}
 	return err
-}
-
-// later is the later of two moments.
-func later(a, b time.Time) time.Time {
-	if a.After(b) {
-		return a
-	}
-	return b
 }
 
 // latestChange is the latest updated_at of the Workspace's Contacts, nil when it has none: the

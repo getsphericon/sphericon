@@ -80,7 +80,7 @@ func failureOfDelivery(sendErr error) failure {
 // endedAt; extra adds fields to the write.
 func machine(s *ent.Scoped, runID int64, endedAt time.Time, extra func(*ent.AutomationRunScopedUpdate)) *stateless.StateMachine {
 	return machineOf(s, automationrun.ID(runID), func(ctx context.Context) (runstate.ProgressState, error) {
-		run, err := s.AutomationRun().Get(ctx, runID)
+		run, err := s.AutomationRun().Query().Where(automationrun.ID(runID)).Select(automationrun.FieldProgressState).Only(ctx)
 		if err != nil {
 			return "", err
 		}

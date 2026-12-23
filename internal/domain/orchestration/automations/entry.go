@@ -30,11 +30,10 @@ import (
 // ended, by an exit or goal Event recorded before it, counts like any other, for the checks and for
 // the ordinal.
 
-// entryVerdict is what the entry checks made of an entry: the reason of the first that refused it, when
-// skipped, and the ordinal the Enrollment it makes takes otherwise.
+// entryVerdict is what the entry checks made of an entry: the reason of the first that refused it,
+// which skips it, and the ordinal the Enrollment it makes takes when none did.
 type entryVerdict struct {
 	reason  automationstep.SkipReason
-	skipped bool
 	ordinal int
 }
 
@@ -58,10 +57,8 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 		return entryVerdict{}, err
 	}
 	all := lo.Reject(runs, func(run *ent.AutomationRun, _ int) bool { return o.Cause.made(run) })
-	next := entryVerdict{ordinal: 1}
-	if len(runs) > 0 {
-		next.ordinal = lo.MaxBy(runs, func(a, b *ent.AutomationRun) bool { return a.Ordinal > b.Ordinal }).Ordinal + 1
-	}
+	ordinals := lo.Map(runs, func(run *ent.AutomationRun, _ int) int { return run.Ordinal })
+	next := entryVerdict{ordinal: 1 + lo.Max(ordinals)}
 	if len(all) < len(runs) {
 		// The entry's Event or Firing made an Enrollment already: handled again, it is no new
 		// entry to judge, and the insert makes nothing.
@@ -69,7 +66,7 @@ func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, co
 	}
 	attempt := entry.Attempt{At: o.OccurredAt, KeyValue: o.KeyValue, Chain: o.Chain}
 	if reason := attempt.SkipReason(entryVersion(v), entryRuns(all)); reason != "" {
-		return entryVerdict{reason: reason, skipped: true}, nil
+		return entryVerdict{reason: reason}, nil
 	}
 	return next, nil
 }
