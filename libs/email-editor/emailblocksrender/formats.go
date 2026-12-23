@@ -86,17 +86,16 @@ func checkURL(value, format string) error {
 }
 
 // splitTags is an address with each of its Liquid tags (which Liquid replaces at send, found as
-// liquid.Spans does, as the editor's check finds them) replaced by an "x", and the tags joined.
+// liquid.Split does, as the editor's check finds them) replaced by an "x", and the tags joined.
 func splitTags(value string) (plain, inside string) {
 	var outside, tags strings.Builder
-	last := 0
-	for _, s := range liquid.Spans(value) {
-		outside.WriteString(value[last:s[0]])
-		outside.WriteString("x")
-		tags.WriteString(value[s[0]:s[1]])
-		last = s[1]
+	for i, part := range liquid.Split(value) {
+		if i%2 == 1 {
+			tags.WriteString(part)
+			part = "x"
+		}
+		outside.WriteString(part)
 	}
-	outside.WriteString(value[last:])
 	return outside.String(), tags.String()
 }
 

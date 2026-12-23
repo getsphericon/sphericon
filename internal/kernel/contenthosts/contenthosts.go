@@ -193,7 +193,8 @@ func Read(raw string, use Use) (Ref, bool) {
 		}
 		return r
 	}, written)
-	tag := firstTag(u)
+	// Where the first merge tag opens, or the URL's end when it has none.
+	tag := len(liquid.Split(u)[0])
 	perRecipient := Ref{Use: use, PerRecipient: true, URL: written}
 	rest := u
 	if s := scheme.FindString(u); s != "" && len(s) <= tag {
@@ -223,15 +224,6 @@ func Read(raw string, use Use) (Ref, bool) {
 		return Ref{}, false
 	}
 	return Ref{Use: use, Host: host}, true
-}
-
-// firstTag is the index of the first merge tag's opening in s, or len(s) when it has none. A tag
-// never closed is text (libs/liquid).
-func firstTag(s string) int {
-	if spans := liquid.Spans(s); len(spans) > 0 {
-		return spans[0][0]
-	}
-	return len(s)
 }
 
 // Normalize is the one form of a host (ADR 0132), so two spellings of one host compare equal and a

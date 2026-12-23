@@ -35,21 +35,22 @@ func End(text string, open int) int {
 	return -1
 }
 
-// Spans are the [start, end) byte offsets of the tags and outputs of text, in order. A tag that is
-// never closed is text.
-func Spans(text string) [][2]int {
-	var out [][2]int
+// Split cuts text at its Liquid tags and outputs, which stand at the odd places of what it returns
+// (the even ones are the text between them, possibly empty). A tag that is never closed is text.
+func Split(text string) []string {
+	var parts []string
+	start := 0
 	for at := 0; at < len(text); {
 		if text[at] == '{' {
 			if end := End(text, at); end != -1 {
-				out = append(out, [2]int{at, end})
-				at = end
+				parts = append(parts, text[start:at], text[at:end])
+				start, at = end, end
 				continue
 			}
 		}
 		at++
 	}
-	return out
+	return append(parts, text[start:])
 }
 
 // MergeTag formats the direct output of a variable in a template.

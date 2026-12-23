@@ -78,7 +78,7 @@ func TestTheNextYearlyOccurrenceIsTheFirstAtOrAfterTheArrival(t *testing.T) {
 		require.True(t, momentOK)
 		assert.True(t, got.At.Equal(moment), "the anniversary year's own moment")
 		assert.False(t, got.At.Before(arrival), "never before the arrival")
-		assert.Greater(t, got.Year, date.Year(), "never in the date's own year")
+		assert.Greater(t, got.Year, date.Midnight().Year(), "never in the date's own year")
 		assert.True(t, !previousOK || previous.Before(arrival), "the year before is not ahead")
 	})
 }
