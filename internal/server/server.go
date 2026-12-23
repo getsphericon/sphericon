@@ -130,7 +130,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	if staff == nil {
 		staff = http.NotFoundHandler()
 	}
-	mux.Handle(staffPrefix+"/", staff)
+	mux.Handle(paths.Staff+"/", staff)
 
 	// The service endpoints of the Staff surface are served only by the internal
 	// listener (ADR 0026). The public port has no route for them: the prefix is a 404
@@ -170,9 +170,9 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	mux.Handle(paths.Readyz, readyzHandler(db))
 
 	// Public browser SDK (no auth) on the Form host — embedded IIFE bundle.
-	mux.Handle("/t.js", trackerHandler())
-	mux.Handle("GET "+paths.Forms+"/display.js", formDisplayHandler())
-	mux.Handle("GET "+paths.Forms+"/solver.js", formSolverHandler())
+	mux.Handle(trackerScriptPath, browserScriptHandler(trackerScript))
+	mux.Handle("GET "+paths.Forms+"/display.js", browserScriptHandler(formDisplayScript))
+	mux.Handle("GET "+paths.Forms+"/solver.js", browserScriptHandler(formSolverScript))
 	formAPI, err := apiforms.New(collectKeys, site.OnsiteForms, site.FormSubmissions)
 	if err != nil {
 		return nil, err
@@ -271,9 +271,6 @@ func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandl
 	keyed := apiexternal.Idempotency{Server: srv, Security: security, Keys: deps.Idempotency}
 	return DeprecationHeaders(srv, externalDeprecations, response.Middleware[externalapi.Handler](APIVersionHeader(keyed.Handler(srv)))), nil
 }
-
-// staffPrefix mounts the Staff surface (ADR 0026).
-const staffPrefix = paths.Staff
 
 // StaffSections is the Enterprise part of the Staff member API (ee/api/staff), served under the
 // same prefix behind the core one.
@@ -434,6 +431,11 @@ func (failures requestFailures) recoverer(next http.Handler) http.Handler {
 // CORS policy, auth scheme and body cap.
 func isCollectPath(path string) bool { return strings.HasPrefix(path, paths.Collect+"/") }
 
+// isFormHostPath is what the Form host serves: the browser SDK and the On-site forms.
+func isFormHostPath(path string) bool {
+	return path == trackerScriptPath || strings.HasPrefix(path, paths.Forms+"/")
+}
+
 // bodyLimit caps every request body before a handler or the ogen decoder reads it:
 // collect gets its own (smaller) caps (a batch of events, or a single event), the uploads their own
 // (uploads), everything else the default. An oversized body surfaces as *http.MaxBytesError, which
@@ -492,13 +494,11 @@ func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
 	return Uploads{routes: routes, limits: limits}
 }
 
-// upload is a request whose body is a file: its operation, its cap, its timeout and whether it is
-// binary.
+// upload is a request whose body is a file: its cap, its timeout and whether it is binary.
 type upload struct {
-	operation siteapi.OperationName
-	limit     int64
-	timeout   time.Duration
-	binary    bool
+	limit   int64
+	timeout time.Duration
+	binary  bool
 }
 
 // of is the upload r is, if it is one.
@@ -515,7 +515,7 @@ func (u Uploads) of(r *http.Request) (upload, bool) {
 		return upload{}, false
 	}
 	limit := body.limit(u.limits)
-	return upload{operation: route.Name(), limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
+	return upload{limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
 }
 
 func requestID(next http.Handler) http.Handler {
@@ -534,7 +534,7 @@ func requestID(next http.Handler) http.Handler {
 // cookiePath reports whether a path is authenticated by a session cookie (the SPA
 // API and the Staff member API), the only surfaces exposed to CSRF.
 func cookiePath(path string) bool {
-	return strings.HasPrefix(path, paths.Site+"/") || strings.HasPrefix(path, staffPrefix+"/")
+	return strings.HasPrefix(path, paths.Site+"/") || strings.HasPrefix(path, paths.Staff+"/")
 }
 
 // corsMiddleware applies three rs/cors policies by path:
@@ -643,34 +643,24 @@ func uploadTimeout(limit int64) time.Duration {
 	return requestTimeout + time.Duration(limit/slowestUpload)*time.Second
 }
 
-// Timeouts answers 504 to a request that runs longer than it may (chi's Timeout): an upload
-// (Uploads) the time its own cap takes, every other request the request timeout. The server's
+// Timeouts answers 504 to a request that runs longer than it may: an upload (Uploads, /site
+// operations all) the time its own cap takes, every other request the request timeout. The server's
 // ReadTimeout bounds the reading of the body too, so an upload also moves its read deadline, from
 // now, the Instance clock; a writer that cannot (a test's recorder) leaves it.
 func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		standard := middleware.Timeout(requestTimeout)(next)
-		long := map[siteapi.OperationName]http.Handler{}
-		for operation, body := range fileBodies {
-			long[operation] = middleware.Timeout(uploadTimeout(body.limit(files.limits)))(next)
-		}
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			upload, ok := files.of(r)
-			if siteRequest(r) {
-				timeout := requestTimeout
-				if ok {
-					timeout = upload.timeout
-					extendRead(w, r, now().Add(timeout))
-				}
-				serveSiteTimeout(w, r, next, timeout)
-				return
-			}
-			if !ok {
+			if !siteRequest(r) {
 				standard.ServeHTTP(w, r)
 				return
 			}
-			extendRead(w, r, now().Add(upload.timeout))
-			long[upload.operation].ServeHTTP(w, r)
+			timeout := requestTimeout
+			if upload, ok := files.of(r); ok {
+				timeout = upload.timeout
+				extendRead(w, r, now().Add(timeout))
+			}
+			serveSiteTimeout(w, r, next, timeout)
 		})
 	}
 }

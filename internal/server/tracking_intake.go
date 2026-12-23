@@ -22,20 +22,31 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
 
+// intakeOperations are the ogen operations that take Events or an Identify: whose scope each runs
+// under, the source and call an attempt records, and the entry its Events are counted under.
+var intakeOperations = map[string]struct {
+	scoped func(context.Context) *ent.Scoped
+	source string
+	entry  intakemetrics.Entry
+	call   trackingcall.Call
+}{
+	collectapi.CollectEventsCreateOperation:   {auth.CollectScoped, "browser", intakemetrics.TrackerEntry, trackingcall.Event},
+	collectapi.CollectIdentifyCreateOperation: {auth.CollectScoped, "browser", intakemetrics.TrackerEntry, trackingcall.Identify},
+	externalapi.EventsCreateOperation:         {auth.TokenScoped, "server", intakemetrics.APIEntry, trackingcall.Event},
+}
+
 func trackingScope(ctx context.Context, op string) (scope *ent.Scoped, source string) {
-	switch op {
-	case collectapi.CollectEventsCreateOperation, collectapi.CollectIdentifyCreateOperation:
-		return auth.CollectScoped(ctx), "browser"
-	case externalapi.EventsCreateOperation:
-		return auth.TokenScoped(ctx), "server"
-	default:
+	operation, ok := intakeOperations[op]
+	if !ok {
 		return nil, ""
 	}
+	return operation.scoped(ctx), operation.source
 }
 
 type intakeObserver struct{ now func() time.Time }
@@ -80,7 +91,7 @@ func (o intakeObserver) observeTracking(req middleware.Request, next middleware.
 // A syntactically valid batch can fail contract validation as a whole. Its items are
 // still attributable to the request. Malformed JSON yields one body-less request error.
 func (o intakeObserver) request(source, operation string, raw []byte, req *http.Request) (r events.TrackingRequest, items []map[string]any) {
-	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: callOfOperation(operation)}
+	r = events.TrackingRequest{Source: source, ID: ulid.Make().String(), Received: o.now(), Call: intakeOperations[operation].call}
 	var body map[string]any
 	decoder := json.NewDecoder(bytes.NewReader(raw))
 	decoder.UseNumber()
@@ -155,9 +166,7 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 		}
 	}
 	r, items := o.request(source, decode.Name, raw, req)
-	if entry, ok := entryOfOperation(decode.Name); ok {
-		eventintake.Unread(ctx, entry, eventsOfRequest(ctx, len(items)))
-	}
+	eventintake.Unread(ctx, intakeOperations[decode.Name].entry, eventsOfRequest(ctx, len(items)))
 	reason := "Could not decode the tracking request"
 	if json.Valid(raw) {
 		reason = detail
@@ -165,12 +174,4 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 	if _, writeErr := r.BeginAttempts(ctx, s, items, events.AttemptResult{Outcome: "rejected", Reason: reason}); writeErr != nil {
 		slog.WarnContext(ctx, "could not store rejected tracking request", "request_id", r.ID)
 	}
-}
-
-// callOfOperation is the call an attempt records for a collect or external operation.
-func callOfOperation(operation string) trackingcall.Call {
-	if operation == collectapi.CollectIdentifyCreateOperation {
-		return trackingcall.Identify
-	}
-	return trackingcall.Event
 }

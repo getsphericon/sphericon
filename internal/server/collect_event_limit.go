@@ -3,7 +3,6 @@ package server
 import (
 	"bytes"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 
@@ -14,11 +13,11 @@ import (
 
 // collectEventLimit enforces the per-event cap inside a /collect/events batch
 // before the ogen decoder runs (ADR 0025): each element of "events" may be at most
-// limit bytes as sent. The body is already capped as a whole by bodyLimit, so it is
-// read once here and handed back to ogen. Size is the element's exact serialized
-// length. A body that does not parse is passed through untouched: ogen answers the
-// 400, there is nothing to cap. The batch cap and the cap of a single event
-// (identify) stay with bodyLimit.
+// limit bytes as sent. The body is already capped as a whole by bodyLimit and read by
+// noNUL, so it is read again here and handed back to ogen. Size is the element's exact
+// serialized length. A body that does not parse is passed through untouched: ogen
+// answers the 400, there is nothing to cap. The batch cap and the cap of a single
+// event (identify) stay with bodyLimit.
 func collectEventLimit(limit int64) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -26,22 +25,20 @@ func collectEventLimit(limit int64) func(http.Handler) http.Handler {
 				next.ServeHTTP(w, r)
 				return
 			}
+			// noNUL, which runs before, has read the body and refused one over the batch cap.
 			raw, err := io.ReadAll(r.Body)
-			tooLarge, overBatch := errors.AsType[*http.MaxBytesError](err)
-			if err == nil && eventOverLimit(raw, limit) {
-				tooLarge = &http.MaxBytesError{Limit: limit}
+			if err != nil {
+				collecterror.Write(r.Context(), w, response.Of(r.Context(), err))
+				return
 			}
-			if tooLarge != nil {
-				if overBatch {
-					raw = nil
-				}
+			if eventOverLimit(raw, limit) {
 				countRefusedRequest(r.Context(), r, raw)
+				tooLarge := &http.MaxBytesError{Limit: limit}
 				failure := response.Body(http.StatusRequestEntityTooLarge, tooLarge.Error())
 				collecterror.Write(r.Context(), w, failure)
 				return
 			}
-			// Hand ogen exactly what was read, even on a read error (it surfaces there).
-			r.Body = io.NopCloser(io.MultiReader(bytes.NewReader(raw), errReader{err}))
+			r.Body = io.NopCloser(bytes.NewReader(raw))
 			next.ServeHTTP(w, r)
 		})
 	}
@@ -81,14 +78,4 @@ func eventOverLimit(body []byte, limit int64) bool {
 		return false
 	}
 	return false
-}
-
-// errReader replays the error that ended a read (nil reads as end of body).
-type errReader struct{ err error }
-
-func (e errReader) Read([]byte) (int, error) {
-	if e.err != nil {
-		return 0, e.err
-	}
-	return 0, io.EOF
 }

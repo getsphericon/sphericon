@@ -6,8 +6,6 @@ import (
 	"net/http"
 	"strings"
 
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -36,34 +34,22 @@ func entryOfRequest(r *http.Request) (_ intakemetrics.Entry, ok bool) {
 	return intakemetrics.Entry{}, false
 }
 
-// entryOfOperation is the entry of an ogen operation that takes Events or an Identify; ok is false
-// for any other.
-func entryOfOperation(operation string) (_ intakemetrics.Entry, ok bool) {
-	switch operation {
-	case collectapi.CollectEventsCreateOperation, collectapi.CollectIdentifyCreateOperation:
-		return intakemetrics.TrackerEntry, true
-	case externalapi.EventsCreateOperation:
-		return intakemetrics.APIEntry, true
-	}
-	return intakemetrics.Entry{}, false
-}
-
 type eventsKey struct{}
 
-// withEventsOf is ctx marked with how many Events the body of the intake request r holds, which
-// ogen's decoder consumes when it refuses the body: noNUL, which reads every body, marks it.
+// withEventsOf is ctx marked with the body of the intake request r, which ogen's decoder consumes
+// when it refuses it: noNUL, which reads every body, marks it.
 func withEventsOf(ctx context.Context, r *http.Request, raw []byte) context.Context {
 	if entry, ok := entryOfRequest(r); !ok || entry == intakemetrics.SourceEntry {
 		return ctx
 	}
-	return context.WithValue(ctx, eventsKey{}, eventsIn(raw))
+	return context.WithValue(ctx, eventsKey{}, raw)
 }
 
 // eventsOfRequest is how many Events the request ctx belongs to holds, fallback when its body
 // was not read.
 func eventsOfRequest(ctx context.Context, fallback int) int {
-	if n, ok := ctx.Value(eventsKey{}).(int); ok {
-		return n
+	if raw, ok := ctx.Value(eventsKey{}).([]byte); ok {
+		return eventsIn(raw)
 	}
 	return fallback
 }

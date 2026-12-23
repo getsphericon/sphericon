@@ -144,18 +144,12 @@ func canUseRiverUI(r *http.Request) bool {
 
 func requireJobsPermission(permission staffpermission.Permission, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if checkJobsPermission(w, r, permission) {
-			next.ServeHTTP(w, r)
+		if err := staffmembers.RequirePermission(auth.StaffMember(r.Context()), permission); err != nil {
+			problem.ErrorHandler(r.Context(), w, r, err)
+			return
 		}
+		next.ServeHTTP(w, r)
 	})
-}
-
-func checkJobsPermission(w http.ResponseWriter, r *http.Request, permission staffpermission.Permission) bool {
-	if err := staffmembers.RequirePermission(auth.StaffMember(r.Context()), permission); err != nil {
-		problem.ErrorHandler(r.Context(), w, r, err)
-		return false
-	}
-	return true
 }
 
 func staffJobsHandler(sessions *staffmembers.Sessions, ui http.Handler) http.Handler {

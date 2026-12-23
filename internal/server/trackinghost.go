@@ -3,12 +3,13 @@ package server
 import (
 	"net"
 	"net/http"
-	"net/netip"
+	"slices"
 	"strings"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/kernel/clientip"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
@@ -30,7 +31,7 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 	formHost := cfg.FormOrigin().Host()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
-		if r.URL.Path == "/t.js" || strings.HasPrefix(r.URL.Path, paths.Forms+"/") {
+		if isFormHostPath(r.URL.Path) {
 			if host != formHost {
 				http.NotFound(w, r)
 				return
@@ -80,41 +81,18 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 // isLinkPath is the link surface: /e/ open, click, unsubscribe and confirm, and /c/, the short
 // tracked link of a Telegram message.
 func isLinkPath(p string) bool {
-	for _, prefix := range paths.LinkPrefixes {
-		if strings.HasPrefix(p, prefix) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(paths.LinkPrefixes, func(prefix string) bool { return strings.HasPrefix(p, prefix) })
 }
 
 // requestHost is the lowercase hostname the request was for, without a port, and
 // whether it came from the edge's header.
 func requestHost(cfg *config.Config, r *http.Request) (string, bool) {
-	if cfg.TrackingHostHeader != "" && peerIsEdge(cfg.TrackingEdgeCIDRs, r.RemoteAddr) {
+	if cfg.TrackingHostHeader != "" && clientip.PeerIn(cfg.TrackingEdgeCIDRs, r.RemoteAddr) {
 		if v := strings.TrimSpace(r.Header.Get(cfg.TrackingHostHeader)); v != "" {
 			return hostname(v), true
 		}
 	}
 	return hostname(r.Host), false
-}
-
-func peerIsEdge(cidrs []netip.Prefix, remoteAddr string) bool {
-	host, _, err := net.SplitHostPort(remoteAddr)
-	if err != nil {
-		host = remoteAddr
-	}
-	ip, err := netip.ParseAddr(host)
-	if err != nil {
-		return false
-	}
-	ip = ip.Unmap()
-	for _, p := range cidrs {
-		if p.Contains(ip) {
-			return true
-		}
-	}
-	return false
 }
 
 func hostname(hostport string) string {
