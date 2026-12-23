@@ -57,7 +57,8 @@ SES transform.
   request carries the full URL it was posted to, which Twilio's signature covers; a form-encoded
   body is read as well as JSON. An unknown event answers 2xx, a bad signature 4xx, a failure on our
   side 5xx so the provider retries; the fact is stored before the 2xx. A signature that leaves the body
-  out (Mailgun signs a time and a token) is good for the first body it came with: the same body again
+  out is good for the first body it came with. The adapter names the one-time value that was signed and
+  stores nothing; the app remembers the value, whoever the provider is: the same body again
   is a retry, and another is a bad signature, held by the receipts of ADR 0114. Redeliveries dedupe on the
   provider's event id plus the Destination. Limits on body size and event count hold, and Go
   validates every fact (a closed type, a parsed address, bounded strings).

@@ -256,9 +256,10 @@ func TestMailgunIntegrationRefusesAWrongSigningKeyAndChangesNothing(t *testing.T
 	assert.False(t, aliceSuppressed)
 }
 
-// Mailgun signs a token and a time, not the body: a signature someone saw is good for the body it came
-// with, whose retry is taken again, and for no other, one seen on a callback that reports nothing included.
-func TestAMailgunSignatureIsGoodForOneBody(t *testing.T) {
+// A signature may leave the body out: one someone saw is good for the body it came with, whose retry is
+// taken again, and for no other, one seen on a callback that reports nothing included. The app holds it
+// for any adapter that names what was signed; Mailgun's is the one that does today.
+func TestASignatureThatLeavesTheBodyOutIsGoodForOneBody(t *testing.T) {
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeMailgunIngestKey
 	alice, bounced := fixtures.ContactAliceEmail, "bounced@example.com"
