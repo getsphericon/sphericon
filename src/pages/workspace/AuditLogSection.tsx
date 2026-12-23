@@ -168,7 +168,7 @@ function DiffView({ diff }: { diff: Record<string, unknown> }) {
     <Stack gap={4}>
       {Object.entries(diff).map(([field, value]) => (
         <Group key={field} gap="xs">
-          <Text fw={600} size="sm">
+          <Text variant="strong" size="sm">
             {field}
           </Text>
           {isChange(value) ? (

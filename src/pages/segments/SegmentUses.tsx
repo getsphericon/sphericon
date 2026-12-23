@@ -49,7 +49,7 @@ export function SegmentUses({
       getRowId={(use) => `${use.kind}-${use.id}`}
       rowClick={{ link: (use) => linkFor(workspaceId, use) }}
       search={false}
-      switches={<Text fw={600}>{t(($) => $.segments.uses.title)}</Text>}
+      switches={<Text variant="strong">{t(($) => $.segments.uses.title)}</Text>}
       emptyState={<EmptyState title={t(($) => $.segments.uses.empty)} />}
       refreshQueryKey={options.queryKey}
       columns={[

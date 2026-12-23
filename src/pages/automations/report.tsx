@@ -192,7 +192,7 @@ function AutomationReportContent() {
       onPageChange={(next) => void pageNavigate({ search: withPage(next) })}
       search={search}
       pageHeader={{
-        order: 4,
+        order: 2,
         search: (
           <DataGrid.GlobalFilter
             placeholder={t(($) => $.automations.skippedEntriesContactFilter)}

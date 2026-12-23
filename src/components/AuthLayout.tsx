@@ -1,4 +1,4 @@
-import { Anchor, Box, Flex, Group, Image, List, Stack, Text, ThemeIcon, Title } from '@mantine/core'
+import { Anchor, Box, Flex, Group, Image, List, Stack, Text, ThemeIcon } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,11 +32,13 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
       >
         <Group gap="sm" wrap="nowrap">
           <Image src="/favicon.svg" alt="" w={40} h={40} />
-          <Title order={2}>{t(($) => $.authLayout.name)}</Title>
+          <Text fz="h2" lh="h2" fw="bold">
+            {t(($) => $.authLayout.name)}
+          </Text>
         </Group>
-        <Title order={3} fw={500}>
+        <Text fz="h3" lh="h3" variant="strong">
           {t(($) => $.authLayout.tagline)}
-        </Title>
+        </Text>
         <List
           spacing="sm"
           icon={
@@ -58,7 +60,9 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
           <Stack component="header" hiddenFrom="md" gap="xs">
             <Group gap="sm" wrap="nowrap">
               <Image src="/favicon.svg" alt="" w={32} h={32} />
-              <Title order={3}>{t(($) => $.authLayout.name)}</Title>
+              <Text fz="h3" lh="h3" fw="bold">
+                {t(($) => $.authLayout.name)}
+              </Text>
             </Group>
             <Text c="dimmed" size="sm">
               {t(($) => $.authLayout.tagline)}

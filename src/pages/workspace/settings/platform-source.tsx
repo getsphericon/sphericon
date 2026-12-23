@@ -593,9 +593,7 @@ function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={2} size="h4">
-        {t(($) => $.settings.eventSources.testSetup)}
-      </Title>
+      <Title order={2}>{t(($) => $.settings.eventSources.testSetup)}</Title>
       <Text size="sm">{t(($) => $.settings.eventSources.inputTestAuthorization, { name })}</Text>
       <Text size="sm">
         <Code>{'Authorization: Bearer <key>'}</Code>

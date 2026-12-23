@@ -64,7 +64,7 @@ function TrackingTable({ workspaceId, contactId }: Props) {
 
   return (
     <Stack>
-      <Title order={5}>{t(($) => $.contacts.trackingTitle)}</Title>
+      <Title order={2}>{t(($) => $.contacts.trackingTitle)}</Title>
       <Text c="dimmed" size="sm">
         {t(($) => $.contacts.trackingHint)}
       </Text>

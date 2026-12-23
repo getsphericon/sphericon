@@ -39,7 +39,7 @@ export function MailboxProviderTable({
   }
   return (
     <Stack gap="xs">
-      {withTitle && <Title order={3}>{t(($) => $.mailboxProviders.title)}</Title>}
+      {withTitle && <Title order={2}>{t(($) => $.mailboxProviders.title)}</Title>}
       <Text size="sm" c="dimmed">
         {t(($) => $.mailboxProviders.note)}
       </Text>

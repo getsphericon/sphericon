@@ -8,7 +8,7 @@ import {
   NavLink,
   ScrollArea,
   Stack,
-  Title,
+  Text,
   useAppShellResize,
 } from '@mantine/core'
 import type { AppShellResizeSizes } from '@mantine/core'
@@ -154,7 +154,9 @@ export function DashboardShell({
                 attentionCount={attentionCount}
               />
             </Box>
-            <Title order={3}>{t(($) => $.app.name)}</Title>
+            <Text fz="h3" lh="h3" fw="bold">
+              {t(($) => $.app.name)}
+            </Text>
             {/* A word, not an icon: the header's other controls are icons already, and a row of
                 them reads as a puzzle. */}
             <Button

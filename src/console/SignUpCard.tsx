@@ -47,7 +47,7 @@ export function SignUpCard({
   return (
     <Card withBorder>
       <Stack gap="sm">
-        <Title order={4}>{t(($) => $.console.instance.signUp.title)}</Title>
+        <Title order={2}>{t(($) => $.console.instance.signUp.title)}</Title>
         <Text c="dimmed" size="sm">
           {t(($) => $.console.instance.signUp.description)}
         </Text>

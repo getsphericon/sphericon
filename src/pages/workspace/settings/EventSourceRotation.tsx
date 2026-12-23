@@ -94,7 +94,7 @@ export function PreviousKeyMetadata({ previousKey }: { previousKey: SiteEventSou
   const { count } = useCountdown({ targetDate: previousKey.expiresAt, interval: 60_000 })
   return (
     <Stack gap="xs">
-      <Text size="sm" fw={600}>
+      <Text size="sm" variant="strong">
         {t(($) => $.settings.eventSources.previousKeyPrefix, { prefix: previousKey.prefix })}
       </Text>
       <Text size="sm">

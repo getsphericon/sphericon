@@ -28,7 +28,7 @@ export function SetupSection({
   return (
     <Stack component="section" aria-labelledby={headingId} gap="sm">
       <PageHeader
-        order={4}
+        order={2}
         title={title}
         headingProps={{ id: headingId }}
         rightSection={

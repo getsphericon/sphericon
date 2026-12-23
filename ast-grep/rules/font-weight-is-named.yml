@@ -1,0 +1,17 @@
+id: font-weight-is-named
+language: Tsx
+severity: error
+message: 'rule 17: a font weight as a number; fix: `<Text variant="strong">` for text that stands out, `fw="bold"` or `fw="normal"` elsewhere'
+note: >-
+  The weights are the theme's (src/theme.tsx). A number on a screen says neither what the text is nor
+  follows the theme, and three numbers came to mean the same emphasis.
+rule:
+  kind: jsx_attribute
+  all:
+    - has: { kind: property_identifier, regex: ^fw$ }
+    - has:
+        any:
+          - { kind: jsx_expression, regex: '\d{3}' }
+          - { kind: string, regex: '\d{3}' }
+files:
+  - src/**/*.tsx

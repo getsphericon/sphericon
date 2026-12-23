@@ -61,7 +61,7 @@ export function LintWarnings({
           </Button>
         </HoverCard.Target>
         <HoverCard.Dropdown>
-          <Text fw={600} size="sm" mb="xs">
+          <Text variant="strong" size="sm" mb="xs">
             {label}
           </Text>
           <ScrollArea.Autosize mah="55dvh">{findings}</ScrollArea.Autosize>

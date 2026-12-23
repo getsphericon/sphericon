@@ -324,7 +324,7 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
                   </Text>
                 ) : null}
                 {step.send.subject ? (
-                  <Text size="sm" fw={500}>
+                  <Text size="sm" variant="strong">
                     {step.send.subject}
                   </Text>
                 ) : null}

@@ -41,7 +41,7 @@ export function SecurityBlock({
 }) {
   return (
     <Box component="section">
-      <PageHeader order={4} title={title}>
+      <PageHeader order={2} title={title}>
         {action}
       </PageHeader>
       <Stack gap="sm">{children}</Stack>

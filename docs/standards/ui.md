@@ -33,7 +33,10 @@ Settings repair URL with a router test that starts at that path.
 ## Accessibility
 
 Each page has one visible main heading. Use Mantine `Title order={1}` with the theme’s default
-size for the page name. Use lower heading levels for sections within the page.
+size for the page name. A heading's level is its place in the page, never the size it should have:
+`order={2}` for a section, `order={3}` for a part of one or a section of a dialog, whose title is the
+second level, and no level is skipped, which `expectAccessible` checks. The size comes with the level
+from the theme: a `Title` takes no `size` or `fw` of its own. A product name in a layout is a `Text`.
 
 Every destination supplies a router title that names the page, its Workspace when applicable, and
 the app. The first Tab reaches **Skip to main content**. Each page exposes a focusable main landmark
@@ -70,15 +73,15 @@ tables and controls use the width their layout provides.
   row, at every width a row fits. What sits beside the name (an avatar, a template's purpose) goes in its
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
-  domains) or carries a mark beside its name takes the same header at `order={4}`, with a gap of
+  domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
   `sm`. No line under the name says what the page or section is for, except on API access: its API
   tokens and Personal tokens each say under their header whose a token is and when it ends
   (ADR 0220), as the two are easy to mistake for each other.
 - A page that opens with a collection (a Channel's providers, Webhooks, Sending domains) puts that collection's Add
   in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws no section header
   under it, so a second title never sits right under the page's with the Add beside it instead of
-  beside the page's name. The sections after it (Confirmed opt-in) keep their `order={4}` headers.
-  A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={4}` header, with its Add when it has one.
+  beside the page's name. The sections after it (Confirmed opt-in) keep their `order={2}` headers.
+  A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={2}` header, with its Add when it has one.
 - Several header controls beside one name are one `Button.Group`, never loose buttons with a gap
   between them.
 - **A button has one of three looks**, after Cloudscape's primary, normal and link buttons, and the

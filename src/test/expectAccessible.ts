@@ -29,9 +29,12 @@ axe.configure({
   rules: [{ id: 'aria-required-children', selector: '[role]:not([data-menu-dropdown])' }],
 })
 
-const RULES_LEFT_OUT = Object.fromEntries(
-  Object.keys(DISABLED_RULES).map((id) => [id, { enabled: false }]),
-)
+const RULES = {
+  ...Object.fromEntries(Object.keys(DISABLED_RULES).map((id) => [id, { enabled: false }])),
+  // Not a WCAG criterion but axe's best practice: a heading's level is its place in the page, never
+  // the size it should have, so no level is skipped (docs/standards/ui.md, "Accessibility").
+  'heading-order': { enabled: true },
+}
 
 // The rule whose result depends on the colors: the dark scheme draws the same markup in other
 // colors, so only it runs again in it.
@@ -82,7 +85,7 @@ export async function expectAccessible(): Promise<void> {
   await settleAnimations()
   const light = await axe.run(document.body, {
     runOnly: { type: 'tag', values: TAGS },
-    rules: RULES_LEFT_OUT,
+    rules: RULES,
     resultTypes: ['violations'],
     // axe would wait half a second on a sandboxed frame (a message's) that runs no script.
     iframes: false,

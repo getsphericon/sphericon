@@ -237,7 +237,7 @@ export function ConfirmedOptInSection({ workspace }: { workspace: SiteWorkspaceR
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.confirmedOptIn.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.confirmedOptIn.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.confirmedOptIn.description)}
       </Text>

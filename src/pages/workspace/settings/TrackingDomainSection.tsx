@@ -1,4 +1,4 @@
-import { Box, Button, Card, DataList, Group, Modal, Stack, Text } from '@mantine/core'
+import { Box, Button, Card, DataList, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
@@ -49,7 +49,7 @@ function TrackingState({ domain }: { domain: TrackingDomainResource }) {
   }
   return (
     <Group gap="sm">
-      <Text fw={600}>{domain.host}</Text>
+      <Text variant="strong">{domain.host}</Text>
       <StatusIndicator type={STATE_TYPES[domain.servingState]}>
         {labels[domain.servingState]}
       </StatusIndicator>
@@ -279,9 +279,9 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
       {replacement ? (
         <Card component="section" withBorder padding="sm" aria-labelledby={replacementTitleId}>
           <Stack gap="xs">
-            <Text id={replacementTitleId} size="xs" c="dimmed" tt="uppercase" fw={600}>
+            <Title order={3} id={replacementTitleId}>
               {t(($) => $.settings.trackingDomain.replacementTitle)}
-            </Text>
+            </Title>
             <Group justify="space-between">
               <TrackingState domain={replacement} />
               {canManage ? (
@@ -314,9 +314,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
 
       {retired.length > 0 ? (
         <Stack gap="xs">
-          <Text size="xs" c="dimmed" tt="uppercase" fw={600}>
-            {t(($) => $.settings.trackingDomain.retiredTitle)}
-          </Text>
+          <Title order={3}>{t(($) => $.settings.trackingDomain.retiredTitle)}</Title>
           <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.trackingDomain.retiredDescription)}
           </Text>
@@ -359,7 +357,7 @@ export function TrackingDomainSection({ workspace }: { workspace: SiteWorkspaceR
   }
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.settings.trackingDomain.title)} />
+      <PageHeader order={2} title={t(($) => $.settings.trackingDomain.title)} />
       <Text variant="description" c="dimmed" size="sm" mb="sm">
         {t(($) => $.settings.trackingDomain.description, { target: workspace.trackingTarget })}
       </Text>

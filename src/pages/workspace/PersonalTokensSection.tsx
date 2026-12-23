@@ -240,7 +240,7 @@ export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceR
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.settings.personalTokens.title)}>
+      <PageHeader order={2} title={t(($) => $.settings.personalTokens.title)}>
         <AddButtonLink
           label={t(($) => $.settings.personalTokens.add)}
           to={newRoute.to}

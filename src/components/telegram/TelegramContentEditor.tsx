@@ -168,7 +168,7 @@ export const TelegramContentEditor = withFieldGroup({
                 {(buttons) => (
                   <Stack gap="xs">
                     <Group justify="space-between">
-                      <Text size="sm" fw={500}>
+                      <Text size="sm" variant="strong">
                         {t(($) => $.telegramEditor.buttonsLabel)}
                       </Text>
                       <Button

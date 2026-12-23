@@ -1,0 +1,13 @@
+id: title-takes-its-look-from-the-theme
+valid:
+  - |
+    <Title order={2}>{title}</Title>
+  - |
+    <Title order={3} mb="xs" id={titleId}>{title}</Title>
+  - |
+    <Text size="sm" fw={600}>{name}</Text>
+invalid:
+  - |
+    <Title order={2} size="h4">{title}</Title>
+  - |
+    <Title order={3} fw={500}>{title}</Title>

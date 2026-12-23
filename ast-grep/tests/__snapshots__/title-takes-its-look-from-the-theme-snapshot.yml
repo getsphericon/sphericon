@@ -1,0 +1,38 @@
+id: title-takes-its-look-from-the-theme
+snapshots:
+  "<Title order={2} size=\"h4\">{title}</Title>\n":
+    labels:
+      - source: size="h4"
+        style: primary
+        start: 17
+        end: 26
+      - source: Title
+        style: secondary
+        start: 1
+        end: 6
+      - source: <Title order={2} size="h4">
+        style: secondary
+        start: 0
+        end: 27
+      - source: size
+        style: secondary
+        start: 17
+        end: 21
+  "<Title order={3} fw={500}>{title}</Title>\n":
+    labels:
+      - source: fw={500}
+        style: primary
+        start: 17
+        end: 25
+      - source: Title
+        style: secondary
+        start: 1
+        end: 6
+      - source: <Title order={3} fw={500}>
+        style: secondary
+        start: 0
+        end: 26
+      - source: fw
+        style: secondary
+        start: 17
+        end: 19

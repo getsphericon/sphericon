@@ -47,9 +47,7 @@ export function StatCard({
   return (
     <Card component="article" withBorder padding="md" aria-labelledby={labelId}>
       <Stat size="xs">
-        <Stat.Label id={labelId} tt="uppercase">
-          {label}
-        </Stat.Label>
+        <Stat.Label id={labelId}>{label}</Stat.Label>
         <Stat.Value>
           <div>{figure(value)}</div>
         </Stat.Value>

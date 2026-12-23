@@ -24,7 +24,7 @@ export function EngagementTrackingDefaultSection({
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.engagementTrackingDefault.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.engagementTrackingDefault.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.engagementTrackingDefault.description)}
       </Text>

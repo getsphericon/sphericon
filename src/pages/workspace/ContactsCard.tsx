@@ -28,10 +28,10 @@ function Figure({
 }) {
   return (
     <Stack gap={0}>
-      <Text size="xs" c="dimmed" tt="uppercase">
+      <Text size="xs" c="dimmed">
         {label}
       </Text>
-      <Text fw={700} size="xl">
+      <Text fw="bold" size="xl">
         {value}
       </Text>
       {children}
@@ -69,7 +69,7 @@ export function ContactsCard({
 
   return (
     <Stack component="section" gap="sm">
-      <PageHeader order={3} title={t(($) => $.overview.contacts.title)}>
+      <PageHeader order={2} title={t(($) => $.overview.contacts.title)}>
         <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
           {t(($) => $.overview.contacts.report)}
         </AnchorLink>

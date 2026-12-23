@@ -1,0 +1,30 @@
+id: font-weight-is-named
+snapshots:
+  "<Text fw=\"500\">{name}</Text>\n":
+    labels:
+      - source: fw="500"
+        style: primary
+        start: 6
+        end: 14
+      - source: fw
+        style: secondary
+        start: 6
+        end: 8
+      - source: '"500"'
+        style: secondary
+        start: 9
+        end: 14
+  "<Text fw={600}>{name}</Text>\n":
+    labels:
+      - source: fw={600}
+        style: primary
+        start: 6
+        end: 14
+      - source: fw
+        style: secondary
+        start: 6
+        end: 8
+      - source: '{600}'
+        style: secondary
+        start: 9
+        end: 14

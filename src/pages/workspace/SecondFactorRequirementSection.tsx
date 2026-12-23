@@ -30,7 +30,7 @@ export function SecondFactorRequirementSection({
 
   return (
     <Box>
-      <Title order={4} mb="xs">
+      <Title order={2} mb="xs">
         {t(($) => $.secondFactorRequirement.settingTitle)}
       </Title>
       <Stack gap="sm">

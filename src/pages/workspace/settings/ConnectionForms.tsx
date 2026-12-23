@@ -55,7 +55,7 @@ export function ConnectionCheckModal({
   return (
     <Modal opened onClose={onClose} title={t(($) => $.settings.connections.test)}>
       <Stack>
-        <Text fw={500}>{record.name}</Text>
+        <Text variant="strong">{record.name}</Text>
         {pending && <Loader aria-label={t(($) => $.settings.connections.checking)} />}
         {failed && (
           <Alert color="red" role="alert">

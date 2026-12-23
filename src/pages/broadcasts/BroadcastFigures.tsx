@@ -298,7 +298,7 @@ export function BroadcastHeadline({
           value={<HeadlineFigure figure={headline.rate} percent />}
         >
           <Group gap={4}>
-            <Text component="div" size="sm" fw={600}>
+            <Text component="div" size="sm" variant="strong">
               <HeadlineFigure figure={headline.count} percent={false} />
             </Text>
             <Text size="sm" c="dimmed">

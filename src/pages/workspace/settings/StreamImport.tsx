@@ -225,7 +225,7 @@ const CustomerFields = withForm({
         ) : (
           examples.map(({ key, example }) => (
             <Text key={key} size="sm">
-              <Text component="span" fw={500}>
+              <Text component="span" variant="strong">
                 {labels.get(key) ?? key}
               </Text>{' '}
               <Text component="span">{example}</Text>

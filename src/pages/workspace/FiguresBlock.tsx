@@ -49,7 +49,7 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
       <Stack gap={SECTION_GAP}>
         {hasChannels && (
           <Stack component="section" gap="sm">
-            <PageHeader order={3} title={t(($) => $.overview.channels.title)} />
+            <PageHeader order={2} title={t(($) => $.overview.channels.title)} />
             <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
           </Stack>
         )}

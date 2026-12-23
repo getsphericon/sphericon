@@ -456,14 +456,14 @@ function ConsoleSignupItem() {
       {deleted ? null : (
         <Card withBorder>
           <Stack>
-            <Title order={4}>{t(($) => $.console.signupItem.draftTitle)}</Title>
+            <Title order={2}>{t(($) => $.console.signupItem.draftTitle)}</Title>
             {canEdit ? <DraftEditor item={item} /> : <LegalMarkdown markdown={item.draft} />}
           </Stack>
         </Card>
       )}
       <Card withBorder>
         <Stack>
-          <Title order={4}>{t(($) => $.console.signupItem.versionsTitle)}</Title>
+          <Title order={2}>{t(($) => $.console.signupItem.versionsTitle)}</Title>
           <VersionHistory itemId={item.id} />
         </Stack>
       </Card>

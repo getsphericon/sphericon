@@ -14,7 +14,7 @@ export function SendCapSection({ sendCap }: { sendCap: SendCap | null | undefine
   }
   return (
     <Box>
-      <Title order={4} mb="sm">
+      <Title order={2} mb="sm">
         {t(($) => $.settings.sendCap.title)}
       </Title>
       <Stack gap={4}>

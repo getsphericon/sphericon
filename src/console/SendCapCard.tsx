@@ -99,7 +99,7 @@ export function SendCapCard<
 
   return (
     <Card withBorder>
-      <Title order={4} mb="sm">
+      <Title order={2} mb="sm">
         {copy.title}
       </Title>
       <Stack gap="xs">

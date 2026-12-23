@@ -447,7 +447,7 @@ export function SendingRulesSection({ workspace }: { workspace: SiteWorkspaceRes
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.settings.sendingRules.title)}</Title>
+      <Title order={2}>{t(($) => $.settings.sendingRules.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.sendingRules.compliance)}
       </Text>

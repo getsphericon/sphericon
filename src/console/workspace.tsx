@@ -49,7 +49,7 @@ function SuspensionCard({
   return (
     <Card withBorder>
       <PageHeader
-        order={4}
+        order={2}
         title={t(($) => $.console.workspace.suspensionTitle)}
         rightSection={
           suspension ? (
@@ -97,7 +97,7 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
   return (
     <Card withBorder>
       <PageHeader
-        order={4}
+        order={2}
         title={t(($) => $.console.workspace.abuse.title)}
         rightSection={
           abuse.exempt ? (
@@ -183,7 +183,7 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         <Tabs.Panel value="overview" pt="md">
           <Stack>
             <Card withBorder>
-              <Title order={4} mb="sm">
+              <Title order={2} mb="sm">
                 {t(($) => $.console.workspace.detailsTitle)}
               </Title>
               <Stack gap="xs">

@@ -65,7 +65,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
 
   return (
     <Stack>
-      <PageHeader order={5} title={t(($) => $.contacts.smsTitle)}>
+      <PageHeader order={2} title={t(($) => $.contacts.smsTitle)}>
         <Button.Group>
           <Button
             variant="default"

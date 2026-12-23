@@ -20,7 +20,7 @@ export function EventRowDetails({
   const channel = record.system?.channel ?? record.channel
   return (
     <Stack p="md" gap="xs">
-      {detailed ? <Text fw={700}>{t(($) => $.activity.details)}</Text> : null}
+      {detailed ? <Text variant="strong">{t(($) => $.activity.details)}</Text> : null}
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <DataList>
           {channel ? (
@@ -45,7 +45,7 @@ export function EventRowDetails({
           ) : null}
         </DataList>
         <Stack gap="xs" miw={0}>
-          <Text size="sm" fw={500}>
+          <Text size="sm" variant="strong">
             {t(($) => $.activity.properties)}
           </Text>
           {record.system?.redacted ? (

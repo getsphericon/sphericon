@@ -46,7 +46,7 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
   return (
     <Card withBorder>
       <Stack gap="sm">
-        <Title order={4}>{t(($) => $.console.instance.telemetry.title)}</Title>
+        <Title order={2}>{t(($) => $.console.instance.telemetry.title)}</Title>
         <Text c="dimmed" size="sm">
           {t(($) => $.console.instance.telemetry.description)}
         </Text>
@@ -144,7 +144,7 @@ function InstanceWriteControls() {
       {(options.telemetryEditable || options.noticeAvailable) && (
         <Card withBorder>
           <Stack gap="sm">
-            <Title order={4}>{t(($) => $.console.instance.telemetry.title)}</Title>
+            <Title order={2}>{t(($) => $.console.instance.telemetry.title)}</Title>
             <Text size="sm" c="dimmed">
               {t(($) => $.console.instance.telemetry.description)}
             </Text>

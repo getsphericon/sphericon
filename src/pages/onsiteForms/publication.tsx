@@ -163,7 +163,7 @@ export function FormPublication({
           <List>
             {blockErrors.map(({ field, location, message }) => (
               <List.Item key={field}>
-                <Text fw={600}>{location}</Text>
+                <Text variant="strong">{location}</Text>
                 {message}
               </List.Item>
             ))}

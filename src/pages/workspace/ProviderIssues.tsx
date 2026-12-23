@@ -154,7 +154,7 @@ export function ProviderIssuesModal({
       <Stack>
         {issues.map(({ title, body, hookUrl, link }) => (
           <Stack key={title} gap={4}>
-            <Text fw={600}>{title}</Text>
+            <Text variant="strong">{title}</Text>
             <Text size="sm">{body}</Text>
             {link && (
               <AnchorLink {...senderPageLink(workspaceId, record)} size="sm">

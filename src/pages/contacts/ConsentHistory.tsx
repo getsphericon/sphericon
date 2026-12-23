@@ -71,7 +71,7 @@ export function ConsentHistory({ workspaceId, names, history }: Props) {
 export function PastConsent({ title, ...props }: Props & { title: string }) {
   return (
     <Stack>
-      <PageHeader order={5} title={title} />
+      <PageHeader order={2} title={title} />
       <ConsentHistory {...props} />
     </Stack>
   )
@@ -85,7 +85,7 @@ function DestinationHistory({
   return (
     <Stack gap="xs">
       <Group gap="xs">
-        <Text size="sm" fw={500}>
+        <Text size="sm" variant="strong">
           {destination.destination ?? t(($) => $.contacts.historyUnknownTelegramUser)}
         </Text>
         {destination.current ? null : (

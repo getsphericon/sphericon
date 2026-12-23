@@ -116,9 +116,7 @@ export function FigureTable({
           <Table.Tbody key={group.title}>
             <Table.Tr bg="var(--mantine-color-default-hover)">
               <Table.Th colSpan={compared ? 7 : 5} scope="colgroup">
-                <Text size="xs" fw={700} tt="uppercase">
-                  {group.title}
-                </Text>
+                <Text size="xs">{group.title}</Text>
               </Table.Th>
             </Table.Tr>
             {group.rows.map((row) => (

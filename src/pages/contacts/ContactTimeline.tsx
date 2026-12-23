@@ -42,7 +42,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={6}>{title}</Title>
+        <Title order={2}>{title}</Title>
         <Select
           size="xs"
           clearable

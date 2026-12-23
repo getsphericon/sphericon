@@ -134,7 +134,7 @@ export function SenderSettingsForm({
       </SaveForm>
       {isConnectedSms(sender) && (
         <Stack gap={4} mt="md">
-          <Text size="sm" fw={500}>
+          <Text size="sm" variant="strong">
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
           <CodeBlock>{sender.hookUrl}</CodeBlock>

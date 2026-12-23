@@ -294,7 +294,7 @@ export function ApiKeysSection({
 
   return (
     <Box>
-      <PageHeader order={4} title={t(($) => $.settings.tokens.title)}>
+      <PageHeader order={2} title={t(($) => $.settings.tokens.title)}>
         {canManage ? (
           <AddButtonLink
             label={t(($) => $.settings.tokens.add)}

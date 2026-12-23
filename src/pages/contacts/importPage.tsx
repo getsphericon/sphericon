@@ -478,7 +478,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             />
           </form.AppForm>
           <Group justify="space-between">
-            <Title order={3}>{t(($) => $.contactImports.mappingTitle)}</Title>
+            <Title order={2}>{t(($) => $.contactImports.mappingTitle)}</Title>
             <Button
               variant="default"
               disabled={!undecided || save.isPending}
@@ -619,7 +619,7 @@ function PreviewView({
   const { t } = useTranslation()
   return (
     <Stack>
-      <Title order={3}>{t(($) => $.contactImports.previewTitle)}</Title>
+      <Title order={2}>{t(($) => $.contactImports.previewTitle)}</Title>
       {changed ? <Text c="dimmed">{t(($) => $.contactImports.previewBeforeChanges)}</Text> : null}
       <Text>
         {t(($) => $.contactImports.previewTotals, {

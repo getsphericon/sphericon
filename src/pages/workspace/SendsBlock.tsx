@@ -158,7 +158,7 @@ export function SendsBlock({
   const { t } = useTranslation()
   return (
     <Stack component="section" gap="md">
-      <PageHeader order={3} title={t(($) => $.overview.sends.title)}>
+      <PageHeader order={2} title={t(($) => $.overview.sends.title)}>
         <Menu position="bottom-end">
           <Menu.Target>
             <Button

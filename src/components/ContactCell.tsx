@@ -21,7 +21,7 @@ export function ContactCell({
     <Group gap="sm" wrap="nowrap">
       <RemoteAvatar size="sm" name={contactName(contact)} url={contact.avatar} />
       <Stack gap={0}>
-        <Text size="sm" fw={500}>
+        <Text size="sm" variant="strong">
           <ContactProfileLink workspaceId={workspaceId} contactId={contact.id}>
             {fullName || identifier || contact.id}
           </ContactProfileLink>

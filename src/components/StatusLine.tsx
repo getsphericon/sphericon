@@ -35,7 +35,7 @@ export function StatusLine({
 // dimmed words around it.
 export function StatusLineValue({ children }: { children: ReactNode }) {
   return (
-    <Text span size="sm" c="var(--mantine-color-text)" fw={500}>
+    <Text span size="sm" c="var(--mantine-color-text)" variant="strong">
       {children}
     </Text>
   )

@@ -18,7 +18,7 @@ export function PrivacyPage() {
       {(workspace) => (
         <Stack gap="xl">
           <Stack gap="xs">
-            <Title order={4}>{t(($) => $.settings.privacy.title)}</Title>
+            <Title order={2}>{t(($) => $.settings.privacy.title)}</Title>
             {can(workspace, 'contacts:erase') ? (
               <PrivacyRequestsSection workspaceId={workspace.id} />
             ) : (

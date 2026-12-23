@@ -135,7 +135,7 @@ function SplitSection({
   const place = (pathId: string) => split.paths.findIndex((path) => path.pathId === pathId) + 1
   return (
     <Stack gap="xs">
-      <Title order={5}>{t(($) => $.automations.report.splits.title, { number })}</Title>
+      <Title order={2}>{t(($) => $.automations.report.splits.title, { number })}</Title>
       <Text size="sm" c="dimmed">
         {t(($) => $.automations.report.splits.window, { days: split.conversionWindowDays })}
       </Text>

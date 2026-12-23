@@ -163,7 +163,7 @@ export function InboundForm({
         {texts.description}
       </Text>
       <Stack gap={4}>
-        <Text size="sm" fw={500}>
+        <Text size="sm" variant="strong">
           {t(($) => $.settings.integrations.inbound.hookUrl)}
         </Text>
         <ReadOnlyValue
@@ -206,7 +206,7 @@ export function InboundForm({
       ) : null}
       {telegram ? null : (
         <Group gap="xs">
-          <Text size="sm" fw={500}>
+          <Text size="sm" variant="strong">
             {t(($) => $.settings.integrations.inbound.adapter)}
           </Text>
           <Text size="sm">
@@ -387,7 +387,7 @@ export function SmsCallbackDetails({
         <Text size="sm">{t(($) => $.settings.integrations.smsCallbacks.none, { provider })}</Text>
       ) : (
         <Stack gap={4} align="flex-start">
-          <Text size="sm" fw={500}>
+          <Text size="sm" variant="strong">
             {t(($) => $.settings.integrations.inbound.hookUrl)}
           </Text>
           <ReadOnlyValue

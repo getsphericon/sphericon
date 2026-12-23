@@ -19,7 +19,7 @@ function ChoiceBody({ logo, name, description, badge }: Choice) {
         {logo}
         <Stack gap={4}>
           <Group gap="xs">
-            <Text fw={500}>{name}</Text>
+            <Text variant="strong">{name}</Text>
             {badge}
           </Group>
           {description && (

@@ -115,7 +115,7 @@ function UndeliveredCodes({ period }: { period: SiteAnalyticsSmsPeriod }) {
   }
   return (
     <Stack gap="xs">
-      <Title order={4}>{t(($) => $.analytics.sms.reasons)}</Title>
+      <Title order={2}>{t(($) => $.analytics.sms.reasons)}</Title>
       <Text size="sm" c="dimmed">
         {t(($) => $.analytics.sms.reasonsNote)}
       </Text>

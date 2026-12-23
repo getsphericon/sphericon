@@ -19,9 +19,7 @@ export function PlatformSetup({
   return (
     <>
       <Stack gap="xs">
-        <Title order={2} size="h4">
-          {t(($) => $.settings.eventSources.authentication)}
-        </Title>
+        <Title order={2}>{t(($) => $.settings.eventSources.authentication)}</Title>
         {paths && (
           <CopyField
             label={t(($) => $.settings.eventSources.url)}
@@ -40,9 +38,7 @@ export function PlatformSetup({
       </Stack>
       {paths && (
         <Stack gap="xs">
-          <Title order={2} size="h4">
-            {t(($) => $.settings.eventSources.testSetup)}
-          </Title>
+          <Title order={2}>{t(($) => $.settings.eventSources.testSetup)}</Title>
           <CopyField
             label={t(($) => $.settings.eventSources.testAuthenticationUrl)}
             description={t(($) => $.settings.eventSources.testAuthenticationDescription)}

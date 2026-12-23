@@ -225,7 +225,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
           <>
             {pageHeader ? pageHeader.search : searchField}
             {pageHeader?.toolbar}
-            {!pageHeader && showToolbarTitle ? <Text fw={600}>{collection}</Text> : null}
+            {!pageHeader && showToolbarTitle ? <Text variant="strong">{collection}</Text> : null}
             <DataGrid.ClearFilters />
           </>
         }

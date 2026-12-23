@@ -603,7 +603,12 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `shadow` and a font size take the theme's names (`xs`–`xl`), so they follow the theme: `gap="xs"`,
   not `gap={12}`; `<ActionIcon size="sm">`, not `size={20}`. `0` stays a number. A number is kept
   where the theme has no name for it: a spacing below `xs` (`gap={4}`), a content width or height
-  (`maw={520}`, as Mantine's own examples write it), an icon's pixel size, a font weight.
+  (`maw={520}`, as Mantine's own examples write it), an icon's pixel size.
+- **A weight is named, never a number.** Text that stands out (a name, the label of a group) is
+  `<Text variant="strong">`, the theme's variant of its `medium` weight, the one of a button and of a
+  field's label; `fw="bold"` is a large figure, the product's name, or a component with no variant of
+  its own. A look the theme lacks becomes a variant there. Labels are in sentence case, never
+  `tt="uppercase"`.
 - **A control takes Mantine's default size, but where a table sets its own.** Inside the data
   grid's toolbar a control takes `size="grid-toolbar"`, the size of the grid's own search and
   filters; a button inside a table's cell takes `size="compact-sm"` and a select `size="xs"`, so the row

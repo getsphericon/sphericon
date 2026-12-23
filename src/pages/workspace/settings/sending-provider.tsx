@@ -434,11 +434,11 @@ function HowToConnect({ provider }: { provider: SiteProviderCatalogEntry }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={2} size="h4">
+      <Title order={2}>
         {t(($) => $.settings.sendingProviders.howToConnect, { provider: provider.displayName })}
       </Title>
       {provider.description && <Text variant="description">{provider.description}</Text>}
-      <ProviderGuide entry={provider} />
+      <ProviderGuide entry={provider} order={3} />
     </Stack>
   )
 }

@@ -142,7 +142,7 @@ export function HttpForm({
         )}
       </form.AppField>
       <Stack gap={4}>
-        <Text size="sm" fw={500}>
+        <Text size="sm" variant="strong">
           {t(($) => $.automations.httpHeadersLabel)}
         </Text>
         <HttpHeaderFields

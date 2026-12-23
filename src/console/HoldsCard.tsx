@@ -66,7 +66,7 @@ export function HoldsCard({
     <Card withBorder>
       <Stack>
         <PageHeader
-          order={4}
+          order={2}
           title={t(($) => $.console.workspace.holds.title)}
           rightSection={
             canManage && (
