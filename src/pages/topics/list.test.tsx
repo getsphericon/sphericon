@@ -23,6 +23,7 @@ import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { TopicsListPage } from './list.tsx'
 import { NewTopicModal } from './TopicModal.tsx'
@@ -105,7 +106,7 @@ test('a duplicate name stays in the dialog and can be corrected', async () => {
     getSiteTopicsListMockHandler(() => page(listed)),
     http.post(
       getSiteTopicsCreateUrl(WORKSPACE_ID),
-      () => HttpResponse.json({ fields: { name: taken } }, { status: 409 }),
+      () => siteRefusal(409, { fields: { name: taken } }),
       { once: true },
     ),
     getSiteTopicsCreateMockHandler(async ({ request }) => {
@@ -285,14 +286,11 @@ test('a live sender prevents archive and the reason appears once', async () => {
   worker.use(
     getSiteTopicsListMockHandler(page([PROMOTIONS])),
     http.post(getSiteTopicsArchiveUrl(WORKSPACE_ID, PROMOTIONS.id), () =>
-      HttpResponse.json(
-        {
-          fields: {},
-          form: 'The topic is in use.',
-          usedBy: [{ kind: 'broadcast', name: 'December newsletter', id: testId(5) }],
-        },
-        { status: 409 },
-      ),
+      siteRefusal(409, {
+        fields: {},
+        form: 'The topic is in use.',
+        usedBy: [{ kind: 'broadcast', name: 'December newsletter', id: testId(5) }],
+      }),
     ),
   )
   const { screen } = await renderTopics()
@@ -327,7 +325,7 @@ test.each([
       getSiteTopicsListMockHandler(() => page(listed)),
       http.post(getSiteTopicsUnarchiveUrl(WORKSPACE_ID, archived.id), () => {
         listed = [archived, { ...UPDATES, archivedAt: archived.archivedAt }]
-        return HttpResponse.json(body, { status: 409 })
+        return siteRefusal(409, body)
       }),
     )
     const { screen } = await renderWithRouter(<TopicsListPage />, ARCHIVED_ROUTE)

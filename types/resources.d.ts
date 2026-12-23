@@ -5196,10 +5196,7 @@ export default interface Resources {
     },
     "suppressions": {
       "addSuppression": "Add suppression",
-      "channelEmail": "Email",
       "channelLabel": "Channel",
-      "channelSms": "SMS",
-      "channelTelegram": "Telegram",
       "create": "Suppress",
       "createDescription": "Nothing is sent to the destination on its channel, from any of the workspace's senders",
       "createError": "Failed to suppress address",

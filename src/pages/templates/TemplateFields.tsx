@@ -30,12 +30,6 @@ export const templateUpdate = zSiteUpdateTemplateInput.required({
 })
 export type TemplateValues = z.input<typeof templateUpdate>
 
-// The document a new Template of the purpose starts with: the Brand kit's footer, copied into it as it
-// is authored, for a marketing Template (ADR 0255); a transactional Template has none.
-function startingDoc(kit: BrandKitResource, purpose: TemplatePurpose): EmailBlock[] | null {
-  return purpose === 'marketing' ? kit.footer : null
-}
-
 // The document of a Template whose purpose is switched while it is written: what was typed stays,
 // and only the footer comes or goes (ADR 0255). A marketing Template gets the Brand kit's footer
 // after its content when none of the footer's tags is in it; a transactional one loses the blocks
@@ -56,14 +50,15 @@ export function withPurposeFooter(
 }
 
 // A new Template: a blank name, subject and preview text, the Brand kit's style (ADR 0218), copied
-// into it as it is authored, and the footer of the Brand kit a marketing Template starts with.
+// into it as it is authored, and the Brand kit's footer, as authored too: a new Template starts as a
+// marketing one (ADR 0255).
 export function blankTemplate(kit: BrandKitResource): TemplateValues {
   return {
     name: '',
     subject: '',
     previewText: '',
     style: brandStyle(kit),
-    doc: startingDoc(kit, 'marketing'),
+    doc: kit.footer,
   }
 }
 

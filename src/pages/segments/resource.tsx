@@ -10,7 +10,6 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
 import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -164,11 +163,6 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
           header"). */}
       <PageHeader
         title={t(($) => $.actions.editNamed, { name: segment.name })}
-        rightSection={
-          segment.archivedAt ? (
-            <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
-          ) : null
-        }
         description="segments"
         trail={
           <AnchorLink to={segmentsRoute.to} params={{ workspaceId }}>

@@ -14,6 +14,7 @@ import type {
   CreateSegmentInput,
   SiteUpdateSegmentInput,
   SitePreviewSegmentInput,
+  SiteSegmentResource,
 } from '../../generated/site-orval/models.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import {
@@ -56,17 +57,7 @@ import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentCreatePage, SegmentEditPage } from './resource.tsx'
 
-const RULE: SegmentCondition = {
-  kind: 'group',
-  combinator: 'and',
-  entries: [
-    {
-      kind: 'attribute',
-      attribute: 'email',
-      test: { kind: 'text', operator: 'contains', value: '@x' },
-    },
-  ],
-}
+const RULE = containing('@x')
 
 // A Condition of one test: the email contains the text.
 function containing(value: string): SegmentCondition {
@@ -80,6 +71,21 @@ function containing(value: string): SegmentCondition {
         test: { kind: 'text', operator: 'contains', value },
       },
     ],
+  }
+}
+
+// A stored Segment as it is read.
+function segment(fields: Partial<SiteSegmentResource> = {}): SiteSegmentResource {
+  return {
+    archivedAt: null,
+    id: testId(7),
+    name: 'Mail users',
+    condition: RULE,
+    authors: [],
+    revision: 1,
+    version: 1,
+    ...TIMESTAMPS,
+    ...fields,
   }
 }
 
@@ -228,15 +234,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
 // The builder shows the form's Condition: the one the server answered a Save with, and, while the
 // form is untouched, a newer one read again after another window saved it.
 test('the builder shows the Condition a Save was answered with, and one read again while the form is untouched', async () => {
-  const stored = revisioned({
-    archivedAt: null,
-    id: testId(7),
-    name: 'Mail users',
-    condition: RULE,
-    authors: [],
-    revision: 1,
-    ...TIMESTAMPS,
-  })
+  const stored = revisioned(segment())
   serveCatalogue()
   worker.use(
     http.get<{ workspaceId: string; segmentId: string }>(
@@ -283,16 +281,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   serveCatalogue()
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['purchased'])),
-    getSiteSegmentsGetMockHandler({
-      archivedAt: null,
-      id: testId(7),
-      name: 'Buyers',
-      condition,
-      authors: [],
-      revision: 1,
-      version: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteSegmentsGetMockHandler(segment({ name: 'Buyers', condition })),
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
       getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       async ({ request }) => {
@@ -321,9 +310,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
   await expect
     .poll(() => bodies)
     .toEqual([
-      {
-        archivedAt: null,
-        id: testId(7),
+      segment({
         name: 'Buyers',
         condition: {
           kind: 'group',
@@ -338,11 +325,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
             },
           ],
         },
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
-      },
+      }),
     ])
 })
 
@@ -386,18 +369,7 @@ test('the form waits while Save is pending, and is clean once it is saved', asyn
 
 test('leaving with an edit not saved asks first', async () => {
   serveCatalogue()
-  worker.use(
-    getSiteSegmentsGetMockHandler({
-      archivedAt: null,
-      id: testId(7),
-      name: 'Mail users',
-      condition: RULE,
-      authors: [],
-      revision: 1,
-      version: 1,
-      ...TIMESTAMPS,
-    }),
-  )
+  worker.use(getSiteSegmentsGetMockHandler(segment()))
 
   const { screen, router } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
   await screen.getByLabelText('Name', { exact: false }).fill('Newer name')
@@ -409,24 +381,15 @@ test('leaving with an edit not saved asks first', async () => {
 
 test('leaving while Save is pending does not ask when nothing was edited since', async () => {
   const gate = requestGate()
-  const segment = {
-    id: testId(7),
-    name: 'Mail users',
-    condition: RULE,
-    authors: [],
-    revision: 1,
-    version: 1,
-    archivedAt: null,
-    ...TIMESTAMPS,
-  }
+  const stored = segment()
   serveCatalogue()
   worker.use(
-    getSiteSegmentsGetMockHandler(segment),
+    getSiteSegmentsGetMockHandler(stored),
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
       getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       async () => {
         await gate.hold()
-        return HttpResponse.json(segment)
+        return HttpResponse.json(stored)
       },
     ),
   )
@@ -528,16 +491,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
         },
       ]),
     ),
-    getSiteSegmentsGetMockHandler({
-      archivedAt: null,
-      id: testId(7),
-      name: 'Buyers',
-      condition: EVERY_LEAF,
-      authors: [],
-      revision: 1,
-      version: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteSegmentsGetMockHandler(segment({ name: 'Buyers', condition: EVERY_LEAF })),
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
       getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
       recording(bodies, {
@@ -563,13 +517,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
     .poll(() => bodies)
     .toEqual([
       {
-        archivedAt: null,
-        id: testId(7),
-        name: 'Buyers',
-        authors: [],
-        revision: 1,
-        version: 1,
-        ...TIMESTAMPS,
+        ...segment({ name: 'Buyers' }),
         condition: {
           ...EVERY_LEAF,
           entries: [
@@ -584,26 +532,22 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
 test('a stored Channel state test reads as its Channel, is or is not, and its states', async () => {
   serveCatalogue()
   worker.use(
-    getSiteSegmentsGetMockHandler({
-      archivedAt: null,
-      id: testId(7),
-      name: 'Unreachable on Telegram',
-      condition: {
-        ...EMPTY_CONDITION,
-        entries: [
-          {
-            kind: 'channelState',
-            channel: 'telegram',
-            operator: 'isNot',
-            states: ['may_receive', 'needs_confirmation'],
-          },
-        ],
-      },
-      authors: [],
-      revision: 1,
-      version: 1,
-      ...TIMESTAMPS,
-    }),
+    getSiteSegmentsGetMockHandler(
+      segment({
+        name: 'Unreachable on Telegram',
+        condition: {
+          ...EMPTY_CONDITION,
+          entries: [
+            {
+              kind: 'channelState',
+              channel: 'telegram',
+              operator: 'isNot',
+              states: ['may_receive', 'needs_confirmation'],
+            },
+          ],
+        },
+      }),
+    ),
   )
 
   const { screen } = await renderWithRouter(<SegmentEditPage />, EDIT_ROUTE)
@@ -631,16 +575,7 @@ const BOUGHT_TWICE: SegmentCondition = {
     },
   ],
 }
-const BUYERS = {
-  archivedAt: null,
-  id: testId(7),
-  name: 'Buyers',
-  condition: BOUGHT_TWICE,
-  authors: [],
-  revision: 1,
-  version: 1,
-  ...TIMESTAMPS,
-}
+const BUYERS = segment({ name: 'Buyers', condition: BOUGHT_TWICE })
 
 test('the preview counts the Contacts the Condition being edited matches, once it is complete', async () => {
   const previews: unknown[] = []
@@ -720,16 +655,7 @@ test.each([
       },
     ],
   }
-  const stored = {
-    archivedAt: null,
-    id: testId(7),
-    name: 'Openers',
-    condition,
-    authors: [],
-    revision: 1,
-    version: 1,
-    ...TIMESTAMPS,
-  }
+  const stored = segment({ name: 'Openers', condition })
   const bodies: unknown[] = []
   serveCatalogue()
   worker.use(
@@ -770,16 +696,7 @@ const purchasesWithQuantityOver = (quantity: number): SegmentCondition =>
   })
 
 test('creates and reopens a Segment counting purchases with a qualifying line, then edits the line', async () => {
-  const stored = {
-    name: 'Repeat buyers',
-    id: testId(7),
-    archivedAt: null,
-    authors: [],
-    revision: 1,
-    version: 1,
-    ...TIMESTAMPS,
-    condition: purchasesWithQuantityOver(1),
-  }
+  const stored = segment({ name: 'Repeat buyers', condition: purchasesWithQuantityOver(1) })
   const creates: unknown[] = []
   const updates: unknown[] = []
   serveCatalogue()
@@ -849,16 +766,7 @@ test('creates and reopens a Segment counting purchases with a qualifying line, t
 // (ADR 0316): the editor says so before the Save, and does not block it.
 test('a changed Condition says which uses stay on the current version; a rename says nothing; Save still goes through', async () => {
   const bodies: unknown[] = []
-  const stored = {
-    archivedAt: null,
-    id: testId(7),
-    name: 'Mail users',
-    condition: RULE,
-    authors: [],
-    revision: 1,
-    version: 2,
-    ...TIMESTAMPS,
-  }
+  const stored = segment({ version: 2 })
   serveCatalogue()
   worker.use(
     http.get<{ workspaceId: string; segmentId: string }>(

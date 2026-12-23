@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
-import { AddButtonLink } from '../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
-import { ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
+import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { conditionSubjects } from '../../components/segments/conditionSubjects.ts'
@@ -62,9 +62,12 @@ export function SegmentsListPage() {
   const empty = {
     title: t(($) => $.segments.noRecords),
     action: (
-      <ButtonLink variant="default" to={segmentsCreateRoute.to} params={{ workspaceId }}>
-        {t(($) => $.segments.addSegment)}
-      </ButtonLink>
+      <EmptyAddLink
+        label={t(($) => $.segments.addSegment)}
+        to={segmentsCreateRoute.to}
+        resetScroll
+        params={{ workspaceId }}
+      />
     ),
   }
 
@@ -139,11 +142,7 @@ export function SegmentsListPage() {
             meta: { type: 'actions' },
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
-                <MenuItemLink
-                  leftSection={<Icon icon={IconEye} />}
-                  to={segmentsDetailRoute.to}
-                  params={{ workspaceId, segmentId: record.id }}
-                >
+                <MenuItemLink leftSection={<Icon icon={IconEye} />} {...segmentDetail(record)}>
                   {t(($) => $.actions.view)}
                 </MenuItemLink>
                 {record.archivedAt ? (
