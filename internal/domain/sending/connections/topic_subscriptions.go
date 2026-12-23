@@ -278,6 +278,40 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 	return state, err
 }
 
+// renewSubscriptions gives each subscription in effect a new change to the same, for the Provider to
+// learn the verification settings that are about to be saved: with the old ones its deliveries would be
+// refused. A change in flight may carry the old ones, so it is waited out.
+func (m *Module) renewSubscriptions(ctx context.Context, s *ent.Scoped, id int64, offered []*v1.SubscriptionTopic) ([]*ent.ConnectionTopicSubscription, error) {
+	rows, err := topicRows(ctx, s, id)
+	if err != nil {
+		return nil, err
+	}
+	var renewed []*ent.ConnectionTopicSubscription
+	for _, definition := range offered {
+		row := rows[definition.GetId()]
+		if row == nil {
+			continue
+		}
+		if m.topicChangeInFlight(row) {
+			return nil, errTopicChangeInProgress
+		}
+		if row.SubscriptionState != topicstate.Active {
+			continue
+		}
+		if err := moveSubscription(ctx, s, row, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
+			update.SetOperation(credentials.GenerateIngestKey()).SetLeaseEndsAt(m.now().Add(topicLease)).ClearIssue()
+		}); err != nil {
+			return nil, err
+		}
+		row, err := topicRow(ctx, s, id, row.TopicID)
+		if err != nil {
+			return nil, err
+		}
+		renewed = append(renewed, row)
+	}
+	return renewed, nil
+}
+
 // topicChangeInFlight tells whether a change of the subscription still waits for the Provider.
 func (m *Module) topicChangeInFlight(row *ent.ConnectionTopicSubscription) bool {
 	return row.LeaseEndsAt != nil && m.now().Before(*row.LeaseEndsAt)

@@ -6756,7 +6756,7 @@ export const ProviderMaturity = zod.enum(['stable', 'beta', 'experimental', 'dep
 export type ProviderMaturity = zod.input<typeof ProviderMaturity>;
 export type ProviderMaturityOutput = zod.output<typeof ProviderMaturity>;
 
-export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', 'commerce', 'eventSources']).describe('What a Provider serves, as the catalog groups it.');
+export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', 'commerce', 'crm', 'eventSources']).describe('What a Provider serves, as the catalog groups it.');
 
 export type ProviderCategory = zod.input<typeof ProviderCategory>;
 export type ProviderCategoryOutput = zod.output<typeof ProviderCategory>;

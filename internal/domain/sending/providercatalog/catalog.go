@@ -571,6 +571,7 @@ const (
 	CategoryEmail     Category = "email"
 	CategoryChat      Category = "chat"
 	CategoryCommerce  Category = "commerce"
+	CategoryCRM       Category = "crm"
 	// CategoryEventSources groups the adapters that are Event sources, which no manifest category names.
 	CategoryEventSources Category = "eventSources"
 )
@@ -597,6 +598,7 @@ var categoryNames = map[integrationv1.Category]Category{
 	integrationv1.Category_CATEGORY_EMAIL:     CategoryEmail,
 	integrationv1.Category_CATEGORY_CHAT:      CategoryChat,
 	integrationv1.Category_CATEGORY_COMMERCE:  CategoryCommerce,
+	integrationv1.Category_CATEGORY_CRM:       CategoryCRM,
 }
 
 // Capability is a capability of an installed adapter, as the catalog names it.

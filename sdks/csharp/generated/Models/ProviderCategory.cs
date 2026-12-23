@@ -27,6 +27,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Commerce,
         #pragma warning restore CS1591
+        [EnumMember(Value = "crm")]
+        #pragma warning disable CS1591
+        Crm,
+        #pragma warning restore CS1591
         [EnumMember(Value = "eventSources")]
         #pragma warning disable CS1591
         EventSources,
