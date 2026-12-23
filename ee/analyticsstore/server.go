@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/getsphericon/sphericon/ee/domain/insights/analyticsclient"
@@ -18,8 +19,8 @@ import (
 func (s *Store) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) })
-	mux.HandleFunc("GET /v1/workspaces/{id}", s.authorized(s.workspace))
-	mux.HandleFunc("POST /v1/workspaces/{id}/sets", s.authorized(s.sets))
+	mux.HandleFunc("GET "+analyticsclient.SetsPath+"{id}", s.authorized(s.workspace))
+	mux.HandleFunc("POST "+analyticsclient.SetsPath+"{id}"+analyticsclient.SetsSuffix, s.authorized(s.sets))
 	return mux
 }
 
@@ -34,34 +35,45 @@ func (s *Store) authorized(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-func refuse(w http.ResponseWriter, code int, state analyticsclient.State) {
+func writeJSON(w http.ResponseWriter, code int, body any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-	_ = json.NewEncoder(w).Encode(map[string]string{"state": string(state)})
-}
-
-func (s *Store) workspace(w http.ResponseWriter, r *http.Request) {
-	ws, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err != nil {
-		http.Error(w, "bad Workspace id", http.StatusBadRequest)
-		return
-	}
-	m, loaded, ready := s.state(ws)
-	body := map[string]any{"state": "loading"}
-	switch {
-	case !ready:
-		body["state"] = string(analyticsclient.Standby)
-	case loaded:
-		body = map[string]any{"state": "loaded", "horizon": m.Horizon, "readAt": m.ReadAt.UTC().Format(time.RFC3339Nano)}
-	}
-	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(body)
 }
 
-func (s *Store) sets(w http.ResponseWriter, r *http.Request) {
+func refuse(w http.ResponseWriter, code int, state analyticsclient.State) {
+	writeJSON(w, code, map[string]string{"state": string(state)})
+}
+
+// workspaceID is the Workspace the route names; a route that names none is answered here.
+func workspaceID(w http.ResponseWriter, r *http.Request) (int64, bool) {
 	ws, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
 		http.Error(w, "bad Workspace id", http.StatusBadRequest)
+		return 0, false
+	}
+	return ws, true
+}
+
+func (s *Store) workspace(w http.ResponseWriter, r *http.Request) {
+	ws, ok := workspaceID(w, r)
+	if !ok {
+		return
+	}
+	m, loaded, ready := s.state(ws)
+	body := map[string]any{"state": analyticsclient.Loading}
+	switch {
+	case !ready:
+		body["state"] = analyticsclient.Standby
+	case loaded:
+		body = map[string]any{"state": "loaded", "horizon": m.Horizon, "readAt": m.ReadAt.UTC().Format(time.RFC3339Nano)}
+	}
+	writeJSON(w, http.StatusOK, body)
+}
+
+func (s *Store) sets(w http.ResponseWriter, r *http.Request) {
+	ws, ok := workspaceID(w, r)
+	if !ok {
 		return
 	}
 	var tests []condition.SetTest
@@ -90,9 +102,10 @@ func (s *Store) sets(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer lease.release()
+	contacts := sync.OnceValues(func() ([]int64, error) { return s.contacts(r.Context(), ws) })
 	sets := make([][]int64, len(tests))
 	for i, t := range tests {
-		if sets[i], err = s.answer(r.Context(), ws, t); err != nil {
+		if sets[i], err = s.answer(r.Context(), ws, t, contacts); err != nil {
 			if errors.Is(err, errUnsupported) {
 				refuse(w, http.StatusUnprocessableEntity, analyticsclient.Unsupported)
 				return

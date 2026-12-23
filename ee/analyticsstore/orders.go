@@ -15,12 +15,12 @@ import (
 // correlated subqueries of the core's compiler read them (ADR 0162): the Orders of a Contact that are
 // not cancelled, placed in the window by a completed Movement, with a line the filter holds on, and
 // for a revenue in the currency.
-func (s *Store) answerOrder(ctx context.Context, ws int64, t condition.OrderSetTest) ([]int64, error) {
+func (s *Store) answerOrder(ctx context.Context, ws int64, t condition.OrderSetTest, contacts contactIDs) ([]int64, error) {
 	switch t.Measure {
 	case conditiontree.MeasureCount:
-		return s.orderCount(ctx, ws, t)
+		return s.orderCount(ctx, ws, t, contacts)
 	case conditiontree.MeasureRevenue:
-		return s.orderRevenue(ctx, ws, t)
+		return s.orderRevenue(ctx, ws, t, contacts)
 	case conditiontree.MeasureLast:
 		return s.orderLast(ctx, ws, t)
 	}
@@ -57,10 +57,10 @@ func qualifying(a string, placed *time.Time, line *conditiontree.LineFilter, cur
 
 // orderCount: the Contact has at least (or at most) Times Orders. Those that fail "at most n" have
 // more than n, so it is the Workspace's Contacts less those.
-func (s *Store) orderCount(ctx context.Context, ws int64, t condition.OrderSetTest) ([]int64, error) {
+func (s *Store) orderCount(ctx context.Context, ws int64, t condition.OrderSetTest, contacts contactIDs) ([]int64, error) {
 	atMost := t.Operator == conditiontree.AtMost
 	if !atMost && t.Times <= 0 {
-		return s.contacts(ctx, ws)
+		return contacts()
 	}
 	q, args, err := qualifying(alias(ws), t.PlacedSince, t.Line, "")
 	if err != nil {
@@ -75,13 +75,13 @@ func (s *Store) orderCount(ctx context.Context, ws int64, t condition.OrderSetTe
 	if err != nil || !atMost {
 		return ids, err
 	}
-	return s.allWithout(ctx, ws, ids)
+	return allWithout(contacts, ids)
 }
 
 // orderRevenue: the net revenue of the Contact's Orders, the sum of all their Movements, is at least
 // (or at most) Amount. A Contact with no Order that counts has net zero: when zero passes, the
 // answer is the Workspace's Contacts less those whose net fails, else those whose net passes.
-func (s *Store) orderRevenue(ctx context.Context, ws int64, t condition.OrderSetTest) ([]int64, error) {
+func (s *Store) orderRevenue(ctx context.Context, ws int64, t condition.OrderSetTest, contacts contactIDs) ([]int64, error) {
 	q, args, err := qualifying(alias(ws), t.PlacedSince, t.Line, t.Currency)
 	if err != nil {
 		return nil, err
@@ -101,7 +101,7 @@ func (s *Store) orderRevenue(ctx context.Context, ws int64, t condition.OrderSet
 	if err != nil || !zeroPasses {
 		return ids, err
 	}
-	return s.allWithout(ctx, ws, ids)
+	return allWithout(contacts, ids)
 }
 
 // orderLast: the Contact's last Order was placed at or after PlacedSince; with Before, there is an
@@ -120,15 +120,6 @@ func (s *Store) orderLast(ctx context.Context, ws int64, t condition.OrderSetTes
 	}
 	return s.ids(ctx, fmt.Sprintf("SELECT contact_id FROM ((SELECT DISTINCT contact_id FROM (%s)) EXCEPT (SELECT DISTINCT contact_id FROM (%s))) ORDER BY contact_id", anyOrder, recent),
 		append(anyArgs, recentArgs...)...)
-}
-
-// allWithout is the Workspace's Contact ids, ascending, less drop.
-func (s *Store) allWithout(ctx context.Context, ws int64, drop []int64) ([]int64, error) {
-	all, err := s.contacts(ctx, ws)
-	if err != nil {
-		return nil, err
-	}
-	return without(all, drop), nil
 }
 
 // lineHolds is the predicate that the line filter holds on the JSON line l.line, with its arguments:

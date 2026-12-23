@@ -21,8 +21,6 @@ const insertChunk = 250
 // batch is rows of one table read from Postgres, in the order of the loader's index.
 type batch interface {
 	len() int
-	// last is the cursor of the last row.
-	last() cursor
 	// delete removes the rows the batch holds from the file, by id, so that a row changed in Postgres is
 	// replaced and never updated.
 	delete(ctx context.Context, tx *sql.Tx, alias string) error
@@ -92,7 +90,19 @@ func (s *Store) query(ctx context.Context, table, columns string, workspaces []i
 	return rows, nil
 }
 
-func parseXID(xid string) (uint64, error) { return strconv.ParseUint(xid, 10, 64) }
+// scanRows reads every row into an R, scanned where dest points, and closes rows.
+func scanRows[R any](rows *sql.Rows, dest func(*R) []any) ([]R, error) {
+	defer func() { _ = rows.Close() }()
+	var out []R
+	for rows.Next() {
+		var r R
+		if err := rows.Scan(dest(&r)...); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
 
 type event struct {
 	ws         int64
@@ -108,8 +118,7 @@ type event struct {
 
 type eventRows []event
 
-func (b eventRows) len() int     { return len(b) }
-func (b eventRows) last() cursor { return cursor{XID: b[len(b)-1].xid, ID: b[len(b)-1].id} }
+func (b eventRows) len() int { return len(b) }
 
 func (b eventRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
 	return deleteIDs(ctx, tx, alias+".events", "id", len(b), func(i int) int64 { return b[i].id })
@@ -127,20 +136,10 @@ func (s *Store) readEvents(ctx context.Context, workspaces []int64, own func(int
 	if err != nil {
 		return chunk{}, err
 	}
-	defer func() { _ = rows.Close() }()
-	var out []event
-	for rows.Next() {
-		var e event
-		var xid string
-		if err := rows.Scan(&e.ws, &e.id, &e.contactID, &e.action, &e.occurredAt, &e.machine, &e.sourceID, &e.properties, &xid); err != nil {
-			return chunk{}, err
-		}
-		if e.xid, err = parseXID(xid); err != nil {
-			return chunk{}, err
-		}
-		out = append(out, e)
-	}
-	if err := rows.Err(); err != nil {
+	out, err := scanRows(rows, func(e *event) []any {
+		return []any{&e.ws, &e.id, &e.contactID, &e.action, &e.occurredAt, &e.machine, &e.sourceID, &e.properties, &e.xid}
+	})
+	if err != nil {
 		return chunk{}, err
 	}
 	return chunkOf(out, func(e event) int64 { return e.ws }, func(e event) cursor { return cursor{e.xid, e.id} }, own,
@@ -152,15 +151,14 @@ type order struct {
 	id        int64
 	contactID sql.NullInt64
 	currency  string
-	// lines are the Order's lines as JSON, one text each; an Order whose lines are no list has none.
-	lines []string
+	// lines is the Order's lines as the JSON list Postgres holds.
+	lines sql.NullString
 	xid   uint64
 }
 
 type orderRows []order
 
-func (b orderRows) len() int     { return len(b) }
-func (b orderRows) last() cursor { return cursor{XID: b[len(b)-1].xid, ID: b[len(b)-1].id} }
+func (b orderRows) len() int { return len(b) }
 
 func (b orderRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
 	id := func(i int) int64 { return b[i].id }
@@ -182,7 +180,7 @@ func (b orderRows) insert(ctx context.Context, tx *sql.Tx, alias string) error {
 	}
 	var lines []line
 	for _, o := range b {
-		for _, l := range o.lines {
+		for _, l := range splitLines(o.lines.String) {
 			lines = append(lines, line{o.id, l})
 		}
 	}
@@ -194,22 +192,10 @@ func (s *Store) readOrders(ctx context.Context, workspaces []int64, own func(int
 	if err != nil {
 		return chunk{}, err
 	}
-	defer func() { _ = rows.Close() }()
-	var out []order
-	for rows.Next() {
-		var o order
-		var lines sql.NullString
-		var xid string
-		if err := rows.Scan(&o.ws, &o.id, &o.contactID, &o.currency, &lines, &xid); err != nil {
-			return chunk{}, err
-		}
-		if o.xid, err = parseXID(xid); err != nil {
-			return chunk{}, err
-		}
-		o.lines = splitLines(lines.String)
-		out = append(out, o)
-	}
-	if err := rows.Err(); err != nil {
+	out, err := scanRows(rows, func(o *order) []any {
+		return []any{&o.ws, &o.id, &o.contactID, &o.currency, &o.lines, &o.xid}
+	})
+	if err != nil {
 		return chunk{}, err
 	}
 	return chunkOf(out, func(o order) int64 { return o.ws }, func(o order) cursor { return cursor{o.xid, o.id} }, own,
@@ -241,8 +227,7 @@ type movement struct {
 
 type movementRows []movement
 
-func (b movementRows) len() int     { return len(b) }
-func (b movementRows) last() cursor { return cursor{XID: b[len(b)-1].xid, ID: b[len(b)-1].id} }
+func (b movementRows) len() int { return len(b) }
 
 func (b movementRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
 	return deleteIDs(ctx, tx, alias+".order_movements", "id", len(b), func(i int) int64 { return b[i].id })
@@ -260,20 +245,10 @@ func (s *Store) readMovements(ctx context.Context, workspaces []int64, own func(
 	if err != nil {
 		return chunk{}, err
 	}
-	defer func() { _ = rows.Close() }()
-	var out []movement
-	for rows.Next() {
-		var m movement
-		var xid string
-		if err := rows.Scan(&m.ws, &m.id, &m.orderID, &m.kind, &m.amount, &m.occurredAt, &xid); err != nil {
-			return chunk{}, err
-		}
-		if m.xid, err = parseXID(xid); err != nil {
-			return chunk{}, err
-		}
-		out = append(out, m)
-	}
-	if err := rows.Err(); err != nil {
+	out, err := scanRows(rows, func(m *movement) []any {
+		return []any{&m.ws, &m.id, &m.orderID, &m.kind, &m.amount, &m.occurredAt, &m.xid}
+	})
+	if err != nil {
 		return chunk{}, err
 	}
 	return chunkOf(out, func(m movement) int64 { return m.ws }, func(m movement) cursor { return cursor{m.xid, m.id} }, own,
@@ -321,6 +296,23 @@ var errFileChanged = errors.New("the file is not as the loader left it")
 // write commits the batch and the watermark next in one DuckDB transaction, to the file as prev left
 // it. A file that has been loaded once replaces the rows it holds by their ids, and a load appends only.
 func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, prev, next meta) error {
+	return s.commit(ctx, ws, prev, func(tx *sql.Tx) (meta, error) {
+		if rows == nil {
+			return next, nil
+		}
+		a := alias(ws)
+		if replace {
+			if err := rows.delete(ctx, tx, a); err != nil {
+				return meta{}, err
+			}
+		}
+		return next, rows.insert(ctx, tx, a)
+	})
+}
+
+// commit runs change on the Workspace's file and writes the watermark and the cursors it returns, in
+// one DuckDB transaction, to the file as prev left it.
+func (s *Store) commit(ctx context.Context, ws int64, prev meta, change func(*sql.Tx) (meta, error)) error {
 	file, l, err := s.files.open(ctx, ws)
 	if err != nil {
 		return err
@@ -334,16 +326,9 @@ func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, p
 		return err
 	}
 	defer func() { _ = tx.Rollback() }()
-	a := alias(ws)
-	if rows != nil {
-		if replace {
-			if err := rows.delete(ctx, tx, a); err != nil {
-				return err
-			}
-		}
-		if err := rows.insert(ctx, tx, a); err != nil {
-			return err
-		}
+	next, err := change(tx)
+	if err != nil {
+		return err
 	}
 	if err := setMeta(ctx, tx, ws, next); err != nil {
 		return err

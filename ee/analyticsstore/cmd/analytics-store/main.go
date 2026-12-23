@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -33,21 +34,13 @@ func main() {
 }
 
 func run() error {
-	threads := 0
-	if v := os.Getenv("SPHERICON_ANALYTICS_STORE_THREADS"); v != "" {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return fmt.Errorf("SPHERICON_ANALYTICS_STORE_THREADS %q is not a number of threads", v)
-		}
-		threads = n
+	threads, err := countFromEnv("SPHERICON_ANALYTICS_STORE_THREADS", "threads")
+	if err != nil {
+		return err
 	}
-	maxOpen := 0
-	if v := os.Getenv("SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES"); v != "" {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return fmt.Errorf("SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES %q is not a number of files", v)
-		}
-		maxOpen = n
+	maxOpen, err := countFromEnv("SPHERICON_ANALYTICS_STORE_MAX_OPEN_FILES", "files")
+	if err != nil {
+		return err
 	}
 	sweep := 30 * time.Second
 	if v := os.Getenv("SPHERICON_ANALYTICS_STORE_SWEEP"); v != "" {
@@ -57,16 +50,13 @@ func run() error {
 		}
 		sweep = d
 	}
-	addr := os.Getenv("SPHERICON_ANALYTICS_STORE_ADDR")
-	if addr == "" {
-		addr = ":8090"
-	}
+	addr := cmp.Or(os.Getenv("SPHERICON_ANALYTICS_STORE_ADDR"), ":8090")
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	// The metrics go through the app's own telemetry: Prometheus on the opt-in listener of
 	// SPHERICON_METRICS_ADDR (ADR 0018), and OTLP where OTEL_CONFIG_FILE says. Set up before the
 	// store, whose instruments register on the global provider.
-	flush, err := telemetry.Setup(ctx, &config.Config{OtelServiceName: envOr("OTEL_SERVICE_NAME", "sphericon-analytics-store")}, "production", buildinfo.Info{})
+	flush, err := telemetry.Setup(ctx, &config.Config{OtelServiceName: cmp.Or(os.Getenv("OTEL_SERVICE_NAME"), "sphericon-analytics-store")}, "production", buildinfo.Info{})
 	if err != nil {
 		return err
 	}
@@ -77,7 +67,7 @@ func run() error {
 	}
 	store, err := analyticsstore.New(analyticsstore.Config{
 		DatabaseURL:  os.Getenv("SPHERICON_DATABASE_URL"),
-		Dir:          envOr("SPHERICON_ANALYTICS_STORE_DIR", "/data"),
+		Dir:          cmp.Or(os.Getenv("SPHERICON_ANALYTICS_STORE_DIR"), "/data"),
 		Token:        os.Getenv("SPHERICON_ANALYTICS_STORE_TOKEN"),
 		LicenseKey:   os.Getenv("SPHERICON_LICENSE_KEY"),
 		VerifyingKey: licensekey.ProductionKey,
@@ -104,9 +94,15 @@ func run() error {
 	return errors.Join(err, srv.Shutdown(shutdown), metrics.Shutdown(shutdown))
 }
 
-func envOr(name, fallback string) string {
-	if v := os.Getenv(name); v != "" {
-		return v
+// countFromEnv is the number of what the variable holds, zero when it is unset.
+func countFromEnv(name, what string) (int, error) {
+	v := os.Getenv(name)
+	if v == "" {
+		return 0, nil
 	}
-	return fallback
+	n, err := strconv.Atoi(v)
+	if err != nil || n < 0 {
+		return 0, fmt.Errorf("%s %q is not a number of %s", name, v, what)
+	}
+	return n, nil
 }

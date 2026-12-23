@@ -76,42 +76,25 @@ func (s *Store) applyRemovals(ctx context.Context, p *progress, horizon uint64) 
 		for ws, rs := range by {
 			next := p.metas[ws]
 			next.RemovalXID, next.RemovalID = from.XID, from.ID
-			deleted, err := s.applyRemoved(ctx, ws, rs, p.file[ws], next)
+			next, err = s.applyRemoved(ctx, ws, rs, p.file[ws], next)
 			if err != nil {
 				p.fail(ws, err)
 				continue
 			}
-			next.Deleted += deleted
 			p.metas[ws], p.file[ws] = next, next
 		}
 	}
 }
 
 // applyRemoved deletes from the Workspace's file what the removals name, with the removals' cursor
-// in next, and returns how many rows it deleted.
-func (s *Store) applyRemoved(ctx context.Context, ws int64, rs []removal, prev, next meta) (int64, error) {
-	file, l, err := s.files.open(ctx, ws)
-	if err != nil {
-		return 0, err
-	}
-	defer l.release()
-	if !prev.sameProgress(file) {
-		return 0, errFileChanged
-	}
-	tx, err := s.files.db.BeginTx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = tx.Rollback() }()
-	deleted, err := deleteRemoved(ctx, tx, ws, rs)
-	if err != nil {
-		return 0, err
-	}
-	next.Deleted = prev.Deleted + deleted
-	if err := setMeta(ctx, tx, ws, next); err != nil {
-		return 0, err
-	}
-	return deleted, tx.Commit()
+// in next, and returns next with the rows it deleted counted.
+func (s *Store) applyRemoved(ctx context.Context, ws int64, rs []removal, prev, next meta) (meta, error) {
+	err := s.commit(ctx, ws, prev, func(tx *sql.Tx) (meta, error) {
+		deleted, err := deleteRemoved(ctx, tx, ws, rs)
+		next.Deleted = prev.Deleted + deleted
+		return next, err
+	})
+	return next, err
 }
 
 // deleteRemoved deletes from the Workspace's file what the batch of removals names, and returns how
@@ -176,20 +159,7 @@ func (s *Store) readRemovals(ctx context.Context, workspaces []int64, from curso
 	if err != nil {
 		return nil, fmt.Errorf("read the removals of %d Workspaces: %w", len(workspaces), err)
 	}
-	defer func() { _ = rows.Close() }()
-	var batch []removal
-	for rows.Next() {
-		var r removal
-		var xid string
-		if err := rows.Scan(&r.ws, &r.id, &r.kind, &r.subject, &xid); err != nil {
-			return nil, err
-		}
-		if r.xid, err = strconv.ParseUint(xid, 10, 64); err != nil {
-			return nil, err
-		}
-		batch = append(batch, r)
-	}
-	return batch, rows.Err()
+	return scanRows(rows, func(r *removal) []any { return []any{&r.ws, &r.id, &r.kind, &r.subject, &r.xid} })
 }
 
 // erasedWorkspaces are the Workspaces whose final erasure is recorded below the horizon.
