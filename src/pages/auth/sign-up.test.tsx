@@ -107,6 +107,21 @@ test('keeps the check-email page and address when the browser opens its URL agai
   await expect.element(reopened.screen.getByLabelText(/^Email/)).toHaveValue('ada@example.com')
 })
 
+test('a User who confirmed the email in another browser goes on to sign in with the address filled in', async () => {
+  worker.use(
+    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
+    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), accepted),
+  )
+  const { screen, router } = await renderApp('/sign-up')
+  await fillAndSubmit(screen)
+
+  await expect.element(screen.getByText(/Already confirmed your email/)).toBeVisible()
+  await screen.getByRole('link', { name: 'Sign in', exact: true }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe('/sign-in')
+  await expect.element(screen.getByLabelText(/^Email/)).toHaveValue('ada@example.com')
+})
+
 test('opening the check-email URL without having signed up returns to the form', async () => {
   worker.use(http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)))
   const { screen, router } = await renderApp('/sign-up/check-email')

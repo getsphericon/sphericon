@@ -5218,6 +5218,7 @@
     "title": "Finish signing up"
   },
   "signUp": {
+    "alreadyConfirmed": "Already confirmed your email in another browser or on your phone? Sign in with the password you set there.",
     "checkEmailBody": "Request accepted for {{email}}. When the email arrives, open the link in this browser.",
     "checkEmailTitle": "Check your email",
     "confirmPasswordLabel": "Confirm password",
@@ -5484,7 +5485,7 @@
     "expiredBody": "Sign in to request a new verification link.",
     "expiredTitle": "This verification link has expired",
     "mismatch": "Passwords do not match",
-    "otherBrowserBody": "We couldn't confirm that this is the browser used to sign up. Set a new password to verify your email. This prevents someone who signed up with your email from using the password they entered.",
+    "otherBrowserBody": "You opened this link in a different browser from the one used to sign up, or its cookies were cleared. To make sure only you can access this account, choose a password now. It replaces the one entered at sign-up.",
     "passwordLabel": "Password",
     "retry": "Try again",
     "signIn": "Sign in",

@@ -67,9 +67,7 @@ test('asks for a password when the link is not in the Sign-up browser and resend
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
 
-  await expect
-    .element(screen.getByText(/prevents someone who signed up with your email/))
-    .toBeVisible()
+  await expect.element(screen.getByText(/make sure only you can access this account/)).toBeVisible()
   await fillAndSubmit(screen, 's3cret-pass')
 
   await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
