@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"golang.org/x/net/html"
-	"golang.org/x/net/html/atom"
 
 	"github.com/getsphericon/sphericon/libs/liquid"
 	messagelinks "github.com/getsphericon/sphericon/libs/message-links"
@@ -18,7 +17,7 @@ import (
 // written and is not http or https. An href stays as written, so a merge tag in its host survives,
 // which a render without recipient data would empty.
 func Links(text string) []string {
-	nodes, err := html.ParseFragment(strings.NewReader(text), &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body})
+	nodes, err := parseBody(text)
 	if err != nil {
 		return nil
 	}

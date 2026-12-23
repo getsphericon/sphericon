@@ -77,7 +77,7 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport,
 		{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
 		{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
 	}
-	rows, err := channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, both(days), own...)
+	rows, err := channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, days.WithPrevious(), own...)
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func smsPoint(day string, rows []smsRow) SMSPoint {
 // undeliveredCodes splits the undelivered texts sent in each period of days by the code stored with
 // their stamp, in one read over both.
 func undeliveredCodes(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[[]UndeliveredCode], error) {
-	w := both(days)
+	w := days.WithPrevious()
 	type codeRow struct {
 		Day      string  `sql:"day"`
 		Code     *string `sql:"code"`

@@ -80,13 +80,5 @@ func Match(secret, code string, now time.Time, lastStep int64) (step int64, ok b
 // IsCode reports whether s has the shape of a TOTP code (six digits).
 func IsCode(s string) bool {
 	s = strings.TrimSpace(s)
-	if len(s) != int(validateOpts.Digits) {
-		return false
-	}
-	for _, r := range s {
-		if r < '0' || r > '9' {
-			return false
-		}
-	}
-	return true
+	return len(s) == int(validateOpts.Digits) && !strings.ContainsFunc(s, func(r rune) bool { return r < '0' || r > '9' })
 }

@@ -9,9 +9,8 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"fmt"
+	"math/big"
 	"regexp"
-
-	"github.com/getsphericon/sphericon/internal/kernel/randtext"
 )
 
 // Kind is a credential its holder presents as `<tag>_<prefix>_<secret>`: an API token (`omtk`) or
@@ -86,8 +85,20 @@ func (k Kind) Parse(value string) *Parts {
 }
 
 // generatePrefix returns prefixLen random characters of [a-z0-9]: the public half of a credential.
+// They are drawn uniformly and independently with crypto/rand.Int. Like crypto/rand.Text it returns
+// no error: crypto/rand.Reader never fails (the runtime aborts if the system source does), and that
+// is rand.Int's only error for a positive size.
 func generatePrefix() string {
-	return randtext.FromAlphabet(prefixAlphabet, prefixLen)
+	size := big.NewInt(int64(len(prefixAlphabet)))
+	out := make([]byte, prefixLen)
+	for i := range out {
+		k, err := rand.Int(rand.Reader, size)
+		if err != nil {
+			panic(err)
+		}
+		out[i] = prefixAlphabet[k.Int64()]
+	}
+	return string(out)
 }
 
 // GenerateTokenSecret returns secretLen URL-safe base64 characters. secretLen is a multiple of

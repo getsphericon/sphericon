@@ -43,7 +43,7 @@ func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, w Window) (*Teleg
 	if err != nil {
 		return nil, err
 	}
-	rows, err := channelCounts[ChannelRow](ctx, s, []channels.Channel{channels.Telegram}, both(days))
+	rows, err := channelCounts[ChannelRow](ctx, s, []channels.Channel{channels.Telegram}, days.WithPrevious())
 	if err != nil {
 		return nil, err
 	}

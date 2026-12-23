@@ -137,8 +137,7 @@ func (c *ResultCounts) plus(o ResultCounts) {
 // resultsOf reads the Results of the Automation id over cur, the current period of p (periodOf).
 func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, cur reportday.Window) (Results, error) {
 	prev := cur.Previous()
-	// Twice the period ending today is both periods: the previous one and the current one.
-	byDay, err := countsByDay(ctx, s, id, reportday.Trailing(m.now(), cur.Loc, 2*int(p)))
+	byDay, err := countsByDay(ctx, s, id, cur.WithPrevious())
 	if err != nil {
 		return Results{}, err
 	}

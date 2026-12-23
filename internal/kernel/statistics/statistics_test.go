@@ -73,8 +73,8 @@ func TestAnArmOfOneSampleCarriesNoInterval(t *testing.T) {
 // A general mean is given its own sample variance; 0.1 and 0.13 with their raw variances give the
 // interval worked out independently (a radius of 0.043276).
 func TestMeansCarryTheirOwnVariance(t *testing.T) {
-	control := statistics.Sample(1000, 100, 0.10, 1000*0.10*0.90/999)
-	variant := statistics.Sample(1000, 130, 0.13, 1000*0.13*0.87/999)
+	control := statistics.Arm{N: 1000, Successes: 100, Mean: 0.10, Variance: 1000 * 0.10 * 0.90 / 999}
+	variant := statistics.Arm{N: 1000, Successes: 130, Mean: 0.13, Variance: 1000 * 0.13 * 0.87 / 999}
 	got := statistics.Compare(control, variant, statistics.Options{Comparisons: 1})
 	assert.InDelta(t, 0.043276, (got.Upper-got.Lower)/2, 1e-5)
 }

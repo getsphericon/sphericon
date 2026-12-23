@@ -24,6 +24,19 @@ func TestAGeneratedCredentialParsesBackIntoItsParts(t *testing.T) {
 	}
 }
 
+func TestGeneratedPrefixesDrawFromTheWholeAlphabetOnly(t *testing.T) {
+	seen := map[rune]bool{}
+	for range 200 {
+		prefix := credentials.APIToken.Generate().Prefix
+		assert.Regexp(t, `^[a-z0-9]{12}$`, prefix)
+		for _, c := range prefix {
+			seen[c] = true
+		}
+	}
+	drawn := slices.Sorted(maps.Keys(seen))
+	assert.Equal(t, []rune("0123456789abcdefghijklmnopqrstuvwxyz"), drawn, "every character turns up")
+}
+
 func TestACredentialValueIsItsTagThenItsParts(t *testing.T) {
 	value := credentials.APIToken.Value("prefix", "secret")
 	assert.Equal(t, "omtk_prefix_secret", value)

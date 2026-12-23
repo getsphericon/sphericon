@@ -68,11 +68,35 @@ func Zones(number string) []string {
 }
 
 // callingCodeOnly reports whether zones are those the library keeps for the calling code itself:
-// what it answers for a number none of whose longer prefixes it maps. The library gives that answer
-// by itself only for a non-geographical number (upstream's PhoneNumberToTimeZonesMapper), so it is
-// asked with an example of one from the code's main country. A code with no such example is one
-// country's alone, whose zones the library's answer already is.
+// what it answers for a number none of whose longer prefixes it maps.
 func callingCodeOnly(zones []string, code int32) bool {
+	byCode := callingCodeZones(code)
+	return byCode != nil && slices.Equal(zones, byCode)
+}
+
+// byCallingCode holds every answer of lookupCallingCodeZones, by calling code: it parses example
+// numbers, and a Broadcast's window asks for every Contact with a phone. A parsed number's code is
+// one the library knows, so the map is bounded.
+var byCallingCode sync.Map
+
+// callingCodeZones is the zones the library keeps for the calling code, nil when it is not asked
+// for them. The result is shared: a caller does not change it.
+func callingCodeZones(code int32) []string {
+	if v, ok := byCallingCode.Load(code); ok {
+		if zones, ok := v.([]string); ok {
+			return zones
+		}
+	}
+	zones := lookupCallingCodeZones(code)
+	byCallingCode.Store(code, zones)
+	return zones
+}
+
+// lookupCallingCodeZones asks the library for the zones of the calling code. The library gives that
+// answer by itself only for a non-geographical number (upstream's PhoneNumberToTimeZonesMapper), so
+// it is asked with an example of one from the code's main country. A code with no such example is
+// one country's alone, whose zones the library's answer already is.
+func lookupCallingCodeZones(code int32) []string {
 	region := phonenumbers.GetRegionCodeForCountryCode(int(code))
 	for _, kind := range nonGeographicalTypes {
 		example := phonenumbers.GetExampleNumberForTypeInRegion(region, kind)
@@ -80,9 +104,12 @@ func callingCodeOnly(zones []string, code int32) bool {
 			continue
 		}
 		byCode, err := timezone.GetTimeZonesForNumber(example)
-		return err == nil && slices.Equal(zones, byCode)
+		if err != nil {
+			return nil
+		}
+		return byCode
 	}
-	return false
+	return nil
 }
 
 // nonGeographicalTypes are the number types that may belong to no place of their country; a mobile

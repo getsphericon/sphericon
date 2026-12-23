@@ -29,8 +29,8 @@ func Countries(locale string) []Country {
 	countries := make([]Country, 0, len(names))
 	for _, code := range address.GetCountryCodes() {
 		name := names[code]
-		if region, err := language.ParseRegion(code); locale != "en" && localized != nil && err == nil {
-			if translated := localized.Name(region); translated != "" {
+		if region, err := language.ParseRegion(code); locale != "en" && err == nil {
+			if translated := regionName(localized, region); translated != "" {
 				name = translated
 			}
 		}

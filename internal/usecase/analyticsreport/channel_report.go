@@ -2,7 +2,6 @@ package analyticsreport
 
 import (
 	"context"
-	"slices"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -127,15 +126,6 @@ func untrackedOn(chs ...channels.Channel) predicate.OutboundMessage {
 	return outboundmessage.And(marketingOn(chs...), outboundmessages.UntrackedMessages())
 }
 
-// both is the range from the start of the period before days to the end of days: what every
-// aggregate reads once, for the two periods a report shows.
-func both(days reportday.Window) reportday.Window {
-	return reportday.Window{
-		Loc: days.Loc, Since: days.Previous().Since, Until: days.Until,
-		Dates: slices.Concat(days.Previous().Dates, days.Dates),
-	}
-}
-
 // pair is a figure of the current period and of the one before it.
 type pair[T any] struct{ Current, Previous T }
 
@@ -154,7 +144,7 @@ func (p pair[T]) at(s side) T {
 	return p.Current
 }
 
-// splitByDay splits rows read over both(days) into the periods by their Report day, which dayOf
+// splitByDay splits rows read over days.WithPrevious() into the periods by their Report day, which dayOf
 // names: the periods are cut from the rows, not by a second read.
 func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pair[[]R] {
 	inCurrent := lo.SliceToMap(days.Dates, func(d string) (string, struct{}) { return d, struct{}{} })
@@ -267,7 +257,7 @@ type actionDayRow struct {
 // ADR 0044) in one read over both: a Channel's unsubscribes and the messages it received. An
 // action with none is absent.
 func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, actions ...string) (pair[map[string]int], error) {
-	w := both(days)
+	w := days.WithPrevious()
 	var rows []actionDayRow
 	err := s.Event().Query().
 		Where(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until), event.ActionIn(actions...)).

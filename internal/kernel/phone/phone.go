@@ -44,10 +44,10 @@ const internationalPrefix = "00"
 func Normalize(raw, country string) (string, error) {
 	raw = strings.TrimSpace(raw)
 	region := strings.ToUpper(strings.TrimSpace(country))
-	n, err := parse(raw, region)
+	n, err := phonenumbers.Parse(raw, region)
 	if err != nil || !phonenumbers.IsValidNumber(n) {
 		if rest, ok := strings.CutPrefix(raw, internationalPrefix); ok {
-			n, err = parse("+"+rest, "")
+			n, err = phonenumbers.Parse("+"+rest, "")
 		}
 	}
 	switch {
@@ -130,11 +130,4 @@ func HashSQL(number func(*sql.Builder)) sql.Querier {
 		number(b)
 		b.WriteString(", 'UTF8')), 'hex')")
 	})
-}
-
-func parse(raw, region string) (*phonenumbers.PhoneNumber, error) {
-	if raw == "" {
-		return nil, ErrInvalid
-	}
-	return phonenumbers.Parse(raw, region)
 }

@@ -234,12 +234,10 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 		return nil, err
 	}
 	report := &WorkspaceRevenue{Currency: ws.ReportingCurrency, FirstOrderAt: firstOrderAt, Current: current, Previous: previous}
-	report.Series = make([]RevenueDay, 0, len(w.Dates))
-	for _, day := range w.Dates {
-		p := byDay[day]
+	report.Series = reportday.Fill(w, byDay, func(day string, p RevenueDay) RevenueDay {
 		p.Date = day
-		report.Series = append(report.Series, p)
-	}
+		return p
+	})
 	return report, nil
 }
 
