@@ -201,6 +201,14 @@ model EngagementTrackingObservationInput {
   contacts: #[#{ email: "ann@example.com", firstName: "Ann", tags: #["vip"] }],
 })
 model UpsertContactsInput {
+  /**
+   * Load history: the contacts, their tags and their consent are written as in any other call, but
+   * the events this records are history, so segments see them and no Automation, Rule or webhook
+   * endpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,
+   * then their events with `backfill` on `POST /events`. Defaults to false.
+   */
+  backfill?: boolean;
+
   /** Contacts to upsert, at most 1000 */
   @minItems(1)
   @maxItems(1000)
@@ -278,7 +286,8 @@ namespace ContactsBatch {
    * Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item
    * that brings an email address new to the workspace fails when the address's domain cannot
    * receive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS
-   * does not answer for is accepted.
+   * does not answer for is accepted. With `backfill: true` the contacts are brought as history and
+   * start nothing.
    *
    * The Contacts are written as the HTTP API Data source. A Contact this creates is a claim
    * without consent: it is not a confirmation of a subscription. The consent a customer collected

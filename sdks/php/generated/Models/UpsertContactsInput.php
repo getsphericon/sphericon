@@ -37,6 +37,18 @@ class UpsertContactsInput implements BackedModel, Parsable
     }
 
     /**
+     * Gets the backfill property value. Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+     * @return bool|null
+    */
+    public function getBackfill(): ?bool {
+        $val = $this->getBackingStore()->get('backfill');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'backfill'");
+    }
+
+    /**
      * Gets the BackingStore property value. Stores model information.
      * @return BackingStore
     */
@@ -65,6 +77,7 @@ class UpsertContactsInput implements BackedModel, Parsable
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'backfill' => fn(ParseNode $n) => $o->setBackfill($n->getBooleanValue()),
             'contacts' => fn(ParseNode $n) => $o->setContacts($n->getCollectionOfObjectValues([UpsertContactInput::class, 'createFromDiscriminatorValue'])),
         ];
     }
@@ -74,7 +87,16 @@ class UpsertContactsInput implements BackedModel, Parsable
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeBooleanValue('backfill', $this->getBackfill());
         $writer->writeCollectionOfObjectValues('contacts', $this->getContacts());
+    }
+
+    /**
+     * Sets the backfill property value. Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+     * @param bool|null $value Value to set for the backfill property.
+    */
+    public function setBackfill(?bool $value): void {
+        $this->getBackingStore()->set('backfill', $value);
     }
 
     /**

@@ -10,6 +10,15 @@ module Sphericon
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
 
+        # Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+        def backfill
+          @backing_store.get("backfill")
+        end
+
+        def backfill=(value)
+          @backing_store.set("backfill", value)
+        end
+
         # Stores model information.
         attr_accessor :backing_store
 
@@ -41,6 +50,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
+            "backfill" => ->(n) { @backing_store.set("backfill", n.get_boolean_value) },
             "contacts" => ->(n) { @backing_store.set("contacts", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::UpsertContactInput.create_from_discriminator_value(pn) })) }
           }
         end
@@ -51,6 +61,7 @@ module Sphericon
         def serialize(writer)
           raise StandardError, "writer cannot be null" if writer.nil?
 
+          writer.write_boolean_value("backfill", @backing_store.get("backfill"))
           writer.write_collection_of_object_values("contacts", @backing_store.get("contacts"))
         end
       end

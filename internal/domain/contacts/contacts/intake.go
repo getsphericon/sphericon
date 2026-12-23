@@ -112,6 +112,25 @@ func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsour
 	if err != nil {
 		return batch.Result[Result]{}, err
 	}
+	m.recordBatch(ctx, s, out)
+	return out, nil
+}
+
+// BackfillBatch is UpsertBatch for the Contacts of an earlier system (ADR 0044): every Event its rows
+// publish is history, so it starts nothing. The batch's contact.import entry is what the token did
+// now, not history, so it is recorded outside the cause and reaches the endpoints that opted into it.
+func (m *Intake) BackfillBatch(ctx context.Context, s *ent.Scoped, src contactsource.Source, items []IntakeInput) (batch.Result[Result], error) {
+	out, err := m.rows(events.WithCause(ctx, events.Backfill()), s, src, items, intakeMode{})
+	if err != nil {
+		return batch.Result[Result]{}, err
+	}
+	m.recordBatch(ctx, s, out)
+	return out, nil
+}
+
+// recordBatch records the one contact.import entry of a batch whose rows are committed; a failure
+// is logged, since the import happened.
+func (m *Intake) recordBatch(ctx context.Context, s *ent.Scoped, out batch.Result[Result]) {
 	var sum importSummary
 	for _, o := range out.Items {
 		switch {
@@ -126,7 +145,6 @@ func (m *Intake) UpsertBatch(ctx context.Context, s *ent.Scoped, src contactsour
 	if err := m.people.recordImport(ctx, s, sum); err != nil {
 		slog.ErrorContext(ctx, "record contact.import audit entry", "workspace_id", s.WorkspaceID(), "error", err)
 	}
-	return out, nil
 }
 
 // ImportInput is one batch of a CSV import's job (ADR 0138): its rows, typed already, the job's

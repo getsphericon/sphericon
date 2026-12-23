@@ -68695,13 +68695,28 @@ func (s *UpsertContactInput) SetEngagementTracking(val OptContactEngagementTrack
 // Request body for upserting contacts in batch.
 // Ref: #/components/schemas/UpsertContactsInput
 type UpsertContactsInput struct {
+	// Load history: the contacts, their tags and their consent are written as in any other call, but the
+	// events this records are history, so segments see them and no Automation, Rule or webhook endpoint
+	// reacts to them. Use it to bring the contacts of an earlier system into a new setup, then their
+	// events with `backfill` on `POST /events`. Defaults to false.
+	Backfill OptBool `json:"backfill"`
 	// Contacts to upsert, at most 1000.
 	Contacts []UpsertContactInput `json:"contacts"`
+}
+
+// GetBackfill returns the value of Backfill.
+func (s *UpsertContactsInput) GetBackfill() OptBool {
+	return s.Backfill
 }
 
 // GetContacts returns the value of Contacts.
 func (s *UpsertContactsInput) GetContacts() []UpsertContactInput {
 	return s.Contacts
+}
+
+// SetBackfill sets the value of Backfill.
+func (s *UpsertContactsInput) SetBackfill(val OptBool) {
+	s.Backfill = val
 }
 
 // SetContacts sets the value of Contacts.

@@ -111703,6 +111703,12 @@ func (s *UpsertContactsInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *UpsertContactsInput) encodeFields(e *jx.Encoder) {
 	{
+		if s.Backfill.Set {
+			e.FieldStart("backfill")
+			s.Backfill.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("contacts")
 		e.ArrStart()
 		for _, elem := range s.Contacts {
@@ -111712,8 +111718,9 @@ func (s *UpsertContactsInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfUpsertContactsInput = [1]string{
-	0: "contacts",
+var jsonFieldsNameOfUpsertContactsInput = [2]string{
+	0: "backfill",
+	1: "contacts",
 }
 
 // Decode decodes UpsertContactsInput from json.
@@ -111725,8 +111732,18 @@ func (s *UpsertContactsInput) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
+		case "backfill":
+			if err := func() error {
+				s.Backfill.Reset()
+				if err := s.Backfill.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"backfill\"")
+			}
 		case "contacts":
-			requiredBitSet[0] |= 1 << 0
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				s.Contacts = make([]UpsertContactInput, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -111753,7 +111770,7 @@ func (s *UpsertContactsInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -5,6 +5,11 @@ build: [1839, 1840, 1841, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849]
 
 # Contacts come in by a mapped CSV import and leave by a streamed CSV export
 
+> **Amended by [[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]]:** the
+> API's batch upsert takes `backfill: true`, which marks its Events as history, as a CSV import's are
+> by default. Without it the upsert is live, as below: the customer's own code decides, and now has
+> the means to.
+
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > An imported Suppression keeps its provenance even when no public delivery is made.
 

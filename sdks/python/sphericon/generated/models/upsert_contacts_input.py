@@ -16,6 +16,8 @@ class UpsertContactsInput(BackedModel, Parsable):
     # Stores model information.
     backing_store: BackingStore = field(default_factory=BackingStoreFactorySingleton(backing_store_factory=None).backing_store_factory.create_backing_store, repr=False)
 
+    # Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+    backfill: Optional[bool] = None
     # Contacts to upsert, at most 1000
     contacts: Optional[list[UpsertContactInput]] = None
     
@@ -40,6 +42,7 @@ class UpsertContactsInput(BackedModel, Parsable):
         from .upsert_contact_input import UpsertContactInput
 
         fields: dict[str, Callable[[Any], None]] = {
+            "backfill": lambda n : setattr(self, 'backfill', n.get_bool_value()),
             "contacts": lambda n : setattr(self, 'contacts', n.get_collection_of_object_values(UpsertContactInput)),
         }
         return fields
@@ -52,6 +55,7 @@ class UpsertContactsInput(BackedModel, Parsable):
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("backfill", self.backfill)
         writer.write_collection_of_object_values("contacts", self.contacts)
     
 

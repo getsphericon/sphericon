@@ -259,15 +259,16 @@ _Avoid_: Silent source (silent is a Backfill's word), stale source, dead source,
 
 **Import**:
 Bringing records from a Workspace's earlier system into the Workspace, repeatably: sending the
-same record again changes nothing. Contacts and Events are imported differently; Events are a
-**Backfill**.
+same record again changes nothing. Contacts and Events are imported differently; Events are always a
+**Backfill**, Contacts of the API's batch upsert when its caller says so.
 _Avoid_: Migration, sync
 
 **Backfill**:
-An **Import** of Events that happened before the Workspace came to sphericon, recorded with the
-time they really happened; an Event an **Event source** receives after the live window is one too.
-To segmentation a backfilled Event is an ordinary Event; to Automations
-and webhooks it is history and never a trigger.
+An **Import** of what an earlier system holds, loaded as history: Events that happened before the
+Workspace came to sphericon, recorded with the time they really happened, and Contacts whose
+**Contact intake** the API's caller marks as one. An Event an **Event source** receives after the live
+window is one too. To segmentation a backfilled Event, or one a backfilled Contact records, is an
+ordinary Event; to Automations and webhooks it is history and never a trigger.
 _Avoid_: Historical import, replay, silent event
 
 **Contact intake**:

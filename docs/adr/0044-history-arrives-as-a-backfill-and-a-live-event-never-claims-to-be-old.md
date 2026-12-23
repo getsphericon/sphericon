@@ -4,6 +4,13 @@ status: accepted
 
 # History arrives as a Backfill, and a live Event never claims to be old
 
+> **Amended: Contacts are backfilled too.** Moving from an earlier system brings its Contacts first,
+> and each new one published a live `contact.created`, which enrolls a welcome Automation: the very
+> mailing this decision prevents for Events. `POST /contacts/batch` takes the same `backfill: true`.
+> The Contacts, Tags and consent are written as ever; the Events the rows record are history. The
+> batch's `contact.import` Audit entry is not: it says what the token did now. The flag stays off by
+> default, since the same endpoint takes new sign-ups from the customer's server.
+
 > **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events are never deleted by age, so a Backfilled history is kept like any other.
 
 A new setup has to bring the Events of its earlier system with it, and an Event that happened last

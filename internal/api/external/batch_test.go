@@ -186,6 +186,39 @@ func TestExternalEventsBackfill(t *testing.T) {
 	assert.Empty(t, queued, "history reaches no consumer")
 }
 
+// A backfilled Contact is written with its Tags and consent, and every Event it records is history,
+// which no consumer is handed; the batch's Audit entry is not history and is.
+func TestExternalContactsBackfill(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(eventsClock))
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	const address = "moved@example.com"
+
+	ok, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
+		Backfill: externalapi.NewOptBool(true),
+		Contacts: []externalapi.UpsertContactInput{{
+			Email: externalapi.NewOptNilEmailAddress(address),
+			Tags:  []string{"moved"},
+			EmailConsent: externalapi.NewOptImportedConsentEvidence(externalapi.ImportedConsentEvidence{
+				Wording: "Send me news", Source: "Sign-up page", Brand: "Acme",
+			}),
+		}},
+	}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+	statuses := lo.Map(ok.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
+	require.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated}, statuses)
+
+	for _, action := range []string{systemevent.ContactCreated, systemevent.ContactTagged, systemevent.EmailConfirmed} {
+		stored := env.StoredEvents(t, action)
+		history := lo.Map(stored, func(e *ent.Event, _ int) bool { return events.WasHistory(e) })
+		assert.Equal(t, []bool{true}, history, action)
+		queued := env.QueuedEnvelopes(t, action)
+		assert.Empty(t, queued, "history reaches no consumer: %s", action)
+	}
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	audited := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Action })
+	assert.Equal(t, []string{events.ActionContactImport}, audited)
+}
+
 // The live path refuses history and the system's own actions, and the answer reports each refusal
 // per Event, as a problem.
 func TestExternalEventsRefuseHistoryAndReservedActionsOnTheLivePath(t *testing.T) {
