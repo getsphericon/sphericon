@@ -28,10 +28,10 @@ type Option func(*Server)
 // WithTimeouts bounds how long a connection may spend reading a whole request and
 // sitting idle between requests. Without it only the header read is bounded, which
 // suits the metrics scrape but leaves a service endpoint open to a stalled body.
-func WithTimeouts(read, idle time.Duration) Option {
+func WithTimeouts() Option {
 	return func(s *Server) {
-		s.srv.ReadTimeout = read
-		s.srv.IdleTimeout = idle
+		s.srv.ReadTimeout = 30 * time.Second
+		s.srv.IdleTimeout = 2 * time.Minute
 	}
 }
 

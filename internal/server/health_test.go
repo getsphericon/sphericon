@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -40,7 +41,7 @@ func TestReadyz(t *testing.T) {
 // so /metrics must answer exactly like any other unknown path.
 func TestPublicHandlerDoesNotServeMetrics(t *testing.T) {
 	testhelper.InstallOtel(t, func(ctx context.Context) (func(context.Context) error, error) {
-		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", telemetry.BuildInfo{})
+		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", buildinfo.Info{})
 	})
 	env := testhelper.Setup(t)
 

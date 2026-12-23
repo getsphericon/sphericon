@@ -19,10 +19,11 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setup(build telemetry.BuildInfo) func(context.Context) (func(context.Context) error, error) {
+func setup(build buildinfo.Info) func(context.Context) (func(context.Context) error, error) {
 	return func(ctx context.Context) (func(context.Context) error, error) {
 		return telemetry.Setup(ctx, &config.Config{OtelServiceName: "sphericon-test"}, "test", build)
 	}
@@ -40,7 +41,7 @@ func scrape(t *testing.T) (status int, body string) {
 // Once telemetry is shut down, /metrics answers 503 again instead of a stale exposition.
 func TestMetricsHandlerIsA503StubAfterShutdown(t *testing.T) {
 	testhelper.IsolateOtel(t)
-	stop, err := setup(telemetry.BuildInfo{})(t.Context())
+	stop, err := setup(buildinfo.Info{})(t.Context())
 	require.NoError(t, err)
 	require.NoError(t, stop(t.Context()))
 
@@ -52,7 +53,7 @@ func TestMetricsHandlerIsA503StubAfterShutdown(t *testing.T) {
 // Without a config file Setup serves Prometheus metrics, tags the resource
 // and leaves the tracer provider a no-op.
 func TestSetupPullOnly(t *testing.T) {
-	testhelper.InstallOtel(t, setup(telemetry.BuildInfo{Version: "v1", Commit: "abc"}))
+	testhelper.InstallOtel(t, setup(buildinfo.Info{Version: "v1", Commit: "abc"}))
 
 	code, body := scrape(t)
 	assert.Equal(t, http.StatusOK, code)
@@ -72,7 +73,7 @@ func TestSetupPullOnly(t *testing.T) {
 
 // sphericon_license_expired is 1 while the license key has lapsed and 0 otherwise (ADR 0035).
 func TestLicenseExpiredGaugeFollowsTheLapse(t *testing.T) {
-	testhelper.InstallOtel(t, setup(telemetry.BuildInfo{Version: "0.1.0", Commit: "abc"}))
+	testhelper.InstallOtel(t, setup(buildinfo.Info{Version: "0.1.0", Commit: "abc"}))
 	var lapsed atomic.Bool
 	unregister, err := telemetry.ObserveLicenseExpired(lapsed.Load)
 	require.NoError(t, err)
@@ -89,7 +90,7 @@ func TestLicenseExpiredGaugeFollowsTheLapse(t *testing.T) {
 // The newer release the Release check cached shows next to sphericon_build_info, and the
 // gauge disappears once there is none.
 func TestReleaseAvailableGaugeFollowsTheCachedResult(t *testing.T) {
-	testhelper.InstallOtel(t, setup(telemetry.BuildInfo{Version: "0.1.0", Commit: "abc"}))
+	testhelper.InstallOtel(t, setup(buildinfo.Info{Version: "0.1.0", Commit: "abc"}))
 	var latest atomic.Value
 	latest.Store("0.2.0")
 	unregister, err := telemetry.ObserveReleaseAvailable(func(context.Context) (string, error) { return latest.Load().(string), nil })
@@ -129,7 +130,7 @@ func TestDocumentedOTelConfigExportsTracesAndMetrics(t *testing.T) {
 	t.Setenv("OTEL_CONFIG_FILE", filepath.Join("..", "..", "..", "docs", "otel.example.yaml"))
 
 	ctx := t.Context()
-	stop, err := setup(telemetry.BuildInfo{})(ctx)
+	stop, err := setup(buildinfo.Info{})(ctx)
 	require.NoError(t, err)
 
 	tracer := otel.Tracer("test")

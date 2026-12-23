@@ -21,6 +21,9 @@ import (
 // Repo is the repository whose releases the release host serves.
 const Repo = "getsphericon/sphericon"
 
+// platform is the one the fake's releases carry an archive for.
+var platform = releasehost.Platform{OS: "linux", Arch: "arm64"}
+
 // Published is a release the fake lists: its tag and whether it is a prerelease.
 type Published struct {
 	Tag        string
@@ -34,7 +37,7 @@ func New(t *testing.T, dir string, releases ...Published) *releasehost.GitHub {
 	mux := http.NewServeMux()
 	body := func(r Published) map[string]any {
 		assets := make([]map[string]any, 0, 2)
-		for _, name := range []string{"sphericon_" + strings.TrimPrefix(r.Tag, "v") + "_linux_arm64.tar.gz", "checksums.txt"} {
+		for _, name := range []string{releasehost.ArchiveName(strings.TrimPrefix(r.Tag, "v"), platform), releasehost.ChecksumsName} {
 			assets = append(assets, map[string]any{"name": name, "id": assetID(name)})
 		}
 		return map[string]any{"tag_name": r.Tag, "prerelease": r.Prerelease, "assets": assets}

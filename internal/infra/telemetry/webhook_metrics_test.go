@@ -12,8 +12,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -30,7 +30,7 @@ meter_provider:
 `), 0o600)
 	require.NoError(t, err)
 	t.Setenv("OTEL_CONFIG_FILE", configFile)
-	stop, err := setup(telemetry.BuildInfo{})(t.Context())
+	stop, err := setup(buildinfo.Info{})(t.Context())
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, stop(context.WithoutCancel(t.Context()))) })
 

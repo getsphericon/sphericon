@@ -11,7 +11,6 @@ package throttle
 import (
 	"context"
 	"crypto/sha256"
-	stdsql "database/sql"
 	"encoding/hex"
 	"errors"
 	"maps"
@@ -168,15 +167,6 @@ func (a *Attempts) rule(kind Kind) (Rule, bool) {
 	return r, ok && r.Threshold > 0
 }
 
-// Limit is the failure threshold of the Kind (0 when it is not throttled).
-func (a *Attempts) Limit(kind Kind) int {
-	r, _ := a.rule(kind)
-	return r.Threshold
-}
-
-// Now is the module's clock, so callers compute reset times on the same time base.
-func (a *Attempts) Now() time.Time { return a.now() }
-
 // The unique constraint of the attempts' table (ADR 0106): one counter per address and Kind.
 var _ = db.Declare(
 	db.Fault("authattempt_email_kind", "a counter is inserted ON CONFLICT (email, kind) DO UPDATE"),
@@ -264,7 +254,7 @@ func (a *Attempts) Take(ctx context.Context, kind Kind, email string) (bool, err
 		// Mail goes to an address, so one that is none is granted no slot.
 		return false, nil
 	}
-	refusal, err := a.take(ctx, kind, key)
+	refusal, err := a.take(ctx, a.ent.AuthAttempt, kind, key)
 	return refusal == ratelimit.Refusal{}, err
 }
 
@@ -286,17 +276,13 @@ func addressKey(raw string) (key string, ok bool) {
 	return parsed.String(), true
 }
 
-// take grants one slot of a budget Kind to key, or returns the Refusal: how long until
-// the budget frees a slot (a Window after the last granted slot) and its size. Check and
+// take grants one slot of a budget Kind to key through client, or returns the Refusal: how long
+// until the budget frees a slot (a Window after the last granted slot) and its size. Check and
 // count are one statement (an upsert whose update is conditional), so concurrent
 // requests for one key cannot each see a free slot: exactly Threshold of them are
 // granted. A refused request changes nothing. A Kind that is not throttled always
 // grants; the Rule's Base and Cap are not involved.
-func (a *Attempts) take(ctx context.Context, kind Kind, key string) (ratelimit.Refusal, error) {
-	return a.takeWith(ctx, a.ent.AuthAttempt, kind, key)
-}
-
-func (a *Attempts) takeWith(ctx context.Context, client *ent.AuthAttemptClient, kind Kind, key string) (ratelimit.Refusal, error) {
+func (a *Attempts) take(ctx context.Context, client *ent.AuthAttemptClient, kind Kind, key string) (ratelimit.Refusal, error) {
 	rule, ok := a.rule(kind)
 	if !ok {
 		return ratelimit.Refusal{}, nil
@@ -304,36 +290,17 @@ func (a *Attempts) takeWith(ctx context.Context, client *ent.AuthAttemptClient, 
 	now := a.now()
 	cutoff := now.Add(-rule.Window)
 	row := sql.Table(authattempt.Table)
-	_, err := client.Create().
-		SetEmail(key).
-		SetKind(kind).
-		SetFailures(1).
-		SetLastAttemptAt(now).
-		OnConflict(
-			sql.ConflictColumns(authattempt.FieldEmail, authattempt.FieldKind),
-			// A stale row restarts the count; a current one counts up while a slot is
-			// left. Otherwise nothing is updated and no row comes back.
-			sql.UpdateWhere(sql.Or(
-				sql.LT(row.C(authattempt.FieldLastAttemptAt), cutoff),
-				sql.LT(row.C(authattempt.FieldFailures), rule.Threshold),
-			)),
-			sql.ResolveWith(func(u *sql.UpdateSet) {
-				// raw sql: a CASE that restarts or increments the count in ON CONFLICT DO UPDATE; ent
-				// upserts only set a value or the excluded one.
-				u.Set(authattempt.FieldFailures, sql.ExprFunc(func(b *sql.Builder) {
-					b.WriteString("CASE WHEN ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldLastAttemptAt).
-						WriteString(" < ").Arg(cutoff).
-						WriteString(" THEN 1 ELSE ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldFailures).
-						WriteString(" + 1 END")
-				}))
-				u.SetExcluded(authattempt.FieldLastAttemptAt)
-			}),
-		).
-		ID(ctx)
-	if err == nil {
-		return ratelimit.Refusal{}, nil
-	}
-	if !errors.Is(err, stdsql.ErrNoRows) {
+	// A stale row restarts the count; a current one counts up while a slot is left. Otherwise
+	// nothing is updated.
+	free := sql.Or(
+		sql.LT(row.C(authattempt.FieldLastAttemptAt), cutoff),
+		sql.LT(row.C(authattempt.FieldFailures), rule.Threshold),
+	)
+	granted, err := countAttempt(ctx, client, attempt{
+		kind: kind, key: key, now: now,
+		condition: free, stale: sql.OpLT, cutoff: cutoff,
+	})
+	if err != nil || granted {
 		return ratelimit.Refusal{}, err
 	}
 	// Refused: the one read that says when the window frees a slot.
@@ -345,6 +312,45 @@ func (a *Attempts) takeWith(ctx context.Context, client *ent.AuthAttemptClient, 
 	}
 	wait := max(current.LastAttemptAt.Add(rule.Window).Sub(now), time.Second)
 	return ratelimit.Refusal{Wait: wait, Limit: rule.Threshold}, nil
+}
+
+// attempt is one attempt to count at now on the counter of kind and key. An existing counter is
+// updated only when condition holds, and its count restarts at 1 when its last attempt is stale:
+// stale compares it true with cutoff.
+type attempt struct {
+	kind      Kind
+	key       string
+	now       time.Time
+	condition *sql.Predicate
+	stale     sql.Op
+	cutoff    time.Time
+}
+
+// countAttempt counts the attempt in one upsert, a new counter starting at 1, and reports whether
+// it did.
+func countAttempt(ctx context.Context, client *ent.AuthAttemptClient, a attempt) (bool, error) {
+	_, err := client.Create().
+		SetEmail(a.key).
+		SetKind(a.kind).
+		SetFailures(1).
+		SetLastAttemptAt(a.now).
+		OnConflict(
+			sql.ConflictColumns(authattempt.FieldEmail, authattempt.FieldKind),
+			sql.UpdateWhere(a.condition),
+			sql.ResolveWith(func(u *sql.UpdateSet) {
+				// raw sql: a CASE that restarts or increments the count in ON CONFLICT DO UPDATE; ent
+				// upserts only set a value or the excluded one.
+				u.Set(authattempt.FieldFailures, sql.ExprFunc(func(b *sql.Builder) {
+					b.WriteString("CASE WHEN ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldLastAttemptAt).
+						WriteOp(a.stale).Arg(a.cutoff).
+						WriteString(" THEN 1 ELSE ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldFailures).
+						WriteString(" + 1 END")
+				}))
+				u.SetExcluded(authattempt.FieldLastAttemptAt)
+			}),
+		).
+		ID(ctx)
+	return db.Inserted(err)
 }
 
 // refund gives back a slot take granted, for a request that a second budget then refused.
@@ -361,11 +367,11 @@ func (a *Attempts) refund(ctx context.Context, kind Kind, key string) error {
 // request the Workspace budget refuses gives the User's slot back.
 func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) (ratelimit.Refusal, error) {
 	userKey := counterKey("user", userID)
-	refusal, err := a.take(ctx, KindTestSendUser, userKey)
+	refusal, err := a.take(ctx, a.ent.AuthAttempt, KindTestSendUser, userKey)
 	if err != nil || refusal != (ratelimit.Refusal{}) {
 		return refusal, err
 	}
-	refusal, err = a.take(ctx, KindTestSendWorkspace, counterKey("workspace", workspaceID))
+	refusal, err = a.take(ctx, a.ent.AuthAttempt, KindTestSendWorkspace, counterKey("workspace", workspaceID))
 	if err != nil || refusal != (ratelimit.Refusal{}) {
 		err = errors.Join(err, a.refund(ctx, KindTestSendUser, userKey))
 	}
@@ -432,20 +438,17 @@ func (a *Attempts) takeConfirmationTx(ctx context.Context, workspaceID int64, de
 func (a *Attempts) takeConfirmation(ctx context.Context, client *ent.AuthAttemptClient, workspaceID int64, destination string) (ratelimit.Refusal, error) {
 	sum := sha256.Sum256([]byte(destination))
 	hash := hex.EncodeToString(sum[:])
-	refusal, err := a.takeWith(ctx, client, KindConfirmation, counterKey("confirmation", workspaceID)+":"+hash)
+	refusal, err := a.take(ctx, client, KindConfirmation, counterKey("confirmation", workspaceID)+":"+hash)
 	if err != nil || refusal != (ratelimit.Refusal{}) {
 		return refusal, err
 	}
-	return a.takeWith(ctx, client, KindConfirmationInstance, "confirmation:"+hash)
+	return a.take(ctx, client, KindConfirmationInstance, "confirmation:"+hash)
 }
 
 // Purge deletes the rows whose last failure is past their Kind's window (a delay is
 // never longer than the window, so they no longer matter) and reports how many. One DELETE
 // covers every Kind, drain.Size rows at a time; a Kind without a Rule is left alone.
 func (a *Attempts) Purge(ctx context.Context) (int, error) {
-	if len(a.rules) == 0 {
-		return 0, nil
-	}
 	now := a.now()
 	stale := make([]predicate.AuthAttempt, 0, len(a.rules))
 	for _, kind := range slices.Sorted(maps.Keys(a.rules)) {
@@ -468,9 +471,16 @@ type Counter struct {
 // For binds the Kind of a failure counter.
 func (a *Attempts) For(kind Kind) Counter { return Counter{attempts: a, kind: kind} }
 
-// Delay is Attempts.Delay for the bound Kind.
-func (c Counter) Delay(ctx context.Context, email string) (time.Duration, error) {
-	return c.attempts.Delay(ctx, c.kind, email)
+// Check refuses an address that must still wait out its delay (Attempts.Delay) with a
+// *ratelimit.WaitError of the per-account login policy, which says how long, the failure threshold
+// of the Kind and the module's clock. It is nil when the address may proceed.
+func (c Counter) Check(ctx context.Context, email string) error {
+	wait, err := c.attempts.Delay(ctx, c.kind, email)
+	if err != nil || wait <= 0 {
+		return err
+	}
+	rule, _ := c.attempts.rule(c.kind)
+	return &ratelimit.WaitError{Wait: wait, Limit: rule.Threshold, Policy: ratelimit.PolicyLoginAccount, At: c.attempts.now()}
 }
 
 // RecordFailure is Attempts.RecordFailure for the bound Kind.
@@ -482,9 +492,3 @@ func (c Counter) RecordFailure(ctx context.Context, email string) error {
 func (c Counter) RecordSuccess(ctx context.Context, email string) error {
 	return c.attempts.RecordSuccess(ctx, c.kind, email)
 }
-
-// Limit is Attempts.Limit for the bound Kind.
-func (c Counter) Limit() int { return c.attempts.Limit(c.kind) }
-
-// Now is the clock of the counter's module.
-func (c Counter) Now() time.Time { return c.attempts.Now() }

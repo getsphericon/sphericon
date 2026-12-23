@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ee/analyticsstore"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
@@ -65,7 +66,7 @@ func run() error {
 	// The metrics go through the app's own telemetry: Prometheus on the opt-in listener of
 	// SPHERICON_METRICS_ADDR (ADR 0018), and OTLP where OTEL_CONFIG_FILE says. Set up before the
 	// store, whose instruments register on the global provider.
-	flush, err := telemetry.Setup(ctx, &config.Config{OtelServiceName: envOr("OTEL_SERVICE_NAME", "sphericon-analytics-store")}, "production", telemetry.BuildInfo{})
+	flush, err := telemetry.Setup(ctx, &config.Config{OtelServiceName: envOr("OTEL_SERVICE_NAME", "sphericon-analytics-store")}, "production", buildinfo.Info{})
 	if err != nil {
 		return err
 	}

@@ -2,13 +2,9 @@
 // in-memory sliding windows (go-chi/httprate); a limit of 0 disables its policy.
 //
 // Seams for the other slices:
-//   - NewPolicy builds one named limiter; Policy.Allow checks a key and, on a
-//     rejection, answers the 429 itself (headers, the problem body its Answer renders, metric,
-//     log);
-//   - Rejected is the policy-named metric + warn log for callers that render the
-//     429 their own way (e.g. a typed error from an ogen security handler);
-//   - Answer renders the 429 body: the layer that owns the Problem (internal/api/problem) hands
-//     it in, since this package sits below it;
+//   - Limiter.Middleware limits a request by its route; the layer that owns the Problem
+//     (internal/api/problem) hands it the handler that renders the 429 body, since this
+//     package sits below it;
 //   - Exchange is the request's writer and request, carried in the context by
 //     Middleware, for code that only receives a ctx (the ogen security handlers):
 //     it charges the Workspace budget and the failed-authentication limit and
@@ -26,6 +22,7 @@ import (
 	"time"
 
 	"github.com/go-chi/httprate"
+	"github.com/samber/lo"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
@@ -90,31 +87,16 @@ type LimitedError struct{ Policy string }
 
 func (e *LimitedError) Error() string { return "rate limit exceeded: " + e.Policy }
 
-// NewPolicy builds a limiter of limit requests per window. It returns nil when
+// newPolicy builds a limiter of limit requests per window. It returns nil when
 // limit is not positive (disabled).
-func NewPolicy(name string, limit int, window time.Duration) *Policy {
+func newPolicy(name string, limit int, window time.Duration) *Policy {
 	if limit <= 0 {
 		return nil
 	}
 	return &Policy{name: name, limit: limit, window: window, rl: httprate.NewRateLimiter(limit, window)}
 }
 
-// Answer renders the 429 body of a rejected request on w, whose headers (Retry-After, RateLimit,
-// RateLimit-Policy, CORS) are already set and kept.
-type Answer func(ctx context.Context, w http.ResponseWriter)
-
-// Allow counts one request against key and reports whether it may proceed. On a
-// rejection it has already answered 429 (RateLimit, RateLimit-Policy and Retry-After
-// headers, problem body), counted and logged it, and the caller must stop.
-func (p *Policy) Allow(w http.ResponseWriter, r *http.Request, key string, answer Answer) bool {
-	if p.Reject(w, r, key) == nil {
-		return true
-	}
-	answer(r.Context(), w)
-	return false
-}
-
-// Reject counts one request against key like Allow but leaves the response to the
+// Reject counts one request against key and leaves the response to the
 // caller: it returns a *LimitedError (headers set, rejection counted and logged)
 // when the budget is spent and nil otherwise. The policy's RateLimit and
 // RateLimit-Policy items are set on w either way, so they reach the successful
@@ -128,7 +110,7 @@ func (p *Policy) Reject(w http.ResponseWriter, r *http.Request, key string) erro
 	if !limited {
 		return nil
 	}
-	Rejected(r.Context(), p.name)
+	rejected(r.Context(), p.name)
 	return &LimitedError{Policy: p.name}
 }
 
@@ -214,7 +196,7 @@ func (p *Policy) Blocked(w http.ResponseWriter, r *http.Request, key string) err
 
 // recordingPolicy is a limiter for a recording guard: the caller keeps serving the response and
 // only skips a side effect once the budget is spent (tracking never refuses a recipient, ADR
-// 0025). It never touches the response, so it has no Allow. The zero value and nil record
+// 0025). It never touches the response. The zero value and nil record
 // everything, which is what a disabled (0) limit builds.
 type recordingPolicy struct {
 	name string
@@ -240,14 +222,14 @@ func (p *recordingPolicy) Exceeded(r *http.Request, key string) bool {
 	if p == nil || !p.rl.OnLimit(nil, r, key) {
 		return false
 	}
-	Rejected(r.Context(), p.name)
+	rejected(r.Context(), p.name)
 	return true
 }
 
-// Rejected records one rejection under policy: ratelimit_rejected_total{policy} and
+// rejected records one rejection under policy: ratelimit_rejected_total{policy} and
 // a warn log. It carries the policy and the client address only, never an email or
 // a path (paths hold tokens).
-func Rejected(ctx context.Context, policy string) {
+func rejected(ctx context.Context, policy string) {
 	counter, err := otel.Meter("sphericon/ratelimit").Int64Counter("ratelimit_rejected",
 		metric.WithDescription("Requests refused by a rate limit, by policy."))
 	if err == nil {
@@ -275,18 +257,18 @@ type Limiter struct {
 // New builds the policies from limits.
 func New(limits config.RateLimits) *Limiter {
 	return &Limiter{
-		human:       NewPolicy(PolicyHuman, limits.Human, window),
-		apiBurst:    NewPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
-		api:         NewPolicy(PolicyAPI, limits.APIPerMinute, window),
-		failedAuth:  NewPolicy(PolicyFailedAuth, limits.FailedAuth, window),
+		human:       newPolicy(PolicyHuman, limits.Human, window),
+		apiBurst:    newPolicy(PolicyAPIBurst, limits.APIBurst, burstWindow),
+		api:         newPolicy(PolicyAPI, limits.APIPerMinute, window),
+		failedAuth:  newPolicy(PolicyFailedAuth, limits.FailedAuth, window),
 		tracking:    newRecordingPolicy(PolicyTracking, limits.Tracking, window),
-		loginIP:     NewPolicy(PolicyLoginIP, limits.LoginIP, window),
-		collect:     NewPolicy(PolicyCollect, limits.Collect, window),
-		collectIP:   NewPolicy(PolicyCollectIP, limits.CollectIP, window),
-		eventSource: NewPolicy(PolicyEventSource, limits.EventSource, window),
-		service:     NewPolicy(PolicyService, limits.ServicePerMinute, window),
-		forgotIP:    NewPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
-		signupIP:    NewPolicy(PolicySignup, limits.SignupIP, time.Hour),
+		loginIP:     newPolicy(PolicyLoginIP, limits.LoginIP, window),
+		collect:     newPolicy(PolicyCollect, limits.Collect, window),
+		collectIP:   newPolicy(PolicyCollectIP, limits.CollectIP, window),
+		eventSource: newPolicy(PolicyEventSource, limits.EventSource, window),
+		service:     newPolicy(PolicyService, limits.ServicePerMinute, window),
+		forgotIP:    newPolicy(PolicyForgotIP, limits.ForgotIP, time.Hour),
+		signupIP:    newPolicy(PolicySignup, limits.SignupIP, time.Hour),
 	}
 }
 
@@ -316,49 +298,43 @@ func FromContext(ctx context.Context) *Exchange {
 // each. Its RateLimit headers land on the shared writer and so on the
 // successful response.
 func (e *Exchange) ChargeWorkspace(workspaceID int64) error {
-	if !e.chargeOnce() {
-		return nil
-	}
-	key := strconv.FormatInt(workspaceID, 10)
-	if err := e.limiter.apiBurst.Reject(e.w, e.r, key); err != nil {
-		return err
-	}
-	return e.limiter.api.Reject(e.w, e.r, key)
+	return e.charge(workspaceID, func(l *Limiter) []*Policy { return []*Policy{l.apiBurst, l.api} })
 }
 
 // ChargeCollect counts the request against the Workspace's /collect budget, a
 // budget of its own apart from /api and /mcp. Like ChargeWorkspace it charges at
 // most once per HTTP request.
 func (e *Exchange) ChargeCollect(workspaceID int64) error {
-	if !e.chargeOnce() {
-		return nil
-	}
-	return e.limiter.collect.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
+	return e.charge(workspaceID, func(l *Limiter) []*Policy { return []*Policy{l.collect} })
 }
 
 // ChargeEventSource counts the request against the Workspace's budget of the Event sources (ADR
 // 0236), a budget of its own apart from /api, /mcp and /collect. Like the other charges it counts at
 // most once per HTTP request.
 func (e *Exchange) ChargeEventSource(workspaceID int64) error {
-	if !e.chargeOnce() {
-		return nil
-	}
-	return e.limiter.eventSource.Reject(e.w, e.r, strconv.FormatInt(workspaceID, 10))
+	return e.charge(workspaceID, func(l *Limiter) []*Policy { return []*Policy{l.eventSource} })
 }
 
 // ChargeService counts the request against the Service credential's budget. Like the
 // other charges it counts at most once per HTTP request.
 func (e *Exchange) ChargeService(credentialID int64) error {
-	if !e.chargeOnce() {
-		return nil
-	}
-	return e.limiter.service.Reject(e.w, e.r, strconv.FormatInt(credentialID, 10))
+	return e.charge(credentialID, func(l *Limiter) []*Policy { return []*Policy{l.service} })
 }
 
-// chargeOnce reports whether this is the request's first charge: an Exchange charges at most once
-// per HTTP request, and a nil one never.
-func (e *Exchange) chargeOnce() bool {
-	return e != nil && e.charged.CompareAndSwap(false, true)
+// charge counts the request against the budgets of id, in order, up to the first spent one.
+// Only the request's first charge counts: an Exchange charges at most once per HTTP request,
+// and a nil one never.
+func (e *Exchange) charge(id int64, budgets func(*Limiter) []*Policy) error {
+	if e == nil || !e.charged.CompareAndSwap(false, true) {
+		return nil
+	}
+	key := strconv.FormatInt(id, 10)
+	for _, p := range budgets(e.limiter) {
+		if err := p.Reject(e.w, e.r, key); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // AuthBlocked refuses before a credential is even checked when the client address
@@ -422,7 +398,7 @@ func (e *Exchange) Delay(ctx context.Context, policy string, limit int, wait tim
 func refuse(ctx context.Context, h http.Header, policy string, limit int, window, wait time.Duration) error {
 	h.Set("Retry-After", strconv.Itoa(seconds(wait)))
 	setItems(h, policy, limit, window, 0, wait)
-	Rejected(ctx, policy)
+	rejected(ctx, policy)
 	return &LimitedError{Policy: policy}
 }
 
@@ -437,7 +413,9 @@ func (l *Limiter) RecordsTracking(r *http.Request) bool {
 	return !l.tracking.Exceeded(r, ipOf(r.Context()))
 }
 
-// Middleware applies the policy of the request's route. It sits after the client
+// Middleware applies the policy of the request's route. answerRequest renders the 429 body of a
+// rejected request, whose headers (Retry-After, RateLimit, RateLimit-Policy, CORS) are already set
+// and kept. It sits after the client
 // address middleware (the key is clientip, never a raw header) and before timeout.
 // No policy matches the operational endpoints (probes, metrics, provider hooks).
 func (l *Limiter) Middleware(answerRequest http.HandlerFunc) func(http.Handler) http.Handler {
@@ -445,34 +423,33 @@ func (l *Limiter) Middleware(answerRequest http.HandlerFunc) func(http.Handler) 
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := context.WithValue(r.Context(), exchangeKey{}, &Exchange{w: w, r: r, limiter: l})
 			r = r.WithContext(ctx)
-			answer := func(_ context.Context, w http.ResponseWriter) { answerRequest(w, r) }
 			ip := ipOf(ctx)
 			limit, route := limitedRoute(r)
+			// The zero policy of a route the contract does not limit allows everything.
+			var policy *Policy
+			var key string
 			switch limit {
 			case RouteLimitForgotPassword:
-				if !l.forgotIP.Allow(w, r, ip, answer) {
-					return
-				}
+				policy, key = l.forgotIP, ip
 			case RouteLimitSignup:
-				if !l.signupIP.Allow(w, r, ip, answer) {
-					return
-				}
+				policy, key = l.signupIP, ip
 			case RouteLimitLogin:
 				// The per-IP login cap spans accounts (password spraying) and every login step; the
 				// per-account delay follows in the operations, which know the address.
-				if !l.loginIP.Allow(w, r, "login|"+ip, answer) {
-					return
-				}
+				policy, key = l.loginIP, "login|"+ip
 			case RouteLimitHuman:
 				// One bucket per IP and route.
-				if !l.human.Allow(w, r, ip+"|"+route, answer) {
-					return
-				}
+				policy, key = l.human, ip+"|"+route
+			}
+			if policy.Reject(w, r, key) != nil {
+				answerRequest(w, r)
+				return
 			}
 			// The per-IP /collect budget needs no credential, so it is applied up front (CORS has
 			// already answered preflights); the Workspace budget follows the collect key in the
 			// security handler.
-			if collectBudgetPath(r.URL.Path) && !l.collectIP.Allow(w, r, ip, answer) {
+			if collectBudgetPath(r.URL.Path) && l.collectIP.Reject(w, r, ip) != nil {
+				answerRequest(w, r)
 				return
 			}
 			next.ServeHTTP(w, r)
@@ -481,7 +458,7 @@ func (l *Limiter) Middleware(answerRequest http.HandlerFunc) func(http.Handler) 
 }
 
 func collectBudgetPath(path string) bool {
-	return strings.HasPrefix(path, paths.Collect+"/") || path == "/forms/challenge" || path == "/forms/submissions"
+	return strings.HasPrefix(path, paths.Collect+"/") || path == paths.Forms+"/challenge" || path == paths.Forms+"/submissions"
 }
 
 // RouteLimit is how the server limits an operation per client address, as the contract's
@@ -500,14 +477,15 @@ const (
 	RouteLimitHuman RouteLimit = "human"
 )
 
-// limits routes a request to the policy of its operation: the patterns of siteLimits and
-// staffLimits, generated from the contract.
+// routeLimits are the limited operations by their ServeMux pattern: siteLimits and staffLimits,
+// generated from the contract.
+var routeLimits = lo.Assign(siteLimits, staffLimits)
+
+// limits routes a request to the pattern of its operation.
 var limits = func() *http.ServeMux {
 	mux := http.NewServeMux()
-	for _, table := range []map[string]RouteLimit{siteLimits, staffLimits} {
-		for pattern := range table {
-			mux.Handle(pattern, http.NotFoundHandler())
-		}
+	for pattern := range routeLimits {
+		mux.Handle(pattern, http.NotFoundHandler())
 	}
 	return mux
 }()
@@ -516,9 +494,5 @@ var limits = func() *http.ServeMux {
 // the contract limits none.
 func limitedRoute(r *http.Request) (limit RouteLimit, pattern string) {
 	_, pattern = limits.Handler(r)
-	limit, ok := siteLimits[pattern]
-	if !ok {
-		limit = staffLimits[pattern]
-	}
-	return limit, pattern
+	return routeLimits[pattern], pattern
 }

@@ -374,7 +374,11 @@ func TestTheModuleImportsNoDatabaseClient(t *testing.T) {
 
 func delayOf(t *testing.T, th login.Throttle, address string) time.Duration {
 	t.Helper()
-	d, err := th.Delay(t.Context(), address)
-	require.NoError(t, err)
-	return d
+	err := th.Check(t.Context(), address)
+	if err == nil {
+		return 0
+	}
+	var wait *ratelimit.WaitError
+	require.ErrorAs(t, err, &wait)
+	return wait.Wait
 }

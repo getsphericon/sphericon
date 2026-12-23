@@ -68,10 +68,7 @@ func failureKindOf(k webhookerror.Kind) runstate.FailureKind {
 // delivery error, with the answer's status and excerpt where the receiver gave one. An error that
 // is not a delivery error is a network failure.
 func failureOfDelivery(sendErr error) failure {
-	delivery, ok := errors.AsType[*webhook.DeliveryError](sendErr)
-	if !ok {
-		delivery = &webhook.DeliveryError{Kind: webhookerror.Network}
-	}
+	delivery := webhook.AsDeliveryError(sendErr)
 	f := failure{Kind: failureKindOf(delivery.Kind), Excerpt: delivery.Excerpt}
 	if delivery.Kind == webhookerror.HTTPStatus {
 		f.Status = delivery.Status

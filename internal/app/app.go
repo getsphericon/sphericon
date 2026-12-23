@@ -181,10 +181,10 @@ func buildApp(injector *do.RootScope, cfg *config.Config, o options) (*App, erro
 		if err != nil {
 			return nil, err
 		}
-		internal = sidelistener.New("internal", cfg.InternalAddr, ih.Handler, sidelistener.WithTimeouts(30*time.Second, 2*time.Minute))
+		internal = sidelistener.New("internal", cfg.InternalAddr, ih.Handler, sidelistener.WithTimeouts())
 	}
 
-	public := []sidelistener.Option{sidelistener.WithTimeouts(30*time.Second, 120*time.Second)}
+	public := []sidelistener.Option{sidelistener.WithTimeouts()}
 	if o.listener != nil {
 		public = append(public, sidelistener.WithListener(o.listener))
 	}

@@ -2,8 +2,6 @@ package throttle
 
 import (
 	"context"
-	stdsql "database/sql"
-	"errors"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -50,26 +48,11 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (Verifi
 
 	// Postgres locks the conflicting row even if the predicate refuses the update. Read the
 	// counter under that lock so both answers describe this request's decision.
-	_, err = tx.AuthAttempt.Create().
-		SetKind(KindSignUp).
-		SetEmail(key).
-		SetFailures(1).
-		SetLastAttemptAt(now).
-		OnConflict(
-			sql.ConflictColumns(authattempt.FieldEmail, authattempt.FieldKind),
-			sql.UpdateWhere(available),
-			sql.ResolveWith(func(u *sql.UpdateSet) {
-				// raw sql: the count restarts when its hour elapses; ent upserts only set
-				// a value or reuse the excluded value.
-				u.Set(authattempt.FieldFailures, sql.ExprFunc(func(b *sql.Builder) {
-					b.WriteString("CASE WHEN ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldLastAttemptAt).WriteString(" <= ").Arg(expired).
-						WriteString(" THEN 1 ELSE ").Ident(authattempt.Table).WriteByte('.').Ident(authattempt.FieldFailures).WriteString(" + 1 END")
-				}))
-				u.SetExcluded(authattempt.FieldLastAttemptAt)
-			}),
-		).ID(ctx)
-	refused := errors.Is(err, stdsql.ErrNoRows)
-	if err != nil && !refused {
+	counted, err := countAttempt(ctx, tx.AuthAttempt, attempt{
+		kind: KindSignUp, key: key, now: now,
+		condition: available, stale: sql.OpLTE, cutoff: expired,
+	})
+	if err != nil {
 		return VerificationSchedule{}, err
 	}
 	current, err := tx.AuthAttempt.Query().
@@ -88,7 +71,7 @@ func (a *Attempts) TakeVerification(ctx context.Context, address string) (Verifi
 		wait, limit = rule.Window, rule.Threshold
 	}
 	next := current.LastAttemptAt.UTC().Add(wait)
-	if refused {
+	if !counted {
 		return VerificationSchedule{}, &ratelimit.WaitError{
 			Policy: ratelimit.PolicyVerificationAddress, At: now,
 			Wait: next.Sub(now), Limit: limit,

@@ -39,6 +39,15 @@ func statusError(status int, retryAfter string) *DeliveryError {
 	return &DeliveryError{Kind: webhookerror.HTTPStatus, Status: status, RetryAfter: retryAfter}
 }
 
+// AsDeliveryError is the *DeliveryError of a failed call; an error that is none is a Network
+// failure.
+func AsDeliveryError(err error) *DeliveryError {
+	if d, ok := errors.AsType[*DeliveryError](err); ok {
+		return d
+	}
+	return &DeliveryError{Kind: webhookerror.Network, cause: err}
+}
+
 // ParseRetryAfter reads a Retry-After value (RFC 9110: delta-seconds or an HTTP-date) as the
 // wait from now. ok is false for an absent or unreadable value; a date already past is a
 // zero wait.

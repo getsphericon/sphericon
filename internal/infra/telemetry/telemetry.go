@@ -40,19 +40,13 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
+	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 )
 
 // configFileEnv names the declarative configuration file, per the OpenTelemetry
 // SDK environment variable specification.
 const configFileEnv = "OTEL_CONFIG_FILE"
-
-// BuildInfo carries the binary's version metadata into the OTel resource so
-// traces/metrics are attributable to a specific build.
-type BuildInfo struct {
-	Version string
-	Commit  string
-}
 
 // metricsHandler is the handler mounted at /metrics. It defaults to a 503 stub
 // so server.New can mount it unconditionally even when Setup was never called
@@ -71,7 +65,7 @@ func MetricsHandler() http.Handler { return metricsHandler }
 // and stops them. Call it once at boot after logging.Setup; run the returned
 // shutdown after the HTTP server has stopped so the final batched spans/metrics
 // flush.
-func Setup(ctx context.Context, cfg *config.Config, env string, build BuildInfo) (func(context.Context) error, error) {
+func Setup(ctx context.Context, cfg *config.Config, env string, build buildinfo.Info) (func(context.Context) error, error) {
 	otelCfg, err := loadConfig()
 	if err != nil {
 		return nil, err
@@ -136,45 +130,44 @@ func Setup(ctx context.Context, cfg *config.Config, env string, build BuildInfo)
 // every scrape; a read that fails reports nothing and goes to OpenTelemetry's error handler. Call it
 // after Setup; the function it returns takes the callback off the meter.
 func ObserveReleaseAvailable(latest func(context.Context) (string, error)) (func() error, error) {
-	meter := otel.GetMeterProvider().Meter("sphericon")
-	gauge, err := meter.Int64ObservableGauge("sphericon_release_available",
-		otelmetric.WithDescription("A newer release exists than the one this process runs; always 1, labelled with it."))
-	if err != nil {
-		return nil, err
-	}
-	reg, err := meter.RegisterCallback(func(ctx context.Context, o otelmetric.Observer) error {
-		v, err := latest(ctx)
-		if err != nil {
-			return err
-		}
-		if v != "" {
-			o.ObserveInt64(gauge, 1, otelmetric.WithAttributes(attribute.String("latest", v)))
-		}
-		return nil
-	}, gauge)
-	if err != nil {
-		return nil, err
-	}
-	return reg.Unregister, nil
+	return observe("sphericon_release_available", "A newer release exists than the one this process runs; always 1, labelled with it.",
+		func(ctx context.Context, o otelmetric.Observer, gauge otelmetric.Int64Observable) error {
+			v, err := latest(ctx)
+			if err != nil {
+				return err
+			}
+			if v != "" {
+				o.ObserveInt64(gauge, 1, otelmetric.WithAttributes(attribute.String("latest", v)))
+			}
+			return nil
+		})
 }
 
 // ObserveLicenseExpired registers sphericon_license_expired: 1 while the license key has
 // lapsed and the Instance runs the core (ADR 0035), 0 otherwise, so the SaaS deployment
 // alerts on it. Call it after Setup; the function it returns takes the callback off the meter.
 func ObserveLicenseExpired(expired func() bool) (func() error, error) {
+	return observe("sphericon_license_expired", "1 when the license key has expired and the Instance runs the free core.",
+		func(_ context.Context, o otelmetric.Observer, gauge otelmetric.Int64Observable) error {
+			var v int64
+			if expired() {
+				v = 1
+			}
+			o.ObserveInt64(gauge, v)
+			return nil
+		})
+}
+
+// observe registers the gauge name, which report fills on every scrape; the function it returns
+// takes the callback off the meter.
+func observe(name, description string, report func(context.Context, otelmetric.Observer, otelmetric.Int64Observable) error) (func() error, error) {
 	meter := otel.GetMeterProvider().Meter("sphericon")
-	gauge, err := meter.Int64ObservableGauge("sphericon_license_expired",
-		otelmetric.WithDescription("1 when the license key has expired and the Instance runs the free core."))
+	gauge, err := meter.Int64ObservableGauge(name, otelmetric.WithDescription(description))
 	if err != nil {
 		return nil, err
 	}
-	reg, err := meter.RegisterCallback(func(_ context.Context, o otelmetric.Observer) error {
-		var v int64
-		if expired() {
-			v = 1
-		}
-		o.ObserveInt64(gauge, v)
-		return nil
+	reg, err := meter.RegisterCallback(func(ctx context.Context, o otelmetric.Observer) error {
+		return report(ctx, o, gauge)
 	}, gauge)
 	if err != nil {
 		return nil, err
@@ -202,7 +195,7 @@ func loadConfig() (*otelconf.OpenTelemetryConfiguration, error) {
 
 // addResource identifies the build on every signal. Attributes the file already
 // sets are the self-hoster's and stay as they are.
-func addResource(otelCfg *otelconf.OpenTelemetryConfiguration, cfg *config.Config, env string, build BuildInfo) {
+func addResource(otelCfg *otelconf.OpenTelemetryConfiguration, cfg *config.Config, env string, build buildinfo.Info) {
 	if otelCfg.Resource == nil {
 		otelCfg.Resource = &otelconf.Resource{}
 	}

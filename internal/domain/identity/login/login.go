@@ -32,7 +32,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -131,11 +130,11 @@ type SecondResult[P any] struct {
 // Throttle is the failure counter of one login surface (a User's, or a Staff member's:
 // each has its own, so one cannot lock the other). It puts an address in Email case itself.
 type Throttle interface {
-	Delay(ctx context.Context, address string) (time.Duration, error)
+	// Check is nil when the address may try, and while it must wait a *ratelimit.WaitError of
+	// the per-account login policy.
+	Check(ctx context.Context, address string) error
 	RecordFailure(ctx context.Context, address string) error
 	RecordSuccess(ctx context.Context, address string) error
-	Limit() int
-	Now() time.Time
 }
 
 // Account is what a Store knows about an address.
@@ -225,22 +224,11 @@ func (m *Module[P]) resetCounter(ctx context.Context, address string) {
 	}
 }
 
-// throttle consults the throttle for an address: while the address must wait,
-// whatever the password or code, it is refused with a *ratelimit.WaitError of the per-account
-// login policy, which says how long, the failure threshold and the throttle's clock.
-func (m *Module[P]) throttle(ctx context.Context, address string) error {
-	d, err := m.cfg.Throttle.Delay(ctx, address)
-	if err != nil || d <= 0 {
-		return err
-	}
-	return &ratelimit.WaitError{Wait: d, Limit: m.cfg.Throttle.Limit(), Policy: ratelimit.PolicyLoginAccount, At: m.cfg.Throttle.Now()}
-}
-
 // Password runs the first step for an address and a password as typed. A refusal is its
 // error: the running delay (*ratelimit.WaitError), ErrInvalidCredentials for an unknown
 // account or wrong password, or users.ErrEmailNotVerified for a proven password on a gated account.
 func (m *Module[P]) Password(ctx context.Context, address, password string) (Result[P], error) {
-	if err := m.throttle(ctx, address); err != nil {
+	if err := m.cfg.Throttle.Check(ctx, address); err != nil {
 		return Result[P]{}, err
 	}
 
@@ -292,7 +280,7 @@ func (m *Module[P]) SecondFactor(ctx context.Context, challenge, code string) (S
 // ConfirmSecondFactor checks a code for a trusted Pending supplied by the surface. Staff
 // reconfirmation takes the account from an authenticated session instead of a login challenge.
 func (m *Module[P]) ConfirmSecondFactor(ctx context.Context, p Pending[P], code string) (SecondResult[P], error) {
-	if err := m.throttle(ctx, p.Address); err != nil {
+	if err := m.cfg.Throttle.Check(ctx, p.Address); err != nil {
 		return SecondResult[P]{}, err
 	}
 
@@ -330,7 +318,7 @@ func (m *Module[P]) Passkey(ctx context.Context, a PasskeyAssertion) (PasskeyRes
 	if err != nil {
 		return PasskeyResult[P]{}, err
 	}
-	if err := m.throttle(ctx, p.Address); err != nil {
+	if err := m.cfg.Throttle.Check(ctx, p.Address); err != nil {
 		return PasskeyResult[P]{}, err
 	}
 	if m.cfg.Gate != nil && m.cfg.Gate(p.Principal) != nil {
