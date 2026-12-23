@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Segments;
 
 /**
- * List Segments, a page at a time
+ * List Segments, a page at a time, each without its condition, which the get answers
 */
 class SegmentsRequestBuilderGetQueryParameters 
 {

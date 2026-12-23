@@ -23,13 +23,13 @@ func TestExternalAutomationsListAscendingByIDWithoutTheArchived(t *testing.T) {
 
 	list, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(100)})
 	require.NoError(t, err)
-	listedIDs := lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
+	listedIDs := lo.Map(list.Items, func(a externalapi.AutomationSummary, _ int) int64 { return testhelper.Key(a.ID) })
 	assert.Equal(t, []int64{fixtures.SxCursorAutomationAID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationCID}, listedIDs,
 		"the Automations, ascending by id, with the archived one left out")
 
 	first, err := c.AutomationsList(ctx, externalapi.AutomationsListParams{PageSize: externalapi.NewOptInt32(1)})
 	require.NoError(t, err)
-	firstIDs := lo.Map(first.Items, func(a externalapi.AutomationResource, _ int) int64 { return testhelper.Key(a.ID) })
+	firstIDs := lo.Map(first.Items, func(a externalapi.AutomationSummary, _ int) int64 { return testhelper.Key(a.ID) })
 	assert.Equal(t, []int64{fixtures.SxCursorAutomationAID}, firstIDs, "a page of one is the first")
 	assert.Equal(t, int32(3), first.TotalItems, "the totals count the three kept Automations")
 	assert.Equal(t, int32(3), first.TotalPages)

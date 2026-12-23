@@ -45,7 +45,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Templates, a page at a time
+     * List Templates, a page at a time, each without its document and style, which the get answers
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TemplatePage|null>
      * @throws Exception
@@ -76,7 +76,7 @@ class TemplatesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List Templates, a page at a time
+     * List Templates, a page at a time, each without its document and style, which the get answers
      * @param TemplatesRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

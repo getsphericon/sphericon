@@ -83,7 +83,7 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 
 // AutomationsList implements Automations_list operation.
 //
-// List Automations, a page at a time.
+// List Automations, a page at a time, each without its versions, which the get answers.
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationPage, _ error) {
@@ -1109,7 +1109,7 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 
 // RulesList implements Rules_list operation.
 //
-// List Rules, a page at a time.
+// List Rules, a page at a time, each without its versions, which the get answers.
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RulePage, _ error) {
@@ -1388,7 +1388,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 
 // SegmentsList implements Segments_list operation.
 //
-// List Segments, a page at a time.
+// List Segments, a page at a time, each without its condition, which the get answers.
 //
 // GET /segments
 func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentPage, _ error) {
@@ -1846,7 +1846,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 
 // TemplatesList implements Templates_list operation.
 //
-// List Templates, a page at a time.
+// List Templates, a page at a time, each without its document and style, which the get answers.
 //
 // GET /templates
 func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatePage, _ error) {

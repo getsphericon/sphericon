@@ -16,7 +16,7 @@ func (h *Handlers) SegmentsList(ctx context.Context, params externalapi.Segments
 	if err != nil {
 		return nil, err
 	}
-	return mapper.SegmentPage(page)
+	return mapper.SegmentPage(page), nil
 }
 
 func (h *Handlers) SegmentsCreate(ctx context.Context, req *externalapi.CreateSegmentInput, _ externalapi.SegmentsCreateParams) (*externalapi.SegmentResourceHeaders, error) {

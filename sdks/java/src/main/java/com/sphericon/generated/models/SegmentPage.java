@@ -65,17 +65,17 @@ public class SegmentPage implements AdditionalDataHolder, BackedModel, Parsable 
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
         final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(3);
-        deserializerMap.put("items", (n) -> { this.setItems(n.getCollectionOfObjectValues(SegmentResource::createFromDiscriminatorValue)); });
+        deserializerMap.put("items", (n) -> { this.setItems(n.getCollectionOfObjectValues(SegmentSummary::createFromDiscriminatorValue)); });
         deserializerMap.put("totalItems", (n) -> { this.setTotalItems(n.getIntegerValue()); });
         deserializerMap.put("totalPages", (n) -> { this.setTotalPages(n.getIntegerValue()); });
         return deserializerMap;
     }
     /**
      * Gets the items property value. The items of the page, in the order of the list
-     * @return a {@link java.util.List<SegmentResource>}
+     * @return a {@link java.util.List<SegmentSummary>}
      */
     @jakarta.annotation.Nullable
-    public java.util.List<SegmentResource> getItems() {
+    public java.util.List<SegmentSummary> getItems() {
         return this.backingStore.get("items");
     }
     /**
@@ -124,7 +124,7 @@ public class SegmentPage implements AdditionalDataHolder, BackedModel, Parsable 
      * Sets the items property value. The items of the page, in the order of the list
      * @param value Value to set for the items property.
      */
-    public void setItems(@jakarta.annotation.Nullable final java.util.List<SegmentResource> value) {
+    public void setItems(@jakarta.annotation.Nullable final java.util.List<SegmentSummary> value) {
         this.backingStore.set("items", value);
     }
     /**

@@ -22,7 +22,7 @@ func listedAutomationIDs(t *testing.T, c *externalapi.Client, archived bool) []e
 		Archived: externalapi.NewOptBool(archived),
 	})
 	require.NoError(t, err)
-	return lo.Map(list.Items, func(a externalapi.AutomationResource, _ int) externalapi.EntityID { return a.ID })
+	return lo.Map(list.Items, func(a externalapi.AutomationSummary, _ int) externalapi.EntityID { return a.ID })
 }
 
 // /api archives, lists and unarchives an Automation; active Enrollments refuse the archive with 409

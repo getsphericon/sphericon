@@ -25,16 +25,16 @@ namespace Sphericon.Generated.Models
         /// <summary>The items of the page, in the order of the list</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public List<global::Sphericon.Generated.Models.AutomationResource>? Items
+        public List<global::Sphericon.Generated.Models.AutomationSummary>? Items
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationResource>?>("items"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSummary>?>("items"); }
             set { BackingStore?.Set("items", value); }
         }
 #nullable restore
 #else
-        public List<global::Sphericon.Generated.Models.AutomationResource> Items
+        public List<global::Sphericon.Generated.Models.AutomationSummary> Items
         {
-            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationResource>>("items"); }
+            get { return BackingStore?.Get<List<global::Sphericon.Generated.Models.AutomationSummary>>("items"); }
             set { BackingStore?.Set("items", value); }
         }
 #endif
@@ -76,7 +76,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "items", n => { Items = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationResource>(global::Sphericon.Generated.Models.AutomationResource.CreateFromDiscriminatorValue)?.AsList(); } },
+                { "items", n => { Items = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSummary>(global::Sphericon.Generated.Models.AutomationSummary.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "totalItems", n => { TotalItems = n.GetIntValue(); } },
                 { "totalPages", n => { TotalPages = n.GetIntValue(); } },
             };
@@ -88,7 +88,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationResource>("items", Items);
+            writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationSummary>("items", Items);
             writer.WriteIntValue("totalItems", TotalItems);
             writer.WriteIntValue("totalPages", TotalPages);
             writer.WriteAdditionalData(AdditionalData);

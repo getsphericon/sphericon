@@ -456,7 +456,7 @@
     "/automations": {
       "get": {
         "operationId": "Automations_list",
-        "description": "List Automations, a page at a time",
+        "description": "List Automations, a page at a time, each without its versions, which the get answers",
         "parameters": [
           {
             "name": "page",
@@ -16498,7 +16498,7 @@
     "/rules": {
       "get": {
         "operationId": "Rules_list",
-        "description": "List Rules, a page at a time",
+        "description": "List Rules, a page at a time, each without its versions, which the get answers",
         "parameters": [
           {
             "name": "page",
@@ -18345,7 +18345,7 @@
     "/segments": {
       "get": {
         "operationId": "Segments_list",
-        "description": "List Segments, a page at a time",
+        "description": "List Segments, a page at a time, each without its condition, which the get answers",
         "parameters": [
           {
             "name": "page",
@@ -26231,7 +26231,7 @@
     "/templates": {
       "get": {
         "operationId": "Templates_list",
-        "description": "List Templates, a page at a time",
+        "description": "List Templates, a page at a time, each without its document and style, which the get answers",
         "parameters": [
           {
             "name": "page",
@@ -36433,7 +36433,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/AutomationResource"
+              "$ref": "#/components/schemas/AutomationSummary"
             },
             "description": "The items of the page, in the order of the list"
           },
@@ -36458,41 +36458,12 @@
                 "topicId": null,
                 "publicName": "Welcome messages",
                 "activityState": "active",
-                "live": {
-                  "number": 1,
-                  "trigger": {
-                    "kind": "event",
-                    "selection": {
-                      "kind": "system",
-                      "action": "contact.created"
-                    },
-                    "entryPolicy": "once",
-                    "cooldownHours": 1,
-                    "enrollmentKey": ""
-                  },
-                  "exitEvents": [],
-                  "goalEvent": null,
-                  "steps": {
-                    "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-                    "steps": [
-                      {
-                        "id": "1b4e28ba-2fa1-11d2-883f-0016d3cca427",
-                        "type": "wait",
-                        "seconds": 3600
-                      },
-                      {
-                        "id": "6ba7b810-9dad-11d1-80b4-00c04fd430c8",
-                        "type": "apply_tag",
-                        "tag": "welcomed"
-                      }
-                    ]
-                  }
-                },
-                "draft": null,
                 "archivedAt": null,
                 "revision": 2,
                 "createdAt": "2026-03-14T09:00:00Z",
-                "updatedAt": "2026-03-14T09:30:00Z"
+                "updatedAt": "2026-03-14T09:30:00Z",
+                "hasLive": true,
+                "hasDraft": false
               }
             ],
             "totalItems": 1,
@@ -37702,6 +37673,105 @@
         "type": "string",
         "enum": ["purchase_ending_missing", "send_before_wait", "repeat_order_skipped"],
         "description": "The structure that an Automation author may want to review before publishing (ADR 0285)"
+      },
+      "AutomationSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "topicId",
+          "publicName",
+          "activityState",
+          "archivedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "hasLive",
+          "hasDraft"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Automation name"
+          },
+          "topicId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The topic it belongs to (ADR 0276); null for none. It is fixed once a marketing message of the automation was sent."
+          },
+          "publicName": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Name"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name recipients see on their Preference page, or null when unset."
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/AutomationActivityState",
+            "description": "Whether it acts: active enrolls Contacts, inactive enrolls nobody"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the automation was archived; null while it is kept"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "hasLive": {
+            "type": "boolean",
+            "description": "Whether it has a published version"
+          },
+          "hasDraft": {
+            "type": "boolean",
+            "description": "Whether it has unpublished changes"
+          }
+        },
+        "description": "An Automation in the list; its get answers the definitions",
+        "examples": [
+          {
+            "id": "aut_01HZX9A1B2C3D4E5F6G7H8J9K0",
+            "name": "Welcome",
+            "topicId": null,
+            "publicName": "Welcome messages",
+            "activityState": "active",
+            "archivedAt": null,
+            "revision": 2,
+            "createdAt": "2026-03-14T09:00:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z",
+            "hasLive": true,
+            "hasDraft": false
+          }
+        ]
       },
       "AutomationTelegramFigures": {
         "type": "object",
@@ -57802,7 +57872,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RuleResource"
+              "$ref": "#/components/schemas/RuleSummary"
             },
             "description": "The items of the page, in the order of the list"
           },
@@ -57825,34 +57895,13 @@
                 "id": "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
                 "name": "Tag buyers",
                 "activityState": "active",
-                "live": {
-                  "number": 1,
-                  "triggerEvents": [
-                    {
-                      "selection": {
-                        "kind": "customer",
-                        "action": "order.completed"
-                      }
-                    }
-                  ],
-                  "condition": {
-                    "kind": "group",
-                    "combinator": "and",
-                    "entries": []
-                  },
-                  "actions": [
-                    {
-                      "type": "apply_tag",
-                      "tag": "buyer"
-                    }
-                  ]
-                },
-                "draft": null,
                 "activatedAt": "2026-03-14T09:30:00Z",
                 "discardedAt": null,
                 "revision": 2,
                 "createdAt": "2026-03-14T09:00:00Z",
-                "updatedAt": "2026-03-14T09:30:00Z"
+                "updatedAt": "2026-03-14T09:30:00Z",
+                "hasLive": true,
+                "hasDraft": false
               }
             ],
             "totalItems": 1,
@@ -58055,6 +58104,92 @@
             "revision": 2,
             "createdAt": "2026-03-14T09:00:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
+      "RuleSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "activityState",
+          "activatedAt",
+          "discardedAt",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "hasLive",
+          "hasDraft"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Rule name"
+          },
+          "activityState": {
+            "$ref": "#/components/schemas/RuleActivityState",
+            "description": "Whether it acts: active reacts to Events, inactive acts on nothing"
+          },
+          "activatedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Rule last became active by Publish. It acts only on Events recorded after it."
+          },
+          "discardedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the Rule was deleted (discarded): it is kept with its Firings, read by id only, never fires and changes no more. Null while it is kept."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119): an update, Publish and Revert name it in `If-Match`; it is the answer's `ETag`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "hasLive": {
+            "type": "boolean",
+            "description": "Whether it has a published version"
+          },
+          "hasDraft": {
+            "type": "boolean",
+            "description": "Whether it has unpublished changes"
+          }
+        },
+        "description": "A Rule in the list; its get answers the definitions",
+        "examples": [
+          {
+            "id": "rul_01HZXB1C2D3E4F5G6H7J8K9M0N",
+            "name": "Tag buyers",
+            "activityState": "active",
+            "activatedAt": "2026-03-14T09:30:00Z",
+            "discardedAt": null,
+            "revision": 2,
+            "createdAt": "2026-03-14T09:00:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z",
+            "hasLive": true,
+            "hasDraft": false
           }
         ]
       },
@@ -58366,7 +58501,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/SegmentResource"
+              "$ref": "#/components/schemas/SegmentSummary"
             },
             "description": "The items of the page, in the order of the list"
           },
@@ -58388,17 +58523,6 @@
               {
                 "id": "seg_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
                 "name": "VIP customers",
-                "condition": {
-                  "kind": "group",
-                  "combinator": "and",
-                  "entries": [
-                    {
-                      "kind": "tag",
-                      "name": "vip",
-                      "operator": "has"
-                    }
-                  ]
-                },
                 "archivedAt": null,
                 "version": 1,
                 "authors": [
@@ -58529,6 +58653,86 @@
                 }
               ]
             },
+            "archivedAt": null,
+            "version": 1,
+            "authors": [
+              {
+                "kind": "user",
+                "user": {
+                  "id": "usr_01HZX8K2M4N6P8Q0R2S4T6V8W0",
+                  "name": "Ann Lee"
+                },
+                "firstWriteAt": "2026-03-14T09:30:00Z",
+                "lastWriteAt": "2026-03-14T10:05:00Z"
+              }
+            ],
+            "revision": 1,
+            "createdAt": "2026-03-14T09:30:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
+      "SegmentSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "archivedAt",
+          "version",
+          "authors",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Segment name"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the segment was archived; null while it is kept"
+          },
+          "version": {
+            "$ref": "#/components/schemas/VersionNumber",
+            "description": "The number of the segment's latest version (ADR 0316): 1 when it is made, the next number for each save that changes its condition. Separate from `revision`, which every write moves"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the segment's name or condition since it was made, earliest first (ADR 0132): a segment is never approved"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "A Segment in the list; its get answers the condition",
+        "examples": [
+          {
+            "id": "seg_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+            "name": "VIP customers",
             "archivedAt": null,
             "version": 1,
             "authors": [
@@ -63671,7 +63875,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/TemplateResource"
+              "$ref": "#/components/schemas/TemplateSummary"
             },
             "description": "The items of the page, in the order of the list"
           },
@@ -63696,23 +63900,6 @@
                 "purpose": "marketing",
                 "subject": "Welcome, {{ firstName }}",
                 "previewText": "Here is how to get started",
-                "style": {
-                  "backgroundColor": "#ffffff",
-                  "textColor": "#222222",
-                  "accentColor": "#0a66c2",
-                  "buttonTextColor": "#ffffff",
-                  "headingFont": "Arial, sans-serif",
-                  "bodyFont": "Arial, sans-serif",
-                  "buttonRadius": 4
-                },
-                "body": "<p>Hello {{ firstName }}</p>",
-                "doc": [
-                  {
-                    "id": "b1",
-                    "type": "paragraph",
-                    "content": "Hello"
-                  }
-                ],
                 "authors": [
                   {
                     "kind": "user",
@@ -63847,6 +64034,87 @@
                 "content": "Hello"
               }
             ],
+            "authors": [
+              {
+                "kind": "user",
+                "user": {
+                  "id": "11",
+                  "name": "Ann Lee"
+                },
+                "firstWriteAt": "2026-03-01T10:00:00Z",
+                "lastWriteAt": "2026-03-14T09:30:00Z"
+              }
+            ],
+            "revision": 2,
+            "createdAt": "2026-03-01T10:00:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z"
+          }
+        ]
+      },
+      "TemplateSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "purpose",
+          "subject",
+          "previewText",
+          "authors",
+          "revision",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Template name"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/TemplatePurpose",
+            "description": "What the template is for, fixed when it was created"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Default subject line",
+            "x-untrusted": true
+          },
+          "previewText": {
+            "type": "string",
+            "description": "The line an inbox shows after the subject; empty for none",
+            "x-untrusted": true
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Author"
+            },
+            "description": "Every author of a change to the template's name or content since it was made, earliest first (ADR 0132): a template is never approved, so its authors outlast the Schedules of the broadcasts that copy it"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          }
+        },
+        "description": "A Template in the list; its get answers the document",
+        "examples": [
+          {
+            "id": "7001",
+            "name": "Welcome email",
+            "purpose": "marketing",
+            "subject": "Welcome, {{ firstName }}",
+            "previewText": "Here is how to get started",
             "authors": [
               {
                 "kind": "user",

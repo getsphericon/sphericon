@@ -50,7 +50,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SegmentsRequestBuilderGetQueryParameters]] = None) -> Optional[SegmentPage]:
         """
-        List Segments, a page at a time
+        List Segments, a page at a time, each without its condition, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SegmentPage]
         """
@@ -95,7 +95,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SegmentsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List Segments, a page at a time
+        List Segments, a page at a time, each without its condition, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -141,7 +141,7 @@ class SegmentsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class SegmentsRequestBuilderGetQueryParameters():
         """
-        List Segments, a page at a time
+        List Segments, a page at a time, each without its condition, which the get answers
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

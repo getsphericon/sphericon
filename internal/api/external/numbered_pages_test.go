@@ -83,7 +83,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.AutomationPage, error) {
 			return c.AutomationsList(t.Context(), externalapi.AutomationsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
-		}, func(it externalapi.AutomationResource) externalapi.EntityID { return it.ID },
+		}, func(it externalapi.AutomationSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorAutomationAID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationCID)
 	})
 	t.Run("Enrollments", func(t *testing.T) {
@@ -111,7 +111,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeAutomationsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.RulePage, error) {
 			return c.RulesList(t.Context(), externalapi.RulesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
-		}, func(it externalapi.RuleResource) externalapi.EntityID { return it.ID },
+		}, func(it externalapi.RuleSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorRuleAID, fixtures.SxCursorRuleBID)
 	})
 	t.Run("Rule firings", func(t *testing.T) {
@@ -174,14 +174,14 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeSegmentsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.SegmentPage, error) {
 			return c.SegmentsList(t.Context(), externalapi.SegmentsListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
-		}, func(it externalapi.SegmentResource) externalapi.EntityID { return it.ID },
+		}, func(it externalapi.SegmentSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorSegmentAID, fixtures.SxCursorSegmentBID)
 	})
 	t.Run("Templates", func(t *testing.T) {
 		c := sxCursor(t, env, apitokens.ScopeTemplatesRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.TemplatePage, error) {
 			return c.TemplatesList(t.Context(), externalapi.TemplatesListParams{Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
-		}, func(it externalapi.TemplateResource) externalapi.EntityID { return it.ID },
+		}, func(it externalapi.TemplateSummary) externalapi.EntityID { return it.ID },
 			fixtures.SxCursorTemplateAID, fixtures.SxCursorTemplateBID)
 	})
 	t.Run("Captured messages", func(t *testing.T) {
@@ -436,7 +436,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 		siteAutomations, err := console.SiteAutomationsList(ctx, siteapi.SiteAutomationsListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteAutomations.Items, func(it siteapi.SiteAutomationResource, _ int) string { return string(it.ID) }),
-			lo.Map(automations.Items, func(it externalapi.AutomationResource, _ int) string { return string(it.ID) }), "automations, page %d", page)
+			lo.Map(automations.Items, func(it externalapi.AutomationSummary, _ int) string { return string(it.ID) }), "automations, page %d", page)
 		assert.Equal(t, siteAutomations.TotalItems, automations.TotalItems)
 		assert.Equal(t, siteAutomations.TotalPages, automations.TotalPages)
 
@@ -445,7 +445,7 @@ func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 		siteRules, err := console.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, Page: sitePage, PageSize: siteSize})
 		require.NoError(t, err)
 		assert.Equal(t, lo.Map(siteRules.Items, func(it siteapi.SiteRuleResource, _ int) string { return string(it.ID) }),
-			lo.Map(rules.Items, func(it externalapi.RuleResource, _ int) string { return string(it.ID) }), "rules, page %d", page)
+			lo.Map(rules.Items, func(it externalapi.RuleSummary, _ int) string { return string(it.ID) }), "rules, page %d", page)
 		assert.Equal(t, siteRules.TotalItems, rules.TotalItems)
 		assert.Equal(t, siteRules.TotalPages, rules.TotalPages)
 

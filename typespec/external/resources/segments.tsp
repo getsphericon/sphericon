@@ -89,9 +89,13 @@ model PreviewSegmentResult {
   recipients?: int32;
 }
 
+/** A Segment in the list; its get answers the condition */
+@example(segmentSummaryExample)
+model SegmentSummary is OmitProperties<SegmentResource, "condition">;
+
 /** A page of the Workspace's Segments, ascending by id, with the exact totals of the list (ADR 0342) */
-@example(#{ items: #[segmentExample], totalItems: 1, totalPages: 1 })
-model SegmentPage is NumberedPage<SegmentResource>;
+@example(#{ items: #[segmentSummaryExample], totalItems: 1, totalPages: 1 })
+model SegmentPage is NumberedPage<SegmentSummary>;
 
 @tag("Segments")
 interface Segments
@@ -126,6 +130,17 @@ const segmentExample: SegmentResource = #{
     combinator: ConditionCombinator.and,
     entries: #[#{ kind: "tag", name: "vip", operator: HasOperator.has }],
   },
+  archivedAt: null,
+  version: 1,
+  authors: #[reviewAuthorExample],
+  revision: 1,
+  createdAt: "2026-03-14T09:30:00Z",
+  updatedAt: "2026-03-14T09:30:00Z",
+};
+
+const segmentSummaryExample: SegmentSummary = #{
+  id: "seg_01HZX8P1Q2R3S4T5V6W7X8Y9Z0",
+  name: "VIP customers",
   archivedAt: null,
   version: 1,
   authors: #[reviewAuthorExample],
@@ -177,3 +192,8 @@ namespace SegmentUses {
     | RateLimited<SegmentUseList>
     | ApiProblem;
 }
+
+@@doc(
+  Segments.list,
+  "List Segments, a page at a time, each without its condition, which the get answers"
+);

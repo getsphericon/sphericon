@@ -6,7 +6,7 @@ from kiota_abstractions.store import BackedModel, BackingStore, BackingStoreFact
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
-    from .segment_resource import SegmentResource
+    from .segment_summary import SegmentSummary
 
 @dataclass
 class SegmentPage(AdditionalDataHolder, BackedModel, Parsable):
@@ -19,7 +19,7 @@ class SegmentPage(AdditionalDataHolder, BackedModel, Parsable):
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The items of the page, in the order of the list
-    items: Optional[list[SegmentResource]] = None
+    items: Optional[list[SegmentSummary]] = None
     # How many items the whole list holds, whatever the page
     total_items: Optional[int] = None
     # How many pages the list holds at this `pageSize`; 0 for an empty list
@@ -41,12 +41,12 @@ class SegmentPage(AdditionalDataHolder, BackedModel, Parsable):
         The deserialization information for the current model
         Returns: dict[str, Callable[[ParseNode], None]]
         """
-        from .segment_resource import SegmentResource
+        from .segment_summary import SegmentSummary
 
-        from .segment_resource import SegmentResource
+        from .segment_summary import SegmentSummary
 
         fields: dict[str, Callable[[Any], None]] = {
-            "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(SegmentResource)),
+            "items": lambda n : setattr(self, 'items', n.get_collection_of_object_values(SegmentSummary)),
             "totalItems": lambda n : setattr(self, 'total_items', n.get_int_value()),
             "totalPages": lambda n : setattr(self, 'total_pages', n.get_int_value()),
         }

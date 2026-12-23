@@ -489,7 +489,7 @@ export const getAutomationsListUrl = (params?: AutomationsListParams,) => {
 }
 
 /**
- * List Automations, a page at a time
+ * List Automations, a page at a time, each without its versions, which the get answers
  */
 export const automationsList = async (params?: AutomationsListParams, options?: RequestInit): Promise<automationsListResponse> => {
 
@@ -6612,7 +6612,7 @@ export const getRulesListUrl = (params?: RulesListParams,) => {
 }
 
 /**
- * List Rules, a page at a time
+ * List Rules, a page at a time, each without its versions, which the get answers
  */
 export const rulesList = async (params?: RulesListParams, options?: RequestInit): Promise<rulesListResponse> => {
 
@@ -7270,7 +7270,7 @@ export const getSegmentsListUrl = (params?: SegmentsListParams,) => {
 }
 
 /**
- * List Segments, a page at a time
+ * List Segments, a page at a time, each without its condition, which the get answers
  */
 export const segmentsList = async (params?: SegmentsListParams, options?: RequestInit): Promise<segmentsListResponse> => {
 
@@ -10146,7 +10146,7 @@ export const getTemplatesListUrl = (params?: TemplatesListParams,) => {
 }
 
 /**
- * List Templates, a page at a time
+ * List Templates, a page at a time, each without its document and style, which the get answers
  */
 export const templatesList = async (params?: TemplatesListParams, options?: RequestInit): Promise<templatesListResponse> => {
 

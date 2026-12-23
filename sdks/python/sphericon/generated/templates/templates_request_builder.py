@@ -50,7 +50,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TemplatesRequestBuilderGetQueryParameters]] = None) -> Optional[TemplatePage]:
         """
-        List Templates, a page at a time
+        List Templates, a page at a time, each without its document and style, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TemplatePage]
         """
@@ -95,7 +95,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TemplatesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List Templates, a page at a time
+        List Templates, a page at a time, each without its document and style, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -132,7 +132,7 @@ class TemplatesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class TemplatesRequestBuilderGetQueryParameters():
         """
-        List Templates, a page at a time
+        List Templates, a page at a time, each without its document and style, which the get answers
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

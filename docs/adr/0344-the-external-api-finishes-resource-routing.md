@@ -59,9 +59,13 @@ No integrator depends on the API yet, so it changes in place, under the one serv
   their descriptions: a Contact an Event creates is a claim without consent (ADR 0339), and the consent
   the customer collected is recorded only through `POST /confirmations`. Event sources, their inputs
   and Keys are not managed through `/api`.
-- **Definitions stay whole.** `/api` keeps reading and writing an Automation's whole graph and a
-  Segment's whole Condition tree; an agent through MCP authors with them. The transport models `/api`
-  shares field for field with `/site` stay copies, as ADR 0331 allows.
+- **Definitions stay whole.** `/api` keeps reading and writing one Automation's whole graph and one
+  Segment's whole Condition tree; an agent through MCP authors with them. A list answers summaries:
+  `GET /templates` without `doc`, `body` and `style`, `GET /automations` and `GET /rules` without
+  their versions, which `hasLive` and `hasDraft` stand for, and `GET /segments` without `condition`.
+  A page of whole documents is more than an MCP client keeps in one answer, and the read by id
+  answers each. The transport models `/api` shares field for field with `/site` stay copies, as ADR
+  0331 allows.
 
 ## Considered options
 

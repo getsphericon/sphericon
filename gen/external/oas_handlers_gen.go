@@ -1539,7 +1539,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 
 // handleAutomationsListRequest handles Automations_list operation.
 //
-// List Automations, a page at a time.
+// List Automations, a page at a time, each without its versions, which the get answers.
 //
 // GET /automations
 func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -21289,7 +21289,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 
 // handleRulesListRequest handles Rules_list operation.
 //
-// List Rules, a page at a time.
+// List Rules, a page at a time, each without its versions, which the get answers.
 //
 // GET /rules
 func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -26660,7 +26660,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 
 // handleSegmentsListRequest handles Segments_list operation.
 //
-// List Segments, a page at a time.
+// List Segments, a page at a time, each without its condition, which the get answers.
 //
 // GET /segments
 func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -36098,7 +36098,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 
 // handleTemplatesListRequest handles Templates_list operation.
 //
-// List Templates, a page at a time.
+// List Templates, a page at a time, each without its document and style, which the get answers.
 //
 // GET /templates
 func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

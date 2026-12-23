@@ -57,7 +57,7 @@ type Handler interface {
 	AutomationsGet(ctx context.Context, params AutomationsGetParams) (*AutomationsGetOKHeaders, error)
 	// AutomationsList implements Automations_list operation.
 	//
-	// List Automations, a page at a time.
+	// List Automations, a page at a time, each without its versions, which the get answers.
 	//
 	// GET /automations
 	AutomationsList(ctx context.Context, params AutomationsListParams) (*AutomationPage, error)
@@ -804,7 +804,7 @@ type Handler interface {
 	RulesGet(ctx context.Context, params RulesGetParams) (*RulesGetOKHeaders, error)
 	// RulesList implements Rules_list operation.
 	//
-	// List Rules, a page at a time.
+	// List Rules, a page at a time, each without its versions, which the get answers.
 	//
 	// GET /rules
 	RulesList(ctx context.Context, params RulesListParams) (*RulePage, error)
@@ -1008,7 +1008,7 @@ type Handler interface {
 	SegmentsGet(ctx context.Context, params SegmentsGetParams) (*SegmentsGetOKHeaders, error)
 	// SegmentsList implements Segments_list operation.
 	//
-	// List Segments, a page at a time.
+	// List Segments, a page at a time, each without its condition, which the get answers.
 	//
 	// GET /segments
 	SegmentsList(ctx context.Context, params SegmentsListParams) (*SegmentPage, error)
@@ -1334,7 +1334,7 @@ type Handler interface {
 	TemplatesGet(ctx context.Context, params TemplatesGetParams) (*TemplatesGetOKHeaders, error)
 	// TemplatesList implements Templates_list operation.
 	//
-	// List Templates, a page at a time.
+	// List Templates, a page at a time, each without its document and style, which the get answers.
 	//
 	// GET /templates
 	TemplatesList(ctx context.Context, params TemplatesListParams) (*TemplatePage, error)

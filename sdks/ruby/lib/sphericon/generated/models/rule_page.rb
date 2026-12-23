@@ -70,7 +70,7 @@ module Sphericon
         # @return a i_dictionary
         def get_field_deserializers
           {
-            "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) })) },
+            "items" => ->(n) { @backing_store.set("items", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::RuleSummary.create_from_discriminator_value(pn) })) },
             "totalItems" => ->(n) { @backing_store.set("totalItems", n.get_number_value) },
             "totalPages" => ->(n) { @backing_store.set("totalPages", n.get_number_value) }
           }

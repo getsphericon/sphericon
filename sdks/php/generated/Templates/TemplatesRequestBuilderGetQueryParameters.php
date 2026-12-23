@@ -5,7 +5,7 @@ namespace Sphericon\Generated\Templates;
 use Sphericon\Generated\Models\TemplatePurpose;
 
 /**
- * List Templates, a page at a time
+ * List Templates, a page at a time, each without its document and style, which the get answers
 */
 class TemplatesRequestBuilderGetQueryParameters 
 {

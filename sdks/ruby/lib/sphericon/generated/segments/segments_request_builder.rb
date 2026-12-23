@@ -34,7 +34,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/segments{?archived,page,pageSize}")
         end
 
-        # List Segments, a page at a time
+        # List Segments, a page at a time, each without its condition, which the get answers
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of segment_page
         def get(request_configuration = nil)
@@ -59,7 +59,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::SegmentResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List Segments, a page at a time
+        # List Segments, a page at a time, each without its condition, which the get answers
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -105,7 +105,7 @@ module Sphericon
           SegmentsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List Segments, a page at a time
+        # List Segments, a page at a time, each without its condition, which the get answers
         class SegmentsRequestBuilderGetQueryParameters
           # true lists the archived resources instead of the kept ones; the default hides them
           attr_accessor :archived

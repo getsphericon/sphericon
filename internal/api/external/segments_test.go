@@ -23,7 +23,7 @@ func TestExternalSegmentsRead(t *testing.T) {
 
 	list, err := c.SegmentsList(ctx, externalapi.SegmentsListParams{})
 	require.NoError(t, err)
-	names := lo.Map(list.Items, func(s externalapi.SegmentResource, _ int) string { return s.Name })
+	names := lo.Map(list.Items, func(s externalapi.SegmentSummary, _ int) string { return s.Name })
 	assert.Contains(t, names, fixtures.SegmentActiveName)
 	assert.NotContains(t, names, fixtures.SegmentGlobexName)
 

@@ -49,7 +49,7 @@ class RulesRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> Optional[RulePage]:
         """
-        List Rules, a page at a time
+        List Rules, a page at a time, each without its versions, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[RulePage]
         """
@@ -94,7 +94,7 @@ class RulesRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[RulesRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List Rules, a page at a time
+        List Rules, a page at a time, each without its versions, which the get answers
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -131,7 +131,7 @@ class RulesRequestBuilder(BaseRequestBuilder):
     @dataclass
     class RulesRequestBuilderGetQueryParameters():
         """
-        List Rules, a page at a time
+        List Rules, a page at a time, each without its versions, which the get answers
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

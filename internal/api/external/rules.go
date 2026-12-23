@@ -23,7 +23,7 @@ func (h *Handlers) RulesList(ctx context.Context, params externalapi.RulesListPa
 	if err != nil {
 		return nil, err
 	}
-	return mapper.RulePage(listed.Map(func(l rules.Listed) *ent.Rule { return l.Rule }))
+	return mapper.RulePage(listed.Map(func(l rules.Listed) *ent.Rule { return l.Rule })), nil
 }
 
 // RulesCreate always stores an inactive Rule: publishing is the send-class operation.

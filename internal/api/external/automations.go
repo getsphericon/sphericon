@@ -19,7 +19,7 @@ func (h *Handlers) AutomationsList(ctx context.Context, params externalapi.Autom
 	if err != nil {
 		return nil, err
 	}
-	return mapper.AutomationPage(listed.Map(func(l automations.Listed) *ent.Automation { return l.Automation }))
+	return mapper.AutomationPage(listed.Map(func(l automations.Listed) *ent.Automation { return l.Automation })), nil
 }
 
 // AutomationsCreate always stores an inactive Automation: publishing is the send-class operation.

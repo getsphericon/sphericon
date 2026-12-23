@@ -112,6 +112,9 @@ import (
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocksrender"
 )
 
+// hasAutomationVersion says whether the Automation has the version.
+func hasAutomationVersion(v *ent.AutomationVersion) bool { return v != nil }
+
 // automationVersionOrNull is a version of the Automation, or null when it has none.
 func automationVersionOrNull(c Converter, v *ent.AutomationVersion) (externalapi.NilAutomationVersion, error) {
 	if v == nil {
@@ -982,7 +985,10 @@ type Converter interface {
 	UsedByKindToResource(source segmentuses.Kind) externalapi.UsedByKind
 	SegmentUsesToResources(source []segmentuses.Use) []externalapi.SegmentUse
 	SegmentUseListPage(source pagination.Page[segmentuses.Use]) *externalapi.SegmentUseList
-	SegmentsToResources(source []*ent.Segment) ([]externalapi.SegmentResource, error)
+	// A Segment as the list answers it, without its Condition.
+	// goverter:map Edges.Authors Authors | segmentAuthors
+	SegmentToSummary(source *ent.Segment) externalapi.SegmentSummary
+	SegmentsToSummaries(source []*ent.Segment) []externalapi.SegmentSummary
 	// A version's author is the one that made it, with both its times the version's (ADR 0316).
 	// goverter:map . Author | versionAuthor
 	SegmentVersionToResource(source *ent.SegmentVersion) (externalapi.SegmentVersionResource, error)
@@ -992,7 +998,10 @@ type Converter interface {
 	// goverter:map Edges.Authors Authors | templateAuthors
 	EmailTemplateToResource(source *ent.EmailTemplate) externalapi.TemplateResource
 	MessageStyleToResource(source emailblocks.Style) externalapi.MessageStyle
-	EmailTemplatesToResources(source []*ent.EmailTemplate) []externalapi.TemplateResource
+	// A Template as the list answers it, without its document.
+	// goverter:map Edges.Authors Authors | templateAuthors
+	EmailTemplateToSummary(source *ent.EmailTemplate) externalapi.TemplateSummary
+	EmailTemplatesToSummaries(source []*ent.EmailTemplate) []externalapi.TemplateSummary
 
 	// The traits of a batch item worth a look (ADR 0117, ADR 0138, ADR 0265); goverter checks each
 	// member.
@@ -1045,7 +1054,11 @@ type Converter interface {
 	// goverter:map . ETag | deactivatedETag
 	// goverter:map . Response | automationDeactivatedResource
 	AutomationDeactivated(source automations.Deactivated) (externalapi.AutomationsGetOKHeaders, error)
-	AutomationsToResources(source []*ent.Automation) ([]externalapi.AutomationResource, error)
+	// An Automation as the list answers it: which versions it has, without them.
+	// goverter:map LiveVersion HasLive | hasAutomationVersion
+	// goverter:map DraftVersion HasDraft | hasAutomationVersion
+	AutomationToSummary(source *ent.Automation) externalapi.AutomationSummary
+	AutomationsToSummaries(source []*ent.Automation) []externalapi.AutomationSummary
 	// The stored definition string (the executor's JSON format) is decoded into the typed steps
 	// DTO at this boundary. The contract names the version "number".
 	// goverter:map Version Number | count
@@ -1197,7 +1210,11 @@ type Converter interface {
 	// goverter:map LiveVersion Live | ruleVersionOrNull
 	// goverter:map DraftVersion Draft | ruleVersionOrNull
 	RuleToResource(source *ent.Rule) (externalapi.RuleResource, error)
-	RulesToResources(source []*ent.Rule) ([]externalapi.RuleResource, error)
+	// A Rule as the list answers it: which versions it has, without them.
+	// goverter:map LiveVersion HasLive | hasRuleVersion
+	// goverter:map DraftVersion HasDraft | hasRuleVersion
+	RuleToSummary(source *ent.Rule) externalapi.RuleSummary
+	RulesToSummaries(source []*ent.Rule) []externalapi.RuleSummary
 
 	// The contract numbers a version; its Trigger events are the rows of its `triggers` edge,
 	// loaded with it, and the stored actions JSON is decoded into the typed Actions.
@@ -1436,15 +1453,15 @@ type Converter interface {
 	// the list methods above. Items the handler maps itself (an extra per item) arrive as a
 	// page of resources (Page.Map).
 	ContactPage(source pagination.Page[*ent.Contact]) *externalapi.ContactPage
-	SegmentPage(source pagination.Page[*ent.Segment]) (*externalapi.SegmentPage, error)
+	SegmentPage(source pagination.Page[*ent.Segment]) *externalapi.SegmentPage
 	TopicPage(source pagination.Page[*ent.Topic]) *externalapi.TopicPage
 	TemplatePage(source pagination.Page[*ent.EmailTemplate]) *externalapi.TemplatePage
 	// goverter:skipCopySameType
 	BroadcastPage(source pagination.Page[externalapi.BroadcastSummary]) *externalapi.BroadcastPage
-	AutomationPage(source pagination.Page[*ent.Automation]) (*externalapi.AutomationPage, error)
+	AutomationPage(source pagination.Page[*ent.Automation]) *externalapi.AutomationPage
 	SkippedEntryPage(source pagination.Page[*ent.AutomationSkippedEntry]) *externalapi.SkippedEntryPage
 	EnrollmentPage(source pagination.Page[*ent.AutomationRun]) *externalapi.EnrollmentPage
-	RulePage(source pagination.Page[*ent.Rule]) (*externalapi.RulePage, error)
+	RulePage(source pagination.Page[*ent.Rule]) *externalapi.RulePage
 	RuleFiringPage(source pagination.Page[*ent.RuleFiring]) *externalapi.RuleFiringPage
 	CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *externalapi.CapturedMessagePage
 	// A list read by number (ADR 0342) is the module's pagination.Page, which maps whole: the
@@ -2270,6 +2287,9 @@ func omitEmpty(s string) externalapi.NilString {
 
 // sendingDomainVerified derives the verified flag from the verified and lost moments.
 func sendingDomainVerified(d *ent.SendingDomain) bool { return sendingdomains.IsVerified(d) }
+
+// hasRuleVersion says whether the Rule has the version.
+func hasRuleVersion(v *ent.RuleVersion) bool { return v != nil }
 
 // ruleVersionOrNull is a version of the Rule, or null when it has none.
 func ruleVersionOrNull(c Converter, v *ent.RuleVersion) (externalapi.NilRuleVersion, error) {
