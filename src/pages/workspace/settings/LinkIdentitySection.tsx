@@ -26,7 +26,7 @@ const LINK_IDENTITY_HOSTS = maxItemsOf(zSiteSetLinkIdentityInput.shape.linkIdent
 // The settings as the form holds them: the update's input, which the read singleton is (ADR 0206).
 type LinkIdentityValues = z.input<typeof zSiteSetLinkIdentityInput>
 
-// The switch and the hostnames of the Workspace's own sites, where its tracker runs, over the
+// The checkbox and the hostnames of the Workspace's own sites, where its tracker runs, over the
 // singleton as read. A Save the server accepts closes the modal.
 function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClose: () => void }) {
   const actionFeedback = useMutationFeedback()
@@ -70,7 +70,7 @@ function LinkIdentityForm({ workspaceId, onClose }: { workspaceId: string; onClo
         <Stack>
           <form.AppField name="linkIdentityEnabled">
             {(field) => (
-              <field.SwitchField
+              <field.CheckboxField
                 data-autofocus
                 label={t(($) => $.settings.linkIdentity.enabledLabel)}
               />

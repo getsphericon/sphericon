@@ -120,8 +120,10 @@ test('mints a token that lasts the days chosen', async () => {
   await screen.getByRole('link', { name: 'Add personal token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
-  await dialog.getByRole('combobox', { name: 'Expires' }).click()
-  await screen.getByRole('option', { name: 'In 90 days' }).click()
+  const expires = dialog.getByRole('radiogroup', { name: 'Expires' })
+  await expect.element(expires.getByRole('radio', { name: 'Never' })).toBeChecked()
+  await expectAccessible()
+  await expires.getByRole('radio', { name: 'In 90 days' }).click()
   await dialog.getByRole('button', { name: 'Create personal token' }).click()
 
   await expect.poll(() => bodies).toEqual([{ name: 'Nightly sync', scopes: [], lifetimeDays: 90 }])

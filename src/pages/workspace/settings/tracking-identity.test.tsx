@@ -134,7 +134,7 @@ test('an owner turns link identity tokens on for their sites', async () => {
   await pencil.click()
   const dialog = screen.getByRole('dialog', { name: 'Tokens on tracked links' })
   await expectAccessible()
-  await dialog.getByRole('switch', { name: 'Add link identity tokens to tracked links' }).click()
+  await dialog.getByRole('checkbox', { name: 'Add link identity tokens to tracked links' }).click()
   await dialog.getByRole('combobox', { name: 'Your sites' }).fill('shop.acme.test')
   await userEvent.keyboard('{Enter}')
   await dialog.getByRole('button', { name: 'Save' }).click()

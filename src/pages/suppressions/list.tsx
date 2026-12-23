@@ -1,4 +1,4 @@
-import { Badge, Button, Menu, Stack, Text } from '@mantine/core'
+import { Badge, Button, Menu, Radio, Stack, Text } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { IconLockOpen } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
@@ -313,10 +313,13 @@ function SuppressionCreate({ workspaceId, onDone }: { workspaceId: string; onDon
         </Text>
         <form.AppField name="channel">
           {(field) => (
-            <field.NativeSelectField
-              label={t(($) => $.suppressions.channelLabel)}
-              data={Object.entries(channelNames).map(([value, label]) => ({ value, label }))}
-            />
+            <field.RadioGroupField label={t(($) => $.suppressions.channelLabel)} withBlockChildren>
+              <Stack gap="xs">
+                {Object.entries(channelNames).map(([value, label]) => (
+                  <Radio key={value} value={value} label={label} />
+                ))}
+              </Stack>
+            </field.RadioGroupField>
           )}
         </form.AppField>
         <form.AppField name="destination">

@@ -51,7 +51,7 @@ const noProps: { bound: BoundTags } = { bound: NOTHING_BOUND }
 // the left the text, formatted as Telegram shows it (TelegramTextEditor) with the image over it, the
 // merge-tag picker and the Preview for a sample Contact in a row above, as an email's editor has its
 // actions (EmailMessageEditor), and under it a counter that knows which limit applies, red over it.
-// On the right, its top at the text's top, the link-preview switch while there is no image (a
+// On the right, its top at the text's top, the link-preview checkbox while there is no image (a
 // photo's caption has no preview), and the buttons under the message: the link buttons, one row
 // each, and the unsubscribe button, last as the bot sends it. The counter is a measure: an input
 // shows only the form's error at its path, from the schema or a refusal of the server (ADR 0203).
@@ -156,7 +156,7 @@ export const TelegramContentEditor = withFieldGroup({
                     {askPreview ? (
                       <group.AppField name="linkPreview">
                         {(field) => (
-                          <field.SwitchField label={t(($) => $.telegramEditor.linkPreview)} />
+                          <field.CheckboxField label={t(($) => $.telegramEditor.linkPreview)} />
                         )}
                       </group.AppField>
                     ) : null}

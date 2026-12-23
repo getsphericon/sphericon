@@ -136,7 +136,7 @@ function NewPlatformInput({
         </form.AppField>
         <form.AppField name="serverOnly">
           {(field) => (
-            <field.SwitchField
+            <field.CheckboxField
               label={t(($) => $.settings.eventSources.serverOnly)}
               description={t(($) => $.settings.eventSources.serverOnlyDescription)}
             />

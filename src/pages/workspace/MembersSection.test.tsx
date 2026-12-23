@@ -216,6 +216,10 @@ test('invites several addresses and reveals each invite link and the skipped add
   await dialog
     .getByLabelText(/^Email addresses/)
     .fill(' new@example.com, other@example.com\nann@example.com  new@example.com ')
+  const role = dialog.getByRole('radiogroup', { name: 'Role' })
+  await expect.element(role.getByRole('radio', { name: 'member' })).toBeChecked()
+  await role.getByRole('radio', { name: 'admin' }).click()
+  await expectAccessible()
   await dialog.getByRole('button', { name: 'Invite' }).click()
 
   await expect
@@ -232,7 +236,7 @@ test('invites several addresses and reveals each invite link and the skipped add
   expect(bodies).toEqual([
     {
       emails: ['new@example.com', 'other@example.com', 'ann@example.com', 'new@example.com'],
-      role: 'member',
+      role: 'admin',
     },
   ])
 

@@ -127,8 +127,8 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
   const { screen } = await renderWithRouter(<TelegramBroadcastEditPage />, EDIT_ROUTE)
 
   await screen.getByRole('textbox', { name: 'Message' }).fill('Hello')
-  // A photo's caption has no link preview: its switch is there only while there is no image.
-  await screen.getByRole('switch', { name: 'Show a preview of links in the text' }).click()
+  // A photo's caption has no link preview: its checkbox is there only while there is no image.
+  await screen.getByRole('checkbox', { name: 'Show a preview of links in the text' }).click()
   // The image is uploaded to the image library, and the message holds its address.
   await pickPicture(screen, 'Add an image')
   await expect
@@ -136,12 +136,12 @@ test('a Telegram broadcast carries an image, buttons, no preview and an unsubscr
     .toHaveAttribute('src', UPLOADED_PICTURE)
   await expect.element(screen.getByText('5 / 1,024')).toBeInTheDocument()
   await expect
-    .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
+    .element(screen.getByRole('checkbox', { name: 'Show a preview of links in the text' }))
     .not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Add a button' }).click()
   await screen.getByRole('textbox', { name: 'Button 1 label' }).fill('Open')
   await screen.getByRole('textbox', { name: 'Button 1 URL' }).fill('https://example.com/b')
-  await screen.getByRole('switch', { name: /^Unsubscribe button/ }).click()
+  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect
@@ -200,7 +200,7 @@ test('editing a Telegram draft loads its message content and clears what is empt
 
   await screen.getByRole('button', { name: 'Remove image' }).click()
   await expect
-    .element(screen.getByRole('switch', { name: 'Show a preview of links in the text' }))
+    .element(screen.getByRole('checkbox', { name: 'Show a preview of links in the text' }))
     .not.toBeChecked()
   await screen.getByRole('button', { name: 'Remove button 1' }).click()
   await screen.getByRole('button', { name: 'Save' }).click()

@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Radio, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -136,9 +136,9 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   // Every Channel can be picked: a draft is written before its Channel can send, and its editor
   // opens the sender's setup (ADR 0299). The Channels that can send come first, and each that
   // cannot yet shows grey: one flat list, no group headings.
-  const channelOptions = zBroadcastChannel.options
-    .toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
-    .map((c) => ({ value: c, label: t(($) => $.broadcasts.channels[c]) }))
+  const channels = zBroadcastChannel.options.toSorted(
+    (a, b) => Number(sendable(b)) - Number(sendable(a)),
+  )
 
   return (
     <SaveForm form={form} pending={pending}>
@@ -155,25 +155,20 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
         </form.AppField>
         {/* The Channel picks the create: a draft's content starts blank on its Channel. */}
         <form.AppField name="channel">
-          {(field) => {
-            const picked = field.state.value
-            const PickedIcon = picked === null ? null : channelIcons[picked]
-            return (
-              <field.SelectField
-                label={t(($) => $.broadcasts.channelLabel)}
-                description={t(($) => $.broadcasts.createDescription)}
-                placeholder={t(($) => $.broadcasts.channelPlaceholder)}
-                withAsterisk
-                allowDeselect={false}
-                data={channelOptions}
-                leftSection={PickedIcon ? <Icon icon={PickedIcon} /> : undefined}
-                renderOption={({ option }) => {
-                  const channel = zBroadcastChannel.parse(option.value)
-                  return <ChannelOption channel={channel} ready={sendable(channel)} />
-                }}
-              />
-            )
-          }}
+          {(field) => (
+            <field.RadioGroupField
+              label={t(($) => $.broadcasts.channelLabel)}
+              description={t(($) => $.broadcasts.createDescription)}
+              withAsterisk
+              withBlockChildren
+            >
+              <Stack gap="xs">
+                {channels.map((channel) => (
+                  <ChannelRadio key={channel} channel={channel} ready={sendable(channel)} />
+                ))}
+              </Stack>
+            </field.RadioGroupField>
+          )}
         </form.AppField>
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
@@ -191,20 +186,21 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   )
 }
 
-// A Channel in the picker's list: its icon and name on the first line, what its broadcast is under
-// them, from the same edge. A Channel that cannot send yet shows grey.
-function ChannelOption({ channel, ready }: { channel: BroadcastChannel; ready: boolean }) {
+// A Channel of the choice: its icon and name, and what its broadcast is under them. A Channel that
+// cannot send yet shows grey.
+function ChannelRadio({ channel, ready }: { channel: BroadcastChannel; ready: boolean }) {
   const { t } = useTranslation()
   const Glyph = channelIcons[channel]
   return (
-    <Stack gap={0} c={ready ? 'inherit' : 'dimmed'}>
-      <Group gap="xs" wrap="nowrap">
-        <Icon icon={Glyph} />
-        <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
-      </Group>
-      <Text size="xs" c="dimmed">
-        {t(($) => $.broadcasts.channelDescriptions[channel])}
-      </Text>
-    </Stack>
+    <Radio
+      value={channel}
+      label={
+        <Group gap="xs" wrap="nowrap" c={ready ? 'inherit' : 'dimmed'}>
+          <Icon icon={Glyph} />
+          <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
+        </Group>
+      }
+      description={t(($) => $.broadcasts.channelDescriptions[channel])}
+    />
   )
 }

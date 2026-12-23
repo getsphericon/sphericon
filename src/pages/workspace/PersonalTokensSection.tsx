@@ -1,4 +1,4 @@
-import { Box, Button, EmptyState, Modal, Stack, Text } from '@mantine/core'
+import { Box, Button, EmptyState, Modal, Radio, Stack, Text } from '@mantine/core'
 import { useIsMutating, useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,7 +36,7 @@ import { ScopePickerField } from './ScopePicker.tsx'
 // The lifetimes the mint form offers, in days; null mints a token that never expires.
 const LIFETIMES = [null, 30, 90, 365] as const
 
-// Mantine's Select holds strings: an option's value is its lifetime written out, and 'never' is the
+// A radio group holds strings: an option's value is its lifetime written out, and 'never' is the
 // null the contract takes for a token without an expiry.
 const lifetimeOption = (days: number | null) => String(days ?? 'never')
 
@@ -177,21 +177,28 @@ function PersonalTokenCreate({
         </form.AppField>
         <form.AppField name="lifetimeDays">
           {(field) => (
-            <field.SelectOfField
+            <field.RadioGroupOfField
               label={t(($) => $.settings.personalTokens.expires)}
-              allowDeselect={false}
-              data={LIFETIMES.map((days) => ({
-                value: lifetimeOption(days),
-                label:
-                  days === null
-                    ? t(($) => $.settings.personalTokens.never)
-                    : t(($) => $.settings.personalTokens.inDays, { count: days }),
-              }))}
+              withBlockChildren
               toOption={lifetimeOption}
               fromOption={(option) =>
                 LIFETIMES.find((days) => lifetimeOption(days) === option) ?? null
               }
-            />
+            >
+              <Stack gap="xs">
+                {LIFETIMES.map((days) => (
+                  <Radio
+                    key={lifetimeOption(days)}
+                    value={lifetimeOption(days)}
+                    label={
+                      days === null
+                        ? t(($) => $.settings.personalTokens.never)
+                        : t(($) => $.settings.personalTokens.inDays, { count: days })
+                    }
+                  />
+                ))}
+              </Stack>
+            </field.RadioGroupOfField>
           )}
         </form.AppField>
         {grantable.isLoading ? <TableSkeleton /> : null}

@@ -1,3 +1,4 @@
+import { Radio, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -51,14 +52,20 @@ export const SetFieldFields = withFieldGroup({
         </group.AppField>
         <group.AppField name="valueKind">
           {(field) => (
-            <field.SelectField
+            <field.RadioGroupField
               label={t(($) => $.rules.setField.valueKindLabel)}
-              allowDeselect={false}
-              data={Object.values(SetFieldValueKind).map((valueKind) => ({
-                value: valueKind,
-                label: t(($) => $.rules.setField.valueKind[valueKind]),
-              }))}
-            />
+              withBlockChildren
+            >
+              <Stack gap="xs">
+                {Object.values(SetFieldValueKind).map((valueKind) => (
+                  <Radio
+                    key={valueKind}
+                    value={valueKind}
+                    label={t(($) => $.rules.setField.valueKind[valueKind])}
+                  />
+                ))}
+              </Stack>
+            </field.RadioGroupField>
           )}
         </group.AppField>
         {kind === SetFieldValueKind.literal ? (

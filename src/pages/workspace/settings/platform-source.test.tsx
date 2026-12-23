@@ -435,7 +435,7 @@ test('adds and renames inputs on one platform page', async () => {
   await expect.element(add.getByRole('textbox', { name: 'Input name' })).toBeVisible()
   await expectAccessible()
   await add.getByRole('textbox', { name: 'Input name' }).fill('Backend')
-  await add.getByRole('switch', { name: /^Only server-side sources are connected/ }).click()
+  await add.getByRole('checkbox', { name: /^Only server-side sources are connected/ }).click()
   await add.getByRole('button', { name: 'Add connection' }).click()
   await expect
     .element(add.getByRole('textbox', { name: /^Copy this Key now/ }))

@@ -5,7 +5,6 @@ import type { ConditionDraft } from '../../components/conditions/condition.ts'
 import {
   BranchConditionInput as zBranchConditionInput,
   DateOccurrenceInput as zDateOccurrenceInput,
-  EntryPolicy as zEntryPolicy,
   EventFilterInput as zEventFilterInput,
   WaitForEventAwaitsInput as zWaitForEventAwaitsInput,
   WaitForEventConditionInput as zWaitForEventConditionInput,
@@ -689,12 +688,6 @@ function endingDraft(
     ...('coversAutomationEmail' in matcher &&
       matcher.coversAutomationEmail && { coversAutomationEmail: true }),
   }
-}
-
-// entryPolicyOf reads an Entry policy off a picker's value: `once` for anything that is none.
-export function entryPolicyOf(value: unknown): EntryPolicy {
-  const parsed = zEntryPolicy.safeParse(value)
-  return parsed.success ? parsed.data : 'once'
 }
 
 // matcherOf reads an Event matcher off its action, as typed (the server trims it), and its filter:
