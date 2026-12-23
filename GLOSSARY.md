@@ -594,8 +594,9 @@ _Avoid_: Exit event (an Automation version's), recall, withdrawal trigger
 
 **Ended** (Site message):
 A Site message that shows nowhere any longer, on any device: its Expiry passed, an End event
-matched, the person removed its Inbox item, or an
-opt-out or a Suppression came to cover it.
+matched, the person removed its Inbox item, an
+opt-out or a Suppression came to cover it, or its source was stopped (its Broadcast cancelled, its
+Automation deactivated, ADR 0361). Leaving an Automation does not end it.
 It never comes back, and the person sees no history of ended ones.
 _Avoid_: Expired, recalled, archived, deleted
 
@@ -843,7 +844,8 @@ _Avoid_: Campaign, newsletter blast, mailshot, email blast
 **Cancel**:
 Stopping a Broadcast while it is sending: no Recipient without a message is sent to after it, what
 the provider already took still goes, and the Broadcast is `cancelled` for good; the Recipients it
-did not reach count as cancelled. It only narrows reach; reaching them later is a new Broadcast to a
+did not reach count as cancelled. On `site` it also ends the messages already sent, and is offered after the
+send as well (ADR 0361). It only narrows reach; reaching them later is a new Broadcast to a
 Segment. From
 `scheduled` the way back is Unschedule.
 _Avoid_: Abort, stop, pause, Unschedule (that returns a scheduled Broadcast to draft)
@@ -965,7 +967,8 @@ _Avoid_: Send log, delivery row, email record
 **Outcome** (of an Outbound send):
 Either **per-recipient** and final for that destination — _Sent_, _Skipped_ (no Destination on the
 Channel, Suppression, Unsubscribe, missing Confirmation, no local time in which a marketing SMS
-may go, a Broadcast Recipient over the **Frequency cap**, or a Contact in the **Control group**), or a
+may go, a Broadcast Recipient over the **Frequency cap**, a Site message whose **Expiry** has passed, or a
+Contact in the **Control group**), or a
 permanent failure of that one message
 (on Telegram, a message the Bot API refuses for its content; on SMS, a number the provider refuses,
 which fails that message alone and lets an Automation go on), or _Unconfirmed_ — or
@@ -1090,7 +1093,7 @@ surface where every Channel meets. Each
 Automation is its own unsubscribe Sending source. What it does is its **live version**: an edit
 writes a draft, and only **Publish** makes it live. Publishing starts enrolling; deactivating
 stops _new_ enrollments and ends the in-flight ones (`exited`), so their waiting steps send
-nothing.
+nothing, and ends the live Site messages it sent (ADR 0361).
 An Automation is never deleted: it is **Archived** once no Enrollment is active, which hides it
 and enrolls nobody while its Enrollments stay.
 _Avoid_: Workflow, flow, journey, drip, campaign

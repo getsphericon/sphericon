@@ -11,6 +11,9 @@ build: [1435, 1436]
 > **Amended by [[0212-deactivating-an-automation-ends-its-enrollments]]:**
 > Deactivate takes no choice and always ends the Enrollments in flight; `finish` is not offered.
 
+> **Amended by [[0361-a-site-message-is-sent-when-it-is-stored-and-ends-when-its-source-is-stopped]]:**
+> on `site`, Cancel also ends the messages already sent, and is offered after the send.
+
 > Amends [[0016-mcp-surface-projection-of-external-api]] (the send-class list),
 > [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]] (the Broadcast
 > machine) and [[0065-a-live-automation-or-rule-changes-only-by-publish]] (Deactivate).

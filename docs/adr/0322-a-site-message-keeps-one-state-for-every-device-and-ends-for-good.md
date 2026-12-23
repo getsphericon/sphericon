@@ -10,6 +10,9 @@ terms: [End event]
 > A popup or slide-in Display returns once per visit, a bar or an embedded one on every page view that
 > matches; where it shows is its Page rules'.
 
+> **Amended by [[0361-a-site-message-is-sent-when-it-is-stored-and-ends-when-its-source-is-stopped]]:**
+> a Deactivate, or a Cancel of its Broadcast, ends a Site message; leaving an Automation does not.
+
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
 > gone, since no product has them, and a Presentation no longer changes the other's state.
 

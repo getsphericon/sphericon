@@ -8,6 +8,9 @@ build: [1436]
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > Deactivation is identified as the reason for each exit.
 
+> **Amended by [[0361-a-site-message-is-sent-when-it-is-stored-and-ends-when-its-source-is-stopped]]:**
+> Deactivate also ends the live Site messages the Automation sent.
+
 > Amends [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]]
 > (Deactivate chooses what happens to the Enrollments in flight) and, through it,
 > [[0065-a-live-automation-or-rule-changes-only-by-publish]].
