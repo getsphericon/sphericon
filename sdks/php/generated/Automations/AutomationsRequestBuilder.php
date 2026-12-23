@@ -45,7 +45,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Automations, a page at a time
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationPage|null>
      * @throws Exception
@@ -60,7 +60,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create an Automation
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<AutomationResource|null>
@@ -76,7 +76,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Automations, a page at a time
      * @param AutomationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -97,7 +97,7 @@ class AutomationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create an Automation
      * @param CreateAutomationInput $body Request body for creating an automation (always created inactive)
      * @param AutomationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/webhooks{?page,pageSize}")
         end
 
-        # List resources, a page at a time
+        # List Webhook endpoints, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of webhook_page
         def get(request_configuration = nil)
@@ -53,7 +53,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources, a page at a time
+        # List Webhook endpoints, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -99,7 +99,7 @@ module Sphericon
           WebhooksRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources, a page at a time
+        # List Webhook endpoints, a page at a time
         class WebhooksRequestBuilderGetQueryParameters
           # The number of the page, from 1: 1 when absent. A page past the last one is empty
           attr_accessor :page

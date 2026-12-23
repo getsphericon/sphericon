@@ -45,7 +45,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @param TopicsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TopicPage|null>
      * @throws Exception
@@ -60,7 +60,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Topic
      * @param CreateTopicInput $body Request body for creating a topic
      * @param TopicsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TopicResource|null>
@@ -76,7 +76,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Topics, a page at a time
      * @param TopicsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -97,7 +97,7 @@ class TopicsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Topic
      * @param CreateTopicInput $body Request body for creating a topic
      * @param TopicsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

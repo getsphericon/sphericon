@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\SendingDomains;
 
 /**
- * List resources, a page at a time
+ * List Sending domains, a page at a time
 */
 class SendingDomainsRequestBuilderGetQueryParameters 
 {

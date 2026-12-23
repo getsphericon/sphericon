@@ -226877,7 +226877,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create an Automation"
 							}
 						]
 					},
@@ -227073,7 +227073,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read an Automation by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -227155,7 +227155,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Automations, a page at a time"
 							}
 						]
 					},
@@ -230122,7 +230122,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Contact"
 							}
 						]
 					},
@@ -230287,7 +230287,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Contact by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -230369,7 +230369,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Contacts, a page at a time"
 							}
 						]
 					},
@@ -230447,7 +230447,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand "
+								"text": "Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and "
 							},
 							{
 								"kind": "code",
@@ -240422,7 +240422,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create an integration"
+								"text": "Create an Integration"
 							}
 						]
 					},
@@ -240669,7 +240669,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List integrations, a page at a time"
+								"text": "List Integrations, a page at a time"
 							}
 						]
 					},
@@ -241418,7 +241418,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Rule"
 							}
 						]
 					},
@@ -241598,7 +241598,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Delete a resource"
+								"text": "Delete a Rule"
 							}
 						]
 					},
@@ -241672,7 +241672,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Rule by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -241754,7 +241754,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Rules, a page at a time"
 							}
 						]
 					},
@@ -242112,7 +242112,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand "
+								"text": "Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and "
 							},
 							{
 								"kind": "code",
@@ -242236,7 +242236,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it."
+								"text": "Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it."
 							}
 						]
 					},
@@ -242325,7 +242325,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Segment"
 							}
 						]
 					},
@@ -242416,7 +242416,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Segment by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -242498,7 +242498,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Segments, a page at a time"
 							}
 						]
 					},
@@ -242660,7 +242660,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Restore an archived resource"
+								"text": "Restore a Segment that was archived"
 							}
 						]
 					},
@@ -242749,7 +242749,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand "
+								"text": "Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and "
 							},
 							{
 								"kind": "code",
@@ -243199,7 +243199,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Sending domain. The answer holds the DNS records to publish"
 							}
 						]
 					},
@@ -243372,7 +243372,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID"
+								"text": "Read a Sending domain by its id"
 							}
 						]
 					},
@@ -243446,7 +243446,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Sending domains, a page at a time"
 							}
 						]
 					},
@@ -248341,7 +248341,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Template"
 							}
 						]
 					},
@@ -248432,7 +248432,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Delete a resource"
+								"text": "Delete a Template"
 							}
 						]
 					},
@@ -248506,7 +248506,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Template by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -248588,7 +248588,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Templates, a page at a time"
 							}
 						]
 					},
@@ -248666,7 +248666,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand "
+								"text": "Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and "
 							},
 							{
 								"kind": "code",
@@ -249107,7 +249107,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it."
+								"text": "Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it."
 							}
 						]
 					},
@@ -249196,7 +249196,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a resource"
+								"text": "Create a Topic"
 							}
 						]
 					},
@@ -249287,7 +249287,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Topic by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -249369,7 +249369,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Topics, a page at a time"
 							}
 						]
 					},
@@ -249447,7 +249447,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Restore an archived resource"
+								"text": "Restore a Topic that was archived"
 							}
 						]
 					},
@@ -249536,7 +249536,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value\nand "
+								"text": "Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and "
 							},
 							{
 								"kind": "code",
@@ -251204,7 +251204,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Delete a resource"
+								"text": "Delete a Webhook endpoint"
 							}
 						]
 					},
@@ -251375,7 +251375,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Get a resource by ID. The answer's "
+								"text": "Read a Webhook endpoint by its id. The answer's "
 							},
 							{
 								"kind": "code",
@@ -251457,7 +251457,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "List resources, a page at a time"
+								"text": "List Webhook endpoints, a page at a time"
 							}
 						]
 					},

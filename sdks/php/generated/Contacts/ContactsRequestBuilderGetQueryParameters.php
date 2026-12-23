@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Contacts;
 
 /**
- * List resources, a page at a time
+ * List Contacts, a page at a time
 */
 class ContactsRequestBuilderGetQueryParameters 
 {

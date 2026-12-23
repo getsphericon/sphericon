@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/rules{?page,pageSize}")
         end
 
-        # List resources, a page at a time
+        # List Rules, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of rule_page
         def get(request_configuration = nil)
@@ -39,7 +39,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RulePage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Create a resource
+        # Create a Rule
         # @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of rule_resource
@@ -53,7 +53,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources, a page at a time
+        # List Rules, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -70,7 +70,7 @@ module Sphericon
           request_info
         end
 
-        # Create a resource
+        # Create a Rule
         # @param body Request body for creating a Rule: it is created inactive, with its definition as the draft
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
@@ -99,7 +99,7 @@ module Sphericon
           RulesRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources, a page at a time
+        # List Rules, a page at a time
         class RulesRequestBuilderGetQueryParameters
           # The number of the page, from 1: 1 when absent. A page past the last one is empty
           attr_accessor :page

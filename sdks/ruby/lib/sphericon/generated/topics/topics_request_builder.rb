@@ -28,7 +28,7 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/topics{?archived,page,pageSize}")
         end
 
-        # List resources, a page at a time
+        # List Topics, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of topic_page
         def get(request_configuration = nil)
@@ -39,7 +39,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::TopicPage.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # Create a resource
+        # Create a Topic
         # @param body Request body for creating a topic
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of topic_resource
@@ -53,7 +53,7 @@ module Sphericon
           @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::TopicResource.create_from_discriminator_value(pn) }, error_mapping)
         end
 
-        # List resources, a page at a time
+        # List Topics, a page at a time
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_get_request_information(request_configuration = nil)
@@ -70,7 +70,7 @@ module Sphericon
           request_info
         end
 
-        # Create a resource
+        # Create a Topic
         # @param body Request body for creating a topic
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
@@ -99,7 +99,7 @@ module Sphericon
           TopicsRequestBuilder.new(raw_url, @request_adapter)
         end
 
-        # List resources, a page at a time
+        # List Topics, a page at a time
         class TopicsRequestBuilderGetQueryParameters
           # true lists the archived resources instead of the kept ones; the default hides them
           attr_accessor :archived

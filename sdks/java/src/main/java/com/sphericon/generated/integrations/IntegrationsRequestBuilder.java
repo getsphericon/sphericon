@@ -52,7 +52,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/integrations{?page,pageSize}", rawUrl);
     }
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @return a {@link IntegrationPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -62,7 +62,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -77,7 +77,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, IntegrationPage::createFromDiscriminatorValue);
     }
     /**
-     * Create an integration
+     * Create an Integration
      * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @return a {@link IntegrationResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -88,7 +88,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create an integration
+     * Create an Integration
      * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link IntegrationResource}
@@ -105,7 +105,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, IntegrationResource::createFromDiscriminatorValue);
     }
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -113,7 +113,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -125,7 +125,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create an integration
+     * Create an Integration
      * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create an integration
+     * Create an Integration
      * @param body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider&apos;s sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -159,7 +159,7 @@ public class IntegrationsRequestBuilder extends BaseRequestBuilder {
         return new IntegrationsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

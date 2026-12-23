@@ -45,7 +45,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @param IntegrationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<IntegrationPage|null>
      * @throws Exception
@@ -60,7 +60,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create an integration
+     * Create an Integration
      * @param CreateIntegrationInput $body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param IntegrationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<IntegrationResource|null>
@@ -76,7 +76,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List integrations, a page at a time
+     * List Integrations, a page at a time
      * @param IntegrationsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -97,7 +97,7 @@ class IntegrationsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create an integration
+     * Create an Integration
      * @param CreateIntegrationInput $body Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
      * @param IntegrationsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

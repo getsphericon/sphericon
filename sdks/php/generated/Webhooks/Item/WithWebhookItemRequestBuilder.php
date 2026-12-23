@@ -64,7 +64,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @param WithWebhookItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<void|null>
      * @throws Exception
@@ -79,7 +79,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer's `ETag` is its Revision
      * @param WithWebhookItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
      * @throws Exception
@@ -112,7 +112,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @param WithWebhookItemRequestBuilderDeleteRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -130,7 +130,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get a resource by ID. The answer's `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer's `ETag` is its Revision
      * @param WithWebhookItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

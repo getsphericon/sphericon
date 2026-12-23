@@ -49,7 +49,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> Optional[TopicPage]:
         """
-        List resources, a page at a time
+        List Topics, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TopicPage]
         """
@@ -70,7 +70,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateTopicInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[TopicResource]:
         """
-        Create a resource
+        Create a Topic
         param body: Request body for creating a topic
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[TopicResource]
@@ -94,7 +94,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[TopicsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Topics, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -105,7 +105,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateTopicInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a resource
+        Create a Topic
         param body: Request body for creating a topic
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -131,7 +131,7 @@ class TopicsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class TopicsRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Topics, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

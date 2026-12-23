@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Automations
         {
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Automations, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Automations
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationPage>(requestInfo, global::Sphericon.Generated.Models.AutomationPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create an Automation
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationResource"/></returns>
         /// <param name="body">Request body for creating an automation (always created inactive)</param>
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Automations
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationResource>(requestInfo, global::Sphericon.Generated.Models.AutomationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Automations, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Automations
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create an Automation
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating an automation (always created inactive)</param>
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Automations
             return new global::Sphericon.Generated.Automations.AutomationsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Automations, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class AutomationsRequestBuilderGetQueryParameters 

@@ -61,7 +61,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/segments{?archived,page,pageSize}", rawUrl);
     }
     /**
-     * List resources, a page at a time
+     * List Segments, a page at a time
      * @return a {@link SegmentPage}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -71,7 +71,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * List resources, a page at a time
+     * List Segments, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SegmentPage}
      * @throws ProblemDetails When receiving a 429 status code
@@ -86,7 +86,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentPage::createFromDiscriminatorValue);
     }
     /**
-     * Create a resource
+     * Create a Segment
      * @param body Request body for creating a segment
      * @return a {@link SegmentResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -97,7 +97,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a resource
+     * Create a Segment
      * @param body Request body for creating a segment
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SegmentResource}
@@ -114,7 +114,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, SegmentResource::createFromDiscriminatorValue);
     }
     /**
-     * List resources, a page at a time
+     * List Segments, a page at a time
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -122,7 +122,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * List resources, a page at a time
+     * List Segments, a page at a time
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a resource
+     * Create a Segment
      * @param body Request body for creating a segment
      * @return a {@link RequestInformation}
      */
@@ -143,7 +143,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a resource
+     * Create a Segment
      * @param body Request body for creating a segment
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
@@ -168,7 +168,7 @@ public class SegmentsRequestBuilder extends BaseRequestBuilder {
         return new SegmentsRequestBuilder(rawUrl, requestAdapter);
     }
     /**
-     * List resources, a page at a time
+     * List Segments, a page at a time
      */
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {

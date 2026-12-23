@@ -58,7 +58,7 @@ namespace Sphericon.Generated.Segments.Item
         {
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Segment by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SegmentResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -83,7 +83,7 @@ namespace Sphericon.Generated.Segments.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SegmentResource>(requestInfo, global::Sphericon.Generated.Models.SegmentResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SegmentResource"/></returns>
         /// <param name="body">Request body for updating a segment</param>
@@ -114,7 +114,7 @@ namespace Sphericon.Generated.Segments.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SegmentResource>(requestInfo, global::Sphericon.Generated.Models.SegmentResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Segment by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -133,7 +133,7 @@ namespace Sphericon.Generated.Segments.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for updating a segment</param>

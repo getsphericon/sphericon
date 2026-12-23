@@ -84,10 +84,13 @@ model MergePatchBody<Input> {
  * (bearer-token auth) and 403 (a token without the scope the operation declares,
  * ADR 0061), answered with the `ApiProblem` default response. `ReadScope` gates list and get,
  * `WriteScope` create and update. A list takes `NumberedQuery` and answers `ListPage`, a named
- * `NumberedPage` of the resource (ADR 0342).
+ * `NumberedPage` of the resource (ADR 0342). `One` and `Many` name the resource in the descriptions of
+ * its operations, which the reference and the MCP tools show: "a Contact", "Contacts".
  */
 interface ExternalListCreate<
   Resource extends {},
+  One extends valueof string,
+  Many extends valueof string,
   CreateInput,
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
@@ -95,7 +98,7 @@ interface ExternalListCreate<
   ListPage extends {} = NumberedPage<Resource>,
   CreateAnswer extends {} = Created<Resource>
 > {
-  /** List resources, a page at a time */
+  @doc("List ${Many}, a page at a time")
   @list
   @listsResource(Resource)
   @get
@@ -107,7 +110,7 @@ interface ExternalListCreate<
     ...ListFilter,
   ): RateLimited<ListPage> | ApiProblem;
 
-  /** Create a resource */
+  @doc("Create ${One}")
   @createsResource(Resource)
   @post
   @autoRoute
@@ -125,6 +128,8 @@ interface ExternalListCreate<
  * conditional on `If-Match` (`428` without it, `412` when the resource has moved). */
 interface ExternalConditionalCrud<
   Resource extends {},
+  One extends valueof string,
+  Many extends valueof string,
   CreateInput,
   UpdateInput,
   ReadScope extends valueof ApiTokenScope,
@@ -134,6 +139,8 @@ interface ExternalConditionalCrud<
 >
   extends ExternalListCreate<
       Resource,
+      One,
+      Many,
       CreateInput,
       ReadScope,
       WriteScope,
@@ -141,15 +148,14 @@ interface ExternalConditionalCrud<
       ListPage,
       CreatedETagged<Resource>
     > {
-  /** Get a resource by ID. The answer's `ETag` is its Revision */
+  @doc("Read ${One} by its id. The answer's `ETag` is its Revision")
   @readsResource(Resource)
   @get
   @autoRoute
   @requiresScopes(#[ReadScope])
   get(...ResourceParameters<Resource>): ETagged<Resource> | ApiProblem;
 
-  /** Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
-   * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision */
+  @doc("Update ${One} by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision")
   @updatesResource(Resource)
   @patch
   @autoRoute
@@ -166,6 +172,8 @@ interface ExternalConditionalCrud<
  * needs `DeleteScope`. */
 interface ExternalCrudConditional<
   Resource extends {},
+  One extends valueof string,
+  Many extends valueof string,
   CreateInput,
   UpdateInput,
   ReadScope extends valueof ApiTokenScope,
@@ -176,6 +184,8 @@ interface ExternalCrudConditional<
 >
   extends ExternalConditionalCrud<
       Resource,
+      One,
+      Many,
       CreateInput,
       UpdateInput,
       ReadScope,
@@ -183,7 +193,7 @@ interface ExternalCrudConditional<
       ListFilter,
       ListPage
     > {
-  /** Delete a resource */
+  @doc("Delete ${One}")
   @deletesResource(Resource)
   @delete
   @autoRoute
@@ -197,6 +207,8 @@ interface ExternalCrudConditional<
  * update of an archived resource is refused with 409 until it is unarchived. */
 interface ExternalCrudArchivableConditional<
   Resource extends {},
+  One extends valueof string,
+  Many extends valueof string,
   CreateInput,
   UpdateInput,
   ReadScope extends valueof ApiTokenScope,
@@ -206,6 +218,8 @@ interface ExternalCrudArchivableConditional<
 >
   extends ExternalConditionalCrud<
       Resource,
+      One,
+      Many,
       CreateInput,
       UpdateInput,
       ReadScope,
@@ -213,7 +227,7 @@ interface ExternalCrudArchivableConditional<
       ListFilter,
       ListPage
     > {
-  /** Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it. */
+  @doc("Archive ${One}: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.")
   @action("archive")
   @autoRoute
   @requiresScopes(#[WriteScope])
@@ -222,7 +236,7 @@ interface ExternalCrudArchivableConditional<
     | ETagged<Resource>
     | ApiProblem;
 
-  /** Restore an archived resource */
+  @doc("Restore ${One} that was archived")
   @action("unarchive")
   @autoRoute
   @requiresScopes(#[WriteScope])

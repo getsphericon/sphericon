@@ -32,7 +32,7 @@ class ArchiveRequestBuilder(BaseRequestBuilder):
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentResource]:
         """
-        Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+        Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SegmentResource]
         """
@@ -53,7 +53,7 @@ class ArchiveRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+        Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

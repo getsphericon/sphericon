@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Integrations;
 
 /**
- * List integrations, a page at a time
+ * List Integrations, a page at a time
 */
 class IntegrationsRequestBuilderGetQueryParameters 
 {

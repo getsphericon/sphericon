@@ -50,7 +50,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> Optional[ContactPage]:
         """
-        List resources, a page at a time
+        List Contacts, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ContactPage]
         """
@@ -71,7 +71,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[ContactResource]:
         """
-        Create a resource
+        Create a Contact
         param body: Request body for creating a contact
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[ContactResource]
@@ -95,7 +95,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[ContactsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Contacts, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -106,7 +106,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateContactInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a resource
+        Create a Contact
         param body: Request body for creating a contact
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -141,7 +141,7 @@ class ContactsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class ContactsRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Contacts, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

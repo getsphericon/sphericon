@@ -39,7 +39,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     async def delete(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """
-        Delete a resource
+        Delete a Rule
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: None
         """
@@ -58,7 +58,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """
-        Get a resource by ID. The answer's `ETag` is its Revision
+        Read a Rule by its id. The answer's `ETag` is its Revision
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[RuleResource]
         """
@@ -79,7 +79,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,body: UpdateRuleInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[RuleResource]:
         """
-        Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+        Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
         param body: Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[RuleResource]
@@ -105,7 +105,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     def to_delete_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Delete a resource
+        Delete a Rule
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -116,7 +116,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Get a resource by ID. The answer's `ETag` is its Revision
+        Read a Rule by its id. The answer's `ETag` is its Revision
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -127,7 +127,7 @@ class WithRuleItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,body: UpdateRuleInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+        Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
         param body: Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

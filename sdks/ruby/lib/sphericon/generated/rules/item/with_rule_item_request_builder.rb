@@ -53,7 +53,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/rules/{ruleId}")
           end
 
-          # Delete a resource
+          # Delete a Rule
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of void
           def delete(request_configuration = nil)
@@ -64,7 +64,7 @@ module Sphericon
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
 
-          # Get a resource by ID. The answer's `ETag` is its Revision
+          # Read a Rule by its id. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of rule_resource
           def get(request_configuration = nil)
@@ -75,7 +75,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
           # @param body Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of rule_resource
@@ -91,7 +91,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::RuleResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Delete a resource
+          # Delete a Rule
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_delete_request_information(request_configuration = nil)
@@ -107,7 +107,7 @@ module Sphericon
             request_info
           end
 
-          # Get a resource by ID. The answer's `ETag` is its Revision
+          # Read a Rule by its id. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)
@@ -123,7 +123,7 @@ module Sphericon
             request_info
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
           # @param body Request body for updating a Rule. The name is the Rule's own; the Trigger events, condition and Actions write the draft, and the ones left out keep the draft's, else the live version's.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

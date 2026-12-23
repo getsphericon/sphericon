@@ -96,6 +96,8 @@ model ContactPage is NumberedPage<ContactResource>;
 interface Contacts
   extends ExternalCrudConditional<
       ContactResource,
+      "a Contact",
+      "Contacts",
       CreateContactInput,
       UpdateContactInput,
       ApiTokenScope.contactsRead,

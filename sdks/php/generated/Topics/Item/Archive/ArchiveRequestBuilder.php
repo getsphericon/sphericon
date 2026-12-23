@@ -31,7 +31,7 @@ class ArchiveRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @param ArchiveRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<TopicResource|null>
      * @throws Exception
@@ -46,7 +46,7 @@ class ArchiveRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+     * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
      * @param ArchiveRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

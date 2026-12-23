@@ -53,7 +53,7 @@ func (UnimplementedHandler) AutomationsArchive(ctx context.Context, params Autom
 
 // AutomationsCreate implements Automations_create operation.
 //
-// Create a resource.
+// Create an Automation.
 //
 // POST /automations
 func (UnimplementedHandler) AutomationsCreate(ctx context.Context, req *CreateAutomationInput, params AutomationsCreateParams) (r *AutomationResourceHeaders, _ error) {
@@ -74,7 +74,7 @@ func (UnimplementedHandler) AutomationsDeactivate(ctx context.Context, params Au
 
 // AutomationsGet implements Automations_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read an Automation by its id. The answer's `ETag` is its Revision.
 //
 // GET /automations/{automationId}
 func (UnimplementedHandler) AutomationsGet(ctx context.Context, params AutomationsGetParams) (r *AutomationsGetOKHeaders, _ error) {
@@ -83,7 +83,7 @@ func (UnimplementedHandler) AutomationsGet(ctx context.Context, params Automatio
 
 // AutomationsList implements Automations_list operation.
 //
-// List resources, a page at a time.
+// List Automations, a page at a time.
 //
 // GET /automations
 func (UnimplementedHandler) AutomationsList(ctx context.Context, params AutomationsListParams) (r *AutomationPage, _ error) {
@@ -452,7 +452,7 @@ func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *Upsert
 
 // ContactsCreate implements Contacts_create operation.
 //
-// Create a resource.
+// Create a Contact.
 //
 // POST /contacts
 func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (r *ContactResourceHeaders, _ error) {
@@ -471,7 +471,7 @@ func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsD
 
 // ContactsGet implements Contacts_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Contact by its id. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
 func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactsGetOKHeaders, _ error) {
@@ -480,7 +480,7 @@ func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetP
 
 // ContactsList implements Contacts_list operation.
 //
-// List resources, a page at a time.
+// List Contacts, a page at a time.
 //
 // GET /contacts
 func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsListParams) (r *ContactPage, _ error) {
@@ -489,7 +489,7 @@ func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsLis
 
 // ContactsUpdate implements Contacts_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
@@ -909,7 +909,7 @@ func (UnimplementedHandler) IntegrationKeyRotationsCreate(ctx context.Context, p
 
 // IntegrationsCreate implements Integrations_create operation.
 //
-// Create an integration.
+// Create an Integration.
 //
 // POST /integrations
 func (UnimplementedHandler) IntegrationsCreate(ctx context.Context, req *CreateIntegrationInput, params IntegrationsCreateParams) (r *IntegrationResourceHeaders, _ error) {
@@ -939,7 +939,7 @@ func (UnimplementedHandler) IntegrationsGet(ctx context.Context, params Integrat
 
 // IntegrationsList implements Integrations_list operation.
 //
-// List integrations, a page at a time.
+// List Integrations, a page at a time.
 //
 // GET /integrations
 func (UnimplementedHandler) IntegrationsList(ctx context.Context, params IntegrationsListParams) (r *IntegrationPage, _ error) {
@@ -1034,7 +1034,7 @@ func (UnimplementedHandler) RuleFiringsList(ctx context.Context, params RuleFiri
 
 // RulesCreate implements Rules_create operation.
 //
-// Create a resource.
+// Create a Rule.
 //
 // POST /rules
 func (UnimplementedHandler) RulesCreate(ctx context.Context, req *CreateRuleInput, params RulesCreateParams) (r *RuleResourceHeaders, _ error) {
@@ -1052,7 +1052,7 @@ func (UnimplementedHandler) RulesDeactivate(ctx context.Context, params RulesDea
 
 // RulesDelete implements Rules_delete operation.
 //
-// Delete a resource.
+// Delete a Rule.
 //
 // DELETE /rules/{ruleId}
 func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteParams) error {
@@ -1061,7 +1061,7 @@ func (UnimplementedHandler) RulesDelete(ctx context.Context, params RulesDeleteP
 
 // RulesGet implements Rules_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Rule by its id. The answer's `ETag` is its Revision.
 //
 // GET /rules/{ruleId}
 func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams) (r *RulesGetOKHeaders, _ error) {
@@ -1070,7 +1070,7 @@ func (UnimplementedHandler) RulesGet(ctx context.Context, params RulesGetParams)
 
 // RulesList implements Rules_list operation.
 //
-// List resources, a page at a time.
+// List Rules, a page at a time.
 //
 // GET /rules
 func (UnimplementedHandler) RulesList(ctx context.Context, params RulesListParams) (r *RulePage, _ error) {
@@ -1114,8 +1114,8 @@ func (UnimplementedHandler) RulesReview(ctx context.Context, params RulesReviewP
 
 // RulesUpdate implements Rules_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
-// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
+// Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null`
+// clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /rules/{ruleId}
 func (UnimplementedHandler) RulesUpdate(ctx context.Context, req *UpdateRuleInput, params RulesUpdateParams) (r *RulesGetOKHeaders, _ error) {
@@ -1321,7 +1321,7 @@ func (UnimplementedHandler) SegmentVersionsList(ctx context.Context, params Segm
 
 // SegmentsArchive implements Segments_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /segments/{segmentId}/archive
@@ -1331,7 +1331,7 @@ func (UnimplementedHandler) SegmentsArchive(ctx context.Context, params Segments
 
 // SegmentsCreate implements Segments_create operation.
 //
-// Create a resource.
+// Create a Segment.
 //
 // POST /segments
 func (UnimplementedHandler) SegmentsCreate(ctx context.Context, req *CreateSegmentInput, params SegmentsCreateParams) (r *SegmentResourceHeaders, _ error) {
@@ -1340,7 +1340,7 @@ func (UnimplementedHandler) SegmentsCreate(ctx context.Context, req *CreateSegme
 
 // SegmentsGet implements Segments_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Segment by its id. The answer's `ETag` is its Revision.
 //
 // GET /segments/{segmentId}
 func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetParams) (r *SegmentsGetOKHeaders, _ error) {
@@ -1349,7 +1349,7 @@ func (UnimplementedHandler) SegmentsGet(ctx context.Context, params SegmentsGetP
 
 // SegmentsList implements Segments_list operation.
 //
-// List resources, a page at a time.
+// List Segments, a page at a time.
 //
 // GET /segments
 func (UnimplementedHandler) SegmentsList(ctx context.Context, params SegmentsListParams) (r *SegmentPage, _ error) {
@@ -1369,7 +1369,7 @@ func (UnimplementedHandler) SegmentsPreview(ctx context.Context, req *PreviewSeg
 
 // SegmentsUnarchive implements Segments_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Segment that was archived.
 //
 // POST /segments/{segmentId}/unarchive
 func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params SegmentsUnarchiveParams) (r *SegmentsGetOKHeaders, _ error) {
@@ -1378,7 +1378,7 @@ func (UnimplementedHandler) SegmentsUnarchive(ctx context.Context, params Segmen
 
 // SegmentsUpdate implements Segments_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /segments/{segmentId}
@@ -1397,7 +1397,7 @@ func (UnimplementedHandler) SendingDomainRatesList(ctx context.Context, params S
 
 // SendingDomainsCreate implements SendingDomains_create operation.
 //
-// Create a resource.
+// Create a Sending domain. The answer holds the DNS records to publish.
 //
 // POST /sending-domains
 func (UnimplementedHandler) SendingDomainsCreate(ctx context.Context, req *CreateSendingDomainInput, params SendingDomainsCreateParams) (r *SendingDomainResourceHeaders, _ error) {
@@ -1417,7 +1417,7 @@ func (UnimplementedHandler) SendingDomainsDelete(ctx context.Context, params Sen
 
 // SendingDomainsGet implements SendingDomains_get operation.
 //
-// Get a resource by ID.
+// Read a Sending domain by its id.
 //
 // GET /sending-domains/{sendingDomainId}
 func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params SendingDomainsGetParams) (r *SendingDomainResource, _ error) {
@@ -1426,7 +1426,7 @@ func (UnimplementedHandler) SendingDomainsGet(ctx context.Context, params Sendin
 
 // SendingDomainsList implements SendingDomains_list operation.
 //
-// List resources, a page at a time.
+// List Sending domains, a page at a time.
 //
 // GET /sending-domains
 func (UnimplementedHandler) SendingDomainsList(ctx context.Context, params SendingDomainsListParams) (r *SendingDomainPage, _ error) {
@@ -1809,7 +1809,7 @@ func (UnimplementedHandler) TelegramStartLinksIssue(ctx context.Context, req *Is
 
 // TemplatesCreate implements Templates_create operation.
 //
-// Create a resource.
+// Create a Template.
 //
 // POST /templates
 func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemplateInput, params TemplatesCreateParams) (r *TemplateResourceHeaders, _ error) {
@@ -1818,7 +1818,7 @@ func (UnimplementedHandler) TemplatesCreate(ctx context.Context, req *CreateTemp
 
 // TemplatesDelete implements Templates_delete operation.
 //
-// Delete a resource.
+// Delete a Template.
 //
 // DELETE /templates/{templateId}
 func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params TemplatesDeleteParams) error {
@@ -1827,7 +1827,7 @@ func (UnimplementedHandler) TemplatesDelete(ctx context.Context, params Template
 
 // TemplatesGet implements Templates_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Template by its id. The answer's `ETag` is its Revision.
 //
 // GET /templates/{templateId}
 func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGetParams) (r *TemplatesGetOKHeaders, _ error) {
@@ -1836,7 +1836,7 @@ func (UnimplementedHandler) TemplatesGet(ctx context.Context, params TemplatesGe
 
 // TemplatesList implements Templates_list operation.
 //
-// List resources, a page at a time.
+// List Templates, a page at a time.
 //
 // GET /templates
 func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesListParams) (r *TemplatePage, _ error) {
@@ -1845,7 +1845,7 @@ func (UnimplementedHandler) TemplatesList(ctx context.Context, params TemplatesL
 
 // TemplatesUpdate implements Templates_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /templates/{templateId}
@@ -1892,7 +1892,7 @@ func (UnimplementedHandler) TokensList(ctx context.Context, params TokensListPar
 
 // TopicsArchive implements Topics_archive operation.
 //
-// Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused
+// Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused
 // with 409 while live work uses it.
 //
 // POST /topics/{topicId}/archive
@@ -1902,7 +1902,7 @@ func (UnimplementedHandler) TopicsArchive(ctx context.Context, params TopicsArch
 
 // TopicsCreate implements Topics_create operation.
 //
-// Create a resource.
+// Create a Topic.
 //
 // POST /topics
 func (UnimplementedHandler) TopicsCreate(ctx context.Context, req *CreateTopicInput, params TopicsCreateParams) (r *TopicResourceHeaders, _ error) {
@@ -1911,7 +1911,7 @@ func (UnimplementedHandler) TopicsCreate(ctx context.Context, req *CreateTopicIn
 
 // TopicsGet implements Topics_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Topic by its id. The answer's `ETag` is its Revision.
 //
 // GET /topics/{topicId}
 func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParams) (r *TopicsGetOKHeaders, _ error) {
@@ -1920,7 +1920,7 @@ func (UnimplementedHandler) TopicsGet(ctx context.Context, params TopicsGetParam
 
 // TopicsList implements Topics_list operation.
 //
-// List resources, a page at a time.
+// List Topics, a page at a time.
 //
 // GET /topics
 func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListParams) (r *TopicPage, _ error) {
@@ -1929,7 +1929,7 @@ func (UnimplementedHandler) TopicsList(ctx context.Context, params TopicsListPar
 
 // TopicsUnarchive implements Topics_unarchive operation.
 //
-// Restore an archived resource.
+// Restore a Topic that was archived.
 //
 // POST /topics/{topicId}/unarchive
 func (UnimplementedHandler) TopicsUnarchive(ctx context.Context, params TopicsUnarchiveParams) (r *TopicsGetOKHeaders, _ error) {
@@ -1938,7 +1938,7 @@ func (UnimplementedHandler) TopicsUnarchive(ctx context.Context, params TopicsUn
 
 // TopicsUpdate implements Topics_update operation.
 //
-// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
+// Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /topics/{topicId}
@@ -2129,7 +2129,7 @@ func (UnimplementedHandler) WebhooksCreateTestDelivery(ctx context.Context, req 
 
 // WebhooksDelete implements Webhooks_delete operation.
 //
-// Delete a resource.
+// Delete a Webhook endpoint.
 //
 // DELETE /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksDeleteParams) error {
@@ -2138,7 +2138,7 @@ func (UnimplementedHandler) WebhooksDelete(ctx context.Context, params WebhooksD
 
 // WebhooksGet implements Webhooks_get operation.
 //
-// Get a resource by ID. The answer's `ETag` is its Revision.
+// Read a Webhook endpoint by its id. The answer's `ETag` is its Revision.
 //
 // GET /webhooks/{webhookId}
 func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetParams) (r *WebhooksGetOKHeaders, _ error) {
@@ -2147,7 +2147,7 @@ func (UnimplementedHandler) WebhooksGet(ctx context.Context, params WebhooksGetP
 
 // WebhooksList implements Webhooks_list operation.
 //
-// List resources, a page at a time.
+// List Webhook endpoints, a page at a time.
 //
 // GET /webhooks
 func (UnimplementedHandler) WebhooksList(ctx context.Context, params WebhooksListParams) (r *WebhookPage, _ error) {

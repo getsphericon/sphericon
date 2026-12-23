@@ -50,7 +50,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> Optional[SendingDomainPage]:
         """
-        List resources, a page at a time
+        List Sending domains, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SendingDomainPage]
         """
@@ -71,7 +71,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateSendingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SendingDomainResource]:
         """
-        Create a resource
+        Create a Sending domain. The answer holds the DNS records to publish
         param body: Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SendingDomainResource]
@@ -95,7 +95,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[SendingDomainsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Sending domains, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -106,7 +106,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateSendingDomainInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a resource
+        Create a Sending domain. The answer holds the DNS records to publish
         param body: Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -141,7 +141,7 @@ class SendingDomainsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class SendingDomainsRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Sending domains, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

@@ -88,7 +88,7 @@ namespace Sphericon.Generated.Contacts.Item
             await RequestAdapter.SendNoContentAsync(requestInfo, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Contact by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -113,7 +113,7 @@ namespace Sphericon.Generated.Contacts.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ContactResource>(requestInfo, global::Sphericon.Generated.Models.ContactResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ContactResource"/></returns>
         /// <param name="body">Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.</param>
@@ -163,7 +163,7 @@ namespace Sphericon.Generated.Contacts.Item
             return requestInfo;
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read a Contact by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -182,7 +182,7 @@ namespace Sphericon.Generated.Contacts.Item
             return requestInfo;
         }
         /// <summary>
-        /// Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
+        /// Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer&apos;s `ETag` is the new Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact&apos;s Revision is the request&apos;s `If-Match`, not a field.</param>

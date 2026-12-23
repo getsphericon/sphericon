@@ -53,7 +53,7 @@ namespace Sphericon.Generated.SendingDomains
         {
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Sending domains, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -78,7 +78,7 @@ namespace Sphericon.Generated.SendingDomains
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainPage>(requestInfo, global::Sphericon.Generated.Models.SendingDomainPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Sending domain. The answer holds the DNS records to publish
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.SendingDomainResource"/></returns>
         /// <param name="body">Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.</param>
@@ -105,7 +105,7 @@ namespace Sphericon.Generated.SendingDomains
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.SendingDomainResource>(requestInfo, global::Sphericon.Generated.Models.SendingDomainResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Sending domains, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -124,7 +124,7 @@ namespace Sphericon.Generated.SendingDomains
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Sending domain. The answer holds the DNS records to publish
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Add a Sending domain; mints the DKIM keypair and returns the DNS records to publish.</param>
@@ -155,7 +155,7 @@ namespace Sphericon.Generated.SendingDomains
             return new global::Sphericon.Generated.SendingDomains.SendingDomainsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Sending domains, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class SendingDomainsRequestBuilderGetQueryParameters 

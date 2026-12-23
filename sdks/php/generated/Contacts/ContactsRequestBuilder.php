@@ -53,7 +53,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @param ContactsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ContactPage|null>
      * @throws Exception
@@ -68,7 +68,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Contact
      * @param CreateContactInput $body Request body for creating a contact
      * @param ContactsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ContactResource|null>
@@ -84,7 +84,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * List resources, a page at a time
+     * List Contacts, a page at a time
      * @param ContactsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
@@ -105,7 +105,7 @@ class ContactsRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a resource
+     * Create a Contact
      * @param CreateContactInput $body Request body for creating a contact
      * @param ContactsRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

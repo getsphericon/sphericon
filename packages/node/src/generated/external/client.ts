@@ -486,7 +486,7 @@ export const getAutomationsListUrl = (params?: AutomationsListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Automations, a page at a time
  */
 export const automationsList = async (params?: AutomationsListParams, options?: RequestInit): Promise<automationsListResponse> => {
 
@@ -541,7 +541,7 @@ export const getAutomationsCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create an Automation
  */
 export const automationsCreate = async (createAutomationInput: CreateAutomationInput,
     headers?: AutomationsCreateHeaders, options?: RequestInit): Promise<automationsCreateResponse> => {
@@ -597,7 +597,7 @@ export const getAutomationsGetUrl = (automationId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read an Automation by its id. The answer's `ETag` is its Revision
  */
 export const automationsGet = async (automationId: string, options?: RequestInit): Promise<automationsGetResponse> => {
 
@@ -3068,7 +3068,7 @@ export const getContactsListUrl = (params?: ContactsListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Contacts, a page at a time
  */
 export const contactsList = async (params?: ContactsListParams, options?: RequestInit): Promise<contactsListResponse> => {
 
@@ -3123,7 +3123,7 @@ export const getContactsCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Contact
  */
 export const contactsCreate = async (createContactInput: CreateContactInput,
     headers?: ContactsCreateHeaders, options?: RequestInit): Promise<contactsCreateResponse> => {
@@ -3243,7 +3243,7 @@ export const getContactsGetUrl = (contactId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Contact by its id. The answer's `ETag` is its Revision
  */
 export const contactsGet = async (contactId: string, options?: RequestInit): Promise<contactsGetResponse> => {
 
@@ -3308,8 +3308,7 @@ export const getContactsUpdateUrl = (contactId: string,) => {
 }
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
  */
 export const contactsUpdate = async (contactId: string,
     updateContactInput: UpdateContactInput,
@@ -5748,7 +5747,7 @@ export const getIntegrationsListUrl = (params?: IntegrationsListParams,) => {
 }
 
 /**
- * List integrations, a page at a time
+ * List Integrations, a page at a time
  */
 export const integrationsList = async (params?: IntegrationsListParams, options?: RequestInit): Promise<integrationsListResponse> => {
 
@@ -5803,7 +5802,7 @@ export const getIntegrationsCreateUrl = () => {
 }
 
 /**
- * Create an integration
+ * Create an Integration
  */
 export const integrationsCreate = async (createIntegrationInput: CreateIntegrationInput,
     headers?: IntegrationsCreateHeaders, options?: RequestInit): Promise<integrationsCreateResponse> => {
@@ -6443,7 +6442,7 @@ export const getRulesListUrl = (params?: RulesListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Rules, a page at a time
  */
 export const rulesList = async (params?: RulesListParams, options?: RequestInit): Promise<rulesListResponse> => {
 
@@ -6498,7 +6497,7 @@ export const getRulesCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Rule
  */
 export const rulesCreate = async (createRuleInput: CreateRuleInput,
     headers?: RulesCreateHeaders, options?: RequestInit): Promise<rulesCreateResponse> => {
@@ -6554,7 +6553,7 @@ export const getRulesGetUrl = (ruleId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Rule by its id. The answer's `ETag` is its Revision
  */
 export const rulesGet = async (ruleId: string, options?: RequestInit): Promise<rulesGetResponse> => {
 
@@ -6619,8 +6618,7 @@ export const getRulesUpdateUrl = (ruleId: string,) => {
 }
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a Rule by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
  */
 export const rulesUpdate = async (ruleId: string,
     updateRuleInput: UpdateRuleInput,
@@ -6677,7 +6675,7 @@ export const getRulesDeleteUrl = (ruleId: string,) => {
 }
 
 /**
- * Delete a resource
+ * Delete a Rule
  */
 export const rulesDelete = async (ruleId: string, options?: RequestInit): Promise<rulesDeleteResponse> => {
 
@@ -7102,7 +7100,7 @@ export const getSegmentsListUrl = (params?: SegmentsListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Segments, a page at a time
  */
 export const segmentsList = async (params?: SegmentsListParams, options?: RequestInit): Promise<segmentsListResponse> => {
 
@@ -7157,7 +7155,7 @@ export const getSegmentsCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Segment
  */
 export const segmentsCreate = async (createSegmentInput: CreateSegmentInput,
     headers?: SegmentsCreateHeaders, options?: RequestInit): Promise<segmentsCreateResponse> => {
@@ -7268,7 +7266,7 @@ export const getSegmentsGetUrl = (segmentId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Segment by its id. The answer's `ETag` is its Revision
  */
 export const segmentsGet = async (segmentId: string, options?: RequestInit): Promise<segmentsGetResponse> => {
 
@@ -7333,8 +7331,7 @@ export const getSegmentsUpdateUrl = (segmentId: string,) => {
 }
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a Segment by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
  */
 export const segmentsUpdate = async (segmentId: string,
     updateSegmentInput: UpdateSegmentInput,
@@ -7391,7 +7388,7 @@ export const getSegmentsArchiveUrl = (segmentId: string,) => {
 }
 
 /**
- * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+ * Archive a Segment: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
  */
 export const segmentsArchive = async (segmentId: string,
     headers?: SegmentsArchiveHeaders, options?: RequestInit): Promise<segmentsArchiveResponse> => {
@@ -7447,7 +7444,7 @@ export const getSegmentsUnarchiveUrl = (segmentId: string,) => {
 }
 
 /**
- * Restore an archived resource
+ * Restore a Segment that was archived
  */
 export const segmentsUnarchive = async (segmentId: string,
     headers?: SegmentsUnarchiveHeaders, options?: RequestInit): Promise<segmentsUnarchiveResponse> => {
@@ -7686,7 +7683,7 @@ export const getSendingDomainsListUrl = (params?: SendingDomainsListParams,) => 
 }
 
 /**
- * List resources, a page at a time
+ * List Sending domains, a page at a time
  */
 export const sendingDomainsList = async (params?: SendingDomainsListParams, options?: RequestInit): Promise<sendingDomainsListResponse> => {
 
@@ -7741,7 +7738,7 @@ export const getSendingDomainsCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Sending domain. The answer holds the DNS records to publish
  */
 export const sendingDomainsCreate = async (createSendingDomainInput: CreateSendingDomainInput,
     headers?: SendingDomainsCreateHeaders, options?: RequestInit): Promise<sendingDomainsCreateResponse> => {
@@ -7859,7 +7856,7 @@ export const getSendingDomainsGetUrl = (sendingDomainId: EntityId,) => {
 }
 
 /**
- * Get a resource by ID
+ * Read a Sending domain by its id
  */
 export const sendingDomainsGet = async (sendingDomainId: EntityId, options?: RequestInit): Promise<sendingDomainsGetResponse> => {
 
@@ -10090,7 +10087,7 @@ export const getTemplatesListUrl = (params?: TemplatesListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Templates, a page at a time
  */
 export const templatesList = async (params?: TemplatesListParams, options?: RequestInit): Promise<templatesListResponse> => {
 
@@ -10145,7 +10142,7 @@ export const getTemplatesCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Template
  */
 export const templatesCreate = async (createTemplateInput: CreateTemplateInput,
     headers?: TemplatesCreateHeaders, options?: RequestInit): Promise<templatesCreateResponse> => {
@@ -10201,7 +10198,7 @@ export const getTemplatesGetUrl = (templateId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Template by its id. The answer's `ETag` is its Revision
  */
 export const templatesGet = async (templateId: string, options?: RequestInit): Promise<templatesGetResponse> => {
 
@@ -10266,8 +10263,7 @@ export const getTemplatesUpdateUrl = (templateId: string,) => {
 }
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a Template by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
  */
 export const templatesUpdate = async (templateId: string,
     updateTemplateInput: UpdateTemplateInput,
@@ -10324,7 +10320,7 @@ export const getTemplatesDeleteUrl = (templateId: string,) => {
 }
 
 /**
- * Delete a resource
+ * Delete a Template
  */
 export const templatesDelete = async (templateId: string, options?: RequestInit): Promise<templatesDeleteResponse> => {
 
@@ -10614,7 +10610,7 @@ export const getTopicsListUrl = (params?: TopicsListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Topics, a page at a time
  */
 export const topicsList = async (params?: TopicsListParams, options?: RequestInit): Promise<topicsListResponse> => {
 
@@ -10669,7 +10665,7 @@ export const getTopicsCreateUrl = () => {
 }
 
 /**
- * Create a resource
+ * Create a Topic
  */
 export const topicsCreate = async (createTopicInput: CreateTopicInput,
     headers?: TopicsCreateHeaders, options?: RequestInit): Promise<topicsCreateResponse> => {
@@ -10725,7 +10721,7 @@ export const getTopicsGetUrl = (topicId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Topic by its id. The answer's `ETag` is its Revision
  */
 export const topicsGet = async (topicId: string, options?: RequestInit): Promise<topicsGetResponse> => {
 
@@ -10790,8 +10786,7 @@ export const getTopicsUpdateUrl = (topicId: string,) => {
 }
 
 /**
- * Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value
- * and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+ * Update a Topic by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
  */
 export const topicsUpdate = async (topicId: string,
     updateTopicInput: UpdateTopicInput,
@@ -10848,7 +10843,7 @@ export const getTopicsArchiveUrl = (topicId: string,) => {
 }
 
 /**
- * Archive a resource: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
+ * Archive a Topic: it leaves the list and new work, keeps its history, and can be restored. Refused with 409 while live work uses it.
  */
 export const topicsArchive = async (topicId: string,
     headers?: TopicsArchiveHeaders, options?: RequestInit): Promise<topicsArchiveResponse> => {
@@ -10904,7 +10899,7 @@ export const getTopicsUnarchiveUrl = (topicId: string,) => {
 }
 
 /**
- * Restore an archived resource
+ * Restore a Topic that was archived
  */
 export const topicsUnarchive = async (topicId: string,
     headers?: TopicsUnarchiveHeaders, options?: RequestInit): Promise<topicsUnarchiveResponse> => {
@@ -11608,7 +11603,7 @@ export const getWebhooksListUrl = (params?: WebhooksListParams,) => {
 }
 
 /**
- * List resources, a page at a time
+ * List Webhook endpoints, a page at a time
  */
 export const webhooksList = async (params?: WebhooksListParams, options?: RequestInit): Promise<webhooksListResponse> => {
 
@@ -11719,7 +11714,7 @@ export const getWebhooksGetUrl = (webhookId: string,) => {
 }
 
 /**
- * Get a resource by ID. The answer's `ETag` is its Revision
+ * Read a Webhook endpoint by its id. The answer's `ETag` is its Revision
  */
 export const webhooksGet = async (webhookId: string, options?: RequestInit): Promise<webhooksGetResponse> => {
 
@@ -11841,7 +11836,7 @@ export const getWebhooksDeleteUrl = (webhookId: string,) => {
 }
 
 /**
- * Delete a resource
+ * Delete a Webhook endpoint
  */
 export const webhooksDelete = async (webhookId: string, options?: RequestInit): Promise<webhooksDeleteResponse> => {
 

@@ -35,6 +35,8 @@ model TopicPage is NumberedPage<TopicResource>;
 interface Topics
   extends ExternalCrudArchivableConditional<
       TopicResource,
+      "a Topic",
+      "Topics",
       CreateTopicInput,
       UpdateTopicInput,
       ApiTokenScope.topicsRead,

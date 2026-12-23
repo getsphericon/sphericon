@@ -73,7 +73,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/webhooks/{webhookId}", rawUrl);
     }
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
      */
@@ -81,7 +81,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         delete(null);
     }
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -94,7 +94,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -104,7 +104,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -153,7 +153,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -161,7 +161,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return toDeleteRequestInformation(null);
     }
     /**
-     * Delete a resource
+     * Delete a Webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */
@@ -173,7 +173,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -181,7 +181,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get a resource by ID. The answer&apos;s `ETag` is its Revision
+     * Read a Webhook endpoint by its id. The answer&apos;s `ETag` is its Revision
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

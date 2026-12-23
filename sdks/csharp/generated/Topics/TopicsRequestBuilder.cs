@@ -47,7 +47,7 @@ namespace Sphericon.Generated.Topics
         {
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Topics, a page at a time
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TopicPage"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -72,7 +72,7 @@ namespace Sphericon.Generated.Topics
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TopicPage>(requestInfo, global::Sphericon.Generated.Models.TopicPage.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Topic
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.TopicResource"/></returns>
         /// <param name="body">Request body for creating a topic</param>
@@ -99,7 +99,7 @@ namespace Sphericon.Generated.Topics
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.TopicResource>(requestInfo, global::Sphericon.Generated.Models.TopicResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Topics, a page at a time
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -118,7 +118,7 @@ namespace Sphericon.Generated.Topics
             return requestInfo;
         }
         /// <summary>
-        /// Create a resource
+        /// Create a Topic
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for creating a topic</param>
@@ -149,7 +149,7 @@ namespace Sphericon.Generated.Topics
             return new global::Sphericon.Generated.Topics.TopicsRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// List resources, a page at a time
+        /// List Topics, a page at a time
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class TopicsRequestBuilderGetQueryParameters 

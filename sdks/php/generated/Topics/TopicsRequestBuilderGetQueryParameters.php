@@ -3,7 +3,7 @@
 namespace Sphericon\Generated\Topics;
 
 /**
- * List resources, a page at a time
+ * List Topics, a page at a time
 */
 class TopicsRequestBuilderGetQueryParameters 
 {

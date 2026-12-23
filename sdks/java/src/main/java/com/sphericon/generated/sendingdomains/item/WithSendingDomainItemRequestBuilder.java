@@ -67,7 +67,7 @@ public class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder {
         this.requestAdapter.sendPrimitive(requestInfo, errorMapping, Void.class);
     }
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @return a {@link SendingDomainResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -77,7 +77,7 @@ public class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder {
         return get(null);
     }
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link SendingDomainResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -140,7 +140,7 @@ public class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -148,7 +148,7 @@ public class WithSendingDomainItemRequestBuilder extends BaseRequestBuilder {
         return toGetRequestInformation(null);
     }
     /**
-     * Get a resource by ID
+     * Read a Sending domain by its id
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

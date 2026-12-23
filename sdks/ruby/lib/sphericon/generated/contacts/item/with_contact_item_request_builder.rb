@@ -58,7 +58,7 @@ module Sphericon
             @request_adapter.send_no_response_content_async(request_info, error_mapping)
           end
 
-          # Get a resource by ID. The answer's `ETag` is its Revision
+          # Read a Contact by its id. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of contact_resource
           def get(request_configuration = nil)
@@ -69,7 +69,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ContactResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
           # @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of contact_resource
@@ -101,7 +101,7 @@ module Sphericon
             request_info
           end
 
-          # Get a resource by ID. The answer's `ETag` is its Revision
+          # Read a Contact by its id. The answer's `ETag` is its Revision
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)
@@ -117,7 +117,7 @@ module Sphericon
             request_info
           end
 
-          # Update a resource by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its valueand `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
+          # Update a Contact by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision
           # @param body Request body for updating a contact, a JSON Merge Patch (ADR 0222): a field it leaves out keepsits value and `null` clears it. The Contact's Revision is the request's `If-Match`, not a field.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

@@ -26,7 +26,7 @@ model SendingDomainPage is NumberedPage<SendingDomainResource>;
 // renamed by its own change, so `@key` cannot name `sendingDomainId` for /api alone.
 @tag("Sending domains")
 interface SendingDomains {
-  /** List resources, a page at a time */
+  /** List Sending domains, a page at a time */
   @list
   @listsResource(SendingDomainResource)
   @get
@@ -37,7 +37,7 @@ interface SendingDomains {
     ...NumberedQuery,
   ): RateLimited<SendingDomainPage> | ApiProblem;
 
-  /** Create a resource */
+  /** Create a Sending domain. The answer holds the DNS records to publish */
   @createsResource(SendingDomainResource)
   @post
   @autoRoute
@@ -49,7 +49,7 @@ interface SendingDomains {
     @body body: CreateSendingDomainInput,
   ): Created<SendingDomainResource> | ApiProblem;
 
-  /** Get a resource by ID */
+  /** Read a Sending domain by its id */
   @readsResource(SendingDomainResource)
   @get
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.

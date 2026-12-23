@@ -49,7 +49,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> Optional[WebhookPage]:
         """
-        List resources, a page at a time
+        List Webhook endpoints, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookPage]
         """
@@ -94,7 +94,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[WebhooksRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List resources, a page at a time
+        List Webhook endpoints, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -131,7 +131,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     @dataclass
     class WebhooksRequestBuilderGetQueryParameters():
         """
-        List resources, a page at a time
+        List Webhook endpoints, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """

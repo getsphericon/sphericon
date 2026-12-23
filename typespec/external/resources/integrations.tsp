@@ -117,6 +117,8 @@ model IntegrationKeyRotationCreated {
 interface Integrations
   extends ExternalCrudConditional<
       IntegrationResource,
+      "an Integration",
+      "Integrations",
       CreateIntegrationInput,
       UpdateIntegrationInput,
       ApiTokenScope.integrationsRead,
@@ -126,8 +128,6 @@ interface Integrations
       IntegrationPage
     > {}
 
-@@doc(Integrations.list, "List integrations, a page at a time");
-@@doc(Integrations.create, "Create an integration");
 @@doc(Integrations.get, "Get an integration by ID, deleted or not");
 @@doc(
   Integrations.update,

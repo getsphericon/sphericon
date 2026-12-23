@@ -32,7 +32,7 @@ class UnarchiveRequestBuilder(BaseRequestBuilder):
     
     async def post(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[SegmentResource]:
         """
-        Restore an archived resource
+        Restore a Segment that was archived
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[SegmentResource]
         """
@@ -53,7 +53,7 @@ class UnarchiveRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Restore an archived resource
+        Restore a Segment that was archived
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

@@ -67,6 +67,8 @@ model AutomationPage is NumberedPage<AutomationResource>;
 interface Automations
   extends ExternalCrudArchivableConditional<
       AutomationResource,
+      "an Automation",
+      "Automations",
       CreateAutomationInput,
       UpdateAutomationInput,
       ApiTokenScope.automationsRead,

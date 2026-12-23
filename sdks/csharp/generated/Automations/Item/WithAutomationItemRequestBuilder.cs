@@ -94,7 +94,7 @@ namespace Sphericon.Generated.Automations.Item
         {
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read an Automation by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.AutomationResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -150,7 +150,7 @@ namespace Sphericon.Generated.Automations.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.AutomationResource>(requestInfo, global::Sphericon.Generated.Models.AutomationResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get a resource by ID. The answer&apos;s `ETag` is its Revision
+        /// Read an Automation by its id. The answer&apos;s `ETag` is its Revision
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

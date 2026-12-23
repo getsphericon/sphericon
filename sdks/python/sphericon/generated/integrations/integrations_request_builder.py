@@ -49,7 +49,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[IntegrationsRequestBuilderGetQueryParameters]] = None) -> Optional[IntegrationPage]:
         """
-        List integrations, a page at a time
+        List Integrations, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[IntegrationPage]
         """
@@ -70,7 +70,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[IntegrationResource]:
         """
-        Create an integration
+        Create an Integration
         param body: Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[IntegrationResource]
@@ -94,7 +94,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[IntegrationsRequestBuilderGetQueryParameters]] = None) -> RequestInformation:
         """
-        List integrations, a page at a time
+        List Integrations, a page at a time
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
@@ -105,7 +105,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateIntegrationInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create an integration
+        Create an Integration
         param body: Create a Sending integration. Authorize the Provider in a Connection first when the senderconfiguration takes a `connectionId`. The configuration kind determines the Channel and Provider.A Built-in provider's sender, such as the Test inbox, is a `generic` config with no `connectionId`.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
@@ -131,7 +131,7 @@ class IntegrationsRequestBuilder(BaseRequestBuilder):
     @dataclass
     class IntegrationsRequestBuilderGetQueryParameters():
         """
-        List integrations, a page at a time
+        List Integrations, a page at a time
         """
         def get_query_parameter(self,original_name: str) -> str:
             """
