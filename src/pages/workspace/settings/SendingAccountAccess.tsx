@@ -1,7 +1,6 @@
 import { Button, DataList, Group, Loader, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../../components/headerControl.ts'
 import { ConnectionForm } from '../../../components/sending-setup/ConnectionForm.tsx'
 import { usesConnectionSettings } from '../../../components/sending-setup/providerSetup.ts'
 import { ConnectionCheckFindings } from './ConnectionCheckReport.tsx'
@@ -34,7 +33,7 @@ export function SendingAccountAccess({
       title={t(($) => $.settings.sendingProviders.account.accessHeading)}
       actions={
         canManage && (
-          <Button {...headerControl} loading={checking} onClick={access.recheck}>
+          <Button variant="default" loading={checking} onClick={access.recheck}>
             {t(($) => $.settings.sendingProviders.account.checkAgain)}
           </Button>
         )

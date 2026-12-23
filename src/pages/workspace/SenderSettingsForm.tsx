@@ -142,7 +142,7 @@ export function SenderSettingsForm({
             <CopyTextButton value={sender.hookUrl} size="compact-sm" />
             <Button
               size="compact-sm"
-              variant="light"
+              variant="default"
               disabled={changed || mutation.isPending}
               loading={rotate.isPending}
               onClick={rotateHook}

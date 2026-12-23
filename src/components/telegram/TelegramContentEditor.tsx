@@ -172,7 +172,7 @@ export const TelegramContentEditor = withFieldGroup({
                         {t(($) => $.telegramEditor.buttonsLabel)}
                       </Text>
                       <Button
-                        variant="light"
+                        variant="default"
                         size="compact-sm"
                         leftSection={<IconPlus size={14} />}
                         disabled={buttons.state.value.length >= TELEGRAM_MAX_BUTTONS}

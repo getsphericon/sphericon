@@ -93,7 +93,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
                       permission: label(permission),
                     })}
                     variant="subtle"
-                    size="xs"
+                    size="compact-sm"
                     disabled={revoke.isPending}
                     onClick={() => revokePermission(permission)}
                   >
@@ -208,7 +208,7 @@ function MemberTable() {
               <Button
                 aria-label={t(($) => $.console.members.permissionsFor, { email: item.email })}
                 variant="subtle"
-                size="xs"
+                size="compact-sm"
                 onClick={() => setSelected(item.id)}
               >
                 {t(($) => $.console.members.permissions)}

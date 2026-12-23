@@ -112,12 +112,12 @@ export function SendCapCard<
       {!readOnly && (
         <>
           <Group mt="md">
-            <Button variant="light" onClick={open}>
+            <Button variant="default" onClick={open}>
               {perDay === undefined || perDay === null ? copy.set : copy.change}
             </Button>
             {perDay === null ? null : (
               <Button
-                variant="subtle"
+                variant="default"
                 loading={clearing.isPending}
                 onClick={() =>
                   ask({

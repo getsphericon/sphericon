@@ -4,7 +4,6 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -120,7 +119,7 @@ function ConfirmationRequestButton({ workspaceId, contactId }: Props) {
 
   return (
     <Button
-      {...headerControl}
+      variant="default"
       leftSection={<IconSend size={14} aria-hidden />}
       loading={confirmationRequest.isPending}
       onClick={() =>

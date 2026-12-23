@@ -214,7 +214,8 @@ test('creates an endpoint from the form', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('link', { name: 'Add endpoint' }).click()
+  // The header's link: once an empty list has loaded, its empty state has the same one.
+  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('  https://example.com/new  ')
   await expectAccessible()
@@ -235,7 +236,7 @@ test('subscribes to complaints before any events have occurred', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('link', { name: 'Add endpoint' }).click()
+  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/complaints')
   await dialog.getByLabelText('Events', { exact: true }).fill('email.complained')
@@ -416,7 +417,7 @@ test('reports a create failure', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('link', { name: 'Add endpoint' }).click()
+  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Endpoint URL/).fill('http://x.test')
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()

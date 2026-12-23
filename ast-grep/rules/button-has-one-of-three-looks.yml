@@ -1,0 +1,29 @@
+id: button-has-one-of-three-looks
+language: Tsx
+severity: error
+message: 'rule 17: a button with a look of its own; fix: filled (no `variant`) for the main action, `variant="default"` for any other, `variant="subtle"` for a step aside, in the default size or `compact-sm`, with no color'
+note: >-
+  The look of a button says its rank on the page (docs/standards/ui.md, "Page header"). A second look
+  for the same rank, a third small size or a color says something the reader cannot decode.
+rule:
+  kind: jsx_attribute
+  any:
+    - all:
+        - has: { kind: property_identifier, regex: ^variant$ }
+        - has: { kind: string, regex: ^"(light|outline|white|transparent|gradient)"$ }
+    - all:
+        - has: { kind: property_identifier, regex: ^size$ }
+        - has:
+            { kind: string, regex: ^"(xs|md|lg|xl|compact-xs|compact-md|compact-lg|compact-xl)"$ }
+    - all:
+        - has: { kind: property_identifier, regex: ^color$ }
+        - has: { kind: string, regex: ^"(red|orange|yellow|green|teal|blue)"$ }
+  inside:
+    any:
+      - kind: jsx_opening_element
+      - kind: jsx_self_closing_element
+    has:
+      field: name
+      regex: ^(Button|ButtonLink|ContinueSetupLink|CopyTextButton)$
+files:
+  - src/**/*.tsx

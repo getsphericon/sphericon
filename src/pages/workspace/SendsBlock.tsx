@@ -13,7 +13,6 @@ import {
 } from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -163,7 +162,7 @@ export function SendsBlock({
         <Menu position="bottom-end">
           <Menu.Target>
             <Button
-              {...headerControl}
+              variant="default"
               leftSection={<IconPlus size={14} aria-hidden />}
               rightSection={<IconChevronDown size={14} aria-hidden />}
             >

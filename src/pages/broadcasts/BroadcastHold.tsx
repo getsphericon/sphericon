@@ -56,9 +56,7 @@ function ReviewHoldAlert({
           <Text size="sm">{t(($) => $.broadcasts.contentHold.since, { date: since })}</Text>
         )}
         <Group gap="xs">
-          <Button size="xs" onClick={onContinue}>
-            {t(($) => $.broadcasts.bounceHold.continue)}
-          </Button>
+          <Button onClick={onContinue}>{t(($) => $.broadcasts.bounceHold.continue)}</Button>
         </Group>
       </Stack>
     </Alert>

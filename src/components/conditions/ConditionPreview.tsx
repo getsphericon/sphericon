@@ -30,7 +30,7 @@ export function ConditionPreview({
   return (
     <Group>
       <Button
-        variant="light"
+        variant="default"
         size="compact-sm"
         loading={preview.isPending}
         disabled={condition === undefined}

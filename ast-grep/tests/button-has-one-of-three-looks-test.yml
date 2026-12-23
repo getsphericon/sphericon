@@ -1,0 +1,19 @@
+id: button-has-one-of-three-looks
+valid:
+  - |
+    <Button onClick={publish}>{label}</Button>
+  - |
+    <Button variant="default" size="compact-sm">{label}</Button>
+  - |
+    <ButtonLink variant="subtle" to={to}>{label}</ButtonLink>
+  - |
+    <Badge variant="light" color="gray" size="xs">{label}</Badge>
+invalid:
+  - |
+    <Button variant="light">{label}</Button>
+  - |
+    <ButtonLink variant="outline" to={to}>{label}</ButtonLink>
+  - |
+    <Button variant="default" size="xs">{label}</Button>
+  - |
+    <CopyTextButton value={value} color="red" />

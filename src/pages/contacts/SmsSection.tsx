@@ -4,7 +4,6 @@ import { IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -69,7 +68,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
       <PageHeader order={5} title={t(($) => $.contacts.smsTitle)}>
         <Button.Group>
           <Button
-            {...headerControl}
+            variant="default"
             leftSection={<IconCircleCheck size={14} aria-hidden />}
             onClick={openConsent}
           >

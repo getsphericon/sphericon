@@ -71,7 +71,7 @@ export function EditorSenderSetup({
           <ContinueSetupLink
             {...newTab}
             size="compact-sm"
-            variant="light"
+            variant="default"
             workspaceId={workspaceId}
             sender={sender}
           >

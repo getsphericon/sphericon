@@ -280,7 +280,7 @@ export function DeleteUserSection() {
           : t(($) => $.profile.deleteUserLinkDescription)}
       </Text>
       <Group justify="flex-end">
-        <Button variant="light" onClick={open}>
+        <Button variant="default" onClick={open}>
           {t(($) => $.profile.deleteUserButton)}
         </Button>
       </Group>

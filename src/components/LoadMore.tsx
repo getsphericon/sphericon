@@ -24,7 +24,7 @@ export function LoadMore({ query, label, errorTitle }: LoadMoreProps) {
     <Stack gap="xs">
       {query.isFetchNextPageError ? <ApiErrorAlert error={query.error} title={errorTitle} /> : null}
       <Button
-        variant="light"
+        variant="default"
         loading={query.isFetchingNextPage}
         onClick={() => {
           void query.fetchNextPage()

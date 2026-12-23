@@ -82,7 +82,7 @@ function EngagementTrackingDefault({ workspace }: { workspace: SiteWorkspaceReso
       </Text>
       {can(workspace, 'workspace:update') ? (
         <Group>
-          <Button variant="light" loading={mutation.isPending} onClick={change}>
+          <Button variant="default" loading={mutation.isPending} onClick={change}>
             {tracks
               ? t(($) => $.settings.engagementTrackingDefault.changeToDontTrack)
               : t(($) => $.settings.engagementTrackingDefault.changeToTrack)}

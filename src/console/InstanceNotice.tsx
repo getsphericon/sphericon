@@ -56,7 +56,7 @@ export function InstanceNotice() {
           <TelemetryReportActions schemaUrl={data.telemetrySchemaUrl} />
         </Stack>
         <Group gap="xs">
-          <ButtonLink to={consoleInstanceRoute.to} variant="light">
+          <ButtonLink to={consoleInstanceRoute.to} variant="default">
             {t(($) => $.console.instance.notice.settings)}
           </ButtonLink>
           {can(StaffPermission.instance_settingswrite) && (

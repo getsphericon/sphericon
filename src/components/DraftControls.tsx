@@ -10,7 +10,6 @@ import {
   publicationLabel,
   publicationUnavailable,
 } from '../utils/publicationDecision.ts'
-import { headerControl } from './headerControl.ts'
 import { StatusIndicator } from './StatusIndicator.tsx'
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
@@ -80,7 +79,7 @@ export function DraftActions({
         <Button.Group>
           {pending && (
             <Button
-              {...headerControl}
+              variant="default"
               leftSection={<IconArrowBackUp size={14} aria-hidden />}
               loading={reverting}
               disabled={disabled}

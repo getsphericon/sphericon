@@ -104,7 +104,7 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
         </Button>
       )}
       {allowed.delete && can(StaffPermission.jobsdelete) && (
-        <Button variant="subtle" loading={remove.isPending} onClick={removeJob}>
+        <Button variant="default" loading={remove.isPending} onClick={removeJob}>
           {t(($) => $.console.jobs.delete)}
         </Button>
       )}

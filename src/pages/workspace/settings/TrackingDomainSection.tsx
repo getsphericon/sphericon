@@ -186,6 +186,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const remove = (id: string) => removeMutation.mutate({ workspaceId, trackingDomainId: id })
   const verifyButton = (domain: TrackingDomainResource) => (
     <Button
+      variant="default"
       size="compact-sm"
       loading={verifyingId === domain.id}
       onClick={() => verifyMutation.mutate({ workspaceId, trackingDomainId: domain.id })}
@@ -245,7 +246,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
                   </Button>
                   <Button
                     size="compact-sm"
-                    variant="light"
+                    variant="default"
                     onClick={() => onRemoveCurrent(current)}
                   >
                     {t(($) => $.settings.trackingDomain.remove)}
@@ -288,7 +289,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
                   {verifyButton(replacement)}
                   <Button
                     size="compact-sm"
-                    variant="light"
+                    variant="default"
                     loading={removeMutation.isPending}
                     onClick={() => remove(replacement.id)}
                   >
@@ -323,7 +324,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
             <Group key={domain.id} justify="space-between">
               <Text>{domain.host}</Text>
               {canManage ? (
-                <Button size="compact-sm" variant="subtle" onClick={() => onForget(domain)}>
+                <Button size="compact-sm" variant="default" onClick={() => onForget(domain)}>
                   {t(($) => $.settings.trackingDomain.forget)}
                 </Button>
               ) : null}

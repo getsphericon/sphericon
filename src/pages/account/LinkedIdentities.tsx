@@ -77,7 +77,7 @@ function IdentityList({ linkError }: LinkedIdentitiesProps) {
     <SecurityRow key={identity.id} label={identity.displayName}>
       <Button
         variant="default"
-        size="xs"
+        size="compact-sm"
         loading={unlink.isPending && unlink.variables.identityId === identity.id}
         onClick={() =>
           confirm({
@@ -138,7 +138,7 @@ function ConnectRow({
   )
   return (
     <SecurityRow label={provider.displayName}>
-      <Button variant="default" size="xs" onClick={connect.open}>
+      <Button variant="default" size="compact-sm" onClick={connect.open}>
         {t(($) => $.signin.linked.connect)}
       </Button>
       {connect.modal}

@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
-import { headerControl } from '../../components/headerControl.ts'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { getSiteContactConsentsGetQueryOptions } from '../../generated/site-orval/site-consent/site-consent.ts'
 import { getSiteIntegrationsListQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
@@ -72,7 +71,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
         <Group gap="xs">
           {bots.length === 1 ? (
             <Button
-              {...headerControl}
+              variant="default"
               leftSection={copyIcon}
               loading={issue.isPending}
               onClick={() => copyLink(bots[0]?.id ?? '')}
@@ -85,7 +84,7 @@ export function TelegramSection({ workspaceId, contactId }: Props) {
             <Menu position="bottom-end">
               <Menu.Target>
                 <Button
-                  {...headerControl}
+                  variant="default"
                   leftSection={copyIcon}
                   rightSection={<IconChevronDown size={14} aria-hidden />}
                   loading={issue.isPending}

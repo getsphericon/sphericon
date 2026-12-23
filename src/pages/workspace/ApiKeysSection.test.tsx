@@ -73,7 +73,8 @@ test('creates a token and reveals the one-time secret', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).click()
+  // The header's link: once an empty list has loaded, its empty state has the same one.
+  await screen.getByRole('link', { name: 'Add API token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await expectAccessible()
@@ -101,7 +102,7 @@ test('a plain member who is forbidden to create a token sees why', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).click()
+  await screen.getByRole('link', { name: 'Add API token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()
@@ -123,7 +124,7 @@ test('a refused scope shows its message under the scopes', async () => {
 
   const { screen } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).click()
+  await screen.getByRole('link', { name: 'Add API token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()
@@ -218,7 +219,7 @@ test('keeps the secret out of the address and the history, and Back does not ret
   )
   const { screen, router } = await renderTokens()
 
-  await screen.getByRole('link', { name: 'Add API token' }).click()
+  await screen.getByRole('link', { name: 'Add API token' }).first().click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Token name/).fill('CI')
   await dialog.getByRole('button', { name: 'Create token' }).click()

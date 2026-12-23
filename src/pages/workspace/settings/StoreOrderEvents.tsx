@@ -145,7 +145,7 @@ export function StoreOrderEvents({
               return (
                 <Group gap="xs" justify="flex-end" wrap="nowrap">
                   <Button
-                    size="compact-xs"
+                    size="compact-sm"
                     variant="subtle"
                     loading={retry.isPending && retry.variables.orderEventId === event.id}
                     disabled={settling}
@@ -168,7 +168,7 @@ export function StoreOrderEvents({
             if (event.outcome === 'conflict' && !event.acknowledgedAt) {
               return (
                 <Button
-                  size="compact-xs"
+                  size="compact-sm"
                   variant="subtle"
                   loading={acknowledge.isPending && acknowledge.variables.orderEventId === event.id}
                   disabled={settling}

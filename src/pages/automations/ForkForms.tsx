@@ -99,7 +99,7 @@ function AddPathButton({ step, onAddPath }: { step: ListedFork; onAddPath: () =>
   return (
     <Group>
       <Button
-        variant="light"
+        variant="default"
         size="compact-sm"
         leftSection={<IconPlus size={14} />}
         disabled={!canAddPath(step)}

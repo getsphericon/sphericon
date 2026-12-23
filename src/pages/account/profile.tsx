@@ -312,7 +312,7 @@ function SessionsSection() {
         {t(($) => $.profile.signOutEverywhereDescription)}
       </Text>
       <Group justify="flex-end">
-        <Button color="yellow" variant="light" loading={signOut.isPending} onClick={confirm}>
+        <Button variant="default" loading={signOut.isPending} onClick={confirm}>
           {t(($) => $.profile.signOutEverywhereButton)}
         </Button>
       </Group>

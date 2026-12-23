@@ -89,7 +89,7 @@ function PersonalTokensTable({
           meta: { align: 'end' },
           cell: ({ row: { original: record } }) => (
             <Button
-              size="xs"
+              size="compact-sm"
               variant="subtle"
               onClick={() => onRevoke(record)}
               aria-label={t(($) => $.settings.personalTokens.revokeLabel, { name: record.name })}

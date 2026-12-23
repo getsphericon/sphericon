@@ -143,7 +143,7 @@ export function InboundForm({
       )}
       <Button
         size="compact-sm"
-        variant="light"
+        variant="default"
         loading={rotate.isPending}
         disabled={busy}
         onClick={onRotate}
@@ -188,7 +188,7 @@ export function InboundForm({
             </Text>
             <Button
               size="compact-sm"
-              variant="light"
+              variant="default"
               loading={retire.isPending}
               disabled={busy}
               onClick={() =>

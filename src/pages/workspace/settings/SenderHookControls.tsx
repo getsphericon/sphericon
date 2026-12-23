@@ -77,7 +77,7 @@ export function SenderHookControls({
       <Group>
         <Button
           size="compact-sm"
-          variant="light"
+          variant="default"
           disabled={change.isPending}
           loading={status.isFetching}
           onClick={() => {
@@ -93,7 +93,7 @@ export function SenderHookControls({
         {ownership === 'free' && sender.enabled && (
           <Button
             size="compact-sm"
-            variant="light"
+            variant="default"
             disabled={pending}
             onClick={() => change.mutate({ ...path, data: { action: 'register' } })}
           >
@@ -101,7 +101,7 @@ export function SenderHookControls({
           </Button>
         )}
         {ownership === 'owned' && (
-          <Button size="compact-sm" variant="light" disabled={pending} onClick={release}>
+          <Button size="compact-sm" variant="default" disabled={pending} onClick={release}>
             {t(($) => $.settings.integrations.hook.release)}
           </Button>
         )}

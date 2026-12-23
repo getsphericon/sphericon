@@ -4,7 +4,6 @@ import { IconChevronDown, IconPlus } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 
-import { headerControl } from './headerControl.ts'
 import { ButtonLink } from './RouterLink.tsx'
 
 // What a resource is: its type's icon and name.
@@ -92,7 +91,7 @@ const addIcon = <IconPlus size={14} aria-hidden />
 // Adds in one way: opens a modal.
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button {...headerControl} leftSection={addIcon} onClick={onClick}>
+    <Button variant="default" leftSection={addIcon} onClick={onClick}>
       {label}
     </Button>
   )
@@ -113,7 +112,7 @@ export function AddButtonLink({
   return (
     // Most Adds open a dialog over this page, which stays where it was scrolled; a link to a
     // create page passes `resetScroll`.
-    <ButtonLink resetScroll={false} {...link} {...headerControl} leftSection={addIcon}>
+    <ButtonLink resetScroll={false} {...link} variant="default" leftSection={addIcon}>
       {label}
     </ButtonLink>
   )
@@ -159,7 +158,7 @@ export function AddSplitButton({
   children?: ReactNode
 }): ReactElement {
   const main = (
-    <ButtonLink resetScroll={false} {...link} {...headerControl} leftSection={addIcon}>
+    <ButtonLink resetScroll={false} {...link} variant="default" leftSection={addIcon}>
       {label}
     </ButtonLink>
   )
@@ -171,7 +170,7 @@ export function AddSplitButton({
       {main}
       <Menu position="bottom-end">
         <Menu.Target>
-          <Button {...headerControl} px={8} aria-label={moreLabel}>
+          <Button variant="default" px={8} aria-label={moreLabel}>
             <IconChevronDown size={14} aria-hidden />
           </Button>
         </Menu.Target>

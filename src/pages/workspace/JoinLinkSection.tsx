@@ -160,7 +160,12 @@ export function JoinLinkSection({ workspaceId }: { workspaceId: string }) {
               </Button>
             </>
           ) : (
-            <Button loading={pending} disabled={!link.isSuccess} onClick={() => create(notifyMe)}>
+            <Button
+              variant="default"
+              loading={pending}
+              disabled={!link.isSuccess}
+              onClick={() => create(notifyMe)}
+            >
               {t(($) => $.joinLink.create)}
             </Button>
           )}

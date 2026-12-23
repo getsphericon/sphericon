@@ -76,7 +76,7 @@ export function IdentitySecretSection({
       <HighlightedCode code={sample.code} language={sample.language} />
       <Button
         mt="sm"
-        variant={secret ? 'default' : 'filled'}
+        variant="default"
         loading={regenerate.isPending}
         disabled={query.isPending}
         onClick={onGenerate}

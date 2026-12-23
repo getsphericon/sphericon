@@ -3,7 +3,6 @@ import { IconChevronDown, IconX } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { headerControl } from '../../components/headerControl.ts'
 import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
@@ -29,11 +28,7 @@ function FirstMessageMenu({ workspaceId }: { workspaceId: string }) {
   return (
     <Menu position="bottom-end">
       <Menu.Target>
-        <Button
-          {...headerControl}
-          variant="default"
-          rightSection={<IconChevronDown size={14} aria-hidden />}
-        >
+        <Button variant="default" rightSection={<IconChevronDown size={14} aria-hidden />}>
           {t(($) => $.setupChecklist.chooseMessage)}
         </Button>
       </Menu.Target>
@@ -98,12 +93,7 @@ function SenderLink({
     )
   }
   return (
-    <ContinueSetupLink
-      {...headerControl}
-      variant="default"
-      workspaceId={workspaceId}
-      sender={sender}
-    >
+    <ContinueSetupLink variant="default" workspaceId={workspaceId} sender={sender}>
       {t(($) => $.settings.sendingProviders.continueSetup)}
     </ContinueSetupLink>
   )
@@ -189,7 +179,7 @@ function ChecklistBlock({
               )}
             </Stack>
             {canManage && !ready && (
-              <ButtonLink {...headerControl} to={newProviderRoute.to} params={params}>
+              <ButtonLink variant="default" to={newProviderRoute.to} params={params}>
                 {checklist.senders.length > 0
                   ? t(($) => $.settings.sendingProviders.addSender)
                   : t(($) => $.setupChecklist.start)}
