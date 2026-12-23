@@ -1,4 +1,14 @@
-import { Badge, Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Group,
+  Menu,
+  Modal,
+  Stack,
+  Text,
+  createSafeContext,
+} from '@mantine/core'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -32,7 +42,6 @@ import {
   useStaffInvitationsCancel,
   useStaffInvitationsReissue,
 } from '../generated/staff-orval/staff-invitations/staff-invitations.ts'
-import { createDialogResult } from '../hooks/dialogResult.ts'
 import { useConfirmation } from '../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as newRoute } from '../routes/console/_authed/invitations.new.tsx'
@@ -303,7 +312,9 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
 }
 
 // The list shows the link of what its dialog of a new invitation, its child route, issues.
-const [ShowIssuedContext, useShowIssued] = createDialogResult<StaffInvitationIssued>()
+const [ShowIssuedContext, useShowIssued] = createSafeContext<
+  (result: StaffInvitationIssued) => void
+>('a dialog that hands on its result is mounted without its list')
 
 // NewStaffInvitationModal is the form of a new invitation over the list, at an address of its own
 // (ADR 0348).

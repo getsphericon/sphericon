@@ -47,23 +47,16 @@ const widgets = { examples: ExamplesWidget, [OPTIONS_WIDGET]: OptionsWidget }
 // (`useSchemaParts`) makes RJSF validate and show its errors; after the step's first submit each
 // change validates (ADR 0228); the server's refusals come in as `extraErrors`, which the field's
 // next change takes off.
-export function SchemaField({
-  schema,
-  parts,
-  names,
-  whole = true,
-  editing,
-  connection,
-}: SchemaFieldProps) {
+export function SchemaField(props: SchemaFieldProps) {
   const { t } = useTranslation()
   return (
     <ErrorBoundary
-      resetKeys={[schema]}
-      onError={() => parts.fail()}
+      resetKeys={[props.schema]}
+      onError={() => props.parts.fail()}
       fallback={<Alert color="red">{t(($) => $.settings.providerCatalog.setupFailed)}</Alert>}
     >
       {/* RJSF reads a schema once per object, so the part's is made once per manifest text. */}
-      <SchemaPart key={schema} {...{ schema, parts, names, whole, editing, connection }} />
+      <SchemaPart key={props.schema} {...props} />
     </ErrorBoundary>
   )
 }

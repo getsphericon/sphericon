@@ -8,7 +8,6 @@ import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
-import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
 import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
@@ -17,6 +16,7 @@ import {
   TABS,
 } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
+import { isOneOf } from '../utils/oneOf.ts'
 import { AuditLogCard } from './AuditLogCard.tsx'
 import { DeliverabilityCard } from './deliverability.tsx'
 import { formatDateTime, formatPercent } from './format.ts'
@@ -24,7 +24,7 @@ import { HoldsCard } from './HoldsCard.tsx'
 import { ExemptionAction, SuspensionActions } from './SuspensionActions.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 import { WorkspaceSendCapCard } from './WorkspaceSendCapCard.tsx'
-import { WorkspaceState } from './WorkspaceState.tsx'
+import { SuspensionStatus, WorkspaceState } from './WorkspaceState.tsx'
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -51,17 +51,7 @@ function SuspensionCard({
       <PageHeader
         order={2}
         title={t(($) => $.console.workspace.suspensionTitle)}
-        rightSection={
-          suspension ? (
-            <StatusIndicator type="error">
-              {t(($) => $.console.workspaces.suspended)}
-            </StatusIndicator>
-          ) : (
-            <StatusIndicator type="success">
-              {t(($) => $.console.workspaces.active)}
-            </StatusIndicator>
-          )
-        }
+        rightSection={<SuspensionStatus suspended={Boolean(suspension)} />}
       />
       {suspension ? (
         <Stack gap="xs">
@@ -91,7 +81,8 @@ function SuspensionCard({
 // warning it is in right now (computed live), and when the owners were last told.
 function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAbuse }) {
   const { t } = useTranslation()
-  const never = t(($) => $.console.workspace.abuse.never)
+  const when = (at: string | null | undefined) =>
+    at ? formatDateTime(at) : t(($) => $.console.workspace.abuse.never)
   const warning = abuse.warning
 
   return (
@@ -123,14 +114,12 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
               })
             : t(($) => $.console.workspace.abuse.noWarning)}
         </Field>
-        <Field label={t(($) => $.console.workspace.abuse.clearedAt)}>
-          {abuse.clearedAt ? formatDateTime(abuse.clearedAt) : never}
-        </Field>
+        <Field label={t(($) => $.console.workspace.abuse.clearedAt)}>{when(abuse.clearedAt)}</Field>
         <Field label={t(($) => $.console.workspace.abuse.warningNotifiedAt)}>
-          {abuse.warningNotifiedAt ? formatDateTime(abuse.warningNotifiedAt) : never}
+          {when(abuse.warningNotifiedAt)}
         </Field>
         <Field label={t(($) => $.console.workspace.abuse.freezeNotifiedAt)}>
-          {abuse.freezeNotifiedAt ? formatDateTime(abuse.freezeNotifiedAt) : never}
+          {when(abuse.freezeNotifiedAt)}
         </Field>
       </Stack>
       <ExemptionAction workspaceId={workspaceId} exempt={abuse.exempt} />
@@ -164,9 +153,8 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         value={tab}
         // A new tab leaves the audit log's page and filter out of the search.
         onChange={(next) => {
-          const picked = TABS.find((candidate) => candidate === next)
-          if (picked) {
-            void navigate({ to: '.', search: { tab: picked }, replace: true })
+          if (isOneOf(TABS, next)) {
+            void navigate({ to: '.', search: { tab: next }, replace: true })
           }
         }}
         keepMounted={false}
