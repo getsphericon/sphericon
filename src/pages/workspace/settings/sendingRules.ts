@@ -67,18 +67,17 @@ export interface DayRun {
 // opens alike Monday to Friday reads as one run, not five days.
 export function dayRuns(week: SendingWindowWeek): DayRun[] {
   const runs: DayRun[] = []
-  let previous: Weekday | undefined
+  // The run the day before belongs to; a closed day ends it.
+  let run: DayRun | undefined
   for (const day of WEEKDAYS) {
     const { open, opens, closes } = week[day]
-    const run = runs.at(-1)
     if (!open) {
-      previous = undefined
-    } else if (run && previous === run.last && run.opens === opens && run.closes === closes) {
+      run = undefined
+    } else if (run?.opens === opens && run.closes === closes) {
       run.last = day
-      previous = day
     } else {
-      runs.push({ first: day, last: day, opens, closes })
-      previous = day
+      run = { first: day, last: day, opens, closes }
+      runs.push(run)
     }
   }
   return runs

@@ -78,7 +78,7 @@ function NewSender({
     connection,
     workspaceId,
     canCheck: canManage,
-    bot: rows.find((sender) => sender.channel === 'telegram' && sender.enabled),
+    senders: rows,
   })
   const advertised = provider ? addableChannels(provider, rows) : []
   const channels = provider ? addableChannels(provider, rows, report) : []

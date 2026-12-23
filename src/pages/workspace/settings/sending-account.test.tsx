@@ -58,7 +58,6 @@ import {
   genericEmailConfig,
   page,
   siteProvider,
-  noProviderLimit,
   standing,
   testId,
   workspace as workspacePayload,
@@ -66,28 +65,14 @@ import {
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { refusedStanding, unreadableStanding } from '../../../test/sendingProviders.ts'
+import { connection, refusedStanding, unreadableStanding } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewSenderModal } from './new-sending-account-sender.tsx'
 import { SendingAccountPage } from './sending-account.tsx'
 import { SenderModal } from './sending-sender.tsx'
 
-const account: ConnectionResource = {
-  id: testId(10),
-  name: 'Marketing relay',
-  providerId: 'smtp',
-  settingsVersion: 1,
-  paused: false,
-  managed: false,
-  canChangeAuthorization: true,
-  canSetPause: true,
-  canDelete: true,
-
-  ...noProviderLimit(),
-  standing: standing(),
-  needsAttention: false,
-}
+const account = connection(10, 'smtp', { name: 'Marketing relay' })
 
 const catalog = getSiteConnectionsCatalogMockHandler([
   siteProvider({

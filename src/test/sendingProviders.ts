@@ -1,6 +1,5 @@
 import type {
   ConnectionDetails,
-  ConnectionResource,
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
@@ -75,7 +74,7 @@ export const refusedStanding = standing({
 export function connection(
   id: number,
   providerId: string,
-  extra: Partial<ConnectionResource> = {},
+  extra: Partial<ConnectionDetails> = {},
 ): ConnectionDetails {
   return {
     id: testId(id),

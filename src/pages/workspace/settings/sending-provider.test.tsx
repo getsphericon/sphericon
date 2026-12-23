@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -20,6 +20,7 @@ import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
+import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import {
@@ -210,10 +211,7 @@ test("a Built-in provider's page lists its senders and adds one", async () => {
   worker.use(
     http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
       getSiteIntegrationsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        created.push(await request.json())
-        return HttpResponse.json(inbox, { status: 201 })
-      },
+      recording(created, inbox, 201),
     ),
   )
   await screen.getByRole('button', { name: 'Add sender' }).click()

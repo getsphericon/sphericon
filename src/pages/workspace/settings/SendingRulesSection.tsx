@@ -9,12 +9,12 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
@@ -43,7 +43,6 @@ import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
 import { hasSendingWindow } from '../../../utils/sendingRules.ts'
-import { useChannelNames } from './sendingRuleNames.ts'
 import { CAP_CHANNELS, dayRuns, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
 import { Setting } from './Setting.tsx'
@@ -55,7 +54,7 @@ const PERIOD_MINUTES = boundsOf(zFrequencyCapPeriodMinutes)
 // Where a rule applies: the Channel, or the Channel in one country, named.
 function useRuleScope() {
   const { t } = useTranslation()
-  const channels = useChannelNames()
+  const channels = useChannelLabels()
   return (channel: FrequencyCapChannel, country: string | null) =>
     country === null
       ? channels[channel]
@@ -216,11 +215,8 @@ interface FormProps {
 
 function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
   const { t } = useTranslation()
-  const channels = useChannelNames()
+  const channels = useChannelLabels()
   const { form, pending } = useSendingRulesForm(workspaceId, onClose)
-  const capChannels = useSelector(form.store, (state) =>
-    state.values.frequencyCaps.map((cap) => cap.channel),
-  )
   const channelOptions = CAP_CHANNELS.map((channel) => ({
     value: channel,
     label: channels[channel],
@@ -246,19 +242,27 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
                     />
                   )}
                 </form.AppField>
-                <form.AppField name={`frequencyCaps[${i}].country`}>
-                  {(field) => (
-                    <field.SelectField
-                      label={t(($) => $.settings.sendingRules.countryLabel)}
-                      placeholder={t(($) => $.settings.sendingRules.everyCountry)}
-                      data={countryOptions}
-                      disabled={!hasSendingWindow(capChannels[i] ?? '')}
-                      searchable
-                      clearable
-                      w={180}
-                    />
+                <form.Subscribe
+                  selector={(state) =>
+                    hasSendingWindow(state.values.frequencyCaps[i]?.channel ?? '')
+                  }
+                >
+                  {(takesCountry) => (
+                    <form.AppField name={`frequencyCaps[${i}].country`}>
+                      {(field) => (
+                        <field.SelectField
+                          label={t(($) => $.settings.sendingRules.countryLabel)}
+                          placeholder={t(($) => $.settings.sendingRules.everyCountry)}
+                          data={countryOptions}
+                          disabled={!takesCountry}
+                          searchable
+                          clearable
+                          w={180}
+                        />
+                      )}
+                    </form.AppField>
                   )}
-                </form.AppField>
+                </form.Subscribe>
                 <form.AppField name={`frequencyCaps[${i}].maxMessages`}>
                   {(field) => (
                     <field.NumberField

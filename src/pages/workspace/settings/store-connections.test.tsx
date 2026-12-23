@@ -30,14 +30,13 @@ import {
   FORWARDED_DATA_SOURCE,
   SHOPIFY_DATA_SOURCE,
   SHOPIFY_SETUP_PROVIDER,
-  noProviderLimit,
-  standing,
   testId,
   workspace,
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
 import { routeMount } from '../../../test/routeMount.ts'
+import { connection } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearStoreOAuth, rememberStoreOAuth } from '../../../utils/storeOAuth.ts'
 import { PlatformSourcePage } from './platform-source.tsx'
@@ -67,6 +66,21 @@ const provider: SiteProviderCatalogEntry = {
   canAuthorizeAccount: true,
 }
 
+// The same Provider as a Data source whose account is saved from its fields, with no authorization.
+const directProvider: SiteProviderCatalogEntry = {
+  ...provider,
+  setup: 'accountSchema',
+  setupKind: 'accountSchema',
+  canAuthorizeAccount: false,
+  canCreateConnection: true,
+  accountSchema: '',
+  dataSource: {
+    receiveEvents: { mode: 'direct', settingsSchema: '' },
+    importStreams: [],
+    subscriptionTopics: [],
+  },
+}
+
 const PLATFORM = `/workspaces/101/settings/data-sources/platforms/${provider.providerId}`
 
 const NEW_CONNECTION = { route: newConnectionRoute, ui: <NewStoreConnectionModal /> }
@@ -82,12 +96,7 @@ async function renderStore(path = '') {
 }
 
 test('draws OAuth setup for a discovered Provider using its account schema', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
-    getSiteConnectionsCatalogMockHandler([provider]),
-    getSiteDataSourcesListMockHandler([]),
-    getSiteConnectionsListMockHandler([]),
-  )
+  serveStores()
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('heading', { name: 'Fixture Commerce' })).toBeVisible()
   await expect.element(screen.getByText('No connections')).toBeVisible()
@@ -117,21 +126,7 @@ test.each([
     getSiteConnectionsCatalogMockHandler([{ ...catalog, setup }]),
     getSiteDataSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([
-      {
-        id: testId(8),
-        providerId: provider.providerId,
-        settingsVersion: 1,
-        name: 'Saved store',
-        paused: false,
-        managed: false,
-        canChangeAuthorization: true,
-        canSetPause: true,
-        canDelete: true,
-
-        ...noProviderLimit(),
-        standing: standing(),
-        needsAttention: false,
-      },
+      connection(8, provider.providerId, { name: 'Saved store' }),
     ]),
   )
   const { screen } = await renderStore()
@@ -145,23 +140,10 @@ test.each([
 })
 
 test('opens only the chosen account and keeps the guide beneath both stores', async () => {
-  const first: ConnectionDetails = {
-    id: testId(8),
-    providerId: provider.providerId,
-    settingsVersion: 1,
+  const first = connection(8, provider.providerId, {
     name: 'North store',
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-
-    ...noProviderLimit(),
-    standing: standing(),
-    waitingOrderEvents: 0,
-    needsAttention: false,
     oauthMetadata: { account: 'north.example.com', hasAuthorization: true, grantedScopes: [] },
-  }
+  })
   const second: ConnectionDetails = {
     ...first,
     id: testId(9),
@@ -264,9 +246,7 @@ async function openDirectConnection(requiresAccount: boolean) {
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsCatalogMockHandler([
       {
-        ...provider,
-        setup: 'accountSchema',
-        setupKind: 'accountSchema',
+        ...directProvider,
         canAuthorizeAccount: requiresAccount,
         canCreateConnection: !requiresAccount,
         accountSchema: requiresAccount
@@ -279,11 +259,6 @@ async function openDirectConnection(requiresAccount: boolean) {
               },
             })
           : '',
-        dataSource: {
-          receiveEvents: { mode: 'direct', settingsSchema: '' },
-          importStreams: [],
-          subscriptionTopics: [],
-        },
       },
     ]),
     getSiteDataSourcesListMockHandler([]),
@@ -349,39 +324,11 @@ test('the draft of a refused or granted authorization is kept on the platform', 
 })
 
 test('a saved connection is selected on the platform page, which Back does not leave for the form', async () => {
-  const saved: ConnectionDetails = {
-    id: testId(8),
-    providerId: provider.providerId,
-    settingsVersion: 1,
-    name: 'Back office',
-    paused: false,
-    managed: false,
-    canChangeAuthorization: true,
-    canSetPause: true,
-    canDelete: true,
-    ...noProviderLimit(),
-    standing: standing(),
-    waitingOrderEvents: 0,
-    needsAttention: false,
-  }
+  const saved = connection(8, provider.providerId, { name: 'Back office' })
   let listed: ConnectionDetails[] = []
   serveStores()
   worker.use(
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...provider,
-        setup: 'accountSchema',
-        setupKind: 'accountSchema',
-        canAuthorizeAccount: false,
-        canCreateConnection: true,
-        accountSchema: '',
-        dataSource: {
-          receiveEvents: { mode: 'direct', settingsSchema: '' },
-          importStreams: [],
-          subscriptionTopics: [],
-        },
-      },
-    ]),
+    getSiteConnectionsCatalogMockHandler([directProvider]),
     getSiteConnectionsListMockHandler(() => listed),
     getSiteConnectionsGetMockHandler(saved),
     getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }),
@@ -409,16 +356,7 @@ test('a success that arrives after the person left does not pull them back', asy
   serveStores()
   const gate = requestGate()
   worker.use(
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...provider,
-        setup: 'accountSchema',
-        setupKind: 'accountSchema',
-        canAuthorizeAccount: false,
-        canCreateConnection: true,
-        accountSchema: '',
-      },
-    ]),
+    getSiteConnectionsCatalogMockHandler([directProvider]),
     http.post(getSiteConnectionsCreateUrl('101'), async () => {
       await gate.hold()
       return HttpResponse.json({ id: testId(8) }, { status: 201 })
