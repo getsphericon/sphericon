@@ -1538,7 +1538,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	for i := 0; i < len(source.Hosts); i++ {
 		siteapiSiteBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
-	siteapiSiteBroadcastReview.Recipients = optRecipients(source.Recipients)
+	siteapiSiteBroadcastReview.Recipients = optInt32(source.Recipients)
 	siteapiSiteBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	siteapiSiteBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
@@ -3879,7 +3879,7 @@ func (c *ConverterImpl) EventLogEntryToResource(source eventlog.Entry) site.Site
 	if pString2 != nil {
 		siteapiSiteEventResource.Action = *pString2
 	}
-	siteapiSiteEventResource.Channel = eventChannel(source.Event)
+	siteapiSiteEventResource.Channel = eventChannel(c, source.Event)
 	siteapiSiteEventResource.System = eventSystem(source.Event)
 	siteapiSiteEventResource.Properties = eventProperties(source.Event)
 	siteapiSiteEventResource.EmailSubject = site.NewNilStringFromPtr(source.EmailSubject)
@@ -5311,8 +5311,8 @@ func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparis
 	siteapiPathComparison.Control = c.automationsComparedPathToSiteapiComparedPath(source.Control)
 	siteapiPathComparison.Path = c.automationsComparedPathToSiteapiComparedPath(source.Path)
 	siteapiPathComparison.Difference = source.Difference
-	siteapiPathComparison.Lower = optFloat64(source.Lower)
-	siteapiPathComparison.Upper = optFloat64(source.Upper)
+	siteapiPathComparison.Lower = site.NewOptFloat64FromPtr(source.Lower)
+	siteapiPathComparison.Upper = site.NewOptFloat64FromPtr(source.Upper)
 	siteapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	siteapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return siteapiPathComparison
@@ -8235,7 +8235,7 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	siteapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
 	siteapiEnrollmentTimelineStep.Failure = site.NewOptStringFromPtr(source.Failure)
 	siteapiEnrollmentTimelineStep.HTTPFailure = optHTTPFailure(c, source.HTTPFailure)
-	siteapiEnrollmentTimelineStep.HTTPStatus = timelineHTTPStatus(source.HTTPStatus)
+	siteapiEnrollmentTimelineStep.HTTPStatus = site.NewOptInt32FromPtr(source.HTTPStatus)
 	siteapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
 	siteapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
 	siteapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
@@ -8827,7 +8827,7 @@ func (c *ConverterImpl) WebhookEndpointToResource(source webhookendpoints.Endpoi
 		siteapiSiteWebhookEndpointResource.URL = *pString
 	}
 	siteapiSiteWebhookEndpointResource.Secret = source.Secret
-	siteapiWebhookEventSelectionList, err := webhookSelections(source.WebhookEndpoint)
+	siteapiWebhookEventSelectionList, err := webhookSelections(c, source.WebhookEndpoint)
 	if err != nil {
 		return siteapiSiteWebhookEndpointResource, err
 	}

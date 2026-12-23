@@ -10,7 +10,7 @@ note: >-
   permission_required, 409 revision_changed), the
   handler returns it as its error, and the surface's NewError answers it through internal/api/problem.
   A handler that builds a surface's ProblemDetails (or its ProblemDetailsStatusCode) or a
-  problem.Error writes a second mapping of the decision, next to the handler rather than the
+  response.Error writes a second mapping of the decision, next to the handler rather than the
   module, which drifts from the other surfaces. No handler file is exempt: an expired link is the
   Gone kind (410), and a new file is covered at once.
 rule:
@@ -22,7 +22,7 @@ rule:
     - kind: composite_literal
       has:
         field: type
-        regex: ^problem\.Error$
+        regex: ^response\.Error$
 files:
   - internal/api/**/*.go
   - ee/api/**/*.go

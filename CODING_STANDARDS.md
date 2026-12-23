@@ -445,7 +445,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
 - **Rule 15, `no-hand-written-problem-in-handlers` (ast-grep).** A handler in `internal/api/**`
   or `ee/api/**` builds no `ProblemDetails` or `ProblemDetailsStatusCode` literal of any contract
   (`siteapi`, `externalapi`, `collectapi`, `staffapi`, `staffeeapi`, `serviceapi`) and no
-  `problem.Error`: every operation answers a refusal with the contract's one `Problem` (its
+  `response.Error`: every operation answers a refusal with the contract's one `Problem` (its
   `default` response), the handler returns the module's sentinel as its error, and the surface's
   `NewError` answers it through `internal/api/problem`, which the rule does not cover: it is where
   the problems are written. It has no handler file in its `ignores`: an expired link is

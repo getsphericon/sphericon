@@ -2589,7 +2589,7 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 	var webhookendpointsCreateInput webhookendpoints.CreateInput
 	if source != nil {
 		webhookendpointsCreateInput.URL = (*source).URL
-		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn((*source).EventTypes)
+		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn(c, (*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
 		// webhookendpointsCreateInput.AuthorizeSuppressions: ignore
 		// webhookendpointsCreateInput.Guard: ignore
@@ -2599,7 +2599,7 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 func (c *InputsImpl) WebhookTest(source *site.TestWebhookInput) webhookendpoints.TestSendInput {
 	var webhookendpointsTestSendInput webhookendpoints.TestSendInput
 	if source != nil {
-		webhookendpointsTestSendInput.EventType = WebhookEventType((*source).EventType)
+		webhookendpointsTestSendInput.EventType = WebhookEventType(c, (*source).EventType)
 		// webhookendpointsTestSendInput.AuthorizeSuppressions: ignore
 	}
 	return webhookendpointsTestSendInput
@@ -2609,7 +2609,7 @@ func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhooke
 	if source != nil {
 		webhookendpointsUpdateInput.Revision = noRevision((*source).Revision)
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
-		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch((*source).EventTypes)
+		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch(c, (*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
 		// webhookendpointsUpdateInput.AuthorizeSuppressions: ignore
 		// webhookendpointsUpdateInput.Guard: ignore

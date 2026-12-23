@@ -36,8 +36,7 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 // Write renders a classified failure in the Collect contract.
 func Write(ctx context.Context, w http.ResponseWriter, f response.Failure) {
 	p := render(f)
-	response.SetRetryAfter(w, f.RetryAfter)
-	response.Write(ctx, w, f.Status, &p)
+	response.Write(ctx, w, f, &p)
 }
 
 func render(f response.Failure) collectapi.ProblemDetails {

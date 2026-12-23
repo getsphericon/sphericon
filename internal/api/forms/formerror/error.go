@@ -9,7 +9,6 @@ import (
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror/mapping"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 )
@@ -30,8 +29,7 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 // Write renders a classified failure in the Forms contract.
 func Write(ctx context.Context, w http.ResponseWriter, f response.Failure) {
 	p := mapper.Problem(f)
-	response.SetRetryAfter(w, f.RetryAfter)
-	response.Write(ctx, w, f.Status, &p)
+	response.Write(ctx, w, f, &p)
 }
 
 // public is err as a visitor's browser may see it: a key that opens nothing reads as a page that
@@ -39,11 +37,11 @@ func Write(ctx context.Context, w http.ResponseWriter, f response.Failure) {
 func public(err error) error {
 	switch {
 	case errors.Is(err, auth.ErrUnauthorized):
-		return &problem.Error{Status: http.StatusNotFound, Detail: http.StatusText(http.StatusNotFound)}
+		return &response.Error{Status: http.StatusNotFound, Detail: http.StatusText(http.StatusNotFound)}
 	case errors.Is(err, onsiteforms.ErrProof), errors.Is(err, onsiteforms.ErrAnswers):
-		return &problem.Error{Status: http.StatusBadRequest, Detail: err.Error()}
+		return &response.Error{Status: http.StatusBadRequest, Detail: err.Error()}
 	case errors.Is(err, onsiteforms.ErrSubmissionClosed):
-		return &problem.Error{Status: http.StatusGone, Detail: "This form is no longer accepting submissions."}
+		return &response.Error{Status: http.StatusGone, Detail: "This form is no longer accepting submissions."}
 	}
 	return err
 }

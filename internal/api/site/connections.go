@@ -3,11 +3,11 @@ package site
 import (
 	"bytes"
 	"context"
-	"strings"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 )
 
 func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteConnectionsCatalogParams) ([]siteapi.SiteProviderCatalogEntry, error) {
@@ -24,14 +24,11 @@ func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteC
 		return nil, err
 	}
 	const cache = "private, max-age=86400, immutable"
-	etag := `"` + params.Hash + `"`
-	for token := range strings.SplitSeq(params.IfNoneMatch.Or(""), ",") {
-		value := strings.TrimSpace(token)
-		if value == "*" || strings.TrimPrefix(value, "W/") == etag {
-			return &siteapi.SiteConnectionsLogoNotModified{CacheControl: cache, ETag: etag}, nil
-		}
+	tag := `"` + params.Hash + `"`
+	if etag.Matches(params.IfNoneMatch.Or(""), tag) {
+		return &siteapi.SiteConnectionsLogoNotModified{CacheControl: cache, ETag: tag}, nil
 	}
-	return &siteapi.SiteConnectionsLogoOKHeaders{CacheControl: cache, ETag: etag, Response: siteapi.SiteConnectionsLogoOK{Data: bytes.NewReader(data)}}, nil
+	return &siteapi.SiteConnectionsLogoOKHeaders{CacheControl: cache, ETag: tag, Response: siteapi.SiteConnectionsLogoOK{Data: bytes.NewReader(data)}}, nil
 }
 
 func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnectionsListParams) ([]siteapi.ConnectionResource, error) {

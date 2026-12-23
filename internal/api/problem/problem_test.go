@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/api/staff/stafferror"
@@ -85,7 +84,7 @@ func TestFullCataloguesAnswerARefusalAlike(t *testing.T) {
 		"a gone refusal":                {errGone, answer{http.StatusGone, string(validation.CodeGone), "contact not found"}},
 		"an unlicensed refusal":         {errUnlicensed, answer{http.StatusPaymentRequired, string(validation.CodeLicenseRequired), "contact not found"}},
 		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, string(validation.CodeRateLimited), "rate limit exceeded, retry later"}},
-		"an answer of a handler":        {&problem.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, string(validation.CodeGone), "expired"}},
+		"an answer of a handler":        {&response.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, string(validation.CodeGone), "expired"}},
 		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "internal_error", ""}},
 		// ogen's own status for a body of a media type the operation does not take, not the 400 of a
 		// body that does not decode.
@@ -114,7 +113,7 @@ func TestEveryStatusHasACode(t *testing.T) {
 		http.StatusRequestEntityTooLarge, http.StatusUnsupportedMediaType, http.StatusPreconditionRequired,
 		http.StatusTooManyRequests, http.StatusInternalServerError, http.StatusBadGateway, http.StatusServiceUnavailable,
 	} {
-		assert.Contains(t, validation.Codes, problem.StatusCode(status), "status %d", status)
-		assert.Equal(t, string(problem.StatusCode(status)), string(response.Body(status, "x").Code), "status %d", status)
+		assert.Contains(t, validation.Codes, response.StatusCode(status), "status %d", status)
+		assert.Equal(t, string(response.StatusCode(status)), string(response.Body(status, "x").Code), "status %d", status)
 	}
 }

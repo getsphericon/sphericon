@@ -490,7 +490,23 @@ func sendingSourceIn(c Inputs, o externalapi.OptSendingSourceInput) (sendingsour
 	if !ok {
 		return sendingsource.Source{}, nil
 	}
+	return requiredSendingSourceIn(c, v)
+}
+
+// requiredSendingSourceIn is the Sending source a request must name: its kind and, for an
+// Automation or a Topic, its id; a kind and an id that do not go together are refused.
+func requiredSendingSourceIn(c Inputs, v externalapi.SendingSourceInput) (sendingsource.Source, error) {
 	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationID), entityIDPtrIn(v.TopicID))
+}
+
+// sendingSourceOrNoneIn is requiredSendingSourceIn for a write whose module refuses the zero Source,
+// naming the field or the Step: a refused source is that one, which names none.
+func sendingSourceOrNoneIn(c Inputs, v externalapi.SendingSourceInput) sendingsource.Source {
+	source, err := requiredSendingSourceIn(c, v)
+	if err != nil {
+		return sendingsource.Source{}
+	}
+	return source
 }
 
 // engagementTrackingIn is the Engagement tracking consent a batch item carries, none when it
@@ -784,12 +800,9 @@ func branchStepIn(c Inputs, in *externalapi.BranchStepInput) (automationstep.Ste
 		return automationstep.Step{}, err
 	}
 	b.Otherwise = otherwise
-	if u, ok := in.Unknown.Get(); ok {
-		unknown, err := c.AutomationPath(u)
-		if err != nil {
-			return automationstep.Step{}, err
-		}
-		b.Unknown = &unknown
+	b.Unknown, err = automationPathPtrIn(c, in.Unknown)
+	if err != nil {
+		return automationstep.Step{}, err
 	}
 	return automationstep.Step{ID: stepIDIn(in.ID), Payload: b}, nil
 }
@@ -829,12 +842,9 @@ func waitForEventStepIn(c Inputs, in *externalapi.WaitForEventStepInput) (automa
 	w := automationstep.WaitForEvent{
 		Name: string(in.Name), TimeoutSeconds: int(in.TimeoutSeconds), Awaits: awaits, Arrived: arrived, TimedOut: timedOut,
 	}
-	if u, ok := in.Unknown.Get(); ok {
-		unknown, err := c.AutomationPath(u)
-		if err != nil {
-			return automationstep.Step{}, err
-		}
-		w.Unknown = &unknown
+	w.Unknown, err = automationPathPtrIn(c, in.Unknown)
+	if err != nil {
+		return automationstep.Step{}, err
 	}
 	return automationstep.Step{ID: stepIDIn(in.ID), Payload: w}, nil
 }
@@ -912,13 +922,7 @@ func ruleActionIn(c Inputs, a *externalapi.RuleActionInputSum) ruleaction.Action
 		return ruleaction.Action{Type: ruleaction.SetField, Field: f.Field, Value: setFieldValueIn(f.Value)}
 	case externalapi.RecordOptOutActionInputRuleActionInputSum:
 		o := a.RecordOptOutActionInput
-		// A kind and an Automation or a Topic that do not go together name no source (the zero Source),
-		// which the rules module refuses, naming the field.
-		source, err := validation.SendingSourceOf(c.SendingSourceKindIn(o.SendingSource.Kind), entityIDPtrIn(o.SendingSource.AutomationID), entityIDPtrIn(o.SendingSource.TopicID))
-		if err != nil {
-			source = sendingsource.Source{}
-		}
-		return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: source}
+		return ruleaction.Action{Type: ruleaction.RecordOptOut, Channel: c.ChannelStateChannelIn(o.Channel), SendingSource: sendingSourceOrNoneIn(c, o.SendingSource)}
 	}
 	panic(fmt.Sprintf("unexpected rule action type: %v", a.Type))
 }

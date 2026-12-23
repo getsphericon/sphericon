@@ -19,7 +19,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
@@ -142,7 +142,7 @@ func (o intakeObserver) rejected(ctx context.Context, err error, detail string) 
 		return
 	}
 	s, source := trackingScope(ctx, decode.Name)
-	req := problem.Request(ctx)
+	req := response.Request(ctx)
 	if s == nil || req == nil {
 		return
 	}

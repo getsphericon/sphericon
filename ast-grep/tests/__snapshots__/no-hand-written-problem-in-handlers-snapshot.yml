@@ -1,15 +1,15 @@
 id: no-hand-written-problem-in-handlers
 snapshots:
-  "func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactResource, error) {\n\treturn nil, &problem.Error{Status: http.StatusNotFound, Detail: \"contact not found\"}\n}\n":
+  "func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactResource, error) {\n\treturn nil, &response.Error{Status: http.StatusNotFound, Detail: \"contact not found\"}\n}\n":
     labels:
-      - source: 'problem.Error{Status: http.StatusNotFound, Detail: "contact not found"}'
+      - source: 'response.Error{Status: http.StatusNotFound, Detail: "contact not found"}'
         style: primary
         start: 144
-        end: 215
-      - source: problem.Error
+        end: 216
+      - source: response.Error
         style: secondary
         start: 144
-        end: 157
+        end: 158
   "func (h *Handlers) NewError(ctx context.Context, err error) *siteapi.ProblemDetailsStatusCode {\n\treturn &siteapi.ProblemDetailsStatusCode{StatusCode: 404}\n}\n":
     labels:
       - source: 'siteapi.ProblemDetailsStatusCode{StatusCode: 404}'

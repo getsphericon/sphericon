@@ -198,8 +198,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	}
 	// A value ent's validators refuse is not here: they are a backstop behind the module's own
 	// checks (ADR 0107), so one that fires is a missed check, a fault.
-	p := Body(code, "")
-	p.Detail = nil
+	p := Failure{Status: code, Code: StatusCode(code)}
 	if code < http.StatusInternalServerError {
 		// The client gets this text as the problem's detail; the log keeps it beside the access line.
 		p.Detail = new(err.Error())
@@ -221,9 +220,7 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		}
 	} else if ex != nil {
 		// The client is told nothing about a server fault, so the log is the only place it shows.
-		if dbg := Debug(ex.r, ex.w, err.Error(), ""); dbg != nil {
-			p.Debug = dbg
-		}
+		p.Debug = Debug(ex.r, ex.w, err.Error(), "")
 	}
 	return p
 }
@@ -244,26 +241,27 @@ func RateLimited(headers http.Header) Failure {
 	return p
 }
 
-// SetRetryAfter puts the delay on a writer outside the ogen middleware when it has no header yet.
-func SetRetryAfter(w http.ResponseWriter, after *int32) {
+// setRetryAfter puts the delay on a writer outside the ogen middleware when it has no header yet.
+func setRetryAfter(w http.ResponseWriter, after *int32) {
 	if after != nil && w.Header().Get("Retry-After") == "" {
 		w.Header().Set("Retry-After", strconv.FormatInt(int64(*after), 10))
 	}
 }
 
-// Write sends an encoded problem using the surface's status and media type.
-func Write(ctx context.Context, w http.ResponseWriter, status int, body interface{ MarshalJSON() ([]byte, error) }) {
-	WriteJSON(ctx, w, status, "application/problem+json", body)
+// Write sends f encoded as the surface's problem body, with f's status and Retry-After.
+func Write(ctx context.Context, w http.ResponseWriter, f Failure, body interface{ MarshalJSON() ([]byte, error) }) {
+	WriteJSON(ctx, w, f, "application/problem+json", body)
 }
 
-// WriteJSON encodes the body using the response media type of its surface.
-func WriteJSON(ctx context.Context, w http.ResponseWriter, status int, mediaType string, body interface{ MarshalJSON() ([]byte, error) }) {
+// WriteJSON is Write under the response media type of its surface.
+func WriteJSON(ctx context.Context, w http.ResponseWriter, f Failure, mediaType string, body interface{ MarshalJSON() ([]byte, error) }) {
+	setRetryAfter(w, f.RetryAfter)
 	data, err := body.MarshalJSON()
 	if err != nil {
 		slog.WarnContext(ctx, "encode problem", "error", err)
 	}
 	w.Header().Set("Content-Type", mediaType)
-	w.WriteHeader(status)
+	w.WriteHeader(f.Status)
 	if _, err := w.Write(data); err != nil {
 		slog.WarnContext(ctx, "write json response", "error", err)
 	}

@@ -61,8 +61,7 @@ func classify(ctx context.Context, err error) response.Failure {
 
 // Write sends a classified failure from middleware or the Site server.
 func Write(ctx context.Context, w http.ResponseWriter, failure response.Failure) {
-	response.SetRetryAfter(w, failure.RetryAfter)
-	response.WriteJSON(ctx, w, failure.Status, "application/json", body(failure))
+	response.WriteJSON(ctx, w, failure, "application/json", body(failure))
 }
 
 func body(f response.Failure) *siteapi.SiteError {

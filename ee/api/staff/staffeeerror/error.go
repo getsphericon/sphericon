@@ -26,6 +26,5 @@ func ErrorHandler(ctx context.Context, w http.ResponseWriter, _ *http.Request, e
 // Write renders a classified failure in the Enterprise Staff contract.
 func Write(ctx context.Context, w http.ResponseWriter, f response.Failure) {
 	p := mapper.Problem(f)
-	response.SetRetryAfter(w, f.RetryAfter)
-	response.Write(ctx, w, f.Status, &p)
+	response.Write(ctx, w, f, &p)
 }

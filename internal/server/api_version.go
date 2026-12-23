@@ -11,7 +11,7 @@ import (
 // APIVersionHeader answers every request of the external API with the Sphericon-Version header,
 // the version it is answered at (ADR 0222): the one the request names, else its credential's pin
 // (the authentication reports it, apiversion.Pin), else the current one. A version the API does not
-// serve is refused with 400 before anything runs. It sits inside problem.Middleware, which answers
+// serve is refused with 400 before anything runs. It sits inside response.Middleware, which answers
 // the refusal.
 func APIVersionHeader(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
