@@ -66,7 +66,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 	first := len(input.seen) == 0
 	if ev.DedupID == "" && first {
 		ev.DedupID = ulid.Make().String()
-		input.eventKey = financialKey(s.WorkspaceID(), "event", ev.DedupID)
+		input.eventKey = eventIdentityKey(s.WorkspaceID(), ev.DedupID)
 		input.keys = append(input.keys, input.eventKey)
 	}
 	// The bus's own rejection is a plain error; it is worded as the refusal it is here (ADR 0263).
@@ -105,7 +105,7 @@ func (m *Module) AcceptIn(ctx context.Context, s *ent.Scoped, ev *events.Collect
 func (m *Module) ordinary(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent, prepare func(context.Context) error) error {
 	return eventintake.Refusal(m.bus.ReserveAndPublishIn(ctx, s, ev, func(ctx context.Context, available bool) (bool, error) {
 		if ev.DedupID != "" {
-			key := financialKey(s.WorkspaceID(), "event", ev.DedupID)
+			key := eventIdentityKey(s.WorkspaceID(), ev.DedupID)
 			bound, err := s.OrderFactIdentity().Query().Where(orderfactidentity.IdentityKey(key)).Exist(ctx)
 			if err != nil {
 				return false, fmt.Errorf("check the Event's financial identity: %w", err)

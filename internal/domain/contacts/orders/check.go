@@ -67,7 +67,7 @@ func inspect(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (fin
 		input.keys = append(input.keys, refundKey)
 	}
 	if ev.DedupID != "" {
-		input.eventKey = financialKey(ws, "event", ev.DedupID)
+		input.eventKey = eventIdentityKey(ws, ev.DedupID)
 		input.keys = append(input.keys, input.eventKey)
 	}
 	// The Order's own key is read with the Event's keys, in one query: it names the currency a

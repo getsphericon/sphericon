@@ -295,9 +295,9 @@ func query(s *ent.Scoped, lifted bool) *ent.SuppressionQuery {
 // much: lifting the number's lifts that twin too, so the number can be texted again. The lift is
 // stamped with the module's clock.
 func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
-	row, err := s.Suppression().Query().Where(entsuppression.ID(id), entsuppression.LiftedAtIsNil()).Only(ctx)
+	row, err := m.Get(ctx, s, id)
 	if err != nil {
-		return db.NotFoundAs(err, ErrNotFound)
+		return err
 	}
 	return m.bus.WithinDestinationLockEnqueueTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked, pub events.Publisher, _ events.Enqueuer) error {
 		current, err := m.Get(ctx, l.Scope(), id)
@@ -309,15 +309,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 func (m *Module) lift(ctx context.Context, s *ent.Scoped, pub events.Publisher, row *ent.Suppression) error {
-	lifted := entsuppression.ID(row.ID)
-	switch row.Channel {
-	case channels.SMS:
-		if phone.IsE164(row.Destination) {
-			lifted = entsuppression.Or(lifted, entsuppression.And(
-				entsuppression.ChannelEQ(channels.SMS), entsuppression.DestinationEQ(phone.Hash(row.Destination))))
-		}
-	case channels.Email, channels.Telegram: // Lift only the selected row.
-	}
+	lifted := entsuppression.And(entsuppression.ChannelEQ(row.Channel), entsuppression.DestinationIn(destkey.Keys(row.Channel, row.Destination)...))
 	rows, err := query(s, false).Where(lifted).All(ctx)
 	if err != nil {
 		return err

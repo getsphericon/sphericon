@@ -19,7 +19,7 @@ var ErrVersionNotFound = validation.NotFound("segments: segment version not foun
 // included, since an archive does not touch its versions. An unknown Segment is ErrNotFound. The one
 // list /site and /api both read (ADR 0342).
 func (s *Module) Versions(ctx context.Context, ws *ent.Scoped, segmentID int64, p pagination.Params) (pagination.Page[*ent.SegmentVersion], error) {
-	if err := s.exists(ctx, ws, segmentID); err != nil {
+	if err := exists(ctx, ws, segmentID); err != nil {
 		return pagination.Page[*ent.SegmentVersion]{}, err
 	}
 	q := ws.SegmentVersion().Query().Where(segmentversion.SegmentID(segmentID)).
@@ -30,7 +30,7 @@ func (s *Module) Versions(ctx context.Context, ws *ent.Scoped, segmentID int64, 
 // Version returns the version of a Segment by its number. An unknown Segment is ErrNotFound and an
 // unknown number ErrVersionNotFound.
 func (s *Module) Version(ctx context.Context, ws *ent.Scoped, segmentID, number int64) (*ent.SegmentVersion, error) {
-	if err := s.exists(ctx, ws, segmentID); err != nil {
+	if err := exists(ctx, ws, segmentID); err != nil {
 		return nil, err
 	}
 	v, err := ws.SegmentVersion().Query().Where(segmentversion.SegmentID(segmentID), segmentversion.Number(number)).Only(ctx)
@@ -38,7 +38,7 @@ func (s *Module) Version(ctx context.Context, ws *ent.Scoped, segmentID, number 
 }
 
 // exists is ErrNotFound for a Segment the Workspace does not have, archived ones included.
-func (s *Module) exists(ctx context.Context, ws *ent.Scoped, id int64) error {
+func exists(ctx context.Context, ws *ent.Scoped, id int64) error {
 	_, err := ws.Segment().QueryWithArchived().Where(segment.ID(id)).OnlyID(ctx)
 	return db.NotFoundAs(err, ErrNotFound)
 }

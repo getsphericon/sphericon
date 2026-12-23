@@ -36,11 +36,14 @@ func (s *Module) LatestErasure(ctx context.Context, ws *ent.Scoped, segmentID in
 	return job, err
 }
 
+// UnsettledErasure selects the Erasures still running or stopping.
+func UnsettledErasure() predicate.SegmentErasure {
+	return segmenterasure.ProgressStateIn(erasureprogress.Running, erasureprogress.Stopping)
+}
+
 // HasActiveErasure reports whether the Workspace has reserved its Erasure slot.
 func (s *Module) HasActiveErasure(ctx context.Context, ws *ent.Scoped) (bool, error) {
-	return ws.SegmentErasure().Query().Where(segmenterasure.ProgressStateIn(
-		erasureprogress.Running, erasureprogress.Stopping,
-	)).Exist(ctx)
+	return ws.SegmentErasure().Query().Where(UnsettledErasure()).Exist(ctx)
 }
 
 // ErasureCapture carries the confirmed Segment and its matching Contact IDs.
@@ -75,12 +78,14 @@ func (s *Module) CaptureErasure(ctx context.Context, locked *ent.WorkspaceLocked
 
 // LockErasure takes the row lock that serializes batch admission, progress and Stop.
 func (s *Module) LockErasure(ctx context.Context, ws *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
-	return lockErasure(ctx, ws, segmenterasure.ID(id))
+	query := ws.SegmentErasure().Query().Where(segmenterasure.ID(id))
+	query.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockNoKeyUpdate) })
+	return query.Only(ctx)
 }
 
 // LockStoppableErasure takes the same lock for a Stop the caller asked for: an unknown id is ErrNotFound.
 func (s *Module) LockStoppableErasure(ctx context.Context, ws *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
-	job, err := lockErasure(ctx, ws, segmenterasure.ID(id))
+	job, err := s.LockErasure(ctx, ws, id)
 	return job, db.NotFoundAs(err, ErrNotFound)
 }
 
@@ -88,12 +93,6 @@ func (s *Module) LockStoppableErasure(ctx context.Context, ws *ent.Scoped, id in
 func (s *Module) Erasure(ctx context.Context, ws *ent.Scoped, id int64) (*ent.SegmentErasure, error) {
 	job, err := ws.SegmentErasure().Query().Where(segmenterasure.ID(id)).Only(ctx)
 	return job, db.NotFoundAs(err, ErrNotFound)
-}
-
-func lockErasure(ctx context.Context, s *ent.Scoped, where ...predicate.SegmentErasure) (*ent.SegmentErasure, error) {
-	query := s.SegmentErasure().Query().Where(where...)
-	query.Modify(func(sel *entsql.Selector) { sel.For(entsql.LockNoKeyUpdate) })
-	return query.Only(ctx)
 }
 
 // AdmitErasureBatch resumes an admitted batch or records the upper bound of the next one.
@@ -182,9 +181,7 @@ func moveErasure(ctx context.Context, s *ent.Scoped, job *ent.SegmentErasure, ta
 
 // ActiveErasures lists every Workspace's unsettled jobs for the recovery sweep.
 func (s *Module) ActiveErasures(ctx context.Context, unscoped *ent.Unscoped) ([]*ent.SegmentErasure, error) {
-	return unscoped.SegmentErasure.Query().Where(segmenterasure.ProgressStateIn(
-		erasureprogress.Running, erasureprogress.Stopping,
-	)).Select(segmenterasure.FieldID, segmenterasure.FieldWorkspaceID).All(ctx)
+	return unscoped.SegmentErasure.Query().Where(UnsettledErasure()).Select(segmenterasure.FieldID, segmenterasure.FieldWorkspaceID).All(ctx)
 }
 
 // CountErasureRecovery records a replacement for the current batch's discarded River job.

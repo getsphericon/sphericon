@@ -141,7 +141,7 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 			slog.WarnContext(ctx, "held order event not read", "reason", err.Error(), "event_id", h.EventID)
 		} else if err != nil {
 			return err
-		} else if err := r.adjust(ctx, s, factKindOf(h.Kind), p, h.EventID, occurredAt); err != nil {
+		} else if err := r.adjust(ctx, s, kindOf(action), p, h.EventID, occurredAt); err != nil {
 			return err
 		}
 		if err := s.HeldOrderEvent().DeleteOneID(h.ID).Exec(ctx); err != nil {
@@ -247,20 +247,6 @@ func heldKindOf(k orderfactkind.Kind) orderfactkind.Held {
 		panic("orders: the purchase is never held")
 	}
 	panic("orders: unknown fact kind " + string(k))
-}
-
-// factKindOf is the kind of the financial fact a held Event becomes once its Order exists: a held
-// Event is never the purchase, which is the Order's own.
-func factKindOf(k orderfactkind.Held) orderfactkind.Kind {
-	switch k {
-	case orderfactkind.HeldUpdated:
-		return orderfactkind.Updated
-	case orderfactkind.HeldRefunded:
-		return orderfactkind.Refunded
-	case orderfactkind.HeldCancelled:
-		return orderfactkind.Cancelled
-	}
-	panic("orders: unknown held Event kind " + string(k))
 }
 
 // adjust retains an Updated, Refunded or Cancelled, unless it is in another currency than its Order.
