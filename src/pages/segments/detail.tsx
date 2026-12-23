@@ -1,4 +1,4 @@
-import { Button, Menu, Skeleton, Stack, Tabs } from '@mantine/core'
+import { Button, Menu, Stack, Tabs } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
@@ -19,6 +19,7 @@ import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   getSiteSegmentsGetSuspenseQueryOptions,
@@ -39,7 +40,6 @@ import { segmentContactsListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
-import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 import { SegmentUses } from './SegmentUses.tsx'
 import { SegmentVersions } from './SegmentVersions.tsx'
 
@@ -107,6 +107,11 @@ function SegmentDetail() {
       />
       <PageHeader
         title={segmentQuery.data.name}
+        rightSection={
+          segmentQuery.data.archivedAt ? (
+            <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
+          ) : null
+        }
         description="segments"
         trail={
           <AnchorLink to={segmentsRoute.to} params={{ workspaceId }}>
@@ -140,13 +145,9 @@ function SegmentDetail() {
           </Button.Group>
         )}
       </PageHeader>
-      <SegmentStatusLine segment={segmentQuery.data} />
 
       {canErase && (
-        <QueryBoundary
-          fallback={<Skeleton height={24} />}
-          errorTitle={t(($) => $.segments.erasureStatusError)}
-        >
+        <QueryBoundary fallback={null} errorTitle={t(($) => $.segments.erasureStatusError)}>
           <SegmentErasure path={erasurePath} opened={erasureOpened} onClose={closeErasure} />
         </QueryBoundary>
       )}

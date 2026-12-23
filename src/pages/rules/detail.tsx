@@ -38,7 +38,8 @@ import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { ruleFiringsListParams } from '../../utils/listParams.ts'
-import { RuleStatusLine } from './RuleStatusLine.tsx'
+import { RuleFacts } from './RuleFacts.tsx'
+import { RuleStatus } from './RuleStatus.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
 
 const RESULT_TYPES: Record<RuleActionStatus, StatusType> = {
@@ -132,6 +133,13 @@ function RuleDetail() {
     <Stack>
       {publishReview.modal}
       <PageHeader
+        rightSection={
+          rule.discardedAt ? (
+            <StatusIndicator type="stopped">{t(($) => $.rules.statusDeleted)}</StatusIndicator>
+          ) : (
+            <RuleStatus rule={rule} />
+          )
+        }
         title={rule.name}
         description="rules"
         trail={
@@ -187,7 +195,7 @@ function RuleDetail() {
           </DraftActions>
         )}
       </PageHeader>
-      <RuleStatusLine rule={rule} />
+      {rule.live ? <RuleFacts version={rule.live} /> : null}
 
       <PagedTable
         onPageChange={(next) => void pageNavigate({ search: withPage(next) })}

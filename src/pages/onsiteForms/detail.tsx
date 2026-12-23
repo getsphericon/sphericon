@@ -1,4 +1,4 @@
-import { Stack, Title } from '@mantine/core'
+import { DataList, Stack, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -16,7 +16,7 @@ import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsit
 import { FormLifecycleActions } from './actions.tsx'
 import { FormPublication } from './publication.tsx'
 import { OnsiteFormReport } from './report.tsx'
-import { OnsiteFormStatusLine } from './state.tsx'
+import { FormFormat, FormStatus } from './state.tsx'
 
 export function OnsiteFormDetailPage() {
   const { t } = useTranslation()
@@ -37,6 +37,7 @@ function OnsiteFormDetail() {
     <Stack>
       <PageHeader
         title={form.name}
+        rightSection={<FormStatus form={form} />}
         description="onsiteForms"
         trail={
           <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
@@ -61,7 +62,14 @@ function OnsiteFormDetail() {
           )}
         </FormPublication>
       </PageHeader>
-      <OnsiteFormStatusLine form={form} />
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.onsiteForms.format)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <FormFormat format={form.format} />
+          </DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
       <Stack component="section" aria-labelledby="onsite-form-report">
         <Title id="onsite-form-report" order={2}>
           {t(($) => $.onsiteForms.reportTitle, { name: form.name })}

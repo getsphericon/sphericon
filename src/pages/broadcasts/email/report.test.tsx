@@ -95,7 +95,7 @@ test('reports delivery and engagement rates against their respective totals', as
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
   await expect.element(screen.getByText('Big news')).toBeInTheDocument()
-  await expect.element(screen.getByText('Subject: Read this')).toBeInTheDocument()
+  await expect.element(screen.getByRole('definition').getByText('Read this')).toBeInTheDocument()
   await expect.element(screen.getByText('of 200 recipients')).toBeVisible()
   // A headline card is named by its label: the table's Sent row repeats the Sent card's rate, and
   // the open and click cards share their base.
@@ -709,7 +709,7 @@ test('names the segment a scheduled broadcast pinned, archived since, with the p
 
   const { screen } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
 
-  await expect.element(screen.getByText('Audience: segment Renewal audience')).toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Renewal audience' })).toBeInTheDocument()
   await expect.element(screen.getByText('Archived', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Conditions: Has tag "renewal-due"')).toBeInTheDocument()
   await expect

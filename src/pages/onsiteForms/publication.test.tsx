@@ -95,14 +95,16 @@ test(
     saved = { ...saved, revision: 3 }
     await dialog.getByRole('button', { name: 'Publish', exact: true }).click()
     await expect.element(page.getByText('The form changed. Review it again.')).toBeVisible()
-    await expect.element(page.getByText('Live version 1')).toBeVisible()
+    // The status still opens the unpublished changes as its details.
+    await expect.element(page.getByRole('button', { name: 'Active' })).toBeVisible()
     await expect.element(dialog).not.toBeInTheDocument()
     await expect.element(review).toBeEnabled()
     review.element().focus()
     await userEvent.keyboard('{Enter}')
     await expect.element(dialog.getByText('Saved revision 3')).toBeVisible()
     await dialog.getByRole('button', { name: 'Publish', exact: true }).click()
-    await expect.element(page.getByText('Live version 2')).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Active' })).not.toBeInTheDocument()
+    await expect.element(page.getByText('Active', { exact: true })).toBeVisible()
     expect(published).toEqual([2, 3])
   },
 )
@@ -142,8 +144,9 @@ test('an author can read the review and Revert without the Publish permission', 
   await page.getByRole('button', { name: 'Revert', exact: true }).click()
   const revert = page.getByRole('dialog', { name: 'Revert to the live version?' })
   await revert.getByRole('button', { name: 'Revert', exact: true }).click()
-  await expect.element(page.getByText('No unpublished draft')).toBeVisible()
-  await expect.element(page.getByText('Live version 1')).toBeVisible()
+  // The status has no unpublished changes left to open as its details.
+  await expect.element(page.getByRole('button', { name: 'Active' })).not.toBeInTheDocument()
+  await expect.element(page.getByText('Active', { exact: true })).toBeVisible()
   expect(reverted).toEqual([2])
 })
 

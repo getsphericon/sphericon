@@ -11,7 +11,7 @@ import {
   VisuallyHidden,
 } from '@mantine/core'
 import type { TitleOrder } from '@mantine/core'
-import { IconChevronDown, IconExternalLink } from '@tabler/icons-react'
+import { IconChevronDown } from '@tabler/icons-react'
 import type { RegisteredRouter, ValidateLinkOptions } from '@tanstack/react-router'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { use } from 'react'
@@ -98,11 +98,8 @@ function Description({ concept }: { concept: PageConcept }) {
         {t(($) => $.pageConcepts[concept])}
       </Text>
       <Anchor href={docsLink(guide)} target="_blank" rel="noreferrer" size="sm">
-        <Group component="span" gap={4} wrap="nowrap">
-          {t(($) => $.guides[guide])}
-          <Icon icon={IconExternalLink} />
-          <VisuallyHidden>{t(($) => $.accessibility.opensInNewTab)}</VisuallyHidden>
-        </Group>
+        {t(($) => $.guides[guide])}
+        <VisuallyHidden> {t(($) => $.accessibility.opensInNewTab)}</VisuallyHidden>
       </Anchor>
     </Group>
   )

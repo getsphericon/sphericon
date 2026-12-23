@@ -1,4 +1,4 @@
-import { Anchor, Menu, Stack, Table, Tabs, Text } from '@mantine/core'
+import { Anchor, DataList, Menu, Stack, Table, Tabs, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -88,13 +88,22 @@ function CapturedMessage() {
           </Menu.Item>
         </ResourceActionsMenu>
       </PageHeader>
-      <Text size="sm">
-        {t(($) => $.capturedMessages.envelope, {
-          from: message.fromName ? `${message.fromName} <${message.from}>` : message.from,
-          recipient: message.recipient,
-          at: formatDateTime(message.createdAt),
-        })}
-      </Text>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.from)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            {message.fromName ? `${message.fromName} <${message.from}>` : message.from}
+          </DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.recipient)}</DataList.ItemLabel>
+          <DataList.ItemValue>{message.recipient}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.capturedAt)}</DataList.ItemLabel>
+          <DataList.ItemValue>{formatDateTime(message.createdAt)}</DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
 
       <Tabs defaultValue="rendered">
         <Tabs.List>

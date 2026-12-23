@@ -663,6 +663,7 @@ export default interface Resources {
       "enrollAutomationHint": "The automation the contact enters while this one continues.",
       "enrollAutomationLabel": "Automation",
       "enrolledAt": "Enrolled at",
+      "enrollmentEnded": "Ended {{at}}",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
       "enrollmentStatus": {
@@ -768,7 +769,6 @@ export default interface Resources {
       "keptReadOnly": "This version holds a step of a kind this editor does not know. It is shown read-only; publishing or reverting it keeps it.",
       "keptReadOnlyTitle": "Read-only version",
       "leaveMessage": "Your changes to this automation are not saved",
-      "liveVersion": "Live version {{number}}",
       "localTimeHint": "Each contact's own time, or {{zone}} for a contact without a time zone",
       "localTimeLabel": "Local time",
       "messageDone": "Done",
@@ -851,10 +851,7 @@ export default interface Resources {
         "byStep": "By step",
         "byVersion": "By version",
         "enrolledContacts": "{{count, number}} contact" | "{{count, number}} contacts",
-        "enrollsOn": "Enrolls on",
-        "enrollsOnDate": "Enrolls on a date",
         "exitedOrFailed": "Exited or failed",
-        "goal": "Goal",
         "goalConversion": "Goal conversion",
         "groups": {
           "entry": "Entry",
@@ -1256,11 +1253,6 @@ export default interface Resources {
       },
       "integrationDefault": "Workspace default",
       "integrationLabel": "Sender",
-      "kinds": {
-        "email": "Email broadcast",
-        "sms": "SMS broadcast",
-        "telegram": "Telegram broadcast"
-      },
       "nameDescription": "For you and your team: recipients never see it",
       "nameLabel": "Name",
       "noRecords": "No broadcasts yet",
@@ -1373,7 +1365,7 @@ export default interface Resources {
       "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
+      "from": "From",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",
       "messageLoadError": "Failed to load the captured message",
@@ -2476,7 +2468,6 @@ export default interface Resources {
     "draft": {
       "archived": "Restore this automation to publish or resume it",
       "discarded": "This rule has been deleted",
-      "notPublished": "Not published yet",
       "nothingToPublish": "Available when there are changes to publish",
       "pending": "Unpublished changes",
       "publish": "Publish",
@@ -3075,7 +3066,6 @@ export default interface Resources {
         "wildcard": "Wildcard (*)"
       },
       "draft": "Draft",
-      "draftVersion": "Draft version {{version}}",
       "duplicateBlock": "Use the {{block}} block only once.",
       "editDesign": "Edit design",
       "emailBlock": "Email",
@@ -3098,15 +3088,12 @@ export default interface Resources {
       "listNewContacts": "New Contacts (30 days)",
       "listSubmitRate": "Submit rate (30 days)",
       "listViews": "Views (30 days)",
-      "liveVersion": "Live version {{version}}",
       "loadError": "Failed to load on-site forms",
       "missingEmail": "Add one email field to the capture step.",
       "missingSubmit": "Add one submit button to the capture step.",
       "missingSuccess": "Add content to the thank-you step.",
       "name": "Name",
       "newContacts": "New Contacts",
-      "noDraftVersion": "No unpublished draft",
-      "noLiveVersion": "Never published",
       "none": "No on-site forms yet",
       "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
       "permissionBlock": "Permission",
@@ -3482,7 +3469,6 @@ export default interface Resources {
         "urlLabel": "URL"
       },
       "lastFiredColumn": "Last fired",
-      "liveVersion": "Live version {{number}}",
       "nameLabel": "Name",
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
@@ -3659,7 +3645,6 @@ export default interface Resources {
       "editTitle": "Edit segment",
       "eraseMatchingContacts": "Erase matching contacts",
       "erasureCompleted": "Erasure complete. {{erased}} erased and {{kept}} kept out of {{total}}.",
-      "erasureFullCount": "{{count, number}} contact in the full segment" | "{{count, number}} contacts in the full segment",
       "erasureInput": "Contact count",
       "erasureOtherActive": "Another segment erasure is running in this workspace.",
       "erasureRunning": "Erasure running. {{erased}} erased and {{kept}} kept out of {{total}}.",
@@ -4669,8 +4654,7 @@ export default interface Resources {
               "title": "Stopped"
             }
           },
-          "title": "Sending account",
-          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
+          "title": "Sending account"
         },
         "accounts": "Accounts",
         "addNoun": "Add {{noun}}",
@@ -5209,9 +5193,6 @@ export default interface Resources {
       "previewFailedTitle": "The preview failed",
       "previewRefusedTitle": "The text cannot be rendered",
       "segments": "{{count, number}} segment" | "{{count, number}} segments"
-    },
-    "statusLine": {
-      "updated": "Updated"
     },
     "suppressions": {
       "addSuppression": "Add suppression",

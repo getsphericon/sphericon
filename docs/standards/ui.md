@@ -70,7 +70,7 @@ tables and controls use the width their layout provides.
 
 - Every page opens with `PageHeader` (`src/components/PageHeader.tsx`), never a bare `Title`: its
   name at the theme's `order={1}` size at the left, and its controls at the right of the same
-  row, at every width a row fits. What sits beside the name (an avatar, a template's purpose) goes in its
+  row, at every width a row fits. What sits beside the name (an avatar, a status, a template's purpose) goes in its
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
   domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
@@ -152,23 +152,20 @@ tables and controls use the width their layout provides.
   (`PageHeader`'s `trail`), which the shell's header shows (ADR 0353), so the way back to the list is in
   view and the path says what the resource is. The page itself is not in it: a departure from
   Cloudscape, whose last breadcrumb is the page, as its name is the title right below. It is small and its
-  links are muted (`trailTheme`), so the title stays what is read first. A list page has no path. A type with sub-kinds says the sub-kind on the status line (a Broadcast its Channel, a
+  links are muted (`trailTheme`), so the title stays what is read first. A list page has no path. A type with sub-kinds says the sub-kind among its facts (a Broadcast its Channel, a
   sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page edit has it.
-- **The status line.** A resource with a status shows it on the line under the header of every
-  page of it, its edit page and report included, not beside the name, and the line says what the
-  resource does now, so the status never stands alone on it
-  (`StatusLine`, `src/components/StatusLine.tsx`): the status first, then its live version in
-  dimmed words (its number, what fires or enrolls it, what it does or aims at, the events and
-  Actions by name in the text color, not as badges), or "Not published yet" before its first
-  publish, then "Updated" and when, relative. A page names what is its own (a Webhook its events, a
-  Broadcast's report its subject, when it goes or went out and its audience); what the page edits
-  right below is not repeated (a draft Broadcast's checklist). A Broadcast past its draft changes no
-  more and leaves "Updated" out. The line replaces a block of the same facts on the page: a
-  Rule's live version is said once, there. A state that is shown only while it holds (an
-  archived Segment, a deleted sign-up item) leads the line then; otherwise the line starts with
-  what follows it. A console Workspace's line is its state and when it was created. A departure from
-  Cloudscape, which puts these facts as labelled pairs in a container of their own: the line says
-  them in one row and leaves the page's first screen to its content.
+- **The status of a resource** stands beside its name, in the header of every page of it, its edit
+  page and report included: the same `StatusIndicator` as in its list's Status column, in
+  `rightSection`, with its reason and its unpublished changes in the details (below, "Status and its
+  details"). A resource without a status (a Contact, a Template) shows none, and a state that is
+  shown only while it holds (an archived Segment, a deleted sign-up item) shows then. Cloudscape
+  names no place for it on a resource's page; beside the name it is read with it.
+- **The facts of a resource**, where the page does not make sense without them, are labelled pairs
+  under the header, in a Mantine `DataList` as it comes: what a Rule fires on and does, a
+  Broadcast's Channel, subject, time and audience, a Webhook's endpoint and events, a captured
+  message's sender and recipient. This is Cloudscape's details summary. A pair repeats nothing the
+  page shows below it: an Automation's live version is a tab of its report, and an edit page has no
+  pairs, as its form holds them. When the resource last changed is in its list, not on its page.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out

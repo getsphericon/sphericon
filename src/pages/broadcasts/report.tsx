@@ -1,4 +1,4 @@
-import { Button, Menu, Stack, Tabs, Text } from '@mantine/core'
+import { Button, DataList, Menu, Stack, Tabs } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconCalendarOff, IconX } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -12,7 +12,6 @@ import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.
 import { EditLink } from '../../components/ResourceLinks.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { SegmentAudience } from '../../components/segments/SegmentAudience.tsx'
-import { StatusLine } from '../../components/StatusLine.tsx'
 import type {
   BroadcastChannel,
   SiteBroadcastFields,
@@ -135,6 +134,7 @@ export function BroadcastReportView({
     <Stack>
       <PageHeader
         title={broadcast.name}
+        rightSection={<BroadcastStatus sendState={broadcast.sendState} />}
         description="broadcasts"
         trail={
           <AnchorLink to={broadcastsRoute.to} params={{ workspaceId }}>
@@ -193,38 +193,49 @@ export function BroadcastReportView({
           </ResourceActionsChevron>
         </Button.Group>
       </PageHeader>
-      {/* What the Broadcast is now, its status first, then its Channel. A Broadcast
-          past its draft changes no more, so the line says when it goes or went out, not when it
-          changed. */}
-      <StatusLine status={<BroadcastStatus sendState={broadcast.sendState} />}>
-        <Text size="sm">{t(($) => $.broadcasts.kinds[channel])}</Text>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.broadcasts.channelLabel)}</DataList.ItemLabel>
+          <DataList.ItemValue>{t(($) => $.broadcasts.channels[channel])}</DataList.ItemValue>
+        </DataList.Item>
         {details}
-        {schedule ? (
-          <Text size="sm">
-            {t(($) => $.broadcasts.scheduledFor, {
-              date: scheduleText(schedule),
-            })}
-          </Text>
+        {schedule || stats.firstDueAt || broadcast.sentAt ? (
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.broadcasts.whenLabel)}</DataList.ItemLabel>
+            <DataList.ItemValue>
+              {schedule ? (
+                <div>{t(($) => $.broadcasts.scheduledFor, { date: scheduleText(schedule) })}</div>
+              ) : null}
+              {stats.firstDueAt && stats.lastDueAt ? (
+                <div>
+                  {t(($) => $.broadcastReport.dueSpan, {
+                    from: formatDateTime(stats.firstDueAt),
+                    to: formatDateTime(stats.lastDueAt),
+                  })}
+                </div>
+              ) : null}
+              {broadcast.sentAt ? (
+                <div>
+                  {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
+                </div>
+              ) : null}
+            </DataList.ItemValue>
+          </DataList.Item>
         ) : null}
-        {stats.firstDueAt && stats.lastDueAt ? (
-          <Text size="sm">
-            {t(($) => $.broadcastReport.dueSpan, {
-              from: formatDateTime(stats.firstDueAt),
-              to: formatDateTime(stats.lastDueAt),
-            })}
-          </Text>
-        ) : null}
-        {broadcast.sentAt && (
-          <Text size="sm">
-            {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
-          </Text>
+        {broadcast.segmentId === null ? null : (
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.broadcasts.audience.label)}</DataList.ItemLabel>
+            <DataList.ItemValue>
+              <SegmentAudience
+                labelled
+                workspaceId={workspaceId}
+                segmentId={broadcast.segmentId}
+                segmentVersion={broadcast.segmentVersion}
+              />
+            </DataList.ItemValue>
+          </DataList.Item>
         )}
-        <SegmentAudience
-          workspaceId={workspaceId}
-          segmentId={broadcast.segmentId}
-          segmentVersion={broadcast.segmentVersion}
-        />
-      </StatusLine>
+      </DataList>
       <BroadcastReportHold
         workspaceId={workspaceId}
         broadcast={broadcast}

@@ -90,8 +90,12 @@ test('finds a form and distinguishes its draft from the live version', async () 
   await expect.element(browserPage.getByText('No matching records')).toBeVisible()
   await browserPage.getByRole('button', { name: 'Clear filter' }).click()
   await form.getByRole('link', { name: FORM.name }).click()
-  await expect.element(browserPage.getByText('Live version 1')).toBeVisible()
-  await expect.element(browserPage.getByText('Draft version 2')).toBeVisible()
+  // Its page shows the same status beside its name.
+  await expect
+    .element(browserPage.getByRole('heading', { name: FORM.name, level: 1 }))
+    .toBeVisible()
+  await expect.element(browserPage.getByRole('button', { name: 'Active' })).toBeVisible()
+  await expect.element(browserPage.getByRole('definition').getByText('Popup')).toBeVisible()
 })
 
 test('deactivates, archives and restores through the list', async () => {

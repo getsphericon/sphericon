@@ -9,7 +9,6 @@ import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { BlockSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
-import { StatusLine } from '../components/StatusLine.tsx'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
 import type { StaffAbuse, StaffSuspension } from '../generated/staffee-orval/models.ts'
 import { getStaffWorkspacesGetSuspenseQueryOptions } from '../generated/staffee-orval/staffmember-workspaces/staffmember-workspaces.ts'
@@ -152,19 +151,13 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
     <>
       <PageHeader
         title={workspace.name}
+        rightSection={<WorkspaceState record={workspace} />}
         trail={
           <AnchorLink to={consoleWorkspacesRoute.to}>
             {t(($) => $.console.nav.workspaces)}
           </AnchorLink>
         }
       />
-      {/* Its state and when it was made, on the line under the header (docs/standards/ui.md,
-          "Page header"). */}
-      <StatusLine status={<WorkspaceState record={workspace} />}>
-        <Text size="sm">
-          {t(($) => $.console.workspaces.createdAt)} {formatDateTime(workspace.createdAt)}
-        </Text>
-      </StatusLine>
       {/* Mount the Audit log when its tab opens to defer its separate request. */}
       <Tabs
         key={workspace.id}

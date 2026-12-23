@@ -30,6 +30,7 @@ import { AutomationActionsMenu } from './AutomationActionsMenu.tsx'
 import { AutomationHeader } from './AutomationHeader.tsx'
 import { AutomationReport } from './AutomationReport.tsx'
 import { storedSteps } from './definition.ts'
+import { EnrollmentStatus } from './EnrollmentStatus.tsx'
 import { useStepLabel } from './stepLabel.ts'
 import { usePublishRefusal } from './usePublishRefusal.tsx'
 import { usePublishReview } from './usePublishReview.tsx'
@@ -220,8 +221,9 @@ function AutomationReportContent() {
         {
           accessorKey: 'progressState',
           header: t(($) => $.automations.statusLabel),
-          cell: ({ row: { original: record } }) =>
-            t(($) => $.automations.enrollmentStatus[record.progressState]),
+          cell: ({ row: { original: record } }) => (
+            <EnrollmentStatus progressState={record.progressState} />
+          ),
         },
         {
           accessorKey: 'createdAt',

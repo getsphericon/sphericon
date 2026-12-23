@@ -694,6 +694,7 @@
     "enrollAutomationHint": "The automation the contact enters while this one continues.",
     "enrollAutomationLabel": "Automation",
     "enrolledAt": "Enrolled at",
+    "enrollmentEnded": "Ended {{at}}",
     "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
     "enrollmentKeyLabel": "Enrollment key",
     "enrollmentStatus": {
@@ -800,7 +801,6 @@
     "keptReadOnly": "This version holds a step of a kind this editor does not know. It is shown read-only; publishing or reverting it keeps it.",
     "keptReadOnlyTitle": "Read-only version",
     "leaveMessage": "Your changes to this automation are not saved",
-    "liveVersion": "Live version {{number}}",
     "localTimeHint": "Each contact's own time, or {{zone}} for a contact without a time zone",
     "localTimeLabel": "Local time",
     "messageDone": "Done",
@@ -886,10 +886,7 @@
       "byVersion": "By version",
       "enrolledContacts_one": "{{count, number}} contact",
       "enrolledContacts_other": "{{count, number}} contacts",
-      "enrollsOn": "Enrolls on",
-      "enrollsOnDate": "Enrolls on a date",
       "exitedOrFailed": "Exited or failed",
-      "goal": "Goal",
       "goalConversion": "Goal conversion",
       "groups": {
         "entry": "Entry",
@@ -1302,11 +1299,6 @@
     },
     "integrationDefault": "Workspace default",
     "integrationLabel": "Sender",
-    "kinds": {
-      "email": "Email broadcast",
-      "sms": "SMS broadcast",
-      "telegram": "Telegram broadcast"
-    },
     "nameDescription": "For you and your team: recipients never see it",
     "nameLabel": "Name",
     "noRecords": "No broadcasts yet",
@@ -1425,7 +1417,7 @@
     "deleteDescription": "The message is removed from the Test inbox. This cannot be undone.",
     "deleteError": "Failed to delete captured messages",
     "deleteTitle": "Delete this captured message?",
-    "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
+    "from": "From",
     "fromUnverified": "From not verified",
     "loadError": "Failed to load captured messages",
     "messageLoadError": "Failed to load the captured message",
@@ -2533,7 +2525,6 @@
     "archived": "Restore this automation to publish or resume it",
     "discarded": "This rule has been deleted",
     "nothingToPublish": "Available when there are changes to publish",
-    "notPublished": "Not published yet",
     "pending": "Unpublished changes",
     "publish": "Publish",
     "resume": "Resume",
@@ -3137,7 +3128,6 @@
       "wildcard": "Wildcard (*)"
     },
     "draft": "Draft",
-    "draftVersion": "Draft version {{version}}",
     "duplicateBlock": "Use the {{block}} block only once.",
     "editDesign": "Edit design",
     "emailBlock": "Email",
@@ -3160,15 +3150,12 @@
     "listNewContacts": "New Contacts (30 days)",
     "listSubmitRate": "Submit rate (30 days)",
     "listViews": "Views (30 days)",
-    "liveVersion": "Live version {{version}}",
     "loadError": "Failed to load on-site forms",
     "missingEmail": "Add one email field to the capture step.",
     "missingSubmit": "Add one submit button to the capture step.",
     "missingSuccess": "Add content to the thank-you step.",
     "name": "Name",
     "newContacts": "New Contacts",
-    "noDraftVersion": "No unpublished draft",
-    "noLiveVersion": "Never published",
     "none": "No on-site forms yet",
     "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
     "permissionBlock": "Permission",
@@ -3546,7 +3533,6 @@
       "urlLabel": "URL"
     },
     "lastFiredColumn": "Last fired",
-    "liveVersion": "Live version {{number}}",
     "nameLabel": "Name",
     "noFirings": "This rule has not fired yet",
     "noRecords": "No rules yet",
@@ -3730,8 +3716,6 @@
     "editTitle": "Edit segment",
     "eraseMatchingContacts": "Erase matching contacts",
     "erasureCompleted": "Erasure complete. {{erased}} erased and {{kept}} kept out of {{total}}.",
-    "erasureFullCount_one": "{{count, number}} contact in the full segment",
-    "erasureFullCount_other": "{{count, number}} contacts in the full segment",
     "erasureInput": "Contact count",
     "erasureOtherActive": "Another segment erasure is running in this workspace.",
     "erasureRunning": "Erasure running. {{erased}} erased and {{kept}} kept out of {{total}}.",
@@ -4758,9 +4742,7 @@
             "title": "Stopped"
           }
         },
-        "title": "Sending account",
-        "usedBy_one": "Used by {{count, number}} sender",
-        "usedBy_other": "Used by {{count, number}} senders"
+        "title": "Sending account"
       },
       "accounts": "Accounts",
       "addNoun": "Add {{noun}}",
@@ -5314,9 +5296,6 @@
     "previewRefusedTitle": "The text cannot be rendered",
     "segments_one": "{{count, number}} segment",
     "segments_other": "{{count, number}} segments"
-  },
-  "statusLine": {
-    "updated": "Updated"
   },
   "suppressions": {
     "addSuppression": "Add suppression",

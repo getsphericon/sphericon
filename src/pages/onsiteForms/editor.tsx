@@ -47,7 +47,7 @@ import { CanvasFieldError, CanvasStep, documentErrors, stepLabel } from './docum
 import { formDraftSaveKey } from './mutations.ts'
 import { PreviewSavedDraft } from './preview.tsx'
 import { FormPublication } from './publication.tsx'
-import { OnsiteFormStatusLine } from './state.tsx'
+import { FormStatus } from './state.tsx'
 
 const legacyDocument = z.looseObject({ root: z.looseObject({}), content: z.tuple([]) })
 
@@ -210,6 +210,7 @@ function DraftEditor({
             <>
               <PageHeader
                 title={t(($) => $.actions.editNamed, { name: form.name })}
+                rightSection={<FormStatus form={form} />}
                 description="onsiteForms"
                 trail={
                   <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
@@ -226,7 +227,6 @@ function DraftEditor({
                   <ViewLink target={target} />
                 </FormPublication>
               </PageHeader>
-              <OnsiteFormStatusLine form={form} />
               <SaveForm id={saveId} form={draft} pending={save.isPending}>
                 <Stack>
                   <Group justify="space-between">

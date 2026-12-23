@@ -18,16 +18,19 @@ import { isBehind } from './pinnedVersion.ts'
 // The audience (ADR 0316): the Segment by its current name, archived or not, and its Condition. Past
 // draft the Broadcast pinned a version of the Segment, so an edit of the Segment since changes
 // nothing for it: the Condition shown is the pinned version's, and a newer version is marked. A draft
-// follows the Segment's latest. Its lines are siblings in whatever holds them: side by side on a
-// report's status line, one under another in a confirmation.
+// follows the Segment's latest. Its lines are siblings in whatever holds them: one under
+// another in a report's Audience pair and in a confirmation.
 export function SegmentAudience({
   workspaceId,
   segmentId: chosen,
   segmentVersion,
+  labelled = false,
 }: {
   workspaceId: string
   segmentId: EntityId | null
   segmentVersion: number | null
+  // Its place already says it is the audience (a labelled pair), so only the Segment is named.
+  labelled?: boolean
 }) {
   const { t } = useTranslation()
   const labelOf = useEventActionLabel()
@@ -61,19 +64,25 @@ export function SegmentAudience({
     <>
       <Group gap="xs">
         <Text size="sm">
-          <Trans
-            t={t}
-            i18nKey={($) => $.broadcasts.audience.segment}
-            values={{ name: segment.name }}
-            components={{
-              segmentLink: (
-                <AnchorLink
-                  to={segmentsDetailRoute.to}
-                  params={{ workspaceId, segmentId: segment.id }}
-                />
-              ),
-            }}
-          />
+          {labelled ? (
+            <AnchorLink to={segmentsDetailRoute.to} params={{ workspaceId, segmentId: segment.id }}>
+              {segment.name}
+            </AnchorLink>
+          ) : (
+            <Trans
+              t={t}
+              i18nKey={($) => $.broadcasts.audience.segment}
+              values={{ name: segment.name }}
+              components={{
+                segmentLink: (
+                  <AnchorLink
+                    to={segmentsDetailRoute.to}
+                    params={{ workspaceId, segmentId: segment.id }}
+                  />
+                ),
+              }}
+            />
+          )}
         </Text>
         {segment.archivedAt && (
           <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>

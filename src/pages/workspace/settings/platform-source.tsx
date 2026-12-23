@@ -31,7 +31,6 @@ import { AnchorLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusLine } from '../../../components/StatusLine.tsx'
 import type {
   SiteEventSourceKeyResponse,
   SiteEventSourcePaths,
@@ -551,11 +550,8 @@ function PlatformInput({
 
   return (
     <Stack>
-      <StatusLine
-        status={
-          <EventSourceStatus workspaceId={workspaceId} source={source} available={available} />
-        }
-      >
+      <Group gap="lg">
+        <EventSourceStatus workspaceId={workspaceId} source={source} available={available} />
         <DeliveryActivity source={source} />
         <AnchorLink
           size="sm"
@@ -565,7 +561,7 @@ function PlatformInput({
         >
           {t(($) => $.liveEvents.title)}
         </AnchorLink>
-      </StatusLine>
+      </Group>
       {canManage && (
         <>
           <Group>

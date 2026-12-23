@@ -91,19 +91,9 @@ export function ContactImportPage() {
     [queryClient, workspaceId],
   )
   return (
-    <Stack>
-      <PageHeader
-        trail={
-          <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
-            {t(($) => $.nav.contacts)}
-          </AnchorLink>
-        }
-        title={t(($) => $.contactImports.title)}
-      />
-      <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
-        <ImportView workspaceId={workspaceId} importId={importId} />
-      </QueryBoundary>
-    </Stack>
+    <QueryBoundary fallback={<PageSkeleton />} errorTitle={t(($) => $.contactImports.loadError)}>
+      <ImportView workspaceId={workspaceId} importId={importId} />
+    </QueryBoundary>
   )
 }
 
@@ -117,9 +107,15 @@ function ImportView({ workspaceId, importId }: { workspaceId: string; importId: 
   const editable = imp.progressState === 'uploaded' || imp.progressState === 'ready'
   return (
     <Stack flex={1}>
-      <Group>
-        <ProgressStatus progressState={imp.progressState} />
-      </Group>
+      <PageHeader
+        trail={
+          <AnchorLink to={contactsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.contacts)}
+          </AnchorLink>
+        }
+        title={t(($) => $.contactImports.title)}
+        rightSection={<ProgressStatus progressState={imp.progressState} />}
+      />
       <Text c="dimmed">
         {t(($) => $.contactImports.fileFacts, { rows: imp.rows, columns: imp.header.length })}
       </Text>

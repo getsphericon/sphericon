@@ -14,7 +14,6 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import { StatusLine } from '../../../components/StatusLine.tsx'
 import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../generated/site-orval/forms.ts'
 import type {
   SiteWebhookAttempt,
@@ -173,6 +172,7 @@ function WebhookDetail() {
           </AnchorLink>
         }
         title={t(($) => $.kinds.webhook)}
+        rightSection={<WebhookStatus record={data} />}
       >
         <WebhookActions
           onPage
@@ -184,13 +184,16 @@ function WebhookDetail() {
           }}
         />
       </PageHeader>
-      <StatusLine status={<WebhookStatus record={data} />} updatedAt={data.updatedAt}>
-        <WebhookEvents eventTypes={data.eventTypes} />
-      </StatusLine>
       <DataList>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.settings.webhooks.urlLabel)}</DataList.ItemLabel>
           <DataList.ItemValue>{data.url}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.settings.webhooks.eventsLabel)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <WebhookEvents eventTypes={data.eventTypes} />
+          </DataList.ItemValue>
         </DataList.Item>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.settings.webhooks.secret)}</DataList.ItemLabel>

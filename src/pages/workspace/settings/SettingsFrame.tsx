@@ -19,6 +19,7 @@ export function SettingsFrame({
   description,
   logo,
   renderAdd,
+  renderStatus,
   children,
 }: {
   workspaceId: string
@@ -27,6 +28,8 @@ export function SettingsFrame({
   description?: PageConcept
   logo?: ReactNode
   renderAdd?: (workspace: SiteWorkspaceResource) => ReactNode
+  // The status of the resource the page is of, beside its name.
+  renderStatus?: (workspace: SiteWorkspaceResource) => ReactNode
   children: (workspace: SiteWorkspaceResource) => ReactNode
 }) {
   const { t } = useTranslation()
@@ -38,6 +41,7 @@ export function SettingsFrame({
       <PageHeader
         title={title}
         leftSection={logo}
+        rightSection={workspace && renderStatus ? renderStatus(workspace) : null}
         description={description}
         {...(trail && { trail })}
       >

@@ -5,7 +5,7 @@ import { StatusIndicator } from '../components/StatusIndicator.tsx'
 import type { StaffWorkspaceResource } from '../generated/staffee-orval/models.ts'
 
 // A Workspace's state: suspended or active, and whether it is warned or exempt, on the list and
-// on its page's status line.
+// beside the name on its page.
 export function WorkspaceState({
   record,
 }: {

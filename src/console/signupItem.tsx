@@ -3,11 +3,12 @@ import {
   Box,
   Button,
   Card,
+  DataList,
+  EmptyState,
   Group,
   Menu,
   Stack,
   Switch,
-  EmptyState,
   Tabs,
   Text,
   Title,
@@ -28,7 +29,6 @@ import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
-import { StatusLine } from '../components/StatusLine.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -399,6 +399,13 @@ function ConsoleSignupItem() {
     <Stack>
       <PageHeader
         title={item.title}
+        rightSection={
+          deleted ? (
+            <StatusIndicator type="stopped">
+              {t(($) => $.console.signupItem.deleted)}
+            </StatusIndicator>
+          ) : null
+        }
         trail={
           <AnchorLink to={consoleSignupItemsRoute.to}>
             {t(($) => $.console.nav.signupItems)}
@@ -411,20 +418,16 @@ function ConsoleSignupItem() {
           </ResourceActionsMenu>
         )}
       </PageHeader>
-      {/* Its status, when it is deleted, leads the line under the header, with its key
-          (docs/standards/ui.md, "Page header"). */}
-      <StatusLine
-        status={
-          deleted ? (
-            <StatusIndicator type="stopped">
-              {t(($) => $.console.signupItem.deleted)}
-            </StatusIndicator>
-          ) : null
-        }
-      >
-        <Text size="sm">{t(($) => $.console.signupItems.kind[item.kind])}</Text>
-        <Text size="sm">{item.key}</Text>
-      </StatusLine>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.console.signupItems.columns.kind)}</DataList.ItemLabel>
+          <DataList.ItemValue>{t(($) => $.console.signupItems.kind[item.kind])}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.console.signupItems.columns.key)}</DataList.ItemLabel>
+          <DataList.ItemValue>{item.key}</DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {

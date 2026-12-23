@@ -1,4 +1,4 @@
-import { Button, Divider, Group, Modal, Radio, SegmentedControl, Stack, Text } from '@mantine/core'
+import { Button, Divider, Group, Modal, Radio, SegmentedControl, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
@@ -12,7 +12,6 @@ import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import { StatusLine } from '../../components/StatusLine.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -416,11 +415,11 @@ export function BroadcastEditor({
 
   return (
     <Stack>
-      {/* The header names the Broadcast; its status, its Channel and when it last changed are
-          on the line under it (docs/standards/ui.md, "Page header"). Only a draft is edited, and
-          what it will be (audience, sender, schedule) is the checklist right below. */}
+      {/* Only a draft is edited, and what it will be (audience, sender, schedule) is the checklist
+          right below. */}
       <PageHeader
         title={t(($) => $.actions.editNamed, { name: broadcast.name })}
+        rightSection={<BroadcastStatus sendState={broadcast.sendState} />}
         description="broadcasts"
         trail={
           <AnchorLink to={broadcastsRoute.to} params={{ workspaceId }}>
@@ -430,12 +429,6 @@ export function BroadcastEditor({
       >
         <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
-      <StatusLine
-        status={<BroadcastStatus sendState={broadcast.sendState} />}
-        updatedAt={broadcast.updatedAt}
-      >
-        <Text size="sm">{t(($) => $.broadcasts.kinds[channel])}</Text>
-      </StatusLine>
       <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
         {children({ open, onOpen: setOpen, sendRow })}
       </SaveForm>

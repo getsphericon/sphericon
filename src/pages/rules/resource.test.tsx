@@ -226,8 +226,8 @@ test('editing shows the stored rule and saves a change, a removed action include
 
   await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
   await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  // The status line of its page is on its edit page too.
-  await expect.element(screen.getByText('Not published yet')).toBeVisible()
+  // The status of its page is on its edit page too.
+  await expect.element(screen.getByText('Draft', { exact: true })).toBeVisible()
 
   await screen.getByLabelText('Name', { exact: false }).fill('Renamed')
   await screen.getByRole('button', { name: 'Remove action' }).click()
