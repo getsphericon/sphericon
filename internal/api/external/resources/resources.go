@@ -877,7 +877,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:map SegmentAuthor SegmentAuthor | optAuthor
-	// goverter:map Recipients | optRecipients
+	// goverter:map Recipients | optInt32
 	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) externalapi.BroadcastReview
 	// The warnings a review lists (ADR 0272): each with its code, message and the figures behind it,
@@ -945,8 +945,8 @@ type Converter interface {
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) externalapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
 	// its direction while it is not significant.
-	// goverter:map Lower Lower | optFloat64
-	// goverter:map Upper Upper | optFloat64
+	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
+	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/external:NewOptFloat64FromPtr
 	// goverter:map Direction Direction | optComparisonDirection
 	PathComparisonToResource(source automations.PathComparison) externalapi.PathComparison
 	// goverter:enum:transform value
@@ -1218,7 +1218,7 @@ type Converter interface {
 	// goverter:map . Timeline | enrollmentTimeline
 	// goverter:map . Failure | enrollmentFailure
 	EnrollmentTimelineToResource(source *ent.AutomationRun) externalapi.EnrollmentTimeline
-	// goverter:map HTTPStatus HTTPStatus | timelineHTTPStatus
+	// goverter:map HTTPStatus HTTPStatus | github.com/getsphericon/sphericon/gen/external:NewOptInt32FromPtr
 	// goverter:map BranchOutcomes | timelineBranchOutcomes
 	// goverter:map WentOn | optWentOn
 	// goverter:map Outcome | optStepOutcome
@@ -1704,10 +1704,7 @@ func nilEnforcement(v providers.Enforcement) externalapi.NilProviderEnforcement 
 
 // connectionHold is why a Connection holds its Integrations (ADR 0327); null when it holds none.
 func connectionHold(c Converter, h holdreason.Reason) externalapi.NilHoldReason {
-	if h == "" {
-		return externalapi.NilHoldReason{Null: true}
-	}
-	return externalapi.NewNilHoldReason(c.HoldReasonToResource(h))
+	return convert.NilVia[externalapi.NilHoldReason](lo.EmptyableToPtr(h), c.HoldReasonToResource)
 }
 
 // nilEntityID renders an optional reference: null when there is none.
@@ -1740,10 +1737,7 @@ func nilInt32(v *int) externalapi.NilInt32 {
 
 // providerLimitSource is null exactly when the window has no limit (its source is empty).
 func providerLimitSource(c Converter, v providerlimit.Source) externalapi.NilProviderLimitSource {
-	if v == "" {
-		return externalapi.NilProviderLimitSource{Null: true}
-	}
-	return externalapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+	return convert.NilVia[externalapi.NilProviderLimitSource](lo.EmptyableToPtr(v), c.ProviderLimitSourceToResource)
 }
 
 // windowDaysOf is the trailing window, in days, the request named for the rates.
@@ -1998,12 +1992,9 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (externalapi.Autom
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: externalapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
-		if t.Matcher.Filter != nil {
-			f, err := convert.Document[externalapi.EventFilter](*t.Matcher.Filter)
-			if err != nil {
-				return externalapi.AutomationTrigger{}, err
-			}
-			ev.Filter = externalapi.NewOptEventFilter(f)
+		ev.Filter, err = eventFilter(t.Matcher.Filter)
+		if err != nil {
+			return externalapi.AutomationTrigger{}, err
 		}
 		return externalapi.AutomationTrigger{OneOf: externalapi.NewEventTriggerAutomationTriggerSum(ev)}, nil
 	}
@@ -2341,8 +2332,8 @@ func setFieldValue(v ruleaction.Value) externalapi.SetFieldValue {
 }
 
 func nilConsentReturnVia(value string) externalapi.NilConsentReturnVia {
-	var via externalapi.ConsentReturnVia
-	if err := via.UnmarshalText([]byte(value)); err != nil {
+	via, ok := convert.ParseEnum[externalapi.ConsentReturnVia](value)
+	if !ok {
 		return externalapi.NilConsentReturnVia{Null: true}
 	}
 	return externalapi.NewNilConsentReturnVia(via)
@@ -2550,14 +2541,6 @@ func optLintFinding(c Converter, f *emailrender.Finding) externalapi.OptLintFind
 	return convert.OptVia[externalapi.OptLintFinding](f, c.LintFindingToResource)
 }
 
-// optRecipients is the count of Recipients a review carries, absent while it has none.
-func optRecipients(n *int) externalapi.OptInt32 {
-	if n == nil {
-		return externalapi.OptInt32{}
-	}
-	return externalapi.NewOptInt32(narrow.Int32(*n))
-}
-
 // optAuthor is an author that may be absent: the review's Segment author.
 func optAuthor(c Converter, a *ent.AuthorRecord) externalapi.OptAuthor {
 	return convert.OptVia[externalapi.OptAuthor](a, c.AuthorToResource)
@@ -2691,7 +2674,7 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topic
 // (the export loads the Event source edge).
 func visitorNamespace(_ Converter, v *ent.Visitor) string {
 	if v.Edges.EventSource == nil {
-		return "tracker"
+		return string(visitornamespace.Tracker)
 	}
 	return v.Edges.EventSource.Platform
 }
@@ -2810,18 +2793,12 @@ func optStatus(status int) externalapi.OptInt32 {
 
 // optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
 func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) externalapi.OptWebhookErrorKind {
-	if kind == "" {
-		return externalapi.OptWebhookErrorKind{}
-	}
-	return externalapi.NewOptWebhookErrorKind(c.WebhookErrorKindToResource(kind))
+	return convert.OptVia[externalapi.OptWebhookErrorKind](lo.EmptyableToPtr(kind), c.WebhookErrorKindToResource)
 }
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
 func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) externalapi.OptAutomationHTTPErrorKind {
-	if kind == "" {
-		return externalapi.OptAutomationHTTPErrorKind{}
-	}
-	return externalapi.NewOptAutomationHTTPErrorKind(c.DryRunErrorKindToResource(kind))
+	return convert.OptVia[externalapi.OptAutomationHTTPErrorKind](lo.EmptyableToPtr(kind), c.DryRunErrorKindToResource)
 }
 
 // eventResults is the answer per Event of a batch, in the order of the request.
@@ -2871,14 +2848,9 @@ func lintErrors(c Converter, report emailrender.Report) []externalapi.LintFindin
 	return c.LintFindingsToResource(report.Errors())
 }
 
-func optFloat64(v *float64) externalapi.OptFloat64 { return externalapi.NewOptFloat64FromPtr(v) }
-
 // optComparisonDirection is the direction of a significant comparison, absent with none.
 func optComparisonDirection(c Converter, d statistics.Direction) externalapi.OptComparisonDirection {
-	if d == statistics.NoDirection {
-		return externalapi.OptComparisonDirection{}
-	}
-	return externalapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
+	return convert.OptVia[externalapi.OptComparisonDirection](lo.EmptyableToPtr(d), c.ComparisonDirectionToResource)
 }
 
 func automationPublicName(name *string) externalapi.NilName {
@@ -2901,24 +2873,14 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) externalapi.OptP
 	return convert.OptVia[externalapi.OptPathPreviewSend](in, c.PreviewSendToResource)
 }
 
-func timelineHTTPStatus(v *int32) externalapi.OptInt32 {
-	return externalapi.NewOptInt32FromPtr(v)
-}
-
 // optCheckIssue is the issue a check found, absent for none.
 func optCheckIssue(c Converter, issue connections.CheckIssue) externalapi.OptConnectionCheckIssue {
-	if issue == "" {
-		return externalapi.OptConnectionCheckIssue{}
-	}
-	return externalapi.NewOptConnectionCheckIssue(c.ConnectionCheckIssueToResource(issue))
+	return convert.OptVia[externalapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
 func optHookState(c Converter, state connections.HookState) externalapi.OptConnectionHookState {
-	if state == "" {
-		return externalapi.OptConnectionHookState{}
-	}
-	return externalapi.NewOptConnectionHookState(c.ConnectionHookStateToResource(state))
+	return convert.OptVia[externalapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
 }
 
 func optStepSkipReason(c Converter, v *automationstep.SkipReason) externalapi.OptStepSkipReason {
@@ -2988,10 +2950,7 @@ func genericConfigKind(integrations.RedactedGeneric) externalapi.GenericConfigKi
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
 func optCallbackSetup(c Converter, v messaging.CallbackSetup) externalapi.OptCallbackSetup {
-	if v == "" {
-		return externalapi.OptCallbackSetup{}
-	}
-	return externalapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
+	return convert.OptVia[externalapi.OptCallbackSetup](lo.EmptyableToPtr(v), c.CallbackSetupToResource)
 }
 
 func streamImportState(phase importstream.Phase) externalapi.StreamImportState {

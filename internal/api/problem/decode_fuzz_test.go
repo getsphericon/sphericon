@@ -18,7 +18,6 @@ import (
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -60,7 +59,7 @@ func FuzzUndecodedBodyNamesWholePaths(f *testing.F) {
 // presentPart is the part of path the body holds: a property it leaves out is not in it, its
 // object is.
 func presentPart(path string, reasons []string) string {
-	if slices.Equal(reasons, []string{problem.FieldRequired}) {
+	if slices.Equal(reasons, []string{response.FieldRequired}) {
 		return path[:strings.LastIndex(path, "/")]
 	}
 	return path
@@ -171,7 +170,7 @@ func TestAFailureNestedPastTheSearchNamesItsKeys(t *testing.T) {
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, map[string][]string{"/condition/" + path: {problem.UnknownProperty}}, fields)
+	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
 }
 
 // A failure nested within the search names the item of every array on the way.
@@ -188,7 +187,7 @@ func TestAFailureNestedWithinTheSearchNamesEveryItem(t *testing.T) {
 	status, fields := answerTo(segmentCreate, body)
 
 	assert.Equal(t, http.StatusBadRequest, status)
-	assert.Equal(t, map[string][]string{"/condition/" + path: {problem.UnknownProperty}}, fields)
+	assert.Equal(t, map[string][]string{"/condition/" + path: {response.UnknownProperty}}, fields)
 }
 
 // A body that decodes but holds a value outside the contract (an operator its test does not take,

@@ -621,8 +621,8 @@ type Converter interface {
 	AutomationVersionStepFiguresToResource(source automations.VersionStepFigures) siteapi.AutomationVersionStepFigures
 	// A comparison's interval bounds are absent while they are infinite (the domain holds nil), and
 	// its direction while it is not significant.
-	// goverter:map Lower Lower | optFloat64
-	// goverter:map Upper Upper | optFloat64
+	// goverter:map Lower Lower | github.com/getsphericon/sphericon/gen/site:NewOptFloat64FromPtr
+	// goverter:map Upper Upper | github.com/getsphericon/sphericon/gen/site:NewOptFloat64FromPtr
 	// goverter:map Direction Direction | optComparisonDirection
 	PathComparisonToResource(source automations.PathComparison) siteapi.PathComparison
 	// goverter:enum:transform value
@@ -1284,7 +1284,7 @@ type Converter interface {
 	// goverter:map . HTTP | enrollmentHTTP
 	// goverter:map . Timeline | enrollmentTimeline
 	EnrollmentToResource(source *ent.AutomationRun) siteapi.EnrollmentResource
-	// goverter:map HTTPStatus HTTPStatus | timelineHTTPStatus
+	// goverter:map HTTPStatus HTTPStatus | github.com/getsphericon/sphericon/gen/site:NewOptInt32FromPtr
 	// goverter:map BranchOutcomes | timelineBranchOutcomes
 	// goverter:map WentOn | optWentOn
 	// goverter:map Outcome | optStepOutcome
@@ -1466,7 +1466,7 @@ type Converter interface {
 	// The review of a Broadcast (ADR 0132): the revision it was read on, its unapproved authors, its
 	// Segment's last author and the hosts its message reaches.
 	// goverter:map SegmentAuthor | optAuthor
-	// goverter:map Recipients | optRecipients
+	// goverter:map Recipients | optInt32
 	// goverter:map Refusals | reviewRefusals
 	BroadcastReviewToResource(source broadcasts.Review) siteapi.SiteBroadcastReview
 	// The warnings a review lists (ADR 0272): each with its code, message and the figures behind it,
@@ -2072,18 +2072,12 @@ func nilEnforcement(v providers.Enforcement) siteapi.NilProviderEnforcement {
 
 // connectionHold is why a Connection holds its Integrations (ADR 0327); null when it holds none.
 func connectionHold(c Converter, h holdreason.Reason) siteapi.NilHoldReason {
-	if h == "" {
-		return noHold()
-	}
-	return siteapi.NewNilHoldReason(c.HoldReasonToResource(h))
+	return convert.NilVia[siteapi.NilHoldReason](lo.EmptyableToPtr(h), c.HoldReasonToResource)
 }
 
 // providerLimitSource is null exactly when the window has no limit (its source is empty).
 func providerLimitSource(c Converter, v providerlimit.Source) siteapi.NilProviderLimitSource {
-	if v == "" {
-		return siteapi.NilProviderLimitSource{Null: true}
-	}
-	return siteapi.NewNilProviderLimitSource(c.ProviderLimitSourceToResource(v))
+	return convert.NilVia[siteapi.NilProviderLimitSource](lo.EmptyableToPtr(v), c.ProviderLimitSourceToResource)
 }
 
 // heldAutomationName is the name of the Automation an opt-out is of, loaded archived or not; null on
@@ -2186,12 +2180,12 @@ func emailContentChannel(channels.Channel) siteapi.SiteEmailBroadcastContentChan
 }
 
 // eventChannel is the Channel a recorded System event applies to.
-func eventChannel(e *ent.Event) siteapi.OptChannelStateChannel {
+func eventChannel(c Converter, e *ent.Event) siteapi.OptChannelStateChannel {
 	channel := systemevent.ChannelOf(e.Action, e.Properties["channel"])
 	if channel == "" {
 		return siteapi.OptChannelStateChannel{}
 	}
-	return siteapi.NewOptChannelStateChannel(channelStateChannelOut(channel))
+	return siteapi.NewOptChannelStateChannel(c.ChannelStateChannelToResource(channel))
 }
 
 // eventSystem decodes the stored public projection into the generated action variant. The
@@ -2667,12 +2661,9 @@ func automationTrigger(c Converter, v *ent.AutomationVersion) (siteapi.Automatio
 			EntryPolicy: c.EntryPolicyToResource(v.EntryPolicy), CooldownHours: siteapi.EntryCooldownHours(narrow.Int32(automations.CooldownHours(v))),
 			EnrollmentKey: lo.FromPtr(v.EnrollmentKey),
 		}
-		if t.Matcher.Filter != nil {
-			f, err := convert.Document[siteapi.EventFilter](*t.Matcher.Filter)
-			if err != nil {
-				return siteapi.AutomationTrigger{}, err
-			}
-			ev.Filter = siteapi.NewOptEventFilter(f)
+		ev.Filter, err = eventFilter(t.Matcher.Filter)
+		if err != nil {
+			return siteapi.AutomationTrigger{}, err
 		}
 		return siteapi.AutomationTrigger{OneOf: siteapi.NewEventTriggerAutomationTriggerSum(ev)}, nil
 	}
@@ -2969,10 +2960,7 @@ func optStatus(status int) siteapi.OptInt32 {
 
 // optWebhookErrorKindOf is the kind of a failed test send, absent when it was delivered.
 func optWebhookErrorKindOf(c Converter, kind webhookerror.Kind) siteapi.OptWebhookErrorKind {
-	if kind == "" {
-		return siteapi.OptWebhookErrorKind{}
-	}
-	return siteapi.NewOptWebhookErrorKind(c.WebhookErrorKindToResource(kind))
+	return convert.OptVia[siteapi.OptWebhookErrorKind](lo.EmptyableToPtr(kind), c.WebhookErrorKindToResource)
 }
 
 func optWebhookErrorKind(c Converter, v *webhookerror.Kind) siteapi.OptWebhookErrorKind {
@@ -3094,8 +3082,8 @@ func siteSetValueKind(k ruleaction.ValueKind) siteapi.SetFieldValueKind {
 }
 
 func nilConsentReturnVia(value string) siteapi.NilConsentReturnVia {
-	var via siteapi.ConsentReturnVia
-	if err := via.UnmarshalText([]byte(value)); err != nil {
+	via, ok := convert.ParseEnum[siteapi.ConsentReturnVia](value)
+	if !ok {
 		return siteapi.NilConsentReturnVia{Null: true}
 	}
 	return siteapi.NewNilConsentReturnVia(via)
@@ -3304,14 +3292,6 @@ func optLintFinding(c Converter, f *emailrender.Finding) siteapi.OptLintFinding 
 	return convert.OptVia[siteapi.OptLintFinding](f, c.LintFindingToResource)
 }
 
-// optRecipients is the count of Recipients a review carries, absent while it has none.
-func optRecipients(n *int) siteapi.OptInt32 {
-	if n == nil {
-		return siteapi.OptInt32{}
-	}
-	return siteapi.NewOptInt32(narrow.Int32(*n))
-}
-
 // optAuthor is an author that may be absent: the review's Segment author.
 func optAuthor(c Converter, a *ent.AuthorRecord) siteapi.OptAuthor {
 	return convert.OptVia[siteapi.OptAuthor](a, c.AuthorToResource)
@@ -3372,7 +3352,7 @@ func nilSendingSource(c Converter, kind *sendingsource.Kind, automationID, topic
 // (the export loads the Event source edge).
 func visitorNamespace(_ Converter, v *ent.Visitor) string {
 	if v.Edges.EventSource == nil {
-		return "tracker"
+		return string(visitornamespace.Tracker)
 	}
 	return v.Edges.EventSource.Platform
 }
@@ -3610,10 +3590,7 @@ func optNonZeroString(v string) siteapi.OptString { return convert.OptNonZero[si
 
 // optDryRunErrorKind is the kind an HTTP step's body failed with, absent when it rendered.
 func optDryRunErrorKind(c Converter, kind httpcall.ErrorKind) siteapi.OptAutomationHTTPErrorKind {
-	if kind == "" {
-		return siteapi.OptAutomationHTTPErrorKind{}
-	}
-	return siteapi.NewOptAutomationHTTPErrorKind(c.DryRunErrorKindToResource(kind))
+	return convert.OptVia[siteapi.OptAutomationHTTPErrorKind](lo.EmptyableToPtr(kind), c.DryRunErrorKindToResource)
 }
 
 // Standing is how a User stands with their password: whether one is set and whether the session
@@ -3727,14 +3704,9 @@ func addressPtrString(a *emailaddress.Address) *string {
 	return new(a.String())
 }
 
-func optFloat64(v *float64) siteapi.OptFloat64 { return siteapi.NewOptFloat64FromPtr(v) }
-
 // optComparisonDirection is the direction of a significant comparison, absent with none.
 func optComparisonDirection(c Converter, d statistics.Direction) siteapi.OptComparisonDirection {
-	if d == statistics.NoDirection {
-		return siteapi.OptComparisonDirection{}
-	}
-	return siteapi.NewOptComparisonDirection(c.ComparisonDirectionToResource(d))
+	return convert.OptVia[siteapi.OptComparisonDirection](lo.EmptyableToPtr(d), c.ComparisonDirectionToResource)
 }
 
 func optSegmentErasureJob(c Converter, job *ent.SegmentErasure) siteapi.OptSiteSegmentErasureJob {
@@ -3801,24 +3773,14 @@ func previewSend(c Converter, in *outboundmessages.PreviewSend) siteapi.OptPathP
 	return convert.OptVia[siteapi.OptPathPreviewSend](in, c.PreviewSendToResource)
 }
 
-func timelineHTTPStatus(v *int32) siteapi.OptInt32 {
-	return siteapi.NewOptInt32FromPtr(v)
-}
-
 // optCheckIssue is the issue a check found, absent for none.
 func optCheckIssue(c Converter, issue connections.CheckIssue) siteapi.OptConnectionCheckIssue {
-	if issue == "" {
-		return siteapi.OptConnectionCheckIssue{}
-	}
-	return siteapi.NewOptConnectionCheckIssue(c.ConnectionCheckIssueToResource(issue))
+	return convert.OptVia[siteapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
 func optHookState(c Converter, state connections.HookState) siteapi.OptConnectionHookState {
-	if state == "" {
-		return siteapi.OptConnectionHookState{}
-	}
-	return siteapi.NewOptConnectionHookState(c.ConnectionHookStateToResource(state))
+	return convert.OptVia[siteapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
 }
 
 func optStepSkipReason(c Converter, v *automationstep.SkipReason) siteapi.OptStepSkipReason {
@@ -3924,10 +3886,7 @@ func nilUseChannel(c Converter, v *channels.Channel) siteapi.NilBroadcastChannel
 
 // optCallbackSetup is the Callback setup of an SMS sender, absent on a sender of another Channel.
 func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbackSetup {
-	if v == "" {
-		return siteapi.OptCallbackSetup{}
-	}
-	return siteapi.NewOptCallbackSetup(c.CallbackSetupToResource(v))
+	return convert.OptVia[siteapi.OptCallbackSetup](lo.EmptyableToPtr(v), c.CallbackSetupToResource)
 }
 
 func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {

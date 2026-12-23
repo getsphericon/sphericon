@@ -1079,12 +1079,9 @@ func branchStepIn(c Inputs, in *siteapi.BranchStepInput) (automationstep.Step, e
 		return automationstep.Step{}, err
 	}
 	b.Otherwise = otherwise
-	if u, ok := in.Unknown.Get(); ok {
-		unknown, err := c.AutomationPath(u)
-		if err != nil {
-			return automationstep.Step{}, err
-		}
-		b.Unknown = &unknown
+	b.Unknown, err = automationPathPtrIn(c, in.Unknown)
+	if err != nil {
+		return automationstep.Step{}, err
 	}
 	return automationstep.Step{ID: stepIDIn(in.ID), Payload: b}, nil
 }
@@ -1124,12 +1121,9 @@ func waitForEventStepIn(c Inputs, in *siteapi.WaitForEventStepInput) (automation
 	w := automationstep.WaitForEvent{
 		Name: string(in.Name), TimeoutSeconds: int(in.TimeoutSeconds), Awaits: awaits, Arrived: arrived, TimedOut: timedOut,
 	}
-	if u, ok := in.Unknown.Get(); ok {
-		unknown, err := c.AutomationPath(u)
-		if err != nil {
-			return automationstep.Step{}, err
-		}
-		w.Unknown = &unknown
+	w.Unknown, err = automationPathPtrIn(c, in.Unknown)
+	if err != nil {
+		return automationstep.Step{}, err
 	}
 	return automationstep.Step{ID: stepIDIn(in.ID), Payload: w}, nil
 }

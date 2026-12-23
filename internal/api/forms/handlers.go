@@ -9,15 +9,15 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strings"
 
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
 	"github.com/getsphericon/sphericon/internal/api/forms/resources"
-	"github.com/getsphericon/sphericon/internal/api/problem"
+	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/etag"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
@@ -45,7 +45,7 @@ func New(keys *auth.CollectSecurityHandler, forms *onsiteforms.Module, submissio
 	if err != nil {
 		return nil, err
 	}
-	handler := problem.Middleware[formsapi.Handler](srv)
+	handler := response.Middleware[formsapi.Handler](srv)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		handler.ServeHTTP(w, r)
@@ -61,16 +61,16 @@ func (h handlers) FormConfigRead(ctx context.Context, params formsapi.FormConfig
 	if err != nil {
 		return nil, err
 	}
-	response := formsapi.FormConfig{RequireTrackerConsent: required, Forms: converter.PublishedForms(forms)}
-	etag, err := etagOf(&response)
+	config := formsapi.FormConfig{RequireTrackerConsent: required, Forms: converter.PublishedForms(forms)}
+	tag, err := etagOf(&config)
 	if err != nil {
 		return nil, err
 	}
-	if matchesETag(params.IfNoneMatch.Or(""), etag) {
-		return &formsapi.FormConfigReadNotModified{CacheControl: configCache, ETag: etag}, nil
+	if etag.Matches(params.IfNoneMatch.Or(""), tag) {
+		return &formsapi.FormConfigReadNotModified{CacheControl: configCache, ETag: tag}, nil
 	}
 	return &formsapi.FormConfigHeaders{
-		AccessControlExposeHeaders: "Age, Date", CacheControl: configCache, ETag: etag, Response: response,
+		AccessControlExposeHeaders: "Age, Date", CacheControl: configCache, ETag: tag, Response: config,
 	}, nil
 }
 
@@ -83,15 +83,15 @@ func (h handlers) FormContentRead(ctx context.Context, params formsapi.FormConte
 	if err != nil {
 		return nil, err
 	}
-	response := converter.PublishedContent(content)
-	etag, err := etagOf(&response)
+	published := converter.PublishedContent(content)
+	tag, err := etagOf(&published)
 	if err != nil {
 		return nil, err
 	}
-	if matchesETag(params.IfNoneMatch.Or(""), etag) {
-		return &formsapi.FormContentReadNotModified{CacheControl: contentCache, ETag: etag}, nil
+	if etag.Matches(params.IfNoneMatch.Or(""), tag) {
+		return &formsapi.FormContentReadNotModified{CacheControl: contentCache, ETag: tag}, nil
 	}
-	return &formsapi.PublishedFormContentHeaders{CacheControl: contentCache, ETag: etag, Response: response}, nil
+	return &formsapi.PublishedFormContentHeaders{CacheControl: contentCache, ETag: tag, Response: published}, nil
 }
 
 func (h handlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPreviewInput) (*formsapi.FormPreviewContent, error) {
@@ -107,14 +107,14 @@ func (h handlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPreview
 }
 
 func (h handlers) FormAudienceRefusalCreate(ctx context.Context, req *formsapi.FormAudienceRefusalInput) ([]formsapi.EntityID, error) {
-	if _, err := h.collectAuth(ctx, req.Key); err != nil {
+	if _, err := h.keys.Authenticate(ctx, req.Key); err != nil {
 		return nil, err
 	}
 	return []formsapi.EntityID{}, nil
 }
 
 func (h handlers) FormAudienceGrantCreate(ctx context.Context, req *formsapi.FormAudienceGrantInput) ([]formsapi.EntityID, error) {
-	ctx, err := h.collectAuth(ctx, req.Key)
+	ctx, err := h.keys.Authenticate(ctx, req.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (h handlers) FormAudienceGrantCreate(ctx context.Context, req *formsapi.For
 }
 
 func (h handlers) FormChallengeCreate(ctx context.Context, params formsapi.FormChallengeCreateParams) (*formsapi.FormChallenge, error) {
-	ctx, err := h.collectAuth(ctx, params.Key)
+	ctx, err := h.keys.Authenticate(ctx, params.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +136,7 @@ func (h handlers) FormChallengeCreate(ctx context.Context, params formsapi.FormC
 }
 
 func (h handlers) FormSubmissionCreate(ctx context.Context, req *formsapi.FormSubmitInput) (*formsapi.FormSubmission, error) {
-	ctx, err := h.collectAuth(ctx, req.Key)
+	ctx, err := h.keys.Authenticate(ctx, req.Key)
 	if err != nil {
 		return nil, err
 	}
@@ -153,29 +153,15 @@ func (h handlers) FormSubmissionCreate(ctx context.Context, req *formsapi.FormSu
 	return &formsapi.FormSubmission{Outcome: formsapi.FormSubmissionOutcomeAccepted}, nil
 }
 
-func (h handlers) collectAuth(ctx context.Context, key string) (context.Context, error) {
-	return h.keys.Authenticate(ctx, key)
-}
-
 // NewError answers a handler failure with this surface’s Problem Details.
 func (handlers) NewError(ctx context.Context, err error) *formsapi.ProblemDetailsStatusCodeWithHeaders {
 	return formerror.NewError(ctx, err)
 }
 
-func etagOf(response json.Marshaler) (string, error) {
-	body, err := response.MarshalJSON()
+func etagOf(resource json.Marshaler) (string, error) {
+	body, err := resource.MarshalJSON()
 	if err != nil {
 		return "", err
 	}
 	return fmt.Sprintf(`"%x"`, sha256.Sum256(body)), nil
-}
-
-func matchesETag(ifNoneMatch, etag string) bool {
-	for token := range strings.SplitSeq(ifNoneMatch, ",") {
-		value := strings.TrimSpace(token)
-		if value == "*" || strings.TrimPrefix(value, "W/") == etag {
-			return true
-		}
-	}
-	return false
 }

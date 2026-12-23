@@ -1,33 +1,21 @@
 package resources
 
 import (
-	"encoding/json"
-
 	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 )
 
 func ruleTriggersIn(in []externalapi.RuleTriggerEventInput) ([]eventmatcher.Matcher, error) {
 	out := make([]eventmatcher.Matcher, len(in))
 	for i := range in {
-		b, err := in[i].Selection.MarshalJSON()
+		m, err := eventMatcherIn(&in[i].Selection, in[i].Filter)
 		if err != nil {
 			return nil, err
 		}
-		var choice eventmatcher.Selection
-		if err := json.Unmarshal(b, &choice); err != nil {
-			return nil, err
-		}
-		filter, err := condition.FromOptionalDTO[conditiontree.EventFilter](in[i].Filter)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = eventmatcher.Matcher{Kind: choice.Kind, Action: choice.Action, Channels: choice.Channels, Filter: filter}
+		out[i] = m
 	}
 	return out, nil
 }

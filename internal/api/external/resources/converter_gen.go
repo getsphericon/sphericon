@@ -1143,7 +1143,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	for i := 0; i < len(source.Hosts); i++ {
 		externalapiBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
-	externalapiBroadcastReview.Recipients = optRecipients(source.Recipients)
+	externalapiBroadcastReview.Recipients = optInt32(source.Recipients)
 	externalapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	externalapiBroadcastReview.Warnings = make([]external.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
@@ -3263,8 +3263,8 @@ func (c *ConverterImpl) PathComparisonToResource(source automations.PathComparis
 	externalapiPathComparison.Control = c.automationsComparedPathToExternalapiComparedPath(source.Control)
 	externalapiPathComparison.Path = c.automationsComparedPathToExternalapiComparedPath(source.Path)
 	externalapiPathComparison.Difference = source.Difference
-	externalapiPathComparison.Lower = optFloat64(source.Lower)
-	externalapiPathComparison.Upper = optFloat64(source.Upper)
+	externalapiPathComparison.Lower = external.NewOptFloat64FromPtr(source.Lower)
+	externalapiPathComparison.Upper = external.NewOptFloat64FromPtr(source.Upper)
 	externalapiPathComparison.Status = c.ComparisonStatusToResource(source.Status)
 	externalapiPathComparison.Direction = optComparisonDirection(c, source.Direction)
 	return externalapiPathComparison
@@ -5059,7 +5059,7 @@ func (c *ConverterImpl) TimelineStepToResource(source automations.TimelineStep) 
 	externalapiEnrollmentTimelineStep.SkipReason = optStepSkipReason(c, source.SkipReason)
 	externalapiEnrollmentTimelineStep.Failure = external.NewOptStringFromPtr(source.Failure)
 	externalapiEnrollmentTimelineStep.HTTPFailure = optHTTPFailure(c, source.HTTPFailure)
-	externalapiEnrollmentTimelineStep.HTTPStatus = timelineHTTPStatus(source.HTTPStatus)
+	externalapiEnrollmentTimelineStep.HTTPStatus = external.NewOptInt32FromPtr(source.HTTPStatus)
 	externalapiEnrollmentTimelineStep.DeferredSince = optTimestamp(source.DeferredSince)
 	externalapiEnrollmentTimelineStep.DeferralCause = optDeferralCause(c, source.DeferralCause)
 	externalapiEnrollmentTimelineStep.RetryAt = optTimestamp(source.RetryAt)
@@ -5544,7 +5544,7 @@ func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external
 	if source != nil {
 		externalapiWebhookResource.ID = EntityID((*source).ID)
 		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookEventSelectionList, err := webhookSelections((*source).EventTypes)
+		externalapiWebhookEventSelectionList, err := webhookSelections(c, (*source).EventTypes)
 		if err != nil {
 			return externalapiWebhookResource, err
 		}

@@ -100,15 +100,15 @@ func submittedDevice(c Converter, source formsapi.OptSiteOnsiteFormDevice) onsit
 func formTimestamp(source time.Time) formsapi.Timestamp { return formsapi.Timestamp(source) }
 
 func formOptString(source string) formsapi.OptString {
-	return formsapi.OptString{Value: source, Set: source != ""}
+	return convert.OptNonZero[formsapi.OptString](source)
 }
 
 func formOptInt(source int32) formsapi.OptInt32 {
-	return formsapi.OptInt32{Value: source, Set: source != 0}
+	return convert.OptNonZero[formsapi.OptInt32](source)
 }
 
 func formOptBool(source bool) formsapi.OptBool {
-	return formsapi.OptBool{Value: source, Set: source}
+	return convert.OptNonZero[formsapi.OptBool](source)
 }
 
 func formOptURLRule(c Converter, source onsiteformdef.URLRule) formsapi.OptSiteOnsiteFormURLRule {
@@ -149,10 +149,7 @@ func formOptCampaign(source onsiteformdef.EntryCampaign) formsapi.OptFormEntryCa
 }
 
 func formOptTimestamp(source *time.Time) formsapi.OptTimestamp {
-	if source == nil {
-		return formsapi.OptTimestamp{}
-	}
-	return formsapi.NewOptTimestamp(formTimestamp(*source))
+	return convert.OptVia[formsapi.OptTimestamp](source, formTimestamp)
 }
 
 func formDocument(content onsiteformdef.Content) jx.Raw {

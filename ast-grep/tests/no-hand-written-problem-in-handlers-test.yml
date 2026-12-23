@@ -23,5 +23,5 @@ invalid:
     }
   - |
     func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactResource, error) {
-    	return nil, &problem.Error{Status: http.StatusNotFound, Detail: "contact not found"}
+    	return nil, &response.Error{Status: http.StatusNotFound, Detail: "contact not found"}
     }

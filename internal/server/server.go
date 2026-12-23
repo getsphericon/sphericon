@@ -36,7 +36,6 @@ import (
 	apiexternal "github.com/getsphericon/sphericon/internal/api/external"
 	apiforms "github.com/getsphericon/sphericon/internal/api/forms"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
-	"github.com/getsphericon/sphericon/internal/api/problem"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
@@ -116,7 +115,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(paths.Site+"/", problem.Middleware[siteapi.Handler](apisite.Responses(siteSrv)))
+	mux.Handle(paths.Site+"/", response.Middleware[siteapi.Handler](apisite.Responses(siteSrv)))
 
 	// The Account link's public key set: published only when the link is configured.
 	if site.AccountLink != nil {
@@ -164,7 +163,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 	if err != nil {
 		return nil, err
 	}
-	mux.Handle(paths.Collect+"/", problem.Middleware[collectapi.Handler](colSrv))
+	mux.Handle(paths.Collect+"/", response.Middleware[collectapi.Handler](colSrv))
 
 	// Liveness/readiness probes (no auth) for orchestrators and load balancers.
 	mux.Handle(paths.Healthz, healthzHandler())
@@ -221,7 +220,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 	outer := chi.Middlewares{failures.recoverer, requestID, accessLog, corsMiddleware(cfg.CORSOrigins)}
 	if cfg.IsDev {
 		// Development only: a 500 carries what failed, for the page to show (devdebug.go).
-		outer = append(chi.Middlewares{problem.DevDebug}, outer...)
+		outer = append(chi.Middlewares{response.DevDebug}, outer...)
 	}
 	outer = append(chi.Middlewares{instrument(cfg.AppURL, true)}, outer...)
 	if cfg.MigratesFromThePage() && !cfg.AutoMigrate {
@@ -304,13 +303,13 @@ func NewStaffAPI(core *apistaff.Surface, sessions *staffmembers.Sessions, sectio
 		if err != nil {
 			return nil, err
 		}
-		rest = problem.Middleware[staffeeapi.Handler](h)
+		rest = response.Middleware[staffeeapi.Handler](h)
 	}
 	srv, err := core.Server(staffapi.WithNotFound(rest.ServeHTTP))
 	if err != nil {
 		return nil, err
 	}
-	api := problem.Middleware[staffapi.Handler](srv)
+	api := response.Middleware[staffapi.Handler](srv)
 	if jobs == nil {
 		return api, nil
 	}
@@ -348,7 +347,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		if err != nil {
 			return nil, err
 		}
-		mux.Handle(paths.Service+"/", problem.Middleware[serviceapi.Handler](srv))
+		mux.Handle(paths.Service+"/", response.Middleware[serviceapi.Handler](srv))
 	}
 	failures := requestFailures{service: surface}
 	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{})).Handler(mux), nil
