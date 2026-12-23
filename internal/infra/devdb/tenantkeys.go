@@ -110,17 +110,16 @@ func ownerKey(s *atlas.Schema, o tablecolumn.OwnerKey, setNull map[string]atlas.
 		return fmt.Errorf("owner key on %s.%s: the column has no composite Workspace key to sit beside", o.Table, o.Field)
 	}
 	child := workspaceKey.RefTable
-	ws, _ := table.Column(tablecolumn.Workspace)
+	ws, column := workspaceKey.Columns[0], workspaceKey.Columns[1]
+	childWS, childID := workspaceKey.RefColumns[0], workspaceKey.RefColumns[1]
 	owner, ok := table.Column(o.Owner)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: %s has no column %s", o.Table, o.Field, o.Table, o.Owner)
 	}
-	childWS, _ := child.Column(tablecolumn.Workspace)
 	childOwner, ok := child.Column(o.ChildOwner)
 	if !ok {
 		return fmt.Errorf("owner key on %s.%s: %s has no column %s", o.Table, o.Field, child.Name, o.ChildOwner)
 	}
-	childID, _ := child.Column(idColumn)
 	symbol := o.Table + "_" + o.Field + "_owner"
 	unique := child.Name + "_workspace_id_" + o.ChildOwner + "_id"
 	for _, name := range []string{symbol, unique} {
@@ -128,10 +127,8 @@ func ownerKey(s *atlas.Schema, o tablecolumn.OwnerKey, setNull map[string]atlas.
 			return fmt.Errorf("owner key on %s.%s: the name %s is %d bytes, over the %d Postgres keeps", o.Table, o.Field, name, len(name), maxIdentifier)
 		}
 	}
-	column, _ := table.Column(o.Field)
 	onDelete := workspaceKey.OnDelete
-	if onDelete == atlas.SetNull || onDelete == setNullOf(o.Field) {
-		onDelete = setNullOf(o.Field)
+	if onDelete == setNullOf(o.Field) {
 		setNull[symbol] = onDelete
 	}
 	onUpdate := atlas.NoAction

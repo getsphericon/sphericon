@@ -36,8 +36,7 @@ func Fault(constraint, reason string) Constraint {
 
 // Constraints are the declarations of one owner, made beside the functions that write its tables.
 type Constraints struct {
-	owner string
-	list  []Constraint
+	list []Constraint
 }
 
 // Declaration is one Constraint with the package that declared it, as Declarations lists it.
@@ -67,7 +66,7 @@ func Declare(cs ...Constraint) Constraints {
 	for _, c := range cs {
 		declared = append(declared, Declaration{Owner: owner, Constraint: c.name, Refusal: c.refusal, Reason: c.reason})
 	}
-	return Constraints{owner: owner, list: slices.Clone(cs)}
+	return Constraints{list: slices.Clone(cs)}
 }
 
 // Declarations lists every declaration the packages of the binary made, in the order made.

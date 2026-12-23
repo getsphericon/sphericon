@@ -55,17 +55,22 @@ func PrepareStart(ctx context.Context, cfg *config.Config) error {
 }
 
 func migrateOnStart(ctx context.Context, cfg *config.Config) error {
-	if cfg.MigrateTimeout > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, cfg.MigrateTimeout)
-		defer cancel()
-	}
-	applied, err := ApplyMigrations(ctx, cfg.DatabaseURL)
+	applied, err := applyWithin(ctx, cfg.DatabaseURL, cfg.MigrateTimeout)
 	if err != nil {
 		return fmt.Errorf("migrate within %s: %w", cfg.MigrateTimeout, err)
 	}
 	slog.InfoContext(ctx, "migrations applied", "count", applied)
 	return nil
+}
+
+// applyWithin is ApplyMigrations bounded by timeout (0 = no limit).
+func applyWithin(ctx context.Context, url string, timeout time.Duration) (int, error) {
+	if timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, timeout)
+		defer cancel()
+	}
+	return ApplyMigrations(ctx, url)
 }
 
 // WriteStatus is `sphericon migrate --status`: it prints the schema's state, the newest

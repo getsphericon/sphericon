@@ -103,17 +103,11 @@ func WrittenXID(next ent.Mutator) ent.Mutator {
 			return next.Mutate(ctx, m)
 		}
 		if m.Op().Is(ent.OpCreate) {
-			if _, ok := db.Of(m); !ok {
-				if _, joined := db.Joined(ctx); !joined {
-					return next.Mutate(ctx, m)
-				}
+			if _, ok := db.Current(ctx, m); !ok {
+				return next.Mutate(ctx, m)
 			}
 		}
-		return db.InTransaction(ctx, m, func(ctx context.Context) (ent.Value, error) {
-			tx, ok := db.Of(m)
-			if !ok {
-				tx, _ = db.Joined(ctx)
-			}
+		return db.InTransaction(ctx, m, func(ctx context.Context, tx *db.Tx) (ent.Value, error) {
 			return stamp(ctx, tx, m, next)
 		})
 	})
