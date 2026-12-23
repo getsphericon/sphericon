@@ -36,6 +36,14 @@ public class UpsertContactsInput implements BackedModel, Parsable {
         return new UpsertContactsInput();
     }
     /**
+     * Gets the backfill property value. Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getBackfill() {
+        return this.backingStore.get("backfill");
+    }
+    /**
      * Gets the backingStore property value. Stores model information.
      * @return a {@link BackingStore}
      */
@@ -57,7 +65,8 @@ public class UpsertContactsInput implements BackedModel, Parsable {
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(1);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(2);
+        deserializerMap.put("backfill", (n) -> { this.setBackfill(n.getBooleanValue()); });
         deserializerMap.put("contacts", (n) -> { this.setContacts(n.getCollectionOfObjectValues(UpsertContactInput::createFromDiscriminatorValue)); });
         return deserializerMap;
     }
@@ -67,7 +76,15 @@ public class UpsertContactsInput implements BackedModel, Parsable {
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
+        writer.writeBooleanValue("backfill", this.getBackfill());
         writer.writeCollectionOfObjectValues("contacts", this.getContacts());
+    }
+    /**
+     * Sets the backfill property value. Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.
+     * @param value Value to set for the backfill property.
+     */
+    public void setBackfill(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("backfill", value);
     }
     /**
      * Sets the backingStore property value. Stores model information.

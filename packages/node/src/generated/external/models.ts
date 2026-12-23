@@ -16299,6 +16299,13 @@ export interface UpsertContactInput {
  */
 export interface UpsertContactsInput {
   /**
+     * Load history: the contacts, their tags and their consent are written as in any other call, but
+     * the events this records are history, so segments see them and no Automation, Rule or webhook
+     * endpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,
+     * then their events with `backfill` on `POST /events`. Defaults to false.
+     */
+  backfill?: boolean;
+  /**
      * Contacts to upsert, at most 1000
      * @minItems 1
      * @maxItems 1000

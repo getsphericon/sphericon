@@ -7495,7 +7495,7 @@
     "/contacts/batch": {
       "post": {
         "operationId": "ContactsBatch_upsert",
-        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted.\n\nThe Contacts are written as the HTTP API Data source. A Contact this creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
+        "description": "Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item\nthat brings an email address new to the workspace fails when the address's domain cannot\nreceive mail: it does not exist, has no mail exchanger or publishes a null MX. A domain DNS\ndoes not answer for is accepted. With `backfill: true` the contacts are brought as history and\nstart nothing.\n\nThe Contacts are written as the HTTP API Data source. A Contact this creates is a claim\nwithout consent: it is not a confirmation of a subscription. The consent a customer collected\nis recorded only through `POST /confirmations`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -65058,6 +65058,10 @@
         "type": "object",
         "required": ["contacts"],
         "properties": {
+          "backfill": {
+            "type": "boolean",
+            "description": "Load history: the contacts, their tags and their consent are written as in any other call, but\nthe events this records are history, so segments see them and no Automation, Rule or webhook\nendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,\nthen their events with `backfill` on `POST /events`. Defaults to false."
+          },
           "contacts": {
             "type": "array",
             "items": {

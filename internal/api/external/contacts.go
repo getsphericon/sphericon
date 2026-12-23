@@ -93,10 +93,15 @@ func (h *Handlers) VisitorsDelete(ctx context.Context, params externalapi.Visito
 	}, tokenRequester(ctx))
 }
 
-// ContactsBatchUpsert upserts each Contact independently and reports a per-item result.
+// ContactsBatchUpsert upserts each Contact independently and reports a per-item result. A Backfill
+// brings them as history, which starts nothing.
 func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.UpsertContactsInput, _ externalapi.ContactsBatchUpsertParams) (*externalapi.UpsertContactsResult, error) {
 	rows := inputs.ContactIntakes(req.Contacts)
-	upserted, err := h.ContactIntake.UpsertBatch(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
+	upsert := h.ContactIntake.UpsertBatch
+	if req.Backfill.Or(false) {
+		upsert = h.ContactIntake.BackfillBatch
+	}
+	upserted, err := upsert(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
 	if err != nil {
 		return nil, err
 	}

@@ -397,7 +397,7 @@ type Invoker interface {
 	// Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
 	// brings an email address new to the workspace fails when the address's domain cannot receive mail: it
 	// does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
-	// accepted.
+	// accepted. With `backfill: true` the contacts are brought as history and start nothing.
 	//
 	// The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
 	// consent: it is not a confirmation of a subscription. The consent a customer collected is recorded
@@ -8541,7 +8541,7 @@ func (c *Client) sendContactDataExportsCreate(ctx context.Context, params Contac
 // Upsert up to 1000 contacts by alias keys; a failing item does not affect the others. An item that
 // brings an email address new to the workspace fails when the address's domain cannot receive mail: it
 // does not exist, has no mail exchanger or publishes a null MX. A domain DNS does not answer for is
-// accepted.
+// accepted. With `backfill: true` the contacts are brought as history and start nothing.
 //
 // The Contacts are written as the HTTP API Data source. A Contact this creates is a claim without
 // consent: it is not a confirmation of a subscription. The consent a customer collected is recorded

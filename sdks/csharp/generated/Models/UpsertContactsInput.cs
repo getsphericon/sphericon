@@ -14,6 +14,12 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class UpsertContactsInput : IBackedModel, IParsable
     {
+        /// <summary>Load history: the contacts, their tags and their consent are written as in any other call, butthe events this records are history, so segments see them and no Automation, Rule or webhookendpoint reacts to them. Use it to bring the contacts of an earlier system into a new setup,then their events with `backfill` on `POST /events`. Defaults to false.</summary>
+        public bool? Backfill
+        {
+            get { return BackingStore?.Get<bool?>("backfill"); }
+            set { BackingStore?.Set("backfill", value); }
+        }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
         /// <summary>Contacts to upsert, at most 1000</summary>
@@ -57,6 +63,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "backfill", n => { Backfill = n.GetBoolValue(); } },
                 { "contacts", n => { Contacts = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.UpsertContactInput>(global::Sphericon.Generated.Models.UpsertContactInput.CreateFromDiscriminatorValue)?.AsList(); } },
             };
         }
@@ -67,6 +74,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("backfill", Backfill);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.UpsertContactInput>("contacts", Contacts);
         }
     }
