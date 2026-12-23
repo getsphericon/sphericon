@@ -1,9 +1,9 @@
-// Package callbackinterpretationunchecked holds the store order delivery part of a Contact's Erasure.
+// Package businesseventdeliveriesunchecked holds the store order delivery part of a Contact's Erasure.
 // It is a step of a Contact's Erasure (ADR 0021, ADR 0337), which harms a live customer's delivery when
 // it runs alone: the use case internal/usecase/contacterasure runs each owner's step in its order, in
 // the one transaction of the Erasure; only a use case may import this one (ADR 0110). The
-// callbackinterpretation module does not import it.
-package callbackinterpretationunchecked
+// businesseventdeliveries module does not import it.
+package businesseventdeliveriesunchecked
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/storeorderevent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -45,7 +45,7 @@ func (m *Module) Hold(ctx context.Context, s *ent.Scoped, subject Subject) error
 // held reads and locks the deliveries that name the subject or whose last Identify was recorded as its
 // Contact, in the order of their ids.
 func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.StoreOrderEvent, error) {
-	matching := []predicate.StoreOrderEvent{callbackinterpretation.UnsettledDeliveriesOf(s.WorkspaceID(), subject.Person)}
+	matching := []predicate.StoreOrderEvent{businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), subject.Person)}
 	if subject.ContactID != 0 {
 		matching = append(matching, storeorderevent.IdentifiedContact(subject.ContactID))
 	}
@@ -54,7 +54,7 @@ func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.StoreOrde
 }
 
 // ErasePerson is the store order delivery part of a Contact's Erasure (ADR 0337): every delivery of the
-// Workspace that waits or has failed and names the person loses them (callbackinterpretation.ForgetPerson)
+// Workspace that waits or has failed and names the person loses them (businesseventdeliveries.ForgetPerson)
 // and keeps its state. It settles as any other, an Order in it then one of no known Contact (ADR 0064). The
 // digests of the person's names go too, so the names find it no more. A settled delivery keeps neither
 // its body nor a digest, so it is never found. Run it inside the Erasure's transaction, after Hold.
@@ -64,16 +64,16 @@ func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject
 		return err
 	}
 	people := lo.FlatMap(deliveries, func(delivery *ent.StoreOrderEvent, _ int) []deliveryperson.Person {
-		return callbackinterpretation.PeopleOf(delivery)
+		return businesseventdeliveries.PeopleOf(delivery)
 	})
 	staying, err := stayingAmong(ctx, s, subject, people)
 	if err != nil {
 		return err
 	}
-	erased := callbackinterpretation.Erased{ContactID: subject.ContactID, Person: subject.Person, Staying: staying}
+	erased := businesseventdeliveries.Erased{ContactID: subject.ContactID, Person: subject.Person, Staying: staying}
 	for _, delivery := range deliveries {
 		update := s.StoreOrderEvent().UpdateOneID(delivery.ID)
-		left, ok := callbackinterpretation.ForgetPerson(delivery, erased)
+		left, ok := businesseventdeliveries.ForgetPerson(delivery, erased)
 		if ok {
 			update.SetNormalizedDelivery(left.Body).SetOperations(left.Operations)
 		} else {

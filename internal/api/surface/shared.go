@@ -4,7 +4,7 @@
 package surface
 
 import (
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -51,7 +51,7 @@ import (
 // Shared is what the /site and /api handlers are both built from: each surface's Deps embeds it,
 // and the container provides it once, so a module both surfaces call is added here, never to each.
 type Shared struct {
-	OrderHooks      *callbackinterpretation.OrderHooks
+	EventDeliveries *businesseventdeliveries.Module
 	Connections     *connections.Module
 	ProviderCatalog *providercatalog.Module
 	AppURL          origin.Origin

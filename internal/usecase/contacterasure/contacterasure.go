@@ -60,7 +60,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reachbackunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules/rulesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation/callbackinterpretationunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries/businesseventdeliveriesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages/capturedmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap/frequencycapunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -173,7 +173,7 @@ type Target struct {
 	// Empty for an address alone: the address is never echoed into the message.
 	SubjectID string
 	// InDeliveries is what a kept store order delivery may name the subject by (ADR 0337).
-	InDeliveries callbackinterpretationunchecked.Subject
+	InDeliveries businesseventdeliveriesunchecked.Subject
 	// Internal is set for an Internal Contact (ADR 0231), which has no subject_id: what a
 	// subject_id names is the customer's own people, never this Contact.
 	Internal bool
@@ -217,7 +217,7 @@ type UseCase struct {
 	optOuts       *unsubscribesunchecked.Module
 	suppressions  *suppressionsunchecked.Module
 	confirmations *confirmationsunchecked.Module
-	deliveries    *callbackinterpretationunchecked.Module
+	deliveries    *businesseventdeliveriesunchecked.Module
 	events        *eventsunchecked.Module
 	webhooks      *webhookendpointsunchecked.Module
 	automations   *automationsunchecked.Module
@@ -270,7 +270,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		optOuts:       unsubscribesunchecked.New(),
 		suppressions:  suppressionsunchecked.New(),
 		confirmations: confirmationsunchecked.New(),
-		deliveries:    callbackinterpretationunchecked.New(),
+		deliveries:    businesseventdeliveriesunchecked.New(),
 		events:        eventsunchecked.New(bus.Registry()),
 		webhooks:      webhookendpointsunchecked.New(),
 		automations:   automationsunchecked.New(),
@@ -481,10 +481,10 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 }
 
 // holdDeliveries locks the store order deliveries that name the subject before the Erasure resolves and locks
-// its Contact (callbackinterpretationunchecked.Module.Hold). A Contact a delivery made or changed while the
+// its Contact (businesseventdeliveriesunchecked.Module.Hold). A Contact a delivery made or changed while the
 // Erasure waited for it has other names, so they are read again until they stay the same.
 func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject) error {
-	var held callbackinterpretationunchecked.Subject
+	var held businesseventdeliveriesunchecked.Subject
 	for {
 		c, err := u.namedContact(ctx, s, id)
 		if err != nil {
@@ -503,11 +503,11 @@ func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject)
 
 // inDeliveries is what a kept delivery may name the subject by: the names of its Contact c, or the address
 // itself when no Contact holds it. An Internal Contact has no subject_id of a service.
-func inDeliveries(c *ent.Contact, id subject) callbackinterpretationunchecked.Subject {
+func inDeliveries(c *ent.Contact, id subject) businesseventdeliveriesunchecked.Subject {
 	if c == nil {
-		return callbackinterpretationunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String()}}
+		return businesseventdeliveriesunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String()}}
 	}
-	out := callbackinterpretationunchecked.Subject{
+	out := businesseventdeliveriesunchecked.Subject{
 		ContactID: c.ID, Person: deliveryperson.Person{Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone)},
 	}
 	if c.UserID == nil {

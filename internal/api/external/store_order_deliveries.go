@@ -10,7 +10,7 @@ import (
 )
 
 func (h *Handlers) StoreOrderDeliveriesList(ctx context.Context, params externalapi.StoreOrderDeliveriesListParams) (*externalapi.StoreOrderDeliveryPage, error) {
-	page, err := h.OrderHooks.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.EventDeliveries.EventHistory(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
@@ -18,7 +18,7 @@ func (h *Handlers) StoreOrderDeliveriesList(ctx context.Context, params external
 }
 
 func (h *Handlers) StoreOrderDeliveriesGet(ctx context.Context, params externalapi.StoreOrderDeliveriesGetParams) (*externalapi.StoreOrderDeliveryResource, error) {
-	delivery, err := h.OrderHooks.ReadDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
+	delivery, err := h.EventDeliveries.ReadDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
 	if err != nil {
 		return nil, err
 	}
@@ -26,7 +26,7 @@ func (h *Handlers) StoreOrderDeliveriesGet(ctx context.Context, params externala
 }
 
 func (h *Handlers) StoreOrderDeliveriesRetry(ctx context.Context, params externalapi.StoreOrderDeliveriesRetryParams) (*externalapi.StoreOrderDeliveryResource, error) {
-	delivery, err := h.OrderHooks.RetryDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
+	delivery, err := h.EventDeliveries.RetryDelivery(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.StoreOrderDeliveryID))
 	if err != nil {
 		return nil, err
 	}

@@ -24,6 +24,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
@@ -62,7 +64,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -750,7 +751,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		addScheduled(tb, p, txDB, client, injector)
 		// The consumers of the domain events, core's and the Edition's (ADR 0101).
 		add(tb, p, txDB, cfg, jobs.NewOrderEventWorker(client, do.MustInvoke[*orderrecording.UseCase](injector)))
-		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*callbackinterpretation.OrderHooks](injector)))
+		add(tb, p, txDB, cfg, jobs.NewProcessStoreOrderWorker(unscoped, do.MustInvoke[*businesseventintake.Module](injector)))
 		add(tb, p, txDB, cfg, jobs.NewSweepStreamReconciliationsWorker(unscoped, do.MustInvoke[*connections.Module](injector), do.MustInvoke[app.Clock](injector)))
 		add(tb, p, txDB, cfg, &jobs.QueueStreamReconciliationWorker{})
 		addStreamImportWorkers(tb, p, txDB, cfg, injector, unscoped)
@@ -1081,7 +1082,7 @@ func addScheduled(tb testing.TB, p performers, sqlDB *sql.DB, client *ent.Client
 	add(tb, p, sqlDB, cfg, jobs.NewRecoverContactImportWorker(do.MustInvoke[*contactimports.Module](injector), do.MustInvoke[*ent.Unscoped](injector)))
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.AttentionTickArgs](jobs.Deps{Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewObserveAttentionWorker(client, do.MustInvoke[*needsattentionreport.UseCase](injector)))
-	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneStoreOrderEventsArgs](jobs.Deps{OrderHooks: do.MustInvoke[*callbackinterpretation.OrderHooks](injector)}))
+	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneStoreOrderEventsArgs](jobs.Deps{EventDeliveries: do.MustInvoke[*businesseventdeliveries.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneEventSourceIdentifiesArgs](jobs.Deps{EventSources: do.MustInvoke[*eventsources.Module](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneTrackingAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Clock: do.MustInvoke[app.Clock](injector)}))
 	add(tb, p, sqlDB, cfg, jobs.NewPeriodicWorker[jobs.PruneWebhookAttemptsArgs](jobs.Deps{Ent: client, Unscoped: do.MustInvoke[*ent.Unscoped](injector), Endpoints: do.MustInvoke[*webhookendpoints.Module](injector)}))

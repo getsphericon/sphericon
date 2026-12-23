@@ -10,7 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -37,12 +37,12 @@ func eraseWhileRecording(t *testing.T, env *testhelper.TestEnv, deliveryID int64
 			return nil
 		},
 	})
-	hooks := testhelper.Module[*callbackinterpretation.OrderHooks](env)
+	intake := testhelper.Module[*businesseventintake.Module](env)
 	scope := events.Ingest(env.DB.Scoped(fixtures.UnheldID))
 	done := make(chan error, 1)
 	go func() {
 		// test writes: the recording the Erasure meets is half of the race under test.
-		done <- hooks.ProcessEvent(t.Context(), scope, deliveryID, false)
+		done <- intake.ProcessEvent(t.Context(), scope, deliveryID, false)
 	}()
 	testhelper.Receive(t, recording, "the operation is recorded and not committed")
 	errs := env.QueueBehind(t, unblock, testhelper.Writer{Name: "erasure", Run: func() error {

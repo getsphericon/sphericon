@@ -37,6 +37,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -120,9 +122,11 @@ type Deps struct {
 	// Idempotency prunes the Idempotency-Keys of the external API past their lifetime (ADR 0222).
 	Idempotency *idempotencykeys.Module
 	// Passkeys prunes the spent challenges of the Passkey ceremonies (ADR 0051).
-	Passkeys   *passkeys.Module
-	Orders     *orderrecording.UseCase
-	OrderHooks *callbackinterpretation.OrderHooks
+	Passkeys *passkeys.Module
+	Orders   *orderrecording.UseCase
+	// BusinessEvents records the operations of a kept delivery, and EventDeliveries prunes the settled ones.
+	BusinessEvents  *businesseventintake.Module
+	EventDeliveries *businesseventdeliveries.Module
 	// Connections reads the due Import streams and prunes their Sync runs.
 	Connections *connections.Module
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
@@ -239,7 +243,7 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, ext ...jobextension.E
 	river.AddWorker(workers, NewBroadcastUnsubscribeEventWorker(entClient, deps.Broadcasts))
 	river.AddWorker(workers, NewMessageObservationWorker(entClient, deps.MessageObservations))
 	river.AddWorker(workers, NewOrderEventWorker(entClient, deps.Orders))
-	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.OrderHooks))
+	river.AddWorker(workers, NewProcessStoreOrderWorker(unscoped, deps.BusinessEvents))
 	river.AddWorker(workers, &QueueStreamReconciliationWorker{})
 	river.AddWorker(workers, NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock))
 	river.AddWorker(workers, NewInstanceActivityEventWorker(deps.InstanceActivity))

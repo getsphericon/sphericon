@@ -176,12 +176,12 @@ chooses, since the Workspace's own picture hosts belong to sending, above conten
 `connections` (a Workspace's authorizations for Provider accounts, with the import and the reconciliation of its streams of customers, orders and Events), `providercatalog` (what the installed adapters' manifests say a Workspace can set up), `handedover` (which Outbound messages were handed to a provider, the one list every cap and report counts, ADR 0245), `confirmationrequests` (the double opt-in confirmation email, ADR 0013), `preferencerequests` (fresh Preference page links, ADR 0121),
 `integrations`, `sendingdomains`, `trackingdomains`, `trackinghostchanges`, `messagetoken`,
 `linkclick`, `reputation`, `capturedmessages`, `privaterelayranges` (the spec's list), `templateuse` (the Templates a Transactional send used, ADR 0132), `mailboxproviders` (the
-Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with three packages
+Mailbox providers of the recipient domains, ADR 0185) and `knownhosts` (the Known hosts, ADR 0132), with five packages
 placed by the same rule: `inbound`, the seam of the Inbound adapters that read an Integration's callbacks
 (an adapter's settings, the request, and the `handler` that passes a callback to its Provider's
-adapter and reads the facts back, with the `emailcallback` and `smscallback` readers; ADR 0254, ADR 0319), and `callbackinterpretation` (the Callback
+adapter and reads the facts back, with the `emailcallback` and `smscallback` readers; ADR 0254, ADR 0319), `businesseventdeliveries` (the verified deliveries of Business events a Connection keeps, below `connections`, which queues and counts them, ADR 0324), `businesseventintake` (above both and without a table: it verifies a delivery, keeps it and records its operations) and `callbackinterpretation` (the Callback
 interpretation, which has no table: what the facts an adapter parsed mean, ADR 0112). The DKIM and DMARC primitives of a Sending
-domain are `sendingdomains`' own. Its raw-client holders are `callbackinterpretation`, `capturedmessages`, `connections` (its settings review, secrets, stream and quota sweeps, the pruning of its Sync runs and withdrawal), `frequencycap`, `holds`,
+domain are `sendingdomains`' own. Its raw-client holders are `businesseventdeliveries`, `businesseventintake`, `callbackinterpretation`, `capturedmessages`, `connections` (its settings review, secrets, stream and quota sweeps, the pruning of its Sync runs and withdrawal), `frequencycap`, `holds`,
 `integrations`, `mailboxproviders`, `outboundmessages/engagement`, `privaterelayranges`, `providerlimit`, `reputation`, `sendingdomains`, `trackingdomains` and `trackinghostchanges`,
 and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,

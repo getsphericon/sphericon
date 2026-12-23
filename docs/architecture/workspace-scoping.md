@@ -159,8 +159,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0037), where the key belongs to one
    Integration, so the Callback interpretation (`callbackinterpretation.Receiver.Receive`) finds
    the Integration by key (`integrations.Module.ByIngestKey`, on an `*ent.Unscoped`) and then
-   scopes to its Workspace (`row.WorkspaceID`); the paid-order hook
-   (`callbackinterpretation.OrderHooks.Receive`) finds the Connection by ID and its private subscription URL,
+   scopes to its Workspace (`row.WorkspaceID`); the hook of a Connection's Business events
+   (`businesseventintake.Module.ReceiveDirect`) finds the Connection by ID and its private subscription URL,
    verifies the delivery for its account, then scopes to the Connection's Workspace; the tracked links (driver `internal/api/tracking`), where an
    open or click token names an outbound message that the Outbound message's engagement
    (`internal/domain/sending/outboundmessages/engagement`) loads with an `*ent.Unscoped` and scopes
@@ -261,8 +261,9 @@ transaction before a scope exists: `OfUserIn` (`contacts.InternalContacts`, `mem
 `ClaimCodeIn` (`oauthclients`). A module whose rows are looked up by a secret, a key or an id before
 a Workspace is known (`eventsources`, `invitations`, `apitokens`, `joindomains`, `idempotencykeys`,
 `holds`, `providerlimit`, `mailboxproviders`, `sendingdomains`,
-`trackingdomains`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
-over an `*ent.Unscoped` through its constructor. `connections.Withdrawal` reads affected
+`trackingdomains`, `businesseventintake`, `callbackinterpretation`, `engagement`, `memberships`, `instancestates`) is built
+over an `*ent.Unscoped` through its constructor; `businesseventdeliveries` holds one for the pruning of settled
+deliveries across Workspaces. `connections.Withdrawal` reads affected
 Connections across Workspaces for the operator’s withdrawal preview.
 `integrations.Module.ReviewSettings` judges and rewrites the stored settings of every Connection and its
 senders, one Connection at a time within its Workspace's scope, over the rows

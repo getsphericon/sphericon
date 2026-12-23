@@ -1,4 +1,4 @@
-package callbackinterpretation_test
+package businesseventdeliveries_test
 
 import (
 	"testing"
@@ -12,12 +12,12 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 )
 
 // buyer is the person the Erasure of these tests takes; no Contact named beside them stays.
-var buyer = callbackinterpretation.Erased{Person: deliveryperson.Person{Email: "buyer@example.com"}}
+var buyer = businesseventdeliveries.Erased{Person: deliveryperson.Person{Email: "buyer@example.com"}}
 
 // Forgetting the customer clears the email and any field the build does not know, and keeps the
 // order's id, amounts and lines.
@@ -37,7 +37,7 @@ func TestForgettingTheCustomerKeepsTheOrderWithoutThem(t *testing.T) {
 	// A field a later contract may add, say the customer's name.
 	body = protowire.AppendString(protowire.AppendTag(body, 99, protowire.BytesType), "Buyer Name")
 
-	left, ok := callbackinterpretation.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
+	left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
 
 	require.True(t, ok)
 	var batch v1.BusinessEvents
@@ -69,7 +69,7 @@ func TestForgettingAPersonReachesTheIdentifyBesideTheirOrder(t *testing.T) {
 	}})
 	require.NoError(t, err)
 
-	left, ok := callbackinterpretation.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
+	left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, buyer)
 
 	require.True(t, ok)
 	want, err := proto.MarshalOptions{Deterministic: true}.Marshal(&v1.BusinessEvents{Operations: []*v1.EventSourceResult{
@@ -83,13 +83,13 @@ func TestForgettingAPersonReachesTheIdentifyBesideTheirOrder(t *testing.T) {
 
 // A body that does not read cannot be kept field by field.
 func TestABodyThatDoesNotReadCannotBeForgottenFieldByField(t *testing.T) {
-	_, ok := callbackinterpretation.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: []byte{0xff}}, buyer)
+	_, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: []byte{0xff}}, buyer)
 
 	assert.False(t, ok)
 }
 
 // leaver is the person an Erasure by an address no Contact holds takes, beside two Contacts that stay.
-var leaver = callbackinterpretation.Erased{
+var leaver = businesseventdeliveries.Erased{
 	Person: deliveryperson.Person{Email: "left@example.com", Phone: "+14155550100"},
 	Staying: []deliveryperson.Person{
 		{SubjectID: "mona-1"},
@@ -167,7 +167,7 @@ func TestForgettingAPersonLeavesEachOperationToWhoseItIs(t *testing.T) {
 			body, err := proto.Marshal(&v1.BusinessEvents{Operations: tc.before})
 			require.NoError(t, err)
 
-			left, ok := callbackinterpretation.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, leaver)
+			left, ok := businesseventdeliveries.ForgetPerson(&ent.StoreOrderEvent{WorkspaceID: 1, NormalizedDelivery: body}, leaver)
 
 			require.True(t, ok)
 			var kept v1.BusinessEvents

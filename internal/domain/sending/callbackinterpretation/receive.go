@@ -22,28 +22,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// ErrNoHook means no Integration of a live Workspace has the ingest key, or the one that has it
-// reads no callbacks. A Workspace in its deletion window takes no new data (ADR 0043).
-var ErrNoHook = errors.New("callbackinterpretation: no hook at this key")
-
 // ErrUnconfirmed means the subscription the provider asked to confirm could not be confirmed.
 // The provider asks again.
 var ErrUnconfirmed = errors.New("callbackinterpretation: subscription confirmation failed")
 
 // ErrMethod means a legacy hook received a request other than POST.
 var ErrMethod = errors.New("callbackinterpretation: the hook requires POST")
-
-// Callback is one request to the Ingest hook `POST /hooks/{key}` (ADR 0037).
-type Callback struct {
-	// Key is the ingest key of the hook URL: it belongs to one Integration and so names its
-	// Workspace.
-	Key string
-	// URL carries the public origin and the original escaped path and query.
-	URL    string
-	Method string
-	Header http.Header
-	Body   []byte
-}
 
 // Answer carries an optional HTTP challenge response.
 type Answer = inboundfacts.Answer
@@ -66,13 +50,13 @@ func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretatio
 // interprets the facts in one transaction of the Integration's Workspace as the ingest actor.
 //
 // The refusals come back as the Inbound adapters' own (inboundfacts.ErrUnauthentic, ErrUnavailable,
-// ErrMalformed, ErrUnreadable), beside ErrNoHook and ErrUnconfirmed; any other error is our own
+// ErrMalformed, ErrUnreadable, ErrNoHook), beside ErrUnconfirmed; any other error is our own
 // failure, and the provider retries. A valid request that carries nothing to record is no error.
-func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
+func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answer, error) {
 	receivedAt := m.now()
 	row, err := m.integ.ByIngestKey(ctx, m.client, in.Key)
 	if errors.Is(err, integrations.ErrNotFound) {
-		return Answer{}, ErrNoHook
+		return Answer{}, inboundfacts.ErrNoHook
 	}
 	if err != nil {
 		return Answer{}, fmt.Errorf("integration lookup: %w", err)
@@ -91,7 +75,7 @@ func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 		return Answer{}, ErrMethod
 	}
 	if row.InboundAdapter == nil {
-		return Answer{}, ErrNoHook
+		return Answer{}, inboundfacts.ErrNoHook
 	}
 	// The Workspace comes from the ingest key, a secret of the Integration's (list item 6 of
 	// docs/architecture/workspace-scoping.md, Workspace scoping).
@@ -119,7 +103,7 @@ func (m *Receiver) Receive(ctx context.Context, in Callback) (Answer, error) {
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns the adapter and
 // its Provider, where the facts come from, with the facts it read.
-func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in Callback) (inboundadapter.Adapter, providers.ID, inboundfacts.Result, error) {
+func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in inboundfacts.Callback) (inboundadapter.Adapter, providers.ID, inboundfacts.Result, error) {
 	adapter := *row.InboundAdapter
 	provider, err := m.integ.ProviderOf(ctx, s, row)
 	if err != nil {
