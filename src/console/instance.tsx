@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Group, Stack, Switch, Text, Title } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../components/PageHeader.tsx'
@@ -25,14 +25,10 @@ import { SignUpCard } from './SignUpCard.tsx'
 import { TelemetryReportActions } from './TelemetryReportActions.tsx'
 import { useStaffAccess } from './useStaffAccess.ts'
 
-// The switch of the anonymous Telemetry report (ADR 0032). When the deployment decides (the saas
-// Mode or SPHERICON_DO_NOT_TRACK), it is read-only and says why.
-function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canWrite: boolean }) {
+function useSetTelemetry() {
   const actionFeedback = useMutationFeedback()
-
   const { t } = useTranslation()
-  const { telemetry } = state
-  const mutation = useStaffInstanceSetTelemetry({
+  return useStaffInstanceSetTelemetry({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.console.instance.telemetry.saved)),
       onError: (error) =>
@@ -42,6 +38,14 @@ function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canW
         ),
     },
   })
+}
+
+// The switch of the anonymous Telemetry report (ADR 0032). When the deployment decides (the saas
+// Mode or SPHERICON_DO_NOT_TRACK), it is read-only and says why.
+function TelemetrySection({ state, canWrite }: { state: StaffInstanceState; canWrite: boolean }) {
+  const { t } = useTranslation()
+  const { telemetry } = state
+  const mutation = useSetTelemetry()
 
   return (
     <Card withBorder>
@@ -96,6 +100,8 @@ function InstanceAlerts({ state }: { state: StaffInstanceState }) {
 
 // The sections that read the Instance state; the page's boundary shows the load and its failure.
 function InstanceState() {
+  // The alerts read the License once the state is in: ask for it beside the state.
+  usePrefetchQuery(getStaffInstanceGetLicenseSuspenseQueryOptions())
   const state = useSuspenseQuery(getStaffInstanceGetStateSuspenseQueryOptions()).data
   const canWrite = useStaffAccess()(StaffPermission.instance_settingswrite)
 
@@ -117,16 +123,7 @@ function InstanceWriteControls() {
 
   const { t } = useTranslation()
   const options = useSuspenseQuery(getStaffInstanceGetWriteOptionsSuspenseQueryOptions()).data
-  const telemetry = useStaffInstanceSetTelemetry({
-    mutation: {
-      onSuccess: () => actionFeedback.success(t(($) => $.console.instance.telemetry.saved)),
-      onError: (error) =>
-        actionFeedback.error(
-          error,
-          t(($) => $.console.instance.telemetry.errorTitle),
-        ),
-    },
-  })
+  const telemetry = useSetTelemetry()
   const acknowledge = useStaffInstanceAcknowledgeNotice({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.console.instance.notice.saved)),
@@ -188,24 +185,20 @@ function InstanceWriteControls() {
 export function ConsoleInstancePage() {
   const { t } = useTranslation()
   const can = useStaffAccess()
+  const canRead = can(StaffPermission.instance_settingsread)
 
   return (
     <Stack maw={720}>
       <PageHeader title={t(($) => $.console.instance.title)} />
-      {(can(StaffPermission.instance_settingsread) ||
-        can(StaffPermission.instance_settingswrite)) && (
+      {(canRead || can(StaffPermission.instance_settingswrite)) && (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.loadError)}
         >
-          {can(StaffPermission.instance_settingsread) ? (
-            <InstanceState />
-          ) : (
-            <InstanceWriteControls />
-          )}
+          {canRead ? <InstanceState /> : <InstanceWriteControls />}
         </QueryBoundary>
       )}
-      {can(StaffPermission.instance_settingsread) && (
+      {canRead && (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.console.instance.emailFigures.loadError)}

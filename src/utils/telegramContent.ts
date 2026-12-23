@@ -38,6 +38,21 @@ export const ESCAPES: Record<string, string> = {
   '"': '&quot;',
 }
 
+// The inline tags Telegram takes, each spelling under the one it is written as.
+export const INLINE_TAGS: Record<string, string> = {
+  b: 'b',
+  strong: 'b',
+  i: 'i',
+  em: 'i',
+  u: 'u',
+  ins: 'u',
+  s: 's',
+  strike: 's',
+  del: 's',
+  code: 'code',
+  'tg-spoiler': 'tg-spoiler',
+}
+
 // The buttons a draft may send: those with a label and an URL (a half-typed row is dropped).
 export function completeButtons(buttons: TelegramButton[]): TelegramButton[] {
   return buttons.filter((b) => b.label.trim() !== '' && b.url.trim() !== '')

@@ -14,13 +14,15 @@ import {
   useSiteWorkspacesUpdate,
 } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { TIME_ZONES } from '../../utils/datetime.ts'
 import { PostalAddressFields } from './PostalAddressFields.tsx'
 import type { GeneralValues } from './PostalAddressFields.tsx'
 
-// The Workspace's name or its postal address, each a setting of its own: the update sends the
-// Workspace as read with the one `setting` changed (ADR 0206), so the other goes back as it was.
-// Changing either needs workspace:update (ADR 0043). `onSaved` hands the update's answer to the
-// caller, which can keep the postal code advice after the form closes.
+// The Workspace's name, postal address or time zone, each a setting of its own: the update sends the
+// Workspace as read with the one `setting` changed (ADR 0206), so the others go back as they were.
+// The time zone (ADR 0057), which every report counts its days in, needs workspace:timezone; the
+// other two need workspace:update (ADR 0043). `onSaved` hands the update's answer to the caller,
+// which can keep the postal code advice after the form closes.
 export function WorkspaceForm({
   workspaceId,
   setting,
@@ -29,8 +31,8 @@ export function WorkspaceForm({
   onClose,
 }: {
   workspaceId: string
-  setting: 'name' | 'postalAddress'
-  saved: SiteWorkspaceUpdateResult | undefined
+  setting: 'name' | 'postalAddress' | 'timezone'
+  saved?: SiteWorkspaceUpdateResult | undefined
   onSaved?: (saved: SiteWorkspaceUpdateResult) => void
   onClose?: () => void
 }) {
@@ -83,9 +85,21 @@ export function WorkspaceForm({
                 />
               )}
             </form.AppField>
-          ) : (
-            <PostalAddressFields form={form} saved={saved} />
-          )}
+          ) : null}
+          {setting === 'postalAddress' ? <PostalAddressFields form={form} saved={saved} /> : null}
+          {setting === 'timezone' ? (
+            <form.AppField name="timezone">
+              {(field) => (
+                <field.SelectField
+                  aria-label={t(($) => $.settings.timezoneLabel)}
+                  description={t(($) => $.settings.timezoneDescription)}
+                  data={TIME_ZONES}
+                  searchable
+                  allowDeselect={false}
+                />
+              )}
+            </form.AppField>
+          ) : null}
           <FormActions onCancel={onClose} loading={mutation.isPending} />
         </Stack>
       </SaveForm>

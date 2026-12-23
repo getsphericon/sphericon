@@ -44,7 +44,7 @@ function Changes({ entry }: { entry: StaffInstanceAuditEntryResource }) {
 }
 
 // The log's entries, a numbered page at a time: the page and the picked action are the route's
-// search, which preloads the page; a change of the action starts again from the first page.
+// search, which preloads the page.
 function AuditRows() {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -65,16 +65,7 @@ function AuditRows() {
           : t(($) => $.console.instance.auditLog.empty),
       }}
       searchField={
-        <AuditActionFilter
-          actions={Object.values(InstanceAuditAction)}
-          value={action}
-          onChange={(next) =>
-            void navigate({
-              to: '.',
-              search: (prev) => ({ ...prev, action: next ?? undefined, page: 1 }),
-            })
-          }
-        />
+        <AuditActionFilter actions={Object.values(InstanceAuditAction)} value={action} />
       }
       columns={[
         {

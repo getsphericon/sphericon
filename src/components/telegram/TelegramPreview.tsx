@@ -5,7 +5,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
-import { completeButtons } from '../../utils/telegramContent.ts'
+import { completeButtons, INLINE_TAGS } from '../../utils/telegramContent.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
 
 function span(key: string, children: ReactNode[], props: Record<string, unknown>) {
@@ -18,19 +18,14 @@ function span(key: string, children: ReactNode[], props: Record<string, unknown>
 
 // What the preview does with each tag Telegram keeps; the rest is dropped as the server does.
 function element(tag: string, key: string, children: ReactNode[]): ReactNode {
-  switch (tag) {
+  switch (INLINE_TAGS[tag] ?? tag) {
     case 'b':
-    case 'strong':
       return span(key, children, { fw: 700 })
     case 'i':
-    case 'em':
       return span(key, children, { fs: 'italic' })
     case 'u':
-    case 'ins':
       return span(key, children, { td: 'underline' })
     case 's':
-    case 'strike':
-    case 'del':
       return span(key, children, { td: 'line-through' })
     case 'a':
       // A link is shown as one, never followed from the preview.

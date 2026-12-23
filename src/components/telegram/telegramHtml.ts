@@ -6,7 +6,7 @@
 
 import { splitLiquid } from '@sphericon/liquid'
 
-import { ESCAPES } from '../../utils/telegramContent.ts'
+import { ESCAPES, INLINE_TAGS } from '../../utils/telegramContent.ts'
 
 const escapeAttribute = (text: string) => text.replace(/[&<>"]/g, (c) => ESCAPES[c] ?? c)
 
@@ -16,30 +16,15 @@ const escapeHtml = (text: string) => text.replace(/[&<>]/g, (c) => ESCAPES[c] ??
 // escapeText escapes text for Telegram's HTML, but for its Liquid.
 const escapeText = (text: string) =>
   splitLiquid(text)
-    .map((part, i) => (i % 2 === 1 ? part : part.replace(/[&<>]/g, (c) => ESCAPES[c] ?? c)))
+    .map((part, i) => (i % 2 === 1 ? part : escapeHtml(part)))
     .join('')
 
 // shieldLiquid escapes the markup characters inside Liquid of a stored text, so the HTML parser
 // reads them as text of the Liquid, which escapeText writes back as they were.
 const shieldLiquid = (html: string) =>
   splitLiquid(html)
-    .map((part, i) => (i % 2 === 1 ? part.replace(/[&<>]/g, (c) => ESCAPES[c] ?? c) : part))
+    .map((part, i) => (i % 2 === 1 ? escapeHtml(part) : part))
     .join('')
-
-// The editor's marks as the tags Telegram takes; a tag of neither list keeps only its text.
-const INLINE_TAGS: Record<string, string> = {
-  b: 'b',
-  strong: 'b',
-  i: 'i',
-  em: 'i',
-  u: 'u',
-  ins: 'u',
-  s: 's',
-  strike: 's',
-  del: 's',
-  code: 'code',
-  'tg-spoiler': 'tg-spoiler',
-}
 
 const BLOCK_TAGS = new Set(['blockquote', 'pre'])
 
@@ -51,24 +36,19 @@ function fragmentOf(html: string): DocumentFragment {
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE
 
-// --- Telegram to the editor ---------------------------------------------------------------------
-
-// A run of a line: inline HTML for the editor, or one of Telegram's blocks.
-type Piece = { inline: string } | { block: Element }
-
-// inlineHtml writes node for the editor's inline content: a newline inside a mark becomes a hard
-// break, so a bold run over two lines stays one bold run.
-function inlineHtml(node: Node): string {
+// markupOf writes node's inline content in one direction's HTML: `text` escapes a run of text, `br` is
+// its line break.
+function markupOf(node: Node, text: (run: string) => string, br: string): string {
   if (node.nodeType === Node.TEXT_NODE) {
-    return escapeHtml(node.textContent ?? '').replaceAll('\n', '<br>')
+    return text(node.textContent ?? '')
   }
   if (!isElement(node)) {
     return ''
   }
   if (node.localName === 'br') {
-    return '<br>'
+    return br
   }
-  const inner = [...node.childNodes].map((child) => inlineHtml(child)).join('')
+  const inner = [...node.childNodes].map((child) => markupOf(child, text, br)).join('')
   const tag = node.localName
   if (tag === 'a') {
     const href = node.getAttribute('href')
@@ -77,6 +57,16 @@ function inlineHtml(node: Node): string {
   const mark = INLINE_TAGS[tag]
   return mark === undefined ? inner : `<${mark}>${inner}</${mark}>`
 }
+
+// --- Telegram to the editor ---------------------------------------------------------------------
+
+// A run of a line: inline HTML for the editor, or one of Telegram's blocks.
+type Piece = { inline: string } | { block: Element }
+
+// inlineHtml writes node for the editor's inline content: a newline inside a mark becomes a hard
+// break, so a bold run over two lines stays one bold run.
+const inlineHtml = (node: Node) =>
+  markupOf(node, (run) => escapeHtml(run).replaceAll('\n', '<br>'), '<br>')
 
 // linesOf splits the nodes into lines at the newlines outside any mark: each line the pieces it
 // holds, a block of Telegram's a piece of its own.
@@ -142,24 +132,7 @@ export function telegramToEditor(text: string): string {
 
 // --- The editor to Telegram ---------------------------------------------------------------------
 
-function inlineTelegram(node: Node): string {
-  if (node.nodeType === Node.TEXT_NODE) {
-    return escapeText(node.textContent ?? '')
-  }
-  if (!isElement(node)) {
-    return ''
-  }
-  if (node.localName === 'br') {
-    return '\n'
-  }
-  const inner = [...node.childNodes].map((child) => inlineTelegram(child)).join('')
-  if (node.localName === 'a') {
-    const href = node.getAttribute('href')
-    return href === null ? inner : `<a href="${escapeAttribute(href)}">${inner}</a>`
-  }
-  const mark = INLINE_TAGS[node.localName]
-  return mark === undefined ? inner : `<${mark}>${inner}</${mark}>`
-}
+const inlineTelegram = (node: Node) => markupOf(node, escapeText, '\n')
 
 const linesOfBlock = (block: Element) =>
   [...block.children]

@@ -62,23 +62,20 @@ export function ConsentStatementSection({
               })}
         </Text>
       ) : (
-        <Text size="sm">{t(($) => $.settings.consentStatement.notStated)}</Text>
-      )}
-      {statement ? null : (
-        <Stack gap="xs">
+        <>
+          <Text size="sm">{t(($) => $.settings.consentStatement.notStated)}</Text>
           {mayState ? (
             <Group>
               <Button variant="default" loading={mutation.isPending} onClick={state}>
                 {t(($) => $.settings.consentStatement.state)}
               </Button>
             </Group>
-          ) : null}
-          {mayState ? null : (
+          ) : (
             <Text size="sm" c="dimmed">
               {t(($) => $.settings.consentStatement.whoCan)}
             </Text>
           )}
-        </Stack>
+        </>
       )}
     </Stack>
   )

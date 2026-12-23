@@ -35,7 +35,7 @@ export function BusinessDetailsSetup({
               fallback={<BlockSkeleton />}
               errorTitle={t(($) => $.settings.loadErrorTitle)}
             >
-              <WorkspaceForm workspaceId={workspace.id} setting="postalAddress" saved={undefined} />
+              <WorkspaceForm workspaceId={workspace.id} setting="postalAddress" />
             </QueryBoundary>
           ) : (
             <Alert color="yellow">
