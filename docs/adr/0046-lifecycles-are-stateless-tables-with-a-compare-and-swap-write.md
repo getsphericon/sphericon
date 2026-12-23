@@ -137,11 +137,16 @@ claimed.
 
 ## Browser analytics: a submission owns its captured batch
 
-XState v5 declares the browser tracker's `uninitialized`, `running.idle` and `running.sending`
-lifecycle. An initialized tracker owns a recoverable queue and one immutable submitted batch.
-Appending an Event is a targetless transition: it changes the queue without exiting sending or
-restarting the state-scoped request. Completion removes only that batch's members from the latest
-queue. The request's lifetime and completion belong to XState's invoked actor.
+The browser tracker owns a recoverable queue and at most one submitted batch, which is immutable.
+Appending an Event changes the queue and leaves the request in flight alone. Completion removes only
+that batch's members from the latest queue. The tracker keeps this in plain code, a queue, a `sending`
+flag and an `AbortController`, and not in a state machine library: with two states and one request,
+XState was 40% of the script a customer's site loads and declared nothing the flag does not.
+
+A batch is the oldest Events that fit a `keepalive` request, whose body the browser limits to 64 KiB
+along with the page's others in flight. A request over the limit fails as if the network were down, so
+a batch of the whole queue would be retried without end. An Event too large for such a request is sent
+alone and without `keepalive`.
 
 A successful HTTP response means accepted; a final non-success response means refused. Both
 remove the submitted batch under the existing delivery policy, including a final 400/422. A client

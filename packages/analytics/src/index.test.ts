@@ -667,6 +667,67 @@ test('queue overflow does not change the batch already being submitted', async (
   expect(remaining).toEqual([])
 })
 
+// Fetch fails a keepalive request over 64 KiB, counted with the page's others in flight, as if the
+// network were down.
+const KEEPALIVE_LIMIT = 64 * 1024
+
+// Each request to /collect/events, by its size, its keepalive and the actions it carried.
+async function eventRequests() {
+  const requests = sentRequests.filter((request) => request.url.endsWith('/collect/events'))
+  return Promise.all(
+    requests.map(async (request) => {
+      const text = await request.clone().text()
+      const { events }: SentBody = JSON.parse(text)
+      return {
+        bytes: new TextEncoder().encode(text).length,
+        keepalive: request.keepalive,
+        actions: events.map((event) => event.action),
+      }
+    }),
+  )
+}
+
+test('a stored queue over the keepalive limit is delivered in order over several requests', async () => {
+  // Two bytes a character in UTF-8, so a count of characters would let a request over the limit.
+  const stored = Array.from({ length: 100 }, (_, index) => ({
+    visitorId: 'v',
+    action: `stored ${index}`,
+    properties: { title: 'я'.repeat(500) },
+    occurredAt: '2026-01-01T00:00:00.000Z',
+    clientEventId: `id-${index}`,
+  }))
+  localStorage.setItem(QUEUE_KEY, JSON.stringify(stored))
+  const { initTracking } = await loadTracker()
+  initTracking(CONFIG)
+  await vi.advanceTimersByTimeAsync(5000)
+
+  const requests = await eventRequests()
+  const remaining = storedQueue()
+  expect(requests.length).toBeGreaterThan(1)
+  expect(Math.max(...requests.map(({ bytes }) => bytes))).toBeLessThan(KEEPALIVE_LIMIT)
+  expect(requests.every(({ keepalive }) => keepalive)).toBe(true)
+  expect(requests.flatMap(({ actions }) => actions)).toEqual(stored.map(({ action }) => action))
+  expect(remaining).toEqual([])
+})
+
+test('an event over the keepalive limit goes alone and without keepalive', async () => {
+  const { initTracking, track } = await loadTracker()
+  initTracking(CONFIG)
+  track('before')
+  track('large', { text: 'a'.repeat(KEEPALIVE_LIMIT) })
+  track('after')
+  await vi.advanceTimersByTimeAsync(1000)
+
+  const requests = await eventRequests()
+  const remaining = storedQueue()
+  expect(requests).toMatchObject([
+    { keepalive: true, actions: ['before'] },
+    { keepalive: false, actions: ['large'] },
+    { keepalive: true, actions: ['after'] },
+  ])
+  expect(remaining).toEqual([])
+})
+
 test('trackPageView sends a page.view event with the page details', async () => {
   const { initTracking, trackPageView } = await loadTracker()
   initTracking(CONFIG)
