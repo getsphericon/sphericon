@@ -145,11 +145,8 @@ func (m *Ingest) ProviderOf(_ context.Context, _ *ent.Scoped, row *ent.Integrati
 }
 
 func providerOf(cipher *secrets.Cipher, row *ent.Integration) (providers.ID, error) {
-	cfg, err := redact(cipher, row)
-	if err != nil {
-		return "", err
-	}
-	return cfg.Generic.ProviderID, nil
+	stored, err := storedGeneric(cipher, row)
+	return stored.ProviderID, err
 }
 
 // takes are the Inbound adapters the Provider's manifest lists.

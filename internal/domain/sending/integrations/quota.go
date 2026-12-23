@@ -116,7 +116,7 @@ func reportsQuota(ctx context.Context, cipher *secrets.Cipher, catalog *provider
 		// A sender with no account has no standing to read (a Built-in provider's: ADR 0327).
 		return false, nil
 	}
-	account, err := accountProvider(cipher, integ)
+	account, err := providerOf(cipher, integ)
 	if err != nil {
 		return false, fmt.Errorf("decrypt integration %d config: %w", integ.ID, err)
 	}

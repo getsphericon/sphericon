@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // EmailProvider reads quota, standing and envelope settings from an email Integration's provider.
@@ -48,10 +47,4 @@ func (m *EmailProvider) emailSender(ctx context.Context, s *ent.Scoped, integ *e
 	}
 	deps.AccountAuthorization = AuthorizationOf(account)
 	return m.catalog.BuildEmail("", config, deps)
-}
-
-// accountProvider is the Provider of a sender's account.
-func accountProvider(cipher *secrets.Cipher, integ *ent.Integration) (providers.ID, error) {
-	stored, err := storedGeneric(cipher, integ)
-	return stored.ProviderID, err
 }

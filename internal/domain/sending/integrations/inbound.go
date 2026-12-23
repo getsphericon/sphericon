@@ -171,10 +171,13 @@ func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (KeyRot
 				return err
 			}
 			var sealed *string
-			if kind.repoint != nil {
-				if sealed, err = kind.repoint(m, ctx, ts, current, key); err != nil {
-					return err
-				}
+			if kind.hooked != nil {
+				sealed, err = kind.hooked.repoint(ctx, m, ts, current, key)
+			} else {
+				sealed, err = m.repointGeneric(ctx, ts, current, key)
+			}
+			if err != nil {
+				return err
 			}
 			// A completed rotation's record is dropped, as the Event source's expired Key is: the
 			// records stay bounded across rotations.

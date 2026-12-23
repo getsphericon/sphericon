@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -66,7 +67,7 @@ func (m *Module) configureSMSCallback(ctx context.Context, account connections.S
 	}
 	reply, err := m.hooks.ConfigureHook(ctx, req)
 	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
-		if m.inspectHook(ctx, req) == HookOwned {
+		if m.inspectHook(ctx, req) == hookownership.HookOwned {
 			return messaging.CallbacksRegistered, nil
 		}
 		if previousKey == "" {
@@ -125,7 +126,7 @@ func (m *Module) repointSMSCallback(ctx context.Context, s *ent.Scoped, row *ent
 	if row.ConnectionID == nil {
 		return nil, nil
 	}
-	cfg, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, row.ConfigEncrypted)
+	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil || cfg.CallbackSetup != messaging.CallbacksRegistered {
 		return nil, err
 	}

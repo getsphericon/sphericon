@@ -42,7 +42,7 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 		return identifyRefusal(report.GetIssue(), use)
 	}
 	for _, feature := range report.GetFeatures() {
-		if feature.GetCapability() == capabilityOf(in.Channel) {
+		if feature.GetCapability() == providercatalog.ContractSenderCapability(in.Channel) {
 			if feature.GetAvailability() != v1.CheckState_CHECK_STATE_AVAILABLE {
 				return identifyRefusal(feature.GetIssue(), use)
 			}

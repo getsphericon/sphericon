@@ -33,7 +33,8 @@ type View struct {
 	ConnectionHold holdreason.Reason
 	// Config is the provider config with its secrets left out.
 	Config RedactedConfig
-	// Warnings are what is wrong with the Integration's settings, by code and property.
+	// Warnings are what is wrong with the Integration's settings, by code and property: the
+	// Provider's answer about the settings it checks, recorded when the sender was saved.
 	Warnings []connections.CheckWarning
 	// Inbound is the Inbound adapter the Integration reads its callbacks with, nil when it names none.
 	Inbound *InboundView
@@ -107,20 +108,12 @@ func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, row *ent.Integration
 	return views[0], nil
 }
 
-// views builds the View of each row, .
+// views builds the View of each row.
 func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) ([]View, error) {
 	if err := loadStates(ctx, s, rows); err != nil {
 		return nil, err
 	}
-	takes, err := m.providerCatalog.InboundAdapters(ctx)
-	if err != nil {
-		return nil, err
-	}
-	hooked, err := m.providerCatalog.HookProviders(ctx)
-	if err != nil {
-		return nil, err
-	}
-	builtIn, err := m.providerCatalog.BuiltInProviders(ctx)
+	facts, err := m.providerCatalog.SenderFacts(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -130,7 +123,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		if err != nil {
 			return nil, err
 		}
-		if account := row.Edges.Connection; account != nil && cfg.Generic != nil {
+		if account := row.Edges.Connection; account != nil {
 			if version := cfg.Generic.SettingsVersion; version != 0 && int64(version) != int64(account.SettingsVersion) {
 				cfg.Generic.Warnings = append(cfg.Generic.Warnings, connections.CheckWarning{Code: connections.WarningSettingsOutdated})
 			}
@@ -144,19 +137,20 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 		}
 		// The Provider whose manifest lists the adapters.
 		providerID := cfg.Generic.ProviderID
+		fact := facts[providerID]
 		var rule adapterRule
-		if hooked[providerID] {
-			if rule, err = hookedAdapterRule(takes[providerID]); err != nil {
+		if fact.HookSetup {
+			if rule, err = hookedAdapterRule(fact.InboundAdapters); err != nil {
 				return nil, err
 			}
 		}
-		adapters := rule.choices(takes[providerID])
+		adapters := rule.choices(fact.InboundAdapters)
 		hold := providerlimit.StandingOfSender(row).Hold()
-		if holdreason.HeldForNoConnection(row.ConnectionID != nil, builtIn[providerID]) {
+		if holdreason.HeldForNoConnection(row.ConnectionID != nil, fact.BuiltIn) {
 			hold = holdreason.NoConnection
 		}
 		out[i] = View{
-			Warnings:        warningsOf(cfg),
+			Warnings:        cfg.Generic.Warnings,
 			ProviderID:      providerID,
 			ConnectionHold:  hold,
 			Row:             row,
@@ -164,7 +158,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 			InboundAdapters: adapters,
 			Config:          cfg,
 			HookURL:         m.HookURL(row),
-			BuiltIn:         builtIn[providerID],
+			BuiltIn:         fact.BuiltIn,
 		}
 		out[i].NeedsAttention = needsAttention(out[i])
 		if state := row.Edges.ProviderState; state != nil {
@@ -216,15 +210,6 @@ func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) err
 		}
 	}
 	return nil
-}
-
-// warningsOf is what a save found wrong with the config, as the closed codes say it: the Provider's
-// answer about the settings it checks, recorded when the sender was saved.
-func warningsOf(cfg RedactedConfig) []connections.CheckWarning {
-	if cfg.Generic == nil {
-		return nil
-	}
-	return cfg.Generic.Warnings
 }
 
 // needsAttention is what of a sender's own state needs a Member: its Connection holds it, its settings
