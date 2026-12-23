@@ -38,26 +38,20 @@ import {
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { linkTarget } from '../../test/routeMount.ts'
 
-const FIRST: EmailStep = {
-  id: stepId(11),
-  type: 'email',
-  subject: 'Hi',
-  previewText: '',
-  style: DEFAULT_STYLE,
-  body: '<p>Hi</p>',
-  integrationId: null,
-  doc: null,
+function emailStep(n: number, subject: string): EmailStep {
+  return {
+    id: stepId(n),
+    type: 'email',
+    subject,
+    previewText: '',
+    style: DEFAULT_STYLE,
+    body: `<p>${subject}</p>`,
+    integrationId: null,
+    doc: null,
+  }
 }
-const SECOND: EmailStep = {
-  id: stepId(12),
-  type: 'email',
-  subject: 'Bye',
-  previewText: '',
-  style: DEFAULT_STYLE,
-  body: '<p>Bye</p>',
-  integrationId: null,
-  doc: null,
-}
+const FIRST = emailStep(11, 'Hi')
+const SECOND = emailStep(12, 'Bye')
 
 // The steps as a Save sends them: the document, never the body read beside it (ADR 0216).
 const FIRST_SENT = omit(FIRST, ['body'])

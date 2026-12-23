@@ -1,14 +1,14 @@
-import { Card, Loader, Stack, Text } from '@mantine/core'
+import { Loader, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { QueryKey } from '@tanstack/react-query'
 
 import type { Route as forgotPasswordRoute } from '../routes/forgot-password.tsx'
 import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { oneShotTokenQuery } from '../utils/oneShotToken.ts'
-import { CenteredLayout } from './CenteredLayout.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { AnchorLink } from './RouterLink.tsx'
+import { StatusCard } from './StatusCard.tsx'
 
 // What a one-shot link page says while it works, once it is done and when the link is refused.
 interface OneShotLinkCopy {
@@ -77,23 +77,19 @@ function Answer({ queryKey, send, copy, successRoute = loginRoute.to }: OneShotL
 export function OneShotLinkPage(props: OneShotLinkProps) {
   const { copy } = props
   return (
-    <CenteredLayout maw={460} align="center">
-      <Card withBorder w="100%" padding="xl">
-        <Stack align="center" gap="sm">
-          <QueryBoundary
-            fallback={
-              <>
-                <Loader />
-                <Text c="dimmed">{copy.working}</Text>
-              </>
-            }
-            errorTitle={copy.errorTitle}
-            renderError={() => <Refused copy={copy} />}
-          >
-            <Answer {...props} />
-          </QueryBoundary>
-        </Stack>
-      </Card>
-    </CenteredLayout>
+    <StatusCard>
+      <QueryBoundary
+        fallback={
+          <>
+            <Loader />
+            <Text c="dimmed">{copy.working}</Text>
+          </>
+        }
+        errorTitle={copy.errorTitle}
+        renderError={() => <Refused copy={copy} />}
+      >
+        <Answer {...props} />
+      </QueryBoundary>
+    </StatusCard>
   )
 }

@@ -210,16 +210,7 @@ test("a Branch's test of an awaited Event a path before it skips is warned of", 
 
 test('an HTTP step, an SMS and a Telegram message using a name are read too', () => {
   const root = rootOf([
-    {
-      id: stepId(10),
-      type: 'http',
-      name: 'notify',
-      body: '{"total": {{ awaited.purchase.properties.total }}}',
-      headers: [],
-      hasSecret: false,
-      url: '',
-      secret: '',
-    },
+    call(10, 'notify', '{"total": {{ awaited.purchase.properties.total }}}'),
     {
       id: stepId(11),
       type: 'sms',

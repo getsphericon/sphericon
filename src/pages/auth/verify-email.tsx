@@ -1,7 +1,6 @@
-import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
+import { Button, Group, Loader, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
 import { useErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
@@ -9,6 +8,7 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { StatusCard } from '../../components/StatusCard.tsx'
 import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -32,43 +32,17 @@ import {
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
 import { passwordSchema } from './passwordSchema.ts'
 
-function StatusCard({ children }: { children: ReactNode }) {
-  return (
-    <CenteredLayout maw={460} align="center">
-      <Card withBorder w="100%" padding="xl">
-        <Stack align="center" gap="sm">
-          {children}
-        </Stack>
-      </Card>
-    </CenteredLayout>
-  )
-}
-
-// A refused link is spent or garbage: the page says so instead of the form.
-function SpentLink() {
+// A refused link says so instead of the form. A spent or garbage one is told apart from one that only
+// aged out (410, ADR 0229), which sends the person to sign in, where a new verification link is asked for.
+function DeadLink({ expired = false }: { expired?: boolean }) {
   const { t } = useTranslation()
   return (
     <StatusCard>
-      <PageHeader title={t(($) => $.verifyEmail.errorTitle)} />
+      <PageHeader
+        title={expired ? t(($) => $.verifyEmail.expiredTitle) : t(($) => $.verifyEmail.errorTitle)}
+      />
       <Text c="dimmed" ta="center">
-        {t(($) => $.verifyEmail.errorBody)}
-      </Text>
-      <AnchorLink to={loginRoute.to} size="sm" mt="md">
-        {t(($) => $.verifyEmail.signIn)}
-      </AnchorLink>
-    </StatusCard>
-  )
-}
-
-// A link that only aged out (410, ADR 0229): the page says so and sends the person to sign in,
-// where a new verification link is asked for.
-function ExpiredLink() {
-  const { t } = useTranslation()
-  return (
-    <StatusCard>
-      <PageHeader title={t(($) => $.verifyEmail.expiredTitle)} />
-      <Text c="dimmed" ta="center">
-        {t(($) => $.verifyEmail.expiredBody)}
+        {expired ? t(($) => $.verifyEmail.expiredBody) : t(($) => $.verifyEmail.errorBody)}
       </Text>
       <AnchorLink to={loginRoute.to} size="sm" mt="md">
         {t(($) => $.verifyEmail.signIn)}
@@ -150,10 +124,10 @@ function PasswordForm({ token }: { token: string }) {
   }
 
   if (mutation.isError && isGoneError(mutation.error)) {
-    return <ExpiredLink />
+    return <DeadLink expired />
   }
   if (mutation.isError && isInvalidReferenceError(mutation.error)) {
-    return <SpentLink />
+    return <DeadLink />
   }
 
   return (
@@ -223,10 +197,10 @@ function Verification({ token }: { token: string }) {
     return <PasswordForm token={token} />
   }
   if (data.kind === 'expired') {
-    return <ExpiredLink />
+    return <DeadLink expired />
   }
   if (data.kind === 'spent') {
-    return <SpentLink />
+    return <DeadLink />
   }
   return (
     <Navigate to={overviewRoute.to} params={{ workspaceId: data.landingWorkspaceId }} replace />
@@ -239,7 +213,7 @@ export function VerifyEmailPage() {
   const { token = '' } = verifyEmailRoute.useSearch()
 
   if (token === '') {
-    return <SpentLink />
+    return <DeadLink />
   }
 
   return (

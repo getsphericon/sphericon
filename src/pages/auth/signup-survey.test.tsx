@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -8,6 +8,7 @@ import { getSiteSignUpSurveyAnswersCreateUrl } from '../../generated/site-orval/
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { Route } from '../../routes/sign-up_/survey.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -20,10 +21,7 @@ function captureSubmissions() {
   worker.use(
     http.post<PathParams, SiteSignupSurveyInput>(
       getSiteSignUpSurveyAnswersCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return new HttpResponse(null, { status: 204 })
-      },
+      recording(bodies),
     ),
   )
   return bodies

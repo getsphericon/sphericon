@@ -62,10 +62,7 @@ test('asks for a password when the link is not in the Sign-up browser and resend
   worker.use(
     http.post<PathParams, SiteVerifyEmailInput>(
       getSiteAuthEmailVerificationsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return answers()
-      },
+      recording(bodies, answers),
     ),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -86,10 +83,7 @@ test('does not send a password when the confirmation differs', async () => {
   worker.use(
     http.post<PathParams, SiteVerifyEmailInput>(
       getSiteAuthEmailVerificationsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return siteRefusal(428, { fields: {}, form: 'set a password' })
-      },
+      recording(bodies, () => siteRefusal(428, { fields: {}, form: 'set a password' })),
     ),
   )
   const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
@@ -162,10 +156,7 @@ test('offers a retry that sends the token again after a server failure', async (
   worker.use(
     http.post<PathParams, SiteVerifyEmailInput>(
       getSiteAuthEmailVerificationsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return answers()
-      },
+      recording(bodies, answers),
     ),
   )
   const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)

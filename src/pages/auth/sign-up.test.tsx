@@ -19,6 +19,7 @@ import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated
 import { getSiteUserGetMeUrl } from '../../generated/site-orval/site-user/site-user.ts'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp } from '../../test/renderWithRouter.tsx'
 import { siteRefusal } from '../../test/siteRefusal.ts'
@@ -39,11 +40,25 @@ async function openSignUp() {
 const FIRST_WAIT = /^(Resend|Sign up) in (3[1-9]|40)s$/
 const SECOND_WAIT = /^Resend in (4[1-9]|5\d|60)s$/
 
-async function fillAndSubmit(screen: Screen, email = ' ada@example.com ') {
-  await screen.getByLabelText(/^Name/).fill('  Ada Lovelace ')
+// The body of a Sign-up filled in by fillAndSubmit with its defaults.
+const SENT = {
+  name: '  Ada Lovelace ',
+  email: 'ada@example.com',
+  password: 'correct horse battery',
+  signupItems: [],
+}
+
+// The 202 a Sign-up or a resend is answered with, without a body.
+const accepted = () => new HttpResponse(null, { status: 202 })
+
+async function fillAndSubmit(
+  screen: Screen,
+  { name = SENT.name, email = ` ${SENT.email} `, confirm = SENT.password } = {},
+) {
+  await screen.getByLabelText(/^Name/).fill(name)
   await screen.getByLabelText(/^Email/).fill(email)
-  await screen.getByLabelText(/^Password/).fill('correct horse battery')
-  await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
+  await screen.getByLabelText(/^Password/).fill(SENT.password)
+  await screen.getByLabelText(/^Confirm password/).fill(confirm)
   await screen.getByRole('button', { name: 'Sign up' }).click()
 }
 
@@ -75,10 +90,7 @@ test('keeps the check-email page and address when the browser opens its URL agai
     ),
     http.post<PathParams, SiteResendVerificationInput>(
       getSiteAuthVerificationEmailsCreateUrl(),
-      async ({ request }) => {
-        resends.push(await request.json())
-        return new HttpResponse(null, { status: 202 })
-      },
+      recording(resends, accepted),
     ),
   )
   const { screen, router } = await renderApp('/sign-up')
@@ -107,10 +119,10 @@ test('opening the check-email URL without having signed up returns to the form',
 test('signs up with the name, email and password typed, then asks to check the email', async () => {
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, accepted),
+    ),
   )
   const { screen } = await openSignUp()
 
@@ -120,14 +132,7 @@ test('signs up with the name, email and password typed, then asks to check the e
 
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
   await expect.element(screen.getByText(/ada@example\.com/)).toBeInTheDocument()
-  expect(bodies).toEqual([
-    {
-      name: '  Ada Lovelace ',
-      email: 'ada@example.com',
-      password: 'correct horse battery',
-      signupItems: [],
-    },
-  ])
+  expect(bodies).toEqual([SENT])
 })
 
 test("sends an address the server will refuse, and shows the server's refusal under it", async () => {
@@ -135,26 +140,19 @@ test("sends an address the server will refuse, and shows the server's refusal un
   const refusal = 'enter an email address you can receive mail at, like name@example.com'
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return siteRefusal(400, { fields: { email: refusal } })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, () => siteRefusal(400, { fields: { email: refusal } })),
+    ),
   )
   const { screen } = await openSignUp()
 
-  await fillAndSubmit(screen, 'ada@intranet')
+  await fillAndSubmit(screen, { email: 'ada@intranet' })
 
   const email = screen.getByLabelText(/^Email/)
   await expect.element(email).toHaveAccessibleDescription(refusal)
   await expect.element(email).toHaveAttribute('aria-invalid', 'true')
-  expect(bodies).toEqual([
-    {
-      name: '  Ada Lovelace ',
-      email: 'ada@intranet',
-      password: 'correct horse battery',
-      signupItems: [],
-    },
-  ])
+  expect(bodies).toEqual([{ ...SENT, email: 'ada@intranet' }])
 })
 
 test('shows the API error and stays on the form when the Sign-up fails', async () => {
@@ -248,45 +246,34 @@ test('with the gate off it asks for a password, sends it and points to sign in',
   Reflect.set(window, '__REQUIRE_EMAIL_VERIFICATION__', false)
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, accepted),
+    ),
   )
   const { screen } = await openSignUp()
 
-  await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
-  await screen.getByLabelText(/^Email/).fill('ada@example.com')
-  await screen.getByLabelText(/^Password/).fill('correct horse battery')
-  await screen.getByLabelText(/^Confirm password/).fill('correct horse battery')
-  await screen.getByRole('button', { name: 'Sign up' }).click()
+  await fillAndSubmit(screen, { name: 'Ada Lovelace', email: 'ada@example.com' })
 
   await expect.element(screen.getByText('Account created')).toBeInTheDocument()
-  expect(bodies).toEqual([
-    {
-      name: 'Ada Lovelace',
-      email: 'ada@example.com',
-      password: 'correct horse battery',
-      signupItems: [],
-    },
-  ])
+  expect(bodies).toEqual([{ ...SENT, name: 'Ada Lovelace' }])
 })
 
 test('sends nothing when the confirmation differs, and marks the confirmation', async () => {
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, accepted),
+    ),
   )
   const { screen } = await openSignUp()
 
-  await screen.getByLabelText(/^Name/).fill('Ada Lovelace')
-  await screen.getByLabelText(/^Email/).fill('ada@example.com')
-  await screen.getByLabelText(/^Password/).fill('correct horse battery')
-  await screen.getByLabelText(/^Confirm password/).fill('something else')
-  await screen.getByRole('button', { name: 'Sign up' }).click()
+  await fillAndSubmit(screen, {
+    name: 'Ada Lovelace',
+    email: 'ada@example.com',
+    confirm: 'something else',
+  })
 
   await expect.element(screen.getByText('Passwords do not match')).toBeInTheDocument()
   const confirm = screen.getByLabelText(/^Confirm password/)
@@ -300,10 +287,7 @@ test('keeps the server countdown and confirmation on refresh, then allows anothe
     getSiteAuthSignUpsCreateMockHandler({ nextRequestAt: '2026-03-01T14:01:00Z' }),
     http.post<PathParams, SiteResendVerificationInput>(
       getSiteAuthVerificationEmailsCreateUrl(),
-      async ({ request }) => {
-        bodies.push(await request.json())
-        return HttpResponse.json({ nextRequestAt: '2026-03-01T14:02:00Z' }, { status: 202 })
-      },
+      recording(bodies, { nextRequestAt: '2026-03-01T14:02:00Z' }, 202),
     ),
   )
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
@@ -356,14 +340,7 @@ test('blocks an in-flight Sign-up and shows the address deadline of a refusal on
   await expect.element(screen.getByLabelText(/^Email/)).toBeEnabled()
   await vi.advanceTimersByTimeAsync(40_000)
   await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
-  expect(bodies).toEqual([
-    {
-      name: '  Ada Lovelace ',
-      email: 'ada@example.com',
-      password: 'correct horse battery',
-      signupItems: [],
-    },
-  ])
+  expect(bodies).toEqual([SENT])
 })
 
 test('shows the local time when Sign-up spends the last request and keeps it on refresh', async () => {
@@ -430,10 +407,10 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
   worker.use(getSiteLegalDocumentsSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, accepted),
+    ),
   )
   const { screen } = await openSignUp()
 
@@ -452,9 +429,7 @@ test('asks each Sign-up item unticked, links each to its page, and sends the ans
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
   expect(bodies).toEqual([
     {
-      name: '  Ada Lovelace ',
-      email: 'ada@example.com',
-      password: 'correct horse battery',
+      ...SENT,
       signupItems: [
         { key: 'terms', version: '2026-02', accepted: true },
         { key: 'news', version: '2026-01', accepted: false },
@@ -486,10 +461,10 @@ test('without a site key no widget is rendered and the Sign-up carries no token'
   widget.renders.length = 0
   const bodies: unknown[] = []
   worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return new HttpResponse(null, { status: 202 })
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, accepted),
+    ),
   )
   const { screen } = await openSignUp()
 
@@ -514,10 +489,10 @@ test('with a site key the form waits for a token, sends it, and checks again aft
       signUpOpen: true,
       turnstileSiteKey: 'site-key',
     }),
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), async ({ request }) => {
-      bodies.push(await request.json())
-      return answers()
-    }),
+    http.post<PathParams, SiteSignUpInput>(
+      getSiteAuthSignUpsCreateUrl(),
+      recording(bodies, answers),
+    ),
   )
   const { screen } = await openSignUp()
   await expect.element(screen.getByRole('button', { name: 'Solve check' })).toBeVisible()

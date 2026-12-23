@@ -35,11 +35,18 @@ export function OutcomeLines({
   skippedByReason?: SkippedReasonCount[]
   waitingByCause?: DeferralCauseCount[]
 }) {
-  const { formatNumber } = useFormat()
   const { skipped, waiting } = useLabelled(skippedByReason, waitingByCause)
-  return [...skipped, ...waiting].map(({ label, count }) => (
-    <Text key={label} size="xs" c="dimmed">
-      {label}: {formatNumber(count)}
-    </Text>
-  ))
+  return <CountLines counts={[...skipped, ...waiting]} />
+}
+
+// Labelled counts as dimmed lines of a table cell; a zero count shows nothing.
+export function CountLines({ counts }: { counts: Labelled[] }) {
+  const { formatNumber } = useFormat()
+  return counts
+    .filter(({ count }) => count > 0)
+    .map(({ label, count }) => (
+      <Text key={label} size="xs" c="dimmed">
+        {label}: {formatNumber(count)}
+      </Text>
+    ))
 }

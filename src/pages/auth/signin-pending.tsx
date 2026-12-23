@@ -26,12 +26,8 @@ import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { isInvalidReferenceError } from '../../utils/apiErrors.ts'
 import { blankAnswers } from '../../utils/signupItems.ts'
 
-// A pending sign-up answers invalid_reference once it expired, was completed or declined.
-function isGone(error: unknown) {
-  return isInvalidReferenceError(error)
-}
-
-// What the page shows once the pending sign-up is gone: the way to start again.
+// What the page shows once the pending sign-up is gone (it answers invalid_reference once it
+// expired, was completed or declined): the way to start again.
 function Gone() {
   const { t } = useTranslation()
   return (
@@ -63,7 +59,7 @@ export function SigninPendingPage() {
   // The Sign-up items do not depend on the pending sign-up: they start with it.
   usePrefetchQuery(getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions())
 
-  if (isGone(pendingQuery.error)) {
+  if (isInvalidReferenceError(pendingQuery.error)) {
     return <Gone />
   }
 
@@ -108,7 +104,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
       onSuccess: async () =>
         redirect ? navigate({ href: redirect }) : navigate({ to: indexRoute.to }),
       onError: (error) => {
-        if (!isGone(error)) {
+        if (!isInvalidReferenceError(error)) {
           actionFeedback.error(
             error,
             t(($) => $.signinPending.errorTitle),
@@ -126,7 +122,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
     mutation: { onSuccess: async () => navigate({ to: signUpRoute.to }) },
   })
 
-  if (isGone(submitMutation.error)) {
+  if (isInvalidReferenceError(submitMutation.error)) {
     return <Gone />
   }
 
