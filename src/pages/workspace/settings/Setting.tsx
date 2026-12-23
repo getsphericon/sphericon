@@ -4,6 +4,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 
@@ -51,7 +52,7 @@ export function Setting({
           // 20px is the line height of sm text (14px × 1.45): the pencil's center is the center of
           // the value's first line. A named size is off it (sm is 22px) and shows the pencil low.
           <ActionIcon variant="subtle" color="gray" size={20} aria-label={editLabel} onClick={open}>
-            <IconPencil size={14} aria-hidden />
+            <Icon icon={IconPencil} />
           </ActionIcon>
         )}
       </Group>

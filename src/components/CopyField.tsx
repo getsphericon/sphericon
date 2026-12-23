@@ -3,6 +3,8 @@ import type { TextInputProps } from '@mantine/core'
 import { IconCheck, IconCopy } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from './Icon.tsx'
+
 interface CopyFieldProps extends Omit<TextInputProps, 'value' | 'readOnly' | 'rightSection'> {
   // What the field shows and a click on its button puts on the clipboard.
   value: string
@@ -33,7 +35,7 @@ export function CopyField({ value, ...input }: CopyFieldProps) {
                 onClick={copy}
                 aria-label={copyLabel}
               >
-                {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                {copied ? <Icon icon={IconCheck} /> : <Icon icon={IconCopy} />}
               </ActionIcon>
             </Tooltip>
           )}

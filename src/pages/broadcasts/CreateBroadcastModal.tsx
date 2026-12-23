@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { Icon } from '../../components/Icon.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
@@ -165,7 +166,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
                 withAsterisk
                 allowDeselect={false}
                 data={channelOptions}
-                leftSection={PickedIcon ? <PickedIcon size={16} aria-hidden /> : undefined}
+                leftSection={PickedIcon ? <Icon icon={PickedIcon} /> : undefined}
                 renderOption={({ option }) => {
                   const channel = zBroadcastChannel.parse(option.value)
                   return <ChannelOption channel={channel} ready={sendable(channel)} />
@@ -194,11 +195,11 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
 // them, from the same edge. A Channel that cannot send yet shows grey.
 function ChannelOption({ channel, ready }: { channel: BroadcastChannel; ready: boolean }) {
   const { t } = useTranslation()
-  const Icon = channelIcons[channel]
+  const Glyph = channelIcons[channel]
   return (
     <Stack gap={0} c={ready ? 'inherit' : 'dimmed'}>
       <Group gap="xs" wrap="nowrap">
-        <Icon size={16} aria-hidden />
+        <Icon icon={Glyph} />
         <Text size="sm">{t(($) => $.broadcasts.channels[channel])}</Text>
       </Group>
       <Text size="xs" c="dimmed">

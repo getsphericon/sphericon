@@ -2,6 +2,7 @@ import { Badge } from '@mantine/core'
 import { IconAlertCircle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { useAttentionCount } from '../hooks/useAttentionRows.ts'
 import { Route as attentionRoute } from '../routes/workspaces/$workspaceId/attention.tsx'
 import { WorkspaceNavLink } from './WorkspaceNavLink.tsx'
@@ -27,7 +28,7 @@ export function AttentionNavLink({ workspaceId }: { workspaceId: string }) {
       page={{
         route: attentionRoute,
         label: t(($) => $.attention.title),
-        icon: <IconAlertCircle size={18} />,
+        icon: <Icon icon={IconAlertCircle} />,
         rightSection: <AttentionBadge workspaceId={workspaceId} />,
       }}
     />

@@ -17,6 +17,7 @@ import { Route as profileRoute } from '../routes/account/index.tsx'
 import { Route as settingsRoute } from '../routes/workspaces/$workspaceId/settings/index.tsx'
 import { workspaceOptions } from '../utils/workspace.ts'
 import { DeletedWorkspacesMenuSection } from './DeletedWorkspacesMenuSection.tsx'
+import { Icon } from './Icon.tsx'
 import { MenuItemLink } from './RouterLink.tsx'
 
 // The Account link of a Workspace that offers one (`accountLinkAvailable`): the server mints a
@@ -47,7 +48,7 @@ function AccountLinkItem({ workspaceId }: { workspaceId: string }) {
   }
   return (
     <Menu.Item
-      leftSection={<IconExternalLink size={16} />}
+      leftSection={<Icon icon={IconExternalLink} />}
       onClick={() => accountLink.mutate({ workspaceId })}
     >
       {t(($) => $.userMenu.account)}
@@ -71,10 +72,10 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
         <UnstyledButton aria-label={t(($) => $.userMenu.menuLabel)}>
           <Group gap="xs" wrap="nowrap">
             <Avatar color="blue">
-              <IconUser size={18} />
+              <Icon icon={IconUser} />
             </Avatar>
             <Box visibleFrom="sm" lh={0}>
-              <IconChevronDown size={16} />
+              <Icon icon={IconChevronDown} />
             </Box>
           </Group>
         </UnstyledButton>
@@ -88,7 +89,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
             <Persona
               size="sm"
               name={t(($) => $.userMenu.profile)}
-              avatar={{ color: 'blue', children: <IconUser size={18} /> }}
+              avatar={{ color: 'blue', children: <Icon icon={IconUser} /> }}
             />
           )}
         </MenuItemLink>
@@ -98,7 +99,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
             <MenuItemLink
               to={settingsRoute.to}
               params={{ workspaceId }}
-              leftSection={<IconSettings size={16} />}
+              leftSection={<Icon icon={IconSettings} />}
             >
               {t(($) => $.userMenu.workspaceSettings)}
             </MenuItemLink>
@@ -107,7 +108,7 @@ export function UserMenu({ workspaceId }: { workspaceId?: string }) {
         ) : null}
         <DeletedWorkspacesMenuSection />
         <Menu.Divider />
-        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate()}>
+        <Menu.Item leftSection={<Icon icon={IconLogout} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.userMenu.logout)}
         </Menu.Item>
       </Menu.Dropdown>

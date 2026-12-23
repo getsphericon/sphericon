@@ -27,6 +27,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { Icon } from '../Icon.tsx'
 import { ReadOnlyValue } from '../sending-domains/SendingDomainRecordsModal.tsx'
 import { callbackSetupOf } from './senderSetup.ts'
 import { useProviderName } from './useProviderName.ts'
@@ -219,7 +220,7 @@ export function InboundForm({
               disabled={busy}
               onClick={openEdit}
             >
-              <IconPencil size={16} />
+              <Icon icon={IconPencil} />
             </ActionIcon>
           )}
         </Group>

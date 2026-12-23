@@ -10,13 +10,14 @@ import {
   useComputedColorScheme,
 } from '@mantine/core'
 import { IconAlertCircle, IconAlertTriangle, IconPlus, IconTrash } from '@tabler/icons-react'
-import type { Icon } from '@tabler/icons-react'
+import type { Icon as TablerIcon } from '@tabler/icons-react'
 import { Background, Handle, Position, ReactFlow } from '@xyflow/react'
 import type { NodeProps } from '@xyflow/react'
 import { createContext, use, useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PathComparisonMark } from '../../components/PathComparisonFigure.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { keptWarnings } from './awaitedNames.ts'
@@ -82,7 +83,7 @@ function NodeBox({
   children,
 }: {
   id: string
-  icon: Icon
+  icon: TablerIcon
   label: string
   detail: string
   // What is wrong with it, shown in place of the detail; else what it should be warned of, which
@@ -106,7 +107,7 @@ function NodeBox({
         <UnstyledButton flex={1} miw={0} h="100%" onClick={() => select(id)}>
           <Group wrap="nowrap" gap="sm">
             <ThemeIcon variant="light" size="lg">
-              <NodeIcon size={20} />
+              <Icon icon={NodeIcon} size={20} />
             </ThemeIcon>
             <Box miw={0}>
               <Text size="sm" variant="strong" truncate>
@@ -114,7 +115,7 @@ function NodeBox({
               </Text>
               {error === null && warning !== null && (
                 <Group gap={4} wrap="nowrap">
-                  <IconAlertTriangle size={14} color="var(--mantine-color-orange-filled)" />
+                  <Icon icon={IconAlertTriangle} color="var(--mantine-color-orange-filled)" />
                   <Text size="xs" c="orange" truncate>
                     {warning}
                   </Text>
@@ -129,7 +130,7 @@ function NodeBox({
                 )
               ) : (
                 <Group gap={4} wrap="nowrap">
-                  <IconAlertCircle size={14} color="var(--mantine-color-error)" />
+                  <Icon icon={IconAlertCircle} color="var(--mantine-color-error)" />
                   <Text size="xs" c="red" truncate>
                     {error}
                   </Text>
@@ -291,7 +292,7 @@ function StepNodeView({ data: { step } }: NodeProps<StepNode>) {
               addPath(fork.id)
             }}
           >
-            <IconPlus size={16} />
+            <Icon icon={IconPlus} />
           </ActionIcon>
         )}
         {/* Removing a single Step needs no confirmation (docs/standards/ui.md): it is quickly
@@ -307,7 +308,7 @@ function StepNodeView({ data: { step } }: NodeProps<StepNode>) {
               remove(step.id)
             }}
           >
-            <IconTrash size={16} />
+            <Icon icon={IconTrash} />
           </ActionIcon>
         )}
       </NodeBox>
@@ -397,14 +398,14 @@ function InsertNodeView({ data: { path, at, end, before, head } }: NodeProps<Ins
         <Menu position="right-start">
           <Menu.Target>
             <ActionIcon variant="default" radius="xl" aria-label={name}>
-              <IconPlus size={16} />
+              <Icon icon={IconPlus} />
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
             {kinds.map(({ kind, label, icon: KindIcon }) => (
               <Menu.Item
                 key={kind}
-                leftSection={<KindIcon size={16} />}
+                leftSection={<Icon icon={KindIcon} />}
                 onClick={() => insert({ path, at }, kind)}
               >
                 {label}

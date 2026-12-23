@@ -2,6 +2,7 @@ import { Menu } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconPlayerPause } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
 import type { SiteAutomationResource } from '../../generated/site-orval/models.ts'
@@ -55,7 +56,7 @@ export function AutomationActionsMenu({
     return (
       <ResourceActionsMenu label={label}>
         <Menu.Item
-          leftSection={<IconArchiveOff size={16} />}
+          leftSection={<Icon icon={IconArchiveOff} />}
           disabled={restore.isPending}
           onClick={() =>
             restore.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })
@@ -70,7 +71,7 @@ export function AutomationActionsMenu({
     <ResourceActionsChevron label={label}>
       {automation.activityState === 'active' ? (
         <Menu.Item
-          leftSection={<IconPlayerPause size={16} />}
+          leftSection={<Icon icon={IconPlayerPause} />}
           disabled={deactivation.isPending}
           onClick={() => deactivation.deactivate(automation.id)}
         >
@@ -78,7 +79,7 @@ export function AutomationActionsMenu({
         </Menu.Item>
       ) : null}
       <Menu.Item
-        leftSection={<IconArchive size={16} />}
+        leftSection={<Icon icon={IconArchive} />}
         disabled={archive.isPending}
         onClick={() =>
           archive.mutate({ workspaceId: path.workspaceId, automationId: path.automationId })

@@ -11,6 +11,7 @@ import {
 } from '../../components/conditions/branchFields.ts'
 import { httpFieldId } from '../../components/conditions/condition.ts'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { splitPathInputWeightMin } from '../../generated/site-orval/forms.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { awaitedBefore, httpBefore } from './awaitedNames.ts'
@@ -66,7 +67,7 @@ function PathActions({
             disabled={move.first}
             onClick={() => move.onMove(-1)}
           >
-            <IconArrowUp size={16} />
+            <Icon icon={IconArrowUp} />
           </ActionIcon>
           <ActionIcon
             variant="subtle"
@@ -76,7 +77,7 @@ function PathActions({
             disabled={move.last}
             onClick={() => move.onMove(1)}
           >
-            <IconArrowDown size={16} />
+            <Icon icon={IconArrowDown} />
           </ActionIcon>
         </>
       )}
@@ -88,7 +89,7 @@ function PathActions({
         disabled={!canRemove}
         onClick={onRemove}
       >
-        <IconTrash size={16} />
+        <Icon icon={IconTrash} />
       </ActionIcon>
     </Group>
   )
@@ -101,7 +102,7 @@ function AddPathButton({ step, onAddPath }: { step: ListedFork; onAddPath: () =>
       <Button
         variant="default"
         size="compact-sm"
-        leftSection={<IconPlus size={14} />}
+        leftSection={<Icon icon={IconPlus} />}
         disabled={!canAddPath(step)}
         onClick={onAddPath}
       >

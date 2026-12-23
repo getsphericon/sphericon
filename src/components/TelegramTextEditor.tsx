@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 
 import { isPictureAddress, PICTURE_FILES } from '../utils/pictures.ts'
 import type { UploadImage } from '../utils/pictures.ts'
+import { Icon } from './Icon.tsx'
 import { TELEGRAM_PARSE_OPTIONS, telegramExtensions } from './telegram/telegramExtensions.ts'
 import { editorToTelegram, telegramToEditor } from './telegram/telegramHtml.ts'
 
@@ -188,7 +189,7 @@ export function TelegramTextEditor({
                   aria-label={t(($) => $.telegramEditor.imageAdd)}
                   title={t(($) => $.telegramEditor.imageAdd)}
                 >
-                  <IconPhoto stroke={1.5} size={16} />
+                  <Icon icon={IconPhoto} />
                 </RichTextEditor.Control>
               </RichTextEditor.ControlsGroup>
             ))}
@@ -217,7 +218,7 @@ function SpoilerControl({ editor }: { editor: Editor }) {
         editor.chain().focus().toggleMark('spoiler').run()
       }}
     >
-      <IconEyeOff stroke={1.5} size={16} />
+      <Icon icon={IconEyeOff} />
     </RichTextEditor.Control>
   )
 }

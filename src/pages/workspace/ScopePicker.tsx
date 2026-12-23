@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { useBoundField } from '../../forms/useBoundField.ts'
 
 // ScopePicker offers api token scopes ("resource:action") grouped by resource: a checkbox per
@@ -44,7 +45,7 @@ export function ScopePicker<Scope extends string>({
         mt="xs"
         aria-label={t(($) => $.settings.scopePicker.filter)}
         placeholder={t(($) => $.settings.scopePicker.filter)}
-        leftSection={<IconSearch size={16} />}
+        leftSection={<Icon icon={IconSearch} />}
         value={query}
         onChange={(event) => setQuery(event.currentTarget.value)}
         rightSection={query ? <Input.ClearButton onClick={() => setQuery('')} /> : undefined}

@@ -9,6 +9,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
@@ -450,7 +451,7 @@ export function BroadcastEditor({
             {t(($) => $.actions.save)}
           </Button>
           <Button
-            leftSection={<IconSend size={14} aria-hidden />}
+            leftSection={<Icon icon={IconSend} />}
             loading={delivering}
             disabled={changed || saving || uploading}
             onClick={() => {

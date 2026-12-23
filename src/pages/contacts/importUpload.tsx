@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { MissingPermission } from '../../components/MissingPermission.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { chosen } from '../../forms/chosen.ts'
@@ -72,7 +73,7 @@ export function ContactImportUploadPage() {
                   label={t(($) => $.contactImports.file)}
                   description={t(($) => $.contactImports.fileHint)}
                   accept=".csv,text/csv"
-                  leftSection={<IconFileTypeCsv size={16} />}
+                  leftSection={<Icon icon={IconFileTypeCsv} />}
                   clearable
                 />
               )}

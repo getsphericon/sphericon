@@ -3,6 +3,7 @@ import type { ButtonProps } from '@mantine/core'
 import { IconBraces } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from './Icon.tsx'
 import { PropertyTagInsert } from './PropertyTagInsert.tsx'
 
 // MergeTagMenu offers the merge tags a text binds and inserts the one picked: those it binds by
@@ -31,7 +32,7 @@ export function MergeTagMenu({
           <Button
             variant="default"
             size={size}
-            leftSection={<IconBraces size={14} />}
+            leftSection={<Icon icon={IconBraces} />}
             disabled={disabled}
           >
             {t(($) => $.mergeTagMenu.insert)}

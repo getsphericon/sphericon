@@ -12,6 +12,7 @@ import {
 import { useRouteContext } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { MenuItemLink, NavLinkLink } from '../components/RouterLink.tsx'
 import { STAFF_JOBS_URL } from '../generated/serverPages.ts'
 import { StaffPermission } from '../generated/staff-orval/models.ts'
@@ -45,7 +46,7 @@ function ConsoleNavbar() {
         <NavLinkLink
           to={consoleHomeRoute.to}
           label={t(($) => $.console.nav.home)}
-          leftSection={<IconHome size={18} />}
+          leftSection={<Icon icon={IconHome} />}
           activeOptions={{ exact: true }}
         />
       )}
@@ -53,7 +54,7 @@ function ConsoleNavbar() {
         <NavLinkLink
           to={consoleSignupItemsRoute.to}
           label={t(($) => $.console.nav.signupItems)}
-          leftSection={<resourceIcons.signupItem size={18} />}
+          leftSection={<Icon icon={resourceIcons.signupItem} />}
         />
       )}
       {(can(StaffPermission.instance_settingsread) ||
@@ -63,7 +64,7 @@ function ConsoleNavbar() {
         <NavLinkLink
           to={consoleInstanceRoute.to}
           label={t(($) => $.console.nav.instance)}
-          leftSection={<IconServer size={18} />}
+          leftSection={<Icon icon={IconServer} />}
         />
       )}
       {(can(StaffPermission.staff_invitationsread) ||
@@ -71,21 +72,21 @@ function ConsoleNavbar() {
         <NavLinkLink
           to={consoleInvitationsRoute.to}
           label={t(($) => $.console.invitations.title)}
-          leftSection={<IconMailPlus size={18} />}
+          leftSection={<Icon icon={IconMailPlus} />}
         />
       )}
       {can(StaffPermission.staff_membersread) && (
         <NavLinkLink
           to={consoleMembersRoute.to}
           label={t(($) => $.console.members.title)}
-          leftSection={<IconUsers size={18} />}
+          leftSection={<Icon icon={IconUsers} />}
         />
       )}
       {showWorkspaces && (
         <NavLinkLink
           to={consoleWorkspacesRoute.to}
           label={t(($) => $.console.nav.workspaces)}
-          leftSection={<resourceIcons.workspace size={18} />}
+          leftSection={<Icon icon={resourceIcons.workspace} />}
         />
       )}
     </Stack>
@@ -117,15 +118,15 @@ function StaffMenu() {
             <Text size="sm" visibleFrom="sm">
               {staff.email}
             </Text>
-            <IconChevronDown size={16} />
+            <Icon icon={IconChevronDown} />
           </Group>
         </UnstyledButton>
       </Menu.Target>
       <Menu.Dropdown>
-        <MenuItemLink to={consoleAccountRoute.to} leftSection={<IconSettings size={16} />}>
+        <MenuItemLink to={consoleAccountRoute.to} leftSection={<Icon icon={IconSettings} />}>
           {t(($) => $.console.account.title)}
         </MenuItemLink>
-        <Menu.Item leftSection={<IconLogout size={16} />} onClick={() => logoutMutation.mutate()}>
+        <Menu.Item leftSection={<Icon icon={IconLogout} />} onClick={() => logoutMutation.mutate()}>
           {t(($) => $.console.menu.logout)}
         </Menu.Item>
       </Menu.Dropdown>
@@ -142,7 +143,7 @@ function ConsoleJobsLink() {
   }
 
   const label = t(($) => $.console.nav.jobs)
-  const icon = <IconStack2 size={18} />
+  const icon = <Icon icon={IconStack2} />
   const riverAccess =
     can(StaffPermission.jobsretry) &&
     can(StaffPermission.jobscancel) &&

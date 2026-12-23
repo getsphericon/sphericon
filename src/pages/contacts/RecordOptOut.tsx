@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
 import { siteAutomationsListQueryPageSizeMax } from '../../generated/site-orval/forms.ts'
 import type {
@@ -25,7 +26,7 @@ interface Props {
   entry: ChannelConsent | undefined
 }
 
-const banIcon = <IconBan size={14} aria-hidden />
+const banIcon = <Icon icon={IconBan} />
 
 // RecordOptOut records, from a Channel section's header, an opt-out the person made by another
 // route (a call, a reply), after a confirmation that says only the person can undo it (ADR 0121):
@@ -131,7 +132,7 @@ function EmailScopes({
           <Button
             variant="default"
             leftSection={banIcon}
-            rightSection={<IconChevronDown size={14} aria-hidden />}
+            rightSection={<Icon icon={IconChevronDown} />}
             loading={pending}
           >
             {t(($) => $.contacts.recordOptOut)}

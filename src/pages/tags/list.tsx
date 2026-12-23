@@ -4,6 +4,7 @@ import { IconEye, IconTrash } from '@tabler/icons-react'
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
@@ -88,7 +89,7 @@ export function TagsListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconEye size={16} />}
+                  leftSection={<Icon icon={IconEye} />}
                   to={contactsRoute.to}
                   params={{ workspaceId }}
                   search={{ tags: Array.of(record.name) }}
@@ -96,7 +97,7 @@ export function TagsListPage() {
                   {t(($) => $.tags.viewContacts)}
                 </MenuItemLink>
                 <Menu.Item
-                  leftSection={<IconTrash size={16} />}
+                  leftSection={<Icon icon={IconTrash} />}
                   onClick={() => deleteTag(record.id)}
                 >
                   {t(($) => $.actions.delete)}

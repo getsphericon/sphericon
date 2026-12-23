@@ -10,6 +10,7 @@ import {
   publicationLabel,
   publicationUnavailable,
 } from '../utils/publicationDecision.ts'
+import { Icon } from './Icon.tsx'
 import { StatusIndicator } from './StatusIndicator.tsx'
 
 // The draft actions of an editor that runs its own Publish and Revert mutations (a Rule's edit
@@ -54,7 +55,7 @@ export function DraftActions({
           the Tooltip shows on hover and focus (Mantine's "Disabled button with Tooltip"). */}
       {unavailable === undefined && offersPublication(decision) ? (
         <Button
-          leftSection={<IconUpload size={14} aria-hidden />}
+          leftSection={<Icon icon={IconUpload} />}
           disabled={disabled}
           loading={publishing}
           onClick={onPublish}
@@ -64,7 +65,7 @@ export function DraftActions({
       ) : (
         <Tooltip label={unavailable} events={{ hover: true, focus: true, touch: true }}>
           <Button
-            leftSection={<IconUpload size={14} aria-hidden />}
+            leftSection={<Icon icon={IconUpload} />}
             disabled={disabled}
             data-disabled
             aria-disabled
@@ -80,7 +81,7 @@ export function DraftActions({
           {pending && (
             <Button
               variant="default"
-              leftSection={<IconArrowBackUp size={14} aria-hidden />}
+              leftSection={<Icon icon={IconArrowBackUp} />}
               loading={reverting}
               disabled={disabled}
               onClick={revert}

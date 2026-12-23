@@ -17,6 +17,7 @@ import type { BoundTags } from '../utils/mergeTags.ts'
 import { BLANK_STYLE } from '../utils/messageStyle.ts'
 import { EmailMessageEditor } from './EmailMessageEditor.tsx'
 import { EmailPreview } from './EmailPreview.tsx'
+import { Icon } from './Icon.tsx'
 import { LintWarnings } from './LintWarnings.tsx'
 import { MessageStyleFields } from './MessageStyleFields.tsx'
 import { TemplatePicker } from './TemplatePicker.tsx'
@@ -122,7 +123,7 @@ export const EmailContentFields = withFieldGroup({
                         <Button
                           size="compact-sm"
                           variant="default"
-                          leftSection={<IconPalette size={14} />}
+                          leftSection={<Icon icon={IconPalette} />}
                           onClick={open}
                         >
                           {t(($) => $.emailEditor.styleButton)}

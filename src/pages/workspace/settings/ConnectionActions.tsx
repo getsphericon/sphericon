@@ -11,6 +11,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { ProviderSetup } from '../../../generated/site-orval/models.ts'
@@ -53,12 +54,12 @@ export function ConnectionActions({
     <>
       {canManage && !accessOnPage && (
         <>
-          <Menu.Item leftSection={<IconPencil size={16} />} onClick={edit.open}>
+          <Menu.Item leftSection={<Icon icon={IconPencil} />} onClick={edit.open}>
             {t(($) => $.settings.connections.edit)}
           </Menu.Item>
           {canCheck && (
             <Menu.Item
-              leftSection={<IconPlug size={16} />}
+              leftSection={<Icon icon={IconPlug} />}
               onClick={() => {
                 checkDialog.open()
                 runCheck()
@@ -69,13 +70,13 @@ export function ConnectionActions({
           )}
         </>
       )}
-      <Menu.Item leftSection={<IconEye size={16} />} onClick={() => setAction('review')}>
+      <Menu.Item leftSection={<Icon icon={IconEye} />} onClick={() => setAction('review')}>
         {t(($) => $.settings.connections.reviewUses)}
       </Menu.Item>
       {canManage && connection.canSetPause && (
         <Menu.Item
           leftSection={
-            connection.paused ? <IconPlayerPlay size={16} /> : <IconPlayerPause size={16} />
+            connection.paused ? <Icon icon={IconPlayerPlay} /> : <Icon icon={IconPlayerPause} />
           }
           onClick={() => setAction(connection.paused ? 'resume' : 'pause')}
         >
@@ -85,7 +86,7 @@ export function ConnectionActions({
         </Menu.Item>
       )}
       {canManage && entry?.setup === ProviderSetup.oauth && connection.canChangeAuthorization && (
-        <Menu.Item leftSection={<IconPlugOff size={16} />} onClick={() => setAction('revoke')}>
+        <Menu.Item leftSection={<Icon icon={IconPlugOff} />} onClick={() => setAction('revoke')}>
           {t(($) => $.settings.connectionOAuth.revoke)}
         </Menu.Item>
       )}

@@ -15,6 +15,7 @@ import { useMatch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { useAnalyticsChannelNames } from '../hooks/useAnalyticsChannelNames.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -72,24 +73,24 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     {
       route: contactsRoute,
       label: t(($) => $.nav.contacts),
-      icon: <resourceIcons.contact size={18} />,
+      icon: <Icon icon={resourceIcons.contact} />,
     },
     {
       route: segmentsRoute,
       label: t(($) => $.nav.segments),
-      icon: <resourceIcons.segment size={18} />,
+      icon: <Icon icon={resourceIcons.segment} />,
     },
-    { route: topicsRoute, label: t(($) => $.nav.topics), icon: <IconHash size={18} /> },
-    { route: tagsRoute, label: t(($) => $.nav.tags), icon: <IconTag size={18} /> },
+    { route: topicsRoute, label: t(($) => $.nav.topics), icon: <Icon icon={IconHash} /> },
+    { route: tagsRoute, label: t(($) => $.nav.tags), icon: <Icon icon={IconTag} /> },
     {
       route: customFieldsRoute,
       label: t(($) => $.nav.customFields),
-      icon: <resourceIcons.onsiteForm size={18} />,
+      icon: <Icon icon={resourceIcons.onsiteForm} />,
     },
     {
       route: suppressionsRoute,
       label: t(($) => $.nav.suppressions),
-      icon: <IconMailOff size={18} />,
+      icon: <Icon icon={IconMailOff} />,
     },
   ]
 
@@ -97,18 +98,18 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     {
       route: templatesRoute,
       label: t(($) => $.nav.templates),
-      icon: <resourceIcons.template size={18} />,
+      icon: <Icon icon={resourceIcons.template} />,
     },
     {
       route: transactionalEmailsRoute,
       label: t(($) => $.nav.transactionalEmails),
-      icon: <IconMailFast size={18} />,
+      icon: <Icon icon={IconMailFast} />,
     },
-    { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <IconPalette size={18} /> },
+    { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <Icon icon={IconPalette} /> },
     {
       route: capturedMessagesRoute,
       label: t(($) => $.nav.capturedMessages),
-      icon: <resourceIcons.capturedMessage size={18} />,
+      icon: <Icon icon={resourceIcons.capturedMessage} />,
     },
   ]
 
@@ -133,7 +134,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       page: {
         route: overviewRoute,
         label: t(($) => $.nav.overview),
-        icon: <IconLayoutDashboard size={18} />,
+        icon: <Icon icon={IconLayoutDashboard} />,
         exact: true,
       },
     },
@@ -143,36 +144,36 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       page: {
         route: broadcastsRoute,
         label: t(($) => $.nav.broadcasts),
-        icon: <IconMailbox size={18} />,
+        icon: <Icon icon={IconMailbox} />,
       },
     },
     {
       page: {
         route: automationsRoute,
         label: t(($) => $.nav.automations),
-        icon: <resourceIcons.automation size={18} />,
+        icon: <Icon icon={resourceIcons.automation} />,
       },
     },
     {
       page: {
         route: rulesRoute,
         label: t(($) => $.nav.rules),
-        icon: <resourceIcons.rule size={18} />,
+        icon: <Icon icon={resourceIcons.rule} />,
       },
     },
     {
       page: {
         route: onsiteFormsRoute,
         label: t(($) => $.nav.onsiteForms),
-        icon: <resourceIcons.onsiteForm size={18} />,
+        icon: <Icon icon={resourceIcons.onsiteForm} />,
       },
     },
-    { group: { label: t(($) => $.nav.people), icon: <IconUsers size={18} />, pages: people } },
-    { group: { label: t(($) => $.nav.emails), icon: <IconMail size={18} />, pages: emails } },
+    { group: { label: t(($) => $.nav.people), icon: <Icon icon={IconUsers} />, pages: people } },
+    { group: { label: t(($) => $.nav.emails), icon: <Icon icon={IconMail} />, pages: emails } },
     {
       group: {
         label: t(($) => $.nav.analytics),
-        icon: <IconChartBar size={18} />,
+        icon: <Icon icon={IconChartBar} />,
         pages: reports,
         search: { range },
       },
@@ -181,7 +182,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       page: {
         route: liveEventsRoute,
         label: t(($) => $.liveEvents.title),
-        icon: <IconActivity size={18} />,
+        icon: <Icon icon={IconActivity} />,
       },
     },
   ]

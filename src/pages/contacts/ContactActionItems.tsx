@@ -2,6 +2,7 @@ import { DownloadTrigger, Menu } from '@mantine/core'
 import { IconDownload, IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { exportRefused } from '../../hooks/useContactExport.ts'
 import type { ContactActions } from './useContactActions.ts'
 
@@ -25,7 +26,7 @@ export function ContactActionItems({
         <DownloadTrigger data={async () => actions.exportFile(contactId)} onError={exportRefused}>
           {({ download }) => (
             <Menu.Item
-              leftSection={<IconDownload size={16} />}
+              leftSection={<Icon icon={IconDownload} />}
               disabled={actions.exporting}
               onClick={download}
             >
@@ -37,7 +38,7 @@ export function ContactActionItems({
       {actions.canErase && (afterOthers || actions.canExport) && <Menu.Divider />}
       {actions.canErase && (
         <Menu.Item
-          leftSection={<IconTrash size={16} />}
+          leftSection={<Icon icon={IconTrash} />}
           onClick={() => actions.erase(contactId, name)}
         >
           {t(($) => $.contacts.erase)}

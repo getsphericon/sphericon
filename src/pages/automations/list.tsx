@@ -11,6 +11,7 @@ import {
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -148,7 +149,7 @@ export function AutomationsListPage() {
     const params = { workspaceId, automationId: record.id }
     const reportLink = (
       <MenuItemLink
-        leftSection={<IconChartBar size={16} />}
+        leftSection={<Icon icon={IconChartBar} />}
         to={automationsReportRoute.to}
         params={params}
       >
@@ -160,7 +161,7 @@ export function AutomationsListPage() {
         <>
           {reportLink}
           <Menu.Item
-            leftSection={<IconArchiveOff size={16} />}
+            leftSection={<Icon icon={IconArchiveOff} />}
             onClick={() =>
               unarchiveMutation.mutate({
                 workspaceId: path.workspaceId,
@@ -177,7 +178,7 @@ export function AutomationsListPage() {
       <>
         {reportLink}
         <MenuItemLink
-          leftSection={<IconPencil size={16} />}
+          leftSection={<Icon icon={IconPencil} />}
           to={automationsEditRoute.to}
           params={params}
         >
@@ -185,7 +186,7 @@ export function AutomationsListPage() {
         </MenuItemLink>
         {offersPublication(record.publicationDecision) ? (
           <Menu.Item
-            leftSection={<IconUpload size={16} />}
+            leftSection={<Icon icon={IconUpload} />}
             onClick={() =>
               publishReview.review({
                 automationId: record.id,
@@ -203,14 +204,14 @@ export function AutomationsListPage() {
         ) : null}
         {record.activityState === 'active' ? (
           <Menu.Item
-            leftSection={<IconPlayerPause size={16} />}
+            leftSection={<Icon icon={IconPlayerPause} />}
             onClick={() => deactivation.deactivate(record.id)}
           >
             {t(($) => $.automations.deactivate)}
           </Menu.Item>
         ) : null}
         <Menu.Item
-          leftSection={<IconArchive size={16} />}
+          leftSection={<Icon icon={IconArchive} />}
           onClick={() =>
             archiveMutation.mutate({
               workspaceId: path.workspaceId,

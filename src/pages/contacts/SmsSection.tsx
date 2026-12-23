@@ -4,6 +4,7 @@ import { IconCircleCheck } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -69,7 +70,7 @@ export function SmsSection({ workspaceId, contactId }: Props) {
         <Button.Group>
           <Button
             variant="default"
-            leftSection={<IconCircleCheck size={14} aria-hidden />}
+            leftSection={<Icon icon={IconCircleCheck} />}
             onClick={openConsent}
           >
             {t(($) => $.contacts.smsRecordConsent)}

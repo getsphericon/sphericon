@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { docsLink } from '../utils/docs.ts'
 import { CenteredLayout } from './CenteredLayout.tsx'
+import { Icon } from './Icon.tsx'
 
 // AuthLayout frames a sign-in style page (sign in, sign up, password recovery) with what the
 // product is: a brand panel beside the form from the `md` breakpoint up, a compact brand header
@@ -43,7 +44,7 @@ export function AuthLayout({ maw = 400, children }: { maw?: number; children: Re
           spacing="sm"
           icon={
             <ThemeIcon size="sm" radius="xl">
-              <IconCheck size={12} />
+              <Icon icon={IconCheck} size={12} />
             </ThemeIcon>
           }
         >

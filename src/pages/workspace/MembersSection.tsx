@@ -4,6 +4,7 @@ import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../components/Skeletons.tsx'
@@ -249,14 +250,14 @@ function MembersTable({
               return canManage ? (
                 <RowActionsMenu>
                   <Menu.Item
-                    leftSection={<IconUserCheck size={16} />}
+                    leftSection={<Icon icon={IconUserCheck} />}
                     onClick={() => onReactivate(record.id)}
                   >
                     {t(($) => $.settings.members.reactivate)}
                   </Menu.Item>
                   <Menu.Divider />
                   <Menu.Item
-                    leftSection={<IconTrash size={16} />}
+                    leftSection={<Icon icon={IconTrash} />}
                     onClick={() => onDeleteForGood(record)}
                   >
                     {t(($) => $.settings.members.deleteForGood)}
@@ -269,7 +270,7 @@ function MembersTable({
               <RowActionsMenu>
                 {canReset ? (
                   <Menu.Item
-                    leftSection={<IconShieldOff size={16} />}
+                    leftSection={<Icon icon={IconShieldOff} />}
                     color="orange"
                     onClick={() => onResetSecondFactor(record.id)}
                   >
@@ -278,7 +279,7 @@ function MembersTable({
                 ) : null}
                 {canManage ? (
                   <Menu.Item
-                    leftSection={<IconUserMinus size={16} />}
+                    leftSection={<Icon icon={IconUserMinus} />}
                     onClick={() => onDeactivate(record)}
                   >
                     {t(($) => $.settings.members.deactivate)}

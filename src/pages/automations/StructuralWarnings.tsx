@@ -2,6 +2,7 @@ import { Alert, Button } from '@mantine/core'
 import { IconAlertTriangle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import type {
   AutomationStructuralWarning,
   AutomationWarningSetting,
@@ -46,7 +47,7 @@ export function StructuralWarnings({
       <Alert
         key={stepId === undefined ? code : `${code}:${stepId}`}
         color="yellow"
-        icon={<IconAlertTriangle size={16} />}
+        icon={<Icon icon={IconAlertTriangle} />}
         title={title}
       >
         {messages[code]}

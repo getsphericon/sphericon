@@ -5,6 +5,7 @@ import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -178,7 +179,7 @@ export function TopicsListPage() {
               <RowActionsMenu>
                 {record.archivedAt ? (
                   <Menu.Item
-                    leftSection={<IconArchiveOff size={16} />}
+                    leftSection={<Icon icon={IconArchiveOff} />}
                     onClick={() => restoreTopic.mutate({ workspaceId, topicId: record.id })}
                   >
                     {t(($) => $.actions.unarchive)}
@@ -186,13 +187,13 @@ export function TopicsListPage() {
                 ) : (
                   <>
                     <Menu.Item
-                      leftSection={<IconPencil size={16} />}
+                      leftSection={<Icon icon={IconPencil} />}
                       onClick={() => setEditing(record)}
                     >
                       {t(($) => $.topics.rename)}
                     </Menu.Item>
                     <Menu.Item
-                      leftSection={<IconArchive size={16} />}
+                      leftSection={<Icon icon={IconArchive} />}
                       onClick={() => archiveTopic.mutate({ workspaceId, topicId: record.id })}
                     >
                       {t(($) => $.actions.archive)}

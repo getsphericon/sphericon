@@ -1,0 +1,44 @@
+id: icon-is-drawn-by-icon
+snapshots:
+  "<Icon icon={IconPlus} size={14} />\n":
+    labels:
+      - source: size={14}
+        style: primary
+        start: 22
+        end: 31
+      - source: '{14}'
+        style: secondary
+        start: 27
+        end: 31
+      - source: Icon
+        style: secondary
+        start: 1
+        end: 5
+      - source: <Icon icon={IconPlus} size={14} />
+        style: secondary
+        start: 0
+        end: 34
+      - source: size
+        style: secondary
+        start: 22
+        end: 26
+  "<IconPlus size={16} aria-hidden />\n":
+    labels:
+      - source: <IconPlus size={16} aria-hidden />
+        style: primary
+        start: 0
+        end: 34
+      - source: IconPlus
+        style: secondary
+        start: 1
+        end: 9
+  "<resourceIcons.contact />\n":
+    labels:
+      - source: <resourceIcons.contact />
+        style: primary
+        start: 0
+        end: 25
+      - source: resourceIcons.contact
+        style: secondary
+        start: 1
+        end: 22

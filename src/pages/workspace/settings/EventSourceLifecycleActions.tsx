@@ -2,6 +2,7 @@ import { Button, Menu } from '@mantine/core'
 import { IconArchive, IconPlayerPause, IconPlayerPlay } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../../components/Icon.tsx'
 import type { SiteEventSourceResource } from '../../../generated/site-orval/models.ts'
 import type { SiteEventSourcesEnableMutationVariables as EventSourceInputPath } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import {
@@ -86,7 +87,7 @@ export function EventSourceLifecycleActions({
     <>
       {source.enabled ? (
         <Menu.Item
-          leftSection={<IconPlayerPause size={16} />}
+          leftSection={<Icon icon={IconPlayerPause} />}
           disabled={pending}
           onClick={() =>
             confirm({
@@ -102,7 +103,7 @@ export function EventSourceLifecycleActions({
         </Menu.Item>
       ) : (
         <Menu.Item
-          leftSection={<IconPlayerPlay size={16} />}
+          leftSection={<Icon icon={IconPlayerPlay} />}
           disabled={pending}
           onClick={() => enable.mutate({ workspaceId: path.workspaceId, inputId: path.inputId })}
         >
@@ -111,7 +112,7 @@ export function EventSourceLifecycleActions({
       )}
       <Menu.Divider />
       <Menu.Item
-        leftSection={<IconArchive size={16} />}
+        leftSection={<Icon icon={IconArchive} />}
         disabled={pending}
         onClick={() =>
           confirm({

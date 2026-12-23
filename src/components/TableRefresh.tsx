@@ -6,6 +6,8 @@ import type { Query, QueryKey } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from './Icon.tsx'
+
 // An action on the table, a plain labelled Mantine button in the table's toolbar: the filter reset,
 // an export of the rows, a delete of all of them (docs/standards/ui.md, "Lists and tables"). The
 // page's general actions are in its header. An action with nothing to act on (the reset of a clean
@@ -87,7 +89,7 @@ export function TableRefresh({
     <Group justify="flex-end" ml="auto">
       <TableToolbarIconAction
         label={t(($) => $.table.refresh)}
-        icon={<IconRefresh size={16} />}
+        icon={<Icon icon={IconRefresh} />}
         loading={fetching > 0}
         size={size}
         onClick={() => void client.refetchQueries(filter)}

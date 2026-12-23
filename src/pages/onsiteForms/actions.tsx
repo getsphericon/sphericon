@@ -2,6 +2,7 @@ import { Menu } from '@mantine/core'
 import { IconArchive, IconArchiveOff, IconPlayerPause } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
 import {
   useSiteOnsiteFormsDeactivate,
@@ -46,7 +47,7 @@ export function FormLifecycleActions({
   if (form.archivedAt) {
     return (
       <Menu.Item
-        leftSection={<IconArchiveOff size={16} />}
+        leftSection={<Icon icon={IconArchiveOff} />}
         disabled={pending}
         onClick={() =>
           restore.mutate({ workspaceId: path.workspaceId, onsiteFormId: path.onsiteFormId })
@@ -60,7 +61,7 @@ export function FormLifecycleActions({
     <>
       {form.activityState === 'active' && (
         <Menu.Item
-          leftSection={<IconPlayerPause size={16} />}
+          leftSection={<Icon icon={IconPlayerPause} />}
           disabled={pending}
           onClick={() =>
             confirm({
@@ -79,7 +80,7 @@ export function FormLifecycleActions({
         </Menu.Item>
       )}
       <Menu.Item
-        leftSection={<IconArchive size={16} />}
+        leftSection={<Icon icon={IconArchive} />}
         disabled={pending}
         onClick={() =>
           confirm({

@@ -11,6 +11,7 @@ import {
 import { useFormat } from '../hooks/useFormat.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
+import { Icon } from './Icon.tsx'
 
 // DeletedWorkspacesMenuSection lists the Workspaces the User owns that are in their
 // deletion window, with the date their data is erased, and restores one (ADR 0043). It
@@ -49,7 +50,7 @@ export function DeletedWorkspacesMenuSection() {
         <Menu.Item
           key={workspace.id}
           closeMenuOnClick={false}
-          leftSection={<IconRestore size={16} />}
+          leftSection={<Icon icon={IconRestore} />}
           aria-label={t(($) => $.userMenu.restore, { name: workspace.name })}
           disabled={restoreMutation.isPending}
           onClick={() => restoreMutation.mutate({ workspaceId: workspace.id })}

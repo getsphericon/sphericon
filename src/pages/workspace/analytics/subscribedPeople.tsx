@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site-orval/models.ts'
@@ -81,7 +82,7 @@ function ChannelSubscribersSection({
         {changedDays.length === 0 ? (
           <CenteredEmptyState
             height={260}
-            icon={<IconChartBar />}
+            icon={<Icon icon={IconChartBar} />}
             title={t(($) => $.analytics.subscribedPeople.empty)}
           />
         ) : (

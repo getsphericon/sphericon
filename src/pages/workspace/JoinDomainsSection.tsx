@@ -16,6 +16,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../components/DnsRecordFields.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { InlineHint } from '../../components/InlineHint.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -89,7 +90,7 @@ function JoinDomainRow({
           </Button>
         )}
         <RowActionsMenu>
-          <Menu.Item leftSection={<IconTrash size={16} />} onClick={onRemove}>
+          <Menu.Item leftSection={<Icon icon={IconTrash} />} onClick={onRemove}>
             {t(($) => $.joinDomains.remove)}
           </Menu.Item>
         </RowActionsMenu>

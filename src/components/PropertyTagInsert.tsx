@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { propertyTag } from '../utils/mergeTags.ts'
+import { Icon } from './Icon.tsx'
 
 // PropertyTagInsert inserts the merge tag of a property of an Event a message binds, by the
 // property's name: an Automation's messages bind the Event the Enrollment began with (`event`) and
@@ -48,7 +49,7 @@ export function PropertyTagInsert({
         <Button
           variant="default"
           size={size}
-          leftSection={<IconBolt size={14} />}
+          leftSection={<Icon icon={IconBolt} />}
           disabled={disabled}
           onClick={() => setOpened((open) => !open)}
         >

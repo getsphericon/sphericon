@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { DataTable } from '../components/DataTable.tsx'
+import { Icon } from '../components/Icon.tsx'
 import { EmptyAddLink, AddButtonLink, PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../components/RoutedDialog.tsx'
@@ -201,7 +202,7 @@ function MoveButtons({
         disabled={pending || index === 0}
         onClick={move(-1)}
       >
-        <IconArrowUp size={16} />
+        <Icon icon={IconArrowUp} />
       </ActionIcon>
       <ActionIcon
         variant="subtle"
@@ -209,7 +210,7 @@ function MoveButtons({
         disabled={pending || index === items.length - 1}
         onClick={move(1)}
       >
-        <IconArrowDown size={16} />
+        <Icon icon={IconArrowDown} />
       </ActionIcon>
     </Group>
   )

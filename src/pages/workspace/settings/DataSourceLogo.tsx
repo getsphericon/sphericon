@@ -10,6 +10,7 @@ import {
   IconWorldWww,
 } from '@tabler/icons-react'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
 
@@ -57,7 +58,7 @@ export function OwnSourceLogo({
   const SourceIcon = ownIcons[source]
   return (
     <Avatar aria-hidden size={size} radius="sm" color="gray">
-      <SourceIcon size={size * 0.65} />
+      <Icon icon={SourceIcon} size={size * 0.65} />
     </Avatar>
   )
 }

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
@@ -104,10 +105,13 @@ function ApiKeysTable({
             }
             return (
               <RowActionsMenu>
-                <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => onRename(record)}>
+                <Menu.Item
+                  leftSection={<Icon icon={IconPencil} />}
+                  onClick={() => onRename(record)}
+                >
                   {t(($) => $.settings.tokens.rename)}
                 </Menu.Item>
-                <Menu.Item leftSection={<IconBan size={16} />} onClick={() => onRevoke(record)}>
+                <Menu.Item leftSection={<Icon icon={IconBan} />} onClick={() => onRevoke(record)}>
                   {t(($) => $.settings.tokens.revoke)}
                 </Menu.Item>
               </RowActionsMenu>

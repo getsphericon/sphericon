@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { OpenCount, OpenRate } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Icon } from '../Icon.tsx'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
 // A comparison shows the earlier figure and the change since, in percentage points for rates.
@@ -46,7 +47,7 @@ export function OpenFigure({
       >
         {compact ? (
           <Box component="span" tabIndex={0} c="dimmed" display="inline-flex">
-            <IconInfoCircle size="0.75em" aria-hidden />
+            <Icon icon={IconInfoCircle} size={12} />
             <VisuallyHidden>{confidenceLabel(confidence)}</VisuallyHidden>
           </Box>
         ) : (

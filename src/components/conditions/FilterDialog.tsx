@@ -5,6 +5,7 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../Icon.tsx'
 import { ErrorLine } from './ErrorLine.tsx'
 
 interface FilterDialogProps {
@@ -25,7 +26,7 @@ export function FilterDialog({ buttonLabel, title, error, children }: FilterDial
     <Stack gap={0}>
       <Button
         variant="subtle"
-        leftSection={<IconFilter size={16} />}
+        leftSection={<Icon icon={IconFilter} />}
         aria-describedby={shown === undefined ? undefined : errorId}
         onClick={open}
       >

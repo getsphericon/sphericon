@@ -8,6 +8,7 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
@@ -210,7 +211,7 @@ export function SuppressionsListPage() {
               return (
                 <RowActionsMenu>
                   <Menu.Item
-                    leftSection={<IconLockOpen size={16} />}
+                    leftSection={<Icon icon={IconLockOpen} />}
                     onClick={() => onLift(record.id)}
                   >
                     {t(($) => $.suppressions.lift)}

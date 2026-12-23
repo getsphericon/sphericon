@@ -22,6 +22,7 @@ import {
 import { splitInlineCode } from '../utils/inlineCode.ts'
 import { ApiErrorAlert } from './ApiErrorAlert.tsx'
 import { CenteredLayout } from './CenteredLayout.tsx'
+import { Icon } from './Icon.tsx'
 import { PageHeader } from './PageHeader.tsx'
 import { ProblemDebugPanel } from './ProblemDebugPanel.tsx'
 
@@ -53,7 +54,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
   return (
     <CenteredLayout maw={getProblemDebug(error) === undefined ? 520 : 900} align="center">
       <ThemeIcon variant="light" color="red" size={64} radius="xl">
-        <IconAlertTriangle size={34} stroke={1.5} />
+        <Icon icon={IconAlertTriangle} size={32} />
       </ThemeIcon>
       <Stack gap={4} align="center" ta="center">
         {statusLine === undefined ? null : (
@@ -80,7 +81,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
       <Group mt="sm" justify="center">
         {pending ? (
           <Button
-            leftSection={<IconDatabaseImport size={16} />}
+            leftSection={<Icon icon={IconDatabaseImport} />}
             loading={migrate.isPending}
             onClick={() => {
               migrate.mutate()
@@ -91,7 +92,7 @@ export function AppErrorPage({ error }: AppErrorPageProps) {
         ) : null}
         <Button
           variant={pending ? 'default' : 'filled'}
-          leftSection={<IconRefresh size={16} />}
+          leftSection={<Icon icon={IconRefresh} />}
           disabled={migrate.isPending}
           onClick={() => {
             globalThis.location.reload()

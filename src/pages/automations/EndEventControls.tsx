@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
 import { SystemEventAction } from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
@@ -93,7 +94,7 @@ function EndingEditor({
                   aria-label={t(($) => $.automations.endingRemove)}
                   onClick={onRemove}
                 >
-                  <IconTrash size={16} />
+                  <Icon icon={IconTrash} />
                 </ActionIcon>
               </Group>
             )}
@@ -199,7 +200,7 @@ export function MatcherListControl({
         ))}
         <Button
           variant="default"
-          leftSection={<IconPlus size={16} />}
+          leftSection={<Icon icon={IconPlus} />}
           onClick={() => {
             setKeys([...keys, crypto.randomUUID()])
             write([...drafts, NO_ENDING])
@@ -263,7 +264,7 @@ export function GoalEventControl({
         {draft === null ? (
           <Button
             variant="default"
-            leftSection={<IconPlus size={16} />}
+            leftSection={<Icon icon={IconPlus} />}
             onClick={() => write(NO_ENDING)}
           >
             {t(($) => $.automations.goalEventAdd)}

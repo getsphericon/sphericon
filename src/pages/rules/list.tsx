@@ -4,6 +4,7 @@ import { IconEye, IconPencil, IconPlayerPause, IconTrash, IconUpload } from '@ta
 import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink } from '../../components/PageHeader.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
@@ -189,7 +190,7 @@ export function RulesListPage() {
             cell: ({ row: { original: record } }) => (
               <RowActionsMenu>
                 <MenuItemLink
-                  leftSection={<IconEye size={16} />}
+                  leftSection={<Icon icon={IconEye} />}
                   to={rulesDetailRoute.to}
                   params={{ workspaceId, ruleId: record.id }}
                 >
@@ -197,7 +198,7 @@ export function RulesListPage() {
                 </MenuItemLink>
                 {record.activityState === 'active' ? (
                   <Menu.Item
-                    leftSection={<IconPlayerPause size={16} />}
+                    leftSection={<Icon icon={IconPlayerPause} />}
                     onClick={() =>
                       confirm({
                         title: t(($) => $.rules.deactivateTitle),
@@ -212,7 +213,7 @@ export function RulesListPage() {
                 ) : null}
                 {offersPublication(record.publicationDecision) ? (
                   <Menu.Item
-                    leftSection={<IconUpload size={16} />}
+                    leftSection={<Icon icon={IconUpload} />}
                     onClick={() =>
                       publishReview.review({
                         ruleId: record.id,
@@ -225,14 +226,14 @@ export function RulesListPage() {
                   </Menu.Item>
                 ) : null}
                 <MenuItemLink
-                  leftSection={<IconPencil size={16} />}
+                  leftSection={<Icon icon={IconPencil} />}
                   to={rulesEditRoute.to}
                   params={{ workspaceId, ruleId: record.id }}
                 >
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
                 <Menu.Item
-                  leftSection={<IconTrash size={16} />}
+                  leftSection={<Icon icon={IconTrash} />}
                   onClick={() => deleteRule(record.id)}
                 >
                   {t(($) => $.actions.delete)}

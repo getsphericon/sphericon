@@ -3,6 +3,7 @@ import { IconTrash } from '@tabler/icons-react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../../components/Icon.tsx'
 import { PagedTable } from '../../../components/PagedTable.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
@@ -155,7 +156,7 @@ export function StoreOrderEvents({
                   </Button>
                   <RowActionsMenu>
                     <Menu.Item
-                      leftSection={<IconTrash size={16} />}
+                      leftSection={<Icon icon={IconTrash} />}
                       disabled={settling}
                       onClick={() => discardEvent(event.id)}
                     >

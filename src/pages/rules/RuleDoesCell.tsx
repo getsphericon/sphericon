@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { EventActionName } from '../../components/EventActionName.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import type { SiteRuleVersion } from '../../generated/site-orval/models.ts'
 import { useEventActionLabel } from '../../hooks/useEventActionLabel.ts'
 import { useRuleActionsText } from './ruleActionText.ts'
@@ -46,7 +47,7 @@ export function RuleDoesCell({ version }: { version: SiteRuleVersion }) {
   const actions = actionsText(version.actions)
   return (
     <Stack gap={2}>
-      <Line icon={<IconBolt size={16} stroke={1.5} aria-hidden />}>
+      <Line icon={<Icon icon={IconBolt} />}>
         <Text span inherit truncate="end">
           {version.triggerEvents.map(({ selection: { action } }, index) => (
             <Fragment key={action}>
@@ -56,7 +57,7 @@ export function RuleDoesCell({ version }: { version: SiteRuleVersion }) {
           ))}
         </Text>
       </Line>
-      <Line icon={<IconArrowRight size={16} stroke={1.5} aria-hidden />}>
+      <Line icon={<Icon icon={IconArrowRight} />}>
         <Text span size="sm" c="dimmed" truncate="end" title={actions}>
           {actions}
         </Text>

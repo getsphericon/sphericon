@@ -26,6 +26,7 @@ import { ActionOption } from '../../components/ActionName.tsx'
 import { AuditActionName } from '../../components/AuditActionName.tsx'
 import { CredentialNote } from '../../components/CredentialNote.tsx'
 import { FilterSelect } from '../../components/FilterInputs.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
@@ -689,7 +690,7 @@ export function HistoryMenuItem({
   const { t } = useTranslation()
   return (
     <MenuItemLink
-      leftSection={<IconHistory size={16} />}
+      leftSection={<Icon icon={IconHistory} />}
       to={auditLogRoute.to}
       params={{ workspaceId }}
       search={{ targetType, targetId }}

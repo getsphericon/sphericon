@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -108,7 +109,7 @@ function SegmentDetail() {
         {segmentQuery.data.archivedAt ? (
           <ResourceActionsMenu label={t(($) => $.segments.actions)}>
             <Menu.Item
-              leftSection={<IconArchiveOff size={16} />}
+              leftSection={<Icon icon={IconArchiveOff} />}
               disabled={restore.isPending}
               onClick={() => restore.mutate({ workspaceId, segmentId })}
             >
@@ -120,7 +121,7 @@ function SegmentDetail() {
             <EditLink target={{ to: segmentsEditRoute.to, params: { workspaceId, segmentId } }} />
             <ResourceActionsChevron label={t(($) => $.segments.actions)}>
               <Menu.Item
-                leftSection={<IconArchive size={16} />}
+                leftSection={<Icon icon={IconArchive} />}
                 disabled={archive.isPending}
                 onClick={() => archive.mutate({ workspaceId, segmentId })}
               >

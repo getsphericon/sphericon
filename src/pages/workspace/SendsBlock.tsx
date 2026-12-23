@@ -13,6 +13,7 @@ import {
 } from '../../components/BroadcastSummaryCells.tsx'
 import { ChannelIcon } from '../../components/ChannelIcon.tsx'
 import { DataTable } from '../../components/DataTable.tsx'
+import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
@@ -163,8 +164,8 @@ export function SendsBlock({
           <Menu.Target>
             <Button
               variant="default"
-              leftSection={<IconPlus size={14} aria-hidden />}
-              rightSection={<IconChevronDown size={14} aria-hidden />}
+              leftSection={<Icon icon={IconPlus} />}
+              rightSection={<Icon icon={IconChevronDown} />}
             >
               {t(($) => $.overview.sends.create)}
             </Button>
@@ -173,14 +174,14 @@ export function SendsBlock({
             <MenuItemLink
               to={newBroadcastRoute.to}
               params={{ workspaceId }}
-              leftSection={<IconSpeakerphone size={14} aria-hidden />}
+              leftSection={<Icon icon={IconSpeakerphone} />}
             >
               {t(($) => $.broadcasts.addBroadcast)}
             </MenuItemLink>
             <MenuItemLink
               to={newAutomationRoute.to}
               params={{ workspaceId }}
-              leftSection={<IconBolt size={14} aria-hidden />}
+              leftSection={<Icon icon={IconBolt} />}
             >
               {t(($) => $.automations.addAutomation)}
             </MenuItemLink>

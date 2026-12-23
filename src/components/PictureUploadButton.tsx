@@ -5,6 +5,7 @@ import { useRef } from 'react'
 import { useSiteImagesCreate } from '../generated/site-orval/site-images/site-images.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { PICTURE_FILES } from '../utils/pictures.ts'
+import { Icon } from './Icon.tsx'
 
 interface Props {
   workspaceId: string
@@ -45,7 +46,7 @@ export function PictureUploadButton({ workspaceId, label, errorTitle, onUploaded
         <Button
           {...props}
           variant="default"
-          leftSection={<IconUpload size={16} />}
+          leftSection={<Icon icon={IconUpload} />}
           loading={upload.isPending}
         >
           {label}

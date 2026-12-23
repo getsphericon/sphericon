@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -506,7 +507,7 @@ function PlatformInputRowActions({
   return (
     <RowActionsMenu>
       <MenuItemLink
-        leftSection={<IconEye size={16} />}
+        leftSection={<Icon icon={IconEye} />}
         to={liveEventsRoute.to}
         params={{ workspaceId: path.workspaceId }}
         search={{ inputId: path.inputId }}
@@ -514,7 +515,7 @@ function PlatformInputRowActions({
         {t(($) => $.liveEvents.title)}
       </MenuItemLink>
       <Menu.Item
-        leftSection={canManage ? <IconPencil size={16} /> : <IconEye size={16} />}
+        leftSection={canManage ? <Icon icon={IconPencil} /> : <Icon icon={IconEye} />}
         onClick={onEdit}
       >
         {canManage
@@ -773,7 +774,7 @@ function PlatformActions({
         )}
         {source.keyPrefix !== null && (
           <Menu.Item
-            leftSection={<IconPlugOff size={16} />}
+            leftSection={<Icon icon={IconPlugOff} />}
             disabled={revoke.isPending}
             onClick={() =>
               confirm({

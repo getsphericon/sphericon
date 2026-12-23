@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CopyTextButton } from '../../../components/CopyTextButton.tsx'
 import { EventActionName } from '../../../components/EventActionName.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { PagedTable } from '../../../components/PagedTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -134,7 +135,7 @@ function Attempts({ workspaceId, webhookId }: { workspaceId: string; webhookId: 
           cell: ({ row: { original: attempt } }) => (
             <RowActionsMenu>
               <Menu.Item
-                leftSection={<IconSend size={16} />}
+                leftSection={<Icon icon={IconSend} />}
                 onClick={() =>
                   redeliver.mutate({
                     workspaceId,

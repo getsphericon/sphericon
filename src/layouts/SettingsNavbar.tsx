@@ -14,6 +14,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../components/Icon.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as aiAgentsRoute } from '../routes/workspaces/$workspaceId/settings/ai-agents.tsx'
 import { Route as apiKeysRoute } from '../routes/workspaces/$workspaceId/settings/api-keys.tsx'
@@ -40,58 +41,58 @@ export function SettingsNavbar({ workspaceId }: { workspaceId: string }) {
     {
       route: overviewRoute,
       label: t(($) => $.settings.backToWorkspace),
-      icon: <IconArrowLeft size={18} />,
+      icon: <Icon icon={IconArrowLeft} />,
       exact: true,
     },
     {
       route: generalRoute,
       label: t(($) => $.settings.nav.general),
-      icon: <IconSettings size={18} />,
+      icon: <Icon icon={IconSettings} />,
       exact: true,
     },
-    { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <IconUsers size={18} /> },
+    { route: teamRoute, label: t(($) => $.settings.nav.team), icon: <Icon icon={IconUsers} /> },
     {
       route: sendingProvidersRoute,
       label: t(($) => $.settings.sendingProviders.title),
-      icon: <IconPlugConnected size={18} />,
+      icon: <Icon icon={IconPlugConnected} />,
     },
     {
       route: domainsRoute,
       label: t(($) => $.settings.nav.domains),
-      icon: <IconWorldWww size={18} />,
+      icon: <Icon icon={IconWorldWww} />,
     },
     {
       route: dataSourcesRoute,
       label: t(($) => $.settings.dataSources.title),
-      icon: <resourceIcons.dataSource size={18} />,
+      icon: <Icon icon={resourceIcons.dataSource} />,
     },
     {
       route: aiAgentsRoute,
       label: t(($) => $.settings.nav.aiAgents),
-      icon: <IconRobot size={18} />,
+      icon: <Icon icon={IconRobot} />,
     },
-    { route: apiKeysRoute, label: t(($) => $.settings.nav.apiKeys), icon: <IconKey size={18} /> },
+    { route: apiKeysRoute, label: t(($) => $.settings.nav.apiKeys), icon: <Icon icon={IconKey} /> },
     {
       route: webhooksRoute,
       label: t(($) => $.settings.nav.webhooks),
-      icon: <resourceIcons.webhook size={18} />,
+      icon: <Icon icon={resourceIcons.webhook} />,
       visible: can(workspace, 'webhooks:manage'),
     },
     {
       route: securityRoute,
       label: t(($) => $.settings.nav.security),
-      icon: <IconShieldLock size={18} />,
+      icon: <Icon icon={IconShieldLock} />,
     },
     {
       route: auditLogRoute,
       label: t(($) => $.settings.nav.auditLog),
-      icon: <IconHistory size={18} />,
+      icon: <Icon icon={IconHistory} />,
       visible: can(workspace, 'audit:read'),
     },
     {
       route: privacyRoute,
       label: t(($) => $.settings.nav.privacy),
-      icon: <IconLock size={18} />,
+      icon: <Icon icon={IconLock} />,
     },
   ]
 

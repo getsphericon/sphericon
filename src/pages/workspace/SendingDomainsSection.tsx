@@ -7,6 +7,7 @@ import { uniq } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
@@ -125,25 +126,28 @@ function SendingDomainsTable({
               return (
                 <RowActionsMenu>
                   <Menu.Item
-                    leftSection={<IconListDetails size={16} />}
+                    leftSection={<Icon icon={IconListDetails} />}
                     onClick={() => onShowRecords(record)}
                   >
                     {t(($) => $.settings.sendingDomains.showRecords)}
                   </Menu.Item>
                   <Menu.Item
-                    leftSection={<IconPencil size={16} />}
+                    leftSection={<Icon icon={IconPencil} />}
                     onClick={() => onEditReplyTo(record)}
                   >
                     {t(($) => $.settings.sendingDomains.editReplyTo)}
                   </Menu.Item>
                   <Menu.Item
-                    leftSection={<IconRefresh size={16} />}
+                    leftSection={<Icon icon={IconRefresh} />}
                     disabled={verifying}
                     onClick={() => onVerify(record.id)}
                   >
                     {t(($) => $.settings.sendingDomains.verify)}
                   </Menu.Item>
-                  <Menu.Item leftSection={<IconTrash size={16} />} onClick={() => onDelete(record)}>
+                  <Menu.Item
+                    leftSection={<Icon icon={IconTrash} />}
+                    onClick={() => onDelete(record)}
+                  >
                     {t(($) => $.actions.delete)}
                   </Menu.Item>
                 </RowActionsMenu>

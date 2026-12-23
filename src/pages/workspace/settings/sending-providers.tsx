@@ -5,6 +5,7 @@ import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
+import { Icon } from '../../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { ProviderLogo } from '../../../components/ProviderLogo.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -169,12 +170,12 @@ function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
           meta: { type: 'actions' },
           cell: ({ row: { original: group } }) => (
             <RowActionsMenu>
-              <MenuItemLink {...link(group)} leftSection={<IconEye size={16} />}>
+              <MenuItemLink {...link(group)} leftSection={<Icon icon={IconEye} />}>
                 {t(($) => $.settings.sendingProviders.open)}
               </MenuItemLink>
               {canManage && !group.builtIn && (
                 <MenuItemLink
-                  leftSection={<IconPlus size={16} />}
+                  leftSection={<Icon icon={IconPlus} />}
                   to={newAccountRoute.to}
                   params={{ workspaceId, providerId: group.providerId }}
                 >

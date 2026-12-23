@@ -3,6 +3,7 @@ import { IconAlertTriangle } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { LintFinding } from '../generated/site-orval/models.ts'
+import { Icon } from './Icon.tsx'
 
 // LintWarnings shows the email lint's warnings of a saved message (ADR 0040, ADR 0188): advice that
 // never blocks a save, a Schedule or a Publish. Each is shown by what the server says of it, its
@@ -55,7 +56,7 @@ export function LintWarnings({
             size="compact-sm"
             variant="default"
             aria-label={label}
-            leftSection={<IconAlertTriangle size={14} aria-hidden />}
+            leftSection={<Icon icon={IconAlertTriangle} />}
           >
             {warnings.length}
           </Button>
@@ -70,7 +71,7 @@ export function LintWarnings({
     )
   }
   return (
-    <Alert color="yellow" variant="light" icon={<IconAlertTriangle size={16} />} title={label}>
+    <Alert color="yellow" variant="light" icon={<Icon icon={IconAlertTriangle} />} title={label}>
       {findings}
     </Alert>
   )

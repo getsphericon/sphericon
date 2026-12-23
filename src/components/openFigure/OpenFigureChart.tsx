@@ -14,6 +14,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { weekdayName } from '../../utils/datetime.ts'
 import { CenteredEmptyState } from '../CenteredEmptyState.tsx'
+import { Icon } from '../Icon.tsx'
 import { OpenFigure } from './OpenFigure.tsx'
 import { useOpenFigureConfidence } from './useOpenFigureConfidence.ts'
 
@@ -26,7 +27,10 @@ export function OpensByHourChart({ report }: { report: SiteAnalyticsOpensByHour 
   const label = useOpenFigureConfidence()
   if (report.opens.value === 0) {
     return (
-      <CenteredEmptyState icon={<IconChartBar />} title={t(($) => $.analytics.opensByHour.empty)} />
+      <CenteredEmptyState
+        icon={<Icon icon={IconChartBar} />}
+        title={t(($) => $.analytics.opensByHour.empty)}
+      />
     )
   }
 
