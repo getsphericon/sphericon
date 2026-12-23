@@ -5,13 +5,10 @@ import {
   getSiteContactImportsGetUrl,
   getSiteContactImportsCancelUrl,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { renderImportPage } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, TIMESTAMPS, testId } from '../../test/payloads.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { contactImport, TIMESTAMPS } from '../../test/payloads.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 const RUNNING = contactImport({
   progressState: 'running',
@@ -20,13 +17,6 @@ const RUNNING = contactImport({
   reportRows: 1,
   startedAt: TIMESTAMPS.createdAt,
 })
-
-async function renderImport() {
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
-}
 
 // A running import shows how far its job has read and stops on a confirmed Cancel, the page then
 // saying it stops after the rows it is writing.
@@ -45,7 +35,7 @@ test('cancels a running import after a confirmation', async () => {
       },
     ),
   )
-  const { screen } = await renderImport()
+  const { screen } = await renderImportPage()
 
   await expect.element(screen.getByText('1000 of 2500 rows read')).toBeVisible()
   await expectAccessible()
@@ -67,7 +57,7 @@ test('shows a failed import with its report', async () => {
         HttpResponse.json({ ...RUNNING, progressState: 'failed', endedAt: TIMESTAMPS.updatedAt }),
     ),
   )
-  const { screen } = await renderImport()
+  const { screen } = await renderImportPage()
 
   await expect.element(screen.getByText(/The import failed after several tries/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Download refused rows' })).toBeVisible()

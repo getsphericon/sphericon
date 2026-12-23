@@ -14,14 +14,11 @@ import {
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { renderImportPage } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { contactImport, page, workspace } from '../../test/payloads.ts'
 import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 // An uploaded file of an email, a birthday whose format its sample left open and a status column.
 const UPLOADED = contactImport({
@@ -113,10 +110,7 @@ async function renderMapping(
     ),
     getSiteContactImportsPreviewMockHandler(PREVIEW),
   )
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
+  return renderImportPage()
 }
 
 test('resolves columns by position and runs only after saving all decisions', async () => {

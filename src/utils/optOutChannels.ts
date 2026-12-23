@@ -8,3 +8,11 @@ export const takesNarrowSource: Record<ChannelStateChannel, boolean> = {
   sms: false,
   telegram: false,
 }
+
+// Whether an opt-out of broadcasts is kept on each Channel: on email and Telegram; on SMS a person
+// stops everything.
+export const keepsBroadcasts: Record<ChannelStateChannel, boolean> = {
+  email: true,
+  sms: false,
+  telegram: true,
+}

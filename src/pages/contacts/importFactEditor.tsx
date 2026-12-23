@@ -15,9 +15,9 @@ import type {
   ContactImportRefusal,
   ContactImportRefusalChannel,
 } from '../../generated/site-orval/models.ts'
-import { takesNarrowSource } from '../../utils/optOutChannels.ts'
-import { consentChannels, keepsBroadcasts, timesFacts } from './importFacts.ts'
-import { blankMapping, columnHeading } from './importMapping.ts'
+import { keepsBroadcasts, takesNarrowSource } from '../../utils/optOutChannels.ts'
+import { consentChannels, timesFacts } from './importFacts.ts'
+import { blankMapping, blankRefusalValue, columnHeading } from './importMapping.ts'
 import type { MappingColumn } from './importMapping.ts'
 
 // A column's index as a Select's option, and back: null while none is chosen.
@@ -61,7 +61,11 @@ export const FactColumnFields = withForm({
   props: factProps,
   render: function Render({ form, at, column, name, header, canSuppress, workspaceId }) {
     const { t } = useTranslation()
-    const kinds = useSelector(form.store, (state) => state.values.columns.map((c) => c.kind))
+    // Selected as one string, which compares by value: an array would render again on every change
+    // of the form.
+    const kinds = useSelector(form.store, (state) =>
+      state.values.columns.map((c) => c.kind).join(),
+    ).split(',')
     const columns = header.map((_, i) => ({
       value: String(i),
       label: columnHeading(t, header, i).name,
@@ -212,13 +216,7 @@ export const FactColumnFields = withForm({
           <Group>
             <Button
               variant="default"
-              onClick={() =>
-                form.pushFieldValue(`columns[${at}].values`, {
-                  value: '',
-                  refusal: 'unsubscribeEverything',
-                  topicId: null,
-                })
-              }
+              onClick={() => form.pushFieldValue(`columns[${at}].values`, blankRefusalValue)}
             >
               {t(($) => $.contactImports.facts.addValue)}
             </Button>

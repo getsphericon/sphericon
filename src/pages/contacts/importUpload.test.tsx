@@ -20,12 +20,16 @@ beforeEach(() => {
   worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:import'] })]))
 })
 
-test('a Member without the permission reads why a file cannot be imported', async () => {
-  worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]))
-  const { screen } = await renderWithRouter(
+async function renderUpload() {
+  return renderWithRouter(
     <ContactImportUploadPage />,
     routeMount(importRoute, { workspaceId: '101' }),
   )
+}
+
+test('a Member without the permission reads why a file cannot be imported', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]))
+  const { screen } = await renderUpload()
 
   await expect.element(screen.getByText(/You do not have permission to add this/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Upload' })).not.toBeInTheDocument()
@@ -45,10 +49,7 @@ test('uploads the chosen file as text/csv and opens its import', async () => {
       },
     ),
   )
-  const { screen, router } = await renderWithRouter(
-    <ContactImportUploadPage />,
-    routeMount(importRoute, { workspaceId: '101' }),
-  )
+  const { screen, router } = await renderUpload()
   const file = new File(['email\nann@example.com\n'], 'contacts.csv', { type: 'text/csv' })
 
   // Mantine's FileInput is a button over a hidden file input, which takes the file.
@@ -77,10 +78,7 @@ test('uploads nothing without a file, and says why a file is refused', async () 
       },
     ),
   )
-  const { screen } = await renderWithRouter(
-    <ContactImportUploadPage />,
-    routeMount(importRoute, { workspaceId: '101' }),
-  )
+  const { screen } = await renderUpload()
 
   await screen.getByRole('button', { name: 'Upload' }).click()
   await expect.element(screen.getByText('This field is required')).toBeVisible()

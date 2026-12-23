@@ -3,21 +3,14 @@ import { expect, test } from 'vitest'
 
 import type { ContactImportMappingInput, Permission } from '../../generated/site-orval/models.ts'
 import { getSiteContactImportsGetMockHandler } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
-import {
-  getSiteContactImportsPreviewUrl,
-  getSiteContactImportsSaveMappingUrl,
-} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
+import { getSiteContactImportsPreviewUrl } from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
+import { importPreview, renderImportPage, serveMappingSave } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, testId, workspace } from '../../test/payloads.ts'
-import { recording } from '../../test/recording.ts'
-import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { ContactImportPage } from './importPage.tsx'
 
 const UPLOADED = contactImport({
   header: ['email', 'Status'],
@@ -37,35 +30,15 @@ async function renderImport(
     getSiteCustomFieldsListMockHandler(page([])),
     http.get<{ workspaceId: string; importId: string }>(
       getSiteContactImportsPreviewUrl(':workspaceId', ':importId'),
-      () =>
-        HttpResponse.json({
-          rows: [],
-          totalRows: 2,
-          rowsWithoutKey: 0,
-          malformedRows: 0,
-          distinctTags: 0,
-          newCustomFields: 0,
-          optOuts: sent.length,
-          suppressions: 0,
-        }),
+      () => HttpResponse.json(importPreview({ totalRows: 2, optOuts: sent.length })),
     ),
   )
-  return renderWithRouter(
-    <ContactImportPage />,
-    routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }),
-  )
+  return renderImportPage()
 }
 
 test('maps a status column as refusals, and the preview counts them with the warning', async () => {
   const sent: ContactImportMappingInput[] = []
-  worker.use(
-    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
-      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
-      recording(sent, () =>
-        HttpResponse.json({ ...UPLOADED, progressState: 'ready', mapping: sent.at(-1) }),
-      ),
-    ),
-  )
+  worker.use(serveMappingSave(sent, UPLOADED))
   const { screen } = await renderImport(['contacts:import'], sent)
 
   await screen.getByRole('combobox', { name: 'What Status imports as' }).click()
@@ -130,12 +103,7 @@ test('changing the Channel keeps compatible refusals and requires a replacement 
   const sent: ContactImportMappingInput[] = []
   worker.use(
     getSiteTopicsGetMockHandler({ id: topicId, name: 'Promotions', archived: false }),
-    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
-      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
-      recording(sent, () =>
-        HttpResponse.json({ ...uploaded, progressState: 'ready', mapping: sent.at(-1) }),
-      ),
-    ),
+    serveMappingSave(sent, uploaded),
   )
   const { screen } = await renderImport(['contacts:import'], sent, uploaded)
   const channel = screen.getByRole('combobox', { name: 'Channel of Status' })

@@ -36,6 +36,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
   const lanes = Map.groupBy(points, (point) => point.action)
   const [actionFilter, setActionFilter] = useState<string | null>(null)
   const eventGroups = useEventActionGroups()
+  const shown = [...lanes].filter(([action]) => !actionFilter || action === actionFilter)
   const first = days.at(0)
   const last = days.at(-1)
   const title = t(($) => $.activity.timelineTitle)
@@ -55,7 +56,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
         />
         <TableRefresh queryKey={options.queryKey} />
       </Group>
-      {points.length === 0 || (actionFilter && !lanes.has(actionFilter)) ? (
+      {shown.length === 0 ? (
         <Text size="sm" c="dimmed">
           {actionFilter ? t(($) => $.table.noSearchResults) : t(($) => $.activity.timelineEmpty)}
         </Text>
@@ -79,10 +80,7 @@ function TimelineGrid({ workspaceId, contactId, includeMachine }: Props) {
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
-              {Array.from(lanes, ([action, entries]) => {
-                if (actionFilter && action !== actionFilter) {
-                  return null
-                }
+              {shown.map(([action, entries]) => {
                 const counts = new Map(entries.map(({ day, count }) => [day, count]))
                 return (
                   <Table.Tr key={action}>
