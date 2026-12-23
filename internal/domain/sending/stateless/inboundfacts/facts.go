@@ -229,7 +229,7 @@ type Result struct {
 	// Answer is what the provider gets back for the request, when it expects more than a status
 	// (a challenge, an acknowledgement).
 	Answer *Answer
-	// SignedNonce is the value the provider signed in place of the body (Mailgun's token), empty when
+	// SignedNonce is the one-time value the provider signed in place of the body, as its adapter names it, empty when
 	// its signature covers the body: the request's facts are taken only from the first body it came with.
 	SignedNonce string
 }
