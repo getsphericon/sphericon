@@ -2,9 +2,6 @@ package connections
 
 import (
 	"context"
-	"fmt"
-
-	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -31,8 +28,7 @@ const (
 func moveSubscription(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTopicSubscription, trigger topicTrigger,
 	fields func(*ent.ConnectionTopicSubscriptionScopedUpdate),
 ) error {
-	m := topicMachine(lifecycle.Storage[topicstate.State]{
-		Read: func(context.Context) (topicstate.State, error) { return row.SubscriptionState, nil },
+	storage := lifecycle.Storage[topicstate.State]{
 		Write: func(ctx context.Context, from, to topicstate.State) (bool, error) {
 			update := s.ConnectionTopicSubscription().Update()
 			fields(update)
@@ -40,28 +36,13 @@ func moveSubscription(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTop
 				SetSubscriptionState(to).Save(ctx)
 			return n == 1, err
 		},
-	})
-	m.Configure(topicstate.Pending).InternalTransition(triggerAsk, func(ctx context.Context, _ ...any) error {
-		update := s.ConnectionTopicSubscription().Update().Where(connectiontopicsubscription.ID(row.ID),
-			connectiontopicsubscription.SubscriptionStateEQ(topicstate.Pending))
-		fields(update)
-		n, err := update.Save(ctx)
-		if err == nil && n != 1 {
-			return fmt.Errorf("%w: the subscription is no longer pending", lifecycle.ErrInvalidTransition)
-		}
-		return err
-	})
-	return m.FireCtx(ctx, trigger)
-}
-
-// topicMachine is the table of a subscription's state. The ask of a pending subscription is
-// moveSubscription's own.
-func topicMachine(storage lifecycle.Storage[topicstate.State]) *stateless.StateMachine {
-	m := lifecycle.New(storage)
+	}
+	m, rewrite := lifecycle.Loaded(row.SubscriptionState, storage.Write)
 	m.Configure(topicstate.Pending).
+		InternalTransition(triggerAsk, rewrite).
 		Permit(triggerConfirm, topicstate.Active).
 		Permit(triggerFail, topicstate.Failed)
 	m.Configure(topicstate.Active).Permit(triggerAsk, topicstate.Pending)
 	m.Configure(topicstate.Failed).Permit(triggerAsk, topicstate.Pending)
-	return m
+	return m.FireCtx(ctx, trigger)
 }

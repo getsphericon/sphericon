@@ -2,7 +2,6 @@ package connections
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/qmuntal/stateless"
 
@@ -32,7 +31,6 @@ func moveRun(ctx context.Context, s *ent.Scoped, run *ent.ConnectionSyncRun, to 
 	fields func(*ent.ConnectionSyncRunScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[syncrun.State]{
-		Read: func(context.Context) (syncrun.State, error) { return run.RunState, nil },
 		Write: func(ctx context.Context, from, to syncrun.State) (bool, error) {
 			update := s.ConnectionSyncRun().Update()
 			fields(update)
@@ -40,16 +38,10 @@ func moveRun(ctx context.Context, s *ent.Scoped, run *ent.ConnectionSyncRun, to 
 			return n == 1, err
 		},
 	}
-	m := lifecycle.New(storage)
+	m, rewrite := lifecycle.Loaded(run.RunState, storage.Write)
 	configureRun(m)
 	if to == run.RunState {
-		m.Configure(to).InternalTransition(runTriggers[to], func(ctx context.Context, _ ...any) error {
-			written, err := storage.Write(ctx, to, to)
-			if err == nil && !written {
-				return fmt.Errorf("%w: the run is no longer %s", lifecycle.ErrInvalidTransition, to)
-			}
-			return err
-		})
+		m.Configure(to).InternalTransition(runTriggers[to], rewrite)
 	}
 	return m.FireCtx(ctx, runTriggers[to])
 }

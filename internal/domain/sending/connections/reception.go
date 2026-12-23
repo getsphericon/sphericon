@@ -162,9 +162,14 @@ func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection,
 func receptionAddress(id int64, key string, base origin.Origin, consentQuestions map[string]string) Reception {
 	result := Reception{ConsentQuestions: consentQuestions}
 	if key != "" {
-		result.Address = new(paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), key).On(base))
+		result.Address = new(hookAddress(id, key, base))
 	}
 	return result
+}
+
+// hookAddress is where a Connection's service delivers its events under key.
+func hookAddress(id int64, key string, base origin.Origin) string {
+	return paths.BusinessEventHookEndpoint.Link(strconv.FormatInt(id, 10), key).On(base)
 }
 
 // BusinessEventConnection reads only the fields needed to apply an accepted delivery.

@@ -104,13 +104,11 @@ func (m *Module) nextReconciliation(ctx context.Context, s *ent.Scoped, target I
 	if err != nil {
 		return read, false, err
 	}
-	streams := providerfeatures.ReconciledStreams(read.binding.definition)
-	index := slices.IndexFunc(streams, func(stream *v1.ImportStream) bool { return stream.GetId() == target.StreamID })
-	if index < 0 {
-		read.gone = true
+	read.stream, err = providercatalog.ImportStream(read.binding.definition, target.StreamID)
+	read.gone = err != nil || !read.stream.GetReadsChanges()
+	if read.gone {
 		return read, false, nil
 	}
-	read.stream = streams[index]
 	if topic := read.stream.GetLiveTopicId(); topic != "" {
 		read.live, err = topicRow(ctx, s, target.ConnectionID, topic)
 		if err != nil || read.live == nil || !reconciles(row, read.live.Active) {
@@ -150,9 +148,6 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.
 	apply, err := m.prepareRecords(ctx, recordsSource{
 		target: read.target, reader: read.stream.GetReader(), account: read.binding, settings: settings, liveSince: &read.liveSince,
 	}, page)
-	if err != nil {
-		err = errors.Join(errRecordsRejected, err)
-	}
 	return page, apply, err
 }
 
@@ -178,18 +173,13 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 		if err != nil {
 			return err
 		}
-		stored, err := readStreamState(ctx, ts, id, streamID)
+		stored, err := streamRow(ctx, ts, id, streamID)
 		if err != nil {
 			return err
 		}
-		windows, err := reconciliations(ctx, ts, id)
-		if err != nil {
-			return err
-		}
-		fresh, reconciled := windows[streamID]
-		if held || !live || !sameSettings(stored.Settings, read.settings) ||
-			binding.ProviderID != current.ProviderID || int64(binding.Version) != int64(current.SettingsVersion) ||
-			binding.sealed != current.AuthorizationEncrypted || !reconciled || !sameReconciliation(read.saved, fresh) {
+		fresh, reconciled := reconciliationOf(stored)
+		if held || !live || !sameSettings(streamState(stored).Settings, read.settings) ||
+			!binding.heldBy(current) || !reconciled || !sameReconciliation(read.saved, fresh) {
 			return nil
 		}
 		var applied appliedPage
@@ -256,11 +246,11 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *re
 	id, streamID := read.target.ConnectionID, read.target.StreamID
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := lock.Scope()
-		windows, err := reconciliations(ctx, ts, id)
+		stored, err := streamRow(ctx, ts, id, streamID)
 		if err != nil {
 			return err
 		}
-		window, reconciled := windows[streamID]
+		window, reconciled := reconciliationOf(stored)
 		if !reconciled || !sameReconciliation(read.saved, window) {
 			return nil
 		}

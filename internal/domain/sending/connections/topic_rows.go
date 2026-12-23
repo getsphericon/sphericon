@@ -3,6 +3,8 @@ package connections
 import (
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -42,11 +44,7 @@ func topicRows(ctx context.Context, s *ent.Scoped, connectionID int64) (map[stri
 	if err != nil {
 		return nil, err
 	}
-	byTopic := make(map[string]*ent.ConnectionTopicSubscription, len(rows))
-	for _, row := range rows {
-		byTopic[row.TopicID] = row
-	}
-	return byTopic, nil
+	return lo.KeyBy(rows, func(row *ent.ConnectionTopicSubscription) string { return row.TopicID }), nil
 }
 
 // topicSubscriptionsInUse tells whether the Provider holds, or may hold, a registration of any

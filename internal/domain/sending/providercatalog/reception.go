@@ -16,21 +16,15 @@ import (
 
 // DirectReception returns the selected executor's reception definition.
 func (m *Module) DirectReception(ctx context.Context, provider providers.ID) (*v1.EventReception, error) {
-	entries, err := m.entries(ctx, false)
+	source, err := m.DataSource(ctx, provider)
 	if err != nil {
 		return nil, err
 	}
-	for i := range entries {
-		entry := &entries[i]
-		if entry.ProviderID != provider {
-			continue
-		}
-		reception := entry.DataSource.GetReceiveEvents()
-		if reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT {
-			return reception, nil
-		}
+	reception := source.GetReceiveEvents()
+	if reception.GetMode() != v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT {
+		return nil, ErrSetupUnsupported
 	}
-	return nil, ErrSetupUnsupported
+	return reception, nil
 }
 
 // ValidateReceptionSettings uses the same closed, string-valued schema as the setup form.
@@ -107,17 +101,11 @@ func (m *Module) SubscriptionTopics(ctx context.Context, provider providers.ID) 
 
 // DataSource is what the Provider declares of the data it offers, nil when it offers none.
 func (m *Module) DataSource(ctx context.Context, provider providers.ID) (*v1.DataSourceDefinition, error) {
-	entries, err := m.entries(ctx, false)
+	observation, err := m.observationOf(ctx, provider)
 	if err != nil {
 		return nil, err
 	}
-	for i := range entries {
-		entry := &entries[i]
-		if entry.ProviderID == provider {
-			return entry.DataSource, nil
-		}
-	}
-	return nil, ErrSetupUnsupported
+	return observation.Manifest.GetDataSource(), nil
 }
 
 // ValidateConsentQuestions accepts only questions the native reception declares.

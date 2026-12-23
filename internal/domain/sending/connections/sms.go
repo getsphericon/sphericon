@@ -52,14 +52,15 @@ func (m *Module) authorize(ctx context.Context, s *ent.Scoped, id int64, forSend
 	if row.SettingsVersion <= 0 || !setup.Reads(version) {
 		return SMSAccount{}, fmt.Errorf("%w: %w %d of connection %d is not read", ErrNotFound, ErrSettingsUnopened, version, id)
 	}
+	account := SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}
 	if setup.AccountFree {
-		return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, sealed: row.AuthorizationEncrypted}, nil
+		return account, nil
 	}
-	authorization, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
+	account.Authorization, err = secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
 		return SMSAccount{}, fmt.Errorf("%w: connection %d: %w", ErrSettingsUnopened, id, err)
 	}
-	return SMSAccount{ID: row.ID, Provider: row.ProviderID, Version: version, Setup: setup, Authorization: authorization, sealed: row.AuthorizationEncrypted}, nil
+	return account, nil
 }
 
 func (account SMSAccount) SendCredentials() map[string]string {

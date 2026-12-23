@@ -2,9 +2,12 @@ package connections
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -26,36 +29,34 @@ type ConnectionActivity struct {
 
 // DataSourceActivity reads safe activity and health facts for the current store accounts.
 func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog []providercatalog.Entry) ([]ConnectionActivity, error) {
-	authorizationAvailable := make(map[providers.ID]bool)
-	accountFree := make(map[providers.ID]bool)
-	manualReception := make(map[providers.ID]bool)
-	ids := make([]providers.ID, 0)
+	type facts struct {
+		authorizationAvailable, accountFree, manualReception bool
+	}
+	sources := make(map[providers.ID]facts)
 	for i := range catalog {
 		entry := &catalog[i]
-		if entry.DataSource != nil {
-			authorizationAvailable[entry.ProviderID] = entry.Setup == providercatalog.SetupOAuth ||
-				entry.Setup == providercatalog.SetupAccountSchema
-			accountFree[entry.ProviderID] = entry.Setup == providercatalog.SetupAccountSchema && entry.AccountSchema == ""
-			reception := entry.DataSource.GetReceiveEvents()
-			manualReception[entry.ProviderID] = reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT &&
-				(reception.GetSettingsSchemaJson() != "" || len(entry.DataSource.GetSubscriptionTopics()) == 0)
-			ids = append(ids, entry.ProviderID)
+		if entry.DataSource == nil {
+			continue
+		}
+		reception := entry.DataSource.GetReceiveEvents()
+		sources[entry.ProviderID] = facts{
+			authorizationAvailable: entry.Setup == providercatalog.SetupOAuth || entry.Setup == providercatalog.SetupAccountSchema,
+			accountFree:            entry.Setup == providercatalog.SetupAccountSchema && entry.AccountSchema == "",
+			manualReception: reception.GetMode() == v1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT &&
+				(reception.GetSettingsSchemaJson() != "" || len(entry.DataSource.GetSubscriptionTopics()) == 0),
 		}
 	}
-	if len(ids) == 0 {
+	if len(sources) == 0 {
 		return nil, nil
 	}
-	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(ids...)).
+	rows, err := s.Connection().Query().Where(connection.ProviderIDIn(slices.Sorted(maps.Keys(sources))...)).
 		Order(ent.Asc(connection.FieldID)).
 		Select(connection.FieldID, connection.FieldProviderID, connection.FieldPaused, connection.FieldAuthorizationEncrypted,
 			connection.FieldLastStoreSyncAt, connection.FieldReceptionKey).All(ctx)
 	if err != nil || len(rows) == 0 {
 		return nil, err
 	}
-	connectionIDs := make([]int64, 0, len(rows))
-	for _, row := range rows {
-		connectionIDs = append(connectionIDs, row.ID)
-	}
+	connectionIDs := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
 	deliveries, err := lastStoreDeliveries(ctx, s, connectionIDs)
 	if err != nil {
 		return nil, err
@@ -72,10 +73,7 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	if err != nil {
 		return nil, err
 	}
-	unsettledIDs := make(map[int64]bool, len(unsettled))
-	for _, id := range unsettled {
-		unsettledIDs[id] = true
-	}
+	unsettledIDs := lo.Keyify(unsettled)
 
 	// A subscription whose change the Provider has not answered needs the Member.
 	var unanswered []int64
@@ -85,23 +83,21 @@ func (m *Module) DataSourceActivity(ctx context.Context, s *ent.Scoped, catalog 
 	if err != nil {
 		return nil, err
 	}
-	unansweredIDs := make(map[int64]bool, len(unanswered))
-	for _, id := range unanswered {
-		unansweredIDs[id] = true
-	}
+	unansweredIDs := lo.Keyify(unanswered)
 
 	result := make([]ConnectionActivity, 0, len(rows))
 	for _, row := range rows {
-		ready := authorizationAvailable[row.ProviderID] && (accountFree[row.ProviderID] || row.AuthorizationEncrypted != "")
-		if manualReception[row.ProviderID] {
-			ready = authorizationAvailable[row.ProviderID] && row.ReceptionKey != ""
+		source := sources[row.ProviderID]
+		ready := source.authorizationAvailable && (source.accountFree || row.AuthorizationEncrypted != "")
+		if source.manualReception {
+			ready = source.authorizationAvailable && row.ReceptionKey != ""
 		}
 		result = append(result, ConnectionActivity{
 			ConnectionID: row.ID,
 			ProviderID:   row.ProviderID,
-			Enabled:      !row.Paused && (!manualReception[row.ProviderID] || ready),
+			Enabled:      !row.Paused && (!source.manualReception || ready),
 			NeedsAttention: datasourcehealth.StoreNeedsAttention(ready,
-				unsettledIDs[row.ID]) || unansweredIDs[row.ID],
+				lo.HasKey(unsettledIDs, row.ID)) || lo.HasKey(unansweredIDs, row.ID),
 			LastActivityAt: datasourcehealth.LastActivity(row.LastStoreSyncAt, deliveries[row.ID]),
 		})
 	}

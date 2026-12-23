@@ -54,33 +54,28 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 	return settings, nil
 }
 
-func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) (importstream.State, error) {
-	var result importstream.State
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
 		_, saved, err := m.readImportStream(ctx, lock.Scope(), id, streamID)
 		if err != nil {
 			return err
 		}
-		if !sameSettings(saved.Settings, nextSettings) {
-			stream, err := providercatalog.ImportStream(binding.definition, streamID)
-			if err != nil {
-				return err
-			}
-			reader := stream.GetReader()
-			saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
-			if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
-				return err
-			}
-			// A disabled import of customers reads nothing, its changes included.
-			disabled := nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS
-			if err := m.endChangedStream(ctx, lock.Scope(), ImportTarget{ConnectionID: id, StreamID: streamID}, disabled); err != nil {
-				return err
-			}
+		if sameSettings(saved.Settings, nextSettings) {
+			return nil
 		}
-		result = saved
-		return nil
+		stream, err := providercatalog.ImportStream(binding.definition, streamID)
+		if err != nil {
+			return err
+		}
+		reader := stream.GetReader()
+		saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
+		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
+			return err
+		}
+		// A disabled import of customers reads nothing, its changes included.
+		disabled := nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS
+		return m.endChangedStream(ctx, lock.Scope(), ImportTarget{ConnectionID: id, StreamID: streamID}, disabled)
 	})
-	return result, err
 }
 
 // endChangedStream stops the import's run of a stream whose settings changed, and ends the
@@ -90,11 +85,11 @@ func (m *Module) endChangedStream(ctx context.Context, s *ent.Scoped, target Imp
 	if err := stopRun(ctx, s, target, syncrun.Import, m.now()); err != nil {
 		return err
 	}
-	windows, err := reconciliations(ctx, s, target.ConnectionID)
+	stored, err := streamRow(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return err
 	}
-	window, reconciled := windows[target.StreamID]
+	window, reconciled := reconciliationOf(stored)
 	switch {
 	case !reconciled:
 		return nil
@@ -171,7 +166,6 @@ type importStep struct {
 	access importAccess
 	// saved is what the stream held when the page was asked for, next what its commit is to keep.
 	saved, next   importstream.State
-	liveTopic     string
 	initialCutoff bool
 	page          *v1.ReadImportPageResponse
 	apply         applyRecords
@@ -181,11 +175,11 @@ type importStep struct {
 
 // readStep reads the page at the step's position and prepares its records.
 func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connection, step *importStep) error {
-	window, liveTopic, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
+	window, initialCutoff, err := m.importWindow(ctx, s, row.ID, step.access.stream, &step.next)
 	if err != nil {
 		return err
 	}
-	step.liveTopic, step.initialCutoff = liveTopic, initialCutoff
+	step.initialCutoff = initialCutoff
 	settings := step.next.Settings
 	step.page, step.err = m.readImportPage(ctx, step.access.account, step.target.StreamID,
 		ImportOptions{SyncMode: settings.SyncMode, Parameters: settings.Parameters}, step.next.Checkpoint, window)
@@ -193,9 +187,6 @@ func (m *Module) readStep(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 		step.apply, step.err = m.prepareRecords(ctx, recordsSource{
 			target: step.target, reader: step.access.stream.GetReader(), account: step.access.account, settings: settings,
 		}, step.page)
-		if step.err != nil {
-			step.err = errors.Join(errRecordsRejected, step.err)
-		}
 	}
 	return nil
 }
@@ -220,12 +211,11 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 		if err != nil {
 			return err
 		}
-		if held || current.AuthorizationEncrypted != binding.sealed ||
-			current.ProviderID != binding.ProviderID || int64(current.SettingsVersion) != int64(binding.Version) {
+		if held || !binding.heldBy(current) {
 			return errImportUnavailable
 		}
 		if step.initialCutoff {
-			since, err := topicSubscriptionSince(ctx, ts, id, step.liveTopic)
+			since, err := topicSubscriptionSince(ctx, ts, id, step.access.stream.GetLiveTopicId())
 			if err != nil {
 				return err
 			}
@@ -296,16 +286,15 @@ func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, co
 	return s.Connection().UpdateOneID(connectionID).SetLastStoreSyncAt(m.now()).Exec(ctx)
 }
 
-func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, liveTopic string, initialCutoff bool, err error) {
+func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, initialCutoff bool, err error) {
 	if stream.GetReader() != v1.ImportReader_IMPORT_READER_ORDERS {
-		return nil, "", false, nil
+		return nil, false, nil
 	}
-	liveTopic = stream.GetLiveTopicId()
 	initialCutoff = next.OccurredBefore == nil
 	if initialCutoff {
-		since, err := topicSubscriptionSince(ctx, s, id, liveTopic)
+		since, err := topicSubscriptionSince(ctx, s, id, stream.GetLiveTopicId())
 		if err != nil {
-			return nil, "", false, err
+			return nil, false, err
 		}
 		before := m.now().UTC().Truncate(time.Second)
 		if !since.IsZero() && since.Before(before) {
@@ -313,5 +302,5 @@ func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stre
 		}
 		next.OccurredBefore = &before
 	}
-	return &v1.ImportReadWindow{OccurredBefore: next.OccurredBefore.Format(time.RFC3339Nano)}, liveTopic, initialCutoff, nil
+	return &v1.ImportReadWindow{OccurredBefore: next.OccurredBefore.Format(time.RFC3339Nano)}, initialCutoff, nil
 }
