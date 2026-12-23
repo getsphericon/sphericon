@@ -4408,7 +4408,7 @@ var (
 		{Name: "accepted_connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "accepted_connection_managed", Type: field.TypeBool, Default: false},
 		{Name: "subject", Type: field.TypeString, Nullable: true},
-		{Name: "app_origin", Type: field.TypeString, Nullable: true},
+		{Name: "link_origin", Type: field.TypeString, Nullable: true},
 		{Name: "broadcast_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_version_id", Type: field.TypeInt64, Nullable: true},

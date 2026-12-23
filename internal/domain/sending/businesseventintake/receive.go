@@ -82,7 +82,7 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: in.URL, Body: in.Body,
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: address, Body: in.Body,
 		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)

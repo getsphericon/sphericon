@@ -52,13 +52,13 @@ var (
 )
 
 type Module struct {
-	appURL   origin.Origin
-	cipher   *secrets.Cipher
-	catalog  *providercatalog.Module
-	bus      *events.Bus
-	now      func() time.Time
-	executor providerexec.Executor
-	limits   *providerlimit.Module
+	ingestURL origin.Origin
+	cipher    *secrets.Cipher
+	catalog   *providercatalog.Module
+	bus       *events.Bus
+	now       func() time.Time
+	executor  providerexec.Executor
+	limits    *providerlimit.Module
 
 	people    *contacts.Intake
 	recording *eventrecording.Module
@@ -74,7 +74,7 @@ type Deps struct {
 	Catalog   *providercatalog.Module
 	Bus       *events.Bus
 	Now       func() time.Time
-	AppURL    origin.Origin
+	IngestURL origin.Origin
 	Executor  providerexec.Executor
 	Limits    *providerlimit.Module
 	People    *contacts.Intake
@@ -86,7 +86,7 @@ type Deps struct {
 
 func New(deps Deps) *Module {
 	return &Module{
-		appURL: deps.AppURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
+		ingestURL: deps.IngestURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
 		executor: deps.Executor, limits: deps.Limits, people: deps.People, recording: deps.Recording, stops: deps.Stops,
 		deliveries: deps.Deliveries,
 	}

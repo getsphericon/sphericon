@@ -43,7 +43,7 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 	assert.Equal(t, "Example Event Feed", feed.DisplayName)
 	assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward events", Body: "Use the connection's Key."}}, feed.SetupSections)
 	assert.True(t, feed.CanAddEventSourceInput.Or(false))
-	paths, ok := feed.EventSourcePaths.Get()
+	urls, ok := feed.EventSourceUrls.Get()
 	require.True(t, ok)
 
 	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: feed.ProviderID}
@@ -81,7 +81,7 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 	identify := fixtureInputMessage(t, "segment", "identify_anonymous", map[string]any{
 		"userId": "fixture-remote-visitor", "traits": map[string]string{"email": fixtures.ContactAliceEmail},
 	})
-	deliver(paths.TestDelivery, backend.Key, track, http.StatusOK)
+	deliver(urls.TestDelivery, backend.Key, track, http.StatusOK)
 	sample := string(siteapi.SiteTrackingOutcomeTestParsed)
 	assert.Equal(t, []string{sample}, attempts(backend.Resource.InputID))
 	afterSample := lo.Filter(listEventSources(t, member), func(input siteapi.SiteEventSourceResource, _ int) bool {
@@ -89,10 +89,10 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 	})
 	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{website.Resource, backend.Resource}, afterSample)
 
-	deliver(paths.Delivery, website.Key, track, http.StatusOK)
-	deliver(paths.Delivery, backend.Key, track, http.StatusOK)
-	deliver(paths.Delivery, backend.Key, track, http.StatusOK)
-	deliver(paths.Delivery, backend.Key, identify, http.StatusOK)
+	deliver(urls.Delivery, website.Key, track, http.StatusOK)
+	deliver(urls.Delivery, backend.Key, track, http.StatusOK)
+	deliver(urls.Delivery, backend.Key, track, http.StatusOK)
+	deliver(urls.Delivery, backend.Key, identify, http.StatusOK)
 	accepted := string(siteapi.SiteTrackingOutcomeAccepted)
 	assert.Equal(t, []string{accepted}, attempts(website.Resource.InputID))
 	assert.ElementsMatch(t, []string{sample, accepted, string(siteapi.SiteTrackingOutcomeDuplicate), accepted}, attempts(backend.Resource.InputID))
@@ -111,8 +111,8 @@ func eventSourceJourney(t *testing.T, env *testhelper.TestEnv) {
 	testhelper.SiteRefusal(t, member.SiteEventSourcesDisable(ctx, disable), http.StatusForbidden)
 	// test writes: verify the disabled input refuses delivery and its sibling still works.
 	require.NoError(t, owner.SiteEventSourcesDisable(ctx, disable))
-	deliver(paths.Delivery, website.Key, track, http.StatusForbidden)
-	deliver(paths.TestAuth, backend.Key, "", http.StatusOK)
+	deliver(urls.Delivery, website.Key, track, http.StatusForbidden)
+	deliver(urls.TestAuth, backend.Key, "", http.StatusOK)
 
 	summaries, err := member.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
 	require.NoError(t, err)
@@ -140,7 +140,7 @@ func TestRemoteOnlyEventSourceKeepsItsInputAndHistoryAfterAnOutage(t *testing.T)
 	require.NoError(t, err)
 	feed, ok := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool { return entry.ProviderID == remoteFeedID })
 	require.True(t, ok)
-	paths, ok := feed.EventSourcePaths.Get()
+	urls, ok := feed.EventSourceUrls.Get()
 	require.True(t, ok)
 
 	// test writes: configure the remote-only feed and record a delivery before its outage.
@@ -151,7 +151,7 @@ func TestRemoteOnlyEventSourceKeepsItsInputAndHistoryAfterAnOutage(t *testing.T)
 	deliver := func(eventID string, want int) {
 		t.Helper()
 		body := fixtureInputMessage(t, "segment", "track_anonymous", map[string]any{"messageId": eventID})
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, paths.Delivery, strings.NewReader(body))
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, urls.Delivery, strings.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Authorization", "Bearer "+input.Key)
 		response := env.Serve(req)

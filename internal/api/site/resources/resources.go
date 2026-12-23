@@ -79,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -1000,7 +1001,7 @@ type Converter interface {
 	ConnectionDependenciesToResource(source connections.Dependencies) *siteapi.SiteConnectionDependencies
 	// goverter:map Maturity | optProviderMaturity
 	// goverter:map Unsupported | optProviderUnsupported
-	// goverter:map . EventSourcePaths | eventSourcePaths
+	// goverter:map . EventSourceUrls | eventSourceURLs
 	// goverter:map IconURL IconURL | optNonZeroString
 	// goverter:map SetupInstructions SetupInstructions | optNonZeroString
 	// goverter:map EventSourceSetup | optEventSourceSetup
@@ -1010,8 +1011,10 @@ type Converter interface {
 	// goverter:map DataSource | dataSourceOut
 	// goverter:map UseSchemas | useSchemasOut
 	// goverter:map . SetupKind | setupKindOut
-	ProviderCatalogEntryToResource(source providercatalog.Entry) siteapi.SiteProviderCatalogEntry
-	ProviderCatalogToResources(source []providercatalog.Entry) []siteapi.SiteProviderCatalogEntry
+	// goverter:context ingest
+	ProviderCatalogEntryToResource(source providercatalog.Entry, ingest origin.Origin) siteapi.SiteProviderCatalogEntry
+	// goverter:context ingest
+	ProviderCatalogToResources(source []providercatalog.Entry, ingest origin.Origin) []siteapi.SiteProviderCatalogEntry
 
 	// goverter:map ProviderID ProviderID | providerIDOut
 	// goverter:map Totals.ConnectionCount ConnectionCount

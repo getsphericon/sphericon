@@ -78478,23 +78478,23 @@ func (x *OutboundMessageScopedCreate) SetNillableSubject(v *string) *OutboundMes
 
 const RoleOf_OutboundMessageScopedCreate_SetNillableSubject = RoleStep
 
-// SetAppOrigin sets the "app_origin" field.
-func (x *OutboundMessageScopedCreate) SetAppOrigin(v string) *OutboundMessageScopedCreate {
-	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetAppOrigin(v) })
+// SetLinkOrigin sets the "link_origin" field.
+func (x *OutboundMessageScopedCreate) SetLinkOrigin(v string) *OutboundMessageScopedCreate {
+	x.set = append(x.set, func(b *OutboundMessageCreate) { b.SetLinkOrigin(v) })
 	return x
 }
 
-const RoleOf_OutboundMessageScopedCreate_SetAppOrigin = RoleStep
+const RoleOf_OutboundMessageScopedCreate_SetLinkOrigin = RoleStep
 
-// SetNillableAppOrigin sets the "app_origin" field if the given value is not nil.
-func (x *OutboundMessageScopedCreate) SetNillableAppOrigin(v *string) *OutboundMessageScopedCreate {
+// SetNillableLinkOrigin sets the "link_origin" field if the given value is not nil.
+func (x *OutboundMessageScopedCreate) SetNillableLinkOrigin(v *string) *OutboundMessageScopedCreate {
 	if v != nil {
-		x.SetAppOrigin(*v)
+		x.SetLinkOrigin(*v)
 	}
 	return x
 }
 
-const RoleOf_OutboundMessageScopedCreate_SetNillableAppOrigin = RoleStep
+const RoleOf_OutboundMessageScopedCreate_SetNillableLinkOrigin = RoleStep
 
 // AddTrackedLinkIDs adds the "tracked_links" edge to the TrackedLink entity by IDs.
 func (x *OutboundMessageScopedCreate) AddTrackedLinkIDs(ids ...int64) *OutboundMessageScopedCreate {

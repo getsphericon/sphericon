@@ -7,12 +7,14 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -71,6 +73,43 @@ func TestAnUploadIsAddressedOnTheMediaOrigin(t *testing.T) {
 	assert.Regexp(t, `^`+regexp.QuoteMeta(mediaOrigin)+`/[0-9a-f]{32}\.png$`, img.URL)
 	assert.Equal(t, http.StatusOK, onApp.status)
 	assert.Equal(t, file, onApp.body)
+}
+
+// With a link origin of its own, the pictures of a Workspace without a serving Tracking domain and the
+// links of its mail are on it, the addresses given to providers are on the ingest origin, and the link
+// host serves the picture.
+func TestWhatLeavesTheInstanceIsOnTheOriginMadeForIt(t *testing.T) {
+	const links, ingest = "https://links.example", "https://ingest.example"
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.LinkURL, c.IngestURL = links, ingest }))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	file := pngFile(t, 2, 2)
+
+	img := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), acme, file)
+	served := fetch(t, env, img.URL)
+	unsubscribe, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{WorkspaceID: fixtures.AcmeID, Destination: "pat@example.com"})
+	require.NoError(t, err)
+	senders, err := john.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceID: acme})
+	require.NoError(t, err)
+	hooks := lo.Uniq(lo.Map(senders, func(sender siteapi.SiteIntegrationResource, _ int) string { return originOf(t, sender.HookURL) }))
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme})
+	require.NoError(t, err)
+	segment, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool { return entry.ProviderID == "segment" })
+	require.True(t, found)
+
+	picture, link := originOf(t, img.URL), originOf(t, unsubscribe)
+	assert.Equal(t, links, picture)
+	assert.Equal(t, file, served.body)
+	assert.Equal(t, links, link)
+	assert.Equal(t, []string{ingest}, hooks)
+	assert.Equal(t, ingest+"/sources/segment", segment.EventSourceUrls.Value.Delivery)
+}
+
+func originOf(t *testing.T, address string) string {
+	t.Helper()
+	u, err := url.Parse(address)
+	require.NoError(t, err)
+	return u.Scheme + "://" + u.Host
 }
 
 // An address is kept as it was built: once the Workspace stops serving its Tracking domain, a new

@@ -404,7 +404,7 @@
   delivery_state: sent
   tracked: true
   sending_domain: mail.initech.test
-  app_origin: 'https://old.initech.test'
+  link_origin: 'https://old.initech.test'
   sent_at: '2026-01-03 00:00:00'
   claimed_at: '2026-01-03 00:00:00'
   workspace_id: 3
@@ -6871,7 +6871,7 @@
   delivery_state: sent
   tracked: true
   sending_domain: mail.bygone.test
-  app_origin: 'https://old.bygone.test'
+  link_origin: 'https://old.bygone.test'
   sent_at: '{{daysAgo 6}}'
   claimed_at: '{{daysAgo 6}}'
   workspace_id: 960000

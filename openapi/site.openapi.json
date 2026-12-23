@@ -50587,22 +50587,6 @@
         },
         "description": "A replacement of an input's Key: the new Key takes over and the previous one keeps working for its overlap."
       },
-      "SiteEventSourcePaths": {
-        "type": "object",
-        "required": ["delivery", "testAuth", "testDelivery"],
-        "properties": {
-          "delivery": {
-            "type": "string"
-          },
-          "testAuth": {
-            "type": "string"
-          },
-          "testDelivery": {
-            "type": "string"
-          }
-        },
-        "description": "Relative endpoints for configuring and testing a platform's Event source."
-      },
       "SiteEventSourcePreviousKey": {
         "type": "object",
         "required": ["id", "prefix", "issuedAt", "expiresAt", "lastUsedAt"],
@@ -50768,6 +50752,22 @@
           }
         },
         "description": "The input after a trust change, with a one-time secret only if the change issued a Key."
+      },
+      "SiteEventSourceUrls": {
+        "type": "object",
+        "required": ["delivery", "testAuth", "testDelivery"],
+        "properties": {
+          "delivery": {
+            "type": "string"
+          },
+          "testAuth": {
+            "type": "string"
+          },
+          "testDelivery": {
+            "type": "string"
+          }
+        },
+        "description": "Relative endpoints for configuring and testing a platform's Event source."
       },
       "SiteExcludedTopicId": {
         "type": "string",
@@ -53611,8 +53611,9 @@
             "type": "string",
             "description": "SHA-256 of the catalog PNG, empty when the adapter has no usable logo."
           },
-          "eventSourcePaths": {
-            "$ref": "#/components/schemas/SiteEventSourcePaths"
+          "eventSourceUrls": {
+            "$ref": "#/components/schemas/SiteEventSourceUrls",
+            "description": "Where the platform posts, on the origin of the Instance's inbound addresses (SPHERICON_INGEST_URL)."
           },
           "eventSourceSetup": {
             "$ref": "#/components/schemas/ProviderSetup",

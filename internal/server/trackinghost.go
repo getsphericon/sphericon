@@ -24,11 +24,12 @@ import (
 // domain (an IP, a single label, an apex) are never looked up, so the tracker's traffic costs no
 // query. domains is the Instance-wide host index, link the link-path handler (/e/, /c/), which
 // learns the host's Workspace from auth.HostWorkspace. The well-known probe value is keyed by
-// cfg.JWTSecret.
+// cfg.JWTSecret. A link or ingest host apart from the app's serves its own paths only (ownHosts).
 func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next, link http.Handler) http.Handler {
 	appHost := cfg.AppURL.Host()
 	trackerHost := cfg.TrackerURL.Host()
 	formHost := cfg.FormOrigin().Host()
+	own := ownHosts(cfg)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		host, fromEdge := requestHost(cfg, r)
 		if isFormHostPath(r.URL.Path) {
@@ -41,6 +42,10 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 		}
 		if host == appHost {
 			next.ServeHTTP(w, r)
+			return
+		}
+		if serves, ok := own[host]; ok {
+			serves.route(w, r, next)
 			return
 		}
 		var (

@@ -64,6 +64,7 @@ import (
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
+	origin "github.com/getsphericon/sphericon/internal/kernel/origin"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	ratio "github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -5889,7 +5890,7 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 	}
 	return siteapiProviderCapability
 }
-func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry) site.SiteProviderCatalogEntry {
+func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.Entry, context origin.Origin) site.SiteProviderCatalogEntry {
 	var siteapiSiteProviderCatalogEntry site.SiteProviderCatalogEntry
 	siteapiSiteProviderCatalogEntry.IconURL = optNonZeroString(source.IconURL)
 	siteapiSiteProviderCatalogEntry.SetupInstructions = optNonZeroString(source.SetupInstructions)
@@ -5928,7 +5929,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		siteapiSiteProviderCatalogEntry.SetupSteps[m] = c.ProviderSetupStepToResource(source.SetupSteps[m])
 	}
 	siteapiSiteProviderCatalogEntry.LogoHash = source.LogoHash
-	siteapiSiteProviderCatalogEntry.EventSourcePaths = eventSourcePaths(source)
+	siteapiSiteProviderCatalogEntry.EventSourceUrls = eventSourceURLs(source, context)
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
 	siteapiSiteProviderCatalogEntry.DataSource = dataSourceOut(source.DataSource)
 	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
@@ -5940,11 +5941,11 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	}
 	return siteapiSiteProviderCatalogEntry
 }
-func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry) []site.SiteProviderCatalogEntry {
+func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entry, context origin.Origin) []site.SiteProviderCatalogEntry {
 	var siteapiSiteProviderCatalogEntryList []site.SiteProviderCatalogEntry
 	siteapiSiteProviderCatalogEntryList = make([]site.SiteProviderCatalogEntry, len(source))
 	for i := 0; i < len(source); i++ {
-		siteapiSiteProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i])
+		siteapiSiteProviderCatalogEntryList[i] = c.ProviderCatalogEntryToResource(source[i], context)
 	}
 	return siteapiSiteProviderCatalogEntryList
 }

@@ -8,7 +8,7 @@ import (
 )
 
 func (h *Handlers) SiteConnectionsGetReception(ctx context.Context, params siteapi.SiteConnectionsGetReceptionParams) (*siteapi.SiteReception, error) {
-	setup, err := h.Connections.Reception(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.AppURL)
+	setup, err := h.Connections.Reception(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), h.IngestURL)
 	if err != nil {
 		return nil, err
 	}
@@ -17,7 +17,7 @@ func (h *Handlers) SiteConnectionsGetReception(ctx context.Context, params sitea
 
 func (h *Handlers) SiteConnectionsPutReception(ctx context.Context, settings *siteapi.SiteReceptionInput, params siteapi.SiteConnectionsPutReceptionParams) (*siteapi.SiteReception, error) {
 	in := inputs.ConfigureReception(settings)
-	in.Origin = h.AppURL
+	in.Origin = h.IngestURL
 	setup, err := h.Connections.ConfigureReception(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), in)
 	if err != nil {
 		return nil, err

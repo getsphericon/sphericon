@@ -81,10 +81,10 @@ const segment: SiteProviderCatalogEntry = siteProvider({
   maturity: 'stable',
   setup: 'eventSource',
   eventSourceSetup: 'eventSource',
-  eventSourcePaths: {
-    delivery: '/sources/segment',
-    testAuth: '/sources/segment/test-auth',
-    testDelivery: '/sources/segment/test',
+  eventSourceUrls: {
+    delivery: 'https://ingest.sphericon.test/sources/segment',
+    testAuth: 'https://ingest.sphericon.test/sources/segment/test-auth',
+    testDelivery: 'https://ingest.sphericon.test/sources/segment/test',
   },
 })
 
@@ -408,10 +408,10 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
         documentationUrl: 'https://example.com/event-feed',
         setupSections: [setupSection],
         canAddEventSourceInput: true,
-        eventSourcePaths: {
-          delivery: '/sources/fixture-event-feed',
-          testAuth: '/sources/fixture-event-feed/test-auth',
-          testDelivery: '/sources/fixture-event-feed/test',
+        eventSourceUrls: {
+          delivery: 'https://ingest.sphericon.test/sources/fixture-event-feed',
+          testAuth: 'https://ingest.sphericon.test/sources/fixture-event-feed/test-auth',
+          testDelivery: 'https://ingest.sphericon.test/sources/fixture-event-feed/test',
         },
       },
     ]),

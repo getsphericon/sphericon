@@ -3,8 +3,8 @@
 // the images module, which keeps the address for good. The choice is a use case's because the
 // Workspace's Tracking domain belongs to the sending context, above the content one the library
 // sits in. The base is the operator's media origin (SPHERICON_MEDIA_URL) when set; otherwise the
-// image route on the Workspace's serving Tracking domain, else on the Instance's own origin
-// (SPHERICON_APP_URL): the choice the open pixel makes.
+// image route on the Workspace's serving Tracking domain, else on the Instance's link origin
+// (SPHERICON_LINK_URL): the choice the open pixel makes.
 package imageupload
 
 import (
@@ -22,15 +22,15 @@ import (
 type UseCase struct {
 	images   *images.Module
 	tracking *trackingdomains.Module
-	appURL   origin.Origin
+	links    origin.Origin
 	media    origin.Origin
 }
 
 // New builds the use case over the image library, the Tracking domains whose serving host an
-// address is built on, the Instance's public origin and the operator's media origin (empty for
+// address is built on, the Instance's link origin and the operator's media origin (empty for
 // none).
-func New(library *images.Module, tracking *trackingdomains.Module, appURL, media origin.Origin) *UseCase {
-	return &UseCase{images: library, tracking: tracking, appURL: appURL, media: media}
+func New(library *images.Module, tracking *trackingdomains.Module, links, media origin.Origin) *UseCase {
+	return &UseCase{images: library, tracking: tracking, links: links, media: media}
 }
 
 // Input is an uploaded file and the Membership of the Member who uploads it.
@@ -50,7 +50,7 @@ func (u *UseCase) Upload(ctx context.Context, s *ent.Scoped, in Input) (*ent.Ima
 }
 
 // base is the media origin when set; otherwise the image route on the Workspace's serving Tracking
-// domain, else on the Instance's origin.
+// domain, else on the Instance's link origin.
 func (u *UseCase) base(ctx context.Context, s *ent.Scoped) (images.Base, error) {
 	if u.media != "" {
 		return images.AtRoot(u.media), nil
@@ -60,7 +60,7 @@ func (u *UseCase) base(ctx context.Context, s *ent.Scoped) (images.Base, error) 
 		return images.Base{}, err
 	}
 	if host == "" {
-		return images.OnRoute(u.appURL), nil
+		return images.OnRoute(u.links), nil
 	}
 	return images.OnRoute(origin.HTTPS(host)), nil
 }

@@ -293,8 +293,8 @@ func TestMarketingCarriesFooterAndOneClickHeader(t *testing.T) {
 	assert.Equal(t, sendingsource.KindBroadcasts, *row.SendingSource)
 	require.NotNil(t, row.ContactID)
 	assert.Equal(t, int64(fixtures.ContactAliceID), *row.ContactID)
-	require.NotNil(t, row.AppOrigin, "the origin its links were built on, for `sphericon doctor` (ADR 0036)")
-	assert.Equal(t, "http://local", *row.AppOrigin)
+	require.NotNil(t, row.LinkOrigin, "the origin its links were built on, for `sphericon doctor` (ADR 0036)")
+	assert.Equal(t, "http://local", *row.LinkOrigin)
 }
 
 func TestMarketingWithoutTrackerFailsClosed(t *testing.T) {

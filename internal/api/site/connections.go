@@ -15,7 +15,7 @@ func (h *Handlers) SiteConnectionsCatalog(ctx context.Context, _ siteapi.SiteCon
 	if err != nil {
 		return nil, err
 	}
-	return mapper.ProviderCatalogToResources(entries), nil
+	return mapper.ProviderCatalogToResources(entries, h.IngestURL), nil
 }
 
 func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteConnectionsLogoParams) (siteapi.SiteConnectionsLogoRes, error) {

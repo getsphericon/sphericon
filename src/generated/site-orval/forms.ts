@@ -9696,15 +9696,6 @@ export const SiteEventSourceKeyRotation = zod.object({
 export type SiteEventSourceKeyRotation = zod.input<typeof SiteEventSourceKeyRotation>;
 export type SiteEventSourceKeyRotationOutput = zod.output<typeof SiteEventSourceKeyRotation>;
 
-export const SiteEventSourcePaths = zod.object({
-  "delivery": zod.string(),
-  "testAuth": zod.string(),
-  "testDelivery": zod.string()
-}).describe('Relative endpoints for configuring and testing a platform\'s Event source.');
-
-export type SiteEventSourcePaths = zod.input<typeof SiteEventSourcePaths>;
-export type SiteEventSourcePathsOutput = zod.output<typeof SiteEventSourcePaths>;
-
 export const SiteEventSourceTrustResponse = zod.object({
   "key": zod.string().exactOptional(),
   "resource": SiteEventSourceResource
@@ -9712,6 +9703,15 @@ export const SiteEventSourceTrustResponse = zod.object({
 
 export type SiteEventSourceTrustResponse = zod.input<typeof SiteEventSourceTrustResponse>;
 export type SiteEventSourceTrustResponseOutput = zod.output<typeof SiteEventSourceTrustResponse>;
+
+export const SiteEventSourceUrls = zod.object({
+  "delivery": zod.string(),
+  "testAuth": zod.string(),
+  "testDelivery": zod.string()
+}).describe('Relative endpoints for configuring and testing a platform\'s Event source.');
+
+export type SiteEventSourceUrls = zod.input<typeof SiteEventSourceUrls>;
+export type SiteEventSourceUrlsOutput = zod.output<typeof SiteEventSourceUrls>;
 
 export const SiteExcludedTopicIdRegExp = new RegExp('^[1-9][0-9]{0,17}$');
 
@@ -10782,7 +10782,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "setupKind": ProviderSetupKind.describe('How an account is set up, in place of the per-Provider `setup`.'),
   "setupSteps": zod.array(ProviderSetupStep).describe('The steps an account\'s page shows after its credentials, from the Channels, Capabilities and Inbound adapters of the Provider and never from its id.'),
   "logoHash": zod.string().describe('SHA-256 of the catalog PNG, empty when the adapter has no usable logo.'),
-  "eventSourcePaths": SiteEventSourcePaths.exactOptional(),
+  "eventSourceUrls": SiteEventSourceUrls.exactOptional().describe('Where the platform posts, on the origin of the Instance\'s inbound addresses (SPHERICON_INGEST_URL).'),
   "eventSourceSetup": ProviderSetup.exactOptional().describe('The Event source setup status, independently of other Capabilities.'),
   "dataSource": SiteDataSourceDefinition.exactOptional().describe('Data source actions declared by the installed Provider.'),
   "canAddEventSourceInput": zod.boolean().exactOptional().describe('Whether this Member can add an Event source input now.'),

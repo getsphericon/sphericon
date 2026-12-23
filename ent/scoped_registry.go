@@ -5833,8 +5833,8 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)
 				}
-				if src.AppOrigin != nil {
-					b.SetAppOrigin(*src.AppOrigin)
+				if src.LinkOrigin != nil {
+					b.SetLinkOrigin(*src.LinkOrigin)
 				}
 				switch via {
 				case ReplantBulk:

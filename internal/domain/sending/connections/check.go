@@ -151,7 +151,7 @@ func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (
 	if err != nil || len(rows) != 1 {
 		return "", err
 	}
-	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.appURL), nil
+	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.ingestURL), nil
 }
 
 func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []integrationv1.Capability, callbackConfigured bool) CheckReport {

@@ -103,23 +103,35 @@ func checkSystemMail(ctx context.Context, r *Report, in Input) {
 	r.add(name, Pass, "the Provider confirmed System sender account access", "")
 }
 
-// checkAppURL covers SPHERICON_APP_URL: https, and answering. Load already refused a value that
-// is not an origin.
+// checkAppURL covers SPHERICON_APP_URL and the origins of links and of inbound addresses, when they are
+// apart from it: https, and answering. Load already refused a value that is not an origin.
 func checkAppURL(ctx context.Context, r *Report, in Input) {
 	cfg := in.Config
-	u := cfg.AppURL
-	r.add("app url", Pass, u.String(), "")
+	checkOrigin(ctx, r, in, "app url", "SPHERICON_APP_URL", cfg.AppURL)
+	if cfg.LinkOrigin() != cfg.AppURL {
+		checkOrigin(ctx, r, in, "link url", "SPHERICON_LINK_URL", cfg.LinkURL)
+		if cfg.SupportEmail == "" {
+			r.add("link url abuse contact", Warn, "the root page of "+cfg.LinkURL.String()+" names no address to report abuse to",
+				"Set SPHERICON_SUPPORT_EMAIL to an address somebody reads.")
+		}
+	}
+	if cfg.IngestOrigin() != cfg.AppURL {
+		checkOrigin(ctx, r, in, "ingest url", "SPHERICON_INGEST_URL", cfg.IngestURL)
+	}
+}
 
-	loopback := isLoopback(u.Host())
+func checkOrigin(ctx context.Context, r *Report, in Input, name, variable string, u origin.Origin) {
+	r.add(name, Pass, u.String(), "")
+
 	switch {
 	case u.Secure():
-		r.add("app url https", Pass, "links and cookies use https", "")
-	case loopback || cfg.IsDev:
-		r.add("app url https", Warn, "SPHERICON_APP_URL is http: fine for local use only",
-			"Serve the Instance over https and set SPHERICON_APP_URL to the https origin before real use.")
+		r.add(name+" https", Pass, "links and cookies use https", "")
+	case isLoopback(u.Host()) || in.Config.IsDev:
+		r.add(name+" https", Warn, variable+" is http: fine for local use only",
+			"Serve the Instance over https and set "+variable+" to the https origin before real use.")
 	default:
-		r.add("app url https", Fail, "SPHERICON_APP_URL is http: session cookies are not Secure and every link in mail is unencrypted",
-			"Put the Instance behind an https reverse proxy and set SPHERICON_APP_URL to the https origin.")
+		r.add(name+" https", Fail, variable+" is http: session cookies are not Secure, and links and callbacks are unencrypted",
+			"Put the Instance behind an https reverse proxy and set "+variable+" to the https origin.")
 	}
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u.String()+paths.Healthz, http.NoBody)
@@ -133,11 +145,11 @@ func checkAppURL(ctx context.Context, r *Report, in Input) {
 		}
 	}
 	if err != nil {
-		r.add("app url reachable", Fail, fmt.Sprintf("%s does not answer: %v", u, err),
+		r.add(name+" reachable", Fail, fmt.Sprintf("%s does not answer: %v", u, err),
 			"Check the DNS name, the reverse proxy and the TLS certificate, and that the Instance is running.")
 		return
 	}
-	r.add("app url reachable", Pass, u.String()+"/healthz answers 200", "")
+	r.add(name+" reachable", Pass, u.String()+"/healthz answers 200", "")
 }
 
 // checkSecrets covers the encryption keyset and the JWT secret.
@@ -234,21 +246,22 @@ func checkDomainDKIM(ctx context.Context, r *Report, dns *sendingdomains.DNS, d 
 	}
 }
 
-// checkMailOrigin compares SPHERICON_APP_URL with the origin the newest sent messages carry
-// links on (ADR 0036): links already in inboxes keep pointing at the old one.
+// checkMailOrigin compares the origins the Instance serves links on with the one the newest sent
+// messages carry (ADR 0036): links already in inboxes keep pointing at the old one. A link on the app
+// origin still works after SPHERICON_LINK_URL is set (ADR 0362).
 func checkMailOrigin(ctx context.Context, r *Report, in Input) {
-	const name = "app url in sent mail"
+	const name = "link url in sent mail"
 	if in.Ent == nil {
 		r.add(name, Fail, "not checked: the database is unreachable", "Fix the database check above first.")
 		return
 	}
-	current := in.Config.AppURL
+	current := in.Config.LinkOrigin()
 	origins, err := in.Ent.OutboundMessage.Query().
-		Where(outboundmessage.AppOriginNotNil(), outboundmessage.DeliveryStateEQ(deliverystate.Sent),
+		Where(outboundmessage.LinkOriginNotNil(), outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 			outboundmessage.HasWorkspaceWith(workspaces.Live())).
 		Order(ent.Desc(outboundmessage.FieldID)).
 		Limit(recentMail).
-		Select(outboundmessage.FieldAppOrigin).
+		Select(outboundmessage.FieldLinkOrigin).
 		Strings(ctx)
 	if err != nil {
 		r.add(name, Fail, "cannot read recent mail: "+err.Error(), "Fix the database check above first.")
@@ -261,7 +274,7 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 	var other []string
 	stale := 0
 	for _, o := range origins {
-		if parsed, err := origin.Parse(o); err != nil || parsed != current {
+		if parsed, err := origin.Parse(o); err != nil || (parsed != current && parsed != in.Config.AppURL) {
 			stale++
 			if !slices.Contains(other, o) {
 				other = append(other, o)
@@ -269,12 +282,12 @@ func checkMailOrigin(ctx context.Context, r *Report, in Input) {
 		}
 	}
 	if stale == 0 {
-		r.add(name, Pass, fmt.Sprintf("the last %d sent messages used %s", len(origins), current), "")
+		r.add(name, Pass, fmt.Sprintf("the links of the last %d sent messages work: new ones are on %s", len(origins), current), "")
 		return
 	}
-	r.add(name, Warn, fmt.Sprintf("%d of the last %d sent messages carry links on %s, but SPHERICON_APP_URL is %s",
+	r.add(name, Warn, fmt.Sprintf("%d of the last %d sent messages carry links on %s, but the Instance puts them on %s",
 		stale, len(origins), strings.Join(other, ", "), current),
-		"Links in mail already delivered, and the hook addresses given to providers, still point at the old origin: have the reverse proxy go on passing its requests to the Instance (a redirect loses the POST of a callback or a one-click unsubscribe), or restore SPHERICON_APP_URL (ADR 0036).")
+		"Links in mail already delivered, and hook addresses given to providers, still point at the old origin: have the reverse proxy go on passing its requests to the Instance (a redirect loses the POST of a callback or a one-click unsubscribe), or restore the setting (SPHERICON_LINK_URL, else SPHERICON_APP_URL; ADR 0036).")
 }
 
 func isLoopback(host string) bool {

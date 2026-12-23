@@ -32,7 +32,7 @@ import { RowButton } from '../../../components/RowLink.tsx'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   SiteEventSourceKeyResponse,
-  SiteEventSourcePaths,
+  SiteEventSourceUrls,
   SiteEventSourceResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
@@ -235,7 +235,7 @@ function PlatformOverview({
             canManage={canManage}
             source={selected}
             available={available}
-            paths={entry?.eventSourcePaths}
+            urls={entry?.eventSourceUrls}
           />
         ) : (
           <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
@@ -524,11 +524,11 @@ function PlatformInput({
   canManage,
   source,
   available,
-  paths,
+  urls,
 }: Pick<PlatformProps, 'workspaceId' | 'canManage'> & {
   source: SiteEventSourceResource
   available: boolean
-  paths: SiteEventSourcePaths | undefined
+  urls: SiteEventSourceUrls | undefined
 }) {
   const { t } = useTranslation()
   const [issuedKey, setIssuedKey] = useState<SiteEventSourceKeyResponse | null>(null)
@@ -565,14 +565,14 @@ function PlatformInput({
         canManage={canManage && !archived}
         onKeyChange={setIssuedKey}
       />
-      {paths && source.enabled && source.keyPrefix && (
-        <PlatformInputDiagnostics paths={paths} name={source.inputName} />
+      {urls && source.enabled && source.keyPrefix && (
+        <PlatformInputDiagnostics urls={urls} name={source.inputName} />
       )}
     </Stack>
   )
 }
 
-function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths; name: string }) {
+function PlatformInputDiagnostics({ urls, name }: { urls: SiteEventSourceUrls; name: string }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
@@ -581,7 +581,7 @@ function PlatformInputDiagnostics({ paths, name }: { paths: SiteEventSourcePaths
       <Text size="sm">
         <Code>{'Authorization: Bearer <key>'}</Code>
       </Text>
-      <PlatformTestEndpoints paths={paths} />
+      <PlatformTestEndpoints urls={urls} />
     </Stack>
   )
 }

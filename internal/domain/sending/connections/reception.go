@@ -38,13 +38,13 @@ func (m *Module) savedReception(row *ent.Connection) (receptionSettings, error) 
 	return settings, err
 }
 
-func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, appOrigin origin.Origin) (Reception, error) {
+func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, ingest origin.Origin) (Reception, error) {
 	row, err := readConnection(ctx, s, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted})
 	if err != nil {
 		return Reception{}, err
 	}
 	settings, err := m.savedReception(row)
-	return receptionAddress(row.ReceptionKey, appOrigin, settings.ConsentQuestions), err
+	return receptionAddress(row.ReceptionKey, ingest, settings.ConsentQuestions), err
 }
 
 type ConfigureReceptionInput struct {

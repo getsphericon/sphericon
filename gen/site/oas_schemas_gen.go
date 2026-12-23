@@ -52778,71 +52778,6 @@ func (o OptSiteEventReception) Ptr() *SiteEventReception {
 	return &v
 }
 
-// NewOptSiteEventSourcePaths returns new OptSiteEventSourcePaths with value set to v.
-func NewOptSiteEventSourcePaths(v SiteEventSourcePaths) OptSiteEventSourcePaths {
-	return OptSiteEventSourcePaths{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteEventSourcePaths is optional SiteEventSourcePaths.
-type OptSiteEventSourcePaths struct {
-	Value SiteEventSourcePaths
-	Set   bool
-}
-
-// IsSet returns true if OptSiteEventSourcePaths was set.
-func (o OptSiteEventSourcePaths) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteEventSourcePaths) Reset() {
-	var v SiteEventSourcePaths
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteEventSourcePaths) SetTo(v SiteEventSourcePaths) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteEventSourcePaths) Get() (v SiteEventSourcePaths, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteEventSourcePaths) Or(d SiteEventSourcePaths) SiteEventSourcePaths {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteEventSourcePathsFromPtr returns new OptSiteEventSourcePaths with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteEventSourcePathsFromPtr(v *SiteEventSourcePaths) OptSiteEventSourcePaths {
-	if v == nil {
-		return OptSiteEventSourcePaths{}
-	}
-	return NewOptSiteEventSourcePaths(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteEventSourcePaths) Ptr() *SiteEventSourcePaths {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptSiteEventSourcePreviousKey returns new OptSiteEventSourcePreviousKey with value set to v.
 func NewOptSiteEventSourcePreviousKey(v SiteEventSourcePreviousKey) OptSiteEventSourcePreviousKey {
 	return OptSiteEventSourcePreviousKey{
@@ -52901,6 +52836,71 @@ func NewOptSiteEventSourcePreviousKeyFromPtr(v *SiteEventSourcePreviousKey) OptS
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteEventSourcePreviousKey) Ptr() *SiteEventSourcePreviousKey {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteEventSourceUrls returns new OptSiteEventSourceUrls with value set to v.
+func NewOptSiteEventSourceUrls(v SiteEventSourceUrls) OptSiteEventSourceUrls {
+	return OptSiteEventSourceUrls{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteEventSourceUrls is optional SiteEventSourceUrls.
+type OptSiteEventSourceUrls struct {
+	Value SiteEventSourceUrls
+	Set   bool
+}
+
+// IsSet returns true if OptSiteEventSourceUrls was set.
+func (o OptSiteEventSourceUrls) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteEventSourceUrls) Reset() {
+	var v SiteEventSourceUrls
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteEventSourceUrls) SetTo(v SiteEventSourceUrls) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteEventSourceUrls) Get() (v SiteEventSourceUrls, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteEventSourceUrls) Or(d SiteEventSourceUrls) SiteEventSourceUrls {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteEventSourceUrlsFromPtr returns new OptSiteEventSourceUrls with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteEventSourceUrlsFromPtr(v *SiteEventSourceUrls) OptSiteEventSourceUrls {
+	if v == nil {
+		return OptSiteEventSourceUrls{}
+	}
+	return NewOptSiteEventSourceUrls(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteEventSourceUrls) Ptr() *SiteEventSourceUrls {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -79624,44 +79624,6 @@ func (s *SiteEventSourceKeyResponse) SetResource(val SiteEventSourceResource) {
 	s.Resource = val
 }
 
-// Relative endpoints for configuring and testing a platform's Event source.
-// Ref: #/components/schemas/SiteEventSourcePaths
-type SiteEventSourcePaths struct {
-	Delivery     string `json:"delivery"`
-	TestAuth     string `json:"testAuth"`
-	TestDelivery string `json:"testDelivery"`
-}
-
-// GetDelivery returns the value of Delivery.
-func (s *SiteEventSourcePaths) GetDelivery() string {
-	return s.Delivery
-}
-
-// GetTestAuth returns the value of TestAuth.
-func (s *SiteEventSourcePaths) GetTestAuth() string {
-	return s.TestAuth
-}
-
-// GetTestDelivery returns the value of TestDelivery.
-func (s *SiteEventSourcePaths) GetTestDelivery() string {
-	return s.TestDelivery
-}
-
-// SetDelivery sets the value of Delivery.
-func (s *SiteEventSourcePaths) SetDelivery(val string) {
-	s.Delivery = val
-}
-
-// SetTestAuth sets the value of TestAuth.
-func (s *SiteEventSourcePaths) SetTestAuth(val string) {
-	s.TestAuth = val
-}
-
-// SetTestDelivery sets the value of TestDelivery.
-func (s *SiteEventSourcePaths) SetTestDelivery(val string) {
-	s.TestDelivery = val
-}
-
 // The predecessor during a Key rotation.
 // Ref: #/components/schemas/SiteEventSourcePreviousKey
 type SiteEventSourcePreviousKey struct {
@@ -79931,6 +79893,44 @@ func (s *SiteEventSourceTrustResponse) SetKey(val OptString) {
 // SetResource sets the value of Resource.
 func (s *SiteEventSourceTrustResponse) SetResource(val SiteEventSourceResource) {
 	s.Resource = val
+}
+
+// Relative endpoints for configuring and testing a platform's Event source.
+// Ref: #/components/schemas/SiteEventSourceUrls
+type SiteEventSourceUrls struct {
+	Delivery     string `json:"delivery"`
+	TestAuth     string `json:"testAuth"`
+	TestDelivery string `json:"testDelivery"`
+}
+
+// GetDelivery returns the value of Delivery.
+func (s *SiteEventSourceUrls) GetDelivery() string {
+	return s.Delivery
+}
+
+// GetTestAuth returns the value of TestAuth.
+func (s *SiteEventSourceUrls) GetTestAuth() string {
+	return s.TestAuth
+}
+
+// GetTestDelivery returns the value of TestDelivery.
+func (s *SiteEventSourceUrls) GetTestDelivery() string {
+	return s.TestDelivery
+}
+
+// SetDelivery sets the value of Delivery.
+func (s *SiteEventSourceUrls) SetDelivery(val string) {
+	s.Delivery = val
+}
+
+// SetTestAuth sets the value of TestAuth.
+func (s *SiteEventSourceUrls) SetTestAuth(val string) {
+	s.TestAuth = val
+}
+
+// SetTestDelivery sets the value of TestDelivery.
+func (s *SiteEventSourceUrls) SetTestDelivery(val string) {
+	s.TestDelivery = val
 }
 
 // SiteEventSourcesArchiveNoContent is response for SiteEventSourcesArchive operation.
@@ -87223,8 +87223,9 @@ type SiteProviderCatalogEntry struct {
 	// adapters of the Provider and never from its id.
 	SetupSteps []ProviderSetupStep `json:"setupSteps"`
 	// SHA-256 of the catalog PNG, empty when the adapter has no usable logo.
-	LogoHash         string                  `json:"logoHash"`
-	EventSourcePaths OptSiteEventSourcePaths `json:"eventSourcePaths"`
+	LogoHash string `json:"logoHash"`
+	// Where the platform posts, on the origin of the Instance's inbound addresses (SPHERICON_INGEST_URL).
+	EventSourceUrls OptSiteEventSourceUrls `json:"eventSourceUrls"`
 	// The Event source setup status, independently of other Capabilities.
 	EventSourceSetup OptProviderSetup `json:"eventSourceSetup"`
 	// Data source actions declared by the installed Provider.
@@ -87348,9 +87349,9 @@ func (s *SiteProviderCatalogEntry) GetLogoHash() string {
 	return s.LogoHash
 }
 
-// GetEventSourcePaths returns the value of EventSourcePaths.
-func (s *SiteProviderCatalogEntry) GetEventSourcePaths() OptSiteEventSourcePaths {
-	return s.EventSourcePaths
+// GetEventSourceUrls returns the value of EventSourceUrls.
+func (s *SiteProviderCatalogEntry) GetEventSourceUrls() OptSiteEventSourceUrls {
+	return s.EventSourceUrls
 }
 
 // GetEventSourceSetup returns the value of EventSourceSetup.
@@ -87493,9 +87494,9 @@ func (s *SiteProviderCatalogEntry) SetLogoHash(val string) {
 	s.LogoHash = val
 }
 
-// SetEventSourcePaths sets the value of EventSourcePaths.
-func (s *SiteProviderCatalogEntry) SetEventSourcePaths(val OptSiteEventSourcePaths) {
-	s.EventSourcePaths = val
+// SetEventSourceUrls sets the value of EventSourceUrls.
+func (s *SiteProviderCatalogEntry) SetEventSourceUrls(val OptSiteEventSourceUrls) {
+	s.EventSourceUrls = val
 }
 
 // SetEventSourceSetup sets the value of EventSourceSetup.

@@ -1021,7 +1021,7 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*imageupload.UseCase, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.AppURL, cfg.MediaURL), nil
+		return imageupload.New(do.MustInvoke[*images.Module](i), do.MustInvoke[*trackingdomains.Module](i), cfg.LinkOrigin(), cfg.MediaURL), nil
 	}),
 	do.Lazy(func(i do.Injector) (*visitors.Module, error) {
 		return visitors.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*orders.Module](i), do.MustInvoke[Clock](i)), nil
@@ -1123,14 +1123,14 @@ var sendingPackage = do.Package(
 		}
 		return trackingdomains.New(client, do.MustInvoke[*events.Bus](i), trackingdomains.Config{
 			Checker:  checker,
-			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host()},
+			OwnHosts: []string{cfg.AppURL.Host(), cfg.TrackerOrigin().Host(), cfg.FormOrigin().Host(), cfg.LinkOrigin().Host(), cfg.IngestOrigin().Host()},
 			Now:      do.MustInvoke[Clock](i),
 		}), nil
 	}),
 	// The Instance’s token authority shares signing secrets and the Tink keyset across surfaces.
 	do.Lazy(func(i do.Injector) (*messagetoken.Tracker, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		return messagetoken.New(do.MustInvoke[*secrets.Cipher](i), cfg.JWTSecret, cfg.AppURL, do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
+		return messagetoken.New(do.MustInvoke[*secrets.Cipher](i), cfg.JWTSecret, cfg.LinkOrigin(), do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
 	}),
 	// Apple's published Private Relay list, which the refresh job reads.
 	do.Lazy(func(do.Injector) (privaterelayranges.Source, error) {
@@ -1248,7 +1248,7 @@ var sendingPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
 		return connections.New(connections.Deps{
 			Cipher: do.MustInvoke[*secrets.Cipher](i), Catalog: do.MustInvoke[*providercatalog.Module](i),
-			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), AppURL: do.MustInvoke[*config.Config](i).AppURL,
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin(),
 			Executor: do.MustInvoke[providerexec.Executor](i), Limits: do.MustInvoke[*providerlimit.Module](i), People: do.MustInvoke[*contacts.Intake](i),
 			Recording: do.MustInvoke[*eventrecording.Module](i), Stops: do.MustInvoke[*channelstop.Module](i),
 			Deliveries: do.MustInvoke[*businesseventdeliveries.Module](i),
@@ -1262,12 +1262,12 @@ var sendingPackage = do.Package(
 		}
 		return integrations.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[Clock](i),
-			integrations.Config{Hooks: hooks, AppURL: cfg.AppURL}), nil
+			integrations.Config{Hooks: hooks, IngestURL: cfg.IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.Ingest, error) {
 		return integrations.NewIngest(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*inboundhandler.Handler](i),
 			do.MustInvoke[*connections.Module](i), do.MustInvoke[*messaging.Catalog](i), do.MustInvoke[Clock](i),
-			integrations.IngestConfig{Confirm: do.MustInvoke[integrations.Confirmer](i), AppURL: do.MustInvoke[*config.Config](i).AppURL}), nil
+			integrations.IngestConfig{Confirm: do.MustInvoke[integrations.Confirmer](i), IngestURL: do.MustInvoke[*config.Config](i).IngestOrigin()}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*integrations.EmailProvider, error) {
 		return integrations.NewEmailProvider(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*messaging.Catalog](i),
@@ -1356,11 +1356,11 @@ var orchestrationPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*webhookendpoints.Module, error) {
 		return webhookendpoints.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[*ee.Edition](i).Audit, do.MustInvoke[DeliveryClient](i).Doer, do.MustInvoke[Clock](i)), nil
 	}),
-	// The Known hosts (ADR 0132): every Workspace knows the Instance host and the media host, when
-	// the operator set one.
+	// The Known hosts (ADR 0132): every Workspace knows the Instance's host, the host of its links and
+	// pictures, and the media host, when the operator set one.
 	do.Lazy(func(i do.Injector) (*knownhosts.Module, error) {
 		cfg := do.MustInvoke[*config.Config](i)
-		own := []origin.Origin{cfg.AppURL}
+		own := []origin.Origin{cfg.AppURL, cfg.LinkOrigin()}
 		if cfg.MediaURL != "" {
 			own = append(own, cfg.MediaURL)
 		}
@@ -1780,7 +1780,7 @@ var surfacesPackage = do.Package(
 			do.MustInvoke[*apicollect.Handlers](i), server.Surfaces{
 				Workspaces: do.MustInvoke[*workspaces.Module](i),
 				Links:      linksSurface(i),
-				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.AppURL),
+				Hooks:      apihooks.New(do.MustInvoke[*callbackinterpretation.Receiver](i), do.MustInvoke[*businesseventintake.Module](i), cfg.IngestOrigin(), cfg.AppURL),
 				Sources:    eventSourcesSurface(i),
 				Media:      apimedia.New(do.MustInvoke[*images.Module](i)),
 				External:   do.MustInvoke[*externalAPI](i).Handler,
@@ -1868,6 +1868,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		Connections:          do.MustInvoke[*connections.Module](i),
 		ProviderCatalog:      do.MustInvoke[*providercatalog.Module](i),
 		AppURL:               do.MustInvoke[*config.Config](i).AppURL,
+		IngestURL:            do.MustInvoke[*config.Config](i).IngestOrigin(),
 		Attention:            do.MustInvoke[*needsattentionreport.UseCase](i),
 		Clock:                do.MustInvoke[Clock](i),
 		Audit:                do.MustInvoke[*auditlog.Log](i),

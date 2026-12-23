@@ -273,9 +273,9 @@ func Subject(v string) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldEQ(FieldSubject, v))
 }
 
-// AppOrigin applies equality check predicate on the "app_origin" field. It's identical to AppOriginEQ.
-func AppOrigin(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldAppOrigin, v))
+// LinkOrigin applies equality check predicate on the "link_origin" field. It's identical to LinkOriginEQ.
+func LinkOrigin(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldLinkOrigin, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -2423,79 +2423,79 @@ func SubjectContainsFold(v string) predicate.OutboundMessage {
 	return predicate.OutboundMessage(sql.FieldContainsFold(FieldSubject, v))
 }
 
-// AppOriginEQ applies the EQ predicate on the "app_origin" field.
-func AppOriginEQ(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEQ(FieldAppOrigin, v))
+// LinkOriginEQ applies the EQ predicate on the "link_origin" field.
+func LinkOriginEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEQ(FieldLinkOrigin, v))
 }
 
-// AppOriginNEQ applies the NEQ predicate on the "app_origin" field.
-func AppOriginNEQ(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNEQ(FieldAppOrigin, v))
+// LinkOriginNEQ applies the NEQ predicate on the "link_origin" field.
+func LinkOriginNEQ(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNEQ(FieldLinkOrigin, v))
 }
 
-// AppOriginIn applies the In predicate on the "app_origin" field.
-func AppOriginIn(vs ...string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIn(FieldAppOrigin, vs...))
+// LinkOriginIn applies the In predicate on the "link_origin" field.
+func LinkOriginIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIn(FieldLinkOrigin, vs...))
 }
 
-// AppOriginNotIn applies the NotIn predicate on the "app_origin" field.
-func AppOriginNotIn(vs ...string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotIn(FieldAppOrigin, vs...))
+// LinkOriginNotIn applies the NotIn predicate on the "link_origin" field.
+func LinkOriginNotIn(vs ...string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotIn(FieldLinkOrigin, vs...))
 }
 
-// AppOriginGT applies the GT predicate on the "app_origin" field.
-func AppOriginGT(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldGT(FieldAppOrigin, v))
+// LinkOriginGT applies the GT predicate on the "link_origin" field.
+func LinkOriginGT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGT(FieldLinkOrigin, v))
 }
 
-// AppOriginGTE applies the GTE predicate on the "app_origin" field.
-func AppOriginGTE(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldGTE(FieldAppOrigin, v))
+// LinkOriginGTE applies the GTE predicate on the "link_origin" field.
+func LinkOriginGTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldGTE(FieldLinkOrigin, v))
 }
 
-// AppOriginLT applies the LT predicate on the "app_origin" field.
-func AppOriginLT(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldLT(FieldAppOrigin, v))
+// LinkOriginLT applies the LT predicate on the "link_origin" field.
+func LinkOriginLT(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLT(FieldLinkOrigin, v))
 }
 
-// AppOriginLTE applies the LTE predicate on the "app_origin" field.
-func AppOriginLTE(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldLTE(FieldAppOrigin, v))
+// LinkOriginLTE applies the LTE predicate on the "link_origin" field.
+func LinkOriginLTE(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldLTE(FieldLinkOrigin, v))
 }
 
-// AppOriginContains applies the Contains predicate on the "app_origin" field.
-func AppOriginContains(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldContains(FieldAppOrigin, v))
+// LinkOriginContains applies the Contains predicate on the "link_origin" field.
+func LinkOriginContains(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContains(FieldLinkOrigin, v))
 }
 
-// AppOriginHasPrefix applies the HasPrefix predicate on the "app_origin" field.
-func AppOriginHasPrefix(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldHasPrefix(FieldAppOrigin, v))
+// LinkOriginHasPrefix applies the HasPrefix predicate on the "link_origin" field.
+func LinkOriginHasPrefix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasPrefix(FieldLinkOrigin, v))
 }
 
-// AppOriginHasSuffix applies the HasSuffix predicate on the "app_origin" field.
-func AppOriginHasSuffix(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldHasSuffix(FieldAppOrigin, v))
+// LinkOriginHasSuffix applies the HasSuffix predicate on the "link_origin" field.
+func LinkOriginHasSuffix(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldHasSuffix(FieldLinkOrigin, v))
 }
 
-// AppOriginIsNil applies the IsNil predicate on the "app_origin" field.
-func AppOriginIsNil() predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldIsNull(FieldAppOrigin))
+// LinkOriginIsNil applies the IsNil predicate on the "link_origin" field.
+func LinkOriginIsNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldIsNull(FieldLinkOrigin))
 }
 
-// AppOriginNotNil applies the NotNil predicate on the "app_origin" field.
-func AppOriginNotNil() predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldNotNull(FieldAppOrigin))
+// LinkOriginNotNil applies the NotNil predicate on the "link_origin" field.
+func LinkOriginNotNil() predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldNotNull(FieldLinkOrigin))
 }
 
-// AppOriginEqualFold applies the EqualFold predicate on the "app_origin" field.
-func AppOriginEqualFold(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldEqualFold(FieldAppOrigin, v))
+// LinkOriginEqualFold applies the EqualFold predicate on the "link_origin" field.
+func LinkOriginEqualFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldEqualFold(FieldLinkOrigin, v))
 }
 
-// AppOriginContainsFold applies the ContainsFold predicate on the "app_origin" field.
-func AppOriginContainsFold(v string) predicate.OutboundMessage {
-	return predicate.OutboundMessage(sql.FieldContainsFold(FieldAppOrigin, v))
+// LinkOriginContainsFold applies the ContainsFold predicate on the "link_origin" field.
+func LinkOriginContainsFold(v string) predicate.OutboundMessage {
+	return predicate.OutboundMessage(sql.FieldContainsFold(FieldLinkOrigin, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

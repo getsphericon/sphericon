@@ -644,6 +644,8 @@ var (
 	FieldsPassword                                        = ID{key: "fields.password"}
 	FieldsSignupItems                                     = ID{key: "fields.signup_items"}
 	FieldsUnsubscribeButton                               = ID{key: "fields.unsubscribe_button"}
+	LinkHostAbout                                         = ID{key: "link_host.about"}
+	LinkHostReportAbuse                                   = ID{key: "link_host.report_abuse"}
 	MetricBounce                                          = ID{key: "metric.bounce"}
 	MetricComplaint                                       = ID{key: "metric.complaint"}
 	WarningsPostalCodePattern                             = ID{key: "warnings.postal_code_pattern"}

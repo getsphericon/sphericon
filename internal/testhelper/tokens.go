@@ -24,7 +24,7 @@ func (env *TestEnv) ExpiredConfirmToken(t *testing.T, target linktarget.Confirma
 	t.Helper()
 	cfg := Module[*config.Config](env)
 	now := Module[app.Clock](env)().Add(-8 * 24 * time.Hour)
-	tracker := messagetoken.New(env.Cipher, cfg.JWTSecret, cfg.AppURL, func() time.Time { return now })
+	tracker := messagetoken.New(env.Cipher, cfg.JWTSecret, cfg.LinkOrigin(), func() time.Time { return now })
 	link, err := tracker.ConfirmURL(target)
 	require.NoError(t, err)
 	return env.tokenOf(t, link, paths.ConfirmEndpoint)
@@ -33,7 +33,7 @@ func (env *TestEnv) ExpiredConfirmToken(t *testing.T, target linktarget.Confirma
 // tokenOf is the token of the Instance's link to endpoint.
 func (env *TestEnv) tokenOf(tb testing.TB, link string, endpoint applink.Endpoint) string {
 	tb.Helper()
-	token, ok := strings.CutPrefix(link, endpoint.Link("").On(Module[*config.Config](env).AppURL))
+	token, ok := strings.CutPrefix(link, endpoint.Link("").On(Module[*config.Config](env).LinkOrigin()))
 	require.True(tb, ok, "%q is not a link to %s", link, endpoint.Pattern(""))
 	return token
 }

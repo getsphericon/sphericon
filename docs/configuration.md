@@ -161,8 +161,8 @@ links. The start is refused without it. Generate it with `sphericon genkey`.
 `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
 LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
 or a pool in session mode, never transaction mode.
- - `SPHERICON_APP_URL` (default: `http://localhost:3000`) - The public origin of the Instance, `https://` in production: sessions, mailed links and
-tracking and unsubscribe links are built on it, an `https://` origin makes the session cookie
+ - `SPHERICON_APP_URL` (default: `http://localhost:3000`) - The public origin of the Instance, `https://` in production: sessions and mailed links are built
+on it, and every other public origin defaults to it. An `https://` origin makes the session cookie
 Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
 invalidates every registered Passkey. An Instance served on an IP address cannot use Passkeys.
 A value with a path, a query or no http(s) scheme stops the start.
@@ -175,6 +175,19 @@ Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the start.
  - `SPHERICON_FORM_URL` - The public Form origin for the browser SDK at `/t.js`, such as `https://forms.example.com`.
 Route this host to the same Instance. Empty uses `SPHERICON_APP_URL`; a value that is not an
 origin stops the start.
+ - `SPHERICON_LINK_URL` - The public origin of the links the Instance puts in messages of a Workspace with no serving
+Tracking domain (opens, clicks, unsubscribe, confirm, short links) and of its uploaded pictures,
+such as `https://links.example.com`. Route this host to the same Instance: it serves the links,
+the pictures and a root page that says where to report abuse, and nothing else. Give it a domain
+other than the app's, since one sender's links can get a whole domain blocked or suspended. Its
+pages open on `SPHERICON_APP_URL`, which recipients must reach. A message keeps the origin it was
+sent with, so an origin once used goes on serving. Empty uses `SPHERICON_APP_URL`; a value that
+is not an origin stops the start.
+ - `SPHERICON_INGEST_URL` - The public origin of the addresses given to providers, stores and data platforms (`/hooks/` and
+`/sources/`), such as `https://ingest.example.com`. Route this host to the same Instance: it
+serves these paths and nothing else. An address already given to a service keeps working on
+`SPHERICON_APP_URL`. Empty uses `SPHERICON_APP_URL`; a value that is not an origin stops the
+start.
  - `SPHERICON_BLOB_URL` - Where the pictures Members upload to a Workspace's image library are stored, a
 `gocloud.dev/blob` URL of one of four kinds. A directory, such as a persistent volume:
 `file:///var/lib/sphericon/uploads?no_tmp_dir=true` (`no_tmp_dir` writes an upload's temporary
@@ -196,7 +209,7 @@ URL keeps working. A value that cannot be opened stops the start.
 as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
 root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
 Instance's `/media/<key>`). New uploads' addresses are built on it; empty builds them on the
-Workspace's Tracking domain while it serves, else on `SPHERICON_APP_URL`. An address is kept as
+Workspace's Tracking domain while it serves, else on `SPHERICON_LINK_URL`. An address is kept as
 it was built, so a change applies to new uploads only, and mail already sent keeps the old
 host: pick the domain once and never change it. The Instance's `/media/<key>` keeps serving
 every key. A value that is not an origin stops the start.
@@ -254,7 +267,8 @@ The Complaint rate has its own floor, SPHERICON_COMPLAINT_RATE_FLOOR.
 tells its Owners.
  - `SPHERICON_ABUSE_FREEZE_BOUNCE_PERCENT` (default: `10`) - The bounce rate, in percent, at which the abuse detector suspends the whole Workspace.
  - `SPHERICON_SUPPORT_EMAIL` - The support address shown to a Workspace's Owners with a suspension (banner and notice email),
-where they appeal. Empty shows none.
+where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
+reports abuse. Empty shows none.
  - `SPHERICON_DB_AUTO_MIGRATE` - Applies the embedded migrations at start, convenient for a single replica.
  - `SPHERICON_DB_MIGRATE_TIMEOUT` (default: `10m`) - With `SPHERICON_DB_AUTO_MIGRATE` on, the longest a start waits for the migration lock and
 the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has no limit.

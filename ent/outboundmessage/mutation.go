@@ -68,7 +68,7 @@ type Mutation struct {
 	addaccepted_connection_id    *int64
 	accepted_connection_managed  *bool
 	subject                      *string
-	app_origin                   *string
+	link_origin                  *string
 	clearedFields                map[string]struct{}
 	workspace                    *int64
 	clearedworkspace             bool
@@ -1622,36 +1622,36 @@ func (m *Mutation) ResetSubject() {
 	delete(m.clearedFields, FieldSubject)
 }
 
-// SetAppOrigin sets the "app_origin" field.
-func (m *Mutation) SetAppOrigin(s string) {
-	m.app_origin = &s
+// SetLinkOrigin sets the "link_origin" field.
+func (m *Mutation) SetLinkOrigin(s string) {
+	m.link_origin = &s
 }
 
-// AppOrigin returns the value of the "app_origin" field in the mutation.
-func (m *Mutation) AppOrigin() (r string, exists bool) {
-	v := m.app_origin
+// LinkOrigin returns the value of the "link_origin" field in the mutation.
+func (m *Mutation) LinkOrigin() (r string, exists bool) {
+	v := m.link_origin
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearAppOrigin clears the value of the "app_origin" field.
-func (m *Mutation) ClearAppOrigin() {
-	m.app_origin = nil
-	m.clearedFields[FieldAppOrigin] = struct{}{}
+// ClearLinkOrigin clears the value of the "link_origin" field.
+func (m *Mutation) ClearLinkOrigin() {
+	m.link_origin = nil
+	m.clearedFields[FieldLinkOrigin] = struct{}{}
 }
 
-// AppOriginCleared returns if the "app_origin" field was cleared in this mutation.
-func (m *Mutation) AppOriginCleared() bool {
-	_, ok := m.clearedFields[FieldAppOrigin]
+// LinkOriginCleared returns if the "link_origin" field was cleared in this mutation.
+func (m *Mutation) LinkOriginCleared() bool {
+	_, ok := m.clearedFields[FieldLinkOrigin]
 	return ok
 }
 
-// ResetAppOrigin resets all changes to the "app_origin" field.
-func (m *Mutation) ResetAppOrigin() {
-	m.app_origin = nil
-	delete(m.clearedFields, FieldAppOrigin)
+// ResetLinkOrigin resets all changes to the "link_origin" field.
+func (m *Mutation) ResetLinkOrigin() {
+	m.link_origin = nil
+	delete(m.clearedFields, FieldLinkOrigin)
 }
 
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
@@ -2217,8 +2217,8 @@ func (m *Mutation) Fields() []string {
 	if m.subject != nil {
 		fields = append(fields, FieldSubject)
 	}
-	if m.app_origin != nil {
-		fields = append(fields, FieldAppOrigin)
+	if m.link_origin != nil {
+		fields = append(fields, FieldLinkOrigin)
 	}
 	return fields
 }
@@ -2328,8 +2328,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TemplateID()
 	case FieldSubject:
 		return m.Subject()
-	case FieldAppOrigin:
-		return m.AppOrigin()
+	case FieldLinkOrigin:
+		return m.LinkOrigin()
 	}
 	return nil, false
 }
@@ -2696,12 +2696,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSubject(v)
 		return nil
-	case FieldAppOrigin:
+	case FieldLinkOrigin:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetAppOrigin(v)
+		m.SetLinkOrigin(v)
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage field %s", name)
@@ -2883,8 +2883,8 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldSubject) {
 		fields = append(fields, FieldSubject)
 	}
-	if m.FieldCleared(FieldAppOrigin) {
-		fields = append(fields, FieldAppOrigin)
+	if m.FieldCleared(FieldLinkOrigin) {
+		fields = append(fields, FieldLinkOrigin)
 	}
 	return fields
 }
@@ -3011,8 +3011,8 @@ func (m *Mutation) ClearField(name string) error {
 	case FieldSubject:
 		m.ClearSubject()
 		return nil
-	case FieldAppOrigin:
-		m.ClearAppOrigin()
+	case FieldLinkOrigin:
+		m.ClearLinkOrigin()
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage nullable field %s", name)
@@ -3172,8 +3172,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldSubject:
 		m.ResetSubject()
 		return nil
-	case FieldAppOrigin:
-		m.ResetAppOrigin()
+	case FieldLinkOrigin:
+		m.ResetLinkOrigin()
 		return nil
 	}
 	return fmt.Errorf("unknown OutboundMessage field %s", name)

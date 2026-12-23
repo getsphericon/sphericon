@@ -229,7 +229,7 @@ func (env *TestEnv) PostSMSCallback(t *testing.T, hookURL string, callback SMSCa
 	}
 	body, err := json.Marshal(smsCallback{URL: callback.SignedFor, Secret: callback.Secret, Reply: reply})
 	require.NoError(t, err)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, strings.TrimPrefix(hookURL, env.AppURL), strings.NewReader(string(body)))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, hookURL, strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(req)
 }

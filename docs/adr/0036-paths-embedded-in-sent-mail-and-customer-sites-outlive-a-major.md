@@ -8,6 +8,9 @@ status: accepted
 > Tracking requests use `/collect` on the tracking endpoint. The path guarantees below apply to
 > both origins.
 
+> **Amended by [[0362-links-and-inbound-addresses-have-origins-of-their-own]]:** links and inbound
+> addresses may have origins of their own, and the rule on `SPHERICON_APP_URL` below holds for each of them.
+
 An Instance puts its own paths where it cannot update them: on customers' sites, in mail and messages
 already delivered, and in the settings of providers, stores, data platforms and agents. A Major may
 remove what earlier releases added (ADR 0033), but removing one of these paths breaks pages, inboxes

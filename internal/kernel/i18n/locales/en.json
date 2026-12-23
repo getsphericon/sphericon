@@ -640,5 +640,7 @@
   "errors.automation_version_not_found": "the automation has no such version",
   "errors.preference_fresh_link_required": "A fresh link is needed to make this change.",
   "errors.tracking_link_invalid": "invalid link",
-  "errors.tracking_link_expired": "this confirmation link has expired, request a new one"
+  "errors.tracking_link_expired": "this confirmation link has expired, request a new one",
+  "link_host.about": "This address carries the links and pictures of messages sent from a Sphericon installation.",
+  "link_host.report_abuse": "To report abuse, write to {{.Email}}."
 }
