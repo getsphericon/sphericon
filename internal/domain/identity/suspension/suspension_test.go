@@ -2,10 +2,12 @@ package suspension_test
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -142,4 +144,16 @@ func TestSuspendedPredicatesFollowTheSuspension(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.AcmeID}, bySystem)
 	assert.True(t, suspension.Is(env.DB.Workspace.GetX(ctx, fixtures.AcmeID)))
 	assert.Empty(t, notSuspended)
+}
+
+func TestASuspendedWorkspaceAdmitsNobody(t *testing.T) {
+	admitsNobody := suspension.AdmitsNobody(&ent.Workspace{SuspendedAt: new(time.Now())})
+
+	assert.True(t, admitsNobody)
+}
+
+func TestAWorkspaceInItsDeletionWindowAdmitsNobody(t *testing.T) {
+	admitsNobody := suspension.AdmitsNobody(&ent.Workspace{DiscardedAt: new(time.Now())})
+
+	assert.True(t, admitsNobody)
 }

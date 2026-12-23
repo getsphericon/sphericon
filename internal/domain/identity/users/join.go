@@ -71,8 +71,7 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 
 	facts := signinjoin.JoinFacts{
 		SwitchOn:      ws.DomainJoinEnabled,
-		Suspended:     suspension.Is(ws),
-		InDeletion:    ws.DiscardedAt != nil,
+		AdmitsNobody:  suspension.AdmitsNobody(ws),
 		HasMembership: existing != nil,
 		Deactivated:   access.IsDeactivated(existing),
 	}

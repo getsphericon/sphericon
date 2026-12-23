@@ -109,7 +109,11 @@ func (m *Module) Check(ctx context.Context, answers []consentanswers.Answer, sou
 func (m *Module) Current(ctx context.Context, userID int64) ([]Record, error) {
 	rows, err := m.ent.ConsentRecord.Query().
 		Where(consentrecord.UserID(userID)).
-		WithVersion(func(q *ent.LegalDocumentVersionQuery) { q.WithItem() }).
+		WithVersion(func(q *ent.LegalDocumentVersionQuery) {
+			// Not the versions' full text; the item is loaded by item_id.
+			q.Select(legaldocumentversion.FieldItemID, legaldocumentversion.FieldLabel)
+			q.WithItem()
+		}).
 		Order(latestFirst).
 		All(ctx)
 	if err != nil {

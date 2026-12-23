@@ -167,7 +167,7 @@ func (a *Joining) joinDomainAdmits(ctx context.Context, c *ent.Client, email ema
 		return false, err
 	}
 	// A new User has no Membership yet.
-	joins := signinjoin.DecideJoin(signinjoin.JoinFacts{SwitchOn: ws.DomainJoinEnabled, Suspended: suspension.Is(ws), InDeletion: ws.DiscardedAt != nil})
+	joins := signinjoin.DecideJoin(signinjoin.JoinFacts{SwitchOn: ws.DomainJoinEnabled, AdmitsNobody: suspension.AdmitsNobody(ws)})
 	return joins.Outcome == signinjoin.JoinAsMember, nil
 }
 

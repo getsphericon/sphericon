@@ -105,13 +105,7 @@ func Refusal(p Permission) error {
 // it (GrantPermissions, declared on each grantable scope in the contract): what the consent screen
 // shows beside a scope.
 func GrantRequires(scopes []string) map[string]Permission {
-	needed := map[string]Permission{}
-	for _, scope := range scopes {
-		if p, ok := GrantPermissions[scope]; ok {
-			needed[scope] = p
-		}
-	}
-	return needed
+	return lo.PickByKeys(GrantPermissions, scopes)
 }
 
 // MayGrant is nil when role holds the Permission granting each of scopes needs, and otherwise the

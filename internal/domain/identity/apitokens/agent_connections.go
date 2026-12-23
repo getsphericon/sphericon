@@ -31,13 +31,7 @@ func (m *Module) AgentConnections(ctx context.Context, s *ent.Scoped, caller *en
 // the Policy of Agent connections: the caller's own, or anyone's when the Role holds members:manage. An
 // Agent connection the caller may not see is ErrAgentConnectionNotFound, as an unknown one is.
 func (m *Module) RevokeAgentConnection(ctx context.Context, s *ent.Scoped, caller *ent.Membership, id int64) error {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.APIToken().Update().
-			Where(apitoken.ID(id), isAgentConnection(), visibleTo(caller), apitoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
-		return n > 0, err
-	})
+	err := m.revoke(ctx, s, apitoken.ID(id), isAgentConnection(), visibleTo(caller))
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrAgentConnectionNotFound
 	}

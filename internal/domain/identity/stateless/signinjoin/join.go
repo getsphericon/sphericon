@@ -9,10 +9,8 @@ package signinjoin
 type JoinFacts struct {
 	// SwitchOn: that Workspace's domain join is switched on.
 	SwitchOn bool
-	// Suspended: that Workspace is suspended.
-	Suspended bool
-	// InDeletion: that Workspace is in its deletion window.
-	InDeletion bool
+	// AdmitsNobody: that Workspace is suspended or in its deletion window.
+	AdmitsNobody bool
 	// HasMembership: the User already has a Membership in that Workspace, of any Role.
 	HasMembership bool
 	// Deactivated: that Membership is deactivated (ADR 0318); only a Reactivation brings it back.
@@ -54,7 +52,7 @@ func DecideJoin(f JoinFacts) JoinDecision {
 	switch {
 	case !f.SwitchOn:
 		return JoinDecision{Reason: JoinReasonSwitchOff}
-	case f.Suspended || f.InDeletion:
+	case f.AdmitsNobody:
 		return JoinDecision{Reason: JoinReasonWorkspaceFrozen}
 	case f.HasMembership && f.Deactivated:
 		return JoinDecision{Reason: JoinReasonDeactivated}

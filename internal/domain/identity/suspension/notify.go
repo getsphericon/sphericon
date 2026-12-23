@@ -11,6 +11,9 @@ import (
 // Every test of it, in Go or in a query, goes through Is, Suspended and NotSuspended.
 func Is(ws *ent.Workspace) bool { return ws.SuspendedAt != nil }
 
+// AdmitsNobody reports whether ws takes no new member: it is suspended or in its deletion window.
+func AdmitsNobody(ws *ent.Workspace) bool { return Is(ws) || ws.DiscardedAt != nil }
+
 // Suspended selects suspended Workspaces.
 func Suspended() predicate.Workspace { return workspace.SuspendedAtNotNil() }
 

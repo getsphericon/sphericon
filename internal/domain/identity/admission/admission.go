@@ -66,18 +66,20 @@ type Admitted struct {
 // exist or of which the User is no member, then secondfactors.ErrSecondFactorRequired unless the
 // request lets it through.
 func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
-	var admitted Admitted
-	if r.WorkspaceID != 0 {
-		member, err := m.memberships.Scope(ctx, r.User, r.WorkspaceID)
-		if err != nil {
-			return Admitted{}, err
-		}
-		admitted = Admitted{Scoped: member.Scope, Caller: memberships.Caller{Actor: r.Actor, Membership: member.Membership, StrongSession: r.StrongSession}}
+	if r.WorkspaceID == 0 {
+		return Admitted{}, nil
 	}
-	if err := m.admit(ctx, r, admitted.Caller.Membership); err != nil {
+	member, err := m.memberships.Scope(ctx, r.User, r.WorkspaceID)
+	if err != nil {
 		return Admitted{}, err
 	}
-	return admitted, nil
+	if !r.WhileWithheld && !r.StrongSession {
+		if err := m.factors.CheckRequirement(ctx, member.Membership, r.At); err != nil {
+			return Admitted{}, err
+		}
+	}
+	caller := memberships.Caller{Actor: r.Actor, Membership: member.Membership, StrongSession: r.StrongSession}
+	return Admitted{Scoped: member.Scope, Caller: caller}, nil
 }
 
 // AdmitMembership admits a request made at the time at on a token of a User's own (an Agent connection,
@@ -86,13 +88,4 @@ func (m *Module) Admit(ctx context.Context, r Request) (Admitted, error) {
 // email also accepts a registered Passkey.
 func (m *Module) AdmitMembership(ctx context.Context, ms *ent.Membership, at time.Time) error {
 	return m.factors.CheckTokenRequirement(ctx, ms, at)
-}
-
-// admit applies, in the Workspace of ms (nil for an operation of no Workspace), its Two-factor
-// requirement, unless r lets it through.
-func (m *Module) admit(ctx context.Context, r Request, ms *ent.Membership) error {
-	if ms == nil || r.WhileWithheld || r.StrongSession {
-		return nil
-	}
-	return m.factors.CheckRequirement(ctx, ms, r.At)
 }

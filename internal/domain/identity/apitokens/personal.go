@@ -58,7 +58,7 @@ func (m *Module) MintPersonal(ctx context.Context, s *ent.Scoped, caller *ent.Me
 	if in.LifetimeDays != nil {
 		expiresAt = new(m.now().AddDate(0, 0, *in.LifetimeDays))
 	}
-	minted, err := mint(ctx, s, name, scopes, expiresAt, &caller.ID)
+	minted, err := mint(ctx, s, newToken{name: name, scopes: scopes, expiresAt: expiresAt, owner: &caller.ID})
 	if err != nil {
 		return Minted{}, err
 	}
@@ -86,13 +86,7 @@ func (m *Module) PersonalTokens(ctx context.Context, s *ent.Scoped, caller *ent.
 // RevokeOfUser retires now every active Personal token and Agent connection the User holds in the Workspace s:
 // the credentials set up before the User's address was first proven (ADR 0170).
 func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) error {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.APIToken().Update().
-			Where(apitoken.HasMembershipWith(membership.UserID(userID)), apitoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
-		return n > 0, err
-	})
+	err := m.revoke(ctx, s, apitoken.HasMembershipWith(membership.UserID(userID)))
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		// None left to revoke.
 		return nil
@@ -104,13 +98,7 @@ func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) 
 // caller's own, or anyone's when the Role holds members:manage. One the caller may not see is
 // ErrPersonalTokenNotFound, as an unknown one is.
 func (m *Module) RevokePersonal(ctx context.Context, s *ent.Scoped, caller *ent.Membership, id int64) error {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		n, err := s.APIToken().Update().
-			Where(apitoken.ID(id), isPersonalToken(), visibleTo(caller), apitoken.RevokedAtIsNil()).
-			SetRevokedAt(m.now()).
-			Save(ctx)
-		return n > 0, err
-	})
+	err := m.revoke(ctx, s, apitoken.ID(id), isPersonalToken(), visibleTo(caller))
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrPersonalTokenNotFound
 	}

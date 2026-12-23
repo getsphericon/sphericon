@@ -115,18 +115,15 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, req Request, run func(c
 		}
 	}()
 	answer, keep := run(operation.With(ctx, row.id))
-	if !keep {
-		return Outcome{Answer: answer}, nil
-	}
-	if err := m.complete(settle, s, row, answer); err != nil {
-		// The request is done and answered, and its answer is lost. The row stays: it lapses, and the
-		// retry that takes it over keeps its id, so the operation finds what this attempt made
-		// instead of making it again (ADR 0245).
-		slog.WarnContext(ctx, "could not keep the answer of an idempotency key", "error", err)
+	if keep {
+		if err := m.complete(settle, s, row, answer); err != nil {
+			// The request is done and answered, and its answer is lost. The row stays: it lapses, and the
+			// retry that takes it over keeps its id, so the operation finds what this attempt made
+			// instead of making it again (ADR 0245).
+			slog.WarnContext(ctx, "could not keep the answer of an idempotency key", "error", err)
+		}
 		kept = true
-		return Outcome{Answer: answer}, nil
 	}
-	kept = true
 	return Outcome{Answer: answer}, nil
 }
 
