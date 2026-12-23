@@ -17,12 +17,16 @@ func (m *Module) UpdateConnection(ctx context.Context, s *ent.Scoped, id int64, 
 	if err != nil {
 		return connections.Account{}, err
 	}
+	rewrites, err := m.translateSenders(ctx, s, id, prepared.OutdatedSenders())
+	if err != nil {
+		return connections.Account{}, err
+	}
 	err = m.bus.WithinScopedEnqueueTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher, q events.Enqueuer) error {
 		row, err := m.connections.ApplyUpdate(ctx, ts, prepared)
 		if err != nil || !prepared.ReplacesAuthorization() {
 			return err
 		}
-		if err := m.connections.RewriteSenders(ctx, ts, prepared, SenderSettingsWriter()); err != nil {
+		if err := saveRewrites(ctx, ts, rewrites); err != nil {
 			return err
 		}
 		return m.discoverAccountQuota(ctx, q, row)

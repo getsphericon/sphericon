@@ -107,7 +107,7 @@ func (m *Module) StartOAuth(ctx context.Context, s *ent.Scoped, input OAuthStart
 	}
 	redirect, err := url.Parse(response.GetAuthorizationUrl())
 	if err != nil || redirect.Scheme != "https" || redirect.Hostname() == "" || redirect.User != nil {
-		return "", errVerificationUnavailable
+		return "", ErrVerificationUnavailable
 	}
 	sealed, err := secrets.SealJSON(m.cipher, attempt)
 	if err != nil {
@@ -310,7 +310,7 @@ func (m *Module) sealOAuthTokens(response *v1.OAuthResponse, settings map[string
 	if tokens.GetAccessToken() == "" || tokens.GetRefreshToken() == "" ||
 		tokens.GetExpiresInSeconds() <= 0 || tokens.GetExpiresInSeconds() > maxSeconds ||
 		tokens.GetRefreshExpiresInSeconds() <= 0 || tokens.GetRefreshExpiresInSeconds() > maxSeconds {
-		return "", errVerificationUnavailable
+		return "", ErrVerificationUnavailable
 	}
 	now := m.now()
 	return secrets.SealJSON(m.cipher, oauthAuthorization{
@@ -328,7 +328,7 @@ func oauthIssue(issue v1.CheckIssue) error {
 	case v1.CheckIssue_CHECK_ISSUE_INVALID_CREDENTIALS, v1.CheckIssue_CHECK_ISSUE_PERMISSION_DENIED:
 		return errReplacementRejected
 	default:
-		return providerexecutor.Throttle(issue, errVerificationUnavailable)
+		return providerexecutor.Throttle(issue, ErrVerificationUnavailable)
 	}
 }
 

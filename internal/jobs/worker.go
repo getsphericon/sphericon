@@ -425,7 +425,7 @@ func corePeriodic(deps Deps) []periodic {
 		// next leader queues at start sees them, or with the manifest of a remote executor, which an
 		// hour is soon enough for: nothing waits for the rewrite, since an adapter reads older
 		// settings, and a send holds an account it cannot open without it.
-		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Connections)),
+		scheduled[SweepConnectionSettingsArgs](every(time.Hour), NewSweepConnectionSettingsWorker(unscoped, deps.Integrations)),
 		scheduled[SweepStreamReconciliationsArgs](every(reconciliationSweep), NewSweepStreamReconciliationsWorker(unscoped, deps.Connections, deps.Clock)),
 		scheduled(every(time.Minute), NewPeriodicWorker[SweepStreamImportsArgs](deps)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record

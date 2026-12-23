@@ -91,7 +91,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		origin = "connection:" + strconv.FormatInt(id, 10)
 	}
 	if origin == "" {
-		return AccountBinding{}, errVerificationUnavailable
+		return AccountBinding{}, ErrVerificationUnavailable
 	}
 	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
 }
@@ -118,7 +118,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, setup providercatalo
 			return authorizationCheck{}, errAuthorizationRejected
 		}
 		if report.Access != CheckAvailable || id == "" || len(id) > 256 || !utf8.ValidString(id) || strings.TrimSpace(id) != id {
-			return authorizationCheck{}, errVerificationUnavailable
+			return authorizationCheck{}, ErrVerificationUnavailable
 		}
 		if err := m.validateSelections(ctx, account, ValidateSelectionsInput{Schema: setup.Account, Values: values}, fieldname.Authorization); err != nil {
 			return authorizationCheck{}, err
@@ -198,7 +198,7 @@ func requireResourceAccess(report *v1.CheckConnectionResponse, resources []*v1.R
 
 func refuseResourceAccess(state CheckState, issue CheckIssue, field string) error {
 	if state == CheckUnknown && (issue == "" || issue == IssueTemporarilyUnavailable) {
-		return errVerificationUnavailable
+		return ErrVerificationUnavailable
 	}
 	key := issueKey(issue)
 	if issue == IssueUnsupported {

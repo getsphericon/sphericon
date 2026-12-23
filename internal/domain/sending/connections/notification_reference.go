@@ -30,7 +30,7 @@ func (m *Module) ResolveNotification(ctx context.Context, s *ent.Scoped, id int6
 	}
 	resolver, ok := m.executor.(providerexec.NotificationResolver)
 	if !ok || binding.accountFree || !binding.definition.GetReceiveEvents().GetNotificationReferences() {
-		return nil, errVerificationUnavailable
+		return nil, ErrVerificationUnavailable
 	}
 	return resolver.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,

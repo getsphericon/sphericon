@@ -233,7 +233,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			}
 			// A subscription started while the grant is revoked would outlive what can end it.
 			if m.grantInFlight(row) || row.AuthorizationEncrypted != account.sealed {
-				return errVerificationUnavailable
+				return ErrVerificationUnavailable
 			}
 			if err := m.topicReceptionReady(ctx, row); err != nil {
 				return err

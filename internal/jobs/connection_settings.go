@@ -8,7 +8,6 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -42,12 +41,12 @@ const settingsSweepTimeout = 30 * time.Minute
 type SweepConnectionSettingsWorker struct {
 	river.WorkerDefaults[SweepConnectionSettingsArgs]
 
-	unscoped    *ent.Unscoped
-	connections *connections.Module
+	unscoped     *ent.Unscoped
+	integrations *integrations.Module
 }
 
-func NewSweepConnectionSettingsWorker(unscoped *ent.Unscoped, accounts *connections.Module) *SweepConnectionSettingsWorker {
-	return &SweepConnectionSettingsWorker{unscoped: unscoped, connections: accounts}
+func NewSweepConnectionSettingsWorker(unscoped *ent.Unscoped, senders *integrations.Module) *SweepConnectionSettingsWorker {
+	return &SweepConnectionSettingsWorker{unscoped: unscoped, integrations: senders}
 }
 
 func (*SweepConnectionSettingsWorker) Timeout(*river.Job[SweepConnectionSettingsArgs]) time.Duration {
@@ -55,5 +54,5 @@ func (*SweepConnectionSettingsWorker) Timeout(*river.Job[SweepConnectionSettings
 }
 
 func (w *SweepConnectionSettingsWorker) Work(ctx context.Context, _ *river.Job[SweepConnectionSettingsArgs]) error {
-	return w.connections.ReviewSettings(ctx, w.unscoped, integrations.SenderSettingsWriter())
+	return w.integrations.ReviewSettings(ctx, w.unscoped)
 }

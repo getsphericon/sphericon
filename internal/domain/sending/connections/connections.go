@@ -9,7 +9,6 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -44,8 +43,9 @@ var (
 	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
 	// errAuthorizationRejected is the refusal of credentials the Provider's check rejected when they
 	// were to be saved (ADR 0299).
-	errAuthorizationRejected   = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
-	errVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
+	errAuthorizationRejected = validation.RefuseField(fieldname.Authorization, "connections: authorization rejected by the provider", i18n.ErrorsConnectionAuthorizationRejected)
+	// ErrVerificationUnavailable is an executor or a Provider that did not answer.
+	ErrVerificationUnavailable = validation.Unavailable("connections: authorization verification unavailable", i18n.ErrorsConnectionVerificationUnavailable)
 	errManagedAction           = validation.Denied("connections: managed action restricted", i18n.ErrorsConnectionManagedAction)
 	errInUse                   = validation.Conflict("connections: connection in use", i18n.ErrorsConnectionInUse)
 )
@@ -280,20 +280,20 @@ type PreparedUpdate struct {
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
 	// version is the settings version of sealed.
-	version int32
-	senders []senderRewrite
+	version  int32
+	outdated *OutdatedSenders
 }
 
-// RewriteSenders stores, through save on the transaction s, the senders' settings that a new
-// authorization brought to the version it was made in.
-func (m *Module) RewriteSenders(ctx context.Context, s *ent.Scoped, p *PreparedUpdate, save SaveSenderSettings) error {
-	for _, sender := range p.senders {
-		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
-			return err
-		}
-	}
-	return nil
+// OutdatedSenders is what brings the senders of an account to the version its new authorization is made
+// in, so that none has to be set up again.
+type OutdatedSenders struct {
+	// From is the version the account leaves.
+	From   uint32
+	Target SettingsTarget
 }
+
+// OutdatedSenders is nil when the edit leaves the account in the version it has.
+func (p *PreparedUpdate) OutdatedSenders() *OutdatedSenders { return p.outdated }
 
 // ReplacesAuthorization reports whether the edit stores a new authorization.
 func (p *PreparedUpdate) ReplacesAuthorization() bool { return p.sealed != "" }
@@ -342,7 +342,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if current.ProviderAccountID == "" {
 		// Without an identity to compare, only an account the app can no longer use is replaced.
 		if len(setup.Account.Identity) == 0 && !unusable {
-			return nil, errVerificationUnavailable
+			return nil, ErrVerificationUnavailable
 		}
 		if !setup.Account.SameIdentity(previous, authorization) {
 			return nil, errDifferentAccount
@@ -367,9 +367,11 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 
 	prepared := &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
-		if prepared.senders, err = m.translateSenders(ctx, s, setup, id, from); err != nil {
+		target, err := m.setupTarget(ctx, setup)
+		if err != nil {
 			return nil, err
 		}
+		prepared.outdated = &OutdatedSenders{From: from, Target: target}
 	}
 	return prepared, nil
 }
@@ -401,55 +403,32 @@ func (m *Module) mergedAuthorization(ctx context.Context, setup providercatalog.
 	return merged, previous, nil
 }
 
-// translateAccount is the settings of an account of version from in the version the setup writes.
-func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Setup, from uint32, settings map[string]string) (map[string]string, error) {
+// setupTarget is the version the setup writes, to translate settings to.
+func (m *Module) setupTarget(ctx context.Context, setup providercatalog.Setup) (SettingsTarget, error) {
 	manifest, err := m.manifestOf(ctx, setup.ProviderID)
 	if err != nil {
-		return nil, err
+		return SettingsTarget{}, err
 	}
 	if manifest == nil {
-		return nil, errVerificationUnavailable
+		return SettingsTarget{}, ErrVerificationUnavailable
 	}
-	check := m.candidate(manifest, setup)
-	translated, fault, issue := check.translate(ctx, from, integrationv1.Capability_CAPABILITY_UNSPECIFIED, settings)
-	switch {
-	case issue != "":
-		return nil, errVerificationUnavailable
-	case fault != "":
-		return nil, errSettingsUnusable
-	}
-	return translated, nil
+	return SettingsTarget{Manifest: manifest, setup: setup}, nil
 }
 
-// translateSenders brings the senders of the account id from the version from to the one a new
-// authorization is made in, so that none has to be set up again. One the adapter cannot translate
-// stays as it is, labelled with its own version: nothing is sent through it until its Member saves it
-// again.
-func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, id int64, from uint32) ([]senderRewrite, error) {
-	rows, err := senders(s, id).Order(ent.Asc(integration.FieldID)).Select(senderFields...).All(ctx)
+// translateAccount is the settings of an account of version from in the version the setup writes.
+func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Setup, from uint32, settings map[string]string) (map[string]string, error) {
+	target, err := m.setupTarget(ctx, setup)
 	if err != nil {
 		return nil, err
 	}
-	manifest, err := m.manifestOf(ctx, setup.ProviderID)
+	translated, err := m.TranslateSettings(ctx, TranslateSettingsInput{Target: target, From: from, Values: settings})
 	if err != nil {
 		return nil, err
 	}
-	if manifest == nil {
-		return nil, errVerificationUnavailable
+	if translated.Fault != "" {
+		return nil, errSettingsUnusable
 	}
-	check := m.candidate(manifest, setup)
-	check.adopt = true
-	var rewrites []senderRewrite
-	for _, row := range rows {
-		sealed, _, _, issue := check.use(ctx, from, row)
-		if issue != "" {
-			return nil, errVerificationUnavailable
-		}
-		if sealed != "" {
-			rewrites = append(rewrites, senderRewrite{row: row, sealed: sealed})
-		}
-	}
-	return rewrites, nil
+	return translated.Values, nil
 }
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one

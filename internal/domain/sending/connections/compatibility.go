@@ -1,13 +1,9 @@
 package connections
 
 import (
-	"cmp"
 	"context"
 	"errors"
-	"maps"
 	"math"
-	"slices"
-	"time"
 
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -16,17 +12,12 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
-
-type SaveSenderSettings func(ctx context.Context, scope *ent.Scoped, row *ent.Integration, sealed string) error
 
 // CheckManifest judges a candidate manifest itself, the only thing its activation looks at beside the
 // operator's policy and the executor's reach: no stored settings are read, which the background job
@@ -43,250 +34,188 @@ func CheckManifest(candidate *v1.ProviderManifest) providerexecutor.Status {
 	return ""
 }
 
-var senderFields = []string{
-	integration.FieldID, integration.FieldConnectionID, integration.FieldChannel,
-	integration.FieldInboundAdapter, integration.FieldRevision, integration.FieldConfigEncrypted,
+// AccountJudgment is what a manifest makes of the account of one Connection: the fault that stops it,
+// else the rewrite that brings it to the version the manifest writes. Its senders are judged by their
+// owner (integrations.Module), whose fault stops the Connection too (StoppedBy).
+type AccountJudgment struct {
+	fault providers.SettingsFault
+	// sealed is the rewritten account in version, blank when it stays as it is.
+	sealed  string
+	version uint32
+	asSaved bool
 }
 
-// judgment is what a manifest makes of one Connection: the fault that stops it, else the rewrites
-// that bring its account (blank when it stays) and senders to the version the manifest writes.
-type judgment struct {
-	fault   providers.SettingsFault
-	account string
-	senders []senderRewrite
+// StoppedBy is the judgment of an account that the fault stops, its own or a sender's.
+func StoppedBy(fault providers.SettingsFault) AccountJudgment { return AccountJudgment{fault: fault} }
+
+// Refusal is the refusal of a write that needs the settings when they cannot be used, nil when they can.
+func (j AccountJudgment) Refusal() error {
+	if j.fault != "" {
+		return errSettingsUnusable
+	}
+	return nil
 }
 
-type senderRewrite struct {
-	row    *ent.Integration
-	sealed string
-}
+// AsSaved reports whether the account is of a newer version and used as it is, so that its senders are
+// not translated either.
+func (j AccountJudgment) AsSaved() bool { return j.asSaved }
 
-func stopped(fault providers.SettingsFault) (judgment, providerexecutor.Status) {
-	return judgment{fault: fault}, ""
-}
+// Rewrites reports whether recording the judgment moves the account to another version, which a sender
+// left behind would no longer match.
+func (j AccountJudgment) Rewrites() bool { return j.sealed != "" }
 
 // stops and restores are what the judgment changes of the standing the Connection has.
-func (j judgment) stops(state *ent.ConnectionProviderState) bool {
+func (j AccountJudgment) stops(state *ent.ConnectionProviderState) bool {
 	return j.fault != "" && (state.SettingsFault == nil || *state.SettingsFault != j.fault)
 }
 
-func (j judgment) restores(state *ent.ConnectionProviderState) bool {
+func (j AccountJudgment) restores(state *ent.ConnectionProviderState) bool {
 	return j.fault == "" && state.SettingsStoppedAt != nil
 }
 
-// writes reports whether recording the judgment of the row changes anything of it.
-func (j judgment) writes(row *ent.Connection) (bool, error) {
+// Changes reports whether recording the judgment of the row changes anything of it.
+func (j AccountJudgment) Changes(row *ent.Connection) (bool, error) {
 	state, err := row.Edges.ProviderStateOrErr()
 	if err != nil {
 		return false, err
 	}
-	return j.stops(state) || j.restores(state) || j.account != "" || len(j.senders) != 0, nil
+	return j.stops(state) || j.restores(state) || j.Rewrites(), nil
 }
 
-// record stores the judgment of the row, made at the moment at, on the transaction of s, and says
-// whether it did. A Connection whose authorization changed since it was read, or one that gained a
-// sender a rewrite of the account would leave behind, is left alone: the judgment is of settings it
-// no longer has. A judgment that changes nothing takes no lock and writes nothing: a write of the
-// standing would move the state a send's refusal is conditioned on (RecordRefused).
-func (j judgment) record(ctx context.Context, s *ent.Scoped, row *ent.Connection, version uint32, at time.Time, save SaveSenderSettings) (bool, error) {
-	writes, err := j.writes(row)
-	if err != nil || !writes {
-		return false, err
-	}
-	_, err = s.Connection().Query().
+// LockJudged locks the judged row on the transaction s, and says whether it still has the
+// authorization it was judged with. A sender's insert waits for the lock: its foreign key takes the
+// row. A judgment that changes nothing is not to be recorded: a write of the standing would move the
+// state a send's refusal is conditioned on (RecordRefused).
+func (*Module) LockJudged(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+	_, err := s.Connection().Query().
 		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
 		ForUpdate().OnlyID(ctx)
 	if ent.IsNotFound(err) {
 		return false, nil
 	}
-	if err != nil {
-		return false, err
-	}
-	if j.fault != "" {
-		return true, stopSettings(ctx, s, row.ID, j.fault, at)
-	}
-	if j.account != "" {
-		// Read under the lock, which a sender's insert waits for: its foreign key takes the row.
-		kept, err := senders(s, row.ID).IDs(ctx)
-		if err != nil || slices.ContainsFunc(kept, func(id int64) bool {
-			return !slices.ContainsFunc(row.Edges.Integrations, func(judged *ent.Integration) bool { return judged.ID == id })
-		}) {
-			return false, err
-		}
-	}
-	if err := restoreSettings(ctx, s, row.ID); err != nil {
-		return false, err
-	}
-	for _, sender := range j.senders {
-		if err := save(ctx, s, sender.row, sender.sealed); err != nil {
-			return false, err
-		}
-	}
-	if j.account == "" {
-		return true, nil
-	}
-	return true, s.Connection().UpdateOneID(row.ID).
-		SetSettingsVersion(narrow.Int32(int64(version))).SetAuthorizationEncrypted(j.account).Exec(ctx)
+	return err == nil, err
 }
 
-type candidateSettings struct {
-	executor providerexec.Executor
-	cipher   *secrets.Cipher
-	manifest *v1.ProviderManifest
-	setup    providercatalog.Setup
-	kind     providercatalog.SetupStatus
+// RecordJudgment stores the judgment of the Connection id, which LockJudged holds on the transaction s.
+func (m *Module) RecordJudgment(ctx context.Context, s *ent.Scoped, id int64, j AccountJudgment) error {
+	if j.fault != "" {
+		return stopSettings(ctx, s, id, j.fault, m.now())
+	}
+	if err := restoreSettings(ctx, s, id); err != nil || !j.Rewrites() {
+		return err
+	}
+	return s.Connection().UpdateOneID(id).
+		SetSettingsVersion(narrow.Int32(int64(j.version))).SetAuthorizationEncrypted(j.sealed).Exec(ctx)
+}
+
+// SettingsTarget is the manifest stored settings are judged against and translated to.
+type SettingsTarget struct {
+	Manifest *v1.ProviderManifest
+
+	setup providercatalog.Setup
+	kind  providercatalog.SetupStatus
 	// trustNewer takes settings of a newer version the manifest reads as they are: the release that
 	// wrote them judged them, and only the edit of one translates it down.
 	trustNewer bool
-	// adopt takes sender values of a version no longer read as they are, where the written schema
-	// accepts them whole: what a new authorization does, which has nothing to translate them with.
-	adopt bool
 }
 
-// candidate judges stored settings against what manifest would read of them.
-func (m *Module) candidate(manifest *v1.ProviderManifest, setup providercatalog.Setup) candidateSettings {
-	return candidateSettings{executor: m.executor, cipher: m.cipher, manifest: manifest, setup: setup}
+// Version is the settings version the target writes.
+func (t SettingsTarget) Version() uint32 { return t.setup.Version }
+
+// JudgeAccountInput is a Connection read with its sealed account, and whether it has senders.
+type JudgeAccountInput struct {
+	Target     SettingsTarget
+	Row        *ent.Connection
+	HasSenders bool
 }
 
-// connection judges one Connection's account and senders. A stream or a topic the manifest no
-// longer offers is no fault of the Connection (NotOffered). The Status is not blank when the executor could not be asked,
-// which says nothing of the row.
-func (c candidateSettings) connection(ctx context.Context, row *ent.Connection) (judgment, providerexecutor.Status) {
-	if c.setup.AccountFree && row.AuthorizationEncrypted != "" {
-		return stopped(providers.SettingsInvalid)
+// JudgeAccount judges the account of one Connection. A stream or a topic the manifest no longer offers
+// is no fault of the Connection (NotOffered). ErrVerificationUnavailable is an executor that could not
+// be asked, which says nothing of the row.
+func (m *Module) JudgeAccount(ctx context.Context, in JudgeAccountInput) (AccountJudgment, error) {
+	target, row := in.Target, in.Row
+	if target.setup.AccountFree && row.AuthorizationEncrypted != "" {
+		return StoppedBy(providers.SettingsInvalid), nil
 	}
 	from := narrow.Uint32(int64(row.SettingsVersion))
-	if c.kind == providercatalog.SetupOAuth || c.setup.AccountFree {
+	if target.kind == providercatalog.SetupOAuth || target.setup.AccountFree {
 		// Neither setup uses account settings. OAuth execution separately requires an access token.
-		if !providerexec.ReadsSettings(c.manifest, from) {
-			return stopped(providers.SettingsUnsupportedVersion)
+		if !providerexec.ReadsSettings(target.Manifest, from) {
+			return StoppedBy(providers.SettingsUnsupportedVersion), nil
 		}
-		if len(row.Edges.Integrations) != 0 {
-			return stopped(providers.SettingsInvalid)
+		if in.HasSenders {
+			return StoppedBy(providers.SettingsInvalid), nil
 		}
 		if row.AuthorizationEncrypted != "" {
-			if _, err := c.cipher.Decrypt(row.AuthorizationEncrypted); err != nil {
-				return stopped(providers.SettingsUnreadable)
+			if _, err := m.cipher.Decrypt(row.AuthorizationEncrypted); err != nil {
+				return StoppedBy(providers.SettingsUnreadable), nil //nolint:nilerr // the fault is the answer
 			}
 		}
-		return judgment{}, ""
+		return AccountJudgment{}, nil
 	}
-	if c.kind != providercatalog.SetupAccountSchema {
-		return stopped(providers.SettingsInvalid)
+	if target.kind != providercatalog.SetupAccountSchema {
+		return StoppedBy(providers.SettingsInvalid), nil
 	}
-	values, err := secrets.OpenJSON[map[string]string](c.cipher, row.AuthorizationEncrypted)
+	values, err := secrets.OpenJSON[map[string]string](m.cipher, row.AuthorizationEncrypted)
 	if err != nil {
-		return stopped(providers.SettingsUnreadable)
+		return StoppedBy(providers.SettingsUnreadable), nil //nolint:nilerr // the fault is the answer
 	}
-	if c.trustNewer && from > c.setup.Version && providerexec.ReadsSettings(c.manifest, from) {
-		return c.sendersOpen(row), ""
+	if target.trustNewer && from > target.Version() && providerexec.ReadsSettings(target.Manifest, from) {
+		return AccountJudgment{asSaved: true}, nil
 	}
-	account, fault, issue := c.translate(ctx, from, v1.Capability_CAPABILITY_UNSPECIFIED, values)
-	if issue != "" || fault != "" {
-		return judgment{fault: fault}, issue
+	account, err := m.TranslateSettings(ctx, TranslateSettingsInput{Target: target, From: from, Values: values})
+	if err != nil {
+		return AccountJudgment{}, err
 	}
-	if c.setup.ValidateAccount(c.setup.Account.Known(account)) != nil || !c.setup.Account.SameIdentity(values, account) {
-		return stopped(providers.SettingsInvalid)
+	if account.Fault != "" {
+		return StoppedBy(account.Fault), nil
 	}
-	var found judgment
-	for _, use := range row.Edges.Integrations {
-		sealed, apart, fault, issue := c.use(ctx, from, use)
-		// A sender of another version than its account is not sent through, whatever its account
-		// does, so one that cannot be translated stops nothing else.
-		if apart && fault != "" && issue == "" {
-			continue
-		}
-		if issue != "" || fault != "" {
-			return judgment{fault: fault}, issue
-		}
-		if sealed != "" {
-			found.senders = append(found.senders, senderRewrite{row: use, sealed: sealed})
-		}
+	if target.setup.ValidateAccount(target.setup.Account.Known(account.Values)) != nil || !target.setup.Account.SameIdentity(values, account.Values) {
+		return StoppedBy(providers.SettingsInvalid), nil //nolint:nilerr // the fault is the answer
 	}
-	if from != c.setup.Version {
-		if found.account, err = secrets.SealJSON(c.cipher, account); err != nil {
-			return judgment{}, providerexecutor.Unavailable
-		}
+	if from == target.Version() {
+		return AccountJudgment{}, nil
 	}
-	return found, ""
+	sealed, err := secrets.SealJSON(m.cipher, account.Values)
+	return AccountJudgment{sealed: sealed, version: target.Version()}, err
 }
 
-// sendersOpen is the judgment of an account that is not translated: its senders must still open.
-func (c candidateSettings) sendersOpen(row *ent.Connection) judgment {
-	for _, use := range row.Edges.Integrations {
-		if _, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, use.ConfigEncrypted); err != nil {
-			return judgment{fault: providers.SettingsUnreadable}
-		}
-	}
-	return judgment{}
+// TranslateSettingsInput is settings of version From: a sender's, of its Capability, or an account's,
+// of none.
+type TranslateSettingsInput struct {
+	Target     SettingsTarget
+	From       uint32
+	Capability v1.Capability
+	Values     map[string]string
 }
 
-// use judges the settings of one sender of an account at version from; sealed is their rewrite in
-// the version the manifest writes, blank when they stay as they are. apart marks values saved in
-// another version than the account's, which are judged and translated from their own.
-func (c candidateSettings) use(ctx context.Context, from uint32, row *ent.Integration) (sealed string, apart bool, fault providers.SettingsFault, issue providerexecutor.Status) {
-	schema, capability := providercatalog.ManifestSenderSchema(c.manifest, row.Channel)
-	if schema == nil || (row.InboundAdapter != nil && !slices.ContainsFunc(c.manifest.GetInboundAdapters(), func(adapter *v1.InboundAdapter) bool {
-		return adapter.GetName() == string(*row.InboundAdapter)
-	})) {
-		return "", false, providers.SettingsInvalid, ""
-	}
-	stored, err := secrets.OpenJSON[messaging.GenericSenderConfig](c.cipher, row.ConfigEncrypted)
-	if err != nil {
-		return "", false, providers.SettingsUnreadable, ""
-	}
-	version := cmp.Or(stored.SettingsVersion, from)
-	apart = version != from
-	selected, fault, issue := c.translate(ctx, version, capability, stored.Values)
-	if c.adopt && fault == providers.SettingsUnsupportedVersion && len(schema.Unknown(stored.Values)) == 0 {
-		// The checks below refuse values the schema does not accept.
-		selected, fault = stored.Values, ""
-	}
-	if fault != "" || issue != "" {
-		return "", apart, fault, issue
-	}
-	if schema.Validate(schema.Known(selected)) != nil || schema.Address(selected) != stored.Address ||
-		selected[schema.SenderName] != stored.FromName {
-		return "", apart, providers.SettingsInvalid, ""
-	}
-	switch row.Channel {
-	case channels.Email, channels.Telegram:
-	case channels.SMS:
-		options := schema.Properties[schema.AddressField(selected)].Options
-		exclusive := options != nil && options.Exclusive
-		if exclusive != stored.Claimed || (exclusive && !maps.Equal(stored.Values, selected)) {
-			return "", apart, providers.SettingsInvalid, ""
-		}
-	}
-	if version == c.setup.Version {
-		return "", apart, "", ""
-	}
-	stored.Values, stored.SettingsVersion = selected, c.setup.Version
-	sealed, err = secrets.SealJSON(c.cipher, stored)
-	if err != nil {
-		return "", apart, "", providerexecutor.Unavailable
-	}
-	return sealed, apart, "", ""
+// TranslatedSettings is settings in the version of their target, or the fault that keeps them from it.
+type TranslatedSettings struct {
+	Values map[string]string
+	Fault  providers.SettingsFault
 }
 
-func (c candidateSettings) translate(ctx context.Context, from uint32, capability v1.Capability, settings map[string]string) (map[string]string, providers.SettingsFault, providerexecutor.Status) {
-	if from == c.setup.Version {
-		return settings, "", ""
+// TranslateSettings brings settings to the version of their target. ErrVerificationUnavailable is an
+// executor that could not be asked.
+func (m *Module) TranslateSettings(ctx context.Context, in TranslateSettingsInput) (TranslatedSettings, error) {
+	manifest, to := in.Target.Manifest, in.Target.Version()
+	if in.From == to {
+		return TranslatedSettings{Values: in.Values}, nil
 	}
-	migrator, ok := c.executor.(providerexec.SettingsMigrator)
-	if !ok || !providerexec.ReadsSettings(c.manifest, from) {
-		return nil, providers.SettingsUnsupportedVersion, ""
+	migrator, ok := m.executor.(providerexec.SettingsMigrator)
+	if !ok || !providerexec.ReadsSettings(manifest, in.From) {
+		return TranslatedSettings{Fault: providers.SettingsUnsupportedVersion}, nil
 	}
 	result, err := migrator.MigrateSettings(ctx, &v1.MigrateSettingsRequest{
-		ProviderId: c.manifest.GetProviderId(), FromVersion: from, ToVersion: c.setup.Version, Capability: capability, Settings: settings,
+		ProviderId: manifest.GetProviderId(), FromVersion: in.From, ToVersion: to, Capability: in.Capability, Settings: in.Values,
 	})
 	switch {
 	case unreached(ctx, err) || providerexecutor.Busy(result.GetIssue()):
-		return nil, "", providerexecutor.Unavailable
+		return TranslatedSettings{}, ErrVerificationUnavailable
 	case err != nil || result == nil || result.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return nil, providers.SettingsInvalid, ""
+		return TranslatedSettings{Fault: providers.SettingsInvalid}, nil //nolint:nilerr // the fault is the answer
 	default:
-		return result.GetSettings(), "", ""
+		return TranslatedSettings{Values: result.GetSettings()}, nil
 	}
 }
 
