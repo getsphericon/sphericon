@@ -29,7 +29,7 @@ func (w *Workspace) ImportContactNamed(email, firstName string) {
 	w.t.Helper()
 	w.upsertContacts(externalapi.UpsertContactInput{
 		Email:     externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		FirstName: externalapi.NewOptNilContactName(firstName),
+		FirstName: externalapi.NewOptNilContactName(externalapi.ContactName(firstName)),
 	})
 }
 
