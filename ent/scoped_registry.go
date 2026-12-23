@@ -2015,6 +2015,7 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.ConnectionImportStream().Create()
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetStreamID(src.StreamID)
+				b.SetDisplayName(src.DisplayName)
 				b.SetSettings(src.Settings)
 				b.SetImportState(src.ImportState)
 				b.SetProgress(src.Progress)
@@ -2282,6 +2283,7 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.ConnectionTopicSubscription().Create()
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetTopicID(src.TopicID)
+				b.SetDisplayName(src.DisplayName)
 				if !reflect.ValueOf(src.Parameters).IsZero() {
 					b.SetParameters(src.Parameters)
 				}

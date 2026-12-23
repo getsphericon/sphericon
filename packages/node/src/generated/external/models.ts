@@ -582,8 +582,12 @@ export interface AttentionItem {
   contentRefusals?: AttentionContentRefusals;
   /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
   streamId?: string;
+  /** The name the adapter's manifest last gave that Import stream */
+  streamName?: string;
   /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
   topicId?: string;
+  /** The name the adapter's manifest last gave that topic */
+  topicName?: string;
   /** The reason a broadcast is held or an automation cannot send. */
   holdReason?: HoldReason;
   /** The Sending domain, the rate and the counts behind a `deliverabilityWarning` item, one item per Sending domain and rate. */

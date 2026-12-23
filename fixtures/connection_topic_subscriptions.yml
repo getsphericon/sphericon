@@ -2,6 +2,7 @@
   workspace_id: 1
   connection_id: 985007
   topic_id: orders
+  display_name: Orders
   desired_active: true
   active: true
   subscription_state: active
@@ -13,6 +14,7 @@
   workspace_id: 3
   connection_id: 985009
   topic_id: orders
+  display_name: Orders
   desired_active: true
   active: true
   subscription_state: active
@@ -25,6 +27,7 @@
   workspace_id: 985000
   connection_id: 985001
   topic_id: orders
+  display_name: Orders
   desired_active: true
   active: false
   subscription_state: failed
@@ -38,6 +41,7 @@
   workspace_id: 2
   connection_id: 985003
   topic_id: orders
+  display_name: Orders
   desired_active: true
   active: false
   subscription_state: failed

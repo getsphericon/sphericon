@@ -35,4 +35,4 @@ export async function issuedChallenge(signature: string) {
   return Response.json({ parameters, signature, expiresIn: 3600 })
 }
 
-export const formChallenge =  async () => issuedChallenge('test')
+export const formChallenge = async () => issuedChallenge('test')

@@ -8834,6 +8834,23 @@ func (m *ConnectionImportStreamMutation) OldStreamID(ctx context.Context) (v str
 	return oldValue.StreamID, nil
 }
 
+// OldDisplayName returns the old "display_name" field's value of the ConnectionImportStream entity.
+// If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionImportStreamMutation) OldDisplayName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDisplayName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayName: %w", err)
+	}
+	return oldValue.DisplayName, nil
+}
+
 // OldSettings returns the old "settings" field's value of the ConnectionImportStream entity.
 // If the ConnectionImportStream object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8985,6 +9002,8 @@ func (m *ConnectionImportStreamMutation) OldField(ctx context.Context, name stri
 		return m.OldConnectionID(ctx)
 	case connectionimportstream.FieldStreamID:
 		return m.OldStreamID(ctx)
+	case connectionimportstream.FieldDisplayName:
+		return m.OldDisplayName(ctx)
 	case connectionimportstream.FieldSettings:
 		return m.OldSettings(ctx)
 	case connectionimportstream.FieldImportState:
@@ -10207,6 +10226,23 @@ func (m *ConnectionTopicSubscriptionMutation) OldTopicID(ctx context.Context) (v
 	return oldValue.TopicID, nil
 }
 
+// OldDisplayName returns the old "display_name" field's value of the ConnectionTopicSubscription entity.
+// If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionTopicSubscriptionMutation) OldDisplayName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDisplayName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayName: %w", err)
+	}
+	return oldValue.DisplayName, nil
+}
+
 // OldParameters returns the old "parameters" field's value of the ConnectionTopicSubscription entity.
 // If the ConnectionTopicSubscription object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -10375,6 +10411,8 @@ func (m *ConnectionTopicSubscriptionMutation) OldField(ctx context.Context, name
 		return m.OldConnectionID(ctx)
 	case connectiontopicsubscription.FieldTopicID:
 		return m.OldTopicID(ctx)
+	case connectiontopicsubscription.FieldDisplayName:
+		return m.OldDisplayName(ctx)
 	case connectiontopicsubscription.FieldParameters:
 		return m.OldParameters(ctx)
 	case connectiontopicsubscription.FieldDesiredActive:

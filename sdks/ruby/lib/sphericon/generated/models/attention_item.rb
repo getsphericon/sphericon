@@ -140,6 +140,15 @@ module Sphericon
           @backing_store.set("streamId", value)
         end
 
+        # The name the adapter's manifest last gave that Import stream
+        def stream_name
+          @backing_store.get("streamName")
+        end
+
+        def stream_name=(value)
+          @backing_store.set("streamName", value)
+        end
+
         # The topic a `connectionTopicNotOffered` item is about, by its stable identifier
         def topic_id
           @backing_store.get("topicId")
@@ -147,6 +156,15 @@ module Sphericon
 
         def topic_id=(value)
           @backing_store.set("topicId", value)
+        end
+
+        # The name the adapter's manifest last gave that topic
+        def topic_name
+          @backing_store.get("topicName")
+        end
+
+        def topic_name=(value)
+          @backing_store.set("topicName", value)
         end
 
         # Instantiates a new AttentionItem and sets the default values.
@@ -182,7 +200,9 @@ module Sphericon
             "since" => ->(n) { @backing_store.set("since", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "statusCode" => ->(n) { @backing_store.set("statusCode", n.get_object_value(->(pn) { Sphericon::Generated::Models::AttentionItemStatusCode.create_from_discriminator_value(pn) })) },
             "streamId" => ->(n) { @backing_store.set("streamId", n.get_string_value) },
-            "topicId" => ->(n) { @backing_store.set("topicId", n.get_string_value) }
+            "streamName" => ->(n) { @backing_store.set("streamName", n.get_string_value) },
+            "topicId" => ->(n) { @backing_store.set("topicId", n.get_string_value) },
+            "topicName" => ->(n) { @backing_store.set("topicName", n.get_string_value) }
           }
         end
 
@@ -205,7 +225,9 @@ module Sphericon
           writer.write_object_value("since", @backing_store.get("since"))
           writer.write_object_value("statusCode", @backing_store.get("statusCode"))
           writer.write_string_value("streamId", @backing_store.get("streamId"))
+          writer.write_string_value("streamName", @backing_store.get("streamName"))
           writer.write_string_value("topicId", @backing_store.get("topicId"))
+          writer.write_string_value("topicName", @backing_store.get("topicName"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

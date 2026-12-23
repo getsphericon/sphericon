@@ -26,6 +26,8 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldTopicID holds the string denoting the topic_id field in the database.
 	FieldTopicID = "topic_id"
+	// FieldDisplayName holds the string denoting the display_name field in the database.
+	FieldDisplayName = "display_name"
 	// FieldParameters holds the string denoting the parameters field in the database.
 	FieldParameters = "parameters"
 	// FieldDesiredActive holds the string denoting the desired_active field in the database.
@@ -74,6 +76,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldConnectionID,
 	FieldTopicID,
+	FieldDisplayName,
 	FieldParameters,
 	FieldDesiredActive,
 	FieldActive,
@@ -104,6 +107,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// TopicIDValidator is a validator for the "topic_id" field. It is called by the builders before save.
 	TopicIDValidator func(string) error
+	// DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	DisplayNameValidator func(string) error
 )
 
 // SubscriptionStateValidator is a validator for the "subscription_state" field enum values. It is called by the builders before save.
@@ -147,6 +152,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByTopicID orders the results by the topic_id field.
 func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTopicID, opts...).ToFunc()
+}
+
+// ByDisplayName orders the results by the display_name field.
+func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDisplayName, opts...).ToFunc()
 }
 
 // ByDesiredActive orders the results by the desired_active field.

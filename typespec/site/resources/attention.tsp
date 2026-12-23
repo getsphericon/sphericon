@@ -114,8 +114,14 @@ model SiteAttentionItem {
   /** The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier */
   streamId?: string;
 
+  /** The name the adapter's manifest last gave that Import stream */
+  streamName?: string;
+
   /** The topic a `connectionTopicNotOffered` item is about, by its stable identifier */
   topicId?: string;
+
+  /** The name the adapter's manifest last gave that topic */
+  topicName?: string;
 
   /** The rate behind a deliverability warning, with the counts: one item per Sending domain and rate */
   abuse: AbuseWarning | null;

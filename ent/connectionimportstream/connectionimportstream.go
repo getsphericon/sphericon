@@ -26,6 +26,8 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldStreamID holds the string denoting the stream_id field in the database.
 	FieldStreamID = "stream_id"
+	// FieldDisplayName holds the string denoting the display_name field in the database.
+	FieldDisplayName = "display_name"
 	// FieldSettings holds the string denoting the settings field in the database.
 	FieldSettings = "settings"
 	// FieldImportState holds the string denoting the import_state field in the database.
@@ -72,6 +74,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldConnectionID,
 	FieldStreamID,
+	FieldDisplayName,
 	FieldSettings,
 	FieldImportState,
 	FieldProgress,
@@ -101,6 +104,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// StreamIDValidator is a validator for the "stream_id" field. It is called by the builders before save.
 	StreamIDValidator func(string) error
+	// DisplayNameValidator is a validator for the "display_name" field. It is called by the builders before save.
+	DisplayNameValidator func(string) error
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision int64
 )
@@ -146,6 +151,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByStreamID orders the results by the stream_id field.
 func ByStreamID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStreamID, opts...).ToFunc()
+}
+
+// ByDisplayName orders the results by the display_name field.
+func ByDisplayName(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDisplayName, opts...).ToFunc()
 }
 
 // ByImportState orders the results by the import_state field.

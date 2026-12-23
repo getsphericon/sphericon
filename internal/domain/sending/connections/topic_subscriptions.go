@@ -112,11 +112,11 @@ func topicSubscriptionView(definition *v1.SubscriptionTopic, row *ent.Connection
 	return view
 }
 
-// droppedSubscriptionView shows a subscription of a topic the adapter no longer declares, which has
-// no name but its id and can only be removed.
+// droppedSubscriptionView shows a subscription of a topic the adapter no longer declares, by the
+// name it had. It can only be removed.
 func droppedSubscriptionView(topic string, row *ent.ConnectionTopicSubscription, canRemove bool) TopicSubscription {
 	return TopicSubscription{
-		ID: topic, DisplayName: topic, State: string(row.SubscriptionState), Active: row.Active,
+		ID: topic, DisplayName: row.DisplayName, State: string(row.SubscriptionState), Active: row.Active,
 		DesiredActive: row.DesiredActive, Issue: CheckIssue(row.Issue), CanRemove: canRemove,
 	}
 }
@@ -173,7 +173,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 			if err := m.removeDroppedTopic(ctx, s, id, topic); err != nil {
 				return TopicSubscription{}, err
 			}
-			return TopicSubscription{ID: topic, DisplayName: topic, State: "inactive"}, nil
+			return TopicSubscription{ID: topic, DisplayName: saved.DisplayName, State: "inactive"}, nil
 		}
 		return TopicSubscription{}, validation.RefuseField(fieldname.TopicID, "connections: unknown subscription topic", i18n.ErrorsProviderSetupUnsupported)
 	}
@@ -196,7 +196,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 			return TopicSubscription{}, err
 		}
 	}
-	state, err := m.prepareTopicSubscription(ctx, s, id, account, change, definition.GetParametersSchemaJson())
+	state, err := m.prepareTopicSubscription(ctx, s, id, account, change, definition)
 	if err != nil {
 		return TopicSubscription{}, err
 	}
@@ -220,7 +220,7 @@ func (m *Module) SetTopicSubscription(ctx context.Context, s *ent.Scoped, id int
 // operation of its own, with a lease until the Provider answers it. A change that asks for what
 // already holds gets none, and one asked while another is in flight is refused. account is what the
 // Provider was checked with before: a change of it since then asks for a new check.
-func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, change TopicSubscriptionChange, schema string) (*ent.ConnectionTopicSubscription, error) {
+func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding, change TopicSubscriptionChange, definition *v1.SubscriptionTopic) (*ent.ConnectionTopicSubscription, error) {
 	topic := change.TopicID
 	var state *ent.ConnectionTopicSubscription
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
@@ -250,7 +250,7 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 		}
 		parameters := change.Parameters
 		if state != nil {
-			parameters = providercatalog.KeptTopicParameters(schema, state.Parameters, parameters)
+			parameters = providercatalog.KeptTopicParameters(definition.GetParametersSchemaJson(), state.Parameters, parameters)
 		}
 		if (!change.Active && state == nil) || (change.Active && state != nil &&
 			state.SubscriptionState == topicstate.Active && maps.Equal(state.Parameters, parameters)) {
@@ -265,13 +265,13 @@ func (m *Module) prepareTopicSubscription(ctx context.Context, s *ent.Scoped, id
 			if sealErr != nil {
 				return sealErr
 			}
-			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).
+			state, err = ts.ConnectionTopicSubscription().Create().SetConnectionID(id).SetTopicID(topic).SetDisplayName(definition.GetDisplayName()).
 				SetParameters(change.Parameters).SetDesiredActive(true).SetActive(false).SetSubscriptionState(topicstate.Pending).
 				SetOperation(operation).SetLeaseEndsAt(leaseEnd).SetRegisteredAt(m.now().UTC().Truncate(time.Second)).SetCallbackEncrypted(sealed).Save(ctx)
 			return err
 		}
 		err = moveSubscription(ctx, ts, state, triggerAsk, func(update *ent.ConnectionTopicSubscriptionScopedUpdate) {
-			update.SetDesiredActive(change.Active).SetOperation(operation).SetLeaseEndsAt(leaseEnd).ClearIssue()
+			update.SetDisplayName(definition.GetDisplayName()).SetDesiredActive(change.Active).SetOperation(operation).SetLeaseEndsAt(leaseEnd).ClearIssue()
 			if change.Active {
 				update.SetParameters(parameters)
 			}
@@ -372,7 +372,7 @@ func updateTopicReconciliation(ctx context.Context, s *ent.Scoped, sent *ent.Con
 			if err := stopRun(ctx, s, ImportTarget{ConnectionID: id, StreamID: stream.GetId()}, syncrun.Reconciliation, now); err != nil {
 				return err
 			}
-			if err := writeReconciliation(ctx, s, id, stream.GetId(), &window, sent.RegisteredAt.Add(reconciliationDelay)); err != nil {
+			if err := openReconciliation(ctx, s, id, stream, window, sent.RegisteredAt.Add(reconciliationDelay)); err != nil {
 				return err
 			}
 		}

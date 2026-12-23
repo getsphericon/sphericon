@@ -31,6 +31,8 @@ type ConnectionTopicSubscription struct {
 	ConnectionID int64 `json:"connection_id,omitempty"`
 	// TopicID holds the value of the "topic_id" field.
 	TopicID string `json:"topic_id,omitempty"`
+	// DisplayName holds the value of the "display_name" field.
+	DisplayName string `json:"display_name,omitempty"`
 	// Parameters holds the value of the "parameters" field.
 	Parameters map[string]string `json:"-"`
 	// DesiredActive holds the value of the "desired_active" field.
@@ -99,7 +101,7 @@ func (*ConnectionTopicSubscription) scanValues(columns []string) ([]any, error) 
 			values[i] = new(sql.NullBool)
 		case connectiontopicsubscription.FieldID, connectiontopicsubscription.FieldWorkspaceID, connectiontopicsubscription.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
-		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackEncrypted:
+		case connectiontopicsubscription.FieldTopicID, connectiontopicsubscription.FieldDisplayName, connectiontopicsubscription.FieldSubscriptionState, connectiontopicsubscription.FieldOperation, connectiontopicsubscription.FieldIssue, connectiontopicsubscription.FieldCallbackEncrypted:
 			values[i] = new(sql.NullString)
 		case connectiontopicsubscription.FieldCreatedAt, connectiontopicsubscription.FieldUpdatedAt, connectiontopicsubscription.FieldLeaseEndsAt, connectiontopicsubscription.FieldRegisteredAt:
 			values[i] = new(sql.NullTime)
@@ -153,6 +155,12 @@ func (_m *ConnectionTopicSubscription) assignValues(columns []string, values []a
 				return fmt.Errorf("unexpected type %T for field topic_id", values[i])
 			} else if value.Valid {
 				_m.TopicID = value.String
+			}
+		case connectiontopicsubscription.FieldDisplayName:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field display_name", values[i])
+			} else if value.Valid {
+				_m.DisplayName = value.String
 			}
 		case connectiontopicsubscription.FieldParameters:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -271,6 +279,9 @@ func (_m *ConnectionTopicSubscription) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("topic_id=")
 	builder.WriteString(_m.TopicID)
+	builder.WriteString(", ")
+	builder.WriteString("display_name=")
+	builder.WriteString(_m.DisplayName)
 	builder.WriteString(", ")
 	builder.WriteString("parameters=<sensitive>")
 	builder.WriteString(", ")

@@ -153,7 +153,9 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             'since' => fn(ParseNode $n) => $o->setSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'statusCode' => fn(ParseNode $n) => $o->setStatusCode($n->getObjectValue([AttentionItem_statusCode::class, 'createFromDiscriminatorValue'])),
             'streamId' => fn(ParseNode $n) => $o->setStreamId($n->getStringValue()),
+            'streamName' => fn(ParseNode $n) => $o->setStreamName($n->getStringValue()),
             'topicId' => fn(ParseNode $n) => $o->setTopicId($n->getStringValue()),
+            'topicName' => fn(ParseNode $n) => $o->setTopicName($n->getStringValue()),
         ];
     }
 
@@ -242,6 +244,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the streamName property value. The name the adapter's manifest last gave that Import stream
+     * @return string|null
+    */
+    public function getStreamName(): ?string {
+        $val = $this->getBackingStore()->get('streamName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'streamName'");
+    }
+
+    /**
      * Gets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
      * @return string|null
     */
@@ -251,6 +265,18 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'topicId'");
+    }
+
+    /**
+     * Gets the topicName property value. The name the adapter's manifest last gave that topic
+     * @return string|null
+    */
+    public function getTopicName(): ?string {
+        $val = $this->getBackingStore()->get('topicName');
+        if (is_null($val) || is_string($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'topicName'");
     }
 
     /**
@@ -271,7 +297,9 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeObjectValue('since', $this->getSince());
         $writer->writeObjectValue('statusCode', $this->getStatusCode());
         $writer->writeStringValue('streamId', $this->getStreamId());
+        $writer->writeStringValue('streamName', $this->getStreamName());
         $writer->writeStringValue('topicId', $this->getTopicId());
+        $writer->writeStringValue('topicName', $this->getTopicName());
         $writer->writeAdditionalData($this->getAdditionalData());
     }
 
@@ -396,11 +424,27 @@ class AttentionItem implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Sets the streamName property value. The name the adapter's manifest last gave that Import stream
+     * @param string|null $value Value to set for the streamName property.
+    */
+    public function setStreamName(?string $value): void {
+        $this->getBackingStore()->set('streamName', $value);
+    }
+
+    /**
      * Sets the topicId property value. The topic a `connectionTopicNotOffered` item is about, by its stable identifier
      * @param string|null $value Value to set for the topicId property.
     */
     public function setTopicId(?string $value): void {
         $this->getBackingStore()->set('topicId', $value);
+    }
+
+    /**
+     * Sets the topicName property value. The name the adapter's manifest last gave that topic
+     * @param string|null $value Value to set for the topicName property.
+    */
+    public function setTopicName(?string $value): void {
+        $this->getBackingStore()->set('topicName', $value);
     }
 
 }

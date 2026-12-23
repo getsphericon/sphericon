@@ -5,6 +5,8 @@ import (
 	"context"
 	"time"
 
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -42,7 +44,7 @@ func streamState(row *ent.ConnectionImportStream) importstream.State {
 	var state importstream.State
 	if row != nil {
 		state = importstream.State{
-			Phase: row.ImportState, Settings: row.Settings, Progress: row.Progress, Checkpoint: row.Checkpoint,
+			DisplayName: row.DisplayName, Phase: row.ImportState, Settings: row.Settings, Progress: row.Progress, Checkpoint: row.Checkpoint,
 			OccurredBefore: row.OccurredBefore, Revision: row.Revision,
 		}
 	}
@@ -63,7 +65,7 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 	}
 	if row == nil {
 		create := s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(streamID).
-			SetImportState(cmp.Or(state.Phase, importstream.Idle)).
+			SetDisplayName(state.DisplayName).SetImportState(cmp.Or(state.Phase, importstream.Idle)).
 			SetSettings(state.Settings).SetProgress(state.Progress).SetNillableOccurredBefore(state.OccurredBefore).
 			SetRevision(state.Revision)
 		if len(state.Checkpoint) != 0 {
@@ -72,7 +74,7 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 		return create.Exec(ctx)
 	}
 	return moveImport(ctx, s, row, cmp.Or(state.Phase, importstream.Idle), func(update *ent.ConnectionImportStreamScopedUpdate) {
-		update.SetSettings(state.Settings).SetProgress(state.Progress).SetRevision(state.Revision)
+		update.SetDisplayName(state.DisplayName).SetSettings(state.Settings).SetProgress(state.Progress).SetRevision(state.Revision)
 		if len(state.Checkpoint) == 0 {
 			update.ClearCheckpoint()
 		} else {
@@ -86,24 +88,31 @@ func writeStreamState(ctx context.Context, s *ent.Scoped, connectionID int64, st
 	})
 }
 
-// writeReconciliation saves the window left to read of a stream and when it is next due, or ends
-// its reconciliation with a nil window.
-func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64, streamID string, window *importstream.Reconciliation, due time.Time) error {
-	row, err := streamRow(ctx, s, connectionID, streamID)
+// openReconciliation saves the window a topic subscription opens over a stream and when it is first
+// due. It may be the first write of the stream.
+func openReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64, stream *v1.ImportStream, window importstream.Reconciliation, due time.Time) error {
+	row, err := streamRow(ctx, s, connectionID, stream.GetId())
 	if err != nil {
 		return err
 	}
-	switch {
-	case row == nil && window == nil:
-		return nil
-	case row == nil:
-		return s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(streamID).
-			SetImportState(importstream.Idle).SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
-	case window == nil:
-		return s.ConnectionImportStream().UpdateOneID(row.ID).ClearReconciliation().ClearReconcileAt().Exec(ctx)
-	default:
-		return s.ConnectionImportStream().UpdateOneID(row.ID).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
+	if row == nil {
+		return s.ConnectionImportStream().Create().SetConnectionID(connectionID).SetStreamID(stream.GetId()).SetDisplayName(stream.GetDisplayName()).
+			SetImportState(importstream.Idle).SetSettings(importstream.Settings{}).SetProgress(importstream.Progress{}).SetReconciliation(&window).SetReconcileAt(due).Exec(ctx)
 	}
+	return s.ConnectionImportStream().UpdateOneID(row.ID).SetDisplayName(stream.GetDisplayName()).SetReconciliation(&window).SetReconcileAt(due).Exec(ctx)
+}
+
+// writeReconciliation saves the window left to read of a stream that has a row and when it is next
+// due, or ends its reconciliation with a nil window.
+func writeReconciliation(ctx context.Context, s *ent.Scoped, connectionID int64, streamID string, window *importstream.Reconciliation, due time.Time) error {
+	row, err := streamRow(ctx, s, connectionID, streamID)
+	if err != nil || row == nil {
+		return err
+	}
+	if window == nil {
+		return s.ConnectionImportStream().UpdateOneID(row.ID).ClearReconciliation().ClearReconcileAt().Exec(ctx)
+	}
+	return s.ConnectionImportStream().UpdateOneID(row.ID).SetReconciliation(window).SetReconcileAt(due).Exec(ctx)
 }
 
 // reconciliations are the windows of the Connection's reconciled streams, by stream.

@@ -117,9 +117,12 @@ type Item struct {
 	// reason is holdreason.HighBounces only (ADR 0269).
 	Bounces         *Bounces
 	ContentRefusals *ContentRefusals
-	// StreamID and TopicID name the Import stream or topic the Connection's adapter no longer offers.
-	StreamID string
-	TopicID  string
+	// StreamID and TopicID name the Import stream or topic the Connection's adapter no longer offers,
+	// StreamName and TopicName as its manifest last did.
+	StreamID   string
+	StreamName string
+	TopicID    string
+	TopicName  string
 	// Abuse is the rate behind a deliverability warning: the Sending domain, the rate and the counts.
 	Abuse *reputation.Warning
 	// EstimatedCompletionAt is when the Send cap is expected to have let a Broadcast over it out.
@@ -410,11 +413,13 @@ func (m *UseCase) notOffered(ctx context.Context, s *ent.Scoped, _ at) ([]Item, 
 	}
 	return lo.Map(stopped, func(n connections.NotOffered, _ int) Item {
 		item := Item{
-			Kind: KindConnectionImportStreamNotOffered, Count: 1, StreamID: n.StreamID, TopicID: n.TopicID,
+			Kind: KindConnectionImportStreamNotOffered, Count: 1,
 			Subject: &Subject{Type: ObjectConnection, ID: n.Connection.ID, Name: n.Connection.Name},
 		}
 		if n.TopicID != "" {
-			item.Kind = KindConnectionTopicNotOffered
+			item.Kind, item.TopicID, item.TopicName = KindConnectionTopicNotOffered, n.TopicID, n.Name
+		} else {
+			item.StreamID, item.StreamName = n.StreamID, n.Name
 		}
 		return item
 	}), nil

@@ -54,8 +54,12 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
     status_code: Optional[AttentionItem_statusCode] = None
     # The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier
     stream_id: Optional[str] = None
+    # The name the adapter's manifest last gave that Import stream
+    stream_name: Optional[str] = None
     # The topic a `connectionTopicNotOffered` item is about, by its stable identifier
     topic_id: Optional[str] = None
+    # The name the adapter's manifest last gave that topic
+    topic_name: Optional[str] = None
     
     @staticmethod
     def create_from_discriminator_value(parse_node: ParseNode) -> AttentionItem:
@@ -111,7 +115,9 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
             "since": lambda n : setattr(self, 'since', n.get_object_value(Timestamp)),
             "statusCode": lambda n : setattr(self, 'status_code', n.get_object_value(AttentionItem_statusCode)),
             "streamId": lambda n : setattr(self, 'stream_id', n.get_str_value()),
+            "streamName": lambda n : setattr(self, 'stream_name', n.get_str_value()),
             "topicId": lambda n : setattr(self, 'topic_id', n.get_str_value()),
+            "topicName": lambda n : setattr(self, 'topic_name', n.get_str_value()),
         }
         return fields
     
@@ -136,7 +142,9 @@ class AttentionItem(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_object_value("since", self.since)
         writer.write_object_value("statusCode", self.status_code)
         writer.write_str_value("streamId", self.stream_id)
+        writer.write_str_value("streamName", self.stream_name)
         writer.write_str_value("topicId", self.topic_id)
+        writer.write_str_value("topicName", self.topic_name)
         writer.write_additional_data_value(self.additional_data)
     
 

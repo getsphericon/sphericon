@@ -71359,8 +71359,12 @@ type SiteAttentionItem struct {
 	ContentRefusals OptAttentionContentRefusals `json:"contentRefusals"`
 	// The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier.
 	StreamID OptString `json:"streamId"`
+	// The name the adapter's manifest last gave that Import stream.
+	StreamName OptString `json:"streamName"`
 	// The topic a `connectionTopicNotOffered` item is about, by its stable identifier.
 	TopicID OptString `json:"topicId"`
+	// The name the adapter's manifest last gave that topic.
+	TopicName OptString `json:"topicName"`
 	// The rate behind a deliverability warning, with the counts: one item per Sending domain and rate.
 	Abuse NilAbuseWarning `json:"abuse"`
 	// The Mailbox provider that rejects the Sending domain's mail, set on a
@@ -71428,9 +71432,19 @@ func (s *SiteAttentionItem) GetStreamID() OptString {
 	return s.StreamID
 }
 
+// GetStreamName returns the value of StreamName.
+func (s *SiteAttentionItem) GetStreamName() OptString {
+	return s.StreamName
+}
+
 // GetTopicID returns the value of TopicID.
 func (s *SiteAttentionItem) GetTopicID() OptString {
 	return s.TopicID
+}
+
+// GetTopicName returns the value of TopicName.
+func (s *SiteAttentionItem) GetTopicName() OptString {
+	return s.TopicName
 }
 
 // GetAbuse returns the value of Abuse.
@@ -71508,9 +71522,19 @@ func (s *SiteAttentionItem) SetStreamID(val OptString) {
 	s.StreamID = val
 }
 
+// SetStreamName sets the value of StreamName.
+func (s *SiteAttentionItem) SetStreamName(val OptString) {
+	s.StreamName = val
+}
+
 // SetTopicID sets the value of TopicID.
 func (s *SiteAttentionItem) SetTopicID(val OptString) {
 	s.TopicID = val
+}
+
+// SetTopicName sets the value of TopicName.
+func (s *SiteAttentionItem) SetTopicName(val OptString) {
+	s.TopicName = val
 }
 
 // SetAbuse sets the value of Abuse.

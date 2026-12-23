@@ -36,6 +36,20 @@ func (_u *ConnectionImportStreamUpdate) SetUpdatedAt(v time.Time) *ConnectionImp
 	return _u
 }
 
+// SetDisplayName sets the "display_name" field.
+func (_u *ConnectionImportStreamUpdate) SetDisplayName(v string) *ConnectionImportStreamUpdate {
+	_u.mutation.SetDisplayName(v)
+	return _u
+}
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdate) SetNillableDisplayName(v *string) *ConnectionImportStreamUpdate {
+	if v != nil {
+		_u.SetDisplayName(*v)
+	}
+	return _u
+}
+
 // SetSettings sets the "settings" field.
 func (_u *ConnectionImportStreamUpdate) SetSettings(v importstream.Settings) *ConnectionImportStreamUpdate {
 	_u.mutation.SetSettings(v)
@@ -206,6 +220,11 @@ func (_u *ConnectionImportStreamUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionImportStreamUpdate) check() error {
+	if v, ok := _u.mutation.DisplayName(); ok {
+		if err := connectionimportstream.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.display_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ImportState(); ok {
 		if err := connectionimportstream.ImportStateValidator(v); err != nil {
 			return &ValidationError{Name: "import_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.import_state": %w`, err)}
@@ -240,6 +259,9 @@ func (_u *ConnectionImportStreamUpdate) sqlSave(ctx context.Context) (_node int,
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionimportstream.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DisplayName(); ok {
+		_spec.SetField(connectionimportstream.FieldDisplayName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)
@@ -305,6 +327,20 @@ type ConnectionImportStreamUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConnectionImportStreamUpdateOne) SetUpdatedAt(v time.Time) *ConnectionImportStreamUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetDisplayName sets the "display_name" field.
+func (_u *ConnectionImportStreamUpdateOne) SetDisplayName(v string) *ConnectionImportStreamUpdateOne {
+	_u.mutation.SetDisplayName(v)
+	return _u
+}
+
+// SetNillableDisplayName sets the "display_name" field if the given value is not nil.
+func (_u *ConnectionImportStreamUpdateOne) SetNillableDisplayName(v *string) *ConnectionImportStreamUpdateOne {
+	if v != nil {
+		_u.SetDisplayName(*v)
+	}
 	return _u
 }
 
@@ -491,6 +527,11 @@ func (_u *ConnectionImportStreamUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionImportStreamUpdateOne) check() error {
+	if v, ok := _u.mutation.DisplayName(); ok {
+		if err := connectionimportstream.DisplayNameValidator(v); err != nil {
+			return &ValidationError{Name: "display_name", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.display_name": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ImportState(); ok {
 		if err := connectionimportstream.ImportStateValidator(v); err != nil {
 			return &ValidationError{Name: "import_state", err: fmt.Errorf(`ent: validator failed for field "ConnectionImportStream.import_state": %w`, err)}
@@ -542,6 +583,9 @@ func (_u *ConnectionImportStreamUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionimportstream.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.DisplayName(); ok {
+		_spec.SetField(connectionimportstream.FieldDisplayName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Settings(); ok {
 		_spec.SetField(connectionimportstream.FieldSettings, field.TypeJSON, value)

@@ -122,7 +122,7 @@ export const KINDS = {
     grouped: false,
     action: 'connection',
     say: (t, [item]) => {
-      const options = { name: nameOf(item), stream: item.streamId ?? '' }
+      const options = { name: nameOf(item), stream: item.streamName ?? '' }
       return {
         title: t(($) => $.attention.kinds.connectionImportStreamNotOffered.title, options),
         detail: t(($) => $.attention.kinds.connectionImportStreamNotOffered.detail),
@@ -133,7 +133,7 @@ export const KINDS = {
     grouped: false,
     action: 'connection',
     say: (t, [item]) => {
-      const options = { name: nameOf(item), topic: item.topicId ?? '' }
+      const options = { name: nameOf(item), topic: item.topicName ?? '' }
       return {
         title: t(($) => $.attention.kinds.connectionTopicNotOffered.title, options),
         detail: t(($) => $.attention.kinds.connectionTopicNotOffered.detail),

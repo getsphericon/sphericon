@@ -20,6 +20,7 @@ type Mutation struct {
 	created_at        *time.Time
 	updated_at        *time.Time
 	stream_id         *string
+	display_name      *string
 	settings          *importstream.Settings
 	import_state      *importstream.Phase
 	progress          *importstream.Progress
@@ -144,6 +145,25 @@ func (m *Mutation) StreamID() (r string, exists bool) {
 // ResetStreamID resets all changes to the "stream_id" field.
 func (m *Mutation) ResetStreamID() {
 	m.stream_id = nil
+}
+
+// SetDisplayName sets the "display_name" field.
+func (m *Mutation) SetDisplayName(s string) {
+	m.display_name = &s
+}
+
+// DisplayName returns the value of the "display_name" field in the mutation.
+func (m *Mutation) DisplayName() (r string, exists bool) {
+	v := m.display_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetDisplayName resets all changes to the "display_name" field.
+func (m *Mutation) ResetDisplayName() {
+	m.display_name = nil
 }
 
 // SetSettings sets the "settings" field.
@@ -458,7 +478,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 13)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -473,6 +493,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.stream_id != nil {
 		fields = append(fields, FieldStreamID)
+	}
+	if m.display_name != nil {
+		fields = append(fields, FieldDisplayName)
 	}
 	if m.settings != nil {
 		fields = append(fields, FieldSettings)
@@ -516,6 +539,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldStreamID:
 		return m.StreamID()
+	case FieldDisplayName:
+		return m.DisplayName()
 	case FieldSettings:
 		return m.Settings()
 	case FieldImportState:
@@ -582,6 +607,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStreamID(v)
+		return nil
+	case FieldDisplayName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisplayName(v)
 		return nil
 	case FieldSettings:
 		v, ok := value.(importstream.Settings)
@@ -744,6 +776,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldStreamID:
 		m.ResetStreamID()
+		return nil
+	case FieldDisplayName:
+		m.ResetDisplayName()
 		return nil
 	case FieldSettings:
 		m.ResetSettings()

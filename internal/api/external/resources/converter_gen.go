@@ -256,7 +256,9 @@ func (c *ConverterImpl) AttentionItemToResource(source needsattentionreport.Item
 	externalapiAttentionItem.Bounces = nilAttentionBounces(c, source.Bounces)
 	externalapiAttentionItem.ContentRefusals = optAttentionContentRefusals(c, source.ContentRefusals)
 	externalapiAttentionItem.StreamID = optNonEmpty(source.StreamID)
+	externalapiAttentionItem.StreamName = optNonEmpty(source.StreamName)
 	externalapiAttentionItem.TopicID = optNonEmpty(source.TopicID)
+	externalapiAttentionItem.TopicName = optNonEmpty(source.TopicName)
 	externalapiAttentionItem.HoldReason = optHoldReason(c, source.HoldReason)
 	externalapiAttentionItem.Abuse = nilAbuseWarning(c, source.Abuse)
 	return externalapiAttentionItem

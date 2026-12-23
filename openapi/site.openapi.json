@@ -46171,9 +46171,17 @@
             "type": "string",
             "description": "The Import stream a `connectionImportStreamNotOffered` item is about, by its stable identifier"
           },
+          "streamName": {
+            "type": "string",
+            "description": "The name the adapter's manifest last gave that Import stream"
+          },
           "topicId": {
             "type": "string",
             "description": "The topic a `connectionTopicNotOffered` item is about, by its stable identifier"
+          },
+          "topicName": {
+            "type": "string",
+            "description": "The name the adapter's manifest last gave that topic"
           },
           "abuse": {
             "anyOf": [

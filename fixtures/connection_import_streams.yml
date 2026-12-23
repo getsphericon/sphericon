@@ -3,6 +3,7 @@
   workspace_id: 985000
   connection_id: 985000
   stream_id: customers
+  display_name: Customers
   settings: '{}'
   import_state: idle
   progress: '{}'
@@ -14,6 +15,7 @@
   workspace_id: 1
   connection_id: 985008
   stream_id: customers
+  display_name: Customers
   settings: '{}'
   import_state: idle
   progress: '{}'
@@ -24,6 +26,7 @@
   workspace_id: 2
   connection_id: 985003
   stream_id: customers
+  display_name: Customers
   settings: '{}'
   import_state: idle
   progress: '{}'
