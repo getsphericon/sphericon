@@ -168,6 +168,27 @@ func RecordInTx(changes func(ent.Mutation) bool, refusal error, record ent.Hook)
 	}
 }
 
+// IDMutation is a mutation that can read the ids of the rows it selects, as ent's generated ones do.
+type IDMutation interface {
+	ent.Mutation
+	IDs(ctx context.Context) ([]int64, error)
+}
+
+// MutateByIDs applies m through next and hands then the ids m selected, read before the write,
+// which may delete the rows or change what selects them. then is not called when m selects none or
+// fails.
+func MutateByIDs(ctx context.Context, next ent.Mutator, m IDMutation, then func(ids []int64) error) (ent.Value, error) {
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	v, err := next.Mutate(ctx, m)
+	if err != nil || len(ids) == 0 {
+		return v, err
+	}
+	return v, then(ids)
+}
+
 // SQL is the *sql.Tx the transaction runs on, for a library that inserts in it (River's InsertTx).
 func (t *Tx) SQL() *sql.Tx {
 	return t.sql

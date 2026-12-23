@@ -64,19 +64,9 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 	// this step, right after the Join domain row named the Workspace. It carries no actor, so
 	// the Membership insert is not audited on its own; the entry below is the one record.
 	ts := tx.Scoped(ws.ID)
-	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
-	if err != nil && !ent.IsNotFound(err) {
+	decision, err := decideJoinIn(ctx, ts, ws, u.ID, ws.DomainJoinEnabled)
+	if err != nil || decision.Outcome != signinjoin.JoinAsMember {
 		return nil, err
-	}
-
-	facts := signinjoin.JoinFacts{
-		SwitchOn:      ws.DomainJoinEnabled,
-		AdmitsNobody:  suspension.AdmitsNobody(ws),
-		HasMembership: existing != nil,
-		Deactivated:   access.IsDeactivated(existing),
-	}
-	if signinjoin.DecideJoin(facts).Outcome != signinjoin.JoinAsMember {
-		return nil, nil
 	}
 
 	joined, err := a.members.AddByDomainIn(ctx, ts, u.ID)
@@ -97,4 +87,19 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 		return nil, err
 	}
 	return ws, nil
+}
+
+// decideJoinIn reads the Membership of the User userID in ws through its scoped client ts and
+// takes the join decision (DecideJoin); switchOn says whether this way in is switched on.
+func decideJoinIn(ctx context.Context, ts *ent.Scoped, ws *ent.Workspace, userID int64, switchOn bool) (signinjoin.JoinDecision, error) {
+	existing, err := ts.Membership().Query().Where(membership.UserID(userID)).Only(ctx)
+	if err != nil && !ent.IsNotFound(err) {
+		return signinjoin.JoinDecision{}, err
+	}
+	return signinjoin.DecideJoin(signinjoin.JoinFacts{
+		SwitchOn:      switchOn,
+		AdmitsNobody:  suspension.AdmitsNobody(ws),
+		HasMembership: existing != nil,
+		Deactivated:   access.IsDeactivated(existing),
+	}), nil
 }

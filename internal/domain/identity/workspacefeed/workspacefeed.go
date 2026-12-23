@@ -102,18 +102,7 @@ func record(next ent.Mutator) ent.Mutator {
 		switch mu := m.(type) {
 		case *entclient.WorkspaceMutation:
 			if changesDeletion(mu) {
-				ids, err := mu.IDs(ctx)
-				if err != nil {
-					return nil, err
-				}
-				v, err := next.Mutate(ctx, m)
-				if err != nil || len(ids) == 0 {
-					return v, err
-				}
-				return v, touch(ctx, mu.Client(), ids...)
-			}
-			if !mu.Op().Is(ent.OpCreate) {
-				return next.Mutate(ctx, m)
+				return db.MutateByIDs(ctx, next, mu, func(ids []int64) error { return touch(ctx, mu.Client(), ids...) })
 			}
 			v, err := next.Mutate(ctx, m)
 			if err != nil {
@@ -144,10 +133,8 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 		if err != nil {
 			return v, err
 		}
-		if role, ok := m.Role(); ok && memberships.IsOwner(role) {
-			if ws, ok := m.WorkspaceID(); ok {
-				err = touch(ctx, c, ws)
-			}
+		if ws, ok := m.WorkspaceID(); ok {
+			err = touch(ctx, c, ws)
 		}
 		return v, err
 	case m.Op().Is(ent.OpDelete | ent.OpDeleteOne):
@@ -179,24 +166,15 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 }
 
 func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation) (ent.Value, error) {
-	if !changesOwnerContact(m) {
-		return next.Mutate(ctx, m)
-	}
 	c := m.Client()
-	ids, err := m.IDs(ctx)
-	if err != nil {
-		return nil, err
-	}
-	v, err := next.Mutate(ctx, m)
-	if err != nil {
-		return v, err
-	}
-	owned, err := workspacesOf(ctx, entclient.NewUnscoped(c).Membership.Query().
-		Where(membership.UserIDIn(ids...), memberships.OwnerRole()))
-	if err != nil || len(owned) == 0 {
-		return v, err
-	}
-	return v, touch(ctx, c, owned...)
+	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
+		owned, err := workspacesOf(ctx, entclient.NewUnscoped(c).Membership.Query().
+			Where(membership.UserIDIn(ids...), memberships.OwnerRole()))
+		if err != nil || len(owned) == 0 {
+			return err
+		}
+		return touch(ctx, c, owned...)
+	})
 }
 
 // workspacesOf is the Workspaces the Memberships of q belong to.

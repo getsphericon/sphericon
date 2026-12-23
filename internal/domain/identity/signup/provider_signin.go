@@ -365,7 +365,7 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			if err != nil {
 				return nil, err
 			}
-			return &users.ProviderSignin{User: created, Created: true}, nil
+			return &users.ProviderSignin{User: created}, nil
 		case signinjoin.SigninPending:
 			held, err := m.users.HoldPending(ctx, in)
 			if err != nil {
@@ -373,14 +373,14 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			}
 			return &users.ProviderSignin{Pending: held}, nil
 		case signinjoin.SigninLink:
-			linked, identityID, err := m.proof.linkToHolder(ctx, holder.ID, in)
+			linked, err := m.proof.linkToHolder(ctx, holder.ID, in)
 			if lostRace(err) && attempt == 0 {
 				continue // the same sign-in raced itself: read the facts again
 			}
 			if err != nil {
 				return nil, err
 			}
-			return &users.ProviderSignin{User: linked, LinkedIdentityID: identityID}, nil
+			return &users.ProviderSignin{User: linked}, nil
 		case signinjoin.SigninTakeOver:
 			taken, err := m.takeOver(ctx, holder.ID, in)
 			if (errors.Is(err, users.ErrAlreadyVerified) || lostRace(err)) && attempt == 0 {

@@ -28,19 +28,17 @@ func NewFirstProof(bus *events.Bus, accounts *users.Module, members *memberships
 // linkToHolder links the provider's identity to the Verified User holderID who holds its email
 // (users.Module.LinkToHolderIn). When that proof is the address's first, what was set up before it
 // goes in the same transaction (afterProofIn).
-func (m *FirstProof) linkToHolder(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, int64, error) {
+func (m *FirstProof) linkToHolder(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
 	var linked *ent.User
-	var identityID int64
 	err := m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		link, err := m.users.LinkToHolderIn(ctx, tx, holderID, in)
+		u, firstProof, err := m.users.LinkToHolderIn(ctx, tx, holderID, in)
 		if err != nil {
 			return err
 		}
-		identityID = link.IdentityID
-		linked, err = m.afterProofIn(ctx, tx, link.User, link.FirstProof)
+		linked, err = m.afterProofIn(ctx, tx, u, firstProof)
 		return err
 	})
-	return linked, identityID, err
+	return linked, err
 }
 
 // afterProofIn is the end of a step that proved u's address, on its transaction tx. When

@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Requests are the account's requests for a mailed link (ADR 0030, ADR 0031, ADR 0050): a password
@@ -64,7 +63,7 @@ func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) er
 	if err != nil {
 		return err
 	}
-	u, found, err := r.holder(ctx, email)
+	u, found, err := r.users.UserByTypedEmail(ctx, email)
 	if err != nil {
 		return err
 	}
@@ -109,7 +108,7 @@ func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.V
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
-	u, found, err := r.holder(ctx, email)
+	u, found, err := r.users.UserByTypedEmail(ctx, email)
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
@@ -184,20 +183,6 @@ func (r *Requests) DeletionLink(ctx context.Context, userID int64) error {
 	}
 	r.publish(ctx, &identityevents.LinkRequested{Action: identityevents.NameUserDeletionRequested, UserID: u.ID, Email: u.Email.String(), Deliver: granted})
 	return nil
-}
-
-// holder is the User that holds the address typed; found is false when none does, as for text that
-// is no address.
-func (r *Requests) holder(ctx context.Context, typed string) (u *ent.User, found bool, err error) {
-	address, err := emailaddress.Parse(typed)
-	if err != nil {
-		return nil, false, nil //nolint:nilerr // what is no address holds no User
-	}
-	u, err = r.users.UserByEmail(ctx, address)
-	if ent.IsNotFound(err) {
-		return nil, false, nil
-	}
-	return u, err == nil, err
 }
 
 // publish publishes request in a transaction of its own, best-effort.

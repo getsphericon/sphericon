@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
@@ -52,8 +51,7 @@ func (e *SigninRefusedError) Error() string {
 	return "users: provider sign-in refused: " + string(e.Reason)
 }
 
-// ProviderSignin is the User a provider sign-in is for, and what the sign-in did to the
-// account.
+// ProviderSignin is the User a provider sign-in is for, or the pending sign-up it kept.
 type ProviderSignin struct {
 	// User is the account as it stands after the sign-in (its session epoch included); nil when
 	// the sign-in is Pending.
@@ -61,12 +59,6 @@ type ProviderSignin struct {
 	// Pending is the pending sign-up the sign-in kept instead of creating a User, until the
 	// person answers the Sign-up items (ADR 0062); nil otherwise.
 	Pending *ent.PendingSignup
-	// Created: the User was made by this sign-in.
-	Created bool
-	// LinkedIdentityID is the new Linked identity when the sign-in linked the provider
-	// silently to an existing User holding the address (0 otherwise): the owner is to be
-	// told, and may undo it with UnlinkIdentity.
-	LinkedIdentityID int64
 }
 
 // DecidedSignin is the one decision on a provider's answer and the Users it rests on.
@@ -283,7 +275,7 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 	var saved *ent.User
 	added := false
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		u, err := tx.User.Query().Where(user.ID(userID)).ForUpdate().Only(ctx)
+		u, err := a.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
@@ -296,15 +288,21 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 		if err != nil || !added {
 			return identityHeldBy(ctx, tx, provider, subject, userID, err)
 		}
-		if err := a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
-			return err
-		}
-		return a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: saved.ID, Email: saved.Email.String(), Provider: provider, IdentityID: identityID})
+		return a.identityLinkedIn(ctx, tx, saved, provider, identityID)
 	})
 	if err != nil {
 		return IdentityLink{}, err
 	}
 	return IdentityLink{User: saved, Added: added}, nil
+}
+
+// identityLinkedIn records the link of the provider's identity identityID to u on the
+// transaction tx and publishes identityevents.IdentityLinked in it.
+func (a *Module) identityLinkedIn(ctx context.Context, tx *ent.Client, u *ent.User, provider string, identityID int64) error {
+	if err := a.RecordUserAction(ctx, tx, UserAction{User: u, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": provider}}); err != nil {
+		return err
+	}
+	return a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: u.ID, Email: u.Email.String(), Provider: provider, IdentityID: identityID})
 }
 
 // identityHeldBy is the answer to linking a provider account that inserted nothing: err when the
@@ -333,7 +331,7 @@ func identityHeldBy(ctx context.Context, tx *ent.Client, provider, subject strin
 func (a *Module) UnlinkIdentity(ctx context.Context, userID, identityID int64) (*ent.User, error) {
 	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		u, err := tx.User.Query().Where(user.ID(userID)).ForUpdate().Only(ctx)
+		u, err := a.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
@@ -348,52 +346,38 @@ func (a *Module) UnlinkIdentity(ctx context.Context, userID, identityID int64) (
 		if u.PasswordHash == "" && len(own) == 1 {
 			return ErrLastSignIn
 		}
-		if err := tx.UserIdentity.DeleteOneID(identityID).Exec(ctx); err != nil {
-			return err
-		}
-		saved, err = tx.User.UpdateOneID(userID).AddSessionEpoch(1).Save(ctx)
-		if err != nil {
-			return err
-		}
-		return a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityUnlink, Diff: map[string]any{"provider": own[i].Provider}})
+		saved, err = a.unlinkIn(ctx, tx, own[i])
+		return err
 	})
 	return saved, err
-}
-
-// HolderLink is a provider account linked to the Verified User holding its email: the User as it
-// stands afterwards, the new identity's id, and whether the provider's proof was the address's
-// first (ADR 0170).
-type HolderLink struct {
-	User       *ent.User
-	IdentityID int64
-	FirstProof bool
 }
 
 // LinkToHolderIn attaches the identity to the Verified User holding the provider's email, on the
 // transaction tx, publishing in it. The provider's proof makes the address proven; every link ends
 // the User's other sessions, and a User whose address was not proven before also loses its password
-// and the identities linked before, in the same transaction. FirstProof reports that case: the
-// caller drops the rest of what was set up before the proof (ADR 0170).
-func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (HolderLink, error) {
+// and the identities linked before, in the same transaction. It returns the User as it stands
+// afterwards; firstProof reports that case: the caller drops the rest of what was set up before the
+// proof (ADR 0170).
+func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (linked *ent.User, firstProof bool, err error) {
 	// Every link ends the other sessions (ADR 0048); the caller starts the new one from
 	// the User returned here, so it holds the new epoch.
 	// The provider's proof proves the address. A password set before its first proof is not
 	// the owner's for sure, so that proof drops it.
 	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
 	if err != nil {
-		return HolderLink{}, err
+		return nil, false, err
 	}
 	upd := tx.User.UpdateOneID(holderID).AddSessionEpoch(1)
 	if stamped {
 		upd.ClearPasswordHash()
 	}
-	linked, err := upd.Save(ctx)
+	linked, err = upd.Save(ctx)
 	if err != nil {
-		return HolderLink{}, err
+		return nil, false, err
 	}
 	if stamped {
 		if _, err := a.Joining.ApplyDomainJoinIn(ctx, tx, linked); err != nil {
-			return HolderLink{}, err
+			return nil, false, err
 		}
 	}
 	var identityID int64
@@ -404,16 +388,13 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 		}
 		return err
 	}); err != nil {
-		return HolderLink{}, err
-	}
-	if err := a.RecordUserAction(ctx, tx, UserAction{User: linked, Action: events.ActionUserIdentityLink, Diff: map[string]any{"provider": in.Provider}}); err != nil {
-		return HolderLink{}, err
+		return nil, false, err
 	}
 	// The owner is told, with the link that undoes it (ADR 0048, ADR 0176).
-	if err := a.bus.PublishIn(ctx, tx, &identityevents.IdentityLinked{UserID: linked.ID, Email: linked.Email.String(), Provider: in.Provider, IdentityID: identityID}); err != nil {
-		return HolderLink{}, err
+	if err := a.identityLinkedIn(ctx, tx, linked, in.Provider, identityID); err != nil {
+		return nil, false, err
 	}
-	return HolderLink{User: linked, IdentityID: identityID, FirstProof: stamped}, nil
+	return linked, stamped, nil
 }
 
 // dropIdentitiesIn removes every Linked identity of the User on tx: at the first proof of their
@@ -435,28 +416,14 @@ func (a *Module) TakeOverIn(ctx context.Context, tx *ent.Client, holderID int64,
 
 // takeOverIn is TakeOverIn at now.
 func takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin, now time.Time) (*ent.User, error) {
-	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
-		upd := tx.User.Update().
-			Where(user.ID(holderID), user.EmailVerifiedAtIsNil()).
-			SetEmailVerifiedAt(now).
-			ClearPasswordHash().
-			AddSessionEpoch(1)
-		if name := providerName(in); name != "" {
-			upd = upd.SetName(name)
-		}
-		if id := linkID(in); id != nil {
-			upd = upd.SetPendingJoinLinkID(*id)
-		}
-		n, err := upd.Save(ctx)
-		return n > 0, err
-	})
-	if errors.Is(err, lifecycle.ErrInvalidTransition) {
-		return nil, ErrAlreadyVerified
-	}
+	u, err := markVerifiedIn(ctx, tx, MarkVerifiedInput{
+		UserID:        holderID,
+		Name:          providerName(in),
+		ClearPassword: true,
+		JoinLinkID:    linkID(in),
+		Proven:        true,
+	}, now)
 	if err != nil {
-		return nil, err
-	}
-	if _, err := proveEmailIn(ctx, tx, holderID, now); err != nil {
 		return nil, err
 	}
 	if err := constraints.Write(ctx, tx, func() error {
@@ -464,7 +431,7 @@ func takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in Provider
 	}); err != nil {
 		return nil, err
 	}
-	return tx.User.Get(ctx, holderID)
+	return u, nil
 }
 
 // UndoLink removes one Linked identity of a User and ends every session of the User: the
@@ -482,15 +449,22 @@ func (a *Module) UndoLink(ctx context.Context, userID, identityID int64) (bool, 
 		if err != nil {
 			return err
 		}
-		if err := tx.UserIdentity.DeleteOneID(identity.ID).Exec(ctx); err != nil {
-			return err
-		}
-		removed = true
-		saved, err := tx.User.UpdateOneID(userID).AddSessionEpoch(1).Save(ctx)
-		if err != nil {
-			return err
-		}
-		return a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityUnlink, Diff: map[string]any{"provider": identity.Provider}})
+		_, err = a.unlinkIn(ctx, tx, identity)
+		removed = err == nil
+		return err
 	})
 	return removed, err
+}
+
+// unlinkIn removes the Linked identity on the transaction tx, ends every session of its User and
+// records the unlink. It returns the User as it stands afterwards.
+func (a *Module) unlinkIn(ctx context.Context, tx *ent.Client, identity *ent.UserIdentity) (*ent.User, error) {
+	if err := tx.UserIdentity.DeleteOneID(identity.ID).Exec(ctx); err != nil {
+		return nil, err
+	}
+	saved, err := a.BumpSessionEpochIn(ctx, tx, identity.UserID)
+	if err != nil {
+		return nil, err
+	}
+	return saved, a.RecordUserAction(ctx, tx, UserAction{User: saved, Action: events.ActionUserIdentityUnlink, Diff: map[string]any{"provider": identity.Provider}})
 }

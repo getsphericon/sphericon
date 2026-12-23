@@ -7,11 +7,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
-	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -65,17 +62,11 @@ func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User,
 	}
 	ws := link.Edges.Workspace
 	ts := tx.Scoped(ws.ID)
-	existing, err := ts.Membership().Query().Where(membership.UserID(u.ID)).Only(ctx)
-	if err != nil && !ent.IsNotFound(err) {
+	// The link has no switch: it stands while the row does.
+	decision, err := decideJoinIn(ctx, ts, ws, u.ID, true)
+	if err != nil {
 		return nil, err
 	}
-	// The link has no switch: it stands while the row does.
-	decision := signinjoin.DecideJoin(signinjoin.JoinFacts{
-		SwitchOn:      true,
-		AdmitsNobody:  suspension.AdmitsNobody(ws),
-		HasMembership: existing != nil,
-		Deactivated:   access.IsDeactivated(existing),
-	})
 	switch decision.Reason {
 	case signinjoin.JoinReasonWorkspaceFrozen, signinjoin.JoinReasonSwitchOff:
 		// StandingByID refused a frozen Workspace and a link has no switch: neither is reachable.
@@ -120,7 +111,7 @@ func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User,
 // caller's to decide by the Instance's sign-up switch (a link is what opened a closed one). The
 // marker is cleared.
 func (a *Joining) ApplyPendingLinkIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
-	held, err := tx.User.Query().Where(user.ID(u.ID)).Only(ctx)
+	held, err := tx.User.Get(ctx, u.ID)
 	if err != nil {
 		return nil, err
 	}
