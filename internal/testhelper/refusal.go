@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"uuid"
 
-	"github.com/google/uuid"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
@@ -146,7 +146,7 @@ func CollectEvents(ctx context.Context, c *collectapi.Client, req *collectapi.Co
 	sent := *req
 	sent.SentAt = collectapi.Timestamp(time.Now())
 	sent.Events = lo.Map(req.Events, func(e collectapi.CollectEventInput, _ int) collectapi.CollectEventInput {
-		e.ClientEventID = lo.CoalesceOrEmpty(e.ClientEventID, collectapi.ClientEventID(uuid.NewString()))
+		e.ClientEventID = lo.CoalesceOrEmpty(e.ClientEventID, collectapi.ClientEventID(uuid.New().String()))
 		return e
 	})
 	// test writes: each caller asserts its refusal, or the Event it records
