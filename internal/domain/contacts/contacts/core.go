@@ -2,7 +2,6 @@ package contacts
 
 import (
 	"net/url"
-	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -16,8 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
-
-var countryCodePattern = regexp.MustCompile(contactbounds.CountryCodePattern)
 
 // reservedKeys are the keys that name an alias key or a core attribute of a Contact, the
 // contract's camelCase names (ADR 0072): a trait of one is no Custom field, and no Custom field
@@ -97,10 +94,13 @@ func guess(s *string, read func(string) (string, bool)) *string {
 }
 
 func (c Core) normalized() Core {
-	c.Country = c.Country.Map(func(s string) string { return strings.ToUpper(strings.TrimSpace(s)) })
+	c.Country = c.Country.Map(canonicalCountry)
 	c.Locale = c.Locale.Map(canonicalLocale)
 	return c
 }
+
+// canonicalCountry is a country code as it is stored: trimmed and in upper case.
+func canonicalCountry(s string) string { return strings.ToUpper(strings.TrimSpace(s)) }
 
 // canonicalLocale is a BCP 47 tag in its canonical form (`pt-br` is `pt-BR`); a tag the language
 // package cannot read stays as it was given.
@@ -126,8 +126,8 @@ func timeZoneName(s string) (string, bool) {
 }
 
 func countryCode(s string) (string, bool) {
-	s = strings.ToUpper(strings.TrimSpace(s))
-	return s, countryCodePattern.MatchString(s)
+	s = canonicalCountry(s)
+	return s, validation.Pattern(fieldname.Country, s, contactbounds.CountryCodePattern) == nil
 }
 
 func localeTag(s string) (string, bool) {

@@ -112,14 +112,9 @@ var channelOf = map[Column]channels.Channel{
 
 // known reports whether the contract has the column.
 func (c Column) known() bool {
-	switch c {
-	case ColumnSubjectID, ColumnEmail, ColumnPhone, ColumnFirstName, ColumnLastName, ColumnTimeZone,
-		ColumnCountry, ColumnLocale, ColumnBirthday, ColumnCity, ColumnAvatar, ColumnSource,
-		ColumnCreatedAt, ColumnUpdatedAt, ColumnTags, ColumnCustomFields,
-		ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel:
-		return true
-	}
-	return false
+	_, attr := attributes[c]
+	_, channel := channelOf[c]
+	return attr || channel || c == ColumnCustomFields
 }
 
 // cell is one column of the file: its header and its value of a Contact with its Channel states.
@@ -167,8 +162,6 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 func (l layout) header() []string {
 	return lo.Map(l.cells, func(c cell, _ int) string { return c.header })
 }
-
-func (l layout) needsStates() bool { return l.states }
 
 func (l layout) row(c *ent.Contact, states eligibility.ContactStates) []string {
 	return lo.Map(l.cells, func(cl cell, _ int) string { return cl.value(c, states) })

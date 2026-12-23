@@ -31,13 +31,13 @@ func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.
 }
 
 // changedFields are the keys of the Custom fields whose value differs between before and after, as
-// stored (storedValue), in order. It is the one change set of a write: enriches asks whether it is
+// stored (sameStored), in order. It is the one change set of a write: enriches asks whether it is
 // empty to skip the write, and publishFieldChanges records each key of it.
 func changedFields(before, after map[string]any) []string {
-	keys := lo.Uniq(append(lo.Keys(before), lo.Keys(after)...))
+	keys := lo.Union(lo.Keys(before), lo.Keys(after))
 	slices.Sort(keys)
 	return lo.Filter(keys, func(key string, _ int) bool {
-		return !reflect.DeepEqual(storedValue(before[key]), storedValue(after[key]))
+		return !sameStored(before[key], after[key])
 	})
 }
 
@@ -82,6 +82,9 @@ func birthdayValue(birthday *time.Time) *string {
 	}
 	return new(birthday.Format(time.DateOnly))
 }
+
+// sameStored reports whether the two Custom field values are one value as stored (storedValue).
+func sameStored(a, b any) bool { return reflect.DeepEqual(storedValue(a), storedValue(b)) }
 
 // storedValue is a Custom field value as it reads back from the stored JSON, so a value given as
 // 4, 4.0 or json.Number("4") is one value: nil for a value that is absent or null.

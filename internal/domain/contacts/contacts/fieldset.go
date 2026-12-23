@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"reflect"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -44,12 +43,6 @@ func CheckFieldWrite(field *ent.CustomField, w ruleaction.SetFieldMember) error 
 	return nil
 }
 
-// FieldValue is a Custom field of the catalogue by its key, and the value a write gives it.
-type FieldValue struct {
-	Key   string
-	Value any
-}
-
 // ErrNoSuchProperty means a Set field copies a property its source lacks: no data arrived, so the
 // write is skipped, never failed.
 var ErrNoSuchProperty = errors.New("contacts: the source of a field write lacks the property")
@@ -74,16 +67,13 @@ func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64,
 // Action and an Automation's Step both do it: a literal is written as saved, a clear removes the
 // value, and a property is the value of w's key in source (the Event the Rule fired on, the Event
 // the Enrollment began with, an earlier step's kept copy). A source with no such key is
-// ErrNoSuchProperty, and the writes refuse as SetFieldIn does.
+// ErrNoSuchProperty, and the writes refuse as writeField does.
 func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, write FieldWrite) error {
 	value, err := write.Value()
 	if err != nil {
 		return err
 	}
-	if value == nil {
-		return m.ClearFieldIn(ctx, s, contactID, write.Set.Field)
-	}
-	return m.SetFieldIn(ctx, s, contactID, FieldValue{Key: write.Set.Field, Value: *value})
+	return m.writeField(ctx, s, contactID, write.Set.Field, value)
 }
 
 // Value resolves the field value. A nil pointer means clear, and a missing property is an error.
@@ -103,25 +93,15 @@ func (w FieldWrite) Value() (*any, error) {
 	return nil, fmt.Errorf("contacts: a field write of the unknown kind %q", w.Set.Value.Kind)
 }
 
-// SetFieldIn gives the Contact's Custom field the value, inside the transaction s is
-// bound to, which the module's bus opened. The Contact is locked first (as ApplyTagIn locks it), so
-// two writes of it are ordered. It refuses a key the Workspace's catalogue has no field of
-// (ErrCustomFieldNotFound) and a value the field's type does not read (ErrCustomFieldType, TypeReads),
-// and it records contact.field_changed, with the cause the context carries, only when the value
-// changes: the same value again writes and records nothing. The write is the actor's of s; a
-// write through no Agent connection carries no send-lock mark (keepDates).
-func (m *Module) SetFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, field FieldValue) error {
-	return m.writeField(ctx, s, contactID, field.Key, &field.Value)
-}
-
-// ClearFieldIn removes the Contact's Custom field of the key, as SetFieldIn writes one: a key the
-// catalogue has no field of is refused, a field the Contact holds no value of changes and records
-// nothing, and a cleared value is recorded without one.
-func (m *Module) ClearFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, key string) error {
-	return m.writeField(ctx, s, contactID, key, nil)
-}
-
-// writeField is SetFieldIn for the value it points to, and ClearFieldIn for nil.
+// writeField gives the Contact's Custom field of the key the value, or clears it for nil, inside
+// the transaction s is bound to, which the module's bus opened. The Contact is locked first (as
+// ApplyTagIn locks it), so two writes of it are ordered. It refuses a key the Workspace's catalogue
+// has no field of (ErrCustomFieldNotFound) and a value the field's type does not read
+// (ErrCustomFieldType, TypeReads), and it records contact.field_changed, with the cause the context
+// carries, only when the value changes: the same value again writes and records nothing, as does
+// clearing a field the Contact holds no value of, and a cleared value is recorded without one. The
+// write is the actor's of s; a write through no Agent connection carries no send-lock mark
+// (keepDates).
 func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64, key string, value *any) error {
 	locked, err := m.locks.Lock(ctx, s, contactID)
 	if err != nil {
@@ -140,7 +120,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 	} else {
 		fields[key] = *value
 	}
-	if reflect.DeepEqual(storedValue(before.CustomFields[key]), storedValue(fields[key])) {
+	if sameStored(before.CustomFields[key], fields[key]) {
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)

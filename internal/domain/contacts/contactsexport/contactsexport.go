@@ -14,6 +14,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/segment"
@@ -113,15 +115,7 @@ func (m *Module) Link(ctx context.Context, s *ent.Scoped, in LinkInput) (Link, e
 
 // normalise keeps the known columns once each, in their first place.
 func normalise(cols []Column) ([]Column, error) {
-	seen := map[Column]bool{}
-	var out []Column
-	for _, c := range cols {
-		if seen[c] || !c.known() {
-			continue
-		}
-		seen[c] = true
-		out = append(out, c)
-	}
+	out := lo.Uniq(lo.Filter(cols, func(c Column, _ int) bool { return c.known() }))
 	if len(out) < contactsexportbounds.ContactCsvExportColumnsMinItems {
 		return nil, ErrNoColumns
 	}
@@ -238,7 +232,7 @@ func (m *Module) chunks(ctx context.Context, s *ent.Scoped, p payload) iter.Seq2
 				return
 			}
 			var states map[int64]eligibility.ContactStates
-			if layout.needsStates() {
+			if layout.states {
 				if states, err = m.eligibility.ChannelStates(ctx, s, contacts); err != nil {
 					yield(nil, fmt.Errorf("read channel states: %w", err))
 					return

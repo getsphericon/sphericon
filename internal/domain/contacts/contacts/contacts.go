@@ -424,13 +424,6 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 	})
 }
 
-// fillMissing sets an attribute the matched Contact lacks: an Upsert fills, never overwrites.
-func fillMissing(have, given *string, set func(*string) *ent.ContactScopedUpdateOne) {
-	if have == nil {
-		set(given)
-	}
-}
-
 // UpsertIn is Upsert inside a transaction the caller already owns (s is bound to a transaction
 // the module's bus opened), for flows that bind more rows to the Contact atomically — the
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
@@ -545,7 +538,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		return Result{}, err
 	}
 
-	existing, err := resolve(ctx, s, AliasKeys{SubjectID: in.SubjectID, Email: in.Email, Phone: in.Phone})
+	existing, err := resolve(ctx, s, in.keys())
 	if err != nil {
 		return Result{}, err
 	}
@@ -749,7 +742,9 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 			return existing, left, nil
 		}
 		q := s.Contact().UpdateOneID(existing.ID)
-		fillMissing(existing.SubjectID, in.SubjectID, q.SetNillableSubjectID)
+		if existing.SubjectID == nil {
+			q.SetNillableSubjectID(in.SubjectID)
+		}
 		if existing.Email == nil || in.replaces(existing) {
 			q.SetNillableEmail(emailOf(in.Email))
 		}
@@ -865,14 +860,23 @@ func (k AliasKeys) AgreeWith(proven AliasKeys) bool {
 	return agrees(sent.SubjectID, have.SubjectID) && agrees(sent.Email, have.Email) && agrees(sent.Phone, have.Phone)
 }
 
-// keyed is k as its keys are matched (Attributes.normalized), a phone in E.164 where it is a number
-// and kept as trimmed where it is none, so a phone that is no number is still a key asserted.
-func (k AliasKeys) keyed() AliasKeys {
-	a := Attributes{SubjectID: k.SubjectID, Email: k.Email, Phone: k.Phone}.normalized()
-	if p, err := e164(a.Phone, nil); err == nil && p != nil {
-		a.Phone = p
+// normalized is k with each key trimmed, a blank one nil, and the email in its Email case.
+func (k AliasKeys) normalized() AliasKeys {
+	k.SubjectID, k.Email, k.Phone = trimmed(k.SubjectID), trimmed(k.Email), trimmed(k.Phone)
+	if k.Email != nil {
+		k.Email = new(canonicalEmail(*k.Email))
 	}
-	return AliasKeys{SubjectID: a.SubjectID, Email: a.Email, Phone: a.Phone}
+	return k
+}
+
+// keyed is k as its keys are matched (normalized), a phone in E.164 where it is a number and kept
+// as trimmed where it is none, so a phone that is no number is still a key asserted.
+func (k AliasKeys) keyed() AliasKeys {
+	k = k.normalized()
+	if p, err := e164(k.Phone, nil); err == nil && p != nil {
+		k.Phone = p
+	}
+	return k
 }
 
 // agrees reports whether a key sent agrees with the one held: one not sent always does.
@@ -881,9 +885,9 @@ func agrees(sent, held *string) bool {
 }
 
 // Resolve finds an existing Contact by any present alias key (subject_id → email →
-// phone), or returns nil. It never creates. Keys are matched as normalized by
-// Attributes, so callers may pass raw values: a phone is read as an international number, and one
-// that is none (a local number, garbage) resolves nothing.
+// phone), or returns nil. It never creates. Keys are matched as normalized (AliasKeys.normalized),
+// so callers may pass raw values: a phone is read as an international number, and one that is none
+// (a local number, garbage) resolves nothing.
 func (m *Module) Resolve(ctx context.Context, s *ent.Scoped, keys AliasKeys) (*ent.Contact, error) {
 	return resolve(ctx, s, keys)
 }
@@ -898,7 +902,7 @@ func resolve(ctx context.Context, s *ent.Scoped, by AliasKeys) (*ent.Contact, er
 
 // matches are the Contacts any of the keys names, and the keys as normalized to match them: a
 // phone is read as an international number, and one that is none resolves nothing.
-func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, Attributes, error) {
+func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, AliasKeys, error) {
 	keys, a := aliasKeys(by)
 	if len(keys) == 0 {
 		return nil, a, nil
@@ -909,8 +913,8 @@ func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, 
 }
 
 // aliasKeys are the predicates of the keys by gives, and the keys as normalized to match them.
-func aliasKeys(by AliasKeys) ([]predicate.Contact, Attributes) {
-	a := Attributes{SubjectID: by.SubjectID, Email: by.Email, Phone: by.Phone}.normalized()
+func aliasKeys(by AliasKeys) ([]predicate.Contact, AliasKeys) {
+	a := by.normalized()
 	if a.Phone != nil {
 		if p, err := e164(a.Phone, nil); err == nil {
 			a.Phone = p
@@ -935,7 +939,7 @@ func aliasKeys(by AliasKeys) ([]predicate.Contact, Attributes) {
 
 // ranked is the Contact of rows the keys' rank picks: the one of the subject_id, then the email,
 // then the phone. nil when rows is empty.
-func ranked(rows []*ent.Contact, a Attributes) *ent.Contact {
+func ranked(rows []*ent.Contact, a AliasKeys) *ent.Contact {
 	rank := func(c *ent.Contact) int {
 		switch {
 		case a.SubjectID != nil && lo.FromPtr(c.SubjectID) == *a.SubjectID:
@@ -971,7 +975,7 @@ func withReadablePhone(ctx context.Context, s *ent.Scoped, in UpsertInput) (Upse
 // a warning, until ADR 0128 makes such a row a Duplicate candidate. A row whose keys name one
 // Contact, or none, stays as it is.
 func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, bool, error) {
-	rows, a, err := matches(ctx, s, AliasKeys{SubjectID: in.SubjectID, Email: in.Email, Phone: in.Phone})
+	rows, a, err := matches(ctx, s, in.keys())
 	if err != nil || len(rows) < 2 {
 		return in, false, err
 	}
@@ -1031,8 +1035,13 @@ func (in UpdateInput) normalized() UpdateInput {
 	return in
 }
 
+// keys are the alias keys in asserts.
+func (in UpsertInput) keys() AliasKeys {
+	return AliasKeys{SubjectID: in.SubjectID, Email: in.Email, Phone: in.Phone}
+}
+
 func (in UpsertInput) normalized() UpsertInput {
-	keys := Attributes{SubjectID: in.SubjectID, Email: in.Email, Phone: in.Phone}.normalized()
+	keys := in.keys().normalized()
 	in.SubjectID, in.Email, in.Phone = keys.SubjectID, keys.Email, keys.Phone
 	in.Core = in.Core.normalized()
 	in.GuessedTimeZone = guess(in.GuessedTimeZone, timeZoneName)
@@ -1053,13 +1062,10 @@ func trimmedPatch(f patch.Field[string]) patch.Field[string] {
 }
 
 func (a Attributes) normalized() Attributes {
-	a.SubjectID = trimmed(a.SubjectID)
-	a.Phone = trimmed(a.Phone)
-	if a.Email = trimmed(a.Email); a.Email != nil {
-		a.Email = new(canonicalEmail(*a.Email))
-	}
+	keys := AliasKeys{SubjectID: a.SubjectID, Email: a.Email, Phone: a.Phone}.normalized()
+	a.SubjectID, a.Email, a.Phone = keys.SubjectID, keys.Email, keys.Phone
 	if a.Country != nil {
-		a.Country = new(strings.ToUpper(strings.TrimSpace(*a.Country)))
+		a.Country = new(canonicalCountry(*a.Country))
 	}
 	if a.Locale != nil {
 		a.Locale = new(canonicalLocale(*a.Locale))
