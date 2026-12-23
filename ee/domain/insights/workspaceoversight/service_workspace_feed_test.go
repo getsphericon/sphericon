@@ -11,9 +11,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	serviceapi "github.com/getsphericon/sphericon/gen/service"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -170,6 +172,32 @@ func TestAnOwnerAddedRemovedOrTransferredPutsTheWorkspaceBackInTheFeed(t *testin
 	got, _ = feedFrom(t, c, saved)
 	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
 	assert.Equal(t, []int64{5}, ownerIDs(got[0]))
+}
+
+func TestDeactivatingAndReactivatingACoOwnerEachPutTheWorkspaceBackInTheFeed(t *testing.T) {
+	h := newHarness(t)
+	c := h.env.ServiceClient(t, primary)
+	team := testhelper.Module[*teammembers.UseCase](h.env)
+	initech := h.env.DB.Scoped(fixtures.InitechID)
+	owner := memberships.Caller{
+		Actor:      events.Actor{Kind: events.ActorUser},
+		Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner},
+	}
+	_, saved := feedFrom(t, c, "")
+
+	_, err := team.Deactivate(t.Context(), initech, owner, fixtures.InitechCoOwnerMembershipID)
+	require.NoError(t, err)
+
+	got, saved := feedFrom(t, c, saved)
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
+	assert.Equal(t, []int64{fixtures.InitechOwnerOlgaID}, ownerIDs(got[0]))
+
+	_, err = team.Reactivate(t.Context(), initech, owner, fixtures.InitechCoOwnerMembershipID)
+	require.NoError(t, err)
+
+	got, _ = feedFrom(t, c, saved)
+	require.Equal(t, []int64{fixtures.InitechID}, feedIDs(got))
+	assert.ElementsMatch(t, []int64{fixtures.InitechOwnerOlgaID, fixtures.InitechCoOwnerOwenID}, ownerIDs(got[0]))
 }
 
 func TestADeletedOwnerLeavesTheFeedAndTheirWorkspaceComesBackWithoutThem(t *testing.T) {

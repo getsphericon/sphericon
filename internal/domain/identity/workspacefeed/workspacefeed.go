@@ -1,6 +1,6 @@
 // Package workspacefeed keeps the change position behind the Service feed of Workspaces
 // (GLOSSARY "Service feed", ADR 0009). A Workspace takes the next position whenever it is created,
-// an owner is added, removed or transferred, an owner's email or verification
+// an owner is added, removed, transferred, deactivated or reactivated, an owner's email or verification
 // changes, or it is deleted, restored or erased (ADR 0043). The service endpoint reads Workspaces in the order of that position
 // (ee/domain/insights/workspaceoversight), so what a caller saved as its cursor always names a place in the
 // order of changes.
@@ -50,14 +50,21 @@ func changesFeed(m ent.Mutation) bool {
 			return ok && memberships.IsOwner(role)
 		}
 		if mu.Op().Is(ent.OpUpdate | ent.OpUpdateOne) {
-			_, changesRole := mu.Role()
-			return changesRole
+			return changesOwnership(mu)
 		}
 		return mu.Op().Is(ent.OpDelete | ent.OpDeleteOne)
 	case *entclient.UserMutation:
 		return changesOwnerContact(mu)
 	}
 	return false
+}
+
+// changesOwnership reports whether m, an update of a Membership, can make or unmake an Owner: a Role
+// change, a Deactivation or a Reactivation.
+func changesOwnership(m *entclient.MembershipMutation) bool {
+	_, role := m.Role()
+	_, deactivates := m.DeactivatedAt()
+	return role || deactivates || m.DeactivatedAtCleared()
 }
 
 // changesOwnerContact reports whether m is an update of a User's email or its verification: a
@@ -155,12 +162,6 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 			return nil, err
 		}
 	case m.Op().Is(ent.OpUpdate | ent.OpUpdateOne):
-		// A Role change, and a Deactivation or Reactivation, which make or unmake an Owner.
-		_, changesRole := m.Role()
-		_, deactivates := m.DeactivatedAt()
-		if !changesRole && !deactivates && !m.DeactivatedAtCleared() {
-			return next.Mutate(ctx, m)
-		}
 		ids, err := m.IDs(ctx)
 		if err != nil {
 			return nil, err
