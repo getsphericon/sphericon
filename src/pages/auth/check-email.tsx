@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AuthLayout } from '../../components/AuthLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ResendVerificationButton } from '../../components/ResendVerificationButton.tsx'
-import { AnchorLink } from '../../components/RouterLink.tsx'
+import { ButtonLink } from '../../components/RouterLink.tsx'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -38,6 +38,11 @@ export function CheckEmailPage() {
               : t(($) => $.signUp.checkEmailBody, { email })}
           </Text>
           <ResendVerificationButton key={email} email={email} variant="default" />
+          {/* This browser is never told that the address was verified in another one (ADR 0031), so
+              the page looks the same after a reload and says itself what to do then. */}
+          <Text variant="description" ta="center">
+            {t(($) => $.signUp.alreadyConfirmed)}
+          </Text>
           <Group gap="md">
             {!loginNotice && (
               <Button
@@ -52,9 +57,15 @@ export function CheckEmailPage() {
                 {t(($) => $.signUp.editEmail)}
               </Button>
             )}
-            <AnchorLink to={loginRoute.to} search={{ redirect: loginNotice?.redirect }} size="sm">
+            <ButtonLink
+              variant="subtle"
+              to={loginRoute.to}
+              search={{ redirect: loginNotice?.redirect }}
+              state={{ signinEmail: email }}
+              size="sm"
+            >
               {t(($) => $.signUp.signInLink)}
-            </AnchorLink>
+            </ButtonLink>
           </Group>
         </Stack>
       </Card>
