@@ -78,7 +78,7 @@ require (
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/gaissmai/bart v0.31.2 // indirect
 	github.com/getkin/kin-openapi v0.154.0 // indirect
-	github.com/getsphericon/integrations v0.3.1-0.20261223233437-79d81028322b // indirect
+	github.com/getsphericon/integrations v0.3.1-0.20261223234032-02ac9df9a48e // indirect
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-chi/httprate v0.16.1 // indirect
 	github.com/go-crypt/crypt v0.14.15 // indirect
