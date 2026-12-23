@@ -34,7 +34,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
@@ -580,10 +579,8 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	u := testhelper.Module[*unsubscriberecording.Link](env)
-	scope := env.DB.Scoped(fixtures.JlTgBobID)
 	// test writes: the first click of the unsubscribe link is the operation under test: it records the opt-out the later START lifts
-	require.NoError(t, u.RecordLink(t.Context(), scope, link))
+	env.OptOutByLink(t, link)
 	firstOptOut := env.Unscoped.Unsubscribe.Query().Where(
 		unsubscribe.ChannelEQ(channels.Telegram), unsubscribe.Destination(strconv.Itoa(optOutUser)),
 	).OnlyX(t.Context())
@@ -595,7 +592,7 @@ func TestATelegramLinkClickedAgainAfterAStartIsANewOptOut(t *testing.T) {
 	clock.Advance(time.Second)
 
 	// test writes: the second click after the START is the operation under test: it must record a new opt-out attributed to the Broadcast
-	require.NoError(t, u.RecordLink(t.Context(), scope, link))
+	env.OptOutByLink(t, link)
 
 	stopped := optedOut(t, env, optOutUser)
 	assert.True(t, stopped)
@@ -626,10 +623,9 @@ func TestATelegramLinkOptOutNamesTheBotOfItsMessage(t *testing.T) {
 		WorkspaceID: fixtures.JlTgBobID, ContactID: fixtures.ContactJlTgBobBobID, BroadcastID: fixtures.BroadcastJlTgBobArchivedID,
 		OutboundMessageID: fixtures.OutboundMessageJlTgBobStopID,
 	}
-	u := testhelper.Module[*unsubscriberecording.Link](env)
 
 	// test writes: the link click is the operation under test: the telegram.unsubscribed it records must name the bot the message went out through
-	require.NoError(t, u.RecordLink(t.Context(), env.DB.Scoped(fixtures.JlTgBobID), link))
+	env.OptOutByLink(t, link)
 
 	unsubscribed := testhelper.Queued[*contactevents.TelegramUnsubscribed](t, env, systemevent.TelegramUnsubscribed)
 	bots := lo.Map(unsubscribed, func(e *contactevents.TelegramUnsubscribed, _ int) int64 { return e.IntegrationID })

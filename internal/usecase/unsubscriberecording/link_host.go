@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 )
 
@@ -61,7 +62,8 @@ type HostedLink struct {
 
 // UnsubscribeOneClick performs the opt-out of the unsubscribe link token, the target of the mailbox
 // provider's one-click POST (RFC 8058), recorded `one_click`, when the link may act on host
-// (ErrLinkNotFound, ErrLinkInvalid). A test link, a Test send's or a Preview's (ADR 0256), is
+// (ErrLinkNotFound, ErrLinkInvalid). A link of another Channel, which no `List-Unsubscribe` header
+// carries, records as its page does. A test link, a Test send's or a Preview's (ADR 0256), is
 // answered as a live one and records nothing.
 func (u *Link) UnsubscribeOneClick(ctx context.Context, in HostedLink, scopeFor func(int64) *ent.Scoped) error {
 	link, err := u.tracker.ReadUnsub(in.Token)
@@ -71,7 +73,10 @@ func (u *Link) UnsubscribeOneClick(ctx context.Context, in HostedLink, scopeFor 
 	if !linktarget.OnHost(in.HostWorkspaceID, link.WorkspaceID) {
 		return ErrLinkNotFound
 	}
-	if err := u.RecordUnsubOneClick(ctx, scopeFor(link.WorkspaceID), link); err != nil {
+	if link.Inert {
+		return nil
+	}
+	if err := u.record(ctx, scopeFor(link.WorkspaceID), link.Target(), events.UnsubscribedByOneClick); err != nil {
 		return fmt.Errorf("one-click unsubscribe, workspace %d, contact %d, source %s: %w", link.WorkspaceID, link.Target().ContactID, link.Target().Source.String(), err)
 	}
 	return nil

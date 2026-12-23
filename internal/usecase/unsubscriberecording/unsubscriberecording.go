@@ -7,9 +7,7 @@ package unsubscriberecording
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -26,7 +24,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
 // Link records opt-outs from tracked messages, including one-click requests on a Tracking host.
@@ -44,67 +41,23 @@ func NewLink(bus *events.Bus, out *outboundmessages.Module, enrollments *automat
 	return &Link{bus: bus, out: out, automations: enrollments, stops: stops, tracker: tracker, now: now}
 }
 
-// RecordLink writes a per-(channel, destination, sending source) opt-out
-// (ADR 0001) from a signed token — no contact-row lookup, so the opt-out records
-// even if the contact was deleted between send and click (the point of
-// destination-keying). The default in-email link is scoped to its sending source;
-// "everything" is the deliberate escalation. The opt-out, any Telegram link exit, published facts
-// and durable work for anonymous attribution live in one
+// record writes a per-(channel, destination, sending source) opt-out (ADR 0001) from a signed link,
+// made the way via says, one of events.UnsubscribedBy*: an email opt-out's row and
+// email.unsubscribed carry it, a Telegram or SMS link records `link` whatever it says. The opt-out
+// is the destination's, so it records even when no Contact holds it, and names the Contact that
+// holds it now, not the one the message went to. The opt-out, any Telegram link exit, published
+// facts and durable work for anonymous attribution live in one
 // transaction gated on the existence check, so a repeated POST (mailbox retry or a
 // double click) is a complete no-op and concurrent POSTs are counted exactly once. s is the scope
 // of the token's Workspace, which the entry point builds from it; the writes go through it as the
 // ingest actor (never audited), since no membership or API token stands behind them.
-func (u *Link) RecordLink(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now()})
-}
-
-// RecordOneClick is RecordLink for a mailbox provider's one-click request on an email's
-// `List-Unsubscribe` link (RFC 8058): the same effects, the opt-out made `one_click`. A token of
-// another Channel, which no `List-Unsubscribe` header carries, records as its link does.
-func (u *Link) RecordOneClick(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) error {
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByOneClick, at: u.now()})
-}
-
-// RecordUnsubOneClick records a mailbox provider's one-click request, ignoring inert links.
-func (u *Link) RecordUnsubOneClick(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink) error {
-	if link.Inert {
-		return nil
-	}
-	return u.RecordOneClick(ctx, s, link.Target())
-}
-
-func (u *Link) recordPreferenceOptOut(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, origin sendingsource.Source) error {
-	return u.record(ctx, s, target, stop{via: events.UnsubscribedByLink, at: u.now(), page: true, originSource: origin})
-}
-
-// stop is how and when an opt-out from a signed link was made.
-type stop struct {
-	// via is one of events.UnsubscribedBy*, which an email opt-out's row and email.unsubscribed
-	// carry; a Telegram or SMS link records `link` whatever it says.
-	via          string
-	at           time.Time
-	page         bool
-	originSource sendingsource.Source
-}
-
-// record is RecordLink for an opt-out made as st says.
-func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, st stop) error {
-	// A link signed with no destination records nothing; any other is the owner's to normalize.
-	if strings.TrimSpace(target.Destination) == "" {
-		return nil
-	}
+func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, via string) error {
 	dest, err := unsubscribes.Destination(target.Channel, target.Destination)
-	switch {
-	case errors.Is(err, unsubscribes.ErrDestinationInvalid) && target.Channel == channels.Email:
-		// The link was signed with it: an email string that is no address is a fault, not a refusal.
-		return emailaddress.ErrInvalid
-	case err != nil:
+	if err != nil {
 		return err
 	}
 	target.Destination = dest
-	if target.WorkspaceID == 0 || target.Source.IsZero() || target.Channel == "" {
-		return nil
-	}
+	at := u.now()
 	// The Workspace comes from the sealed unsubscribe token (no membership or api
 	// token here), so this is a scope source outside the site/external/job list.
 	return u.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped, pub events.Publisher) error {
@@ -112,19 +65,17 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 		if err != nil || erased {
 			return err
 		}
-		if st.page {
-			target.ContactID, err = unsubscribes.NewPreferenceHolders().PreferenceContact(ctx, sc, target)
-			if err != nil {
-				return err
-			}
+		target.ContactID, err = unsubscribes.NewPreferenceHolders().PreferenceContact(ctx, sc, target)
+		if err != nil {
+			return err
 		}
 		switch target.Channel {
 		case channels.SMS:
-			return u.publishSMSStop(ctx, sc, pub, target, st.at)
+			return u.publishSMSStop(ctx, sc, pub, target, at)
 		case channels.Email:
-			return u.stopEmail(ctx, sc, pub, target, st)
+			return u.stopEmail(ctx, sc, pub, target, via, at)
 		case channels.Telegram:
-			return u.stopTelegram(ctx, sc, pub, target, st)
+			return u.stopTelegram(ctx, sc, pub, target, at)
 		}
 		return fmt.Errorf("unsubscriberecording: unknown channel %q", target.Channel)
 	})
@@ -132,7 +83,7 @@ func (u *Link) record(ctx context.Context, s *ent.Scoped, target linktarget.Unsu
 
 // stopEmail records the Channel stop and publishes the attribution and email.unsubscribed
 // in the same transaction.
-func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
+func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, via string, at time.Time) error {
 	address, err := emailaddress.Parse(target.Destination)
 	if err != nil {
 		return err
@@ -146,13 +97,13 @@ func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publish
 		}
 	}
 	stopped, err := u.stops.StopEmail(ctx, sc, channelstop.EmailStop{
-		Destination: address, Source: target.Source, Via: st.via, At: st.at, ContactID: target.ContactID,
+		Destination: address, Source: target.Source, Via: via, At: at, ContactID: target.ContactID,
 		BroadcastID: target.BroadcastID, OutboundMessageID: target.OutboundMessageID, AutomationID: origin.AutomationID,
 	})
 	if err != nil || !stopped.Recorded() {
 		return err
 	}
-	if err := publishAttribution(ctx, pub, target, st.at); err != nil {
+	if err := publishAttribution(ctx, pub, target, at); err != nil {
 		return err
 	}
 	return u.stops.PublishEmailStop(ctx, sc, stopped)
@@ -162,7 +113,7 @@ func (u *Link) stopEmail(ctx context.Context, sc *ent.Scoped, pub events.Publish
 // row and telegram.unsubscribed say `link`, and the Event names the bot the message went out
 // through) and adds the exit and attribution before the telegram.unsubscribed
 // of every Contact the user is Bound to, in the transaction sc is bound to.
-func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, st stop) error {
+func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publisher, target linktarget.Unsubscribe, at time.Time) error {
 	var origin outboundmessages.Origin
 	if target.OutboundMessageID != 0 {
 		var err error
@@ -170,16 +121,9 @@ func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publ
 			return err
 		}
 	}
-	automationID := origin.AutomationID
-	if !origin.Found {
-		automationID, _ = st.originSource.AutomationID()
-		if !st.page {
-			automationID, _ = target.Source.AutomationID()
-		}
-	}
 	stopped, err := u.stops.StopTelegramByLink(ctx, sc, channelstop.TelegramLinkStop{
-		Destination: target.Destination, Source: target.Source, At: st.at, IntegrationID: origin.IntegrationID,
-		ContactID: target.ContactID, BroadcastID: target.BroadcastID, AutomationID: automationID, OutboundMessageID: target.OutboundMessageID,
+		Destination: target.Destination, Source: target.Source, At: at, IntegrationID: origin.IntegrationID,
+		ContactID: target.ContactID, BroadcastID: target.BroadcastID, AutomationID: origin.AutomationID, OutboundMessageID: target.OutboundMessageID,
 	})
 	if err != nil || !stopped.Recorded() {
 		return err
@@ -189,7 +133,7 @@ func (u *Link) stopTelegram(ctx context.Context, sc *ent.Scoped, pub events.Publ
 			return err
 		}
 	}
-	if err := publishAttribution(ctx, pub, target, st.at); err != nil {
+	if err := publishAttribution(ctx, pub, target, at); err != nil {
 		return err
 	}
 	return u.stops.PublishTelegramStop(ctx, sc, stopped)

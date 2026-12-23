@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferenceactions"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -232,10 +233,9 @@ func (u *PreferencePage) optOutPreference(ctx context.Context, s *ent.Scoped, li
 			return errPreferenceSourceUnavailable
 		}
 	}
-	originSource := target.Source
 	target.Source = selection
 	target.Source = firstSource(target)
-	return u.link.recordPreferenceOptOut(ctx, s, target, originSource)
+	return u.link.record(ctx, s, target, events.UnsubscribedByLink)
 }
 
 func firstSource(target linktarget.Unsubscribe) sendingsource.Source {

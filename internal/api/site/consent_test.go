@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -402,14 +401,12 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	assert.Equal(t, []map[string]any{{"via": events.ResubscribedViaPage, "source": string(sendingsource.KindBroadcasts)}}, changes)
 
 	clock.Set(deadline.Add(-time.Second))
-	u := testhelper.Module[*unsubscriberecording.Link](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
 	// test writes: apply the stop whose ordering relative to the return is under test.
-	require.NoError(t, u.RecordLink(ctx, scope, target))
+	env.OptOutByLink(t, target)
 	assert.False(t, optedOut(), "a late stop that occurred before the return changes nothing")
 	clock.Set(deadline.Add(time.Second))
 	// test writes: apply the stop whose ordering relative to the return is under test.
-	require.NoError(t, u.RecordLink(ctx, scope, target))
+	env.OptOutByLink(t, target)
 	assert.True(t, optedOut(), "a stop that occurred after the return stands")
 }
 

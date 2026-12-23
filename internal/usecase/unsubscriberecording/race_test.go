@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -38,7 +37,7 @@ func TestAClickThatLosesTheRaceToTheOptOutRecordsNothingMore(t *testing.T) {
 
 	errs := env.QueueBehind(t, release,
 		testhelper.Writer{Name: "second click", Run: func() error {
-			return testhelper.Module[*unsubscriberecording.Link](env).RecordLink(ctx, scope, linktarget.Unsubscribe{
+			return env.TryOptOutByLink(t, linktarget.Unsubscribe{
 				WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Channel: channels.Email,
 				Destination: dest, Source: sendingsource.Everything(),
 			})
