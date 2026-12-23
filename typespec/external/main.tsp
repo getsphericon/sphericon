@@ -105,6 +105,7 @@ using TypeSpec.Versioning;
   
   What a client may rely on, for every operation (ADR 0222):
   
+  - **The credential is an API token or a personal token.** The token an agent was given by connecting over OAuth is issued for `/mcp` and works only there: here it is refused with `403`.
   - **Ids are opaque strings.** An id is a string a client stores and sends back as it got it; it must not parse it, compare it by size or build one. How the server makes ids may change within a version.
   - **An enum in a response is open.** A later release of this version may add a value to any enum a response carries (a status, a kind, a webhook event's `type`): a client accepts a value it does not know, and treats it as "other", instead of failing.
   - **An enum in a request is closed.** A request may send only the values the contract lists; any other is refused as invalid input.

@@ -39,7 +39,7 @@ func TestAnAgentConnectionWithoutMCPSendReadsTheReviewWithItsClientWrapped(t *te
 	userInfo := object(t, author, "user")
 	assert.Equal(t, fixtures.MemberMaryName, userInfo["name"])
 
-	api, err := env.ExternalWithToken(t, bearer).EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
+	api, err := env.ExternalOverMCP(t, bearer).EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftID)})
 	require.NoError(t, err)
 	site, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
 		siteapi.SiteBroadcastsReviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})

@@ -584,6 +584,7 @@ var (
 	ErrorsTestSendRefused                                 = ID{key: "errors.test_send_refused"}
 	ErrorsTimezoneUnknown                                 = ID{key: "errors.timezone_unknown"}
 	ErrorsTokenInvalid                                    = ID{key: "errors.token_invalid"}
+	ErrorsTokenIssuedForMcp                               = ID{key: "errors.token_issued_for_mcp"}
 	ErrorsTokenNotFound                                   = ID{key: "errors.token_not_found"}
 	ErrorsTokenScopeEscalation                            = ID{key: "errors.token_scope_escalation"}
 	ErrorsTokenScopeRequired                              = ID{key: "errors.token_scope_required"}

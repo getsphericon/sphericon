@@ -331,7 +331,7 @@ func TestTheLiftNeedsTheWriteScopeAndAnAgentsOptOutIsManual(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
 	// Mel's Agent connection in Vehement, which holds contacts:write.
-	agent := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret))
+	agent := env.ExternalOverMCP(t, credentials.APIToken.Value(fixtures.VehementMemberAgentConnectionPrefix, fixtures.VehementMemberAgentConnectionSecret))
 	_, err = agent.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Destination: fixtures.ContactVehementVicEmail, SendingSource: testhelper.SendingSourceIn(sendingsource.Broadcasts()),
 	}, externalapi.UnsubscribesCreateParams{})

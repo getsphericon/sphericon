@@ -111,7 +111,7 @@ func TestAProviderProofRevokesThePersonalTokensAndAgentConnectionsOfBeforeIt(t *
 	env, fake := signinEnv(t)
 	minted := mintedPersonal(t, env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.PersonalScopeContactsRead)
 	script := env.ExternalWithToken(t, minted.Token)
-	app := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
+	app := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, apitokens.ScopeContactsRead))
 	_, scriptBefore := script.ContactsList(t.Context(), externalapi.ContactsListParams{})
 	_, appBefore := app.ContactsList(t.Context(), externalapi.ContactsListParams{})
 	require.NoError(t, scriptBefore, "the Personal token works before the proof")

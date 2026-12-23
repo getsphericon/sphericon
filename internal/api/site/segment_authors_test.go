@@ -39,7 +39,7 @@ func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, 
 	t.Helper()
 	revision := segmentOf(t, env, id).Revision
 	// test writes: callers assert the authors the rename adds, or that the review names only the last writer of the Segment after it
-	_, err := env.ExternalWithToken(t, bearer).SegmentsUpdate(t.Context(),
+	_, err := env.ExternalOverMCP(t, bearer).SegmentsUpdate(t.Context(),
 		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
 		externalapi.SegmentsUpdateParams{SegmentID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(int64(revision))})
 	require.NoError(t, err)
@@ -62,7 +62,7 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
 	// test writes: the agent's create over the external API is the Segment whose author is listed
-	created, err := env.ExternalWithToken(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
+	created, err := env.ExternalOverMCP(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 		Name:      "Agent's audience",
 		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
 	}, externalapi.SegmentsCreateParams{})
@@ -96,7 +96,7 @@ func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
 	require.True(t, found)
 	assert.Equal(t, want, shownList(listed.Authors), "the list shows them too")
 
-	api, err := env.ExternalWithToken(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentID: testhelper.EID[externalapi.EntityID](id)})
+	api, err := env.ExternalOverMCP(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 	apiKinds := lo.Map(api.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
 	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")

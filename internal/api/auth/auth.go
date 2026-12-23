@@ -157,6 +157,25 @@ func RequireTokenScopes(ctx context.Context, required ...apitokens.Scope) error 
 // missing scopes as its detail.
 var ErrScopeRequired = validation.Denied("auth: the API token lacks a scope this operation needs", i18n.ErrorsTokenScopeRequired)
 
+// ErrIssuedForMCP refuses an Agent connection's token a request to /api from outside (403, not 401,
+// so its client does not refresh a token that is good): it was issued for the /mcp resource (ADR 0016).
+var ErrIssuedForMCP = validation.Denied("auth: the token was issued for /mcp", i18n.ErrorsTokenIssuedForMcp)
+
+// AuthenticateAPI is Authenticate for /api: it refuses an Agent connection's token that a request
+// brings from outside (ErrIssuedForMCP). A call /mcp dispatches in the process comes authenticated,
+// and so does the second look at a request the Idempotency-Key was read from.
+func (h *ExternalSecurityHandler) AuthenticateAPI(ctx context.Context, raw string) (context.Context, error) {
+	dispatched := GetTokenAuth(ctx) != nil
+	authed, err := h.Authenticate(ctx, raw)
+	if err != nil {
+		return ctx, err
+	}
+	if !dispatched && GetTokenAuth(authed).AgentConnection {
+		return ctx, ErrIssuedForMCP
+	}
+	return authed, nil
+}
+
 // guardedAuth is the sequence both token surfaces share (ADR 0025): a client address
 // that spent its failed-authentication budget is refused before the credential is
 // looked at, an ErrUnauthorized counts against that budget, and a success is charged

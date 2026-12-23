@@ -40,7 +40,7 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			c := env.ExternalWithToken(t, tc.bearer(env))
+			c := env.ExternalOverMCP(t, tc.bearer(env))
 
 			// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 			res, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: externalapi.EmailAddress(tc.to)},
@@ -59,7 +59,7 @@ func TestExternalTestSendGoesToTheAddressAskedFor(t *testing.T) {
 // says why, and nothing is sent (ADR 0132).
 func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
+	c := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 	_, err := testhelper.TestSendEmailBroadcast(t.Context(), c, &externalapi.TestSendEmailBroadcastInput{Email: outsiderAddress},
@@ -76,7 +76,7 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	env.AcmeTwilio(t)
-	c := env.ExternalWithToken(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
+	c := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
 	err := testhelper.TestSendSMSBroadcast(ctx, c, &externalapi.TestSendSMSBroadcastInput{Phone: "+14155550199"},

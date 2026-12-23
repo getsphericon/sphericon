@@ -3,6 +3,8 @@ package testhelper
 import (
 	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strconv"
 	"testing"
@@ -27,6 +29,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -252,6 +255,34 @@ func (env *TestEnv) ExternalAnonymous(t *testing.T) *externalapi.Client {
 func (env *TestEnv) ExternalWithToken(t *testing.T, bearer string) *externalapi.Client {
 	t.Helper()
 	return env.ExternalVia(t, bearer)
+}
+
+// ExternalOverMCP is ExternalWithToken for a call /mcp dispatches to /api in the process, the only
+// way an Agent connection's token gets there (ADR 0016): the token is authenticated first, as /mcp
+// does, and the request carries what it was authenticated as.
+func (env *TestEnv) ExternalOverMCP(t *testing.T, bearer string) *externalapi.Client {
+	t.Helper()
+	dispatch := mcpDispatch{env: env, tokens: Module[*apiauth.ExternalSecurityHandler](env), bearer: bearer}
+	c, err := externalapi.NewClient(externalBase, bearerSource{token: bearer}, externalapi.WithClient(dispatch))
+	require.NoError(t, err)
+	return c
+}
+
+// mcpDispatch serves each request as /mcp dispatches a tool call.
+type mcpDispatch struct {
+	env    *TestEnv
+	tokens *apiauth.ExternalSecurityHandler
+	bearer string
+}
+
+func (d mcpDispatch) Do(r *http.Request) (*http.Response, error) {
+	authed, err := d.tokens.Authenticate(r.Context(), d.bearer)
+	if err != nil {
+		rec := httptest.NewRecorder()
+		problem.ErrorHandler(r.Context(), rec, r, err)
+		return rec.Result(), nil
+	}
+	return d.env.Transport(nil).Do(r.WithContext(authed))
 }
 
 // ExternalWithBootstrapToken returns an /api client presenting the given bootstrap token, the

@@ -18,18 +18,19 @@ type Security struct {
 
 var _ externalapi.SecurityHandler = Security{}
 
-// HandleBearerAuth authenticates the Bearer token (Authenticate) and then lets it call op only
+// HandleBearerAuth authenticates the Bearer token (AuthenticateAPI) and then lets it call op only
 // when it carries every scope the contract declares for op (ExternalOperationScopes, ADR 0061)
 // and, for a User's own token (an Agent connection or a Personal token), when its User's current Role
 // holds the Permission granting each of
 // those scopes needs (memberships.MayGrant) and each Permission op itself declares
 // (ExternalOperationPermissions). An operation absent from the scope table is refused to every
 // token. A token that is missing, invalid, revoked or expired is ErrUnauthorized (401);
-// a valid token without a scope of op is refused with 403, and a User's own token whose User's
-// Role lacks the Permission with 403 permission_required; neither counts against the address's
+// a valid token without a scope of op is refused with 403, a User's own token whose User's
+// Role lacks the Permission with 403 permission_required, and an Agent connection's token that did
+// not come through /mcp with 403 (auth.ErrIssuedForMCP); none counts against the address's
 // failed-authentication budget.
 func (h Security) HandleBearerAuth(ctx context.Context, op externalapi.OperationName, t externalapi.BearerAuth) (context.Context, error) {
-	authed, err := h.Tokens.Authenticate(ctx, t.Token)
+	authed, err := h.Tokens.AuthenticateAPI(ctx, t.Token)
 	if err != nil {
 		return ctx, err
 	}

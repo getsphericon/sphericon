@@ -124,7 +124,7 @@ func TestConsentBoundsTheScopesByTheUsersRole(t *testing.T) {
 // the webhook endpoints loses them on the request after the admin is made a member.
 func TestADemotionTakesEffectOnTheNextRequest(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalWithToken(t, adasAgentConnection)
+	api := env.ExternalOverMCP(t, adasAgentConnection)
 
 	_, err := api.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 	require.NoError(t, err)
@@ -145,7 +145,7 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 			env := testhelper.Setup(t)
 			tok := connectAs(t, env, email, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "contacts:export suppressions:write")
 			assert.Equal(t, "contacts:export suppressions:write", tok.Scope)
-			api := env.ExternalWithToken(t, tok.AccessToken)
+			api := env.ExternalOverMCP(t, tok.AccessToken)
 
 			// test writes: the export through the Agent connection is the operation under test
 			exported, err := api.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactBobEmail)})
@@ -165,7 +165,7 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 func TestADemotionTakesExportAndSuppressionsAway(t *testing.T) {
 	env := testhelper.Setup(t)
 	// Max is a member whose Agent connection holds the scopes it held as an admin.
-	api := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret))
+	api := env.ExternalOverMCP(t, credentials.APIToken.Value(fixtures.ExportMemberMaxAgentConnectionPrefix, fixtures.ExportMemberMaxAgentConnectionSecret))
 
 	// test writes: the export through the Agent connection is the operation under test
 	_, err := api.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID)})
@@ -187,7 +187,7 @@ func assertMelsAgentConnectionEnded(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	status := mcpStatus(t, env, melsAgentConnection)
 	assert.Equal(t, http.StatusUnauthorized, status)
-	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsList(t.Context(), externalapi.ContactsListParams{})
+	_, err := env.ExternalOverMCP(t, melsAgentConnection).ContactsList(t.Context(), externalapi.ContactsListParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 	refreshed := exchange(t, env, refreshForm(fixtures.VehementMemberRefreshToken))
 	refresh := decodeToken(t, refreshed)
@@ -251,7 +251,7 @@ func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
-	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
+	_, err := env.ExternalOverMCP(t, melsAgentConnection).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
@@ -277,7 +277,7 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 	lenas := credentials.APIToken.Value(fixtures.LacunaOwnerAgentConnectionPrefix, fixtures.LacunaOwnerAgentConnectionSecret)
 
 	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
-	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
+	_, err := env.ExternalOverMCP(t, lenas).ContactsUpdate(t.Context(),
 		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.ContactLacunaAdaID))))})
 	require.NoError(t, err)
