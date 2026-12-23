@@ -285,6 +285,19 @@ page writes nothing for it.
 - An item of a list made of several fields (a Rule's Action) is a `Fieldset` whose legend numbers
   it ("Action 2", the number a refusal of it names) and holds its Remove. A list's description
   stands under its label, over the items (`inputWrapperOrder` on its `Input.Wrapper`).
+- **Removing a row keeps the focus in the list**, in a list whose rows are an array field of the form
+  keyed by place (`mode="array"`: a Rule's Actions, HTTP headers). When the last row goes, its
+  Remove goes with it, and the focus moves to the Remove of the row that is now last, or to Add when
+  none is left (`useRowRemoval` in `src/forms`). The reason for this code over the library (ADR 0252)
+  is [WCAG 2.4.3, Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html): the
+  focus would fall to the page's body, and a keyboard user would start again from the top. After Add
+  the focus stays on Add, the browser's default, kept over Cloudscape, which
+  [moves it to the new row's first field](https://cloudscape.design/foundation/core-principles/accessibility/focus-management-principles/):
+  nothing is lost there.
+- **Such a list at its limit keeps Add in view**, disabled with its reason in a tooltip ("Disabled
+  actions"): "You have reached the limit of 5 headers", with the list's own number and noun
+  (`AddRowButton` in `src/forms`). The number is the contract's `maxItems` (`maxItemsOf`); a list
+  whose contract sets none has no limit to show.
 - A label, description or error over a control that is not a Mantine input (a Condition builder, a
   list of rows, a `SegmentedControl`, a `Chip.Group`, an editor) is an `Input.Wrapper` with
   `withBlockChildren`: Mantine then spaces the control from its description and error as it spaces an

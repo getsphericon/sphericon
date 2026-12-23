@@ -1,8 +1,10 @@
-import { ActionIcon, Box, Button, Fieldset, Group, Stack } from '@mantine/core'
+import { ActionIcon, Box, Fieldset, Group, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { AddRowButton } from '../forms/AddRowButton.tsx'
 import { withFieldGroup } from '../forms/useAppForm.ts'
+import { useRowRemoval } from '../forms/useRowRemoval.ts'
 import type { HttpStep } from '../generated/site-orval/models.ts'
 import { Icon } from './Icon.tsx'
 
@@ -17,6 +19,7 @@ export const HttpHeaderFields = withFieldGroup({
   props: { stored: false, limit: 0 },
   render: function Render({ group, stored, limit }) {
     const { t } = useTranslation()
+    const { addRef, removeProps } = useRowRemoval()
     return (
       <group.AppField name="headers" mode="array">
         {(headers) => (
@@ -55,7 +58,7 @@ export const HttpHeaderFields = withFieldGroup({
                               size="input-sm"
                               variant="subtle"
                               aria-label={t(($) => $.httpHeaders.remove)}
-                              onClick={() => headers.removeValue(row)}
+                              {...removeProps(headers, row)}
                             >
                               <Icon icon={IconTrash} />
                             </ActionIcon>
@@ -67,17 +70,20 @@ export const HttpHeaderFields = withFieldGroup({
                 </Group>
               </Fieldset>
             ))}
-            {headers.state.value.length < limit ? (
-              <Group>
-                <Button
-                  variant="default"
-                  size="compact-sm"
-                  onClick={() => headers.pushValue({ name: '', value: '' })}
-                >
-                  {t(($) => $.httpHeaders.add)}
-                </Button>
-              </Group>
-            ) : null}
+            <Group>
+              <AddRowButton
+                ref={addRef}
+                size="compact-sm"
+                limitReason={
+                  headers.state.value.length >= limit
+                    ? t(($) => $.httpHeaders.limitReached, { limit })
+                    : undefined
+                }
+                onAdd={() => headers.pushValue({ name: '', value: '' })}
+              >
+                {t(($) => $.httpHeaders.add)}
+              </AddRowButton>
+            </Group>
             <headers.ErrorText />
           </Stack>
         )}

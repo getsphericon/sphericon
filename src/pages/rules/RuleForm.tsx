@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Fieldset, Group, Input, SimpleGrid, Stack } from '@mantine/core'
+import { ActionIcon, Fieldset, Group, Input, SimpleGrid, Stack } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { isEqual } from 'es-toolkit'
@@ -8,9 +8,11 @@ import { useTranslation } from 'react-i18next'
 import { ConditionField } from '../../components/conditions/ConditionField.tsx'
 import { EnrollmentTargetSelect } from '../../components/EnrollmentTargetSelect.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import { AddRowButton } from '../../forms/AddRowButton.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { submitRefusals } from '../../forms/refusals.ts'
 import { withForm } from '../../forms/useAppForm.ts'
+import { useRowRemoval } from '../../forms/useRowRemoval.ts'
 import { SiteUpdateRuleInput as zSiteUpdateRuleInput } from '../../generated/site-orval/forms.ts'
 import { RuleActionType } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -38,6 +40,7 @@ export const RuleFields = withForm({
   render: function Render({ form }) {
     const { t } = useTranslation()
     const { workspaceId } = workspaceRoute.useParams()
+    const { addRef, removeProps } = useRowRemoval()
     // Array mode tracks inserts and removals. Changing a kind also replaces the fields in that row.
     const actionTypes = useSelector(
       form.store,
@@ -140,7 +143,7 @@ export const RuleFields = withForm({
                           variant="subtle"
                           size="sm"
                           aria-label={t(($) => $.rules.actionRemove)}
-                          onClick={() => actions.removeValue(index)}
+                          {...removeProps(actions, index)}
                         >
                           <Icon icon={IconTrash} />
                         </ActionIcon>
@@ -168,13 +171,13 @@ export const RuleFields = withForm({
                   </Fieldset>
                 ))}
                 <Group>
-                  <Button
-                    variant="default"
+                  <AddRowButton
+                    ref={addRef}
                     size="compact-sm"
-                    onClick={() => actions.pushValue(newAction())}
+                    onAdd={() => actions.pushValue(newAction())}
                   >
                     {t(($) => $.rules.addAction)}
-                  </Button>
+                  </AddRowButton>
                 </Group>
                 <actions.ErrorText />
               </Stack>

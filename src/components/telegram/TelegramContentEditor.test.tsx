@@ -141,6 +141,47 @@ test('link buttons are added, edited and removed', async () => {
   await expect.element(screen.getByLabelText('Button 1 label')).not.toBeInTheDocument()
 })
 
+test('removing the last link button by keyboard keeps the focus in the list', async () => {
+  const buttons = ['a', 'b'].map((label) => ({ label, url: `https://example.com/${label}` }))
+  const screen = await renderEditor(<Harness initial={{ ...BASE, buttons }} />)
+  const first = screen.getByRole('button', { name: 'Remove button 1' })
+  const second = screen.getByRole('button', { name: 'Remove button 2' })
+  await expect.element(second).toBeVisible()
+
+  second.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(second).not.toBeInTheDocument()
+  await expect.element(first).toHaveFocus()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(first).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add a button' })).toHaveFocus()
+})
+
+test('at the limit of eight link buttons Add adds nothing and says why, on hover and by keyboard', async () => {
+  const buttons = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((label) => ({
+    label,
+    url: `https://example.com/${label}`,
+  }))
+  const screen = await renderEditor(<Harness initial={{ ...BASE, buttons }} />)
+  const add = screen.getByRole('button', { name: 'Add a button' })
+  const reason = screen.getByRole('tooltip', { name: 'You have reached the limit of 8 buttons' })
+
+  await add.hover()
+  await expect.element(reason).toBeVisible()
+  await add.unhover()
+  await expect.element(reason).not.toBeInTheDocument()
+
+  // Add stands over the rows: the first row's label is the stop after it.
+  screen.getByLabelText('Button 1 label').element().focus()
+  await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+  await expect.element(add).toHaveFocus()
+  await expect.element(reason).toBeVisible()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(screen.getByLabelText('Button 9 label')).not.toBeInTheDocument()
+})
+
 test('a merge tag is inserted into the text', async () => {
   const screen = await renderEditor(<Harness initial={BASE} />)
 

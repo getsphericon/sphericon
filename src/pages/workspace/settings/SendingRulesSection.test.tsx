@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type {
   Permission,
@@ -254,4 +255,68 @@ test('a window that never opens is refused under the windows', async () => {
 
   await expect.element(screen.getByText('The sending window never opens.')).toBeVisible()
   await expect.element(screen.getByText('Could not save the sending rules')).not.toBeInTheDocument()
+})
+
+test('removing the last cap by keyboard keeps the focus in the list', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    getSiteWorkspacesGetSendingRulesMockHandler({
+      ...defaults,
+      frequencyCaps: ['DE', 'FR'].map((country) => ({
+        channel: 'sms',
+        country,
+        maxMessages: 3,
+        periodMinutes: 1440,
+      })),
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingRulesSection workspace={workspace(['workspace:update'])} />,
+  )
+  await screen.getByRole('button', { name: 'Edit frequency caps' }).click()
+  // The dialog takes the focus once it is open; a focus set before that would be lost to it.
+  await expect.element(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+  const removes = screen.getByRole('button', { name: 'Remove cap' })
+  const second = removes.nth(1)
+  await expect.element(second).toBeVisible()
+
+  second.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(second).not.toBeInTheDocument()
+  await expect.element(removes).toHaveFocus()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(removes).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add cap' })).toHaveFocus()
+})
+
+test('removing the last sending window by keyboard keeps the focus in the list', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace(['workspace:update'])]),
+    getSiteWorkspacesGetSendingRulesMockHandler({
+      ...defaults,
+      sendingWindows: defaults.sendingWindows.flatMap((window) => [
+        window,
+        { ...window, country: 'DE' },
+      ]),
+    }),
+  )
+  const { screen } = await renderWithRouter(
+    <SendingRulesSection workspace={workspace(['workspace:update'])} />,
+  )
+  await screen.getByRole('button', { name: 'Edit sending windows' }).click()
+  // The dialog takes the focus once it is open; a focus set before that would be lost to it.
+  await expect.element(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+  const removes = screen.getByRole('button', { name: 'Remove window' })
+  const second = removes.nth(1)
+  await expect.element(second).toBeVisible()
+
+  second.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(second).not.toBeInTheDocument()
+  await expect.element(removes).toHaveFocus()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(removes).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add country window' })).toHaveFocus()
 })

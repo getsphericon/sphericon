@@ -1,5 +1,6 @@
 import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import type { DryRunHttpStepInput } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationsCreateHttpStepPreviewMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
@@ -105,13 +106,37 @@ test('headers are rows: added, edited and removed, at most five', async () => {
   await addNamedHeader('Header 3', 'X-Contact')
   await addNamedHeader('Header 4', 'X-Campaign')
   await addNamedHeader('Header 5', 'X-Source')
-  await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
+  // At the limit Add stays in view and adds nothing.
+  await expect.element(addHeader).toHaveAttribute('aria-disabled', 'true')
+  addHeader.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(screen.getByRole('group', { name: 'Header 6' })).not.toBeInTheDocument()
   // The first row is Authorization's.
   await screen
     .getByRole('group', { name: 'Header 1' })
     .getByRole('button', { name: 'Remove header' })
     .click()
   await expect.poll(() => latest().headers).toEqual(names.map((name) => ({ name, value: '' })))
+})
+
+test('removing the last header by keyboard keeps the focus in the list', async () => {
+  const { screen } = await renderEditable()
+  const addHeader = screen.getByRole('button', { name: 'Add header' })
+  await addHeader.click()
+  await addHeader.click()
+  const removeOf = (header: string) =>
+    screen.getByRole('group', { name: header }).getByRole('button', { name: 'Remove header' })
+  const second = removeOf('Header 2')
+  await expect.element(second).toBeVisible()
+
+  second.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(second).not.toBeInTheDocument()
+  await expect.element(removeOf('Header 1')).toHaveFocus()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(removeOf('Header 1')).not.toBeInTheDocument()
+  await expect.element(addHeader).toHaveFocus()
 })
 
 test('a dry run renders the body being edited for a contact, sending nothing', async () => {

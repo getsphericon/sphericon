@@ -1,14 +1,4 @@
-import {
-  Box,
-  Button,
-  CloseButton,
-  DataList,
-  Divider,
-  Group,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core'
+import { Box, CloseButton, DataList, Divider, Group, Stack, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,11 +6,13 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
+import { AddRowButton } from '../../../forms/AddRowButton.tsx'
 import { FormActions } from '../../../forms/FormActions.tsx'
 import { refusedBy } from '../../../forms/refusals.ts'
 import type { Refused } from '../../../forms/refusals.ts'
 import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
+import { useRowRemoval } from '../../../forms/useRowRemoval.ts'
 import {
   FrequencyCapMaxMessages as zFrequencyCapMaxMessages,
   FrequencyCapPeriodMinutes as zFrequencyCapPeriodMinutes,
@@ -38,7 +30,7 @@ import {
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { boundsOf } from '../../../utils/bounds.ts'
+import { boundsOf, maxItemsOf } from '../../../utils/bounds.ts'
 import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
@@ -50,6 +42,8 @@ import { Setting } from './Setting.tsx'
 // The bounds the contract declares, read off its generated schemas.
 const MAX_MESSAGES = boundsOf(zFrequencyCapMaxMessages)
 const PERIOD_MINUTES = boundsOf(zFrequencyCapPeriodMinutes)
+const CAPS_LIMIT = maxItemsOf(zSiteReplaceSendingRulesInput.shape.frequencyCaps)
+const WINDOWS_LIMIT = maxItemsOf(zSiteReplaceSendingRulesInput.shape.sendingWindows)
 
 // Where a rule applies: the Channel, or the Channel in one country, named.
 function useRuleScope() {
@@ -217,6 +211,7 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
   const { t } = useTranslation()
   const channels = useChannelLabels()
   const { form, pending } = useSendingRulesForm(workspaceId, onClose)
+  const { addRef, removeProps } = useRowRemoval()
   const channelOptions = CAP_CHANNELS.map((channel) => ({
     value: channel,
     label: channels[channel],
@@ -294,14 +289,22 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
                 <CloseButton
                   mt="xl"
                   aria-label={t(($) => $.settings.sendingRules.removeCap)}
-                  onClick={() => caps.removeValue(i)}
+                  {...removeProps(caps, i)}
                 />
               </Group>
             ))}
             <Group>
-              <Button variant="default" onClick={() => caps.pushValue(newCap())}>
+              <AddRowButton
+                ref={addRef}
+                limitReason={
+                  caps.state.value.length >= CAPS_LIMIT
+                    ? t(($) => $.settings.sendingRules.capsLimitReached, { limit: CAPS_LIMIT })
+                    : undefined
+                }
+                onAdd={() => caps.pushValue(newCap())}
+              >
                 {t(($) => $.settings.sendingRules.addCap)}
-              </Button>
+              </AddRowButton>
             </Group>
             <caps.ErrorText />
           </>
@@ -313,6 +316,7 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
 
 function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
   const { t, i18n } = useTranslation()
+  const { addRef, removeProps } = useRowRemoval()
   const { form, pending } = useSendingRulesForm(workspaceId, onClose)
   return (
     <SendingRulesFrame form={form} pending={pending} onClose={onClose}>
@@ -340,7 +344,7 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
                           <CloseButton
                             size="input-sm"
                             aria-label={t(($) => $.settings.sendingRules.removeWindow)}
-                            onClick={() => windows.removeValue(i)}
+                            {...removeProps(windows, i)}
                           />
                         </Group>
                       )}
@@ -381,9 +385,19 @@ function SendingWindowsForm({ workspaceId, onClose }: FormProps) {
               </Stack>
             ))}
             <Group>
-              <Button variant="default" onClick={() => windows.pushValue(newWindow())}>
+              <AddRowButton
+                ref={addRef}
+                limitReason={
+                  windows.state.value.length >= WINDOWS_LIMIT
+                    ? t(($) => $.settings.sendingRules.windowsLimitReached, {
+                        limit: WINDOWS_LIMIT,
+                      })
+                    : undefined
+                }
+                onAdd={() => windows.pushValue(newWindow())}
+              >
                 {t(($) => $.settings.sendingRules.addWindow)}
-              </Button>
+              </AddRowButton>
             </Group>
             <windows.ErrorText />
           </>

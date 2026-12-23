@@ -194,7 +194,40 @@ test('switching an action to a URL call shows its fields and saves the headers k
     ])
 })
 
-test('the add header button disappears at the limit of five headers', async () => {
+// A removed row takes its button with it, so the focus goes to the Remove of the row now last, or to
+// Add when none is left: a keyboard user would otherwise start again from the top of the page.
+test('removing the last action by keyboard keeps the focus in the list', async () => {
+  serve(
+    ruleRead({
+      ...STORED,
+      draft: {
+        number: 1,
+        condition: EMPTY_CONDITION,
+        triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
+        actions: [
+          ruleAction({ type: 'apply_tag', tag: 'new' }),
+          ruleAction({ type: 'apply_tag', tag: 'trial' }),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
+  const removeOf = (action: RegExp) =>
+    screen.getByRole('group', { name: action }).getByRole('button', { name: 'Remove action' })
+  const second = removeOf(/^Action 2/)
+  await expect.element(second).toBeVisible()
+
+  second.element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(second).not.toBeInTheDocument()
+  await expect.element(removeOf(/^Action 1/)).toHaveFocus()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(removeOf(/^Action 1/)).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Add action' })).toHaveFocus()
+})
+
+test('at the limit of five headers Add adds nothing and says why, on hover and by keyboard', async () => {
   serve(
     ruleRead({
       ...STORED,
@@ -224,7 +257,24 @@ test('the add header button disappears at the limit of five headers', async () =
         .map((field) => field.value),
     )
     .toEqual(['a', 'b', 'c', 'd', 'e'])
-  await expect.element(screen.getByRole('button', { name: 'Add header' })).not.toBeInTheDocument()
+  const addHeader = screen.getByRole('button', { name: 'Add header' })
+  const reason = screen.getByRole('tooltip', { name: 'You have reached the limit of 5 headers' })
+  await addHeader.hover()
+  await expect.element(reason).toBeVisible()
+  await addHeader.unhover()
+  await expect.element(reason).not.toBeInTheDocument()
+
+  // The Remove of the last header is the stop before Add.
+  const lastRemove = screen
+    .getByRole('group', { name: 'Header 5' })
+    .getByRole('button', { name: 'Remove header' })
+  lastRemove.element().focus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(addHeader).toHaveFocus()
+  await expect.element(reason).toBeVisible()
+
+  await userEvent.keyboard('{Enter}')
+  await expect.element(screen.getByRole('group', { name: 'Header 6' })).not.toBeInTheDocument()
 })
 
 // The server names a refused field of an Action by its place in the Rule; Save shows each refusal

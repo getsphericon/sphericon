@@ -1,11 +1,13 @@
-import { ActionIcon, Box, Button, Divider, Grid, Group, Input, Stack, Text } from '@mantine/core'
+import { ActionIcon, Box, Divider, Grid, Group, Input, Stack, Text } from '@mantine/core'
 import { IconPlus, IconTrash } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AddRowButton } from '../../forms/AddRowButton.tsx'
 import { shownError } from '../../forms/fieldState.ts'
 import { withFieldGroup } from '../../forms/useAppForm.ts'
+import { useRowRemoval } from '../../forms/useRowRemoval.ts'
 import { useUploadImage } from '../../hooks/useUploadImage.ts'
 import { channelTags, NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { BoundTags } from '../../utils/mergeTags.ts'
@@ -59,6 +61,7 @@ export const TelegramContentEditor = withFieldGroup({
   props: noProps,
   render: function Render({ group, bound }) {
     const { t } = useTranslation()
+    const { addRef, removeProps } = useRowRemoval()
     const text = useSelector(group.store, (state) => state.values.text)
     const imageUrl = useSelector(group.store, (state) => state.values.imageUrl)
     const limit = telegramLimit(imageUrl)
@@ -172,15 +175,21 @@ export const TelegramContentEditor = withFieldGroup({
                       <Text size="sm" variant="strong">
                         {t(($) => $.telegramEditor.buttonsLabel)}
                       </Text>
-                      <Button
-                        variant="default"
+                      <AddRowButton
+                        ref={addRef}
                         size="compact-sm"
                         leftSection={<Icon icon={IconPlus} />}
-                        disabled={buttons.state.value.length >= TELEGRAM_MAX_BUTTONS}
-                        onClick={() => buttons.pushValue({ label: '', url: '' })}
+                        limitReason={
+                          buttons.state.value.length >= TELEGRAM_MAX_BUTTONS
+                            ? t(($) => $.telegramEditor.buttonsLimitReached, {
+                                limit: TELEGRAM_MAX_BUTTONS,
+                              })
+                            : undefined
+                        }
+                        onAdd={() => buttons.pushValue({ label: '', url: '' })}
                       >
                         {t(($) => $.telegramEditor.addButton)}
-                      </Button>
+                      </AddRowButton>
                     </Group>
                     {buttons.state.value.length === 0 ? null : (
                       <Stack gap={4}>
@@ -228,7 +237,7 @@ export const TelegramContentEditor = withFieldGroup({
                               <ActionIcon
                                 variant="subtle"
                                 aria-label={t(($) => $.telegramEditor.removeButton, { n: i + 1 })}
-                                onClick={() => buttons.removeValue(i)}
+                                {...removeProps(buttons, i)}
                               >
                                 <Icon icon={IconTrash} />
                               </ActionIcon>
