@@ -5,7 +5,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
-	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -55,12 +54,7 @@ func (st SendCapStatus) Spent() bool {
 // through any route, Transactional included: every message the Send cap was spent for and the
 // provider accepted or may have accepted (Unconfirmed, ADR 0245, ADR 0067).
 func (m *Module) SentLast24h(ctx context.Context, s *ent.Scoped) (int, error) {
-	return s.OutboundMessage().Query().
-		Where(
-			outboundmessage.DeliveryStateIn(handedover.States()...),
-			outboundmessage.SentAtGT(m.now().Add(-window)),
-		).
-		Count(ctx)
+	return s.OutboundMessage().Query().Where(m.handedOverInWindow()).Count(ctx)
 }
 
 // SentLast24hOf is SentLast24h of every Workspace in workspaceIDs at once, by Workspace id, read in
@@ -77,8 +71,7 @@ func (m *Module) SentLast24hOf(ctx context.Context, workspaceIDs []int64) (map[i
 	err := m.unscoped.OutboundMessage.Query().
 		Where(
 			outboundmessage.WorkspaceIDIn(workspaceIDs...),
-			outboundmessage.DeliveryStateIn(handedover.States()...),
-			outboundmessage.SentAtGT(m.now().Add(-window)),
+			m.handedOverInWindow(),
 		).
 		GroupBy(outboundmessage.FieldWorkspaceID).
 		Aggregate(ent.Count()).

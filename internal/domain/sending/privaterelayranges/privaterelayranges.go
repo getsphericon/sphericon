@@ -235,7 +235,7 @@ func (d *Detector) Refresh(ctx context.Context) error {
 		return err
 	}
 	d.mu.Lock()
-	d.ranges, d.loadedAt = nil, time.Time{} // read the new table on the next hit
+	d.loadedAt = time.Time{} // stale: the next hit reads the new table
 	d.mu.Unlock()
 	return nil
 }

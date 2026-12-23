@@ -21,14 +21,16 @@ func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, p
 	if proof.Matches(s.WorkspaceID(), in.Target.Channel, in.Target.Destination) {
 		return nil
 	}
-	fresh, err := m.freshLinkTarget(ctx, s, in.Target, in.Link)
+	fresh, err := m.FreshLinkTarget(ctx, s, in.Target, in.Link)
 	if err != nil {
 		return err
 	}
 	return m.Ask(ctx, s, fresh)
 }
 
-func (m *Module) freshLinkTarget(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (linktarget.Preference, error) {
+// FreshLinkTarget is where a fresh link for the Destination of a Preference page link goes: on
+// Telegram, through the bot the page speaks for.
+func (m *Module) FreshLinkTarget(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (linktarget.Preference, error) {
 	fresh := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: target.Channel, Destination: target.Destination}
 	switch target.Channel {
 	case channels.Telegram:

@@ -61,7 +61,7 @@ const (
 // Kind is the generic setup of the entry: the per-Provider flows share one account schema.
 func (e Entry) Kind() SetupKind {
 	switch {
-	case UsesAccountSettings(e.Setup):
+	case e.Setup == SetupAccountSchema:
 		return KindAccountSchema
 	case e.Setup == SetupOAuth:
 		return KindOAuth

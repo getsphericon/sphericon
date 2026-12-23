@@ -168,15 +168,11 @@ type bucket struct {
 }
 
 func connectionBuckets(l Limits) []bucket {
-	return bucketsFor(l, connectionlimiter.FieldSecondTokens, connectionlimiter.FieldDayTokens, connectionlimiter.FieldRefilledAt)
-}
-
-func bucketsFor(l Limits, second, day, refilledAt string) []bucket {
 	return []bucket{
 		// Capacity is one second's worth of messages, refilled over one second.
-		{column: second, refilledAt: refilledAt, capacity: l.PerSecond, periodSeconds: 1},
+		{column: connectionlimiter.FieldSecondTokens, refilledAt: connectionlimiter.FieldRefilledAt, capacity: l.PerSecond, periodSeconds: 1},
 		// Capacity is a day's worth of messages, refilled evenly over 24 hours.
-		{column: day, refilledAt: refilledAt, capacity: l.PerDay, periodSeconds: daySeconds},
+		{column: connectionlimiter.FieldDayTokens, refilledAt: connectionlimiter.FieldRefilledAt, capacity: l.PerDay, periodSeconds: daySeconds},
 	}
 }
 

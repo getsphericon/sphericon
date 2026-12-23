@@ -80,15 +80,9 @@ var noState = &ent.ConnectionProviderState{}
 // reads as nothing reported. An edge not loaded, or loaded empty, is a reader's bug, and reading it
 // as "nothing reported" would lift a ceiling or send into a stopped account, so it panics.
 func StateOf(integ *ent.Integration) *ent.ConnectionProviderState {
-	if integ.ConnectionID == nil {
-		return noState
-	}
-	connection, err := integ.Edges.ConnectionOrErr()
-	if ent.IsNotFound(err) {
-		return noState // The Connection is deleted, as a deleted Integration's may be: nothing holds it.
-	}
-	if err != nil {
-		panic(fmt.Sprintf("providerlimit: Integration %d read without its Connection: %v", integ.ID, err))
+	connection := connectionOf(integ)
+	if connection == nil {
+		return noState // A deleted Connection, as a deleted Integration's may be, holds nothing.
 	}
 	return connectionState(connection)
 }
@@ -193,19 +187,6 @@ func EffectiveOf(integ *ent.Integration) Effective {
 	return EffectiveOfConnection(connection)
 }
 
-// Stopped reports whether the provider last said it has stopped the account the Integration sends
-// through, which holds every send through it (ADR 0067).
-func Stopped(integ *ent.Integration) bool {
-	return enforcementOf(StateOf(integ)) == providers.EnforcementShutdown
-}
-
-// Refused reports whether a send found the provider refusing the credentials of the Connection the
-// Integration sends through, which holds every send through it until a save of new ones; the moment
-// is when.
-func Refused(integ *ent.Integration) *time.Time {
-	return StateOf(integ).ProviderRefusedAt
-}
-
 // enforcementOf is the stored enforcement as the messaging value it was stored from.
 func enforcementOf(state *ent.ConnectionProviderState) providers.Enforcement {
 	if state.ProviderEnforcement == nil {
@@ -303,6 +284,15 @@ func New(unscoped *ent.Unscoped, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, now: now}
 }
 
+// handedOverInWindow matches the messages the provider accepted or may have accepted over the window
+// before the clock.
+func (m *Module) handedOverInWindow() predicate.OutboundMessage {
+	return outboundmessage.And(
+		outboundmessage.DeliveryStateIn(handedover.States()...),
+		outboundmessage.SentAtGT(m.now().Add(-window)),
+	)
+}
+
 // sentBy is the messages one Integration sent, as the 24-hour count reads them.
 type sentBy struct {
 	IntegrationID int64 `json:"integration_id"`
@@ -315,10 +305,8 @@ type sentBy struct {
 // Transactional included, because that is what the provider's own quota sees. connectionIDs narrow the
 // count to those Connections' senders, discarded ones included; none counts every Connection.
 func (m *Module) Usage(ctx context.Context, s *ent.Scoped, connectionIDs ...int64) (map[int64]int, error) {
-	now := m.now()
 	counted := []predicate.OutboundMessage{
-		outboundmessage.DeliveryStateIn(handedover.States()...),
-		outboundmessage.SentAtGT(now.Add(-window)),
+		m.handedOverInWindow(),
 		outboundmessage.IntegrationIDNotNil(),
 	}
 	if len(connectionIDs) > 0 {

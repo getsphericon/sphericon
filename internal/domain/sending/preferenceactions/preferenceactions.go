@@ -59,7 +59,10 @@ func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Des
 		return Description{}, err
 	}
 	target := in.Target
-	fresh := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: target.Channel, Destination: target.Destination}
+	fresh, err := m.preference.FreshLinkTarget(ctx, s, target, in.Link)
+	if err != nil {
+		return Description{}, err
+	}
 	d := Description{Held: held}
 	switch target.Channel {
 	case channels.Email:
@@ -70,10 +73,6 @@ func (m *Module) Describe(ctx context.Context, s *ent.Scoped, in LinkInput) (Des
 	case channels.SMS:
 		d.Label = target.Destination[len(target.Destination)-2:]
 	case channels.Telegram:
-		fresh.IntegrationID, err = m.out.PreferenceBot(ctx, s, target, in.Link)
-		if err != nil {
-			return Description{}, err
-		}
 		d.Label, err = m.integrations.BotLabel(ctx, s, fresh.IntegrationID)
 		if err != nil {
 			return Description{}, err

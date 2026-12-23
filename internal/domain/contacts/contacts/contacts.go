@@ -1095,6 +1095,11 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Contact
 	return c, nil
 }
 
+// Exists reports whether the Contact Get would return is there, without reading it.
+func (m *Module) Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	return s.Contact().Query().Where(contact.ID(id)).Exist(ctx)
+}
+
 // Filter narrows a list of Contacts; the zero value keeps them all.
 type Filter struct {
 	// Search keeps the Contacts whose address, first name or last name contains it, ignoring case.
