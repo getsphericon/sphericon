@@ -323,21 +323,15 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	// handling's token address (ADR 0131), when it is built and on for the domain: not yet, so
 	// nothing is read for it here; the Sending domain's default; none. The Test inbox reads the
 	// default too, so its capture shows what a real send carries.
-	replyTo, err := a.domains.DefaultReplyTo(ctx, s, from)
+	leaves := a.DeliversOutside()
+	domain, err := a.domains.SendSettings(ctx, s, from, leaves)
 	if err != nil {
 		return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
 	}
-	as.replyTo = replyTo
-	if a.DeliversOutside() {
-		key, err := a.domains.DKIMKey(ctx, s, from)
-		if err != nil {
-			return sendAs{}, "", fmt.Errorf("outbound: check sending domain: %w", err)
-		}
-		if key == nil {
-			// The From stays in the answer: the arming check names it (RequireVerifiedFrom).
-			return as, holdreason.UnverifiedDomain, nil
-		}
-		as.key = key
+	as.replyTo, as.key = domain.DefaultReplyTo, domain.DKIMKey
+	if leaves && as.key == nil {
+		// The From stays in the answer: the arming check names it (RequireVerifiedFrom).
+		return as, holdreason.UnverifiedDomain, nil
 	}
 	return as, "", nil
 }

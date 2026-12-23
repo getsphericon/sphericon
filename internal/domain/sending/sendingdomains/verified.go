@@ -43,24 +43,46 @@ func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddre
 		Exist(ctx)
 }
 
-// DKIMKey opens the key of the Workspace's verified Sending domain matching the From address
-// exactly. A From without a verified domain has no key.
-func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
+// SendSettings is what the Sending domain of a From address gives a message.
+type SendSettings struct {
+	// DefaultReplyTo is the domain's default Reply-To (ADR 0257), "" when it sets none.
+	DefaultReplyTo emailaddress.Address
+	// DKIMKey signs the message; nil when no key was asked for.
+	DKIMKey *messaging.DKIMKey
+}
+
+// SendSettings reads, from the Workspace's verified Sending domain matching the From address
+// exactly, its default Reply-To and, withKey, its opened DKIM key. A From without a verified domain
+// has neither. The send path reads it once per message and asks for the key only when the message
+// leaves the Instance.
+func (m *Module) SendSettings(ctx context.Context, s *ent.Scoped, from emailaddress.Address, withKey bool) (SendSettings, error) {
 	row, err := verifiedRow(ctx, s, from)
 	if err != nil || row == nil {
-		return nil, err
+		return SendSettings{}, err
 	}
-	domain := row.Domain
-
+	var out SendSettings
+	if row.DefaultReplyTo != nil {
+		out.DefaultReplyTo = *row.DefaultReplyTo
+	}
+	if !withKey {
+		return out, nil
+	}
 	privPEM, err := m.cipher.Decrypt(row.DkimPrivateKeyEncrypted)
 	if err != nil {
-		return nil, fmt.Errorf("sendingdomains: decrypt dkim key for %s: %w", domain, err)
+		return SendSettings{}, fmt.Errorf("sendingdomains: decrypt dkim key for %s: %w", row.Domain, err)
 	}
 	key, err := mail.PrivKeyFromPEM(privPEM)
 	if err != nil {
-		return nil, fmt.Errorf("sendingdomains: parse dkim key for %s: %w", domain, err)
+		return SendSettings{}, fmt.Errorf("sendingdomains: parse dkim key for %s: %w", row.Domain, err)
 	}
-	return &messaging.DKIMKey{Domain: row.Domain, Selector: row.DkimSelector, Signer: key}, nil
+	out.DKIMKey = &messaging.DKIMKey{Domain: row.Domain, Selector: row.DkimSelector, Signer: key}
+	return out, nil
+}
+
+// DKIMKey is the DKIM key of SendSettings, nil for a From without a verified domain.
+func (m *Module) DKIMKey(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (*messaging.DKIMKey, error) {
+	settings, err := m.SendSettings(ctx, s, from, true)
+	return settings.DKIMKey, err
 }
 
 // verifiedRow is the Workspace's verified Sending domain matching the From address exactly, nil
@@ -80,15 +102,4 @@ func verifiedRow(ctx context.Context, s *ent.Scoped, from emailaddress.Address) 
 		return nil, nil
 	}
 	return row, err
-}
-
-// DefaultReplyTo is the default Reply-To of the Workspace's verified Sending domain matching the
-// From address exactly (ADR 0257), "" when the From has no verified domain or the domain sets none.
-// The send path reads it after the message is rendered, as the last source of its Reply-To.
-func (*Module) DefaultReplyTo(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (emailaddress.Address, error) {
-	row, err := verifiedRow(ctx, s, from)
-	if err != nil || row == nil || row.DefaultReplyTo == nil {
-		return "", err
-	}
-	return *row.DefaultReplyTo, nil
 }

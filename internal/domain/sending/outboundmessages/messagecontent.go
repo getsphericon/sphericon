@@ -4,6 +4,8 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -42,19 +44,11 @@ func part(field string, err error) error {
 
 // Parts are the refusals of the parts of a content Check joined, in the order it checked them.
 func Parts(err error) []*PartError {
-	var out []*PartError
+	errs := []error{err}
 	if joined, ok := err.(interface{ Unwrap() []error }); ok {
-		for _, e := range joined.Unwrap() {
-			if p, ok := errors.AsType[*PartError](e); ok {
-				out = append(out, p)
-			}
-		}
-		return out
+		errs = joined.Unwrap()
 	}
-	if p, ok := errors.AsType[*PartError](err); ok {
-		out = append(out, p)
-	}
-	return out
+	return lo.FilterMap(errs, func(e error, _ int) (*PartError, bool) { return errors.AsType[*PartError](e) })
 }
 
 // Check refuses the parts of the email that cannot render: a subject and body that Liquid and the
