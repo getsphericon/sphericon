@@ -68,6 +68,13 @@ url = "https://github.com/JetBrains/go-modern-guidelines/archive/refs/tags/v{{ve
 version_list_url = "https://api.github.com/repos/JetBrains/go-modern-guidelines/tags"
 version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v") && !(#.name contains "-")), trimPrefix(#.name, "v")))'
 
+# The skill of the gremlins above: it reads the report, writes the test and proves the kill.
+[tools."http:gremlins-agent-plugin"]
+version = "latest"
+url = "https://github.com/go-gremlins/gremlins-agent-plugin/archive/refs/tags/v{{version}}.tar.gz"
+version_list_url = "https://api.github.com/repos/go-gremlins/gremlins-agent-plugin/tags"
+version_expr = 'reverse(map(filter(fromJSON(body), hasPrefix(#.name, "v")), trimPrefix(#.name, "v")))'
+
 # These repositories have no tags or releases: a version is a commit, the latest is the newest on
 # the default branch, and mise.lock pins the one installed.
 [tools."http:trailofbits-skills"]
