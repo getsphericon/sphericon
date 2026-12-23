@@ -6,6 +6,7 @@ import type { SiteImage } from '../generated/site-orval/models.ts'
 import { getSiteImagesCreateUrl } from '../generated/site-orval/site-images/site-images.ts'
 import { TIMESTAMPS, testId } from './payloads.ts'
 import type { Screen } from './renderWithProviders.tsx'
+import { requestGate } from './requestGate.ts'
 import { worker } from './worker.ts'
 
 // The public address the image library answers an upload with, under servePictureUploads.
@@ -32,16 +33,14 @@ export function servePictureUploads() {
 // holdPictureUploads makes the image library hold every upload unanswered, until the returned
 // function is called: then it answers them as servePictureUploads does.
 export function holdPictureUploads() {
-  const upload = Promise.withResolvers<Response>()
+  const gate = requestGate()
   worker.use(
-    http.post<{ workspaceId: string }, Blob>(
-      getSiteImagesCreateUrl(':workspaceId'),
-      async () => upload.promise,
-    ),
+    http.post<{ workspaceId: string }, Blob>(getSiteImagesCreateUrl(':workspaceId'), async () => {
+      await gate.hold()
+      return HttpResponse.json(UPLOADED_IMAGE)
+    }),
   )
-  return () => {
-    upload.resolve(HttpResponse.json(UPLOADED_IMAGE))
-  }
+  return gate.release
 }
 
 // pictureFile is a four-byte PNG, named `name`.

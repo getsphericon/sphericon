@@ -53,8 +53,6 @@ import { automationStartSelection } from '../pages/automations/eventSelection.ts
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
-// A Contact's consent read of the Channels given, naming the Automations, Broadcasts and Topics given.
-
 const SCHEMA = '"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"'
 
 // The Inbound adapters a manifest lists, as an Integration reads them (ADR 0319).
@@ -410,10 +408,10 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
   }
 }
 
-// A catalog entry as the API returns it: the fields every entry carries, with the defaults of a
 // The steps an email Provider with an Inbound adapter takes.
 export const ALL_SETUP_STEPS = Object.values(ProviderSetupStep)
 
+// A catalog entry as the API returns it: the fields every entry carries, with the defaults of a
 // plain account-schema Provider; a test names only what it asserts on.
 export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProviderCatalogEntry {
   return {
@@ -452,26 +450,15 @@ function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities'
 export const SMTP_SETUP_PROVIDER = siteProvider({
   providerId: 'smtp',
   displayName: 'SMTP',
-  description: '',
-  documentationUrl: '',
   categories: ['email'],
   capabilities: ['emailSend'],
   setupSteps: ALL_SETUP_STEPS,
-  setup: 'accountSchema',
   accountSchema: JSON.stringify({
     type: 'object',
     required: ['host'],
     properties: { host: { type: 'string', title: 'Server host' } },
   }),
-  setupKind: 'accountSchema',
-  useSchemas: {},
   sendersPerAccount: 'many',
-  accountNoun: 'account',
-  accountNounPlural: 'accounts',
-  builtIn: false,
-  inboundAdapters: [],
-  logoHash: '',
-  sendingChannels: ['email'],
 })
 
 // A generic email sender's config as the API returns it: its Provider's use schema values, shown
@@ -505,14 +492,7 @@ export function emailIntegration(
     enabled: true,
     isDefault: false,
     connectionHold: null,
-    config: {
-      kind: 'generic',
-      providerId: 'smtp',
-      channel: 'email',
-      connectionId: '900',
-      values: { from: 'a@acme.com' },
-      address: 'a@acme.com',
-    },
+    config: genericEmailConfig('900', 'a@acme.com'),
     inbound: null,
     lastDeliveryNoticeAt: null,
     warnings: [],
@@ -732,14 +712,8 @@ export const SUMMARY_FIGURES: BroadcastFigures = {
 // The figures every Channel's Broadcast reports and what it earned, of one that sent nothing yet.
 const BROADCAST_FIGURES = {
   ...SUMMARY_FIGURES,
-  revenue: { reportingCurrency: null, orders: 0, amount: 0 },
-  revenuePerRecipient: {
-    reportingCurrency: null,
-    amount: 0,
-    trackedMessages: 0,
-    value: null,
-    creditClosesAt: null,
-  },
+  revenue: { ...NO_REVENUE, reportingCurrency: null },
+  revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
 }
 
 // SMS's figures of a Broadcast that sent nothing yet.
@@ -1035,17 +1009,8 @@ export const SHOPIFY_SETUP_PROVIDER = siteProvider({
   dataSource: SHOPIFY_DATA_SOURCE,
   categories: ['commerce'],
   setup: 'oauth',
-  description: '',
-  documentationUrl: '',
-  accountSchema: '',
   setupKind: 'oauth',
-  useSchemas: {},
   sendersPerAccount: 'many',
-  accountNoun: 'account',
-  accountNounPlural: 'accounts',
-  builtIn: false,
-  inboundAdapters: [],
-  logoHash: '',
   maturity: 'stable',
 })
 
@@ -1121,13 +1086,7 @@ export const UUID = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]
 export function automationVersion(steps: AutomationStep[]): AutomationVersion {
   return {
     number: 1,
-    trigger: {
-      kind: 'event',
-      selection: { kind: 'customer', action: 'paid' },
-      entryPolicy: 'once',
-      cooldownHours: 1,
-      enrollmentKey: '',
-    },
+    trigger: eventTrigger('paid'),
     exitEvents: [],
     goalEvent: null,
     steps: { id: stepId(1), steps },

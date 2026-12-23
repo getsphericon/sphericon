@@ -2,13 +2,6 @@ import { z } from 'zod'
 
 import { SiteSigninError as zSiteSigninError } from './generated/site-orval/forms.ts'
 
-// A search param that carries a link the server built: an absolute http(s) URL, anything else
-// (a `javascript:` or `data:` URL, plain text) is dropped so a page never renders it as an href.
-export const httpUrlParam = z
-  .url({ protocol: /^https?$/ })
-  .optional()
-  .catch(undefined)
-
 // The token of a mailed link the page sends on. An absent or unreadable one stays out of the URL;
 // the page sends it as empty, which the server refuses as it does a spent link.
 export const tokenParam = z.string().optional().catch(undefined)

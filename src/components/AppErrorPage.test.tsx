@@ -3,15 +3,15 @@ import { expect, test } from 'vitest'
 
 import { getSiteSchemaApplyMigrationsUrl } from '../generated/site-orval/site-schema/site-schema.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import { requestError } from '../test/siteRefusal.ts'
 import { worker } from '../test/worker.ts'
 import { AppErrorPage } from './AppErrorPage.tsx'
 
 test('shows what the server says is wrong', async () => {
-  const error = {
-    status: 503,
+  const error = requestError(503, {
     fields: {},
     form: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
-  }
+  })
   const { screen } = await renderWithRouter(<AppErrorPage error={error} />)
 
   await expect
@@ -53,7 +53,6 @@ test('shows a Staff diagnostic in a development instance', async () => {
 })
 
 const migrationsPending = {
-  status: 503,
   fields: {},
   code: 'migrations_pending',
   form: 'The database is 2 migration(s) behind this build. Run `mise run db:migrate`.',
@@ -73,7 +72,9 @@ test('a server whose migrations are pending offers to run them and says why they
       )
     }),
   )
-  const { screen } = await renderWithRouter(<AppErrorPage error={migrationsPending} />)
+  const { screen } = await renderWithRouter(
+    <AppErrorPage error={requestError(503, migrationsPending)} />,
+  )
 
   await screen.getByRole('button', { name: 'Run pending migrations' }).click()
 
@@ -83,7 +84,7 @@ test('a server whose migrations are pending offers to run them and says why they
 
 test('offers no migrations for any other error', async () => {
   const { screen } = await renderWithRouter(
-    <AppErrorPage error={{ ...migrationsPending, code: 'unavailable' }} />,
+    <AppErrorPage error={requestError(503, { ...migrationsPending, code: 'unavailable' })} />,
   )
 
   await expect.element(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument()
