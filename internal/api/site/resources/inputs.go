@@ -244,7 +244,7 @@ type Inputs interface {
 
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
-	// goverter:map ConnectionID ConnectionID | oauthConnectionID
+	// goverter:map ConnectionID ConnectionID | entityIDIn
 	// goverter:map Settings.Value Settings
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
@@ -920,11 +920,7 @@ func buttonsPtrIn(c Inputs, list []siteapi.TelegramButtonInput) *[]telegram.Butt
 	if list == nil {
 		return nil
 	}
-	out := make([]telegram.Button, len(list))
-	for i, b := range list {
-		out[i] = c.TelegramButton(b)
-	}
-	return &out
+	return new(lo.Map(list, func(b siteapi.TelegramButtonInput, _ int) telegram.Button { return c.TelegramButton(b) }))
 }
 
 // timeIn is a required time as the module takes it.
@@ -962,45 +958,27 @@ func stepIDIn(o siteapi.OptStepID) automationstep.ID {
 
 // automationStepsIn maps a path's Steps onto the module's, each by automationStepIn.
 func automationStepsIn(c Inputs, in []siteapi.AutomationStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		st, err := automationStepIn(c, &in[i].OneOf)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return lo.MapErr(in, func(s siteapi.AutomationStepInput, _ int) (automationstep.Step, error) {
+		return automationStepIn(c, &s.OneOf)
+	})
 }
 
 // pathStepsIn maps the Steps of a fork's path onto the module's: the contract's union of a fork's
 // path has the arms of the root's, so each is read as one of those (automationStepIn).
 func pathStepsIn(c Inputs, in []siteapi.PathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.PathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return lo.MapErr(in, func(s siteapi.PathStepInput, _ int) (automationstep.Step, error) {
+		sum := c.PathStepInputSum(s.OneOf)
+		return automationStepIn(c, &sum)
+	})
 }
 
 // splitPathStepsIn maps the Steps of a Split's path onto the module's: the contract's union of a
 // Split's path has the arms of the root's, so each is read as one of those (automationStepIn).
 func splitPathStepsIn(c Inputs, in []siteapi.SplitPathStepInput) ([]automationstep.Step, error) {
-	out := make([]automationstep.Step, len(in))
-	for i := range in {
-		sum := c.SplitPathStepInputSum(in[i].OneOf)
-		st, err := automationStepIn(c, &sum)
-		if err != nil {
-			return nil, err
-		}
-		out[i] = st
-	}
-	return out, nil
+	return lo.MapErr(in, func(s siteapi.SplitPathStepInput, _ int) (automationstep.Step, error) {
+		sum := c.SplitPathStepInputSum(s.OneOf)
+		return automationStepIn(c, &sum)
+	})
 }
 
 // automationStepIn maps a Step of the union onto its kind's payload, with the id its arm carries;
@@ -1778,13 +1756,6 @@ func PreviewAutomation(c Inputs, req *siteapi.PathPreviewInput) automations.Path
 		HTTPSamples:     lo.MapValues(req.HTTPSamples.Or(nil), func(v siteapi.JSONObject, _ string) map[string]any { return convert.NumberMap(v) }),
 		EventProperties: convert.NumberMap(req.EventProperties.Or(nil)),
 	}
-}
-
-func oauthConnectionID(id siteapi.OptEntityID) int64 {
-	if value, ok := id.Get(); ok {
-		return EntityKey(value)
-	}
-	return 0
 }
 
 func onsiteFormFormatIn(c Inputs, input siteapi.OptSiteOnsiteFormFormat) onsiteformdef.Format {
