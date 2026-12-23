@@ -66,8 +66,8 @@ type flowClaims struct {
 // Seal signs the flow, valid for ttl.
 func (c *FlowCodec) Seal(f Flow, ttl time.Duration) (string, error) {
 	claims := flowClaims{
-		RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: jwt.NewNumericDate(c.now().Add(ttl))},
-		Flow:             f,
+		ExpiresAt: jwt.NewNumericDate(c.now().Add(ttl)),
+		Flow:      f,
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, &claims).SignedString(c.key)
 }
