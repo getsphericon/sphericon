@@ -44,7 +44,9 @@ func (h *Handler) Handle(ctx context.Context, p Provider, in inbound.Request) (i
 	if err != nil {
 		return inboundfacts.Result{}, err
 	}
-	return Read(reply)
+	result, err := Read(reply)
+	result.SignedNonce = reply.GetSignedNonce()
+	return result, err
 }
 
 // Read turns a verified reply into facts and the answer to the provider.

@@ -25,7 +25,10 @@ func TestDirectBusinessHookRejectsUnrelatedVerifiedResults(t *testing.T) {
 	hook, err := url.Parse("https://app.example.com/hooks/connections/fixture-order-key")
 	require.NoError(t, err)
 	for name, response := range map[string]*integrationv1.VerifyCallbackResponse{
-		"no result":        {},
+		"no result": {},
+		"a signature without the body": {SignedNonce: "token", Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{
+			DeliveryId: "signed-elsewhere", Operations: []*integrationv1.EventSourceResult{{UserId: "u", Operation: &integrationv1.EventSourceResult_Track{Track: &integrationv1.EventSourceTrack{Action: "Ticket Closed"}}}},
+		}}},
 		"no operations":    {Result: &integrationv1.VerifyCallbackResponse_BusinessEvents{BusinessEvents: &integrationv1.BusinessEvents{}}},
 		"delivery notices": {Result: &integrationv1.VerifyCallbackResponse_Notices{Notices: &integrationv1.DeliveryNotices{Notices: []*integrationv1.DeliveryNotice{{}}}}},
 		"SMS updates":      {Result: &integrationv1.VerifyCallbackResponse_SmsUpdates{SmsUpdates: &integrationv1.SMSUpdates{Updates: []*integrationv1.SMSUpdate{{}}}}},
