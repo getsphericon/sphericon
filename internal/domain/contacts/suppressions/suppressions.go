@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/confirmationbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -168,13 +169,7 @@ func add(ctx context.Context, s *ent.Scoped, pub events.Publisher, e Entry, at t
 	if !ValidDestination(e.Channel, e.Destination) {
 		return nil, false, ErrDestinationInvalid
 	}
-	destinations := []string{e.Destination}
-	switch e.Channel {
-	case channels.SMS:
-		destinations = append(destinations, phone.Hash(e.Destination))
-	case channels.Email, channels.Telegram:
-	}
-	active := query(s, false).Where(entsuppression.ChannelEQ(e.Channel), entsuppression.DestinationIn(destinations...))
+	active := query(s, false).Where(entsuppression.ChannelEQ(e.Channel), entsuppression.DestinationIn(destkey.Keys(e.Channel, e.Destination)...))
 	// An erased number's Suppression still stands under its hash. Adding that number again
 	// keeps the standing id without restoring the number to the registry.
 	existing, err := active.Order(ent.Desc(entsuppression.FieldID)).First(ctx)

@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/emailrenderbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -47,12 +49,8 @@ func (p ContentPatch) Changes() bool {
 // Over is the content the edit leaves over stored: each field the edit sets, and the stored one
 // where it keeps. The subject is always named: a stored content without one has "".
 func (p ContentPatch) Over(stored Written) Written {
-	subject := ""
-	if stored.Subject != nil {
-		subject = *stored.Subject
-	}
 	return Written{
-		Subject:     new(p.Subject.Or(subject)),
+		Subject:     new(p.Subject.Or(lo.FromPtr(stored.Subject))),
 		PreviewText: p.PreviewText.Or(stored.PreviewText),
 		Style:       p.Style.Or(stored.Style),
 		Doc:         p.Doc.Or(stored.Doc),
@@ -73,10 +71,7 @@ func Build(w Written) (string, error) {
 		return "", validation.Fields(err)
 	}
 	// A write that names no subject leaves it unchecked: "" always renders.
-	subject := ""
-	if w.Subject != nil {
-		subject = *w.Subject
-	}
+	subject := lo.FromPtr(w.Subject)
 	if len(w.Doc) == 0 {
 		// Nothing to render, but the style is stored all the same: it is held to its rules.
 		if err := emailblocksrender.CheckStyle(w.Style, fieldname.Style); err != nil {

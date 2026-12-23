@@ -161,15 +161,10 @@ var hidingOrder = slices.Sorted(maps.Keys(hidingDeclarations))
 // zeroLengths are the values of a zero max-height.
 var zeroLengths = []string{"0", "0px", "0pt", "0em"}
 
-// hidesElement reports whether a parsed inline style (parseStyle) hides its element: any of the
-// properties hidingProperties lists, the first one found.
+// hidesElement reports whether a parsed inline style (parseStyle) hides its element: by any of
+// the properties hidingProperties lists.
 func hidesElement(style map[string]string) bool {
-	for prop, values := range hidingDeclarations {
-		if slices.Contains(values, strings.ToLower(style[prop])) {
-			return true
-		}
-	}
-	return clipsToNothing(style)
+	return len(hidingProperties(style)) > 0
 }
 
 // hidingProperties are the properties by which a parsed inline style (parseStyle) hides its

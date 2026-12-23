@@ -15,6 +15,8 @@ import (
 	"sync"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -118,21 +120,20 @@ func Domains(ctx context.Context, r Resolver, domains []string) map[string]Verdi
 	ctx, cancel := context.WithTimeout(ctx, lookupBudget)
 	defer cancel()
 	var (
-		mu   sync.Mutex
-		wg   sync.WaitGroup
-		slot = make(chan struct{}, lookupWorkers)
+		mu sync.Mutex
+		g  errgroup.Group
 	)
+	g.SetLimit(lookupWorkers)
 	for _, d := range domains {
-		wg.Go(func() {
-			slot <- struct{}{}
-			defer func() { <-slot }()
+		g.Go(func() error {
 			v := lookup(ctx, r, d)
 			mu.Lock()
 			out[d] = v
 			mu.Unlock()
+			return nil
 		})
 	}
-	wg.Wait()
+	_ = g.Wait() // no lookup fails: an unread domain is Unknown
 	return out
 }
 

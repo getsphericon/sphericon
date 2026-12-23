@@ -33,19 +33,19 @@ type Page[T any] struct {
 	TotalPages int `json:"totalPages"`
 }
 
-func Offset(page, pageSize int) int {
-	return (page - 1) * pageSize
-}
-
-func TotalPages(totalItems, pageSize int) int {
-	if pageSize == 0 {
-		return 0
+// NewPage is the page p of a list of total items, holding items. Items is never nil.
+func NewPage[T any](items []T, p Params, total int) Page[T] {
+	if items == nil {
+		items = []T{}
 	}
-	total := totalItems / pageSize
-	if totalItems%pageSize > 0 {
-		total++
+	pages := 0
+	if p.PageSize != 0 {
+		pages = total / p.PageSize
+		if total%p.PageSize > 0 {
+			pages++
+		}
 	}
-	return total
+	return Page[T]{Items: items, Page: p.Page, PageSize: p.PageSize, TotalItems: total, TotalPages: pages}
 }
 
 // Params are normalized page params: Page >= 1, PageSize >= 1.
@@ -55,7 +55,7 @@ type Params struct {
 }
 
 // Offset is the number of rows before the page.
-func (p Params) Offset() int { return Offset(p.Page, p.PageSize) }
+func (p Params) Offset() int { return (p.Page - 1) * p.PageSize }
 
 // optional is satisfied by the generated optional integer page params of every surface.
 type optional interface{ Get() (int32, bool) }
@@ -97,16 +97,7 @@ func List[Q Query[Q, T], T any](ctx context.Context, p Params, q Q) (Page[T], er
 	if err != nil {
 		return Page[T]{}, err
 	}
-	if items == nil {
-		items = []T{}
-	}
-	return Page[T]{
-		Items:      items,
-		Page:       p.Page,
-		PageSize:   p.PageSize,
-		TotalItems: total,
-		TotalPages: TotalPages(total, p.PageSize),
-	}, nil
+	return NewPage(items, p, total), nil
 }
 
 // Map is the page with each item passed through f: the handler's own mapping of the items (an

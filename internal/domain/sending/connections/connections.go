@@ -197,12 +197,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (
 	if err != nil {
 		return pagination.Page[*ent.Connection]{}, err
 	}
-	if rows == nil {
-		rows = []*ent.Connection{}
-	}
-	page := pagination.Page[*ent.Connection]{
-		Items: rows, Page: p.Page, PageSize: p.PageSize, TotalItems: total, TotalPages: pagination.TotalPages(total, p.PageSize),
-	}
+	page := pagination.NewPage(rows, p, total)
 	return page, m.WithStanding(ctx, s, page.Items...)
 }
 

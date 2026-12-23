@@ -24,28 +24,24 @@ func email(body string) []Ref {
 			refs = append(refs, r)
 		}
 	}
-	var walk func(n *html.Node)
-	walk = func(n *html.Node) {
-		if n.Type == html.ElementNode {
-			for _, a := range n.Attr {
-				switch {
-				case a.Namespace != "":
-				case n.Data == "a" && a.Key == "href":
-					add(a.Val, Link)
-				case n.Data == "img" && a.Key == "src":
-					add(a.Val, Image)
-				case a.Key == "srcset":
-					for _, candidate := range srcset(a.Val) {
-						add(candidate, Image)
-					}
+	for n := range root.Descendants() {
+		if n.Type != html.ElementNode {
+			continue
+		}
+		for _, a := range n.Attr {
+			switch {
+			case a.Namespace != "":
+			case n.Data == "a" && a.Key == "href":
+				add(a.Val, Link)
+			case n.Data == "img" && a.Key == "src":
+				add(a.Val, Image)
+			case a.Key == "srcset":
+				for _, candidate := range srcset(a.Val) {
+					add(candidate, Image)
 				}
 			}
 		}
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			walk(c)
-		}
 	}
-	walk(root)
 	return refs
 }
 

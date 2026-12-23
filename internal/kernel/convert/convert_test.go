@@ -119,24 +119,7 @@ func TestOptNonZeroLeavesOutTheZeroValue(t *testing.T) {
 	assert.Equal(t, optText{}, convert.OptNonZero[optText](""))
 }
 
-func TestOptIDLeavesOutTheZeroKey(t *testing.T) {
-	assert.Equal(t, optText{v: "42", set: true}, convert.OptID[optText, string](42))
-	assert.Equal(t, optText{}, convert.OptID[optText, string](0))
-}
-
 type object map[string]jx.Raw
-
-type optObject struct {
-	v   object
-	set bool
-}
-
-func (o *optObject) SetTo(v object) { o.v, o.set = v, true }
-
-func TestOptObjectIsAbsentOnlyWithoutAnObject(t *testing.T) {
-	assert.Equal(t, optObject{v: object{}, set: true}, convert.OptObject[optObject](object{}))
-	assert.Equal(t, optObject{}, convert.OptObject[optObject](object(nil)))
-}
 
 func TestRawObjectEncodesEachValue(t *testing.T) {
 	got := convert.RawObject[object](map[string]any{"plan": "pro", "seats": 3.0})

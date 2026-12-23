@@ -62,7 +62,7 @@ func urlOf(n *html.Node) (string, bool) {
 }
 
 // urlChecks are the checks of a link's or an image's URL.
-func (l *linter) urlChecks(n *html.Node, el string) {
+func (l *linter) urlChecks(n *html.Node) {
 	raw, ok := urlOf(n)
 	if !ok {
 		return
@@ -73,7 +73,7 @@ func (l *linter) urlChecks(n *html.Node, el string) {
 	}
 	// found adds a finding about this URL, quoting it.
 	found := func(code Code, message string) {
-		l.add(Finding{Code: code, Message: message, Element: el, Detail: clip(raw, maxURLDetail)})
+		l.add(Finding{Code: code, Message: message, Element: describe(n), Detail: clip(raw, maxURLDetail)})
 	}
 	if reservedHost(u.Host) {
 		found(CodeReservedHost, "this address is a name reserved for examples and tests, not a real site")
