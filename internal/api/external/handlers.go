@@ -6,6 +6,8 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/usecase/templateediting"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
@@ -57,6 +59,11 @@ type Deps struct {
 	// Exports is the Data export of a Contact (ADR 0021), projected onto this surface's contract
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
+	// TemplateEditing edits a Template, refused to an Agent connection without mcp:send once a
+	// Transactional send used it (a use case, ADR 0132).
+	TemplateEditing *templateediting.UseCase
+	// Bus is what the Bearer-token handler acts on (server.ExternalSecurity).
+	Bus *events.Bus
 }
 
 func NewHandlers(d Deps) *Handlers {

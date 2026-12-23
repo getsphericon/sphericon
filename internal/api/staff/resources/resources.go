@@ -135,10 +135,7 @@ type Converter interface {
 func timestamp(t time.Time) staffapi.Timestamp { return staffapi.Timestamp(t) }
 
 func nilTimestamp(t *time.Time) staffapi.NilTimestamp {
-	if t == nil {
-		return staffapi.NilTimestamp{Null: true}
-	}
-	return staffapi.NewNilTimestamp(staffapi.Timestamp(*t))
+	return convert.NilVia[staffapi.NilTimestamp](t, timestamp)
 }
 
 func jobNextCursor(page pagination.CursorPage[*rivertype.JobRow]) staffapi.NilString {

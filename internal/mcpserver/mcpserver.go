@@ -49,13 +49,10 @@ var _ Authenticator = (*apiauth.ExternalSecurityHandler)(nil)
 // operation of the projection. api is the external API handler serving under
 // /api; auth validates the connecting Bearer token.
 //
-// With [WithResourceMetadataURL], 401 responses carry a WWW-Authenticate challenge
-// pointing OAuth clients (claude.ai connectors) at the protected resource metadata.
-func New(tools *Projection, api http.Handler, auth Authenticator, opts ...Option) (http.Handler, error) {
-	var cfg options
-	for _, o := range opts {
-		o(&cfg)
-	}
+// A non-empty resourceMetadataURL is the RFC 9728 protected resource metadata URL that the
+// WWW-Authenticate header of 401 responses advertises to OAuth clients (claude.ai connectors, MCP
+// authorization spec).
+func New(tools *Projection, api http.Handler, auth Authenticator, resourceMetadataURL string) (http.Handler, error) {
 	ops := tools.ops
 	books, err := shippedPrompts()
 	if err != nil {
@@ -84,7 +81,7 @@ func New(tools *Projection, api http.Handler, auth Authenticator, opts ...Option
 		func(*http.Request) *mcp.Server { return server() },
 		&mcp.StreamableHTTPOptions{Stateless: true, JSONResponse: true, PropagateRequestCancellation: true},
 	)
-	return requireToken(auth, cfg.resourceMetadataURL, streamable), nil
+	return requireToken(auth, resourceMetadataURL, streamable), nil
 }
 
 // sendLock hides send-class tools from tools/list and refuses a direct call to
@@ -116,17 +113,6 @@ func sendLock(sendTools map[string]bool) mcp.Middleware {
 // canSend reports whether the connecting token, which requireToken authenticated, carries mcp:send.
 func canSend(ctx context.Context) bool {
 	return apiauth.HasScope(apiauth.GetTokenAuth(ctx), apitokens.ScopeMcpSend)
-}
-
-// Option configures [New].
-type Option func(*options)
-
-type options struct{ resourceMetadataURL string }
-
-// WithResourceMetadataURL advertises the RFC 9728 protected resource metadata URL
-// in the WWW-Authenticate header of 401 responses (MCP authorization spec).
-func WithResourceMetadataURL(u string) Option {
-	return func(o *options) { o.resourceMetadataURL = u }
 }
 
 // requireToken rejects requests without a valid Bearer API token (401).
@@ -203,19 +189,17 @@ func (op *operation) handler(api http.Handler) mcp.ToolHandler {
 	}
 }
 
-// request builds the in-process /api request for the given tool arguments.
+// request builds the in-process /api request for the given tool arguments, which it consumes.
 func (op *operation) request(ctx context.Context, args map[string]any, extra *mcp.RequestExtra) (*http.Request, error) {
-	rest := maps.Clone(args)
-
 	path := op.path
 	query := url.Values{}
 	headers := http.Header{}
 	for _, p := range op.params {
-		v, ok := rest[p.argument]
+		v, ok := args[p.argument]
 		if !ok || v == nil {
 			continue
 		}
-		delete(rest, p.argument)
+		delete(args, p.argument)
 		values := scalars(v)
 		switch p.in {
 		case openapi3.ParameterInPath:
@@ -233,20 +217,20 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 	var body io.Reader
 	switch {
 	case op.bodyWhole:
-		if v, ok := rest[bodyArgument]; ok {
-			delete(rest, bodyArgument)
+		if v, ok := args[bodyArgument]; ok {
+			delete(args, bodyArgument)
 			raw, err := json.Marshal(v)
 			if err != nil {
 				return nil, err
 			}
 			body = bytes.NewReader(raw)
 		}
-	case op.hasBody:
+	case op.bodyType != "":
 		payload := map[string]any{}
 		for field := range op.bodyFields {
-			if v, ok := rest[field]; ok {
+			if v, ok := args[field]; ok {
 				payload[field] = v
-				delete(rest, field)
+				delete(args, field)
 			}
 		}
 		raw, err := json.Marshal(payload)
@@ -255,8 +239,8 @@ func (op *operation) request(ctx context.Context, args map[string]any, extra *mc
 		}
 		body = bytes.NewReader(raw)
 	}
-	if len(rest) > 0 {
-		unknown := slices.Sorted(maps.Keys(rest))
+	if len(args) > 0 {
+		unknown := slices.Sorted(maps.Keys(args))
 		return nil, errors.New("unknown arguments: " + strings.Join(unknown, ", "))
 	}
 

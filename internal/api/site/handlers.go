@@ -5,10 +5,15 @@ package site
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
+	"github.com/getsphericon/sphericon/internal/usecase/senderattention"
+	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -132,6 +137,17 @@ type Deps struct {
 	EventLog *eventlog.UseCase
 	// TopicReading lists Topics with their Automations and Broadcasts (ADR 0276).
 	TopicReading *topicreading.UseCase
+	// Workspaces is the Workspace with its settings.
+	Workspaces *workspaces.Module
+	// ControlGroups is the Workspace's Control group as a setting (ADR 0163).
+	ControlGroups *eligibility.ControlGroups
+	// TeamMembers lists the members and changes a Membership with the credentials and the Join link
+	// that go with it (a use case, ADRs 0318 and 0325).
+	TeamMembers *teammembers.UseCase
+	// BrandKitSaving saves the Brand kit and makes its starter Templates (a use case, ADR 0102).
+	BrandKitSaving *brandkitsaving.UseCase
+	// SenderAttention reads and writes senders with the setup attention the Workspace decides.
+	SenderAttention *senderattention.UseCase
 	// Sessions issues the session cookie on login (ADR 0020). The composition
 	// root (server.New) builds it from the instance secret and SPHERICON_SESSION_TTL.
 	Sessions *auth.Sessions
