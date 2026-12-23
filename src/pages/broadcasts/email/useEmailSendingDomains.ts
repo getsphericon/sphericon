@@ -6,6 +6,7 @@ import {
   getSiteSendingDomainsListInfiniteQueryOptions,
 } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { splitEmail } from '../../../utils/emailAddress.ts'
+import { nextPageParam } from '../../../utils/serverPage.ts'
 
 export function useEmailSendingDomains(
   workspaceId: string,
@@ -25,7 +26,7 @@ export function useEmailSendingDomains(
       pageSize: siteSendingDomainsListQueryPageSizeMax,
     }),
     initialPageParam: 1,
-    getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),
+    getNextPageParam: nextPageParam,
     retry: false,
   })
   const verifiedDomains =

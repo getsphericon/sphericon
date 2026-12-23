@@ -88,7 +88,7 @@ function OrderEditor(props: MantineValueEditorProps) {
 // key's while there is no value.
 function PropertyEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
-  const context: ValueEditorContext = props.context ?? {}
+  const context: ValueEditorContext = props.context
   const property = propertyValue(props.value)
   const fixedKey = typedPropertyKey(props.field)
   const key = fixedKey ?? property.key
@@ -164,7 +164,7 @@ function PropertyValueEditor(
   props: MantineValueEditorProps & { propertyKey: string; error: string | undefined },
 ) {
   const { propertyKey, value, error, ...rest } = props
-  const context: ValueEditorContext = rest.context ?? {}
+  const context: ValueEditorContext = rest.context
   const offered = context.propertyValues?.[propertyKey]
   const change = (next: unknown) => rest.handleOnChange(propertyValueOf(propertyKey, next))
   if (offered !== undefined && namedOperator(rest.operator)?.kind === 'text') {
@@ -184,9 +184,8 @@ function PropertyValueEditor(
 // ElementFilterButton opens the tests that share a single element of this list.
 function ElementFilterButton(props: MantineValueEditorProps & { propertyKey: string }) {
   const { t } = useTranslation()
-  const context: ValueEditorContext = props.context ?? {}
-  const { elementFilterEditor: Editor, workspaceId } = context
-  if (Editor === undefined || workspaceId === undefined) {
+  const { elementFilterEditor: Editor, workspaceId }: ValueEditorContext = props.context
+  if (Editor === undefined) {
     return null
   }
   const filter = elementFilterDraft(props.value)

@@ -21,7 +21,7 @@ interface LineFilterButtonProps {
 export function LineFilterButton({ context, filter, onChange, errors }: LineFilterButtonProps) {
   const { t } = useTranslation()
   const { lineFilterEditor: Editor, workspaceId } = context
-  if (Editor === undefined || workspaceId === undefined) {
+  if (Editor === undefined) {
     return null
   }
   const tests = filter?.entries.length ?? 0

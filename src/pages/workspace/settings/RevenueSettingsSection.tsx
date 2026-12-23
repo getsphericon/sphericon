@@ -21,12 +21,12 @@ import {
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
+import { CURRENCIES } from '../../../utils/money.ts'
 import { can } from '../../../utils/permissions.ts'
 import { Setting } from './Setting.tsx'
 
 // The bounds the contract declares, read off its generated schema.
 const WINDOW_DAYS = boundsOf(zAttributionWindowDays)
-const CURRENCIES = Intl.supportedValuesOf('currency')
 
 // The settings as the form holds them: the update's input, which the read is (ADR 0206). A
 // Reporting currency not chosen yet is null, which the update keeps as it is.

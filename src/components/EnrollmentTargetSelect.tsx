@@ -1,4 +1,5 @@
 import { Combobox, InputBase, Stack, Text, useCombobox } from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
@@ -10,6 +11,7 @@ import {
   getSiteAutomationEnrollmentTargetsListInfiniteQueryOptions,
 } from '../generated/site-orval/site-automations/site-automations.ts'
 import { hasErrorStatus } from '../utils/apiErrors.ts'
+import { nextPageParam } from '../utils/serverPage.ts'
 
 interface EnrollmentTargetSelectProps {
   workspaceId: string
@@ -64,7 +66,10 @@ export function EnrollmentTargetSelect({
     },
   })
   const source = sourceAutomationId ? { sourceAutomationId } : {}
-  const term = search?.trim()
+  // Typing is searched once it pauses; closing the list drops the search at once.
+  const [debounced] = useDebouncedValue(search, 250)
+  const term = search === null ? undefined : debounced?.trim()
+  const waiting = search !== null && search !== debounced
   const selected = useQuery({
     ...getSiteAutomationEnrollmentTargetsGetQueryOptions(workspaceId, value, source),
     enabled: value !== '',
@@ -77,33 +82,36 @@ export function EnrollmentTargetSelect({
     }),
     enabled: combobox.dropdownOpened,
     initialPageParam: 1,
-    getNextPageParam: (page) => (page.page < page.totalPages ? page.page + 1 : undefined),
+    getNextPageParam: nextPageParam,
     retry: false,
   })
   // An exact read can revoke a label that is still in a cached suggestions page.
   const missing = hasErrorStatus(selected.error, [401, 403, 404, 410])
-  const options =
-    suggestions.data?.pages.flatMap((page) =>
-      page.items.filter((item) => !missing || item.id !== value),
-    ) ?? []
+  const options = waiting
+    ? []
+    : (suggestions.data?.pages.flatMap((page) =>
+        page.items.filter((item) => !missing || item.id !== value),
+      ) ?? [])
   const selectedLabel = missing
     ? ''
     : (selected.data?.name ?? (chosen?.id === value ? chosen.name : ''))
-  let savedStatus = savedTargetMessage(
-    t,
-    selected.data?.unavailableReason,
-    sourceAutomationId !== undefined,
-  )
+  let savedStatus: string | null
   if (missing) {
     savedStatus = t(($) => $.automations.enrollmentTarget.missing)
   } else if (selected.isError) {
     savedStatus = t(($) => $.automations.enrollmentTarget.readFailed)
   } else if (selected.isLoading) {
     savedStatus = t(($) => $.automations.enrollmentTarget.loading)
+  } else {
+    savedStatus = savedTargetMessage(
+      t,
+      selected.data?.unavailableReason,
+      sourceAutomationId !== undefined,
+    )
   }
 
   function renderSuggestionStatus() {
-    if (suggestions.isFetching) {
+    if (waiting || suggestions.isFetching) {
       return <Combobox.Empty>{t(($) => $.automations.enrollmentTarget.loading)}</Combobox.Empty>
     }
     if (suggestions.isError && !suggestions.isFetchNextPageError) {

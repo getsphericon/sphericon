@@ -229,15 +229,20 @@ function builderTranslations(t: TFunction): Partial<Translations> {
   }
 }
 
+// The Contact's fields and a property of the Event.
+function contactAndEvent(t: TFunction, contact: Field[]): Field[] {
+  return [...contact, propertyField(t, true)]
+}
+
 // The fields each place offers, given the Contact's (its attributes, Custom fields and history): a
 // Segment's tests the Contact, a Rule's also a property of the Event that fired it, a Branch path's
 // and a Wait for event's a property of the Event its Enrollment began with, and an Event filter only
 // the properties of the Event it is about.
 const placeFields: Record<ConditionPlace, (t: TFunction, contact: Field[]) => Field[]> = {
   segment: (_t, contact) => contact,
-  rule: (t, contact) => [...contact, propertyField(t, true)],
-  branch: (t, contact) => [...contact, propertyField(t, true)],
-  waitForEvent: (t, contact) => [...contact, propertyField(t, true)],
+  rule: contactAndEvent,
+  branch: contactAndEvent,
+  waitForEvent: contactAndEvent,
   eventFilter: (t) => [propertyField(t, true)],
   lineFilter: (t) => [propertyField(t, false)],
   elementFilter: (t) => [
@@ -537,22 +542,19 @@ export function ConditionBuilder({
     extraFields,
     systemPropertyKinds,
   ])
-  // What the value editors read: the values and keys a property test is offered, and, where an
-  // event test is edited, the Workspace and the editor of its filter.
+  // What the value editors read: the Workspace, the values and keys a property test is offered and
+  // the editors of the filters the place admits.
   const context = useMemo<ValueEditorContext>(
     () => ({
+      workspaceId,
       ...(propertyValues === undefined ? {} : { propertyValues }),
       ...(propertyKeys === undefined ? {} : { propertyKeys }),
       ...(onlyPropertyKeys === true ? { onlyPropertyKeys } : {}),
       ...(testsContact(place) || place === 'eventFilter'
-        ? { workspaceId, elementFilterEditor: ElementFilterBuilder }
+        ? { elementFilterEditor: ElementFilterBuilder }
         : {}),
       ...(testsContact(place)
-        ? {
-            workspaceId,
-            eventFilterEditor: EventFilterBuilder,
-            lineFilterEditor: LineFilterBuilder,
-          }
+        ? { eventFilterEditor: EventFilterBuilder, lineFilterEditor: LineFilterBuilder }
         : {}),
     }),
     [propertyValues, propertyKeys, onlyPropertyKeys, place, workspaceId],
@@ -624,9 +626,9 @@ function senderField(t: TFunction, sender: MessageSender, senders: Sender[]): Fi
   }
 }
 
-// namesSender tells a filter that holds a sent-by test, at any depth.
 const suggestionsPage = (pageSize: number, archived: boolean) => ({ pageSize, archived })
 
+// namesSender tells a filter that holds a sent-by test, at any depth.
 function namesSender(filter: AnyCondition | ConditionDraft): boolean {
   return filter.entries.some(
     (node: AnyCondition['entries'][number] | ConditionDraft['entries'][number]) =>

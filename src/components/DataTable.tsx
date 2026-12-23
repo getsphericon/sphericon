@@ -115,43 +115,16 @@ export function DataTable<T extends RowData>({
   ) : (
     props.emptyState
   )
-  if (rowClick === 'none') {
-    return (
-      <DataGrid<T> store={store} {...props} emptyState={emptyState}>
-        {toolbar}
-        {children}
-      </DataGrid>
-    )
-  }
-  if (expand) {
-    return (
-      <DataGrid<T>
-        store={store}
-        {...props}
-        emptyState={emptyState}
-        highlightOnHover
-        renderExpandedRow={({ row }): ReactNode => expand.content(row.original)}
-        onRowClick={(row, event) => {
-          if (isRowClick(event.currentTarget, event.target) && row.getCanExpand()) {
-            row.toggleExpanded()
-          }
-        }}
-      >
-        {toolbar}
-        {children}
-      </DataGrid>
-    )
-  }
   // A click with Ctrl, Cmd or Shift opens a linked row in a new tab, as the same click on its
   // RowLink does; a modal row opens only by a plain click.
-  const open = (record: T, inNewTab: boolean) => {
-    if ('open' in rowClick) {
+  const open = (record: T, clicked: Exclude<typeof rowClick, 'none'>, inNewTab: boolean) => {
+    if ('open' in clicked) {
       if (!inNewTab) {
-        rowClick.open(record)
+        clicked.open(record)
       }
       return
     }
-    const link = 'link' in rowClick ? rowClick.link(record) : null
+    const link = 'link' in clicked ? clicked.link(record) : null
     if (link === null) {
       return
     }
@@ -161,18 +134,29 @@ export function DataTable<T extends RowData>({
     }
     void router.navigate(link)
   }
-  return (
-    <DataGrid<T>
-      store={store}
-      {...props}
-      emptyState={emptyState}
-      highlightOnHover
-      onRowClick={(row, event) => {
-        if (isRowClick(event.currentTarget, event.target)) {
-          open(row.original, event.ctrlKey || event.metaKey || event.shiftKey)
+  let rowProps: Partial<DataGridProps<T>> = {}
+  if (rowClick !== 'none') {
+    rowProps = expand
+      ? {
+          highlightOnHover: true,
+          renderExpandedRow: ({ row }): ReactNode => expand.content(row.original),
+          onRowClick: (row, event) => {
+            if (isRowClick(event.currentTarget, event.target) && row.getCanExpand()) {
+              row.toggleExpanded()
+            }
+          },
         }
-      }}
-    >
+      : {
+          highlightOnHover: true,
+          onRowClick: (row, event) => {
+            if (isRowClick(event.currentTarget, event.target)) {
+              open(row.original, rowClick, event.ctrlKey || event.metaKey || event.shiftKey)
+            }
+          },
+        }
+  }
+  return (
+    <DataGrid<T> store={store} {...props} emptyState={emptyState} {...rowProps}>
       {toolbar}
       {children}
     </DataGrid>

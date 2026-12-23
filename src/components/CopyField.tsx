@@ -35,7 +35,7 @@ export function CopyField({ value, ...input }: CopyFieldProps) {
                 onClick={copy}
                 aria-label={copyLabel}
               >
-                {copied ? <Icon icon={IconCheck} /> : <Icon icon={IconCopy} />}
+                <Icon icon={copied ? IconCheck : IconCopy} />
               </ActionIcon>
             </Tooltip>
           )}

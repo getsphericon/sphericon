@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { EventLeafInput as zEventLeafInput } from '../../generated/site-orval/forms.ts'
 import type { ChannelStateChannel } from '../../generated/site-orval/models.ts'
+import { isOneOf } from '../../utils/oneOf.ts'
 import { isCountSystemEvent, systemEventChannels } from '../../utils/systemEvents.ts'
 import {
   emptyGroup,
@@ -12,7 +13,6 @@ import {
   eventCountOf,
   isCountOperator,
 } from './condition.ts'
-import type { ConditionDraft } from './condition.ts'
 import { ErrorLine } from './ErrorLine.tsx'
 import { FilterDialog } from './FilterDialog.tsx'
 import { least, NUMBER_WIDTH, typed } from './numberInput.ts'
@@ -30,24 +30,19 @@ const leastDays = least(zEventLeafInput.shape.withinDays.unwrap().minValue)
 // counts, edited in a modal. A blank count stays blank.
 export function EventCountEditor(props: MantineValueEditorProps) {
   const { t } = useTranslation()
-  const context: ValueEditorContext = props.context ?? {}
+  const { eventFilterEditor: Editor, workspaceId }: ValueEditorContext = props.context
   const action = eventActionOf(props.field)
   const count = eventCount(props.value)
   const available = isCountSystemEvent(action) ? systemEventChannels(action, 'count') : []
   const channels = count.channels ?? available
-  const change = (times?: number, withinDays?: number, filter?: ConditionDraft) =>
-    props.handleOnChange(eventCountOf({ times, withinDays, filter, channels: count.channels }))
-  // The editor of the Events' filter and the Workspace it reads, where the builder offers one.
-  const filterEditing =
-    context.eventFilterEditor === undefined || context.workspaceId === undefined
-      ? undefined
-      : { Editor: context.eventFilterEditor, workspaceId: context.workspaceId }
+  const change = (next: Partial<typeof count>) =>
+    props.handleOnChange(eventCountOf({ ...count, ...next }))
   const counts = isCountOperator(props.operator)
   const errors = ruleErrors(props.validation, [
     ...(counts ? ['times'] : []),
     'withinDays',
     'selection',
-    ...(filterEditing ? ['filter'] : []),
+    ...(Editor === undefined ? [] : ['filter']),
   ])
   const tests = count.filter?.entries.length ?? 0
   const filterTitle = t(($) => $.segments.eventFilterTitle)
@@ -68,7 +63,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
               allowNegative={false}
               value={count.times ?? ''}
               error={errors.at('times')}
-              onChange={(input) => change(typed(input), count.withinDays, count.filter)}
+              onChange={(input) => change({ times: typed(input) })}
             />
             <Text size="sm" c="dimmed">
               {t(($) => $.segments.eventTimesUnit, { count: count.times ?? 0 })}
@@ -79,7 +74,7 @@ export function EventCountEditor(props: MantineValueEditorProps) {
           least={leastDays}
           days={count.withinDays}
           error={errors.at('withinDays')}
-          onChange={(days) => change(count.times, days, count.filter)}
+          onChange={(days) => change({ withinDays: days })}
         />
         {available.length > 1 ? (
           <MultiSelect
@@ -91,18 +86,15 @@ export function EventCountEditor(props: MantineValueEditorProps) {
             value={channels}
             error={errors.at('selection')}
             onChange={(picked) =>
-              props.handleOnChange(
-                eventCountOf({
-                  ...count,
-                  channels: picked.filter((channel): channel is ChannelStateChannel =>
-                    available.some((choice) => choice === channel),
-                  ),
-                }),
-              )
+              change({
+                channels: picked.filter((channel): channel is ChannelStateChannel =>
+                  isOneOf(available, channel),
+                ),
+              })
             }
           />
         ) : null}
-        {filterEditing ? (
+        {Editor === undefined ? null : (
           <FilterDialog
             buttonLabel={
               tests === 0
@@ -112,17 +104,17 @@ export function EventCountEditor(props: MantineValueEditorProps) {
             title={filterTitle}
             error={errors.at('filter')}
           >
-            <filterEditing.Editor
-              workspaceId={filterEditing.workspaceId}
+            <Editor
+              workspaceId={workspaceId}
               label={filterTitle}
               action={action}
               channels={channels}
               value={count.filter ?? emptyGroup}
-              onChange={(filter) => change(count.times, count.withinDays, filter)}
+              onChange={(filter) => change({ filter })}
               errors={errors.under('filter')}
             />
           </FilterDialog>
-        ) : null}
+        )}
       </Group>
       <ErrorLine message={errors.rest} />
     </Stack>
