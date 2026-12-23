@@ -33,7 +33,6 @@ import (
 // goverter:extend formOptVisit
 // goverter:extend formOptCampaign
 // goverter:extend formOptTimestamp
-// goverter:extend submittedFilling
 // goverter:extend submittedEmail
 // goverter:extend submittedFirstName
 // goverter:extend submittedPermission
@@ -66,6 +65,8 @@ type Converter interface {
 	ChallengeParameters(source onsiteforms.SignedChallenge) formsapi.FormChallengeParameters
 	// goverter:map SubmissionID FillingID
 	Filling(source formsapi.FormChallengeCreateParams) onsiteforms.Filling
+	// goverter:map SubmissionID FillingID
+	SubmittedFilling(source formsapi.FormSubmitInput) onsiteforms.Filling
 	// goverter:map Challenge SignedChallenge
 	// goverter:autoMap Solution
 	Proof(source formsapi.FormProof) onsiteforms.Proof
@@ -75,16 +76,12 @@ type Converter interface {
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source formsapi.FormResponseContext) onsiteforms.ResponseContext
 	// goverter:matchIgnoreCase
-	// goverter:map . Filling | submittedFilling
+	// goverter:map . Filling
 	// goverter:map Context.Value Context
 	Submission(source formsapi.FormSubmitInput) onsiteforms.Submission
 }
 
 func entityKey(id formsapi.EntityID) int64 { return convert.Key(id) }
-
-func submittedFilling(source formsapi.FormSubmitInput) onsiteforms.Filling {
-	return onsiteforms.Filling{ID: convert.Key(source.ID), Version: convert.Key(source.Version), FillingID: source.SubmissionID}
-}
 
 func submittedEmail(source formsapi.OptEmailAddress) string { return string(source.Or("")) }
 

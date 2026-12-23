@@ -106,12 +106,9 @@ func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (Ch
 	}
 	p := signed.Parameters
 	return Challenge{
-		SignedChallenge: SignedChallenge{
-			Algorithm: p.Algorithm, Nonce: p.Nonce, Salt: p.Salt, KeyPrefix: p.KeyPrefix,
-			Cost: p.Cost, KeyLength: p.KeyLength, IssuedAt: issuedAt, ExpiresAt: expiresAt,
-			Signature: signed.Signature,
-		},
-		ExpiresIn: int64(completionWindow / time.Second),
+		Algorithm: p.Algorithm, Nonce: p.Nonce, Salt: p.Salt, KeyPrefix: p.KeyPrefix,
+		Cost: p.Cost, KeyLength: p.KeyLength, IssuedAt: issuedAt, ExpiresAt: expiresAt,
+		Signature: signed.Signature, ExpiresIn: int64(completionWindow / time.Second),
 	}, nil
 }
 
