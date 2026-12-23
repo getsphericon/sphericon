@@ -97,3 +97,16 @@
   archived_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 100}}'
   updated_at: '{{daysAgo 5}}'
+# Erased: the two Topics of ErasedTopical's opt-outs.
+- id: 1200001 # fixture: TopicErasedOffers
+  revision: 1
+  name: Offers
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 1200002 # fixture: TopicErasedDigest
+  revision: 1
+  name: Digest
+  workspace_id: 904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
