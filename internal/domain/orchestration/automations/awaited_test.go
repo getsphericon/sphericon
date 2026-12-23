@@ -22,7 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -130,13 +129,12 @@ func TestAnEmailAfterTheWaitPrintsTheAwaitedEvent(t *testing.T) {
 func TestATextAndATelegramMessageAfterTheWaitPrintTheAwaitedEvent(t *testing.T) {
 	t.Run("sms", func(t *testing.T) {
 		env, clock := awaitedEnv(t)
-		env.OrScenariosTwilio(t)
 		f := awaitFlowOn(t, env, clock, fixtures.AutomationRunAwaitedTextID)
 
 		f.run(t)
 
-		sent := env.Twilio.Messages()
-		bodies := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.Body })
+		sent := env.SMS.Texts()
+		bodies := lo.Map(sent, func(m testhelper.Text, _ int) string { return m.Body })
 		assert.Equal(t, []string{"Thanks for Lamp, since awaited_text_started"}, bodies)
 	})
 	t.Run("telegram", func(t *testing.T) {

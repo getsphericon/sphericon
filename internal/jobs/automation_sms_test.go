@@ -38,8 +38,8 @@ import (
 )
 
 // The SMS send step (ADR 0081): a Contact whose phone has a Confirmation on sms gets the rendered
-// text through the Twilio account the step names; a Contact with no phone, no Confirmation or an
-// SMS opt-out is skipped with its reason and the sequence goes on. Twilio is the fake REST API.
+// text through the SMS account the step names; a Contact with no phone, no Confirmation or an
+// SMS opt-out is skipped with its reason and the sequence goes on.
 
 // confirmSMSIn records the Confirmation an API client of the fixture Workspace ws asserts for the number.
 func confirmSMSIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string) {
@@ -55,30 +55,29 @@ func confirmSMSIn(t *testing.T, env *testhelper.TestEnv, ws int64, number string
 
 func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.AcmeTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	automationID := int64(fixtures.AutomationJobsSMSRenderedID)
 	runID := int64(fixtures.AutomationRunJobsSMSRenderedConfirmedID)
 	queueStep(t, env, runID)
 
 	runSteps(t, env)
 
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	textedTo := recipientsOf(sent)
 	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
-	assert.Equal(t, account.Account.SID, sent[0].Account)
-	assert.Equal(t, testhelper.TwilioNumber, sent[0].From)
+	assert.Equal(t, testhelper.SMSNumber, sent[0].From)
 	assert.Equal(t, "Hi Tessa & co, your cart <is> waiting", sent[0].Body, "plain text: nothing is escaped")
-	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback, "every send asks for its delivery reports at the hook")
+	assert.Equal(t, account.HookURL, sent[0].HookURL, "every send asks for its delivery reports at the hook")
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 	assert.Equal(t, channels.SMS, msg.Channel)
 	assert.Equal(t, fixtures.ContactTexterConfirmedPhone, msg.Destination)
-	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID), "Twilio's SID is the provider reference")
+	assert.Equal(t, sent[0].ID, lo.FromPtr(msg.ProviderMessageID), "the Provider's id is the provider reference")
 	env.QueuedOne(t, systemevent.MessageSent, map[string]any{
 		"contactId": fixtures.ContactTexterConfirmedID, "automationId": automationID, "destination": fixtures.ContactTexterConfirmedPhone,
-		"integrationId": account.Integration.ID, "outboundMessageId": msg.ID, "enrollmentId": runID,
+		"integrationId": account.ID, "outboundMessageId": msg.ID, "enrollmentId": runID,
 	})
 	row := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent), event.ContactID(fixtures.ContactTexterConfirmedID)).OnlyX(t.Context())
 	assert.Equal(t, msg.AutomationVersionID, row.AutomationVersionID)
@@ -87,18 +86,17 @@ func TestAnSMSStepSendsTheRenderedTextToTheConfirmedPhone(t *testing.T) {
 
 func TestAnSMSStepThroughAMessagingServiceSendsFromTheService(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.JcSmsServiceTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationJcSmsServiceID, fixtures.IntegrationJcSmsServiceIngestKey)
 	automationID := int64(fixtures.AutomationJcSmsHelloServiceID)
 	standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 
 	runSteps(t, env)
 
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	textedTo := recipientsOf(sent)
 	require.Equal(t, []string{fixtures.ContactJcSmsTessPhone}, textedTo)
-	assert.Equal(t, testhelper.JcSmsMessagingServiceSID, sent[0].MessagingServiceSID)
-	assert.Empty(t, sent[0].From)
-	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback)
+	assert.Equal(t, "MG00000000000000000000000000928021", sent[0].From)
+	assert.Equal(t, account.HookURL, sent[0].HookURL)
 }
 
 // An SMS step then a tag step (AutomationJobsSMSHiThenTag): a Contact with no phone (Bob), one whose
@@ -116,13 +114,12 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			env.AcmeTwilio(t)
 			runID := tc.run
 			queueStep(t, env, runID)
 
 			runSteps(t, env)
 
-			sent := env.Twilio.Messages()
+			sent := env.SMS.Texts()
 			assert.Empty(t, sent)
 			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState, "the Enrollment moves on")
@@ -138,7 +135,6 @@ func TestAnSMSStepSkipsAContactItCannotTextAndMovesOn(t *testing.T) {
 
 func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	runID := int64(fixtures.AutomationRunJobsSMSBetweenEmailsBobID)
 	queueStep(t, env, runID)
 
@@ -147,7 +143,7 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(
 	mails := env.CustomerMail.Messages()
 	subjects := lo.Map(mails, func(m messaging.EmailMessage, _ int) string { return m.Subject })
 	assert.Equal(t, []string{"First", "Last"}, subjects)
-	texts := env.Twilio.Messages()
+	texts := env.SMS.Texts()
 	assert.Empty(t, texts)
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
@@ -162,10 +158,9 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheSMSSkipForAContactWithNoPhone(
 func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	textedTo := recipientsOf(sent)
 	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
 	stopLink := regexp.MustCompile(`^Stop: \S+/e/u/(\S+)$`)
@@ -204,10 +199,9 @@ func TestTheSMSUnsubscribeLinkOptsTheNumberOutOfEverySMS(t *testing.T) {
 // A real SMS link opens the Preference page for the number, with a Channel-wide first action.
 func TestTheSMSUnsubscribeLinkTellsThePageItIsAText(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	queueStep(t, env, fixtures.AutomationRunJobsSMSStopLinkConfirmedID)
 	runSteps(t, env)
-	sent := env.Twilio.Messages()
+	sent := env.SMS.Texts()
 	textedTo := recipientsOf(sent)
 	require.Equal(t, []string{fixtures.ContactTexterConfirmedPhone}, textedTo)
 	link := regexp.MustCompile(`/e/u/\S+$`).FindString(sent[0].Body)
@@ -232,23 +226,20 @@ func TestTheSMSUnsubscribeLinkTellsThePageItIsAText(t *testing.T) {
 func TestASTOPBetweenTwoTextsOfAnEnrollmentSkipsTheSecond(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	runID := int64(fixtures.AutomationRunJobsSMSFirstSecondConfirmedID)
 	queueStep(t, env, runID)
 	stepper := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
 	stepped := env.RunNextStep(t, stepper)
 	require.True(t, stepped)
-	first := textBodies(env.Twilio.Messages())
+	first := textBodies(env.SMS.Texts())
 	require.Equal(t, []string{"First"}, first)
 
-	stopped := env.PostTwilioCallback(t, account.Integration.HookURL, account.Account.AuthToken, url.Values{
-		"MessageSid": {"SM0201"}, "AccountSid": {account.Account.SID}, "From": {fixtures.ContactTexterConfirmedPhone},
-		"To": {testhelper.TwilioNumber}, "Body": {"STOP"}, "NumMedia": {"0"}, "SmsStatus": {"received"},
-	})
+	stopped := env.PostText(t, account.HookURL, "SM0201", fixtures.ContactTexterConfirmedPhone, "STOP")
 	require.Equal(t, http.StatusOK, stopped.Code, stopped.Body.String())
 	env.RunQueuedSteps(t, stepper)
 
-	sent := textBodies(env.Twilio.Messages())
+	sent := textBodies(env.SMS.Texts())
 	assert.Equal(t, []string{"First"}, sent, "only the text before the STOP went out")
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
 	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)

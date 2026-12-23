@@ -205,14 +205,13 @@ func TestARetryAnExitOvertakesSettlesTheMessage(t *testing.T) {
 func TestADeferredRetryAnExitOvertakesSettlesTheMessage(t *testing.T) {
 	night := testhelper.NewClock(tomorrowAt(lo.Must(time.LoadLocation("America/Los_Angeles")), 22))
 	env := testhelper.Setup(t, testhelper.WithClock(night.Now))
-	env.JcWindowAutoTwilio(t)
 	runID := int64(fixtures.AutomationRunJcWindowAutoHiThenTagWrenID)
 	fence := exitingFence(t, env, env.Unscoped.AutomationRun.GetX(t.Context(), runID), false)
 
 	err := workStep(t, env, stepperFenced(env, testhelper.Module[*outboundmessages.Module](env), fence, night.Now), runID, 2)
 
 	require.NoError(t, err)
-	assert.Empty(t, env.Twilio.Messages())
+	assert.Empty(t, env.SMS.Texts())
 	message := messageOf(t, env, runID)
 	assert.Equal(t, deliverystate.Failed, message.DeliveryState)
 	queued := queuedSteps(t, env)

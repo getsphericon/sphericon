@@ -136,13 +136,12 @@ func TestPublishIsRefusedForAnSMSStepThatCannotSend(t *testing.T) {
 }
 
 // AutomationOrSmsDraft is a draft whose one text Step names IntegrationOrSmsTwilio, the Workspace's default.
-func TestPublishSendsAnSMSStepThroughItsTwilioIntegration(t *testing.T) {
+func TestPublishSendsAnSMSStepThroughItsIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.OrSmsTwilio(t)
 	s := env.DB.Scoped(fixtures.OrSmsID)
 	m := testhelper.Module[*automations.Module](env)
 
-	// test writes: the Publish under test: it arms the text Step, whose Twilio Integration can send
+	// test writes: the Publish under test: it arms the text Step, whose Integration can send
 	published, err := m.Publish(t.Context(), s, fixtures.AutomationOrSmsDraftID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationOrSmsDraftID))
 
 	require.NoError(t, err)
@@ -182,8 +181,8 @@ func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
 	require.ErrorIs(t, err, automations.ErrInvalidStep)
 }
 
-// Twilio sends up to 700 UCS-2 characters (eleven segments and more): 700 save, one more is refused.
-func TestSavingAnSMSStepOverTwiliosLengthLimitIsRefused(t *testing.T) {
+// A Provider sends up to 700 UCS-2 characters (eleven segments and more): 700 save, one more is refused.
+func TestSavingAnSMSStepOverTheLengthLimitIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)

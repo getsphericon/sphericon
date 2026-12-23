@@ -43,7 +43,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, apitokens.Scopes...)
 	c := env.ExternalWithToken(t, bearer)
-	twilio := env.AcmeTwilio(t)
+	twilio := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	bot := env.AcmeTelegram(t)
 	ctx := t.Context()
 
@@ -77,7 +77,7 @@ func TestExternalEveryCreateAnswersALocationAGetResolves(t *testing.T) {
 			// test writes: the create over /api is the operation under test: the Location header of the created Broadcast
 			res, err := testhelper.CreateSMSBroadcast(ctx, c, &externalapi.CreateSMSBroadcastInput{
 				Name: "Located", Content: testhelper.ExternalSMSContent("Hi"),
-				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(twilio.Integration.ID))),
+				IntegrationID: externalapi.NewOptNilEntityID(entityIDString(testhelper.Key(twilio.ID))),
 			})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}

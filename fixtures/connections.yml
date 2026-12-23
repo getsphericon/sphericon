@@ -162,7 +162,7 @@
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 5}}'
 # Acme's connections the sender-setup tests put senders on, with no sender of their own: a Provider
-# whose adapter declares no Callback setup, and a Twilio account (env.Twilio.AddAccountOf).
+# whose adapter declares no Callback setup, and a Twilio account.
 - id: 985101 # fixture: ConnectionAcmeCallbackPlain
   workspace_id: 1
   name: Acme callback-less SMS account
@@ -211,7 +211,7 @@
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIA1234\",\"secretAccessKey\":\"s\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
-# JcSms: the Twilio account IntegrationJcSmsKey texts through, reached by an API key (env.JcSmsKeyTwilio).
+# JcSms: the Twilio account IntegrationJcSmsKey texts through, reached by an API key.
 - id: 928022 # fixture: ConnectionJcSmsTwilioKey
   workspace_id: 928020
   name: Jc sms Twilio account

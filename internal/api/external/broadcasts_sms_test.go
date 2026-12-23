@@ -12,7 +12,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -22,8 +21,8 @@ import (
 func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInUse(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
-	twilio := testhelper.Key(account.Integration.ID)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
+	twilio := testhelper.Key(account.ID)
 	c := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite, apitokens.ScopeBroadcastsSend, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	// test writes: the SMS Broadcast is created and keeps its text
@@ -48,7 +47,7 @@ func TestExternalSMSBroadcastIsCreatedTestSentScheduledAndKeepsItsIntegrationInU
 
 	assert.Equal(t, "Hi {{ first_name }}", made.Response.Content.Text)
 	require.NoError(t, tested)
-	assert.Equal(t, []string{"+14155550199"}, lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To }))
+	assert.Equal(t, []string{"+14155550199"}, lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To }))
 	testhelper.ExternalRefusal(t, badNumber, http.StatusBadRequest)
 	figures := report
 	assert.True(t, figures.OpenedCount.Null)

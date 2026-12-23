@@ -55,7 +55,6 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
 	ctx := t.Context()
-	env.JcSmsTwilio(t)
 	s := env.DB.Scoped(fixtures.JcSmsID)
 	m := testhelper.Module[*automations.Module](env)
 	created := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationJbEntryAgainID)
@@ -91,7 +90,7 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	assert.Equal(t, deliverystate.Skipped, byChannel[channels.Email].DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedSource, lo.FromPtr(byChannel[channels.Email].SkippedReason))
 	assert.Equal(t, deliverystate.Sent, byChannel[channels.SMS].DeliveryState)
-	texts := env.Twilio.Messages()
+	texts := env.SMS.Texts()
 	textedTo := recipientsOf(texts)
 	assert.Equal(t, []string{fixtures.ContactJcSmsTessPhone, fixtures.ContactJcSmsTessPhone}, textedTo)
 	tags := tagNames(t, env, fixtures.ContactJcSmsTessID)

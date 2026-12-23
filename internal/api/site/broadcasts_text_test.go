@@ -20,7 +20,6 @@ import (
 func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
 	env.AcmeTelegram(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	text := "content.text"
@@ -63,7 +62,6 @@ func TestSiteBroadcastTextItsChannelCannotSendIsRefusedAtTheText(t *testing.T) {
 // The review lists the same refusal beside the others, at the same field, and is answered.
 func TestSiteBroadcastReviewListsTheTextItsChannelCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme(), BroadcastID: idStr(fixtures.BroadcastSmsBlankDraftID)})

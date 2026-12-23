@@ -21,7 +21,7 @@ func FuzzAnUnverifiedBodyIsNeverTaken(f *testing.F) {
 		fixtures.IntegrationAcmePostmarkIngestKey,           // postmark
 		fixtures.IntegrationAcmeMailgunIngestKey,            // mailgun
 		fixtures.IntegrationAcmeGenericAIngestKey,           // generic
-		fixtures.IntegrationAcmeSmsIngestKey,                // sms, a Twilio account
+		fixtures.IntegrationAcmeSmsIngestKey,                // sms
 		fixtures.IntegrationAcmeTelegramIngestKey,           // telegram
 	}
 	seeds := []string{
@@ -30,7 +30,7 @@ func FuzzAnUnverifiedBodyIsNeverTaken(f *testing.F) {
 		`{"RecordType":"Bounce","ID":1,"Type":"HardBounce","Email":"a@example.com"}`,
 		`{"signature":{"token":"t","timestamp":"1","signature":"s"},"event-data":{}}`,
 		`[{"id":"evt_1","destination":"a@example.com","kind":"bounce","hard":true}]`,
-		twilioStatusBody,
+		`{"url":"https://example.com","reply":{"smsUpdates":{"updates":[{"eventId":"1","text":"STOP"}]}}}`,
 		`{"update_id":1,"message":{"message_id":1,"chat":{"id":42,"type":"private"},"from":{"id":42},"text":"/stop"}}`,
 	}
 	for _, seed := range seeds {

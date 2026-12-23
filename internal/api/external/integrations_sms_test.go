@@ -12,25 +12,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const twilioNumber = "+12025550190"
+const connectedNumber = "+12025550190"
 
-func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
+func TestExternalSMSIntegrationLifecycle(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	account := env.Twilio.AddAccount()
-	key := env.Twilio.AddAPIKey(account)
-	number := env.Twilio.AddNumber(account, twilioNumber)
+	account := testhelper.SMSAccount()
 	ctx := t.Context()
 	// test writes: the Connection authorizes an account and saves its first sender, which is registered through the API.
-	first := firstSenderOf("twilio", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": twilioNumber, "senderKind": "number"})
+	first := firstSenderOf(testhelper.SMSProviderID, externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": connectedNumber, "senderKind": "number"})
 	sender := first.Value
 	sender.Name = "SMS"
 	connection, err := c.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "Twilio account", ProviderID: "twilio",
-		Authorization: externalapi.ConnectionSettings{
-			"accountSid": account.SID, "authToken": account.AuthToken,
-			"apiKeySid": key.SID, "apiKeySecret": key.Secret,
-		},
+		Name: "SMS account", ProviderID: testhelper.SMSProviderID, Authorization: account,
 		Sender: externalapi.NewOptFirstSenderInput(sender),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)
@@ -40,8 +34,9 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	require.Equal(t, []string{"SMS"}, senderNames(senders))
 	row := senders[0]
 	assert.Equal(t, externalapi.IntegrationChannelSMS, row.Channel)
-	assert.Equal(t, "twilio", row.Provider)
-	assert.Equal(t, row.HookURL, env.Twilio.Webhooks(number).Inbound)
+	assert.Equal(t, testhelper.SMSProviderID, row.Provider)
+	hooks := env.SMS.HookURLs()
+	assert.Equal(t, []string{row.HookURL}, hooks)
 
 	read, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: row.ID})
 	require.NoError(t, err)
@@ -50,8 +45,7 @@ func TestExternalTwilioIntegrationLifecycle(t *testing.T) {
 	assert.Equal(t, connection.Response.ID, cfg.ConnectionID.Or(""))
 	assert.Equal(t, externalapi.CallbackSetupRegistered, cfg.CallbackSetup.Or(""))
 	serialized := testhelper.JSONOf(t, &read.Response)
-	assert.NotContains(t, serialized, key.Secret)
-	assert.NotContains(t, serialized, account.AuthToken)
+	assert.NotContains(t, serialized, account["authToken"])
 
 	// test writes: the Integration prevents deleting the Connection until the sender is archived.
 	deleteConnection := externalapi.ConnectionsDeleteParams{ConnectionID: connection.Response.ID}

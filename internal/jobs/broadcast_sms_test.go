@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -24,15 +23,15 @@ import (
 )
 
 // An SMS Broadcast (ADR 0080) goes to the Contacts whose phone passes SMS Send-eligibility (a
-// phone, a Confirmation, no opt-out, no Suppression), one text per Contact through the Twilio account it names;
-// eligibility is checked again at each send. Twilio is the fake REST API.
+// phone, a Confirmation, no opt-out, no Suppression), one text per Contact through the SMS account it names;
+// eligibility is checked again at each send.
 
 // Lacuna's Segment Textham holds Bea's confirmed phone, Uma's without a Confirmation and Sal's
 // suppressed one.
 func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.LacunaTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationLacunaSmsID, fixtures.IntegrationLacunaSmsIngestKey)
 	id := int64(fixtures.BroadcastLacunaSmsGreetingID)
 
 	// test writes: the Textham send is the operation under test: only Bea's confirmed number may be texted, not Uma's unconfirmed or Sal's suppressed one
@@ -42,16 +41,16 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
 	frozen := lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID })
 	assert.Equal(t, []int64{fixtures.ContactLacunaBeaID}, frozen, "a phone without a Confirmation, or a suppressed one, is not frozen")
-	sent := env.Twilio.Messages()
-	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
+	sent := env.SMS.Texts()
+	texted := lo.Map(sent, func(m testhelper.Text, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactLacunaBeaPhone}, texted)
 	assert.Equal(t, "Hi Bea & co, <sale> today", sent[0].Body)
-	assert.Equal(t, account.Integration.HookURL, sent[0].StatusCallback)
+	assert.Equal(t, account.HookURL, sent[0].HookURL)
 	b := env.Unscoped.Broadcast.GetX(ctx, id)
 	assert.Equal(t, sendstate.Sent, b.SendState)
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, channels.SMS, msg.Channel)
-	assert.Equal(t, sent[0].SID, lo.FromPtr(msg.ProviderMessageID))
+	assert.Equal(t, sent[0].ID, lo.FromPtr(msg.ProviderMessageID))
 	smsSent := env.QueuedOne(t, systemevent.MessageSent, map[string]any{"broadcastId": id, "contactId": fixtures.ContactLacunaBeaID})
 	assert.Equal(t, fixtures.ContactLacunaBeaPhone, smsSent.Data["destination"])
 	figures := figuresOf(t, env, id)
@@ -65,7 +64,6 @@ func TestAnSMSBroadcastTextsOnlyTheConfirmedNumbers(t *testing.T) {
 func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.JcSmsTwilio(t)
 	id := int64(fixtures.BroadcastJcSmsNewsID)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	ids := lo.Map([]int64{fixtures.ContactJcSmsAdaID, fixtures.ContactJcSmsBeaID, fixtures.ContactJcSmsCydID, fixtures.ContactJcSmsDotID},
@@ -74,8 +72,8 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
 	}
 
-	sent := env.Twilio.Messages()
-	texted := lo.Map(sent, func(m twiliotest.Message, _ int) string { return m.To })
+	sent := env.SMS.Texts()
+	texted := lo.Map(sent, func(m testhelper.Text, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcSmsDotPhone}, texted)
 	skipped := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id), outboundmessage.DeliveryStateEQ(deliverystate.Skipped)).AllX(ctx)
 	reasons := lo.Associate(skipped, func(m *ent.OutboundMessage) (int64, skipreason.Reason) {
@@ -97,14 +95,13 @@ func TestAnSMSBroadcastSkipsARecipientThatLostItsPhoneOrOptedOutWithTheReason(t 
 func TestAnSMSBroadcastSkipsARecipientOverItsFrequencyCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.JcCapTwilio(t)
 	id := int64(fixtures.BroadcastJcCapGreetingID)
 
 	// test writes: the Greeting send is the operation under test: Tess's recipient must be Skipped with frequency_cap and no text sent
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
 	require.NoError(t, err)
 
-	assert.Empty(t, env.Twilio.Messages(), "nothing is texted: the number is at its cap")
+	assert.Empty(t, env.SMS.Texts(), "nothing is texted: the number is at its cap")
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).OnlyX(ctx)
 	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.FrequencyCap, lo.FromPtr(msg.SkippedReason))

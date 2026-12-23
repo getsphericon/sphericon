@@ -1,7 +1,6 @@
 package jobs_test
 
 import (
-	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -15,18 +14,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// An Automation whose Trigger is sms.received enrolls the Contact whose text reached the Twilio
+// An Automation whose Trigger is sms.received enrolls the Contact whose text reached the SMS
 // number, a Contact known by its phone alone, and its steps see the words. Fixture: the Automation
 // the fixtures trigger on sms.received, and the Contact whose phone sends the text.
 func TestAnAutomationTriggeredByATextEnrollsItsSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	sms := env.AcmeTwilio(t)
+	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 
-	env.PostTwilioCallback(t, sms.Integration.HookURL, sms.Account.AuthToken, url.Values{
-		"MessageSid": {"SM0100"}, "AccountSid": {sms.Account.SID}, "From": {fixtures.ContactSmsReceivedTexterPhone},
-		"To": {testhelper.TwilioNumber}, "Body": {"YES"},
-	})
+	env.PostText(t, sms.HookURL, "SM0100", fixtures.ContactSmsReceivedTexterPhone, "YES")
 	onlyEnvelope(t, env, systemevent.SmsReceived)
 	triggers := triggersOn(t, env, systemevent.SmsReceived)
 	triggered := triggerContacts(triggers)

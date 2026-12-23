@@ -13,7 +13,6 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -21,14 +20,13 @@ import (
 func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	env.LacunaTwilio(t)
 	ctx := t.Context()
 
 	sentAt := clock.Now()
 	// test writes: the delivered SMS carries the link whose age determines whether the grant applies.
 	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsStopID)
 	require.NoError(t, sendErr)
-	sms, found := lo.Find(env.Twilio.Messages(), func(message twiliotest.Message) bool {
+	sms, found := lo.Find(env.SMS.Texts(), func(message testhelper.Text) bool {
 		return message.To == fixtures.ContactLacunaBeaPhone
 	})
 	require.True(t, found, "the recipient received a text")

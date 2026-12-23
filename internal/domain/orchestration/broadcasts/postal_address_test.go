@@ -52,7 +52,6 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 // without it.
 func TestScheduleOfAnSMSBroadcastNeedsNoPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.PostlessSmsTwilio(t)
 	s := env.DB.Scoped(fixtures.PostlessSmsID)
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessSmsDraftID)

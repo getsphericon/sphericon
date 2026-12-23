@@ -8,7 +8,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -30,9 +29,9 @@ func sentFor(msgs []messaging.EmailMessage, id int64) []messaging.EmailMessage {
 	})
 }
 
-// textSIDs is the SID Twilio gave each text it was asked for, in the order they were sent.
-func textSIDs(msgs []twiliotest.Message) []string {
-	return lo.Map(msgs, func(m twiliotest.Message, _ int) string { return m.SID })
+// textIDs is the id the Provider gave each text it was asked for, in the order they were sent.
+func textIDs(msgs []testhelper.Text) []string {
+	return lo.Map(msgs, func(m testhelper.Text, _ int) string { return m.ID })
 }
 
 // providerIDsOf is the provider's id of each of the Outbound messages ids, in the order given.

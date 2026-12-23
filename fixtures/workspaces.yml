@@ -3114,8 +3114,8 @@
   attribution_window_days: 5
 # JcSms: the Workspace the SMS and Automation text tests of internal/jobs start from. Tess (an email and a confirmed phone) is the
 # Contact most of them text; the Twilio account AC...928020 is reached by a number (IntegrationJcSmsNumber), by a Messaging Service
-# (IntegrationJcSmsService, its SID fixed) and by an API key (IntegrationJcSmsKey, its SID and secret fixed): `env.JcSmsTwilio` and its
-# siblings register them with the fake Twilio. Ada, Bea, Cyd and Dot are the frozen recipients of the sending SMS Broadcast
+# (IntegrationJcSmsService, its SID fixed) and by an API key (IntegrationJcSmsKey, its SID and secret fixed).
+# Ada, Bea, Cyd and Dot are the frozen recipients of the sending SMS Broadcast
 # BroadcastJcSmsNews, each already in the state that Broadcast's delivery must see: Ada without a phone, Bea opted out, Cyd
 # suppressed, Dot texted. The Workspace holds Tess's email Integration and verified Sending domain too, for the Automations that
 # send an email besides a text.
@@ -3378,7 +3378,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # OrSms: a Workspace whose one Integration sends texts through Twilio and whose one Automation is a draft with a text Step naming it, which the automations
-# test of publishing a text through its Twilio Integration starts from (env.OrSmsTwilio). Kept off Acme so its Automations stay.
+# test of publishing a text through its Twilio Integration starts from. Kept off Acme so its Automations stay.
 - id: 938080 # fixture: OrSms
   revision: 1
   name: OrSms

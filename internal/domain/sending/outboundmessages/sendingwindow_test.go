@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -28,33 +27,28 @@ import (
 // Boston numbers, in New York's zone alone. The Instance runs on the test's clock, set to a moment
 // after the real one, so the fixtures' times keep their meaning.
 
-// windowStack is a fixture Workspace a Sending window test runs in, with the account of its SMS
-// Integration.
-type windowStack struct {
-	ws, integration int64
-	sid, token      string
-}
+// windowStack is a fixture Workspace a Sending window test runs in, with its SMS Integration.
+type windowStack struct{ ws, integration int64 }
 
 // The fixture Workspaces of the Sending window tests: one whose SMS window is 8:00 to 20:00 and one
 // from 9:00 to 12:00, each under the cap of three texts a day.
 var (
-	window820  = windowStack{fixtures.DomWindow820ID, fixtures.IntegrationDomWindow820SmsID, "AC00000000000000000000000000950101", "fixturedomwindow820twilioauthtoken950101"}
-	windowLate = windowStack{fixtures.DomWindowLateID, fixtures.IntegrationDomWindowLateSmsID, "AC00000000000000000000000000950102", "fixturedomwindowlatetwilioauthtoken950102"}
+	window820  = windowStack{fixtures.DomWindow820ID, fixtures.IntegrationDomWindow820SmsID}
+	windowLate = windowStack{fixtures.DomWindowLateID, fixtures.IntegrationDomWindowLateSmsID}
 )
 
 // windowTest is a test of a Workspace's Sending window on the Instance's clock.
 type windowTest struct {
-	env     *testhelper.TestEnv
-	clock   *testhelper.Clock
-	account testhelper.TwilioAccount
-	ws      int64
+	env             *testhelper.TestEnv
+	clock           *testhelper.Clock
+	ws, integration int64
 }
 
 func newWindowTest(t *testing.T, at time.Time, st windowStack) *windowTest {
 	t.Helper()
 	c := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-	return &windowTest{env: env, clock: c, ws: st.ws, account: env.FixtureTwilio(t, fixtures.DomCap1OwnerEmail, st.ws, st.integration, st.sid, st.token)}
+	return &windowTest{env: env, clock: c, ws: st.ws, integration: st.integration}
 }
 
 // broadcast is the SMS Broadcast of the Workspace.
@@ -84,11 +78,10 @@ func sameDayAt(t time.Time, hour int) time.Time {
 func (wt *windowTest) text(t *testing.T, contactID int64, key string) outboundmessages.Result {
 	t.Helper()
 	c := wt.env.Unscoped.Contact.GetX(t.Context(), contactID)
-	id := testhelper.Key(wt.account.Integration.ID)
 	// test writes: Send is the operation under test: every caller asserts whether the sending window lets it through
 	res, err := testhelper.Module[*outboundmessages.Module](wt.env).Send(t.Context(), wt.scope(), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: wt.broadcast()}, Key: key,
-		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &id,
+		Destination: lo.FromPtr(c.Phone), Contact: c, Content: outboundmessages.SMSContent{Text: "Sale"}, IntegrationID: &wt.integration,
 	})
 	require.NoError(t, err)
 	return res
@@ -129,15 +122,15 @@ func TestATextAt22InItsZoneIsDeferredUntil8ThereAndThenSentUnderTheCap(t *testin
 	assert.WithinDuration(t, nextAt(night, newYork, 8), waits.Until, 0, "until 8:00 the next morning in New York")
 	deferred := wt.message(t, "window:night")
 	assert.Nil(t, deferred, "a Deferral records nothing")
-	assert.Empty(t, wt.env.Twilio.Messages(), "nothing went to the provider")
+	assert.Empty(t, wt.env.SMS.Texts(), "nothing went to the provider")
 
 	wt.clock.Set(nextAt(earlier.Add(24*time.Hour), newYork, 8))
 	sent := wt.text(t, fixtures.ContactDomWindow820AdaBostonID, "window:night")
 
 	assert.Equal(t, outboundmessages.Sent, sent.Outcome)
 	sentTexts := providerIDsOf(t, wt.env, sent.MessageID)
-	texts := wt.env.Twilio.Messages()
-	assert.Equal(t, sentTexts, textSIDs(texts))
+	texts := wt.env.SMS.Texts()
+	assert.Equal(t, sentTexts, textIDs(texts))
 	msg := wt.message(t, "window:night")
 	require.NotNil(t, msg)
 	assert.Equal(t, zonejudgment.OneZone, msg.WindowZones, "a Boston number is judged by New York alone")
@@ -162,7 +155,7 @@ func TestATextThatWaitedForTheWindowIsSkippedForASTOPReceivedOvernight(t *testin
 
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
 	assert.Equal(t, skipreason.UnsubscribedEverything, res.SkippedReason)
-	assert.Empty(t, wt.env.Twilio.Messages())
+	assert.Empty(t, wt.env.SMS.Texts())
 }
 
 // From 9:00 to 12:00, New York and Honolulu are never open at once: a toll-free number has no local
@@ -178,7 +171,7 @@ func TestATextToANumberWhoseZonesNeverShareAnOpenMomentIsSkippedWithNoLocalTime(
 	require.NotNil(t, msg)
 	assert.Equal(t, skipreason.NoLocalTime, lo.FromPtr(msg.SkippedReason))
 	assert.Equal(t, zonejudgment.SeveralZones, msg.WindowZones)
-	assert.Empty(t, wt.env.Twilio.Messages())
+	assert.Empty(t, wt.env.SMS.Texts())
 }
 
 // A Test send goes to the number its author types: no window holds it, at any hour.
@@ -189,8 +182,8 @@ func TestATestSendAtNightGoesOut(t *testing.T) {
 	err := testhelper.Module[*outboundmessages.Module](wt.env).SendSMSBroadcastTest(t.Context(), wt.scope(), outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, IntegrationID: b.IntegrationID}, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomWindow820AdaBostonPhone})
 
 	require.NoError(t, err)
-	texts := wt.env.Twilio.Messages()
-	tos := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	texts := wt.env.SMS.Texts()
+	tos := lo.Map(texts, func(m testhelper.Text, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactDomWindow820AdaBostonPhone}, tos)
 }
 

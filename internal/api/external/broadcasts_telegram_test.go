@@ -96,5 +96,5 @@ func TestExternalTelegramBroadcastHasNoTestSend(t *testing.T) {
 		`{}`, map[string]string{"Content-Type": jsonType})
 
 	assert.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())
-	assert.Empty(t, env.Twilio.Messages(), "nothing was texted")
+	assert.Empty(t, env.SMS.Texts(), "nothing was texted")
 }

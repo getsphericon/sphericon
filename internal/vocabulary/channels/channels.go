@@ -16,8 +16,7 @@ type Channel string
 const (
 	// Email reaches a person at their email address.
 	Email Channel = "email"
-	// SMS reaches a person at their phone number through a Workspace's own SMS provider account
-	// (Twilio).
+	// SMS reaches a person at their phone number through a Workspace's own SMS provider account.
 	SMS Channel = "sms"
 	// Telegram reaches a person through a Workspace's own Telegram bot.
 	Telegram Channel = "telegram"

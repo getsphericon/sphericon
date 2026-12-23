@@ -15,9 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// A Delivery notice can reach the hook before the message it is about is committed: Twilio posts a
+// A Delivery notice can reach the hook before the message it is about is committed: a Provider posts a
 // text's final status as soon as the carrier answers, which can be before the send's transaction
-// records the SID, and Twilio does not post it again. Such a notice is not lost: it is deferred to
+// records the message's id, and does not post it again. Such a notice is not lost: it is deferred to
 // a job and read again shortly before an unresolved report is recorded without message correlation.
 
 // LateNoticeDelays are the waits before each new reading of a notice that matched no message: the

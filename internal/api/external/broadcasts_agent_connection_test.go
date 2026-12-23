@@ -75,7 +75,6 @@ func TestExternalAgentConnectionWithoutTheSendScopeTestSendsOnlyToItsUser(t *tes
 func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
 	c := env.ExternalOverMCP(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, authorScopes...))
 
 	// test writes: the test send over /api is the operation under test: the Agent connection may or may not do it
@@ -84,5 +83,5 @@ func TestExternalAgentConnectionWithoutTheSendScopeHasNoSMSTestSend(t *testing.T
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Detail.Value, "not to a phone")
-	assert.Empty(t, env.Twilio.Messages(), "nothing is texted")
+	assert.Empty(t, env.SMS.Texts(), "nothing is texted")
 }

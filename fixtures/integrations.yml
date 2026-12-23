@@ -283,7 +283,6 @@
 # Acme's Twilio account on the `sms` Channel, sending from a number with the Auth Token: the Send
 # route never routes another Channel's send through it, named or not (ADR 0079). Its callbacks are
 # signed with the Auth Token in its inbound settings, which is also the secret it calls Twilio with.
-# `env.AcmeTwilio` adds the account and its number to the fake Twilio.
 - id: 8 # fixture: IntegrationAcmeSms
   revision: 1
   ingest_key: omik_test_integrationacmesms
@@ -536,8 +535,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# Krusty (workspace 95): its Twilio account. `env.KrustyTwilio` adds the account and its number to
-# the fake Twilio.
+# Krusty (workspace 95): its Twilio account.
 - id: 7720 # fixture: IntegrationKrustySms
   revision: 1
   ingest_key: omik_test_integrationkrustysms
@@ -551,8 +549,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# Lacuna (workspace 96): its Twilio account, which `env.LacunaTwilio` adds with its number to the
-# fake Twilio; its Telegram bot, which `env.LacunaTelegram` adds to the fake Bot API; a second
+# Lacuna (workspace 96): its Twilio account; its Telegram bot, which `env.LacunaTelegram` adds to the fake Bot API; a second
 # bot the fake does not know, which holds one chat and sends nothing; and a third, the same, where
 # the Contact of the second bot's chat is bound too (Subscribed people counts that Contact once).
 - id: 7740 # fixture: IntegrationLacunaSms
@@ -2464,7 +2461,7 @@
   workspace_id: 920000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# OrSms: the Twilio Integration of its draft Automation's text Step, whose account env.OrSmsTwilio adds to the fake Twilio.
+# OrSms: the Twilio Integration of its draft Automation's text Step.
 - id: 938081 # fixture: IntegrationOrSmsTwilio
   revision: 1
   ingest_key: omik_test_integrationorsmstwilio
@@ -2529,7 +2526,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # OrScenarios: the default email Integration, the Twilio one a text Step names (account AC00000000000000000000000000938202) and the Telegram one a
-# Telegram Step names (bot 9382, Liam's chat bound to it in bindings.yml); env.OrScenariosTwilio and env.OrScenariosTelegram add their accounts to the fakes.
+# Telegram Step names (bot 9382, Liam's chat bound to it in bindings.yml); env.OrScenariosTelegram adds the bot to the fake Bot API.
 - id: 938201 # fixture: IntegrationOrScenariosDefault
   revision: 1
   ingest_key: omik_test_integrationorscenariosdefault

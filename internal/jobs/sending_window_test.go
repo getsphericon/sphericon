@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -70,7 +69,6 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	c.Set(nextAt(newYork, env.FixturesNow(), 10))
 	ctx := t.Context()
-	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	id := int64(fixtures.BroadcastJcWindowHelloID)
 	ids := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).IDsX(ctx) // the four texters' recipients, pending
@@ -83,7 +81,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	waits, ok := errors.AsType[*broadcasts.DeferredError](deferred[0])
 	require.True(t, ok)
 	assert.Equal(t, deferralcause.SendingWindow, waits.Cause)
-	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
+	texted := lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone}, texted, "Ada's text goes on schedule; Bea's is Skipped for the cap, so nothing is texted to her")
 	waiting := env.Unscoped.BroadcastRecipient.GetX(ctx, dot.ID)
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(waiting.DeferralCause))
@@ -98,7 +96,7 @@ func TestABroadcastTextsTheRecipientsInsideTheirWindowAndTheOthersWhenItOpens(t 
 	c.Set(*waiting.DeferredUntil)
 	require.NoError(t, deliverRecipient(ctx, env, mod, dot.ID))
 
-	texted = lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
+	texted = lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactJcWindowAdaPhone, fixtures.ContactJcWindowDotPhone}, texted, "Dot is texted when her window opens")
 	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, id).SendState)
 	after := figuresOf(t, env, id)
@@ -115,7 +113,6 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	c := testhelper.NewClock(tomorrowAt(losAngeles, 22))
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
-	env.JcWindowAutoTwilio(t)
 	stepper := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), c.Now)
 	runID := int64(fixtures.AutomationRunJcWindowAutoHiThenTagTessID)
 	queueStep(t, env, runID)
@@ -135,13 +132,13 @@ func TestAnAutomationTextOutsideTheWindowWaitsAtItsStepUntilItOpens(t *testing.T
 	textStep := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, textStep, lo.FromPtr(waiting.CurrentStepID), "the Enrollment waits at its step")
 	assert.Equal(t, deferralcause.SendingWindow, lo.FromPtr(waiting.DeferralCause))
-	assert.Empty(t, env.Twilio.Messages(), "nothing is texted at night")
+	assert.Empty(t, env.SMS.Texts(), "nothing is texted at night")
 
 	c.Set(due)
 	env.RunQueuedSteps(t, stepper)
 
-	texts := env.Twilio.Messages()
-	textedTo := lo.Map(texts, func(m twiliotest.Message, _ int) string { return m.To })
+	texts := env.SMS.Texts()
+	textedTo := lo.Map(texts, func(m testhelper.Text, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.ContactJcWindowAutoTessPhone}, textedTo)
 	assert.Contains(t, texts[0].Body, "Hi")
 	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(ctx, runID).ProgressState)
@@ -158,7 +155,6 @@ func TestABroadcastTextHeldByTheWindowKeepsItsWaitOnItsMessage(t *testing.T) {
 	c := testhelper.NewClock(first)
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
-	env.JcWindowTwilio(t)
 	mod := testhelper.Module[*outboundmessages.Module](env)
 	id := int64(fixtures.BroadcastJcWindowHelloID)
 	ada := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id), broadcastrecipient.ContactID(fixtures.ContactJcWindowAdaID)).OnlyX(ctx)

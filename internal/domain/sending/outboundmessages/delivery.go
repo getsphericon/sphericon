@@ -67,8 +67,8 @@ type FindTelegramMessageInput struct {
 }
 
 // FindSMSMessage is the Outbound message an SMS delivery report names, nil when none resolves: the
-// text with the provider's id (Twilio's SID) sent through the Integration the report came to. A SID
-// is unique only per provider account, so a report never reaches a text of another Integration.
+// text with the provider's id sent through the Integration the report came to. The
+// id is unique only per provider account, so a report never reaches a text of another Integration.
 func (m *Module) FindSMSMessage(ctx context.Context, s *ent.Scoped, integrationID int64, providerMessageID string) (*ent.OutboundMessage, error) {
 	if providerMessageID == "" {
 		return nil, nil

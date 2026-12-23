@@ -56,7 +56,7 @@ func shortLinksOn(s *ent.Scoped, tr *messagetoken.Tracker, messageID int64, keep
 	return &shortLinks{s: s, tracker: tr, messageID: messageID, keep: keep}
 }
 
-// SMSLengthLimit is the longest text an SMS goes out as: Twilio's, the one SMS provider. The SMS
+// SMSLengthLimit is the longest text an SMS goes out as over any SMS Provider. The SMS
 // counter flags a text over it, as the save refuses it.
 func (m *Module) SMSLengthLimit() sms.Limit { return messaging.SMSMaxLength }
 

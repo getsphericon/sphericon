@@ -104,10 +104,10 @@ type DeliveryNotice struct {
 	StatusCode string `json:"status_code,omitempty"`
 	// TestSend marks a notice whose provider echoed the origin of a Test send.
 	TestSend bool `json:"test_send,omitzero"`
-	// Status is the provider's own word for the state it reports (Twilio's MessageStatus), ""
+	// Status is the provider's own word for the state it reports, ""
 	// when it sends none: kept as it came, so the core's reading of it loses nothing.
 	Status string `json:"status,omitempty"`
-	// ErrorCode is the provider's error code for a failure (Twilio's ErrorCode), "" when none.
+	// ErrorCode is the provider's error code for a failure, "" when none.
 	ErrorCode string `json:"error_code,omitempty"`
 	// SMSRefusal is the normalized classification of an undelivered SMS report.
 	SMSRefusal smsrefusal.Refusal `json:"sms_refusal,omitempty"`
@@ -179,7 +179,7 @@ type InboundMessage struct {
 	// (Telegram's callback query id, for answerCallbackQuery): "" for a written message.
 	CallbackID string `json:"callback_id,omitempty"`
 	// OccurredAt is when the provider says the person sent the message, zero when it says
-	// nothing (a button press on Telegram, a text through Twilio): a consent observation is
+	// nothing (a button press on Telegram, an SMS reply): a consent observation is
 	// ordered by it, else by when it was received (ADR 0154).
 	OccurredAt time.Time `json:"occurred_at,omitzero"`
 }

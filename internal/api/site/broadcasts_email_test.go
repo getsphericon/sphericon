@@ -94,7 +94,6 @@ func TestSiteEmailBroadcastCreateWithoutContentTakesEmailsDefaults(t *testing.T)
 func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	env.AcmeTwilio(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	body := testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, nil)
 	save := func(id int64) error {
@@ -125,6 +124,6 @@ func TestSiteEmailEndpointsDoNotFindABroadcastOfAnotherChannel(t *testing.T) {
 	assert.Equal(t, "Hello", sms.Content.Text, "the SMS draft is left as it was")
 	mails := env.CustomerMail.Messages()
 	assert.Empty(t, mails)
-	texts := env.Twilio.Messages()
+	texts := env.SMS.Texts()
 	assert.Empty(t, texts)
 }

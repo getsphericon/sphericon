@@ -43,7 +43,7 @@ const (
 	// lifts when a quota read finds it sending again.
 	ProviderStopped Reason = "provider_stopped"
 	// ProviderRefused: the provider refused the Integration's credentials or account at send time
-	// (Telegram's 401, a revoked bot token; Twilio's refused key, a suspended account, a sender the
+	// (Telegram's 401, a revoked bot token; an SMS account's refused key, a suspended account, a sender the
 	// account cannot use); it lifts when the Integration is saved again or its Connection's
 	// credentials are replaced.
 	ProviderRefused Reason = "provider_refused"

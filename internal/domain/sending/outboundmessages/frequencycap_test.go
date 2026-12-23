@@ -18,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegram/telegramtest"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -34,7 +33,7 @@ import (
 
 // textTexter sends n marketing texts to ContactDomTexter's number, each under its own key, and requires
 // each Sent: the number's count then holds n places.
-func textTexter(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, n int) {
+func textTexter(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, n int) {
 	t.Helper()
 	for i := range n {
 		res := sendText(t, env, textTo(t, env, account, fmt.Sprintf("cap:seed:%d", i)))
@@ -58,8 +57,8 @@ func TestAMarketingTextToANumberWithThreeTextsInADayIsSkippedForTheFrequencyCap(
 		lo.FromPtr(byKeyIn(t, env, fixtures.DmTexterID, "cap:seed:1").ProviderMessageID),
 		lo.FromPtr(byKeyIn(t, env, fixtures.DmTexterID, "cap:seed:2").ProviderMessageID),
 	}
-	texts := env.Twilio.Messages()
-	assert.Equal(t, seeds, textSIDs(texts), "the fourth text is not sent")
+	texts := env.SMS.Texts()
+	assert.Equal(t, seeds, textIDs(texts), "the fourth text is not sent")
 	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 3, n, "a Skipped send takes no place")
 }
@@ -136,7 +135,7 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 	err := testhelper.Module[*outboundmessages.Module](env).SendSMSBroadcastTest(t.Context(), dmTexter(env), outboundmessages.BroadcastTest{Content: outboundmessages.SMSContent{Text: lo.FromPtr(b.Text), NoLinkTracking: !b.LinkTracking}, IntegrationID: b.IntegrationID}, outboundmessages.SMSTestAddress{Phone: fixtures.ContactDomTexterPhone})
 
 	require.NoError(t, err)
-	texted := lo.Map(env.Twilio.Messages(), func(m twiliotest.Message, _ int) string { return m.To })
+	texted := lo.Map(env.SMS.Texts(), func(m testhelper.Text, _ int) string { return m.To })
 	assert.Equal(t, []string{fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone, fixtures.ContactDomTexterPhone}, texted)
 	n := counted(t, env, fixtures.DmTexterID, channels.SMS, fixtures.ContactDomTexterPhone)
 	assert.Equal(t, 3, n)

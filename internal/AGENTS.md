@@ -118,16 +118,18 @@ set no row holds gets a row there.
 A scenario Workspace that sends email takes a verified Sending domain on `codebasics.dev`, and a
 fixture Telegram Integration takes its `integration_provider_state` row, and a fixture Connection its
 `connection_provider_state` row (what the provider says of the account, ADR 0327).
-A test that sends through Telegram or Twilio uses the fixture Integrations: `env.AcmeTelegram` and
-`env.AcmeTwilio` add their bot and account to the fakes (the Twilio fixtures are SMS senders of a
-Connection) (`env.AcmeTelegram` is Acme's default bot;
+A test that texts sends through any fixture SMS Integration, with nothing to set up: `env.SMS`
+(`testhelper.FakeSMS`) answers for their Provider at the executor contract, so a test scripts a
+`FailureKind` and never a Provider's own words, which the integrations module tests. `env.SMSSender`
+is a fixture Integration's id and hook URL, `env.PostText` a text to that hook and `env.ReportText`
+a delivery report. A test that sends through Telegram uses the fixture bots: `env.AcmeTelegram`
+adds Acme's to the fake Bot API (it is Acme's default bot;
 a test of a Workspace with no default bot uses `Nobot`), and `env.AcmeSecondTelegram` a second bot
 of Acme for a test that needs two. A Telegram scenario test of `internal/jobs` starts from `JtTelegram`, whose Contacts hold fixture
 Bindings on its bots (`env.JtTelegram` is bot A, its default; `env.JtTelegramB` the second bot): it does not bind a Contact itself. A test of an SMS or Telegram Broadcast sends one of Lacuna's
-drafts through `env.LacunaTwilio` or `env.LacunaTelegram`: a Broadcast reaches every eligible
-Contact of its Workspace, and Lacuna's Contacts are no other test's. `env.SqTwilio` adds the API-key
-account of SqTwilio, for a test that starts from a connected account with an API key; a test of connecting
-connects an account of its own.
+drafts, on Telegram through `env.LacunaTelegram`: a Broadcast reaches every eligible
+Contact of its Workspace, and Lacuna's Contacts are no other test's. A test of connecting an SMS account connects one of its own
+(`testhelper.SMSAccount`).
 A test that reads a Webhook delivery's answer takes `testhelper.WithWebhookReceiver`, which bypasses the production allowlist and rewrites
 the host of every request, so no test of the URL guard uses it.
 The fake Bot API (`telegramtest`) answers in Telegram's own words, and the recorded tests of

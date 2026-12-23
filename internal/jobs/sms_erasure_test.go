@@ -5,11 +5,11 @@ import (
 	"encoding/hex"
 	"io"
 	"net/http"
-	"net/url"
 	"strings"
 	"testing"
 	"time"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -32,7 +32,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
-	"github.com/getsphericon/sphericon/internal/infra/messaging/twilio/twiliotest"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -46,13 +45,10 @@ import (
 // Erasing a Contact leaves nothing of its SMS life but its phone's hash (ADR 0021, #1032): the
 // opt-out and the Suppression of the number stay, keyed by that hash, and keep refusing the number.
 
-// textIn posts the text Twilio relays when number writes body to the account's number.
-func textIn(t *testing.T, env *testhelper.TestEnv, account testhelper.TwilioAccount, sid, number, body string) {
+// textIn posts the text the Provider relays when number writes body to the account's number.
+func textIn(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSender, sid, number, body string) {
 	t.Helper()
-	res := env.PostTwilioCallback(t, account.Integration.HookURL, account.Account.AuthToken, url.Values{
-		"MessageSid": {sid}, "AccountSid": {account.Account.SID}, "From": {number},
-		"To": {testhelper.TwilioNumber}, "Body": {body}, "NumMedia": {"0"}, "SmsStatus": {"received"},
-	})
+	res := env.PostText(t, account.HookURL, sid, number, body)
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
 }
 
@@ -97,11 +93,10 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.JcSmsID)
-	account := env.JcSmsTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationJcSmsNumberID, fixtures.IntegrationJcSmsNumberIngestKey)
 	number := fixtures.ContactJcSmsTessPhone
 	automationID := int64(fixtures.AutomationJbSmsHelloSeeID)
-	env.Twilio.RefuseNextSend(twiliotest.Refusal{Status: http.StatusBadRequest, Code: 21211,
-		Message: "The 'To' number " + number + " is not a valid phone number."})
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_DESTINATION, 21211)
 	standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 	runSteps(t, env)
 	paths := smsShortPaths(t, env)
@@ -111,7 +106,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	trackedURLs := destinationsOf(tracked)
 	require.Equal(t, []string{smsOffer}, trackedURLs)
 	sent := textOf(t, env, number)
-	reportStatus(t, env, account, sent, "delivered", "")
+	reportStatus(t, env, sent, testhelper.TextDelivered)
 	clicked := follow(t, env, paths[0], browserUA)
 	require.Equal(t, http.StatusFound, clicked.Code)
 	textIn(t, env, account, "SM0301", number, "Thanks, my card is 4111")
@@ -140,7 +135,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	outlived := env.Unscoped.Event.Query().Where(event.IDIn(kept...)).Order(event.ByAction()).AllX(ctx)
 	keeps := lo.Map(outlived, func(e *ent.Event, _ int) erasedEvent {
 		return erasedEvent{Action: e.Action, ContactID: e.ContactID, Phone: e.Phone,
-			NamesSID: strings.Contains(lo.FromPtr(e.SourceID), sent.SID), Properties: len(e.Properties)}
+			NamesSID: strings.Contains(lo.FromPtr(e.SourceID), sent.ID), Properties: len(e.Properties)}
 	})
 	assert.Equal(t, []erasedEvent{
 		{Action: systemevent.MessageClicked, Properties: 3}, {Action: systemevent.MessageDelivered, Properties: 2}, {Action: systemevent.MessageSent, Properties: 2},
@@ -150,7 +145,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	anonymous := lo.Map(texts, func(m *ent.OutboundMessage, _ int) erasedMessage {
 		return erasedMessage{ContactID: m.ContactID, Destination: m.Destination, ProviderMessageID: m.ProviderMessageID}
 	})
-	assert.Equal(t, []erasedMessage{{}, {}}, anonymous, "the texts keep no Contact, number or Twilio SID")
+	assert.Equal(t, []erasedMessage{{}, {}}, anonymous, "the texts keep no Contact, number or provider id")
 	followed := follow(t, env, paths[0], browserUA)
 	leadsNowhere(t, followed, "the short link leads nowhere")
 	erased := testhelper.Queued[*contactevents.ContactErased](t, env, systemevent.ContactErased)

@@ -75,7 +75,6 @@ func TestAReadyDraftsReviewHasNoRefusalAndScheduleSCount(t *testing.T) {
 // Channel cannot send too.
 func TestTheReviewListsAnIntegrationAndATextThatCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	env.AcmeTwilio(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*broadcasts.Module](env)
 

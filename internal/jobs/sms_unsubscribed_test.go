@@ -28,7 +28,7 @@ import (
 // and in its data how the person stopped and the number.
 func TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	account := env.AcmeTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	textIn(t, env, account, "SM0401", fixtures.ContactTexterPhone, "STOP")
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
@@ -49,7 +49,7 @@ func TestAnSMSOptOutIsDeliveredToTheEndpointsThatSelectIt(t *testing.T) {
 func TestAnAutomationTriggeredByAnSMSOptOutEnrollsItsContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	account := env.AcmeTwilio(t)
+	account := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	textIn(t, env, account, "SM0402", fixtures.ContactTexterPhone, "STOP")
 	onlyEnvelope(t, env, systemevent.SmsUnsubscribed)
 	triggers := triggersOn(t, env, systemevent.SmsUnsubscribed)
