@@ -6,12 +6,12 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -89,14 +89,17 @@ func (m *Module) claimSMS(ctx context.Context, s *ent.Scoped, id int64, provider
 	if err != nil {
 		return err
 	}
+	// A claimed sender has a Connection of its own Provider (marshalGeneric refuses another, and a
+	// Connection's Provider never changes), so no other Provider's sender is opened.
 	rows, err := client.Integration.Query().Where(integration.ChannelEQ(channels.SMS),
-		integration.DiscardedAtIsNil(), integration.IDNEQ(id)).
+		integration.DiscardedAtIsNil(), integration.IDNEQ(id),
+		integration.HasConnectionWith(entconnection.ProviderID(provider))).
 		Select(integration.FieldConfigEncrypted).All(ctx)
 	if err != nil {
 		return err
 	}
 	for _, row := range rows {
-		other, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, row.ConfigEncrypted)
+		other, err := storedGeneric(m.cipher, row)
 		if err != nil {
 			return err
 		}

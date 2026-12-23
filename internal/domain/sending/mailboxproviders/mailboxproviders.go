@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -119,8 +120,7 @@ func (m *Module) LookUp(ctx context.Context) (Looked, error) {
 // whenever they happened, as the reads join them (recipientDomain): the mail kept in a Test inbox
 // reached no mailbox, so it names none.
 func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
-	var rows []namedDomain
-	err := m.client.Event.Query().
+	domains, err := m.client.Event.Query().
 		Where(
 			event.Or(event.ActionIn(systemevent.EmailDeliveryActions...),
 				event.And(event.ActionIn(systemevent.MessageSent, systemevent.MessageDelivered), events.OnChannel(channels.Email))),
@@ -131,27 +131,12 @@ func (m *Module) named(ctx context.Context, since time.Time) ([]string, error) {
 		Modify(func(s *sql.Selector) {
 			s.Select(sql.As(recipientDomain(s.C(event.FieldEmail)), "domain")).Distinct()
 		}).
-		Scan(ctx, &rows)
+		Strings(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("mailbox providers: read the named domains: %w", err)
 	}
-	return domainsOf(rows), nil
-}
-
-// namedDomain is a row of a read of recipient domains.
-type namedDomain struct {
-	Domain string `json:"domain"`
-}
-
-// domainsOf is the domains of rows, without the empty one of an address with no "@".
-func domainsOf(rows []namedDomain) []string {
-	out := make([]string, 0, len(rows))
-	for _, r := range rows {
-		if r.Domain != "" {
-			out = append(out, r.Domain)
-		}
-	}
-	return out
+	// An address with no "@" has an empty domain, which names none.
+	return lo.Compact(domains), nil
 }
 
 // add inserts a record, not looked up yet, for each domain that has none.

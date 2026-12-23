@@ -69,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -1705,9 +1706,9 @@ type Converter interface {
 	GenericConfigToResource(source integrations.RedactedGeneric) siteapi.SiteGenericConfig
 	HookStatusToResource(source integrations.HookStatus) siteapi.HookStatus
 	// goverter:enum:transform value
-	HookOwnershipToResource(source integrations.HookOwnership) siteapi.HookOwnership
+	HookOwnershipToResource(source hookownership.HookOwnership) siteapi.HookOwnership
 	// goverter:enum:transform value
-	HookActionToChange(source siteapi.HookActionInputAction) integrations.HookChange
+	HookActionToChange(source siteapi.HookActionInputAction) hookownership.HookChange
 	// goverter:enum:transform value
 	CallbackSetupToResource(source messaging.CallbackSetup) siteapi.CallbackSetup
 	// goverter:enum:transform value

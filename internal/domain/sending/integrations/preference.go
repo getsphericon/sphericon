@@ -20,7 +20,7 @@ func (m *Module) BotLabel(ctx context.Context, s *ent.Scoped, integrationID int6
 		return "", err
 	}
 	cfg, err := m.Redact(bot)
-	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
+	if err != nil || cfg.Generic.Address == "" {
 		return "", err
 	}
 	return "@" + cfg.Generic.Address, nil

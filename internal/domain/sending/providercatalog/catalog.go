@@ -310,14 +310,9 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	seen := make(map[providers.ID]struct{}, len(observations))
 	logos := make(map[string][]byte)
 	for _, observation := range observations {
-		id := ManifestID(observation.Manifest)
-		if id == "" || observation.Manifest.GetDisplayName() == "" {
-			return nil, errCatalogUnavailable
+		if err := identify(observation.Manifest, seen); err != nil {
+			return nil, err
 		}
-		if _, duplicate := seen[id]; duplicate {
-			return nil, errCatalogUnavailable
-		}
-		seen[id] = struct{}{}
 		entries = append(entries, m.entry(ctx, observation, refresh, logos))
 	}
 	slices.SortFunc(entries, func(a, b Entry) int {
@@ -327,6 +322,43 @@ func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 		m.logos.Store(&logos)
 	}
 	return entries, nil
+}
+
+// identify refuses a manifest with no id or name, or with the id of one already seen, and adds its
+// id to seen.
+func identify(manifest *integrationv1.ProviderManifest, seen map[providers.ID]struct{}) error {
+	id := ManifestID(manifest)
+	if id == "" || manifest.GetDisplayName() == "" {
+		return errCatalogUnavailable
+	}
+	if _, duplicate := seen[id]; duplicate {
+		return errCatalogUnavailable
+	}
+	seen[id] = struct{}{}
+	return nil
+}
+
+// entryOf is the entry entries builds of one Provider, building no other's: a catalog that entries
+// refuses is refused, and a Provider that is not installed is ErrSetupUnsupported.
+func (m *Module) entryOf(ctx context.Context, provider providers.ID) (Entry, error) {
+	observations, err := m.observations(ctx, false)
+	if err != nil {
+		return Entry{}, errCatalogUnavailable
+	}
+	seen := make(map[providers.ID]struct{}, len(observations))
+	var found *providerexecutor.Observation
+	for i := range observations {
+		if err := identify(observations[i].Manifest, seen); err != nil {
+			return Entry{}, err
+		}
+		if ManifestID(observations[i].Manifest) == provider {
+			found = &observations[i]
+		}
+	}
+	if found == nil {
+		return Entry{}, ErrSetupUnsupported
+	}
+	return m.entry(ctx, *found, false, nil), nil
 }
 
 // entry describes one observed Provider; the caller has already checked its identity.

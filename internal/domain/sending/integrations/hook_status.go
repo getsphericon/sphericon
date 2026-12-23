@@ -19,26 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-type HookOwnership = hookownership.HookOwnership
-
-const (
-	HookFree        = hookownership.HookFree
-	HookOwned       = hookownership.HookOwned
-	HookHeld        = hookownership.HookHeld
-	HookUnknown     = hookownership.HookUnknown
-	HookManual      = hookownership.HookManual
-	HookUnavailable = hookownership.HookUnavailable
-)
-
-type HookChange = hookownership.HookChange
-
-const (
-	HookRegister = hookownership.HookRegister
-	HookRelease  = hookownership.HookRelease
-)
-
 type HookStatus struct {
-	Ownership HookOwnership
+	Ownership hookownership.HookOwnership
 }
 
 // InspectHook reads ownership without changing the Integration or exposing a foreign URL.
@@ -55,13 +37,13 @@ func (m *Module) InspectHook(ctx context.Context, s *ent.Scoped, id int64) (Hook
 }
 
 // ConfigureHook repairs or releases a callback endpoint after a fresh ownership check.
-func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, action HookChange) (HookStatus, error) {
+func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, action hookownership.HookChange) (HookStatus, error) {
 	switch action {
-	case HookRegister, HookRelease:
+	case hookownership.HookRegister, hookownership.HookRelease:
 	default:
 		return HookStatus{}, validation.RefuseField(fieldname.Action, "integrations: unsupported callback change", i18n.ErrorsProviderSettingsInvalid)
 	}
-	var status HookOwnership
+	var status hookownership.HookOwnership
 	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := wl.Scope()
 		row, err := m.editable(ctx, ts, id)
@@ -78,18 +60,18 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 			return nil
 		}
 		switch action {
-		case HookRegister:
+		case hookownership.HookRegister:
 			req.Action = v1.HookAction_HOOK_ACTION_REGISTER
 			secret, err := m.hookSecretFor(ctx, row, providers.ID(req.GetProviderId()))
 			if err != nil {
 				return err
 			}
 			req.Secret = secret
-		case HookRelease:
+		case hookownership.HookRelease:
 			req.Action = v1.HookAction_HOOK_ACTION_RELEASE
 		}
 		status = m.changeHook(ctx, req)
-		if row.Channel.SetsUpSMSAccount() && (status == HookOwned || status == HookFree) {
+		if row.Channel.SetsUpSMSAccount() && (status == hookownership.HookOwned || status == hookownership.HookFree) {
 			return m.storeSMSHookState(ctx, ts, row, status)
 		}
 		return nil
@@ -97,39 +79,39 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 	return HookStatus{Ownership: status}, err
 }
 
-func (m *Module) hookRequest(ctx context.Context, s *ent.Scoped, row *ent.Integration) (*v1.ConfigureHookRequest, HookOwnership, error) {
+func (m *Module) hookRequest(ctx context.Context, s *ent.Scoped, row *ent.Integration) (*v1.ConfigureHookRequest, hookownership.HookOwnership, error) {
 	if row.ConnectionID == nil {
-		return nil, HookManual, nil
+		return nil, hookownership.HookManual, nil
 	}
-	cfg, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, row.ConfigEncrypted)
+	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil {
-		return nil, HookUnknown, err
+		return nil, hookownership.HookUnknown, err
 	}
 	use, err := m.providerCatalog.SenderUse(ctx, cfg.ProviderID, row.Channel)
 	if errors.Is(err, providercatalog.ErrSetupUnsupported) {
-		return nil, HookManual, nil
+		return nil, hookownership.HookManual, nil
 	}
 	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok && refusal.Kind() == validation.KindUnavailable {
-		return nil, HookUnknown, nil
+		return nil, hookownership.HookUnknown, nil
 	}
 	if err != nil {
-		return nil, HookUnknown, err
+		return nil, hookownership.HookUnknown, err
 	}
 	if !use.Setup.HookSetup || (row.Channel.SetsUpSMSAccount() && !cfg.Claimed) {
-		return nil, HookManual, nil
+		return nil, hookownership.HookManual, nil
 	}
 	req := &v1.ConfigureHookRequest{
 		ProviderId: string(cfg.ProviderID), Settings: cfg.Values,
-		Capability: capabilityOf(row.Channel), Url: m.hookURL(row.IngestKey),
+		Capability: providercatalog.ContractSenderCapability(row.Channel), Url: m.hookURL(row.IngestKey),
 	}
 	if row.Channel.SetsUpSMSAccount() {
 		account, err := m.connections.AuthorizeSMS(ctx, s, *row.ConnectionID, false)
 		req.Credentials, req.SettingsVersion = account.SendCredentials(), account.Version
-		return req, HookUnknown, err
+		return req, hookownership.HookUnknown, err
 	}
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID, false)
 	req.Credentials, req.SettingsVersion = account.SendCredentials(), account.Version
-	return req, HookUnknown, err
+	return req, hookownership.HookUnknown, err
 }
 
 func (m *Module) hookSecretFor(ctx context.Context, row *ent.Integration, provider providers.ID) (string, error) {
@@ -144,50 +126,50 @@ func (m *Module) hookSecretFor(ctx context.Context, row *ent.Integration, provid
 	return m.hookSecret(row, field)
 }
 
-func (m *Module) inspectHook(ctx context.Context, req *v1.ConfigureHookRequest) HookOwnership {
+func (m *Module) inspectHook(ctx context.Context, req *v1.ConfigureHookRequest) hookownership.HookOwnership {
 	reply, err := m.hooks.InspectHook(ctx, &v1.InspectHookRequest{
 		ProviderId: req.GetProviderId(), SettingsVersion: req.GetSettingsVersion(),
 		Credentials: req.GetCredentials(), Settings: req.GetSettings(), Capability: req.GetCapability(),
 	})
 	switch {
 	case err != nil || reply == nil:
-		return HookUnknown
+		return hookownership.HookUnknown
 	case reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
-		return HookUnavailable
+		return hookownership.HookUnavailable
 	case reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return HookUnknown
+		return hookownership.HookUnknown
 	default:
 		return hookownership.Inspect(reply.GetUrl(), req.GetUrl(), reply.GetHeldElsewhere())
 	}
 }
 
-func (m *Module) changeHook(ctx context.Context, req *v1.ConfigureHookRequest) HookOwnership {
+func (m *Module) changeHook(ctx context.Context, req *v1.ConfigureHookRequest) hookownership.HookOwnership {
 	reply, err := m.hooks.ConfigureHook(ctx, req)
 	switch {
 	case err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()):
 		return m.inspectHook(ctx, req)
 	case reply.GetIssue() == v1.CheckIssue_CHECK_ISSUE_UNSUPPORTED:
-		return HookUnavailable
+		return hookownership.HookUnavailable
 	case reply.GetIssue() != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED:
-		return HookUnknown
+		return hookownership.HookUnknown
 	case reply.GetHeldElsewhere():
-		return HookHeld
+		return hookownership.HookHeld
 	case reply.GetRegistered():
-		return HookOwned
+		return hookownership.HookOwned
 	case req.GetAction() == v1.HookAction_HOOK_ACTION_RELEASE:
-		return HookFree
+		return hookownership.HookFree
 	default:
-		return HookManual
+		return hookownership.HookManual
 	}
 }
 
-func (m *Module) storeSMSHookState(ctx context.Context, s *ent.Scoped, row *ent.Integration, status HookOwnership) error {
-	cfg, err := secrets.OpenJSON[messaging.GenericSenderConfig](m.cipher, row.ConfigEncrypted)
+func (m *Module) storeSMSHookState(ctx context.Context, s *ent.Scoped, row *ent.Integration, status hookownership.HookOwnership) error {
+	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil {
 		return err
 	}
 	cfg.CallbackSetup = messaging.CallbacksManual
-	if status == HookOwned {
+	if status == hookownership.HookOwned {
 		cfg.CallbackSetup = messaging.CallbacksRegistered
 	}
 	sealed, err := secrets.SealJSON(m.cipher, cfg)

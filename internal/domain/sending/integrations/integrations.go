@@ -212,7 +212,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 			return View{}, err
 		}
 	}
-	channel, plaintext, err := m.encode(ctx, s, in.Config)
+	channel, plaintext, err := m.marshal(ctx, s, in.Config)
 	if err != nil {
 		return View{}, err
 	}
@@ -262,7 +262,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 			return err
 		}
 		c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
-		connected, release, err := m.connectNewSender(ctx, ts, kind.hook, in.Config, c)
+		connected, release, err := m.connectNewSender(ctx, ts, kind.hooked, in.Config, c)
 		if err != nil {
 			return err
 		}
@@ -509,8 +509,8 @@ func (m *Module) requireSenderCapability(ctx context.Context, s *ent.Scoped, cha
 }
 
 func (m *Module) prepareConfigEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (configEdit, error) {
-	if kind.hook != nil {
-		return kind.hook.edit(m, ctx, s, row, in)
+	if kind.hooked != nil {
+		return kind.hooked.edit(ctx, m, s, row, in)
 	}
 	sealed, err := m.sealEditedConfig(ctx, s, row, in.Config.Ptr())
 	return configEdit{sealed: sealed}, err
@@ -658,13 +658,8 @@ func clearDefault(ctx context.Context, l *ent.WorkspaceLocked, channel channels.
 	return err
 }
 
-// encode validates the sender's config, derives its Channel, and returns the cleartext JSON to
-// seal.
-func (m *Module) encode(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
-	return m.marshal(ctx, s, in)
-}
-
-// marshal derives the Channel of a config and returns its cleartext JSON, its text trimmed.
+// marshal validates the sender's config, derives its Channel, and returns the cleartext JSON to
+// seal, its text trimmed.
 func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (channels.Channel, []byte, error) {
 	if in.Generic == nil {
 		return "", nil, configError(errUnknownProvider)
@@ -674,10 +669,7 @@ func (m *Module) marshal(ctx context.Context, s *ent.Scoped, in ConfigInput) (ch
 
 // defaultName is what an Integration created without a name is called: after where it sends from.
 func defaultName(c RedactedConfig) string {
-	if c.Generic != nil {
-		return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
-	}
-	return ""
+	return cmp.Or(c.Generic.Address, c.Generic.DisplayName, string(c.Generic.ProviderID))
 }
 
 // prepareDefault chooses the Channel's first Integration or a requested default, and clears any
@@ -744,9 +736,9 @@ func senderConnection(in *ConfigInput) *int64 {
 	return nil
 }
 
-func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, hook *hookLink, config ConfigInput, c connection) (plaintext []byte, undo func(), err error) {
-	if hook != nil {
-		return hook.connect(m, ctx, ts, c)
+func (m *Module) connectNewSender(ctx context.Context, ts *ent.Scoped, h *hooked, config ConfigInput, c connection) (plaintext []byte, undo func(), err error) {
+	if h != nil {
+		return h.connect(ctx, m, ts, c)
 	}
 	generic := config.Generic
 	if generic == nil || !generic.Channel.SetsUpSMSAccount() || c.connectionID == nil {

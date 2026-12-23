@@ -47,7 +47,8 @@ func NewSplit() *Split { return &Split{} }
 // in exactly one row, so the rows add up to the messages' own counts. The provider is joined
 // when the rows are read (ADR 0185): a domain the job looks up later moves to its provider's row.
 func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.OutboundMessage) ([]Figures, error) {
-	sent := outboundmessage.And(messages, sentEmail())
+	sent := outboundmessage.DeliveryStateEQ(deliverystate.Sent)
+	tracked := outboundmessage.And(sent, outboundmessages.TrackedMessages())
 	var stamps []struct {
 		Provider    *Provider `sql:"provider"`
 		Sent        int       `sql:"sent"`
@@ -55,6 +56,8 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 		Delivered   int       `sql:"delivered"`
 		Bounced     int       `sql:"bounced"`
 		Complained  int       `sql:"complained"`
+		Tracked     int       `sql:"tracked"`
+		Clicked     int       `sql:"clicked"`
 	}
 	err := s.OutboundMessage().Query().Where(outboundmessage.And(messages, handedOverEmail())).
 		Modify(func(sel *sql.Selector) {
@@ -65,64 +68,35 @@ func (*Split) Of(ctx context.Context, s *ent.Scoped, messages predicate.Outbound
 				sql.As(sql.Count(sel.C(outboundmessage.FieldBouncedAt)), "bounced"),
 				sql.As(sql.Count(sel.C(outboundmessage.FieldComplainedAt)), "complained"),
 			).
-				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(deliverystate.Sent)), "sent").
+				AppendSelectExprAs(aggregates.CountMatching(sel, sent), "sent").
 				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed)), "unconfirmed").
+				AppendSelectExprAs(aggregates.CountMatching(sel, tracked), "tracked").
+				AppendSelectExprAs(aggregates.CountMatching(sel, outboundmessage.And(tracked, outboundmessage.ClickedAtNotNil())), "clicked").
 				GroupBy(provider)
 		}).
 		Scan(ctx, &stamps)
 	if err != nil {
 		return nil, fmt.Errorf("mailbox providers: split the messages' stamps: %w", err)
 	}
-	var engaged []struct {
-		Provider *Provider `sql:"provider"`
-		Tracked  int       `sql:"tracked"`
-		Clicked  int       `sql:"clicked"`
-	}
-	err = s.OutboundMessage().Query().Where(sent, outboundmessages.TrackedMessages()).
-		Modify(func(sel *sql.Selector) {
-			provider := JoinProvider(sel, sel.C(outboundmessage.FieldDestination))
-			sel.Select(
-				sql.As(provider, "provider"),
-				sql.As(sql.Count("*"), "tracked"),
-				sql.As(sql.Count(sel.C(outboundmessage.FieldClickedAt)), "clicked"),
-			).GroupBy(provider)
-		}).
-		Scan(ctx, &engaged)
-	if err != nil {
-		return nil, fmt.Errorf("mailbox providers: split the messages' clicks: %w", err)
-	}
 
-	counts := map[Provider]*counted{}
-	notLookedUp := &counted{}
-	row := func(p *Provider) *counted {
-		if p == nil {
-			return notLookedUp
-		}
-		if counts[*p] == nil {
-			counts[*p] = &counted{}
-		}
-		return counts[*p]
-	}
+	counts := map[Provider]counted{}
+	var notLookedUp counted
 	for _, r := range stamps {
-		c := row(r.Provider)
-		c.sent, c.unconfirmed, c.delivered, c.bounced, c.complained = r.Sent, r.Unconfirmed, r.Delivered, r.Bounced, r.Complained
-	}
-	for _, r := range engaged {
-		c := row(r.Provider)
-		c.tracked, c.clicked = r.Tracked, r.Clicked
+		c := counted{
+			sent: r.Sent, unconfirmed: r.Unconfirmed, delivered: r.Delivered, bounced: r.Bounced,
+			complained: r.Complained, tracked: r.Tracked, clicked: r.Clicked,
+		}
+		if r.Provider == nil {
+			notLookedUp = c
+		} else {
+			counts[*r.Provider] = c
+		}
 	}
 	out := make([]Figures, 0, len(Providers())+1)
 	for _, p := range Providers() {
-		out = append(out, row(&p).figures(&p))
+		out = append(out, counts[p].figures(&p))
 	}
 	return append(out, notLookedUp.figures(nil)), nil
-}
-
-// sentEmail selects the sent email messages: those the split counts.
-func sentEmail() predicate.OutboundMessage {
-	return outboundmessage.And(
-		outboundmessage.ChannelEQ(channels.Email),
-		outboundmessage.DeliveryStateEQ(deliverystate.Sent))
 }
 
 // handedOverEmail selects the email messages handed to a provider, whether it answered or not: the
@@ -133,14 +107,14 @@ func handedOverEmail() predicate.OutboundMessage {
 		outboundmessage.DeliveryStateIn(handedover.States()...))
 }
 
-// counted is one row's counts as the two grouped reads give them.
+// counted is one row's counts.
 type counted struct {
 	sent, unconfirmed, delivered, bounced, complained, tracked, clicked int
 }
 
 // figures are the row's figures for provider p, nil for the domains not yet looked up: the
 // complaint rate only where p reports complaints.
-func (c *counted) figures(p *Provider) Figures {
+func (c counted) figures(p *Provider) Figures {
 	f := Figures{
 		Provider:    p,
 		Delivered:   ratio.New(c.delivered, c.sent, 0),

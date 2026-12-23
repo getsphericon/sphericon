@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -23,6 +24,14 @@ func SenderCapability(channel channels.Channel) (Capability, bool) {
 		return CapabilityTelegramBot, true
 	}
 	return "", false
+}
+
+// ContractSenderCapability is SenderCapability as the provider contract names it; unspecified for a
+// Channel that has none.
+func ContractSenderCapability(channel channels.Channel) v1.Capability {
+	name, _ := SenderCapability(channel)
+	capability, _ := lo.FindKey(capabilityNames, name)
+	return capability
 }
 
 // SenderUse is what a Provider says of the senders it takes on one Channel: the use schema their
@@ -47,32 +56,25 @@ func (m *Module) SenderUse(ctx context.Context, provider providers.ID, channel c
 	if !ok {
 		return SenderUse{}, ErrSetupUnsupported
 	}
-	entries, err := m.entries(ctx, false)
+	entry, err := m.entryOf(ctx, provider)
 	if err != nil {
 		return SenderUse{}, err
 	}
-	for i := range entries {
-		entry := &entries[i]
-		if entry.ProviderID != provider {
-			continue
-		}
-		if entry.Setup == SetupExecutorUnavailable {
-			return SenderUse{}, errCatalogUnavailable
-		}
-		raw := entry.UseSchemas[capability]
-		if raw == "" {
-			return SenderUse{}, ErrSetupUnsupported
-		}
-		schema, err := parseUseSchema(raw)
-		if err != nil {
-			return SenderUse{}, fmt.Errorf("read the %s use schema of provider %s: %w", capability, provider, err)
-		}
-		return SenderUse{
-			Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: *entry.settings,
-			SendPerSecond: entry.SendPerSecond,
-		}, nil
+	if entry.Setup == SetupExecutorUnavailable {
+		return SenderUse{}, errCatalogUnavailable
 	}
-	return SenderUse{}, ErrSetupUnsupported
+	raw := entry.UseSchemas[capability]
+	if raw == "" {
+		return SenderUse{}, ErrSetupUnsupported
+	}
+	schema, err := parseUseSchema(raw)
+	if err != nil {
+		return SenderUse{}, fmt.Errorf("read the %s use schema of provider %s: %w", capability, provider, err)
+	}
+	return SenderUse{
+		Schema: schema, BuiltIn: entry.BuiltIn, DisplayName: entry.DisplayName, Setup: *entry.settings,
+		SendPerSecond: entry.SendPerSecond,
+	}, nil
 }
 
 // ManifestSenderSchema reads the schema and capability of a Channel from a candidate manifest.
@@ -154,21 +156,6 @@ func (s *Schema) SameIdentity(before, after map[string]string) bool {
 	return true
 }
 
-// HookProviders are the Providers whose adapter registers a sender's hook URL.
-func (m *Module) HookProviders(ctx context.Context) (map[providers.ID]bool, error) {
-	entries, err := m.entries(ctx, false)
-	if err != nil {
-		return nil, err
-	}
-	hooked := make(map[providers.ID]bool, len(entries))
-	for i := range entries {
-		if entries[i].settings.HookSetup {
-			hooked[entries[i].ProviderID] = true
-		}
-	}
-	return hooked, nil
-}
-
 // SendingName is the display name of the Provider when it sends: its manifest gives a use schema for
 // a sending Capability. A Provider that is not installed, or sends nothing (a store, an event
 // source), has no name: it is blank.
@@ -190,20 +177,32 @@ func (m *Module) SendingName(ctx context.Context, provider providers.ID) (string
 	return "", nil
 }
 
-// BuiltInProviders are the Providers whose manifest says they are the app's own: a sender of one has
-// no Connection.
-func (m *Module) BuiltInProviders(ctx context.Context) (map[providers.ID]bool, error) {
+// SenderFacts is what a Provider's manifest says of the senders a read shows.
+type SenderFacts struct {
+	// InboundAdapters are the Inbound adapters the manifest lists (ADR 0319), nil when it lists none.
+	InboundAdapters []InboundAdapter
+	// HookSetup says the Provider's adapter registers a sender's hook URL.
+	HookSetup bool
+	// BuiltIn is the Provider's own flag: a sender of a Built-in provider has no Connection.
+	BuiltIn bool
+}
+
+// SenderFacts reads them of every installed Provider, in one read of the catalog.
+func (m *Module) SenderFacts(ctx context.Context) (map[providers.ID]SenderFacts, error) {
 	entries, err := m.entries(ctx, false)
 	if err != nil {
 		return nil, err
 	}
-	builtIn := make(map[providers.ID]bool, len(entries))
+	facts := make(map[providers.ID]SenderFacts, len(entries))
 	for i := range entries {
-		if entries[i].BuiltIn {
-			builtIn[entries[i].ProviderID] = true
+		entry := &entries[i]
+		fact := SenderFacts{HookSetup: entry.settings.HookSetup, BuiltIn: entry.BuiltIn}
+		if len(entry.InboundAdapters) > 0 {
+			fact.InboundAdapters = entry.InboundAdapters
 		}
+		facts[entry.ProviderID] = fact
 	}
-	return builtIn, nil
+	return facts, nil
 }
 
 // InboundAdapters are the Inbound adapters each Provider's manifest lists, by Provider (ADR 0319);

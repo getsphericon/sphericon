@@ -10,6 +10,7 @@ package knownhosts
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/samber/lo"
 
@@ -108,17 +109,8 @@ func (m *Module) known(ctx context.Context, s *ent.Scoped, names []string) (map[
 	if err != nil {
 		return nil, fmt.Errorf("knownhosts: read the tracking domains: %w", err)
 	}
-	known := map[string]bool{}
-	for _, h := range confirmed {
-		known[h] = true
-	}
-	for _, h := range append(sending, tracking...) {
-		known[contenthosts.Normalize(h)] = true
-	}
-	for _, h := range m.own {
-		known[h] = true
-	}
-	return known, nil
+	registered := lo.Map(append(sending, tracking...), func(h string, _ int) string { return contenthosts.Normalize(h) })
+	return lo.SliceToMap(slices.Concat(confirmed, registered, m.own), func(h string) (string, bool) { return h, true }), nil
 }
 
 // named is the names of the hosts, without the URLs decided per recipient.

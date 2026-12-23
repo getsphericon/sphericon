@@ -39,7 +39,7 @@ func (m *EmailProvider) EnvelopeIntegrations(ctx context.Context, s *ent.Scoped)
 	}
 	out := make([]EnvelopeIntegration, len(rows))
 	for i, row := range rows {
-		account, err := accountProvider(m.cipher, row)
+		account, err := providerOf(m.cipher, row)
 		if err != nil {
 			return nil, err
 		}

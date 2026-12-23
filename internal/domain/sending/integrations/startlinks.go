@@ -81,7 +81,7 @@ func (m *StartLinks) issue(ctx context.Context, s *ent.Scoped, integrationID *in
 		return StartLink{}, err
 	}
 	cfg, err := redact(m.cipher, row)
-	if err != nil || cfg.Generic == nil || cfg.Generic.Address == "" {
+	if err != nil || cfg.Generic.Address == "" {
 		return StartLink{}, fmt.Errorf("open the bot of integration %d: %w", row.ID, err)
 	}
 	token, err := m.chats.StoreStartToken(ctx, s, row.ID, owner)
@@ -150,7 +150,7 @@ func (m *StartLinks) ChatsForContact(ctx context.Context, s *ent.Scoped, contact
 	return lo.Map(rows, func(b *ent.Binding, _ int) Chat {
 		bot := b.Edges.Integration
 		c := Chat{ID: b.ID, IntegrationID: bot.ID, IntegrationName: bot.Name, BoundAt: b.BoundAt}
-		if cfg, err := redact(m.cipher, bot); err == nil && cfg.Generic != nil {
+		if cfg, err := redact(m.cipher, bot); err == nil {
 			c.BotUsername = cfg.Generic.Address
 		}
 		return c
