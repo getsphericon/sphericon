@@ -153,11 +153,11 @@ func (w *Workspace) ServerLiftsUnsubscribe(email string) {
 // yet), and an error when the call or the export itself fails.
 func (w *Workspace) contactExport(email string) (doc externalapi.ContactExportDocument, found bool, err error) {
 	w.t.Helper()
-	res, err := w.api.PrivacyDataExportsCreate(w.t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(email)}, externalapi.PrivacyDataExportsCreateParams{})
+	res, err := w.api.PrivacyDataExportsCreate(w.t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(email)})
 	if err != nil {
 		return doc, false, err
 	}
-	dl, isDL := res.(*externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders)
+	dl, isDL := res.(*externalapi.PrivacyDataExportsCreateOKHeaders)
 	if !isDL {
 		return doc, false, nil
 	}
