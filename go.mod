@@ -8,7 +8,7 @@ require (
 	entgo.io/ent v0.14.6
 	github.com/AfterShip/email-verifier v1.5.0
 	github.com/XSAM/otelsql v0.44.0
-	github.com/altcha-org/altcha-lib-go v1.0.0
+	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/bojanz/address v1.5.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0

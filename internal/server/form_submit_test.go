@@ -2,19 +2,17 @@ package server_test
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"regexp"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	altcha "github.com/altcha-org/altcha-lib-go/v2"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -194,14 +192,12 @@ func TestFormHostCatchesASubmitSentSoonerThanAPersonCanFillTheForm(t *testing.T)
 	assert.EqualValues(t, 2, figures().Submits)
 }
 
-// backdateProof rewrites the issue time a proof's salt states, as a bot faking its age would.
+// backdateProof rewrites the issue time a proof states, as a bot faking its age would.
 func backdateProof(t *testing.T, proof map[string]any, issued time.Time) {
 	t.Helper()
-	salt, ok := proof["salt"].(string)
-	require.True(t, ok)
-	moved := regexp.MustCompile(`issued=\d+`).ReplaceAllString(salt, fmt.Sprintf("issued=%d", issued.UnixMilli()))
-	require.NotEqual(t, salt, moved)
-	proof["salt"] = moved
+	signed := proof["challenge"].(map[string]any)["parameters"].(map[string]any)["data"].(map[string]any)
+	require.Contains(t, signed, "issuedAt")
+	signed["issuedAt"] = issued.UnixMilli()
 }
 
 // A caught submit is told what anyone is told about its answers, so it cannot probe the checks.
@@ -752,7 +748,7 @@ func formSubmission(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityID, 
 	// The Visitor was shown the form long enough ago to have filled it.
 	env.Earlier(formFillTime, func() { proof = formProof(t, env, id, version, key, filling) })
 	if corruptProof {
-		proof["signature"] = "invalid"
+		proof["challenge"].(map[string]any)["signature"] = "invalid"
 	}
 	return formSubmitBody(t, id, version, key, filling, answers, proof)
 }
@@ -798,16 +794,16 @@ func fromClientAddress(req *http.Request, ip string) *http.Request {
 
 func solveFormChallenge(t *testing.T, body []byte) map[string]any {
 	t.Helper()
-	var proof map[string]any
-	require.NoError(t, json.Unmarshal(body, &proof))
-	for i := 0; i <= int(proof["maxNumber"].(float64)); i++ {
-		hash := sha256.Sum256([]byte(fmt.Sprint(proof["salt"]) + strconv.Itoa(i)))
-		if hex.EncodeToString(hash[:]) == proof["challenge"] {
-			proof["number"] = i
-			delete(proof, "maxNumber")
-			return proof
-		}
+	var challenge altcha.Challenge
+	require.NoError(t, json.Unmarshal(body, &challenge))
+	solution, err := altcha.SolveChallenge(altcha.SolveChallengeOptions{Challenge: challenge, DeriveKey: altcha.DeriveKeySHA()})
+	require.NoError(t, err)
+	require.NotNil(t, solution, "the Form host returned a challenge with no solution")
+	var signed map[string]any
+	require.NoError(t, json.Unmarshal(body, &signed))
+	delete(signed, "expiresIn")
+	return map[string]any{
+		"challenge": signed,
+		"solution":  map[string]any{"counter": solution.Counter, "derivedKey": solution.DerivedKey},
 	}
-	t.Fatal("the Form host returned a challenge with no solution")
-	return nil
 }

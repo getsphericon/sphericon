@@ -600,19 +600,23 @@ async function lt({ origin: e, key: t, id: n, version: r }, i) {
 		submissionId: i
 	});
 	if (a.status !== 200) throw Error("Form challenge refused");
-	let o = Date.now(), { solveChallenge: s } = await import("./solver.js"), { algorithm: c, salt: l, challenge: d, signature: f, maxNumber: p, expiresIn: m } = a.data, h = await s(d, l, c, p).promise;
-	if (!h) throw Error("Form challenge could not be solved");
+	let o = Date.now(), { solveChallenge: s } = await import("./solver.js"), { parameters: c, signature: l, expiresIn: d } = a.data, f = {
+		parameters: c,
+		signature: l
+	}, p = await s(f);
+	if (!p) throw Error("Form challenge could not be solved");
+	let { counter: m, derivedKey: h } = p;
 	return {
 		submissionId: i,
 		proof: {
-			algorithm: c,
-			salt: l,
-			challenge: d,
-			signature: f,
-			number: h.number
+			challenge: f,
+			solution: {
+				counter: m,
+				derivedKey: h
+			}
 		},
 		receivedAt: o,
-		staleAt: o + m * 1e3 - 6e4
+		staleAt: o + d * 1e3 - 6e4
 	};
 }
 function ut(e) {

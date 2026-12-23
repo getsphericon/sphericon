@@ -662,23 +662,13 @@
       },
       "FormChallenge": {
         "type": "object",
-        "required": ["algorithm", "salt", "challenge", "signature", "maxNumber", "expiresIn"],
+        "required": ["parameters", "signature", "expiresIn"],
         "properties": {
-          "algorithm": {
-            "type": "string"
-          },
-          "salt": {
-            "type": "string"
-          },
-          "challenge": {
-            "type": "string"
+          "parameters": {
+            "$ref": "#/components/schemas/FormChallengeParameters"
           },
           "signature": {
             "type": "string"
-          },
-          "maxNumber": {
-            "type": "integer",
-            "format": "int64"
           },
           "expiresIn": {
             "type": "integer",
@@ -686,6 +676,49 @@
             "description": "Seconds from its issue until the challenge expires."
           }
         }
+      },
+      "FormChallengeData": {
+        "type": "object",
+        "required": ["issuedAt", "expiresAt"],
+        "properties": {
+          "issuedAt": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expiresAt": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "The signed times of a challenge, in Unix milliseconds."
+      },
+      "FormChallengeParameters": {
+        "type": "object",
+        "required": ["algorithm", "nonce", "salt", "cost", "keyLength", "keyPrefix", "data"],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "nonce": {
+            "type": "string"
+          },
+          "salt": {
+            "type": "string"
+          },
+          "cost": {
+            "type": "integer"
+          },
+          "keyLength": {
+            "type": "integer"
+          },
+          "keyPrefix": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FormChallengeData"
+          }
+        },
+        "description": "The parameters of an ALTCHA v2 challenge, as ALTCHA names them."
       },
       "FormConfig": {
         "type": "object",
@@ -877,25 +910,16 @@
       },
       "FormProof": {
         "type": "object",
-        "required": ["algorithm", "salt", "challenge", "signature", "number"],
+        "required": ["challenge", "solution"],
         "properties": {
-          "algorithm": {
-            "type": "string"
-          },
-          "salt": {
-            "type": "string"
-          },
           "challenge": {
-            "type": "string"
+            "$ref": "#/components/schemas/FormSignedChallenge"
           },
-          "signature": {
-            "type": "string"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int64"
+          "solution": {
+            "$ref": "#/components/schemas/FormSolution"
           }
-        }
+        },
+        "description": "A solved challenge: an ALTCHA v2 payload."
       },
       "FormPublicAudience": {
         "type": "string",
@@ -914,6 +938,31 @@
           },
           "entryCampaign": {
             "$ref": "#/components/schemas/FormEntryCampaign"
+          }
+        }
+      },
+      "FormSignedChallenge": {
+        "type": "object",
+        "required": ["parameters", "signature"],
+        "properties": {
+          "parameters": {
+            "$ref": "#/components/schemas/FormChallengeParameters"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "description": "An ALTCHA v2 challenge."
+      },
+      "FormSolution": {
+        "type": "object",
+        "required": ["counter", "derivedKey"],
+        "properties": {
+          "counter": {
+            "type": "integer"
+          },
+          "derivedKey": {
+            "type": "string"
           }
         }
       },

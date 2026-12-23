@@ -130,12 +130,30 @@ export interface FormAudienceRefusalInput {
 
 export interface FormCacheHeaders { [key: string]: unknown }
 
-export interface FormChallenge {
+/**
+ * The signed times of a challenge, in Unix milliseconds.
+ */
+export interface FormChallengeData {
+  issuedAt: number;
+  expiresAt: number;
+}
+
+/**
+ * The parameters of an ALTCHA v2 challenge, as ALTCHA names them.
+ */
+export interface FormChallengeParameters {
   algorithm: string;
+  nonce: string;
   salt: string;
-  challenge: string;
+  cost: number;
+  keyLength: number;
+  keyPrefix: string;
+  data: FormChallengeData;
+}
+
+export interface FormChallenge {
+  parameters: FormChallengeParameters;
   signature: string;
-  maxNumber: number;
   /** Seconds from its issue until the challenge expires. */
   expiresIn: number;
 }
@@ -350,12 +368,25 @@ export interface FormPreviewInput {
   token: string;
 }
 
-export interface FormProof {
-  algorithm: string;
-  salt: string;
-  challenge: string;
+/**
+ * An ALTCHA v2 challenge.
+ */
+export interface FormSignedChallenge {
+  parameters: FormChallengeParameters;
   signature: string;
-  number: number;
+}
+
+export interface FormSolution {
+  counter: number;
+  derivedKey: string;
+}
+
+/**
+ * A solved challenge: an ALTCHA v2 payload.
+ */
+export interface FormProof {
+  challenge: FormSignedChallenge;
+  solution: FormSolution;
 }
 
 export interface FormResponseContext {

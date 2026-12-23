@@ -5,27 +5,10 @@ import { page } from 'vitest/browser'
 import { inTurn } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { renderForm } from './formPopup.ts'
-import { formTestDocument, signupFields } from './formTestDocument.ts'
+import { formTestDocument, issuedChallenge, signupFields } from './formTestDocument.ts'
 import type { FormSubmitInput } from './generated/forms/models.ts'
 
 const hour = 3_600_000
-
-// A challenge as the server issues it: it lives for an hour and solves at the first number.
-async function issuedChallenge(name: string) {
-  const salt = `${name}?`
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}0`))
-  const challenge = Array.from(new Uint8Array(hash), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
-  return HttpResponse.json({
-    algorithm: 'SHA-256',
-    salt,
-    challenge,
-    signature: 'test',
-    maxNumber: 0,
-    expiresIn: hour / 1000,
-  })
-}
 
 // Serves the challenges and submissions of a form, recording what was asked and sent, and when.
 // A challenge without a name is one the network lost; each is issued once `arrives` lets it.
@@ -56,10 +39,10 @@ function formHost(
     sent,
     askedNames: () => asked.map(({ name }) => name),
     // The challenge each submit carried.
-    sentNames: () => sent.map(({ body }) => body.proof.salt.split('?')[0]),
+    sentNames: () => sent.map(({ body }) => body.proof.challenge.signature),
     // How old the named challenge was when the submit that carried it arrived.
     ageWhenSent(name: string) {
-      const carried = sent.find(({ body }) => body.proof.salt.startsWith(`${name}?`))
+      const carried = sent.find(({ body }) => body.proof.challenge.signature === name)
       const issued = asked.find((challenge) => challenge.name === name)
       return (carried?.at ?? Number.NaN) - (issued?.at ?? Number.NaN)
     },
@@ -111,7 +94,7 @@ test('asks for the challenge when the form is shown and keeps it for a second tr
 
   expect(host.askedNames()).toEqual(['first'])
   const submissionId = host.asked[0]?.submissionId
-  expect(host.sent.map(({ body }) => [body.submissionId, body.proof.salt.split('?')[0]])).toEqual([
+  expect(host.sent.map(({ body }) => [body.submissionId, body.proof.challenge.signature])).toEqual([
     [submissionId, 'first'],
     [submissionId, 'first'],
   ])

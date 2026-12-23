@@ -1,3 +1,6 @@
+import { createChallenge } from 'altcha-lib'
+import { deriveKey } from 'altcha-lib/algorithms/web/sha'
+
 import type { FormBlock, FormDocument } from './formBlocks.tsx'
 
 export function formTestDocument(title: string, fields: FormBlock[] = []): FormDocument {
@@ -18,16 +21,18 @@ export const signupFields: FormBlock[] = [
   { type: 'Button', props: { id: 'submit', label: 'Submit', action: 'submit' } },
 ]
 
-export async function formChallenge() {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('test0'))
-  const challenge = Array.from(new Uint8Array(hash), (byte) =>
-    byte.toString(16).padStart(2, '0'),
-  ).join('')
-  return Response.json({
+// A challenge as the server issues it: it lives for an hour, and the solver answers it at its first
+// counter. The proof that carries it is recognised by its signature.
+export async function issuedChallenge(signature: string) {
+  const issuedAt = Date.now()
+  const { parameters } = await createChallenge({
     algorithm: 'SHA-256',
-    salt: 'test',
-    challenge,
-    signature: 'test',
-    maxNumber: 0,
+    cost: 1,
+    counter: 0,
+    deriveKey,
+    data: { issuedAt, expiresAt: issuedAt + 3_600_000 },
   })
+  return Response.json({ parameters, signature, expiresIn: 3600 })
 }
+
+export const formChallenge =  async () => issuedChallenge('test')

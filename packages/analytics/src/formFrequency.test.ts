@@ -4,7 +4,7 @@ import { page } from 'vitest/browser'
 
 import { answerOf } from '../../../src/test/answers.ts'
 import { worker } from '../../../src/test/worker.ts'
-import { formTestDocument } from './formTestDocument.ts'
+import { formChallenge, formTestDocument } from './formTestDocument.ts'
 import { initTracking } from './index.ts'
 
 const runtime = new URL('./formDisplay.ts', import.meta.url)
@@ -48,19 +48,7 @@ test('respects close frequency across page views and suppresses forms after a su
           headers: { 'Content-Type': 'text/javascript' },
         }),
     ),
-    http.get('/forms/challenge', async () => {
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('test0'))
-      const challenge = Array.from(new Uint8Array(hash), (byte) =>
-        byte.toString(16).padStart(2, '0'),
-      ).join('')
-      return HttpResponse.json({
-        algorithm: 'SHA-256',
-        salt: 'test',
-        challenge,
-        signature: 'test',
-        maxNumber: 0,
-      })
-    }),
+    http.get('/forms/challenge', formChallenge),
     http.post('/forms/submissions', () => HttpResponse.json({ outcome: 'accepted' })),
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams

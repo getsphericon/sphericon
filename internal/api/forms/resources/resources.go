@@ -4,7 +4,6 @@ package resources
 import (
 	"time"
 
-	altcha "github.com/altcha-org/altcha-lib-go"
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 
@@ -60,11 +59,19 @@ type Converter interface {
 	DisplayRules(source onsiteformdef.Rules) formsapi.FormDisplayRules
 	PublishedContent(source onsiteforms.PublicContent) formsapi.PublishedFormContent
 	PreviewContent(source onsiteforms.PreviewContent) formsapi.FormPreviewContent
-	// goverter:autoMap Signed
+	// goverter:map SignedChallenge Parameters
+	// goverter:map SignedChallenge.Signature Signature
 	Challenge(source onsiteforms.Challenge) formsapi.FormChallenge
+	// goverter:map . Data
+	ChallengeParameters(source onsiteforms.SignedChallenge) formsapi.FormChallengeParameters
 	// goverter:map SubmissionID FillingID
 	Filling(source formsapi.FormChallengeCreateParams) onsiteforms.Filling
-	Proof(source formsapi.FormProof) altcha.Payload
+	// goverter:map Challenge SignedChallenge
+	// goverter:autoMap Solution
+	Proof(source formsapi.FormProof) onsiteforms.Proof
+	// goverter:autoMap Parameters
+	// goverter:autoMap Parameters.Data
+	SignedChallenge(source formsapi.FormSignedChallenge) onsiteforms.SignedChallenge
 	// goverter:map EntryCampaign.Value EntryCampaign
 	ResponseContext(source formsapi.FormResponseContext) onsiteforms.ResponseContext
 	// goverter:matchIgnoreCase
