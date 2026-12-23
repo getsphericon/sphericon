@@ -582,6 +582,12 @@ marked read or unread by the person at will; the Display does not change it. Rem
 message (ADR 0322).
 _Avoid_: Card, feed item, notification; seen, archived, dismissed
 
+**View** (of a Site message):
+The first time a person sees one of its Presentations: half of the Display visible for a second, or the
+Inbox item opened. Marking an item read is none. It is counted, tested and awaited, and starts nothing
+(ADR 0363).
+_Avoid_: Impression, seen, shown (a Display can show unseen), open (an email's)
+
 **Expiry** (of a Site message):
 When a Site message ends by time, an absolute moment or a period from its send, which every Site
 message has (30 days until set, a year at most). It ends both Presentations at once.
@@ -1262,7 +1268,7 @@ last path, `otherwise`, with none; the paths rejoin right after it. The Enrollme
 path whose Condition holds. A path may be empty ("go on") and may hold another Branch. It is
 evaluated once, when the Enrollment reaches it, and the path taken is kept on the Enrollment. Beside
 the Condition's usual tests it can ask whether the message a given send Step sent to this Enrollment
-was opened or clicked: _unknown_ when the message went out untracked, the Step was skipped or the
+was opened (a Site message: viewed) or clicked: _unknown_ when the message went out untracked, the Step was skipped or the
 Enrollment never passed it. When the first path whose Condition is not false is unknown, the
 Enrollment takes the unknown path, a path of its own (empty means go on), which a Branch that asks
 must have.
@@ -1287,8 +1293,8 @@ _Avoid_: A/B test step, experiment, variant (that is a Broadcast's), random bran
 **Wait for event**:
 A Step that holds the Enrollment until an Event arrives or a timeout passes, then takes `arrived` or
 `timed_out`, two paths that rejoin after it. It waits for an Event one of its **Event matchers**
-names (with an optional Condition on the Contact), counted from when the Enrollment reached it, or for an open or
-click of the message an earlier send Step sent to this Enrollment, counted whenever it happened.
+names (with an optional Condition on the Contact), counted from when the Enrollment reached it, or for an open
+(of a Site message, a **View**) or click of the message an earlier send Step sent to this Enrollment, counted whenever it happened.
 Waiting for an open or click has an _unknown_ path of its own, taken when that message went out
 untracked or was never sent to this Enrollment. It has a name, and an Event that arrived is kept on the
 Enrollment for later Steps and Branches to read as `awaited.<name>`.

@@ -5,6 +5,9 @@ build: [1593, 1594, 1563]
 
 # Engagement history is unknown for an untracked Destination
 
+> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
+> a count of `site.viewed` or of `message.clicked` on `site` is unknown while the Contact is not tracked there.
+
 > **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
 > An engagement count spanning Channels is unknown if any selected Destination is untracked.
 

@@ -6,6 +6,9 @@ terms: [System event catalogue]
 
 # The contract defines each System event and where it can be used
 
+> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
+> `site` has `site.viewed`, which starts and ends nothing, and `message.clicked` with every use.
+
 Extends ADRs 0069, 0181, 0222 and 0287. Amends ADRs 0054, 0133 and 0153 on action
 selection and ADR 0263 on the relationship between a bus name and a public action.
 

@@ -5,6 +5,9 @@ build: [1545, 1558, 1559, 1560, 1561, 1562, 1563, 1565, 1566, 1567, 1568]
 
 # An Automation branches into nested paths that rejoin
 
+> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
+> a Branch may ask whether the Enrollment's own Site message was viewed.
+
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** the Enrollment's `event` copy is tested in Postgres as an SQL/JSON path,
 > not folded in memory; the test of the Enrollment's own message reaches the query as a boolean that
 > may be `NULL`. **Amended by [[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]:** where that test is valid is the tree type of a Branch path, and

@@ -5,6 +5,9 @@ build: [1545, 1558, 1561, 1562, 1563, 1564, 1565, 1567, 1615, 1616, 1617, 1618, 
 
 # An Automation chooses a path by Condition, by weight or by an awaited Event
 
+> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
+> a Wait for event may await a view of the Enrollment's own Site message.
+
 > **Amended by [[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]]:**
 > the report compares each path of a Split with the first on its goal rate within a Conversion
 > window, by a test that may be read at any time; still no path is picked for the author.
