@@ -663,6 +663,7 @@ export default interface Resources {
       "enrollAutomationHint": "The automation the contact enters while this one continues.",
       "enrollAutomationLabel": "Automation",
       "enrolledAt": "Enrolled at",
+      "enrollmentEnded": "Ended {{at}}",
       "enrollmentKeyHint": "One enrollment per value of this event property, such as order_id",
       "enrollmentKeyLabel": "Enrollment key",
       "enrollmentStatus": {
@@ -768,7 +769,6 @@ export default interface Resources {
       "keptReadOnly": "This version holds a step of a kind this editor does not know. It is shown read-only; publishing or reverting it keeps it.",
       "keptReadOnlyTitle": "Read-only version",
       "leaveMessage": "Your changes to this automation are not saved",
-      "liveVersion": "Live version {{number}}",
       "localTimeHint": "Each contact's own time, or {{zone}} for a contact without a time zone",
       "localTimeLabel": "Local time",
       "messageDone": "Done",
@@ -851,10 +851,7 @@ export default interface Resources {
         "byStep": "By step",
         "byVersion": "By version",
         "enrolledContacts": "{{count, number}} contact" | "{{count, number}} contacts",
-        "enrollsOn": "Enrolls on",
-        "enrollsOnDate": "Enrolls on a date",
         "exitedOrFailed": "Exited or failed",
-        "goal": "Goal",
         "goalConversion": "Goal conversion",
         "groups": {
           "entry": "Entry",
@@ -1256,11 +1253,6 @@ export default interface Resources {
       },
       "integrationDefault": "Workspace default",
       "integrationLabel": "Sender",
-      "kinds": {
-        "email": "Email broadcast",
-        "sms": "SMS broadcast",
-        "telegram": "Telegram broadcast"
-      },
       "nameDescription": "For you and your team: recipients never see it",
       "nameLabel": "Name",
       "noRecords": "No broadcasts yet",
@@ -1373,7 +1365,7 @@ export default interface Resources {
       "deleteTitle": "Delete this captured message?",
       "deleted": "Captured message deleted",
       "deletedAll": "Captured messages deleted",
-      "envelope": "From {{from}} to {{recipient}}, captured {{at}}",
+      "from": "From",
       "fromUnverified": "From not verified",
       "loadError": "Failed to load captured messages",
       "messageLoadError": "Failed to load the captured message",
@@ -2476,7 +2468,6 @@ export default interface Resources {
     "draft": {
       "archived": "Restore this automation to publish or resume it",
       "discarded": "This rule has been deleted",
-      "notPublished": "Not published yet",
       "nothingToPublish": "Available when there are changes to publish",
       "pending": "Unpublished changes",
       "publish": "Publish",
@@ -2678,6 +2669,14 @@ export default interface Resources {
       "createTitle": "New contact",
       "phoneConsentNotCarried": "This number has consent to texts, and a new number does not inherit it: texts to this contact stop until the new number is confirmed"
     },
+    "guides": {
+      "guide-app": "App guide",
+      "guide-deliverability": "Deliverability guide",
+      "guide-segments": "Segments guide",
+      "guide-sending": "Sending guide",
+      "guide-tracking": "Tracking guide",
+      "guide-webhooks": "Webhooks guide"
+    },
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
@@ -2766,17 +2765,7 @@ export default interface Resources {
       "title": "Join workspace"
     },
     "kinds": {
-      "automation": "Automation",
-      "capturedMessage": "Captured message",
-      "contact": "Contact",
-      "dataSource": "Data source",
-      "onsiteForm": "On-site form",
-      "rule": "Rule",
-      "segment": "Segment",
-      "sendingProvider": "Sending provider",
-      "template": "Email template",
-      "webhook": "Webhook",
-      "workspace": "Workspace"
+      "webhook": "Webhook"
     },
     "leave": {
       "discard": "Leave",
@@ -2885,6 +2874,8 @@ export default interface Resources {
       "analytics": "Analytics",
       "automations": "Automations",
       "brandKit": "Brand kit",
+      "breadcrumbs": "Breadcrumbs",
+      "breadcrumbsHidden": "Show the rest of the path",
       "broadcasts": "Broadcasts",
       "capturedMessages": "Captured messages",
       "contacts": "Contacts",
@@ -3075,7 +3066,6 @@ export default interface Resources {
         "wildcard": "Wildcard (*)"
       },
       "draft": "Draft",
-      "draftVersion": "Draft version {{version}}",
       "duplicateBlock": "Use the {{block}} block only once.",
       "editDesign": "Edit design",
       "emailBlock": "Email",
@@ -3098,15 +3088,12 @@ export default interface Resources {
       "listNewContacts": "New Contacts (30 days)",
       "listSubmitRate": "Submit rate (30 days)",
       "listViews": "Views (30 days)",
-      "liveVersion": "Live version {{version}}",
       "loadError": "Failed to load on-site forms",
       "missingEmail": "Add one email field to the capture step.",
       "missingSubmit": "Add one submit button to the capture step.",
       "missingSuccess": "Add content to the thank-you step.",
       "name": "Name",
       "newContacts": "New Contacts",
-      "noDraftVersion": "No unpublished draft",
-      "noLiveVersion": "Never published",
       "none": "No on-site forms yet",
       "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
       "permissionBlock": "Permission",
@@ -3232,6 +3219,29 @@ export default interface Resources {
         "title": "Sends",
         "when": "When"
       }
+    },
+    "pageConcepts": {
+      "automations": "An automation is a sequence started by an event or a date, such as a welcome series",
+      "brandKit": "The logo, colors, fonts and footer that a new email starts with",
+      "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
+      "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
+      "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
+      "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
+      "dataSources": "A data source brings customer data in, such as your website or a store",
+      "domains": "A sending domain is the domain your email comes from, such as example.com",
+      "enrollments": "An enrollment is one contact's way through an automation, step by step",
+      "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
+      "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
+      "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
+      "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
+      "sendingProviders": "A sending provider is the service that delivers your messages, such as an email relay",
+      "skippedEntries": "A skipped entry is a contact the automation did not enroll, with the reason",
+      "suppressions": "An address on this list gets no messages, such as one that reported spam",
+      "tags": "A tag is a label on a contact, such as \"VIP\"",
+      "templates": "A template is an email that new messages start from, such as a newsletter layout",
+      "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
+      "transactionalEmails": "A transactional email is one your app sends to one person, such as a receipt",
+      "webhooks": "A webhook sends events to your server as they happen, such as a delivered message"
     },
     "pageTitles": {
       "automationReport": "Automation report",
@@ -3459,7 +3469,6 @@ export default interface Resources {
         "urlLabel": "URL"
       },
       "lastFiredColumn": "Last fired",
-      "liveVersion": "Live version {{number}}",
       "nameLabel": "Name",
       "noFirings": "This rule has not fired yet",
       "noRecords": "No rules yet",
@@ -3636,7 +3645,6 @@ export default interface Resources {
       "editTitle": "Edit segment",
       "eraseMatchingContacts": "Erase matching contacts",
       "erasureCompleted": "Erasure complete. {{erased}} erased and {{kept}} kept out of {{total}}.",
-      "erasureFullCount": "{{count, number}} contact in the full segment" | "{{count, number}} contacts in the full segment",
       "erasureInput": "Contact count",
       "erasureOtherActive": "Another segment erasure is running in this workspace.",
       "erasureRunning": "Erasure running. {{erased}} erased and {{kept}} kept out of {{total}}.",
@@ -4646,8 +4654,7 @@ export default interface Resources {
               "title": "Stopped"
             }
           },
-          "title": "Sending account",
-          "usedBy": "Used by {{count, number}} sender" | "Used by {{count, number}} senders"
+          "title": "Sending account"
         },
         "accounts": "Accounts",
         "addNoun": "Add {{noun}}",
@@ -5187,9 +5194,6 @@ export default interface Resources {
       "previewRefusedTitle": "The text cannot be rendered",
       "segments": "{{count, number}} segment" | "{{count, number}} segments"
     },
-    "statusLine": {
-      "updated": "Updated"
-    },
     "suppressions": {
       "addSuppression": "Add suppression",
       "channelEmail": "Email",
@@ -5330,9 +5334,7 @@ export default interface Resources {
       },
       "createDescription": "A person who leaves the topic gets no more messages of its automations and broadcasts on that channel. SMS is not stopped by a topic.",
       "createTitle": "New topic",
-      "description": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
       "emptyState": "Add a topic to let people leave one subject and keep your other messages",
-      "guide": "Deliverability guide",
       "nameDescription": "What a person reads when they leave the topic. It must differ from the name of every other topic that is not archived.",
       "nameLabel": "Name",
       "noRecords": "No topics yet",

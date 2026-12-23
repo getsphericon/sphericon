@@ -235,6 +235,7 @@ export function AutomationsListPage() {
         loadErrorTitle={t(($) => $.alerts.automationLoadErrorTitle)}
         collection={t(($) => $.nav.automations)}
         pageHeader={{
+          description: 'automations',
           add: (
             <AddButtonLink
               label={t(($) => $.automations.addAutomation)}

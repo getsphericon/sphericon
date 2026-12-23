@@ -91,10 +91,7 @@ export function SegmentErasure({
   }, [client, erased, workspaceId, segmentId])
 
   return (
-    <Stack gap="xs">
-      {count !== undefined && (
-        <Text size="sm">{t(($) => $.segments.erasureFullCount, { count })}</Text>
-      )}
+    <>
       {job && (
         <Group justify="space-between">
           <Text component="output" size="sm">
@@ -125,7 +122,7 @@ export function SegmentErasure({
           <ErasureConfirmation path={path} count={count} onClose={onClose} />
         )}
       </Modal>
-    </Stack>
+    </>
   )
 }
 

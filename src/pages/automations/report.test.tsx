@@ -553,11 +553,6 @@ test('shows what the live version does, its exit and goal events included, not t
 
   const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
 
-  // The status line names the live version, what enrolls a contact and its goal.
-  await expect.element(screen.getByText('Live version 1')).toBeVisible()
-  await expect.element(screen.getByText('Enrolls on signup')).toBeVisible()
-  await expect.element(screen.getByText('Goal course_started')).toBeVisible()
-
   await screen.getByRole('tab', { name: 'Live version' }).click()
   const live = screen.getByRole('tabpanel', { name: 'Live version' })
   await expect.element(live.getByText('signup')).toBeVisible()

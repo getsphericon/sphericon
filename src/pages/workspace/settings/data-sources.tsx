@@ -37,6 +37,7 @@ export function DataSourcesPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.dataSources.title)}
+      description="dataSources"
       renderAdd={() => (
         <AddButtonLink
           label={t(($) => $.settings.dataSources.add)}

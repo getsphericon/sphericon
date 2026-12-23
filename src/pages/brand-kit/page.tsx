@@ -125,7 +125,7 @@ export function BrandKitPage() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.brandKit.title)} />
+      <PageHeader title={t(($) => $.brandKit.title)} description="brandKit" />
       <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.brandKit.loadErrorTitle)}>
         <BrandKit workspaceId={workspaceId} />
       </QueryBoundary>

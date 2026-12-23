@@ -10,8 +10,7 @@ import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButton, AddButtonLink } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
-import { ButtonLink } from '../../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../../components/RouterLink.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import {
   nounLabel,
@@ -43,6 +42,7 @@ import {
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { Route as capturedMessagesRoute } from '../../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
+import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
@@ -68,8 +68,8 @@ export function SendingProviderPage() {
 }
 
 function ProviderPage() {
+  const { t } = useTranslation()
   const { workspaceId, providerId } = Route.useParams()
-  const kind = useResourceKind('sendingProvider')
 
   const [{ data: catalog }, { data: connections }, { data: senders }] = useSuspenseQueries({
     queries: [
@@ -99,7 +99,11 @@ function ProviderPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={provider.displayName}
-      kind={kind}
+      trail={
+        <AnchorLink to={sendingProvidersRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.sendingProviders.title)}
+        </AnchorLink>
+      }
       logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
       renderAdd={(workspace) =>
         can(workspace, 'integrations:manage') &&

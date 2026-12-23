@@ -11,7 +11,7 @@ import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
-import { StatusLine } from '../../components/StatusLine.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -36,6 +36,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useScheduleText } from '../../hooks/useScheduleText.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
+import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import {
   getProblemMessage,
@@ -45,7 +46,6 @@ import {
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { ChecklistProps } from './BroadcastForm.tsx'
-import { useBroadcastKind } from './BroadcastKind.tsx'
 import { scheduleOf, scheduleSchema } from './broadcastValues.ts'
 import type { ScheduleValues, SendMode } from './broadcastValues.ts'
 import type { ChecklistRow } from './Checklist.tsx'
@@ -167,7 +167,6 @@ export function BroadcastEditor({
   const broadcastId = broadcast.id
 
   const queryClient = useQueryClient()
-  const kind = useBroadcastKind(channel)
   const { report } = broadcastRoutes[channel]
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
 
@@ -416,16 +415,20 @@ export function BroadcastEditor({
 
   return (
     <Stack>
-      {/* The header names the Broadcast and what it is; its status and when it last changed are
-          on the line under it (docs/standards/ui.md, "Page header"). Only a draft is edited, and
-          what it will be (audience, sender, schedule) is the checklist right below. */}
-      <PageHeader title={t(($) => $.actions.editNamed, { name: broadcast.name })} kind={kind}>
+      {/* Only a draft is edited, and what it will be (audience, sender, schedule) is the checklist
+          right below. */}
+      <PageHeader
+        title={t(($) => $.actions.editNamed, { name: broadcast.name })}
+        rightSection={<BroadcastStatus sendState={broadcast.sendState} />}
+        description="broadcasts"
+        trail={
+          <AnchorLink to={broadcastsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.broadcasts)}
+          </AnchorLink>
+        }
+      >
         <ReportLink target={{ to: report, params: { workspaceId, broadcastId } }} />
       </PageHeader>
-      <StatusLine
-        status={<BroadcastStatus sendState={broadcast.sendState} />}
-        updatedAt={broadcast.updatedAt}
-      />
       <SaveForm id={BROADCAST_FORM_ID} form={form} pending={writing}>
         {children({ open, onOpen: setOpen, sendRow })}
       </SaveForm>

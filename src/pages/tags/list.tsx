@@ -61,6 +61,7 @@ export function TagsListPage() {
         loadErrorTitle={t(($) => $.alerts.tagLoadErrorTitle)}
         collection={t(($) => $.nav.tags)}
         pageHeader={{
+          description: 'tags',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
         }}
         empty={{

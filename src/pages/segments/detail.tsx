@@ -1,4 +1,4 @@
-import { Button, Menu, Skeleton, Stack, Tabs } from '@mantine/core'
+import { Button, Menu, Stack, Tabs } from '@mantine/core'
 import { DataGrid } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff } from '@tabler/icons-react'
@@ -16,9 +16,10 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ResourceActionsChevron } from '../../components/ResourceActionsChevron.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { EditLink } from '../../components/ResourceLinks.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton, TableSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
 import {
   getSiteSegmentsGetSuspenseQueryOptions,
@@ -32,13 +33,13 @@ import {
   Route as segmentsDetailRoute,
   TABS,
 } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
+import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { segmentContactsListParams } from '../../utils/listParams.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { SegmentErasure, SegmentErasureMenuItem } from './SegmentErasure.tsx'
-import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 import { SegmentUses } from './SegmentUses.tsx'
 import { SegmentVersions } from './SegmentVersions.tsx'
 
@@ -69,7 +70,6 @@ function SegmentDetail() {
   const [erasureOpened, { open: openErasure, close: closeErasure }] = useDisclosure(false)
   const canErase = can(workspace, 'contacts:erase')
   const erasurePath = { workspaceId, segmentId }
-  const kind = useResourceKind('segment')
   // Archive is undone by Restore, so it acts at once and is not red (ADR 0100); an archived
   // Segment is read-only, and Restore is the one action of its page (docs/standards/ui.md,
   // "Page header").
@@ -105,7 +105,20 @@ function SegmentDetail() {
         opened={exportOpened}
         onClose={closeExport}
       />
-      <PageHeader title={segmentQuery.data.name} kind={kind}>
+      <PageHeader
+        title={segmentQuery.data.name}
+        rightSection={
+          segmentQuery.data.archivedAt ? (
+            <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
+          ) : null
+        }
+        description="segments"
+        trail={
+          <AnchorLink to={segmentsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.segments)}
+          </AnchorLink>
+        }
+      >
         {segmentQuery.data.archivedAt ? (
           <ResourceActionsMenu label={t(($) => $.segments.actions)}>
             <Menu.Item
@@ -132,13 +145,9 @@ function SegmentDetail() {
           </Button.Group>
         )}
       </PageHeader>
-      <SegmentStatusLine segment={segmentQuery.data} />
 
       {canErase && (
-        <QueryBoundary
-          fallback={<Skeleton height={24} />}
-          errorTitle={t(($) => $.segments.erasureStatusError)}
-        >
+        <QueryBoundary fallback={null} errorTitle={t(($) => $.segments.erasureStatusError)}>
           <SegmentErasure path={erasurePath} opened={erasureOpened} onClose={closeErasure} />
         </QueryBoundary>
       )}

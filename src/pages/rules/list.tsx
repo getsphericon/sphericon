@@ -115,6 +115,7 @@ export function RulesListPage() {
         loadErrorTitle={t(($) => $.alerts.ruleLoadErrorTitle)}
         collection={t(($) => $.nav.rules)}
         pageHeader={{
+          description: 'rules',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
           toolbar: (
             <DataGrid.SelectFilter

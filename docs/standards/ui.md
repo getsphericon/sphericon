@@ -49,7 +49,7 @@ error toast available until dismissed. A success toast closes after the usual de
 Every control has a name and every input a label, through Mantine props and markup, never custom
 CSS. The colors are Mantine's defaults, untuned: its secondary text (dimmed, an input's description
 and placeholder) falls under WCAG AA's 4.5:1 on white, and the check leaves contrast out. A link is
-underlined. A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
+underlined, but in the path to a page, which holds only links: there it is on hover (`trailTheme`). A region that scrolls is reachable by keyboard: a block of code is a `CodeBlock`, which
 takes the focus, and a table's rows take it in the data grid. The test of a page or a modal
 calls `expectAccessible()` once it shows its data: axe-core checks it against the WCAG 2.x A and AA
 rules it automates in the light scheme, but color contrast, and its link rule again in the dark one (rule 17,
@@ -70,16 +70,17 @@ tables and controls use the width their layout provides.
 
 - Every page opens with `PageHeader` (`src/components/PageHeader.tsx`), never a bare `Title`: its
   name at the theme's `order={1}` size at the left, and its controls at the right of the same
-  row, at every width a row fits. What sits beside the name (an avatar, a template's purpose) goes in its
+  row, at every width a row fits. What sits beside the name (an avatar, a status, a template's purpose) goes in its
   `leftSection` or `rightSection`, the controls in its children; then a gap of `md` before the
   toolbar or content. A section of a page that holds a collection of its own (API tokens, Sending
   domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
   `sm`.
-- A page whose name does not say what it holds, because the concept is ours (Topics), says it in one
-  line under the name: what the thing is, with an example, about 80 characters, then a link to the
-  documentation that says more, which opens in a new tab (`PageHeader`'s `description`). It stays
-  when the list has records, which the empty state does not. A page whose name says it (Contacts,
-  Broadcasts) has no such line: read every day, it is noise. The line is Cloudscape's header
+- A page about a concept of the product (its list, a resource's page, its edit and create pages) says
+  in one line under the name what the concept is, with an example, about 80 characters, then links to
+  the guide that says more, which opens in a new tab: `PageHeader`'s `description`, one of
+  `src/components/pageConcepts.ts`, so every page about a concept says the same. It stays when the
+  list has records, which the empty state does not. A page about one provider or one data source
+  describes that service in its content instead. The line is Cloudscape's header
   description, and the link its fallback for a console without a help panel, which this one is
   ([help system](https://cloudscape.design/patterns/general/help-system/)). A section has none,
   except on API access: its API tokens and Personal tokens each say under their header whose a token
@@ -146,30 +147,25 @@ tables and controls use the width their layout provides.
   the menu then holds it alone.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
   "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
-- **A page of one resource**, and its edit page, say what the resource is after its name, on the
-  title's line: a vertical `Divider` from the top of the title's capitals to its baseline, then the
-  type's icon and its name ("Email broadcast") in `sm` dimmed text, the icon centered on the text
-  and the text on the title's baseline (`PageHeader`'s `kind`, which places the bar and the icon in
-  boxes one capital high, `1cap`, so no pixel offset). The kind comes from `useResourceKind`
-  (`src/components/resourceKind.tsx`), whose icon is the one the navigation shows for the type
-  (`resourceIcons`); a type with sub-kinds says the sub-kind instead (a Broadcast its Channel, a
-  sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page
-  edit has it. The title stays where a list's title is, so
-  it does not move from a list to one of its rows, as a line over or under it would make it. A list
-  page has no kind: its title names the section.
-- **The status line.** A resource with a status shows it on the line under the header of every
-  page of it, its edit page and report included, not beside the name, and the line says what the
-  resource does now, so the status never stands alone on it
-  (`StatusLine`, `src/components/StatusLine.tsx`): the status first, then its live version in
-  dimmed words (its number, what fires or enrolls it, what it does or aims at, the events and
-  Actions by name in the text color, not as badges), or "Not published yet" before its first
-  publish, then "Updated" and when, relative. A page names what is its own (a Webhook its events, a
-  Broadcast's report its subject, when it goes or went out and its audience); what the page edits
-  right below is not repeated (a draft Broadcast's checklist). A Broadcast past its draft changes no
-  more and leaves "Updated" out. The line replaces a block of the same facts on the page: a
-  Rule's live version is said once, there. A state that is shown only while it holds (an
-  archived Segment, a deleted sign-up item) leads the line then; otherwise the line starts with
-  what follows it. A console Workspace's line is its state and when it was created.
+- **A page under a list** (a resource's page, its edit page and report, a create page, a page of
+  Settings under another) gives its path, links to the pages it is under, the list first
+  (`PageHeader`'s `trail`), which the shell's header shows (ADR 0353), so the way back to the list is in
+  view and the path says what the resource is. The page itself is not in it: a departure from
+  Cloudscape, whose last breadcrumb is the page, as its name is the title right below. It is small and its
+  links are muted (`trailTheme`), so the title stays what is read first. A list page has no path. A type with sub-kinds says the sub-kind among its facts (a Broadcast its Channel, a
+  sign-up item its kind). An edit page's title is "Edit <name>", as Cloudscape's page edit has it.
+- **The status of a resource** stands beside its name, in the header of every page of it, its edit
+  page and report included: the same `StatusIndicator` as in its list's Status column, in
+  `rightSection`, with its reason and its unpublished changes in the details (below, "Status and its
+  details"). A resource without a status (a Contact, a Template) shows none, and a state that is
+  shown only while it holds (an archived Segment, a deleted sign-up item) shows then. Cloudscape
+  names no place for it on a resource's page; beside the name it is read with it.
+- **The facts of a resource**, where the page does not make sense without them, are labelled pairs
+  under the header, in a Mantine `DataList` as it comes: what a Rule fires on and does, a
+  Broadcast's Channel, subject, time and audience, a Webhook's endpoint and events, a captured
+  message's sender and recipient. This is Cloudscape's details summary. A pair repeats nothing the
+  page shows below it: an Automation's live version is a tab of its report, and an edit page has no
+  pairs, as its form holds them. When the resource last changed is in its list, not on its page.
 - **An edit page**, and a create page, keep the header for navigation: the resource's own page at
   the right of its title (`ViewLink`) when the resource has one, and no action. Every action of the editor is in one row at the end of the
   page, under the form, where the person arrives once the form is read: what tries the content out
@@ -185,8 +181,7 @@ tables and controls use the width their layout provides.
 - A page has at most one filled button, the action of its state: Publish on a resource's page and
   on its edit page; at the end of an editor the operation that delivers the content, or Save when
   it has none; on a list page the collection's Add. Every other header control is `variant="default"`.
-- No Back button or link in a page header: the navigation shows where the page belongs, and the
-  browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
+- No Back button in a page header: the path leads to the list, and the browser's Back returns. A full-screen editor that covers the navigation (the Automation builder)
   keeps its way out.
 - A departure from Cloudscape, which shows a resource's actions as buttons up to four and Delete
   among them: a destructive action is always in the menu, and an export of one resource's data is

@@ -17,6 +17,7 @@ export function WebhooksPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.nav.webhooks)}
+      description="webhooks"
       renderAdd={(workspace) =>
         can(workspace, 'webhooks:manage') && (
           <AddButtonLink

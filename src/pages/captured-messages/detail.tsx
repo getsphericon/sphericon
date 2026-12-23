@@ -1,4 +1,4 @@
-import { Anchor, Menu, Stack, Table, Tabs, Text } from '@mantine/core'
+import { Anchor, DataList, Menu, Stack, Table, Tabs, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +9,7 @@ import { MessageFrame } from '../../components/MessageFrame.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../../components/ResourceActionsMenu.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import {
   getSiteCapturedMessagesGetSuspenseQueryOptions,
@@ -44,7 +44,6 @@ function CapturedMessage() {
   const message = useSuspenseQuery(
     getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
   ).data
-  const kind = useResourceKind('capturedMessage')
   const confirm = useConfirmation()
   const deleteMessage = useSiteCapturedMessagesDelete({
     mutation: {
@@ -62,7 +61,15 @@ function CapturedMessage() {
 
   return (
     <Stack>
-      <PageHeader title={message.subject} kind={kind}>
+      <PageHeader
+        title={message.subject}
+        description="capturedMessages"
+        trail={
+          <AnchorLink to={capturedMessagesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.capturedMessages)}
+          </AnchorLink>
+        }
+      >
         {/* A destructive action never stands in view: it is in the menu, even alone. */}
         <ResourceActionsMenu label={t(($) => $.capturedMessages.actions)}>
           <Menu.Item
@@ -81,13 +88,22 @@ function CapturedMessage() {
           </Menu.Item>
         </ResourceActionsMenu>
       </PageHeader>
-      <Text size="sm">
-        {t(($) => $.capturedMessages.envelope, {
-          from: message.fromName ? `${message.fromName} <${message.from}>` : message.from,
-          recipient: message.recipient,
-          at: formatDateTime(message.createdAt),
-        })}
-      </Text>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.from)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            {message.fromName ? `${message.fromName} <${message.from}>` : message.from}
+          </DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.recipient)}</DataList.ItemLabel>
+          <DataList.ItemValue>{message.recipient}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.capturedMessages.capturedAt)}</DataList.ItemLabel>
+          <DataList.ItemValue>{formatDateTime(message.createdAt)}</DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
 
       <Tabs defaultValue="rendered">
         <Tabs.List>

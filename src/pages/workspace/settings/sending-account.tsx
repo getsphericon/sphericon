@@ -1,11 +1,11 @@
-import { Stack, Text } from '@mantine/core'
+import { Badge, Stack } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import {
   ProviderAbout,
   SendingProviderLogo,
@@ -14,13 +14,16 @@ import { SenderSetupSections } from '../../../components/sending-setup/SenderSet
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { StatusType } from '../../../components/StatusIndicator.tsx'
-import { StatusLine } from '../../../components/StatusLine.tsx'
-import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
+import type {
+  ConnectionDetails,
+  SiteIntegrationResource,
+} from '../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsGetSuspenseQueryOptions,
   getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
 import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -37,21 +40,30 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 import { useAccountAccess } from './useAccountAccess.ts'
 import type { AccountAccess } from './useAccountAccess.ts'
 
+type AccountPage = Pick<SendingAccountSectionProps, 'workspace'> & {
+  connection: ConnectionDetails
+  senders: SiteIntegrationResource[]
+}
+
+// The page's access check. The header's status and the sections under it both read it: one query, so
+// one check.
+function usePageAccess({ workspace, connection, senders }: AccountPage) {
+  return useAccountAccess({
+    connection,
+    workspaceId: workspace.id,
+    canCheck: can(workspace, 'integrations:manage'),
+    bot: senders.find((sender) => sender.channel === 'telegram' && sender.enabled),
+  })
+}
+
 // The account's one status, with why in a popover (docs/standards/ui.md, "Status and its details"):
 // paused wins, since nothing sends through it then, and otherwise what the access check says.
-function AccountStatus({
-  access,
-  paused,
-  refused,
-  needsAttention,
-}: {
-  access: AccountAccess
-  paused: boolean
-  refused: boolean
-  needsAttention: boolean
-}) {
+function AccountStatus(page: AccountPage) {
   const { t } = useTranslation()
+  const access = usePageAccess(page)
   const { state, checking } = access
+  const { paused, needsAttention, standing } = page.connection
+  const refused = standing.refusedAt !== null
   if (paused) {
     return (
       <StatusIndicator
@@ -120,7 +132,6 @@ function SendingAccount() {
   const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
   const { t } = useTranslation()
-  const kind = useResourceKind('sendingProvider')
   const path = { workspaceId }
   const [{ data: connection }, { data: catalog }, { data: senders }] = useSuspenseQueries({
     queries: [
@@ -133,13 +144,29 @@ function SendingAccount() {
     ],
   })
   const provider = catalogEntry(catalog, connection.providerId)
+  const ownSenders = accountSenders(senders, connection.id)
   return (
     <>
       <SettingsFrame
         workspaceId={workspaceId}
         title={connection.name}
-        kind={kind}
+        trail={[
+          <AnchorLink key="list" to={sendingProvidersRoute.to} params={{ workspaceId }}>
+            {t(($) => $.settings.sendingProviders.title)}
+          </AnchorLink>,
+          <AnchorLink key="provider" to={providerRoute.to} params={{ workspaceId, providerId }}>
+            {provider?.displayName ?? providerId}
+          </AnchorLink>,
+        ]}
         logo={provider && <SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
+        renderStatus={(workspace) => (
+          <>
+            <AccountStatus workspace={workspace} connection={connection} senders={ownSenders} />
+            {connection.managed && (
+              <Badge variant="light">{t(($) => $.settings.connections.managed)}</Badge>
+            )}
+          </>
+        )}
         renderAdd={(workspace) => (
           <ConnectionActions
             workspaceId={workspaceId}
@@ -158,8 +185,7 @@ function SendingAccount() {
             workspace={workspace}
             connection={connection}
             provider={provider}
-            needsAttention={connection.needsAttention}
-            senders={accountSenders(senders, connection.id)}
+            senders={ownSenders}
           />
         )}
       </SettingsFrame>
@@ -175,38 +201,13 @@ function AccountSections({
   connection,
   provider,
   senders,
-  needsAttention,
-}: Omit<SendingAccountSectionProps, 'canManage'> & {
-  senders: SiteIntegrationResource[]
-  needsAttention: boolean
-}) {
+}: AccountPage & Pick<SendingAccountSectionProps, 'provider'>) {
   const { t } = useTranslation()
   const canManage = can(workspace, 'integrations:manage')
   const section = { workspace, connection, provider, canManage }
-  const access = useAccountAccess({
-    connection,
-    workspaceId: workspace.id,
-    canCheck: canManage,
-    bot: senders.find((sender) => sender.channel === 'telegram' && sender.enabled),
-  })
-  const refused = connection.standing.refusedAt !== null
+  const access = usePageAccess({ workspace, connection, senders })
   return (
     <Stack gap="lg">
-      <StatusLine
-        status={
-          <AccountStatus
-            access={access}
-            paused={connection.paused}
-            refused={refused}
-            needsAttention={needsAttention}
-          />
-        }
-      >
-        <Text size="sm">
-          {t(($) => $.settings.sendingProviders.account.usedBy, { count: senders.length })}
-        </Text>
-        {connection.managed && <Text size="sm">{t(($) => $.settings.connections.managed)}</Text>}
-      </StatusLine>
       <AccountStanding standing={connection.standing} />
       <ConnectionLimit workspaceId={workspace.id} connection={connection} canManage={canManage} />
       {provider && <ProviderAbout provider={provider} />}

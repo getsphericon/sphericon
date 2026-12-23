@@ -5,6 +5,8 @@ build: done
 
 # The sidebar reads from the Workspace to the person
 
+> **Amended by [[0353-the-path-to-a-page-is-in-the-header]]:** the header also shows the path to the page.
+
 > Amends [[0219-needs-attention-sits-at-the-foot-of-the-navigation]] (the place of Needs attention and
 > of the settings) and [[0275-one-alert-above-the-page-and-attention-in-the-navigation]] (the burger on
 > a wide screen).

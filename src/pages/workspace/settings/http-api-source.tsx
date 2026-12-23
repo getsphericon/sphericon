@@ -1,7 +1,8 @@
 import { Anchor, Stack, Text, Title } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { docsLink } from '../../../utils/docs.ts'
 import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
@@ -11,13 +12,16 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 
 export function HttpApiSourcePage() {
   const params = httpApiRoute.useParams()
-  const kind = useResourceKind('dataSource')
   const { t } = useTranslation()
 
   return (
     <SettingsFrame
       workspaceId={params.workspaceId}
-      kind={kind}
+      trail={
+        <AnchorLink to={dataSourcesRoute.to} params={{ workspaceId: params.workspaceId }}>
+          {t(($) => $.settings.dataSources.title)}
+        </AnchorLink>
+      }
       logo={<OwnSourceLogo source="httpApi" />}
       title={t(($) => $.settings.dataSources.httpApi)}
     >

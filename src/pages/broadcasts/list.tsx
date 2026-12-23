@@ -100,6 +100,7 @@ export function BroadcastsListPage() {
         loadErrorTitle={t(($) => $.alerts.broadcastLoadErrorTitle)}
         collection={t(($) => $.nav.broadcasts)}
         pageHeader={{
+          description: 'broadcasts',
           add: (
             <AddButtonLink
               label={t(($) => $.broadcasts.addBroadcast)}

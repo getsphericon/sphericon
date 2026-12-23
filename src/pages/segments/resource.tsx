@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
+import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -29,7 +29,6 @@ import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/seg
 import { SegmentFields } from './SegmentFields.tsx'
 import { blankSegment, segmentSchema } from './segmentSchema.ts'
 import type { SegmentValues } from './segmentSchema.ts'
-import { SegmentStatusLine } from './SegmentStatusLine.tsx'
 import { SegmentSaveNotice } from './SegmentUses.tsx'
 
 // A new Segment: a success opens its edit page, where the list reads it again (src/queryClient.ts).
@@ -71,7 +70,15 @@ export function SegmentCreatePage() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.segments.createTitle)} />
+      <PageHeader
+        description="segments"
+        trail={
+          <AnchorLink to={segmentsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.segments)}
+          </AnchorLink>
+        }
+        title={t(($) => $.segments.createTitle)}
+      />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <SegmentFields form={form} />
@@ -150,16 +157,27 @@ function SegmentEditForm({ segment }: { segment: SiteSegmentResource }) {
     form.store,
     (state) => !isEqual(state.values.condition, segment.condition),
   )
-  const kind = useResourceKind('segment')
 
   return (
     <Stack>
-      {/* The header names the Segment and what it is, as on its page (docs/standards/ui.md, "Page
+      {/* The header names the Segment, under the trail to its list (docs/standards/ui.md, "Page
           header"). */}
-      <PageHeader title={t(($) => $.actions.editNamed, { name: segment.name })} kind={kind}>
+      <PageHeader
+        title={t(($) => $.actions.editNamed, { name: segment.name })}
+        rightSection={
+          segment.archivedAt ? (
+            <StatusIndicator type="stopped">{t(($) => $.archive.archived)}</StatusIndicator>
+          ) : null
+        }
+        description="segments"
+        trail={
+          <AnchorLink to={segmentsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.segments)}
+          </AnchorLink>
+        }
+      >
         <ViewLink target={{ to: segmentsDetailRoute.to, params: { workspaceId, segmentId } }} />
       </PageHeader>
-      <SegmentStatusLine segment={segment} />
       <SaveForm form={form} pending={mutation.isPending}>
         <Stack>
           <SegmentFields form={form} />

@@ -130,6 +130,7 @@ export function SuppressionsListPage() {
         loadErrorTitle={t(($) => $.suppressions.loadError)}
         collection={t(($) => $.suppressions.title)}
         pageHeader={{
+          description: 'suppressions',
           add: canManage ? (
             <AddButtonLink
               label={t(($) => $.suppressions.addSuppression)}

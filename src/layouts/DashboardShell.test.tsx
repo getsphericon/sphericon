@@ -9,6 +9,7 @@ import {
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
+import { PageHeader } from '../components/PageHeader.tsx'
 import { Route as loginRoute } from '../routes/sign-in.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
@@ -48,7 +49,9 @@ async function mountShell() {
   const secondRoute = createRoute({
     getParentRoute: () => shellRoute,
     path: SECOND_PATH,
-    component: () => <p>{SECOND_PAGE}</p>,
+    component: () => (
+      <PageHeader title={SECOND_PAGE} trail={<Link to={FIRST_PATH}>{FIRST_PAGE}</Link>} />
+    ),
   })
   const router = createRouter({
     routeTree: rootRoute.addChildren([shellRoute.addChildren([firstRoute, secondRoute])]),
@@ -131,4 +134,19 @@ test('a double click on the edge puts the default width back, for the next visit
   await expect
     .poll(() => again.getByRole('navigation').element().getBoundingClientRect().width)
     .toBe(before)
+})
+
+test('the header shows the path to the page, and its link leads there', async () => {
+  await page.viewport(DESKTOP_WIDTH, DESKTOP_HEIGHT)
+  const screen = await mountShell()
+  const path = screen.getByRole('banner').getByRole('navigation', { name: 'Breadcrumbs' })
+  await expect.element(path).not.toBeInTheDocument()
+
+  await screen.getByText('Go second').click()
+  await expect.element(screen.getByRole('heading', { name: SECOND_PAGE })).toBeVisible()
+  await expect.element(path.getByText(SECOND_PAGE)).not.toBeInTheDocument()
+
+  await path.getByRole('link', { name: FIRST_PAGE }).click()
+  await expect.element(path).not.toBeInTheDocument()
+  await expect.element(screen.getByText(FIRST_PAGE)).toBeVisible()
 })

@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { beforeEach, expect, onTestFinished, test, vi } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import { HostUse } from '../../generated/site-orval/models.ts'
 import type {
@@ -346,30 +346,23 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(7)])
-  await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
+  await expect.element(screen.getByText('Apply tag: newer')).toBeInTheDocument()
   // The second confirmation read the review again, not the one the first showed.
   expect(reviewed).toEqual([testId(7), testId(7)])
 })
 
-test('the status line says what the live version does, or that the rule is not published yet', async () => {
-  // Its relative time is read from a known now: two months after the rule last changed.
-  vi.useFakeTimers({ toFake: ['Date'] })
-  vi.setSystemTime(new Date('2026-03-01T00:00:00Z'))
-  onTestFinished(() => {
-    vi.useRealTimers()
-  })
+test('the page says the status and what the live version does, or that the rule is a draft', async () => {
   worker.use(getSiteRulesGetMockHandler(EDITED))
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
 
   await expect.element(screen.getByText('Active', { exact: true })).toBeVisible()
-  await expect.element(screen.getByText('Live version 1')).toBeVisible()
-  await expect.element(screen.getByText('Fires on signed_up')).toBeVisible()
-  await expect.element(screen.getByText('Then Apply tag: new')).toBeVisible()
-  await expect.element(screen.getByText('Updated 2 months ago')).toBeVisible()
+  await expect.element(screen.getByRole('term').getByText('Fires on')).toBeVisible()
+  await expect.element(screen.getByRole('definition').getByText('signed_up')).toBeVisible()
+  await expect.element(screen.getByRole('definition').getByText('Apply tag: new')).toBeVisible()
 
   worker.use(getSiteRulesGetMockHandler(RULE))
   const { screen: unpublished } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(unpublished.getByText('Not published yet')).toBeVisible()
+  await expect.element(unpublished.getByText('Draft', { exact: true })).toBeVisible()
 })
 
 test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
@@ -414,14 +407,13 @@ test('a live rule with a draft shows the live version and the pending changes, a
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(screen.getByText('Live version 1')).toBeInTheDocument()
   await expect.element(screen.getByText('Apply tag: new')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
   await screen.getByRole('button', { name: 'Publish' }).click()
   await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.poll(() => published).toEqual([testId(7)])
-  await expect.element(screen.getByText('Live version 2')).toBeInTheDocument()
+  await expect.element(screen.getByText('Apply tag: newer')).toBeInTheDocument()
   await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
 })

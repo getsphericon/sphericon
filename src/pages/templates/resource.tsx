@@ -7,8 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
-import { ButtonLink } from '../../components/RouterLink.tsx'
+import { AnchorLink, ButtonLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -38,10 +37,19 @@ import type { TemplateValues } from './TemplateFields.tsx'
 // The new Template's page: it starts in the Brand kit's style (ADR 0218), and a success opens its
 // edit page, where it goes on being written.
 export function TemplateCreatePage() {
+  const { workspaceId } = workspaceRoute.useParams()
   const { t } = useTranslation()
   return (
     <Stack>
-      <PageHeader title={t(($) => $.templates.createTitle)} />
+      <PageHeader
+        description="templates"
+        trail={
+          <AnchorLink to={templatesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.templates)}
+          </AnchorLink>
+        }
+        title={t(($) => $.templates.createTitle)}
+      />
       <QueryBoundary
         fallback={<PageSkeleton />}
         errorTitle={t(($) => $.alerts.templateLoadErrorTitle)}
@@ -179,14 +187,18 @@ function TemplateEdit() {
   async function save(value: TemplateValues) {
     await mutation.mutateAsync({ workspaceId, templateId, data: value })
   }
-  const kind = useResourceKind('template')
 
   return (
     <Stack>
-      {/* The header names the Template and what it is (docs/standards/ui.md, "Page header"). */}
+      {/* The header names the Template (docs/standards/ui.md, "Page header"). */}
       <PageHeader
         title={t(($) => $.actions.editNamed, { name: data.name })}
-        kind={kind}
+        description="templates"
+        trail={
+          <AnchorLink to={templatesRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.templates)}
+          </AnchorLink>
+        }
         rightSection={<Badge variant="light">{t(($) => $.templates.purposes[data.purpose])}</Badge>}
       />
       <SaveForm form={form} pending={mutation.isPending}>

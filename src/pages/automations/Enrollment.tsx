@@ -1,5 +1,5 @@
-import { Group, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { DataList, Stack, Text } from '@mantine/core'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { compact } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 
@@ -7,12 +7,17 @@ import { ContactProfileLink } from '../../components/ContactProfileLink.tsx'
 import { EventActionName } from '../../components/EventActionName.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { ReportLink } from '../../components/ResourceLinks.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
-import { getSiteEnrollmentsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
+import {
+  getSiteAutomationsGetSuspenseQueryOptions,
+  getSiteEnrollmentsGetSuspenseQueryOptions,
+} from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as enrollmentRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as reportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
+import { EnrollmentStatus } from './EnrollmentStatus.tsx'
 import { PathSteps } from './PathSteps.tsx'
 import { StepEffects } from './StepEffects.tsx'
 
@@ -30,32 +35,68 @@ function Enrollment() {
   const { formatDateTime } = useFormat()
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
-  const { data: enrollment } = useSuspenseQuery(
-    getSiteEnrollmentsGetSuspenseQueryOptions(workspaceId, path.enrollmentId),
-  )
+  const [{ data: enrollment }, { data: automation }] = useSuspenseQueries({
+    queries: [
+      getSiteEnrollmentsGetSuspenseQueryOptions(workspaceId, path.enrollmentId),
+      getSiteAutomationsGetSuspenseQueryOptions(workspaceId, automationId),
+    ],
+  })
   const { exitReason, failure, decidingAction } = enrollment
   return (
     <Stack>
-      <PageHeader title={t(($) => $.automations.enrollmentTimeline)}>
-        <ReportLink target={{ to: reportRoute.to, params: { workspaceId, automationId } }} />
-      </PageHeader>
-      <Group>
-        <ContactProfileLink workspaceId={workspaceId} contactId={enrollment.contactId}>
-          {enrollment.contactId}
-        </ContactProfileLink>
-        <Text>{t(($) => $.automations.enrollmentStatus[enrollment.progressState])}</Text>
-        {enrollment.endedAt ? <Text>{formatDateTime(enrollment.endedAt)}</Text> : null}
-      </Group>
-      {exitReason ? <Text size="sm">{t(($) => $.automations.exitReason[exitReason])}</Text> : null}
-      {failure ? (
-        <Text size="sm">
-          {t(($) => $.automations.failureKind[failure.kind], { status: Number(failure.status) })}
-        </Text>
-      ) : null}
-      {decidingAction ? <EventActionName action={decidingAction} /> : null}
-      {enrollment.keyValue !== undefined ? (
-        <Text size="sm">{t(($) => $.automations.timelineKey, { value: enrollment.keyValue })}</Text>
-      ) : null}
+      <PageHeader
+        description="enrollments"
+        trail={[
+          <AnchorLink key="list" to={automationsRoute.to} params={{ workspaceId }}>
+            {t(($) => $.nav.automations)}
+          </AnchorLink>,
+          <AnchorLink
+            key="automation"
+            truncate
+            maw={{ base: 200, sm: 400 }}
+            to={reportRoute.to}
+            params={{ workspaceId, automationId }}
+          >
+            {automation.name}
+          </AnchorLink>,
+        ]}
+        title={t(($) => $.automations.enrollmentTimeline)}
+        rightSection={
+          <EnrollmentStatus
+            progressState={enrollment.progressState}
+            details={compact([
+              exitReason && t(($) => $.automations.exitReason[exitReason]),
+              failure &&
+                t(($) => $.automations.failureKind[failure.kind], {
+                  status: Number(failure.status),
+                }),
+              decidingAction && <EventActionName key="action" action={decidingAction} />,
+              enrollment.endedAt &&
+                t(($) => $.automations.enrollmentEnded, { at: formatDateTime(enrollment.endedAt) }),
+            ])}
+          />
+        }
+      />
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.automations.failedEnrollmentContact)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <ContactProfileLink workspaceId={workspaceId} contactId={enrollment.contactId}>
+              {enrollment.contactId}
+            </ContactProfileLink>
+          </DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.automations.enrolledAt)}</DataList.ItemLabel>
+          <DataList.ItemValue>{formatDateTime(enrollment.createdAt)}</DataList.ItemValue>
+        </DataList.Item>
+        {enrollment.keyValue === undefined ? null : (
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.automations.enrollmentKeyLabel)}</DataList.ItemLabel>
+            <DataList.ItemValue>{enrollment.keyValue}</DataList.ItemValue>
+          </DataList.Item>
+        )}
+      </DataList>
       <PathSteps
         steps={enrollment.timeline}
         details={(step) => (

@@ -41,6 +41,7 @@ export function SendingProvidersPage() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.sendingProviders.title)}
+      description="sendingProviders"
       renderAdd={(workspace) =>
         can(workspace, 'integrations:manage') && (
           <AddButtonLink

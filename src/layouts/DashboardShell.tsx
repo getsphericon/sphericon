@@ -19,6 +19,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
+import { PageTrailSlot } from '../components/pageTrailSlot.ts'
 import { ThemeToggle } from '../components/ThemeToggle.tsx'
 
 const HEADER_HEIGHT = 48
@@ -46,11 +47,11 @@ function SidebarToggle({
     ? t(($) => $.accessibility.toggleNavigationAttention, { count: attentionCount })
     : t(($) => $.accessibility.toggleNavigation)
   return (
-    <Indicator color="yellow" offset={4} disabled={!marked}>
+    <Indicator display="flex" color="yellow" offset={4} disabled={!marked}>
       {narrow ? (
         <Burger opened={opened} onClick={onClick} size="sm" aria-label={label} />
       ) : (
-        <ActionIcon variant="subtle" color="gray" onClick={onClick} aria-label={label}>
+        <ActionIcon variant="subtle" color="gray" c="dimmed" onClick={onClick} aria-label={label}>
           <Icon icon={opened ? IconLayoutSidebarLeftCollapse : IconLayoutSidebarLeftExpand} />
         </ActionIcon>
       )}
@@ -62,12 +63,13 @@ function SidebarToggle({
 // (workspace-independent) and console layouts (ADR 0352). The sidebar is as high as the window and
 // reads from the top: what its pages are of (`context`, the Workspace's menu; the app's name where
 // there is none), their navigation, which scrolls, and at the foot the person (`person`, their
-// menu). It is set apart by its surface, with no lines. The header, beside it, keeps only the
-// button that hides the sidebar and the color scheme. On a narrow viewport the sidebar covers the
-// page behind a burger, so it holds one of its own to close it (Mantine's alt layout); it also
-// closes whenever the route changes. On a wider one its edge drags to another width (Mantine's
-// resizable AppShell); the width and whether it is shown stay in the browser's storage from visit to
-// visit, as Mantine documents.
+// menu). It is set apart by its surface, with no lines. The header, beside it, keeps the button
+// that hides the sidebar, the path to the page (PageHeader's `trail`, ADR 0353) and the color
+// scheme, all of them muted: they serve the page and never compete with it. On a narrow viewport
+// the sidebar covers the page behind a burger, so it holds one of its own to close it (Mantine's
+// alt layout); it also closes whenever the route changes. On a wider one its edge drags to another
+// width (Mantine's resizable AppShell); the width and whether it is shown stay in the browser's
+// storage from visit to visit, as Mantine documents.
 export function DashboardShell({
   context,
   sidebar,
@@ -119,6 +121,7 @@ export function DashboardShell({
       removeNavbarSizes()
     }
   }, [widthReset, removeNavbarSizes])
+  const [trailSlot, setTrailSlot] = useState<HTMLElement | null>(null)
   const pathname = useLocation({ select: (location) => location.pathname })
 
   // Close the mobile drawer after navigating so the overlay never lingers
@@ -141,7 +144,7 @@ export function DashboardShell({
       resize={resize}
       padding="md"
     >
-      <AppShell.Header withBorder={false}>
+      <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Box hiddenFrom="sm">
             <SidebarToggle
@@ -158,6 +161,7 @@ export function DashboardShell({
               attentionCount={attentionCount}
             />
           </Box>
+          <Box ref={setTrailSlot} flex={1} miw={0} />
           <ThemeToggle />
         </Group>
       </AppShell.Header>
@@ -189,16 +193,22 @@ export function DashboardShell({
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main id="main-content" tabIndex={-1}>
-        {/* The main area's free height (the viewport less the header and the shell's padding), as
+      {/* The title has the line of its own text over it, so with xs it is as far under the header's line
+          as the path is over it. */}
+      <AppShell.Main
+        id="main-content"
+        tabIndex={-1}
+        pt="calc(var(--app-shell-header-offset, 0rem) + var(--mantine-spacing-xs))"
+      >
+        {/* The main area's free height (the viewport less the header and the page's padding), as
             a column: a page whose root takes flex={1} fills it, so an empty list or report centers
             its CenteredEmptyState on the page. A page that does not stays at the top as before. */}
         <Stack
           gap={0}
-          mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--app-shell-padding))"
+          mih="calc(100dvh - var(--app-shell-header-offset, 0rem) - var(--mantine-spacing-xs) - var(--app-shell-padding))"
         >
           {banner}
-          {content ?? <Outlet />}
+          <PageTrailSlot value={trailSlot}>{content ?? <Outlet />}</PageTrailSlot>
         </Stack>
       </AppShell.Main>
     </AppShell>

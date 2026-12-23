@@ -10,10 +10,10 @@ import { Icon } from '../../../components/Icon.tsx'
 import { PagedTable } from '../../../components/PagedTable.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import { StatusLine } from '../../../components/StatusLine.tsx'
 import { WebhookAttemptOutcome as zWebhookAttemptOutcome } from '../../../generated/site-orval/forms.ts'
 import type {
   SiteWebhookAttempt,
@@ -164,7 +164,16 @@ function WebhookDetail() {
 
   return (
     <Stack>
-      <PageHeader title={t(($) => $.kinds.webhook)} wrapActions>
+      <PageHeader
+        description="webhooks"
+        trail={
+          <AnchorLink to={listRoute.to} params={{ workspaceId }}>
+            {t(($) => $.settings.nav.webhooks)}
+          </AnchorLink>
+        }
+        title={t(($) => $.kinds.webhook)}
+        rightSection={<WebhookStatus record={data} />}
+      >
         <WebhookActions
           onPage
           workspaceId={workspaceId}
@@ -175,13 +184,16 @@ function WebhookDetail() {
           }}
         />
       </PageHeader>
-      <StatusLine status={<WebhookStatus record={data} />} updatedAt={data.updatedAt}>
-        <WebhookEvents eventTypes={data.eventTypes} />
-      </StatusLine>
       <DataList>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.settings.webhooks.urlLabel)}</DataList.ItemLabel>
           <DataList.ItemValue>{data.url}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.settings.webhooks.eventsLabel)}</DataList.ItemLabel>
+          <DataList.ItemValue>
+            <WebhookEvents eventTypes={data.eventTypes} />
+          </DataList.ItemValue>
         </DataList.Item>
         <DataList.Item>
           <DataList.ItemLabel>{t(($) => $.settings.webhooks.secret)}</DataList.ItemLabel>

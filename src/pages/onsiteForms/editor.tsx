@@ -16,8 +16,8 @@ import * as z from 'zod'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../components/resourceKind.tsx'
 import { ViewLink } from '../../components/ResourceLinks.tsx'
+import { AnchorLink } from '../../components/RouterLink.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusalsAt, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
@@ -38,6 +38,7 @@ import {
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { i18n } from '../../i18n.ts'
+import { Route as formsRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
@@ -46,7 +47,7 @@ import { CanvasFieldError, CanvasStep, documentErrors, stepLabel } from './docum
 import { formDraftSaveKey } from './mutations.ts'
 import { PreviewSavedDraft } from './preview.tsx'
 import { FormPublication } from './publication.tsx'
-import { OnsiteFormStatusLine } from './state.tsx'
+import { FormStatus } from './state.tsx'
 
 const legacyDocument = z.looseObject({ root: z.looseObject({}), content: z.tuple([]) })
 
@@ -96,7 +97,15 @@ function EditorContent() {
         />
       ) : (
         <>
-          <PageHeader title={t(($) => $.actions.editNamed, { name: form.name })} />
+          <PageHeader
+            description="onsiteForms"
+            trail={
+              <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
+                {t(($) => $.nav.onsiteForms)}
+              </AnchorLink>
+            }
+            title={t(($) => $.actions.editNamed, { name: form.name })}
+          />
           <Alert color="red">{t(($) => $.onsiteForms.uneditable)}</Alert>
         </>
       )}
@@ -119,7 +128,6 @@ function DraftEditor({
 
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
-  const kind = useResourceKind('onsiteForm')
   const navigate = useNavigate()
   const saveId = useId()
   const target = { to: detailRoute.to, params: { workspaceId, onsiteFormId } } as const
@@ -200,7 +208,16 @@ function DraftEditor({
           }
           return (
             <>
-              <PageHeader title={t(($) => $.actions.editNamed, { name: form.name })} kind={kind}>
+              <PageHeader
+                title={t(($) => $.actions.editNamed, { name: form.name })}
+                rightSection={<FormStatus form={form} />}
+                description="onsiteForms"
+                trail={
+                  <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
+                    {t(($) => $.nav.onsiteForms)}
+                  </AnchorLink>
+                }
+              >
                 <FormPublication
                   form={form}
                   workspaceId={workspaceId}
@@ -210,7 +227,6 @@ function DraftEditor({
                   <ViewLink target={target} />
                 </FormPublication>
               </PageHeader>
-              <OnsiteFormStatusLine form={form} />
               <SaveForm id={saveId} form={draft} pending={save.isPending}>
                 <Stack>
                   <Group justify="space-between">

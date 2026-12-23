@@ -3,11 +3,12 @@ import {
   Box,
   Button,
   Card,
+  DataList,
+  EmptyState,
   Group,
   Menu,
   Stack,
   Switch,
-  EmptyState,
   Tabs,
   Text,
   Title,
@@ -25,11 +26,9 @@ import { LegalMarkdown } from '../components/LegalMarkdown.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
 import { ResourceActionsMenu } from '../components/ResourceActionsMenu.tsx'
-import { pageKind } from '../components/resourceKind.tsx'
 import { AnchorLink } from '../components/RouterLink.tsx'
 import { PageSkeleton } from '../components/Skeletons.tsx'
 import { StatusIndicator } from '../components/StatusIndicator.tsx'
-import { StatusLine } from '../components/StatusLine.tsx'
 import { refusedBy } from '../forms/refusals.ts'
 import type { Refused } from '../forms/refusals.ts'
 import { SaveForm } from '../forms/SaveForm.tsx'
@@ -53,7 +52,6 @@ import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { Route as consoleSignupItemsRoute } from '../routes/console/_authed/sign-up-items.tsx'
 import { Route as consoleSignupItemRoute } from '../routes/console/_authed/sign-up-items_.$itemId.tsx'
 import { Route as legalDocumentRoute } from '../routes/legal.$key.tsx'
-import { resourceIcons } from '../utils/resourceIcons.ts'
 import { formatDateTime } from './format.ts'
 import { useStaffAccess } from './useStaffAccess.ts'
 
@@ -396,34 +394,40 @@ function ConsoleSignupItem() {
   const item = useSuspenseQuery(getStaffSignUpItemsGetSuspenseQueryOptions(itemId)).data
   const deleted = item.discardedAt !== undefined
   const canEdit = useStaffAccess()(StaffPermission.signup_itemswrite) && !deleted
-  // An item is said by its own kind ("Notice"), as a Broadcast is by its Channel.
-  const kind = pageKind(
-    resourceIcons.signupItem,
-    t(($) => $.console.signupItems.kind[item.kind]),
-  )
 
   return (
     <Stack>
-      <PageHeader title={item.title} kind={kind}>
-        {canEdit && (
-          <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
-            <DeleteItem item={item} />
-          </ResourceActionsMenu>
-        )}
-      </PageHeader>
-      {/* Its status, when it is deleted, leads the line under the header, with its key
-          (docs/standards/ui.md, "Page header"). */}
-      <StatusLine
-        status={
+      <PageHeader
+        title={item.title}
+        rightSection={
           deleted ? (
             <StatusIndicator type="stopped">
               {t(($) => $.console.signupItem.deleted)}
             </StatusIndicator>
           ) : null
         }
+        trail={
+          <AnchorLink to={consoleSignupItemsRoute.to}>
+            {t(($) => $.console.nav.signupItems)}
+          </AnchorLink>
+        }
       >
-        <Text size="sm">{item.key}</Text>
-      </StatusLine>
+        {canEdit && (
+          <ResourceActionsMenu label={t(($) => $.console.signupItem.actions)}>
+            <DeleteItem item={item} />
+          </ResourceActionsMenu>
+        )}
+      </PageHeader>
+      <DataList>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.console.signupItems.columns.kind)}</DataList.ItemLabel>
+          <DataList.ItemValue>{t(($) => $.console.signupItems.kind[item.kind])}</DataList.ItemValue>
+        </DataList.Item>
+        <DataList.Item>
+          <DataList.ItemLabel>{t(($) => $.console.signupItems.columns.key)}</DataList.ItemLabel>
+          <DataList.ItemValue>{item.key}</DataList.ItemValue>
+        </DataList.Item>
+      </DataList>
       {item.discardedAt ? (
         <Alert color="gray" variant="light">
           {t(($) => $.console.signupItem.deletedDescription, {

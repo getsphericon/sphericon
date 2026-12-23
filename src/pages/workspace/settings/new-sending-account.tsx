@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
-import { useResourceKind } from '../../../components/resourceKind.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { NewAccountForm } from '../../../components/sending-setup/NewAccountForm.tsx'
 import {
   ProviderAbout,
@@ -18,6 +18,8 @@ import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { Route as sendingProvidersRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers.tsx'
+import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { catalogEntry } from '../../../utils/catalogEntry.ts'
@@ -43,7 +45,6 @@ function NewSendingAccount() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const unsupportedMessage = useUnsupportedMessage()
-  const kind = useResourceKind('sendingProvider')
 
   const [{ data: catalog }, { data: connections }] = useSuspenseQueries({
     queries: [
@@ -60,7 +61,14 @@ function NewSendingAccount() {
     <SettingsFrame
       workspaceId={workspaceId}
       title={t(($) => $.settings.sendingProviders.addNoun, { noun: provider.accountNoun })}
-      kind={kind}
+      trail={[
+        <AnchorLink key="list" to={sendingProvidersRoute.to} params={{ workspaceId }}>
+          {t(($) => $.settings.sendingProviders.title)}
+        </AnchorLink>,
+        <AnchorLink key="provider" to={providerRoute.to} params={{ workspaceId, providerId }}>
+          {provider.displayName}
+        </AnchorLink>,
+      ]}
       logo={<SendingProviderLogo provider={provider} workspaceId={workspaceId} />}
     >
       {(workspace) => {

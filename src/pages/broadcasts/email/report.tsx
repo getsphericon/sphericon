@@ -1,4 +1,4 @@
-import { Text } from '@mantine/core'
+import { DataList } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -73,7 +73,10 @@ function EmailBroadcastReport() {
       tabs={useProviderTabs(broadcast.stats)}
       details={
         subject === null ? null : (
-          <Text size="sm">{t(($) => $.broadcastReport.subject, { subject })}</Text>
+          <DataList.Item>
+            <DataList.ItemLabel>{t(($) => $.broadcasts.subjectLabel)}</DataList.ItemLabel>
+            <DataList.ItemValue>{subject}</DataList.ItemValue>
+          </DataList.Item>
         )
       }
       preview={

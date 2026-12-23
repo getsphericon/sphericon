@@ -1,8 +1,6 @@
-import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
-import { StatusLine } from '../../components/StatusLine.tsx'
 import type {
   SiteOnsiteFormFormat,
   SiteOnsiteFormStatus,
@@ -28,15 +26,8 @@ const STATUS_TYPES = {
 
 // The one status of a form (docs/standards/ui.md, "Status and its details"): Draft until it is first
 // published, then Active or Inactive. Unpublished changes above the live version are not a status of
-// their own: they open as its details where `withDraftDetails` asks for them (the list; the form's
-// own pages name both versions on their line).
-export function FormStatus({
-  form,
-  withDraftDetails = false,
-}: {
-  form: SiteOnsiteFormStatus
-  withDraftDetails?: boolean
-}) {
+// their own: they open as its details.
+export function FormStatus({ form }: { form: SiteOnsiteFormStatus }) {
   const { t } = useTranslation()
   const labels = {
     archived: t(($) => $.archive.archived),
@@ -50,30 +41,9 @@ export function FormStatus({
   return (
     <StatusIndicator
       type={STATUS_TYPES[status]}
-      details={withDraftDetails && pending ? [t(($) => $.onsiteForms.pendingDetails)] : []}
+      details={pending ? [t(($) => $.onsiteForms.pendingDetails)] : []}
     >
       {labels[status]}
     </StatusIndicator>
-  )
-}
-
-export function OnsiteFormStatusLine({ form }: { form: SiteOnsiteFormStatus }) {
-  const { t } = useTranslation()
-  return (
-    <StatusLine status={<FormStatus form={form} />}>
-      <Text size="sm">
-        <FormFormat format={form.format} />
-      </Text>
-      <Text size="sm">
-        {form.liveVersion === null
-          ? t(($) => $.onsiteForms.noLiveVersion)
-          : t(($) => $.onsiteForms.liveVersion, { version: form.liveVersion })}
-      </Text>
-      <Text size="sm">
-        {form.draftVersion === null
-          ? t(($) => $.onsiteForms.noDraftVersion)
-          : t(($) => $.onsiteForms.draftVersion, { version: form.draftVersion })}
-      </Text>
-    </StatusLine>
   )
 }
