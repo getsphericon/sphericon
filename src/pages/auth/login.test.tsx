@@ -33,7 +33,6 @@ import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { secondsFromNow } from '../../utils/datetime.ts'
 import { LoginPage } from './login.tsx'
 import { SecondFactorPage } from './second-factor.tsx'
 
@@ -197,7 +196,10 @@ test('sign-in on a new device directs an unverified user to email verification',
       getSiteAuthVerificationEmailsCreateUrl(),
       async ({ request }) => {
         resendBodies.push(await request.json())
-        return HttpResponse.json({ nextRequestAt: secondsFromNow(60) }, { status: 202 })
+        return HttpResponse.json(
+          { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
+          { status: 202 },
+        )
       },
     ),
   )

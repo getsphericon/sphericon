@@ -22,7 +22,8 @@ type Items = AttentionRow['items']
 
 interface RowContext {
   format: Format
-  eventSourceName?: string | undefined
+  // The name of an Event source's platform, from the Connections catalog.
+  platformName?: ((providerId: string) => string | undefined) | undefined
 }
 
 type Say = (t: TFunction, items: Items, context: RowContext) => RowText
@@ -52,6 +53,16 @@ const byObjects =
       detail: t(($) => $.attention.kinds[kind].detail, options),
     }
   }
+
+// plain says a row of a kind whose words name nothing of its item.
+const plain =
+  (
+    kind: 'notifyCapReached' | 'sendCapSpent' | 'postalAddressMissing' | 'consentStatementMissing',
+  ): Say =>
+  (t) => ({
+    title: t(($) => $.attention.kinds[kind].title),
+    detail: t(($) => $.attention.kinds[kind].detail),
+  })
 
 // ACTION_LABELS is every place an item is fixed, each with its label in words: a lookup of one
 // `t` call per action, so that the translation extractor sees every key. The page says where each
@@ -206,18 +217,12 @@ export const KINDS = {
   notifyCapReached: {
     grouped: false,
     action: null,
-    say: (t) => ({
-      title: t(($) => $.attention.kinds.notifyCapReached.title),
-      detail: t(($) => $.attention.kinds.notifyCapReached.detail),
-    }),
+    say: plain('notifyCapReached'),
   },
   sendCapSpent: {
     grouped: false,
     action: null,
-    say: (t) => ({
-      title: t(($) => $.attention.kinds.sendCapSpent.title),
-      detail: t(($) => $.attention.kinds.sendCapSpent.detail),
-    }),
+    say: plain('sendCapSpent'),
   },
   scheduledBroadcastOverSendCap: {
     grouped: false,
@@ -310,9 +315,10 @@ export const KINDS = {
   eventSourceQuiet: {
     grouped: false,
     action: 'eventSources',
-    say: (t, [{ subject, since }], { format, eventSourceName }) => {
-      const platform = eventSourceName ?? (subject?.type === 'eventSource' ? subject.platform : '')
-      const input = subject?.type === 'eventSource' ? subject.inputName : ''
+    say: (t, [{ subject, since }], { format, platformName }) => {
+      const source = subject?.type === 'eventSource' ? subject : null
+      const platform = source ? (platformName?.(source.platform) ?? source.platform) : ''
+      const input = source?.inputName ?? ''
       return {
         title: t(($) => $.attention.kinds.eventSourceQuiet.title, { platform, input }),
         detail: t(($) => $.attention.kinds.eventSourceQuiet.detail, {
@@ -324,18 +330,12 @@ export const KINDS = {
   postalAddressMissing: {
     grouped: false,
     action: 'postalAddress',
-    say: (t) => ({
-      title: t(($) => $.attention.kinds.postalAddressMissing.title),
-      detail: t(($) => $.attention.kinds.postalAddressMissing.detail),
-    }),
+    say: plain('postalAddressMissing'),
   },
   consentStatementMissing: {
     grouped: false,
     action: 'consentStatement',
-    say: (t) => ({
-      title: t(($) => $.attention.kinds.consentStatementMissing.title),
-      detail: t(($) => $.attention.kinds.consentStatementMissing.detail),
-    }),
+    say: plain('consentStatementMissing'),
   },
 } as const satisfies Record<AttentionKind, Kind>
 

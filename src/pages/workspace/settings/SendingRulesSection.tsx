@@ -42,7 +42,7 @@ import { boundsOf } from '../../../utils/bounds.ts'
 import { countryName, countryOptions } from '../../../utils/countries.ts'
 import { weekdayName } from '../../../utils/datetime.ts'
 import { can } from '../../../utils/permissions.ts'
-import { takesCountry } from '../../../utils/sendingRules.ts'
+import { hasSendingWindow } from '../../../utils/sendingRules.ts'
 import { useChannelNames } from './sendingRuleNames.ts'
 import { CAP_CHANNELS, dayRuns, newCap, newWindow, periodIn, WEEKDAYS } from './sendingRules.ts'
 import type { SendingRulesValues } from './sendingRules.ts'
@@ -252,7 +252,7 @@ function FrequencyCapsForm({ workspaceId, onClose }: FormProps) {
                       label={t(($) => $.settings.sendingRules.countryLabel)}
                       placeholder={t(($) => $.settings.sendingRules.everyCountry)}
                       data={countryOptions}
-                      disabled={!takesCountry(capChannels[i] ?? '')}
+                      disabled={!hasSendingWindow(capChannels[i] ?? '')}
                       searchable
                       clearable
                       w={180}

@@ -15,7 +15,7 @@ import { getStaffWorkspacesListQueryOptions } from '../generated/staffee-orval/s
 import { Route as consoleWorkspaceRoute } from '../routes/console/_authed/_enterprise/workspaces.$workspaceId.tsx'
 import { Route as consoleWorkspacesRoute } from '../routes/console/_authed/_enterprise/workspaces.index.tsx'
 import { withPage } from '../searchSchemas.ts'
-import { staffWorkspaceParams } from '../utils/staffWorkspaceParams.ts'
+import { staffWorkspacesListParams } from '../utils/listParams.ts'
 import { formatDateTime } from './format.ts'
 import { WorkspaceActionsMenu } from './SuspensionActions.tsx'
 import { WorkspaceState } from './WorkspaceState.tsx'
@@ -35,7 +35,7 @@ export function ConsoleWorkspacesPage() {
   return (
     <PagedTable
       onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
-      options={getStaffWorkspacesListQueryOptions(staffWorkspaceParams(listSearch))}
+      options={getStaffWorkspacesListQueryOptions(staffWorkspacesListParams(listSearch))}
       search={listSearch}
       loadErrorTitle={t(($) => $.console.workspaces.loadError)}
       collection={t(($) => $.console.workspaces.title)}

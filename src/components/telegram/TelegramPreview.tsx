@@ -5,8 +5,9 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
-import { completeButtons, INLINE_TAGS } from '../../utils/telegramContent.ts'
+import { completeButtons } from '../../utils/telegramContent.ts'
 import { CodeBlock } from '../CodeBlock.tsx'
+import { INLINE_TAGS } from './telegramHtml.ts'
 
 function span(key: string, children: ReactNode[], props: Record<string, unknown>) {
   return (
