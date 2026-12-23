@@ -81,7 +81,7 @@ function CapturedMessage() {
           <Menu.Item
             leftSection={<Icon icon={IconTrash} />}
             disabled={deleteMessage.isPending}
-            onClick={() => remove(message.id)}
+            onClick={() => remove(message.id, { name: message.subject || message.recipient })}
           >
             {t(($) => $.actions.delete)}
           </Menu.Item>

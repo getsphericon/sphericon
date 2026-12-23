@@ -181,9 +181,10 @@ test('removes a domain after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Remove' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Remove domain' })
+  await expect.element(dialog.getByText('acme.com', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
+  await dialog.getByRole('button', { name: 'Remove' }).click()
 
   await expect.poll(() => removed).toBe(true)
 })

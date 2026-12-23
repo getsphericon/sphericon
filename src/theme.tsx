@@ -98,7 +98,11 @@ export const theme = createTheme({
     Drawer: Drawer.extend({
       defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
     }),
-    Modal: Modal.extend({ defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } } }),
+    // A dialog names a record (a confirmation) or quotes a host: one without spaces wraps inside it.
+    Modal: Modal.extend({
+      defaultProps: { closeButtonProps: { ...closeButtonName, size: 'md' } },
+      styles: { body: { overflowWrap: 'break-word' } },
+    }),
     // An item breaks anywhere when it has to: a finding quotes a URL or a tag without spaces.
     List: List.extend({ styles: { itemLabel: { overflowWrap: 'anywhere' } } }),
     // The check mark of a menu's option takes the room of an item's icon, so the options and the items
@@ -123,6 +127,9 @@ export const theme = createTheme({
     // inputs on one line. The error stays under the description, in Mantine's order.
     InputWrapper: InputWrapper.extend({
       defaultProps: { inputWrapperOrder: ['label', 'input', 'description', 'error'] },
+      // A label can hold a record's name (the typed confirmation): one without spaces breaks inside
+      // the form instead of widening it.
+      styles: { label: { overflowWrap: 'anywhere' } },
     }),
     // Long descriptions wrap at a readable line length on wide screens.
     InputDescription: InputDescription.extend({ defaultProps: { maw: descriptionWidth } }),

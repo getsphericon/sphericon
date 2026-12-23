@@ -46,7 +46,7 @@ export function AutomationActionsMenu({
         <Menu.Item
           leftSection={<Icon icon={IconPlayerPause} />}
           disabled={deactivation.isPending}
-          onClick={() => deactivation.deactivate(automation.id)}
+          onClick={() => deactivation.deactivate(automation)}
         >
           {t(($) => $.automations.deactivate)}
         </Menu.Item>

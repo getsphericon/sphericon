@@ -50,9 +50,10 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
     .click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   expect(deleted).toEqual([])
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Delete tag' })
+  await expect.element(dialog.getByText('vip', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toEqual([testId(1)])
   await expect.element(screen.getByText('Tag deleted')).toBeInTheDocument()

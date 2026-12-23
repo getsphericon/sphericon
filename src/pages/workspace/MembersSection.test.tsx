@@ -351,9 +351,10 @@ test('revokes an invitation after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Revoke invitation' })
+  await expect.element(dialog.getByText('new@example.com', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await dialog.getByRole('button', { name: 'Revoke' }).click()
 
   await expect.poll(() => revoked).toBe(true)
   await expect.element(screen.getByText('Invitation revoked')).toBeInTheDocument()
@@ -376,15 +377,26 @@ test('deactivates a member after confirmation', async () => {
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Deactivate member' })
+  await expect.element(dialog.getByText('Ann', { exact: true })).toBeVisible()
   // No word of a Join link: this member made none.
   await expect
-    .element(screen.getByRole('dialog').getByText(/join link was made by this member/))
+    .element(dialog.getByText(/join link was made by this member/))
     .not.toBeInTheDocument()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Deactivate' }).click()
+  await dialog.getByRole('button', { name: 'Deactivate' }).click()
 
   await expect.poll(() => deactivated).toBe(true)
   await expect.element(screen.getByText('Member deactivated')).toBeInTheDocument()
+})
+
+test('the confirmation names a member without a name by their address', async () => {
+  worker.use(me(), getSiteMembershipsListMockHandler([{ ...member, name: '' }]), invites([]))
+  const { screen } = await renderWithRouter(<MembersSection workspace={workspace} />)
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Deactivate member' })
+  await expect.element(dialog.getByText('ann@example.com', { exact: true })).toBeVisible()
 })
 
 test.each([
@@ -453,7 +465,9 @@ test('lists a Deactivated member marked, with Reactivate and Delete for good', a
 
   await row.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete for good' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Delete member for good' })
+  await expect.element(dialog.getByText('Dee', { exact: true })).toBeVisible()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
   await expect.poll(() => deleted).toBe(true)
   await expect.element(screen.getByText('Member deleted')).toBeInTheDocument()
 })
@@ -534,9 +548,10 @@ test('a member with second_factor:manage resets another member Second factor', a
     .getByRole('button', { name: 'More actions' })
     .click()
   await screen.getByRole('menuitem', { name: 'Reset 2FA' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: "Reset member's two-factor authentication" })
+  await expect.element(dialog.getByText('Sam', { exact: true })).toBeVisible()
   await expectAccessible()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Reset' }).click()
+  await dialog.getByRole('button', { name: 'Reset' }).click()
 
   await expect.poll(() => reset).toBe(true)
   await expect.element(screen.getByText('Two-factor authentication reset')).toBeInTheDocument()

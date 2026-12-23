@@ -128,9 +128,20 @@ test('deletes the message from its menu once the confirmation is accepted', asyn
   await expect.element(actions).toHaveTextContent('Message actions')
   await actions.click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Delete captured message' })
+  await expect.element(dialog.getByText('Welcome aboard', { exact: true })).toBeVisible()
   expect(deleted).toBe(false)
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
+})
+
+test('the confirmation names a message without a subject by its recipient', async () => {
+  worker.use(getSiteCapturedMessagesGetMockHandler({ ...MESSAGE, subject: '' }))
+  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
+
+  await screen.getByRole('button', { name: 'Message actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Delete' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Delete captured message' })
+  await expect.element(dialog.getByText('alice@example.com', { exact: true })).toBeVisible()
 })

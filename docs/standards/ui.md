@@ -225,15 +225,32 @@ once, as Archive does (Restore), and so does a move or a read (an export).
   name before the button enables. This is `DeleteWorkspaceControl` and `useConfirmation` with
   `typedName`, both rendering `TypedConfirmation`.
 
-The modal says what the deletion does and what to do first (a deactivation, a copy), in its own
-words rather than the default text. How a row is removed (physically or archived) is rule 9 of
+A confirmation opened from a record's row or its page names that record, so a slip onto the
+neighboring row's menu is noticed
+([delete with simple confirmation](https://cloudscape.design/patterns/resource-management/delete/delete-with-simple-confirmation/)):
+
+- The title is the action's verb and the type of the record ("Delete template", "Revoke invitation").
+- The text names the record in bold (`name`), then says what the action does and what to do first (a
+  deactivation, a copy), in its own words. A record without a name of its own is named by what its row
+  shows: an address, a domain, a message's subject or recipient. The additional confirmation shows the
+  name in the field that asks to type it.
+- The confirm button repeats the title's verb.
+
+A confirmation about the Workspace or the page as a whole (the Join link, the control group) has no
+record to name.
+
+**Target** (#3746) for the confirmations that name the record in the title or inside a sentence, or not at all:
+cancel and continue of a Broadcast, Erase of a Contact, cancel of an import, a tracking domain, a store
+delivery, a sender's hook URL, the access and trust of an event source input, a sign-in provider, and the
+Staff console's.
+
+How a row is removed (physically or archived) is rule 9 of
 `review-rules.md`, not a choice made here.
 
-`useConfirmation` and `useDeleteResource` take the consequence text as required input (there is no
-default) and `typedName` (the additional confirmation, the same `TypedConfirmation` component
+`useConfirmation` and `useDeleteResource` take the title and the consequence text as required input
+(there is no default), the record's `name`, and `typedName` (the additional confirmation, the same `TypedConfirmation` component
 `DeleteWorkspaceControl` renders). A credential or endpoint something live depends on (an API key,
-a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary primary button, labelled with the action's verb, as in
-Cloudscape's delete patterns; no action is colored red, a destructive one included.
+a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary primary button, as in Cloudscape's delete patterns; no action is colored red, a destructive one included.
 
 ## Forms and validation
 

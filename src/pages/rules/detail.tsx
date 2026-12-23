@@ -102,6 +102,7 @@ function RuleDetail() {
     },
   })
   const deleteRule = useDeleteResource({
+    title: t(($) => $.confirmations.deleteRuleTitle),
     consequence: t(($) => $.confirmations.deleteRule),
     remove: (id) => deleteRuleMutation.mutate({ workspaceId, ruleId: id }),
   })
@@ -169,6 +170,7 @@ function RuleDetail() {
                     onClick={() =>
                       confirm({
                         title: t(($) => $.rules.deactivateTitle),
+                        name: rule.name,
                         description: t(($) => $.rules.deactivateDescription),
                         confirmLabel: t(($) => $.rules.deactivate),
                         onConfirm: () => deactivate.mutate({ workspaceId, ruleId }),
@@ -180,7 +182,10 @@ function RuleDetail() {
                   <Menu.Divider />
                 </>
               ) : null}
-              <Menu.Item leftSection={<Icon icon={IconTrash} />} onClick={() => deleteRule(ruleId)}>
+              <Menu.Item
+                leftSection={<Icon icon={IconTrash} />}
+                onClick={() => deleteRule(ruleId, { name: rule.name })}
+              >
                 {t(($) => $.actions.delete)}
               </Menu.Item>
             </ResourceActionsChevron>

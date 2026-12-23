@@ -587,6 +587,7 @@ export function WebhookActions({
         onClick={() =>
           confirm({
             title: t(($) => $.settings.webhooks.rotateConfirmTitle),
+            name: record.url,
             description: t(($) => $.settings.webhooks.rotateConfirmBody),
             confirmLabel: t(($) => $.settings.webhooks.rotate),
             onConfirm: () => rotateMutation.mutate(path),
@@ -597,7 +598,7 @@ export function WebhookActions({
       </Menu.Item>
       <Menu.Item
         leftSection={<Icon icon={IconTrash} />}
-        onClick={() => deleteEndpoint(record.id, record.url)}
+        onClick={() => deleteEndpoint(record.id, { typedName: record.url })}
       >
         {t(($) => $.settings.webhooks.delete)}
       </Menu.Item>

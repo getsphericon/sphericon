@@ -495,7 +495,7 @@ test('manages an unfamiliar Event source from the catalog and the configured lis
   await website.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
   await screen
-    .getByRole('dialog', { name: 'Disable intake for this input?' })
+    .getByRole('dialog', { name: 'Disable input intake' })
     .getByRole('button', { name: 'Disable intake' })
     .click()
   await expect.element(website.getByText('Disabled', { exact: true })).toBeVisible()

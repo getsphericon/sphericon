@@ -292,9 +292,10 @@ export function ApiKeysSection({
   const revoke = useDeleteResource({
     title: t(($) => $.settings.tokens.revokeConfirmTitle),
     consequence: t(($) => $.settings.tokens.revokeConfirmDescription),
+    confirmLabel: t(($) => $.settings.tokens.revoke),
     remove: (id) => revokeMutation.mutate({ workspaceId, tokenId: id }),
   })
-  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, name)
+  const onRevoke = ({ id, name }: { id: string; name: string }) => revoke(id, { typedName: name })
 
   return (
     <Box>

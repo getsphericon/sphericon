@@ -589,12 +589,13 @@ test('disables and enables one connection from its row and preserves its Key', a
   const row = screen.getByRole('row', { name: /Backend/ })
   const sibling = screen.getByRole('row', { name: /Default/ })
   const actions = row.getByRole('button', { name: 'More actions' })
-  const dialog = screen.getByRole('dialog', { name: 'Disable intake for this input?' })
+  const dialog = screen.getByRole('dialog', { name: 'Disable input intake' })
 
   await expect.element(actions).toBeVisible()
   actions.element().focus()
   await userEvent.keyboard('{Enter}')
   await screen.getByRole('menuitem', { name: 'Disable intake' }).click()
+  await expect.element(dialog.getByText('Backend', { exact: true })).toBeVisible()
   await expect.element(dialog.getByText(/the platform may discard them/)).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
@@ -653,7 +654,7 @@ test('archives and restores the same input and then issues a fresh Key', async (
   const row = screen.getByRole('row', { name: /Default/ })
   await row.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Archive input' }).click()
-  await confirmTyped(screen, 'Archive this input?', 'Archive input')
+  await confirmTyped(screen, 'Archive input', 'Archive input')
 
   await expect.element(row).not.toBeInTheDocument()
   await screen.getByRole('switch', { name: 'Archived inputs' }).click()

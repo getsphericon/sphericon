@@ -1,5 +1,7 @@
+import { noop } from 'es-toolkit'
 import { expect, test } from 'vitest'
 
+import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { useConfirmation } from './useConfirmation.tsx'
 
@@ -21,7 +23,9 @@ test('confirming removes the tag', async () => {
   const screen = await renderWithProviders(
     <Harness
       options={{
-        description: 'Remove Newsletter?',
+        title: 'Delete tag',
+        name: 'Newsletter',
+        description: 'The tag is removed from the catalogue.',
         onConfirm: () => {
           tags.delete('Newsletter')
         },
@@ -34,12 +38,33 @@ test('confirming removes the tag', async () => {
   expect(tags.has('Newsletter')).toBe(false)
 })
 
+test('the dialog is titled with the action and names the record beside the consequence', async () => {
+  const screen = await renderWithProviders(
+    <Harness
+      options={{
+        title: 'Delete tag',
+        name: 'Newsletter',
+        description: 'The tag is removed from the catalogue.',
+        onConfirm: noop,
+      }}
+    />,
+  )
+
+  await screen.getByRole('button', { name: OPEN }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Delete tag' })
+  await expect.element(dialog.getByText('Newsletter', { exact: true })).toBeVisible()
+  await expect.element(dialog.getByText('The tag is removed from the catalogue.')).toBeVisible()
+  await expectAccessible()
+})
+
 test('cancelling keeps the tag', async () => {
   const tags = new Set(['Newsletter'])
   const screen = await renderWithProviders(
     <Harness
       options={{
-        description: 'Remove Newsletter?',
+        title: 'Delete tag',
+        name: 'Newsletter',
+        description: 'The tag is removed from the catalogue.',
         onConfirm: () => {
           tags.delete('Newsletter')
         },
@@ -57,6 +82,7 @@ test('typed confirmation keeps the button disabled until the exact name is typed
   const screen = await renderWithProviders(
     <Harness
       options={{
+        title: 'Revoke API token',
         description: 'Applications using this key lose access at once.',
         typedName: 'CI key',
         onConfirm: () => {

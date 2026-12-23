@@ -4,26 +4,27 @@ import { useConfirmation } from './useConfirmation.tsx'
 
 interface DeleteResourceOptions {
   remove: (id: string) => void
+  title: ReactNode
   consequence: ReactNode
-  title?: ReactNode
   confirmLabel?: ReactNode
 }
 
-// Confirm the resource removal. Passing its name asks for additional typed confirmation.
+// Confirm the resource removal. The dialog names the resource; passing `typedName` asks to type it
+// too, the additional confirmation, which shows the name itself.
 export function useDeleteResource({
   remove,
-  consequence,
   title,
+  consequence,
   confirmLabel,
 }: DeleteResourceOptions) {
   const confirmDelete = useConfirmation()
 
-  return (id: string, typedName?: string) =>
+  return (id: string, record: { name: ReactNode } | { typedName: string }) =>
     confirmDelete({
       title,
       description: consequence,
       confirmLabel,
-      typedName,
+      ...record,
       onConfirm: () => remove(id),
     })
 }

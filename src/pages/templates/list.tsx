@@ -45,6 +45,7 @@ export function TemplatesListPage() {
     },
   })
   const deleteTemplate = useDeleteResource({
+    title: t(($) => $.confirmations.deleteTemplateTitle),
     consequence: t(($) => $.confirmations.deleteTemplate),
     remove: (id) => deleteTemplateMutation.mutate({ workspaceId, templateId: id }),
   })
@@ -119,7 +120,7 @@ export function TemplatesListPage() {
                 </MenuItemLink>
                 <Menu.Item
                   leftSection={<Icon icon={IconTrash} />}
-                  onClick={() => deleteTemplate(record.id)}
+                  onClick={() => deleteTemplate(record.id, { name: record.name })}
                 >
                   {t(($) => $.actions.delete)}
                 </Menu.Item>
