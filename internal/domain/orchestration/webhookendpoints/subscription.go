@@ -71,22 +71,3 @@ func AttentionSubscriber() predicate.WebhookEndpoint {
 func (*Module) SubscribesToAttention(ctx context.Context, s *ent.Scoped) (bool, error) {
 	return s.WebhookEndpoint().Query().Where(AttentionSubscriber()).Exist(ctx)
 }
-
-// Delivery is where a queued delivery goes: the endpoint's URL and its opened signing secret, with
-// the previous one while a Key rotation's overlap runs.
-type Delivery struct {
-	URL, Secret, PreviousSecret string
-}
-
-// DeliveryTo is the Delivery of a queued delivery to e, and false when it no longer goes out: the
-// endpoint was disabled since the delivery was queued.
-func (m *Module) DeliveryTo(e *ent.WebhookEndpoint) (Delivery, bool, error) {
-	if e.DisabledAt != nil {
-		return Delivery{}, false, nil
-	}
-	secret, previous, err := m.secretsOf(e)
-	if err != nil {
-		return Delivery{}, false, err
-	}
-	return Delivery{URL: e.URL, Secret: secret, PreviousSecret: previous}, true, nil
-}

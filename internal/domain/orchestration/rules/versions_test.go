@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -46,7 +47,7 @@ func TestCreateStoresTheDefinitionAsTheDraftOfAnInactiveRule(t *testing.T) {
 	assert.Nil(t, live, "a Rule never published has no live version")
 	require.NotNil(t, draft)
 	assert.Equal(t, 1, draft.Version)
-	assert.Equal(t, []string{"signed_up"}, rules.Triggers(draft))
+	assert.Equal(t, []string{"signed_up"}, triggerActions(draft))
 	tags := appliedTags(t, draft)
 	assert.Equal(t, []string{"fresh"}, tags)
 	assert.Equal(t, definitionstate.ActivityStateInactive, r.ActivityState)
@@ -68,7 +69,7 @@ func TestUpdatingAnActiveRuleWritesADraftAndLeavesTheLiveVersion(t *testing.T) {
 	live, draft := versioneddefinition.LiveAndDraft(r)
 	require.NotNil(t, draft)
 	assert.Equal(t, 2, draft.Version, "the draft is the version above the newest")
-	assert.Equal(t, triggers, rules.Triggers(draft))
+	assert.Equal(t, triggers, triggerActions(draft))
 	assert.Equal(t, conditiontree.Rule{Group: conditiontree.Empty()}, draft.Condition, "an empty group matches every Contact")
 	draftTags := appliedTags(t, draft)
 	assert.Equal(t, []string{"rule-vip-edited"}, draftTags)
@@ -110,7 +111,7 @@ func TestARewrittenDraftKeepsTheFieldsAnEditLeavesOut(t *testing.T) {
 	assert.EqualValues(t, fixtures.RuleTagClickedDraftVersionID, draft.ID)
 	tags := appliedTags(t, draft)
 	assert.Equal(t, []string{"rule-clicked-v3"}, tags)
-	assert.Equal(t, []string{"rule_click"}, rules.Triggers(draft), "a field left out keeps the draft's")
+	assert.Equal(t, []string{"rule_click"}, triggerActions(draft), "a field left out keeps the draft's")
 }
 
 // The editor always sends every field; saving it unchanged, or renaming the Rule, makes no draft.
@@ -213,4 +214,9 @@ func TestDryRunUsesTheDraft(t *testing.T) {
 	types := lo.Map(res.Actions, func(a rules.PlannedAction, _ int) ruleaction.Type { return a.Type })
 	require.Equal(t, []ruleaction.Type{ruleaction.ApplyTag}, types)
 	assert.Contains(t, res.Actions[0].Summary, `"rule-clicked-v2"`)
+}
+
+// triggerActions are the actions of the version's Trigger events.
+func triggerActions(v *ent.RuleVersion) []string {
+	return lo.Map(rules.TriggerMatchers(v), func(m eventmatcher.Matcher, _ int) string { return m.Action })
 }

@@ -27,10 +27,21 @@ type Figures struct {
 	Clicks             int64
 	SubmitRate         *float64
 	Submits            int64
-	NewContacts        int64
-	EmailConfirmations int64
+	NewContacts        int64 `sql:"new_contacts"`
+	EmailConfirmations int64 `sql:"email_confirmations"`
 	// Spam counts the Form submits a bot check caught; they are no part of Submits (ADR 0315).
 	Spam int64
+}
+
+// add sums the counts of other into f; SubmitRate is left to the caller.
+func (f *Figures) add(other Figures) {
+	f.Views += other.Views
+	f.Closes += other.Closes
+	f.Clicks += other.Clicks
+	f.Submits += other.Submits
+	f.NewContacts += other.NewContacts
+	f.EmailConfirmations += other.EmailConfirmations
+	f.Spam += other.Spam
 }
 
 type ReportDay struct {
@@ -80,16 +91,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 	if err != nil {
 		return Report{}, err
 	}
-	var sums []struct {
-		Day                string `json:"day"`
-		Views              int64  `json:"views"`
-		Closes             int64  `json:"closes"`
-		Clicks             int64  `json:"clicks"`
-		Submits            int64  `json:"submits"`
-		NewContacts        int64  `json:"new_contacts"`
-		EmailConfirmations int64  `json:"email_confirmations"`
-		Spam               int64  `json:"spam"`
-	}
+	var sums []ReportDay
 	err = s.OnsiteFormDailyFigures().Query().
 		Where(onsiteformdailyfigures.OnsiteFormID(id),
 			onsiteformdailyfigures.DayGTE(window.First()), onsiteformdailyfigures.DayLTE(window.Last())).
@@ -106,23 +108,9 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 	var report Report
 	byDay := make(map[string]Figures, len(sums))
 	for _, sum := range sums {
-		byDay[sum.Day] = Figures{
-			Views:              sum.Views,
-			Closes:             sum.Closes,
-			Clicks:             sum.Clicks,
-			Submits:            sum.Submits,
-			NewContacts:        sum.NewContacts,
-			EmailConfirmations: sum.EmailConfirmations,
-			Spam:               sum.Spam,
-			SubmitRate:         submitRate(sum.Submits, sum.Views),
-		}
-		report.Totals.Views += sum.Views
-		report.Totals.Closes += sum.Closes
-		report.Totals.Clicks += sum.Clicks
-		report.Totals.Submits += sum.Submits
-		report.Totals.NewContacts += sum.NewContacts
-		report.Totals.EmailConfirmations += sum.EmailConfirmations
-		report.Totals.Spam += sum.Spam
+		report.Totals.add(sum.Figures)
+		sum.SubmitRate = submitRate(sum.Submits, sum.Views)
+		byDay[sum.Day] = sum.Figures
 	}
 	report.Totals.SubmitRate = submitRate(report.Totals.Submits, report.Totals.Views)
 	report.Daily = reportday.Fill(window, byDay, func(day string, figures Figures) ReportDay {

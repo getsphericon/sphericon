@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/segment"
@@ -16,6 +18,27 @@ import (
 // Pin is the version of a Segment a use pinned (ADR 0316): a Broadcast at Schedule, an On-site
 // form's audience at Publish, an Erasure when it started.
 type Pin struct{ SegmentID, Number int64 }
+
+// PinOf is the Pin a row holds in two nillable columns, the zero Pin while either is absent.
+func PinOf(segmentID, number *int64) Pin {
+	if segmentID == nil || number == nil {
+		return Pin{}
+	}
+	return Pin{SegmentID: *segmentID, Number: *number}
+}
+
+// Holding is the rows, in the order given, whose pinned version exists and has a Condition that
+// satisfies holds. It reads the versions in one query.
+func Holding[T any](ctx context.Context, ws *ent.Scoped, rows []T, pinOf func(T) Pin, holds func(conditiontree.Segment) bool) ([]T, error) {
+	conditions, err := NewVersions().PinnedConditions(ctx, ws, lo.Uniq(lo.Map(rows, func(r T, _ int) Pin { return pinOf(r) })))
+	if err != nil {
+		return nil, err
+	}
+	return lo.Filter(rows, func(r T, _ int) bool {
+		c, ok := conditions[pinOf(r)]
+		return ok && holds(c)
+	}), nil
+}
 
 // Versions reads the versions of Segments that uses pin. It holds nothing, so its zero value is
 // ready: the readers of what a use pins build no Module, which needs the bus and the clock.

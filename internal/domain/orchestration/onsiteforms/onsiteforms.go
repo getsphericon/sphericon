@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authortable"
@@ -192,14 +193,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.Ons
 }
 
 func (versioned) Equal(v *ent.OnsiteFormVersion, def Definition) bool {
-	return v.Content.Equal(def.Content) && v.DisplayRules == def.DisplayRules && v.Audience == def.Audience && sameSegment(v.SegmentID, def.SegmentID)
-}
-
-func sameSegment(a, b *int64) bool {
-	if a == nil || b == nil {
-		return a == b
-	}
-	return *a == *b
+	return v.Content.Equal(def.Content) && v.DisplayRules == def.DisplayRules && v.Audience == def.Audience && optional.Equal(v.SegmentID, def.SegmentID)
 }
 
 func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, number int, draft *ent.OnsiteFormVersion, def Definition) (int64, error) {

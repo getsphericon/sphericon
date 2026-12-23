@@ -128,6 +128,9 @@ func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.
 	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, now: now}
 }
 
+// licensed reports whether the Enterprise license is active.
+func (m *Module) licensed() bool { return m.lic != nil && m.lic.Licensed() }
+
 // TestResult is the outcome of one test delivery: Delivered with the receiver's Status
 // on a 2xx, otherwise the closed error Kind (and the Status of an http_status failure).
 type TestResult struct {
@@ -226,7 +229,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 	if err := authorizeSuppressionSubscription([]string{eventType}, in.AuthorizeSuppressions); err != nil {
 		return TestResult{}, err
 	}
-	if selection.Action == events.NameAuditEntry && (m.lic == nil || !m.lic.Licensed()) {
+	if selection.Action == events.NameAuditEntry && !m.licensed() {
 		return TestResult{}, validation.RefuseField(fieldname.EventType, "webhooks: audit.entry needs an Enterprise license", i18n.ErrorsWebhookAuditNeedsLicense)
 	}
 	e, err := m.Get(ctx, s, id)
@@ -368,7 +371,7 @@ func (m *Module) checkTypes(types []string) error {
 			return errInvalidEventTypes
 		}
 	}
-	if slices.Contains(types, events.NameAuditEntry) && (m.lic == nil || !m.lic.Licensed()) {
+	if slices.Contains(types, events.NameAuditEntry) && !m.licensed() {
 		return ErrAuditNeedsLicense
 	}
 	return nil
@@ -496,7 +499,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // Get returns one endpoint. An unknown id is ErrNotFound.
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, error) {
-	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).WithHealth().Only(ctx)
+	e, err := withHealth(ctx, s, id)
 	if err != nil {
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}

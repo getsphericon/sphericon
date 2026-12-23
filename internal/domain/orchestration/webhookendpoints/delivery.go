@@ -87,11 +87,15 @@ func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, delivery
 	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
 		return sentDelivery{}, false, nil
 	}
-	to, ok, err := m.DeliveryTo(e)
-	if err != nil || !ok {
+	// The endpoint was disabled since the delivery was queued.
+	if e.DisabledAt != nil {
+		return sentDelivery{}, false, nil
+	}
+	secret, previous, err := m.secretsOf(e)
+	if err != nil {
 		return sentDelivery{}, false, err
 	}
-	res, sendErr := m.send(ctx, e, to.Secret, to.PreviousSecret, kept.DeliveryID, kept.Body)
+	res, sendErr := m.send(ctx, e, secret, previous, kept.DeliveryID, kept.Body)
 	return sentDelivery{endpoint: e, delivery: kept, result: res, err: sendErr}, true, nil
 }
 

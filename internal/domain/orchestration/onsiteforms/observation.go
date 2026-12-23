@@ -4,10 +4,10 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -62,7 +62,7 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		now := m.now()
 		// Observations describe the content already on screen. Only submission has a completion deadline.
-		form, version, err := publishedVersion(ctx, ts, in.ID, in.Version)
+		form, version, err := publishedVersion(ctx, ts, in.ID, in.Version, onsiteformversion.FieldVersion)
 		if err != nil {
 			return err
 		}
@@ -75,11 +75,7 @@ func (m *Submissions) Observe(ctx context.Context, s *ent.Scoped, in Observation
 			DedupID:     events.DedupKey("onsite_form_observation", s.WorkspaceID(), in.ClientEventID),
 			OccurredAt:  now,
 			VisitorID:   visitorID,
-			Properties: map[string]any{
-				"formId": convert.ID[string](form.ID), "formName": form.Name,
-				"versionId": convert.ID[string](version.ID), "version": version.Version,
-				"step": string(in.Step), "device": string(in.Device),
-			},
+			Properties:  formProperties(form, version, in.Step, in.Device),
 		}
 		if err := in.Context.addTo(ev.Properties); err != nil {
 			return err

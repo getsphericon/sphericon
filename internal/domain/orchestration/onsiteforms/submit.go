@@ -100,12 +100,8 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 		ev := &orchestrationevents.OnsiteFormSubmitted{
 			WorkspaceID: s.WorkspaceID(),
 			DedupID:     events.DedupKey("onsite_form", s.WorkspaceID(), in.FillingID),
-			Properties: map[string]any{
-				"formId": convert.ID[string](form.ID), "formName": form.Name,
-				"versionId": convert.ID[string](version.ID), "version": version.Version,
-				"step": "capture", "device": string(in.Device),
-			},
-			OccurredAt: now,
+			Properties:  formProperties(form, version, onsiteformdef.StepCapture, in.Device),
+			OccurredAt:  now,
 		}
 		return m.bus.ReserveAndPublishIn(ctx, l.Scope(), ev, func(ctx context.Context, available bool) (bool, error) {
 			if !available {
@@ -125,6 +121,15 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 			return err == nil, err
 		})
 	})
+}
+
+// formProperties are the Event properties naming the displayed version, its step and the device.
+func formProperties(form *ent.OnsiteForm, version *ent.OnsiteFormVersion, step onsiteformdef.Step, device onsiteformdef.FigureDevice) map[string]any {
+	return map[string]any{
+		"formId": convert.ID[string](form.ID), "formName": form.Name,
+		"versionId": convert.ID[string](version.ID), "version": version.Version,
+		"step": string(step), "device": string(device),
+	}
 }
 
 // recordSpamIn counts a caught filling once in the daily figures and writes nothing else. Its answers
@@ -273,7 +278,8 @@ func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *ent.Scoped, 
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.
 func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, now time.Time) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
-	form, row, err := publishedVersion(ctx, s, id, version)
+	form, row, err := publishedVersion(ctx, s, id, version, onsiteformversion.FieldVersion, onsiteformversion.FieldContent,
+		onsiteformversion.FieldPublicationState, onsiteformversion.FieldCompletionDeadline)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -289,14 +295,15 @@ func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, no
 	return nil, nil, ErrSubmissionClosed
 }
 
-func publishedVersion(ctx context.Context, s *ent.Scoped, id, version int64) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
+// publishedVersion reads the form and, of its published version, the columns the caller names.
+func publishedVersion(ctx context.Context, s *ent.Scoped, id, version int64, columns ...string) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
 	form, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).Only(ctx)
 	if err != nil {
 		return nil, nil, db.NotFoundAs(err, ErrNotFound)
 	}
 	row, err := s.OnsiteFormVersion().Query().Where(
 		onsiteformversion.ID(version), onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil(),
-	).Only(ctx)
+	).Select(columns...).Only(ctx)
 	if err != nil {
 		return nil, nil, db.NotFoundAs(err, ErrNotFound)
 	}
