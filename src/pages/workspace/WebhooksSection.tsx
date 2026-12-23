@@ -58,7 +58,6 @@ import {
 } from '../../generated/site-orval/models.ts'
 import type {
   SiteWebhookEndpointResource,
-  SiteWebhookSecretRotationResponse,
   WebhookErrorKind,
   WebhookFailure,
   WebhookEventSelection,
@@ -274,9 +273,6 @@ function TestResultAlert({ result }: { result: WebhookTestResult }) {
   )
 }
 
-// The test event's own small form (ADR 0203): the event type a sample is sent for, the first one
-// to start with. A refusal of it shows under it, and one that names no field is the toast; what
-// the receiver answered is the result under the form. Send waits only for an endpoint to test.
 function sampleSelection(selection: WebhookEventSelection | undefined): WebhookEventSelectionInput {
   if (!selection) {
     return { kind: 'system', action: SystemEventAction.contactcreated }
@@ -287,6 +283,9 @@ function sampleSelection(selection: WebhookEventSelection | undefined): WebhookE
     : selection
 }
 
+// The test event's own small form (ADR 0203): the event type a sample is sent for, the first one
+// to start with. A refusal of it shows under it, and one that names no field is the toast; what
+// the receiver answered is the result under the form.
 function TestEventModal({
   workspaceId,
   id,
@@ -294,17 +293,13 @@ function TestEventModal({
   onClose,
 }: {
   workspaceId: string
-  id: string | null
+  id: string
   initialAction: WebhookEventSelectionInput
   onClose: () => void
 }) {
   const { t } = useTranslation()
   return (
-    <Modal
-      opened={id !== null}
-      onClose={onClose}
-      title={t(($) => $.settings.webhooks.sendTestTitle)}
-    >
+    <Modal opened onClose={onClose} title={t(($) => $.settings.webhooks.sendTestTitle)}>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.settings.webhooks.loadError)}
@@ -321,7 +316,7 @@ function TestEventForm({
   initialAction,
 }: {
   workspaceId: string
-  id: string | null
+  id: string
   initialAction: WebhookEventSelectionInput
 }) {
   const actionFeedback = useMutationFeedback()
@@ -349,10 +344,10 @@ function TestEventForm({
         ),
     },
   })
+
+  // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function send(value: TestEventValues) {
-    if (id !== null) {
-      await testMutation.mutateAsync({ workspaceId, webhookId: id, data: value })
-    }
+    await testMutation.mutateAsync({ workspaceId, webhookId: id, data: value })
   }
 
   return (
@@ -370,7 +365,7 @@ function TestEventForm({
               <Button
                 type="submit"
                 loading={testMutation.isPending}
-                disabled={id === null || action.trim() === ''}
+                disabled={action.trim() === ''}
               >
                 {t(($) => $.settings.webhooks.sendTestSubmit)}
               </Button>
@@ -434,13 +429,11 @@ export function WebhookEvents({ eventTypes }: { eventTypes: readonly WebhookEven
       <HoverCard.Dropdown>
         <ScrollArea.Autosize mah="50dvh" viewportProps={{ tabIndex: 0 }}>
           <Stack gap={4} fz="sm">
-            {eventTypes.map((selection) => (
-              <ActionName
-                key={selectionKey(selection)}
-                action={selectionKey(selection)}
-                label={labelOf(selectionKey(selection))}
-              />
-            ))}
+            {eventTypes
+              .map((selection) => selectionKey(selection))
+              .map((key) => (
+                <ActionName key={key} action={key} label={labelOf(key)} />
+              ))}
           </Stack>
         </ScrollArea.Autosize>
       </HoverCard.Dropdown>
@@ -531,10 +524,9 @@ export function WebhookActions({
 
   const { t } = useTranslation()
   const { formatDateTime } = useFormat()
-  const [testing, setTesting] = useState(false)
+  const [testing, { open: openTest, close: closeTest }] = useDisclosure(false)
   const [editing, { open: openEdit, close: closeEdit }] = useDisclosure(false)
   const sendTest = t(($) => $.settings.webhooks.sendTest)
-  const openTest = () => setTesting(true)
   const confirm = useConfirmation()
   const path = { workspaceId, webhookId: record.id }
 
@@ -565,10 +557,8 @@ export function WebhookActions({
     remove: (id) => deleteEndpointMutation.mutate({ workspaceId, webhookId: id }),
   })
   // The new secret is shown once, in a dialog that names when the previous one stops signing.
-  const [rotation, setRotation] = useState<SiteWebhookSecretRotationResponse | null>(null)
   const rotateMutation = useSiteWebhookSecretRotationsCreate({
     mutation: {
-      onSuccess: setRotation,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -576,6 +566,7 @@ export function WebhookActions({
         ),
     },
   })
+  const rotation = rotateMutation.data
 
   const items = (
     <>
@@ -597,13 +588,7 @@ export function WebhookActions({
       {/* Turning an endpoint on or off writes that alone, and the last write wins (ADR 0205). */}
       <Menu.Item
         leftSection={<Icon icon={IconPower} />}
-        onClick={() =>
-          updateMutation.mutate({
-            workspaceId: path.workspaceId,
-            webhookId: path.webhookId,
-            data: { enabled: !record.enabled },
-          })
-        }
+        onClick={() => updateMutation.mutate({ ...path, data: { enabled: !record.enabled } })}
       >
         {record.enabled
           ? t(($) => $.settings.webhooks.disable)
@@ -617,11 +602,7 @@ export function WebhookActions({
             title: t(($) => $.settings.webhooks.rotateConfirmTitle),
             description: t(($) => $.settings.webhooks.rotateConfirmBody),
             confirmLabel: t(($) => $.settings.webhooks.rotate),
-            onConfirm: () =>
-              rotateMutation.mutate({
-                workspaceId: path.workspaceId,
-                webhookId: path.webhookId,
-              }),
+            onConfirm: () => rotateMutation.mutate(path),
           })
         }
       >
@@ -656,8 +637,8 @@ export function WebhookActions({
         ) : null}
       </Modal>
       <Modal
-        opened={rotation !== null}
-        onClose={() => setRotation(null)}
+        opened={rotation !== undefined}
+        onClose={rotateMutation.reset}
         title={t(($) => $.settings.webhooks.rotatedTitle)}
       >
         {rotation ? (
@@ -684,7 +665,7 @@ export function WebhookActions({
           workspaceId={workspaceId}
           id={record.id}
           initialAction={sampleSelection(record.eventTypes[0])}
-          onClose={() => setTesting(false)}
+          onClose={closeTest}
         />
       ) : null}
     </>
@@ -728,7 +709,7 @@ const webhookCreate = zCreateWebhookInput.pick({ url: true, eventTypes: true }).
 type WebhookValues = z.input<typeof webhookCreate>
 const blankWebhook: WebhookValues = { url: '', eventTypes: [] }
 
-// WebhookCreate adds an endpoint, its URL sent as typed: the server trims it (ADR 0206).
+// WebhookForm adds or edits an endpoint, its URL sent as typed: the server trims it (ADR 0206).
 function WebhookForm(props: Parameters<typeof LoadedWebhookForm>[0]) {
   const { t } = useTranslation()
   return (
@@ -785,15 +766,14 @@ function LoadedWebhookForm({
   const pending = mutation.isPending || update.isPending
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(values: WebhookValues) {
-    const body = values
     // Not run once the form is gone (docs/architecture/frontend.md, "A routed dialog").
     if (record) {
       await update.mutateAsync(
-        { workspaceId, webhookId: record.id, data: body },
+        { workspaceId, webhookId: record.id, data: values },
         { onSuccess: onDone },
       )
     } else {
-      await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: onDone })
+      await mutation.mutateAsync({ workspaceId, data: values }, { onSuccess: onDone })
     }
   }
 

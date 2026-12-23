@@ -7,7 +7,7 @@ import {
 } from '../../../generated/site-orval/forms.ts'
 import { getSiteContactsListQueryOptions } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
 import { i18n } from '../../../i18n.ts'
-import { pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
+import { listTextSearch, pageParam, PAGED_DEFAULTS } from '../../../searchSchemas.ts'
 import { contactsListParams } from '../../../utils/listParams.ts'
 import { workspacePageHead } from '../../../utils/pageHead.ts'
 import { preload } from '../../../utils/preload.ts'
@@ -17,7 +17,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/contacts')({
   // query of the list as it is, so a filtered list is linkable (the Tags page links to a Tag's
   // contacts). Coerced because the router parses an all-digit value back to a number.
   validateSearch: z.object({
-    search: z.coerce.string().optional().catch(undefined),
+    ...listTextSearch.shape,
     tags: z.array(z.coerce.string()).optional().catch(undefined),
     country: z.array(zCountryCode).optional().catch(undefined),
     emailState: z.array(zChannelState).optional().catch(undefined),

@@ -24,8 +24,9 @@ import { Route as newWebhookRoute } from '../../routes/workspaces/$workspaceId/s
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
-import { eventActions, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { eventActions, page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
+import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
@@ -55,14 +56,19 @@ function endpoint(over: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookE
   }
 }
 
-const list = (items: SiteWebhookEndpointResource[]) =>
-  getSiteWebhooksListMockHandler({
-    items,
-    page: 1,
-    pageSize: 20,
-    totalItems: items.length,
-    totalPages: 1,
-  })
+const list = (items: SiteWebhookEndpointResource[]) => getSiteWebhooksListMockHandler(page(items))
+
+// The header's link: once an empty list has loaded, its empty state has the same one.
+async function openNewDialog(screen: Screen) {
+  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
+  return screen.getByRole('dialog')
+}
+
+async function sendTestEvent(screen: Screen) {
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+}
 
 // Without a license the change-history link probes the Audit log and hides itself.
 beforeEach(() => {
@@ -214,9 +220,7 @@ test('creates an endpoint from the form', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  // The header's link: once an empty list has loaded, its empty state has the same one.
-  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
-  const dialog = screen.getByRole('dialog')
+  const dialog = await openNewDialog(screen)
   await dialog.getByLabelText(/^Endpoint URL/).fill('  https://example.com/new  ')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
@@ -236,8 +240,7 @@ test('subscribes to complaints before any events have occurred', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
-  const dialog = screen.getByRole('dialog')
+  const dialog = await openNewDialog(screen)
   await dialog.getByLabelText(/^Endpoint URL/).fill('https://example.com/complaints')
   await dialog.getByLabelText('Events', { exact: true }).fill('email.complained')
   await screen.getByRole('option', { name: /email.complained/i }).click()
@@ -312,9 +315,7 @@ test('sends the subscribed complaint sample and shows what the receiver answered
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+  await sendTestEvent(screen)
 
   await expect
     .poll(() => bodies)
@@ -335,9 +336,7 @@ test('keeps a comma in the configured customer action when sending a sample', as
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+  await sendTestEvent(screen)
 
   await expect.poll(() => bodies).toEqual([{ eventType }])
 })
@@ -353,9 +352,7 @@ test('shows a refusal of the test event type under it', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+  await sendTestEvent(screen)
 
   await expect
     .element(screen.getByRole('dialog').getByRole('combobox', { name: 'Event type' }))
@@ -372,9 +369,7 @@ test('says a delivered test event was delivered, with what the receiver answered
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Send test event' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Send' }).click()
+  await sendTestEvent(screen)
 
   await expect
     .element(screen.getByText('Delivered: the receiver answered HTTP 204'))
@@ -417,8 +412,7 @@ test('reports a create failure', async () => {
   )
   const { screen } = await renderWithRouter(<WebhooksPage />, mount)
 
-  await screen.getByRole('link', { name: 'Add endpoint' }).first().click()
-  const dialog = screen.getByRole('dialog')
+  const dialog = await openNewDialog(screen)
   await dialog.getByLabelText(/^Endpoint URL/).fill('http://x.test')
   await dialog.getByRole('button', { name: 'Add endpoint' }).click()
 
