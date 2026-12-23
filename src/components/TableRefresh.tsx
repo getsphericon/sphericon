@@ -3,7 +3,6 @@ import type { ActionIconProps } from '@mantine/core'
 import { IconRefresh } from '@tabler/icons-react'
 import { hashKey, useIsFetching, useQueryClient } from '@tanstack/react-query'
 import type { Query, QueryKey } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from './Icon.tsx'
@@ -37,39 +36,10 @@ export function TableToolbarAction({
   )
 }
 
-// The icon button of the table's Refresh, with its name in its tooltip and accessible name. Inside the data grid's toolbar it takes `size="grid-toolbar"`,
-// the size of the grid's own controls; elsewhere Mantine's default.
-function TableToolbarIconAction({
-  label,
-  icon,
-  loading,
-  size,
-  onClick,
-}: {
-  label: string
-  icon: ReactNode
-  loading: boolean
-  size?: ActionIconProps['size'] | undefined
-  onClick: () => void
-}) {
-  return (
-    <Tooltip label={label}>
-      <ActionIcon
-        variant="subtle"
-        color="gray"
-        {...(size === undefined ? {} : { size })}
-        aria-label={label}
-        loading={loading}
-        onClick={onClick}
-      >
-        {icon}
-      </ActionIcon>
-    </Tooltip>
-  )
-}
-
 // The table's own refresh: it reloads the shown query with its filters and page, and the other
-// queries the rows are drawn from (`alsoQueryKeys`).
+// queries the rows are drawn from (`alsoQueryKeys`). An icon button with its name in its tooltip and
+// accessible name. Inside the data grid's toolbar it takes `size="grid-toolbar"`, the size of the
+// grid's own controls; elsewhere Mantine's default.
 export function TableRefresh({
   queryKey,
   alsoQueryKeys,
@@ -87,13 +57,18 @@ export function TableRefresh({
   // Alone above a table it keeps to the right, as it does at the end of a toolbar.
   return (
     <Group justify="flex-end" ml="auto">
-      <TableToolbarIconAction
-        label={t(($) => $.table.refresh)}
-        icon={<Icon icon={IconRefresh} />}
-        loading={fetching > 0}
-        size={size}
-        onClick={() => void client.refetchQueries(filter)}
-      />
+      <Tooltip label={t(($) => $.table.refresh)}>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          {...(size === undefined ? {} : { size })}
+          aria-label={t(($) => $.table.refresh)}
+          loading={fetching > 0}
+          onClick={() => void client.refetchQueries(filter)}
+        >
+          <Icon icon={IconRefresh} />
+        </ActionIcon>
+      </Tooltip>
     </Group>
   )
 }

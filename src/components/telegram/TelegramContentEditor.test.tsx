@@ -152,8 +152,6 @@ test('a merge tag is inserted into the text', async () => {
     .toHaveTextContent('{{ first_name }}')
 })
 
-// The text is written as Telegram shows it, and stored as Telegram's HTML: the toolbar's marks are
-// its tags, a line its own line.
 // The editor is made once; its handlers still write over the latest message, so a text typed after
 // another field changed keeps that field.
 test('typing keeps what was set elsewhere in the message', async () => {
@@ -172,6 +170,8 @@ test('typing keeps what was set elsewhere in the message', async () => {
     })
 })
 
+// The text is written as Telegram shows it, and stored as Telegram's HTML: the toolbar's marks are
+// its tags, a line its own line.
 test('the toolbar formats the text, which is stored as Telegram HTML', async () => {
   const onChange = vi.fn<(next: TelegramContentValue) => void>()
   const screen = await renderEditor(<Harness initial={BASE} onChange={onChange} />)

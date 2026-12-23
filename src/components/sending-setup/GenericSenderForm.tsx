@@ -27,15 +27,13 @@ export function GenericSenderForm({
   connection,
   provider,
   channel,
-  onBack,
-  onDone,
+  onClose,
 }: {
   workspaceId: string
   connection: ConnectionResource
   provider: SiteProviderCatalogEntry
   channel: IntegrationChannel
-  onBack: () => void
-  onDone: () => void
+  onClose: () => void
 }) {
   const actionFeedback = useMutationFeedback()
 
@@ -76,7 +74,7 @@ export function GenericSenderForm({
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function save(body: SenderValues) {
     // A callback of the call: it does not run once the form is gone.
-    return await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: () => onDone() })
+    return await mutation.mutateAsync({ workspaceId, data: body }, { onSuccess: () => onClose() })
   }
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
 
@@ -94,7 +92,7 @@ export function GenericSenderForm({
             )}
           </form.AppField>
           <Group justify="space-between">
-            <Button variant="default" disabled={mutation.isPending} onClick={onBack}>
+            <Button variant="default" disabled={mutation.isPending} onClick={onClose}>
               {t(($) => $.actions.close)}
             </Button>
             <Button type="submit" loading={mutation.isPending}>

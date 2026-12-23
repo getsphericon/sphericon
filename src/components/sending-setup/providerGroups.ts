@@ -97,8 +97,3 @@ export function providerGroups(
   }
   return [...groups.values()].toSorted((a, b) => a.name.localeCompare(b.name))
 }
-
-// The Provider's accounts by its own word: a bot, an account (the manifest's noun).
-export function nounLabel(noun: string) {
-  return noun.charAt(0).toUpperCase() + noun.slice(1)
-}

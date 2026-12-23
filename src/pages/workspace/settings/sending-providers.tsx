@@ -15,6 +15,7 @@ import { RowLink } from '../../../components/RowLink.tsx'
 import { providerGroups } from '../../../components/sending-setup/providerGroups.ts'
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
+import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
@@ -30,7 +31,6 @@ import { Route as newAccountRoute } from '../../../routes/workspaces/$workspaceI
 import { formatList } from '../../../utils/list.ts'
 import { can } from '../../../utils/permissions.ts'
 import { SettingsFrame } from './SettingsFrame.tsx'
-import { useChannelLabels } from './useChannelLabels.ts'
 
 // Settings → Sending providers: one row per Provider the Workspace sends through (ADR 0319), and the
 // catalog Add provider opens.

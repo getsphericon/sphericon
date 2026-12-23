@@ -28,7 +28,7 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
     mutation: {
       meta: { invalidates: false },
       onError: (error) => {
-        if (!(getSiteFieldErrors(error) !== undefined)) {
+        if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(
             error,
             t(($) => $.smsEditor.previewFailedTitle),

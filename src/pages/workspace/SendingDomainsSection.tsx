@@ -10,13 +10,11 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
+import { ReadOnlyValue } from '../../components/ReadOnlyValue.tsx'
 import { RoutedDialog } from '../../components/RoutedDialog.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowButton } from '../../components/RowLink.tsx'
-import {
-  ReadOnlyValue,
-  SendingDomainRecordsModal,
-} from '../../components/sending-domains/SendingDomainRecordsModal.tsx'
+import { SendingDomainRecordsModal } from '../../components/sending-domains/SendingDomainRecordsModal.tsx'
 import { SendingDomainStatus } from '../../components/sending-domains/SendingDomainStatus.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'

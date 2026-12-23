@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { placeRefusals } from '../../forms/refusals.ts'
+import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
@@ -20,6 +20,7 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { AdvancedSettings } from './AdvancedSettings.tsx'
 import { accountFieldSections, genericSenderChannels, senderUseSchema } from './providerSetup.ts'
 import type { FirstSenderValues } from './senderValues.ts'
+import { useSenderChannelTitles } from './useChannelLabels.ts'
 
 // The name of the new account: the Provider's, or the first of "Name 2", "Name 3" that none of the
 // Workspace's accounts has.
@@ -53,13 +54,13 @@ function blankSenderOn(
   }
 }
 
+// The names of the first step's fields: the account's name and its access.
+const ofAccess = (name: string) => name === 'name' || name.startsWith('authorization')
+
 // Add account (ADR 0319): one form in two steps, the access from the Provider's account schema,
 // then the first sender from its use schema. Next checks the first step in the browser; the account
 // and its sender are saved together by one request, and a refusal of either comes back to the field
 // it names, in the first step when it is the access.
-// The names of the first step's fields: the account's name and its access.
-const ofAccess = (name: string) => name === 'name' || name.startsWith('authorization')
-
 export function NewAccountForm({
   workspaceId,
   provider,
@@ -119,7 +120,7 @@ export function NewAccountForm({
           if (Object.keys(refusal.fields).some((name) => ofAccess(name))) {
             setStep(0)
           }
-          return { form: refusal.form ?? 'refused', fields: refusal.fields }
+          return submitRefusal(refusal)
         }
       },
     },
@@ -169,13 +170,11 @@ export function NewAccountForm({
     }
   }
 
-  const lookup = useSelector(form.store, (state) => state.values.authorization)
-  const accessOf = { providerId: provider.providerId, authorization: lookup }
-  const channelLabels: Record<IntegrationChannel, string> = {
-    email: t(($) => $.settings.integrations.channels.email),
-    sms: t(($) => $.settings.integrations.channels.sms),
-    telegram: t(($) => $.settings.sendingProviders.messengers),
-  }
+  // The second step looks its choices up with the access typed in the first.
+  const lookup = useSelector(form.store, (state) =>
+    step === 1 ? state.values.authorization : undefined,
+  )
+  const channelLabels = useSenderChannelTitles()
 
   return (
     <>
@@ -250,7 +249,13 @@ export function NewAccountForm({
                       schema={senderUseSchema(provider, channel)}
                       parts={sender.parts}
                       connection={
-                        step === 1 ? { workspaceId, channel, access: accessOf } : undefined
+                        lookup === undefined
+                          ? undefined
+                          : {
+                              workspaceId,
+                              channel,
+                              access: { providerId: provider.providerId, authorization: lookup },
+                            }
                       }
                     />
                   )}

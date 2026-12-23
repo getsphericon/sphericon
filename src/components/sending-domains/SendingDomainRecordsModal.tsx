@@ -12,20 +12,12 @@ import type {
 import { getSiteSendingDomainsGetSuspenseQueryOptions } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { useVerifySendingDomain } from '../../hooks/useVerifySendingDomain.ts'
 import { docsLink } from '../../utils/docs.ts'
-import { HighlightedCode } from '../HighlightedCode.tsx'
 import { QueryBoundary } from '../QueryBoundary.tsx'
+import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
 import { BlockSkeleton } from '../Skeletons.tsx'
 import { StatusIndicator } from '../StatusIndicator.tsx'
 import type { StatusType } from '../StatusIndicator.tsx'
 import { SendingDomainStatus } from './SendingDomainStatus.tsx'
-
-// ReadOnlyValue is a value to copy, in HighlightedCode: selectable, with its copy button
-// inside the block, named apart from the buttons of the other blocks. CodeHighlight keeps each
-// line on one line and scrolls sideways, but a DKIM key has no spaces and the agent prompt is
-// prose, so its code wraps instead, by the theme's `wrap` variant.
-export function ReadOnlyValue({ value, copyLabel }: { value: string; copyLabel: string }) {
-  return <HighlightedCode code={value} copyLabel={copyLabel} variant="wrap" />
-}
 
 // DnsRecord shows one DNS record as a block, type and host above the value, so nothing scrolls
 // sideways; the value wraps and has a copy button, what the user pastes into their DNS provider.
