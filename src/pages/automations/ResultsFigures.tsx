@@ -274,12 +274,12 @@ export function ResultsTable(props: ResultsProps) {
           label: t(($) => $.automations.results.averageDuration),
           count:
             current.averageDurationSeconds === null
-              ? '–'
+              ? '-'
               : formatDuration(current.averageDurationSeconds),
           neutral: true,
           previous:
             previous.averageDurationSeconds === null
-              ? '–'
+              ? '-'
               : formatDuration(previous.averageDurationSeconds),
           change:
             current.averageDurationSeconds === null || previous.averageDurationSeconds === null

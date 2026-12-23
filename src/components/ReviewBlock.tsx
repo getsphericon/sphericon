@@ -68,7 +68,7 @@ function Section({ title, items }: { title: string; items: ReactNode[] }) {
         {title}
       </Text>
       {items.length === 0 ? (
-        <Text size="sm">{'—'}</Text>
+        <Text size="sm">{'-'}</Text>
       ) : (
         <List aria-labelledby={id} size="sm" spacing={4}>
           {items}

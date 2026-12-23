@@ -352,7 +352,7 @@ ends over a span: the confirmation shows both, in the User's zone, as the server
   records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
   for a row whose details open under it, by a click on the row or the grid's chevron. The click is
   the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`)
-  and shows the pointer, as Mantine's row-click demos set it (`styles={{ tbody: { cursor: 'pointer' } }}`). A click
+  and shows the pointer, as Mantine's row-click demos set it (the `DataGrid` of `src/theme.tsx`). A click
   on a control in a row (a link, a filter, a menu) does its own thing and never opens the row, nor
   does a click that ends a selection of the row's text; a click on a linked row with Ctrl, Cmd or
   Shift opens it in a new tab, as the same click on its `RowLink` does. The name reads as the
@@ -451,8 +451,9 @@ line, follows them.
   count under a figure) or an instruction.
 
 This is `StatusIndicator` (`src/components/StatusIndicator.tsx`), Cloudscape's own shape: an icon and
-the words in the color of their type, underlined with dashes when they open `details`, by click, tap
-or keyboard. Its type says what the state means, not how it should look:
+the words, underlined with dashes when they open `details`, by click, tap or keyboard. Only the icon
+takes the color of the type: Cloudscape colors the words too, but Mantine's colors are too light to
+read as text in the light scheme. Its type says what the state means, not how it should look:
 
 - `success`: it works or finished well (Active, Sent, Verified, Enabled).
 - `info`: it works, and there is something to know or do (Unpublished changes).
@@ -587,7 +588,7 @@ A Workspace's settings page shows its settings and edits them one at a time. No 
 several Save buttons, and nothing on it is a disabled field.
 
 - A section lists its settings in a Mantine `DataList` as it comes: the label as the term, the value
-  as the definition, a value not set a dash. A value that is a list (Sending rules' caps and windows)
+  as the definition, a value not set a hyphen. A value that is a list (Sending rules' caps and windows)
   is lines of text.
 - Beside the value, a pencil (a `subtle` gray `ActionIcon` as high as the value's first line, 20px,
   so it is centered on it) opens the setting's form in a modal, whatever the setting: a line of text

@@ -25,7 +25,7 @@ export function LintWarnings({
   }
   const label = title ?? t(($) => $.lintWarnings.title, { count: warnings.length })
   const findings = (
-    <List size="sm" spacing="xs" styles={{ itemLabel: { overflowWrap: 'anywhere' } }}>
+    <List size="sm" spacing="xs">
       {warnings.map((warning, index) => (
         // oxlint-disable-next-line react/no-array-index-key -- a message may hold two findings alike; the list is the server's, in its order
         <List.Item key={`${warning.code}-${index}`}>

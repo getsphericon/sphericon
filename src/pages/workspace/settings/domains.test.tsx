@@ -117,7 +117,7 @@ test('sets the first Tracking domain in its modal', async () => {
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
-  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Host').getByText('-')).toBeInTheDocument()
   await expect.element(screen.getByRole('textbox', { name: /^Host/ })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Edit host' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Host' })
@@ -188,7 +188,7 @@ test('a member without tracking_domains:manage reads that no host is set', async
 
   const { screen } = await renderWithRouter(<DomainsPage />, DOMAINS_ROUTE)
 
-  await expect.element(settingOf(screen, 'Host').getByText('—')).toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Host').getByText('-')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Edit host' })).not.toBeInTheDocument()
 })
 

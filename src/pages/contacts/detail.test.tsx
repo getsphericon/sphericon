@@ -60,6 +60,7 @@ import { recording } from '../../test/recording.ts'
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { settingOf } from '../../test/settings.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage, ContactEventsPage, ContactChannelsPage } from './detail.tsx'
@@ -420,7 +421,7 @@ test('falls back from the email to the subject id, the phone and a dash in the h
     .toBeInTheDocument()
 
   const bare = await heading(base)
-  await expect.element(bare.getByRole('heading', { name: '—' })).toBeInTheDocument()
+  await expect.element(bare.getByRole('heading', { name: '-' })).toBeInTheDocument()
 })
 
 const BOT: SiteIntegrationResource = {
@@ -628,10 +629,10 @@ test('a consent texted with START carries no evidence, so it shows no evidence r
   const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
   await screen.getByRole('tab', { name: 'Channels' }).click()
 
-  await expect.element(screen.getByRole('row', { name: 'How Texted START' })).toBeInTheDocument()
-  expect(screen.getByRole('row', { name: /^Consent wording/ }).query()).toBeNull()
-  expect(screen.getByRole('row', { name: /^Source/ }).query()).toBeNull()
-  expect(screen.getByRole('row', { name: /^Brand/ }).query()).toBeNull()
+  await expect.element(settingOf(screen, 'How')).toHaveTextContent('Texted START')
+  expect(settingOf(screen, 'Consent wording').query()).toBeNull()
+  expect(settingOf(screen, 'Source').query()).toBeNull()
+  expect(settingOf(screen, 'Brand').query()).toBeNull()
   await expect.element(screen.getByRole('button', { name: 'Record opt-out' })).toBeInTheDocument()
 })
 

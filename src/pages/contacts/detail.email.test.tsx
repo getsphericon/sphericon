@@ -29,6 +29,7 @@ import {
   TIMESTAMPS,
 } from '../../test/payloads.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
+import { settingOf } from '../../test/settings.ts'
 import { worker } from '../../test/worker.ts'
 import type { ConsentNames } from './consentNames.tsx'
 
@@ -122,15 +123,13 @@ test('the Confirmation shows how and when, and its evidence when it carries some
 
   const { screen } = await renderChannels()
 
-  await expect.element(screen.getByRole('row', { name: /^Confirmed \S/ })).toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Confirmed')).toHaveTextContent('12/31/2025 7:00:00 PM')
+  await expect.element(settingOf(screen, 'How')).toHaveTextContent('Recorded with evidence')
   await expect
-    .element(screen.getByRole('row', { name: 'How Recorded with evidence' }))
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('row', { name: 'Consent wording Send me the Acme newsletter' }))
-    .toBeVisible()
-  await expect.element(screen.getByRole('row', { name: 'Source checkout form' })).toBeVisible()
-  await expect.element(screen.getByRole('row', { name: 'Brand Acme' })).toBeVisible()
+    .element(settingOf(screen, 'Consent wording'))
+    .toHaveTextContent('Send me the Acme newsletter')
+  await expect.element(settingOf(screen, 'Source')).toHaveTextContent('checkout form')
+  await expect.element(settingOf(screen, 'Brand')).toHaveTextContent('Acme')
 })
 
 test('a Confirmation without evidence shows no evidence rows', async () => {
@@ -148,9 +147,9 @@ test('a Confirmation without evidence shows no evidence rows', async () => {
 
   const { screen } = await renderChannels()
 
-  await expect.element(screen.getByRole('row', { name: 'How Double opt-in' })).toBeVisible()
-  expect(screen.getByRole('row', { name: /^Consent wording/ }).query()).toBeNull()
-  expect(screen.getByRole('row', { name: /^Source/ }).query()).toBeNull()
+  await expect.element(settingOf(screen, 'How')).toHaveTextContent('Double opt-in')
+  expect(settingOf(screen, 'Consent wording').query()).toBeNull()
+  expect(settingOf(screen, 'Source').query()).toBeNull()
 })
 
 // The Workspace's Automation that sends email, which Record opt-out offers.

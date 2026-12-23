@@ -99,8 +99,8 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
     name: t(($) => $.settings.dataSources.mobileApp),
     logo: <OwnSourceLogo source="mobile" size={ROW_LOGO} />,
     link: linkOptions({ to: mobileRoute.to, params: path }),
-    status: '–',
-    lastActivity: '–',
+    status: '-',
+    lastActivity: '-',
   }
   const services = summaries.map((summary): DataSource => {
     const entry = providers.get(summary.providerId)
@@ -143,7 +143,7 @@ function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
         {
           accessorKey: 'connectionCount',
           header: t(($) => $.settings.eventSources.connections),
-          cell: ({ row }) => row.original.connectionCount ?? '–',
+          cell: ({ row }) => row.original.connectionCount ?? '-',
         },
         {
           id: 'lastActivity',
@@ -233,5 +233,5 @@ function WebsiteStatus({ workspaceId }: { workspaceId: string }) {
 function WebsiteLastActivity({ workspaceId }: { workspaceId: string }) {
   const activity = useWebsiteActivity(workspaceId)
   const [latest] = activity.data?.items ?? []
-  return latest ? <RelativeTime value={latest.receivedAt} /> : '–'
+  return latest ? <RelativeTime value={latest.receivedAt} /> : '-'
 }

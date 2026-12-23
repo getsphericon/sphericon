@@ -251,7 +251,7 @@ function ComparisonCells({
   const { t } = useTranslation()
   const interval =
     value.lower === null || value.upper === null
-      ? '–'
+      ? '-'
       : t(($) => $.settings.controlGroup.interval, {
           lower: format(value.lower),
           upper: format(value.upper),
@@ -275,7 +275,7 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
   const { t } = useTranslation()
   const f = useFormat()
   const money = (n: number) =>
-    period.reportingCurrency === null ? '–' : f.formatMoney(n, period.reportingCurrency)
+    period.reportingCurrency === null ? '-' : f.formatMoney(n, period.reportingCurrency)
   const number = (n: number) => f.formatNumber(Math.round(n * 1000) / 1000)
   const title =
     period.endedAt === null
@@ -308,7 +308,7 @@ function PeriodReport({ period }: { period: ControlGroupPeriodReport }) {
               <Table.Td>{t(($) => $.settings.controlGroup.contacts)}</Table.Td>
               <Table.Td>{f.formatNumber(period.controlGroupContacts)}</Table.Td>
               <Table.Td>{f.formatNumber(period.restContacts)}</Table.Td>
-              <Table.Td>{'–'}</Table.Td>
+              <Table.Td>{'-'}</Table.Td>
             </Table.Tr>
             <Table.Tr>
               <Table.Td>{t(($) => $.settings.controlGroup.revenuePerContact)}</Table.Td>

@@ -141,7 +141,7 @@ function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
           header: t(($) => $.settings.sendingProviders.accounts),
           cell: ({ row: { original: group } }) =>
             group.builtIn ? (
-              '–'
+              '-'
             ) : (
               <>
                 <Text size="sm">{group.accounts.length}</Text>

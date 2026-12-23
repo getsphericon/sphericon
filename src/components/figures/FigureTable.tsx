@@ -41,7 +41,7 @@ export interface FigureGroup {
 function CountCell({ count }: { count: FigureRow['count'] }) {
   const { formatNumber } = useFormat()
   if (count === undefined) {
-    return '–'
+    return '-'
   }
   if (isValidElement(count)) {
     return count

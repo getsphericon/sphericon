@@ -156,7 +156,7 @@ test('a new Workspace can find Website and Mobile app setup before its first eve
   await expect
     .element(mobile.getByRole('link', { name: 'Mobile app' }))
     .toHaveAttribute('href', '/workspaces/101/settings/data-sources/mobile')
-  await expect.element(mobile.getByText('–').first()).toBeVisible()
+  await expect.element(mobile.getByText('-').first()).toBeVisible()
   await expect.element(mobile.getByText('No recent events')).not.toBeInTheDocument()
   await expect.element(mobile.getByText('Receiving events')).not.toBeInTheDocument()
 

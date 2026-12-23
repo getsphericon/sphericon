@@ -24,7 +24,7 @@ import { useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { channelConsent } from './channelConsent.ts'
-import { ConfirmationTable } from './ConfirmationTable.tsx'
+import { ConfirmationList } from './ConfirmationList.tsx'
 import { ConsentHistory, PastConsent } from './ConsentHistory.tsx'
 import type { ConsentNames } from './consentNames.tsx'
 import { OptOutMessageLink, SendingSourceName } from './consentNames.tsx'
@@ -79,7 +79,7 @@ function EmailConsent({ workspaceId, contactId }: Props) {
       </PageHeader>
       <EmailState email={email} />
       {email.confirmation ? (
-        <ConfirmationTable
+        <ConfirmationList
           confirmation={email.confirmation}
           confirmedAtLabel={t(($) => $.contacts.emailConfirmedAt)}
         />
