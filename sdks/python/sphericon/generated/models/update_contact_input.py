@@ -7,6 +7,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .contact_city import ContactCity
+    from .contact_name import ContactName
     from .country_code import CountryCode
     from .email_address import EmailAddress
     from .image_url import ImageUrl
@@ -14,8 +15,6 @@ if TYPE_CHECKING:
     from .locale_tag import LocaleTag
     from .time_zone_name import TimeZoneName
     from .update_contact_input_birthday import UpdateContactInput_birthday
-    from .update_contact_input_first_name import UpdateContactInput_firstName
-    from .update_contact_input_last_name import UpdateContactInput_lastName
     from .update_contact_input_phone import UpdateContactInput_phone
     from .update_contact_input_subject_id import UpdateContactInput_subjectId
 
@@ -40,9 +39,9 @@ class UpdateContactInput(BackedModel, Parsable):
     # Email address — an alias key
     email: Optional[EmailAddress] = None
     # First name
-    first_name: Optional[UpdateContactInput_firstName] = None
+    first_name: Optional[ContactName] = None
     # Last name
-    last_name: Optional[UpdateContactInput_lastName] = None
+    last_name: Optional[ContactName] = None
     # BCP 47 language tag of the language the contact reads in
     locale: Optional[LocaleTag] = None
     # Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
@@ -69,6 +68,7 @@ class UpdateContactInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .country_code import CountryCode
         from .email_address import EmailAddress
         from .image_url import ImageUrl
@@ -76,12 +76,11 @@ class UpdateContactInput(BackedModel, Parsable):
         from .locale_tag import LocaleTag
         from .time_zone_name import TimeZoneName
         from .update_contact_input_birthday import UpdateContactInput_birthday
-        from .update_contact_input_first_name import UpdateContactInput_firstName
-        from .update_contact_input_last_name import UpdateContactInput_lastName
         from .update_contact_input_phone import UpdateContactInput_phone
         from .update_contact_input_subject_id import UpdateContactInput_subjectId
 
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .country_code import CountryCode
         from .email_address import EmailAddress
         from .image_url import ImageUrl
@@ -89,8 +88,6 @@ class UpdateContactInput(BackedModel, Parsable):
         from .locale_tag import LocaleTag
         from .time_zone_name import TimeZoneName
         from .update_contact_input_birthday import UpdateContactInput_birthday
-        from .update_contact_input_first_name import UpdateContactInput_firstName
-        from .update_contact_input_last_name import UpdateContactInput_lastName
         from .update_contact_input_phone import UpdateContactInput_phone
         from .update_contact_input_subject_id import UpdateContactInput_subjectId
 
@@ -101,8 +98,8 @@ class UpdateContactInput(BackedModel, Parsable):
             "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
-            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(UpdateContactInput_firstName)),
-            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(UpdateContactInput_lastName)),
+            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
+            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(UpdateContactInput_phone)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(UpdateContactInput_subjectId)),

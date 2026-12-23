@@ -70,7 +70,7 @@ func TestContactWritesOfTheExternalAPIAreCountedByOperation(t *testing.T) {
 
 	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress("new-person@example.com")}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
-	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+	_, err = c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactBobID))))})
 	require.NoError(t, err)
 	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: created.Response.ID})

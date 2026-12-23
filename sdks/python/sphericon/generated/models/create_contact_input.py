@@ -7,10 +7,9 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .contact_city import ContactCity
+    from .contact_name import ContactName
     from .country_code import CountryCode
     from .create_contact_input_birthday import CreateContactInput_birthday
-    from .create_contact_input_first_name import CreateContactInput_firstName
-    from .create_contact_input_last_name import CreateContactInput_lastName
     from .create_contact_input_phone import CreateContactInput_phone
     from .create_contact_input_subject_id import CreateContactInput_subjectId
     from .email_address import EmailAddress
@@ -40,9 +39,9 @@ class CreateContactInput(BackedModel, Parsable):
     # Email address — optional; any alias key may be absent
     email: Optional[EmailAddress] = None
     # First name
-    first_name: Optional[CreateContactInput_firstName] = None
+    first_name: Optional[ContactName] = None
     # Last name
-    last_name: Optional[CreateContactInput_lastName] = None
+    last_name: Optional[ContactName] = None
     # BCP 47 language tag of the language the contact reads in
     locale: Optional[LocaleTag] = None
     # Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country codeis read with the contact's `country`; one that does not parse is refused on `phone`
@@ -69,10 +68,9 @@ class CreateContactInput(BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .country_code import CountryCode
         from .create_contact_input_birthday import CreateContactInput_birthday
-        from .create_contact_input_first_name import CreateContactInput_firstName
-        from .create_contact_input_last_name import CreateContactInput_lastName
         from .create_contact_input_phone import CreateContactInput_phone
         from .create_contact_input_subject_id import CreateContactInput_subjectId
         from .email_address import EmailAddress
@@ -82,10 +80,9 @@ class CreateContactInput(BackedModel, Parsable):
         from .time_zone_name import TimeZoneName
 
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .country_code import CountryCode
         from .create_contact_input_birthday import CreateContactInput_birthday
-        from .create_contact_input_first_name import CreateContactInput_firstName
-        from .create_contact_input_last_name import CreateContactInput_lastName
         from .create_contact_input_phone import CreateContactInput_phone
         from .create_contact_input_subject_id import CreateContactInput_subjectId
         from .email_address import EmailAddress
@@ -101,8 +98,8 @@ class CreateContactInput(BackedModel, Parsable):
             "country": lambda n : setattr(self, 'country', n.get_object_value(CountryCode)),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
-            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(CreateContactInput_firstName)),
-            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(CreateContactInput_lastName)),
+            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
+            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(CreateContactInput_phone)),
             "subjectId": lambda n : setattr(self, 'subject_id', n.get_object_value(CreateContactInput_subjectId)),

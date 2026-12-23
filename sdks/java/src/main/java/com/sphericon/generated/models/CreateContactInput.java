@@ -107,8 +107,8 @@ public class CreateContactInput implements BackedModel, Parsable {
         deserializerMap.put("country", (n) -> { this.setCountry(n.getObjectValue(CountryCode::createFromDiscriminatorValue)); });
         deserializerMap.put("customFields", (n) -> { this.setCustomFields(n.getObjectValue(JsonObject::createFromDiscriminatorValue)); });
         deserializerMap.put("email", (n) -> { this.setEmail(n.getObjectValue(EmailAddress::createFromDiscriminatorValue)); });
-        deserializerMap.put("firstName", (n) -> { this.setFirstName(n.getObjectValue(CreateContactInputFirstName::createFromDiscriminatorValue)); });
-        deserializerMap.put("lastName", (n) -> { this.setLastName(n.getObjectValue(CreateContactInputLastName::createFromDiscriminatorValue)); });
+        deserializerMap.put("firstName", (n) -> { this.setFirstName(n.getObjectValue(ContactName::createFromDiscriminatorValue)); });
+        deserializerMap.put("lastName", (n) -> { this.setLastName(n.getObjectValue(ContactName::createFromDiscriminatorValue)); });
         deserializerMap.put("locale", (n) -> { this.setLocale(n.getObjectValue(LocaleTag::createFromDiscriminatorValue)); });
         deserializerMap.put("phone", (n) -> { this.setPhone(n.getObjectValue(CreateContactInputPhone::createFromDiscriminatorValue)); });
         deserializerMap.put("subjectId", (n) -> { this.setSubjectId(n.getObjectValue(CreateContactInputSubjectId::createFromDiscriminatorValue)); });
@@ -117,18 +117,18 @@ public class CreateContactInput implements BackedModel, Parsable {
     }
     /**
      * Gets the firstName property value. First name
-     * @return a {@link CreateContactInputFirstName}
+     * @return a {@link ContactName}
      */
     @jakarta.annotation.Nullable
-    public CreateContactInputFirstName getFirstName() {
+    public ContactName getFirstName() {
         return this.backingStore.get("firstName");
     }
     /**
      * Gets the lastName property value. Last name
-     * @return a {@link CreateContactInputLastName}
+     * @return a {@link ContactName}
      */
     @jakarta.annotation.Nullable
-    public CreateContactInputLastName getLastName() {
+    public ContactName getLastName() {
         return this.backingStore.get("lastName");
     }
     /**
@@ -236,14 +236,14 @@ public class CreateContactInput implements BackedModel, Parsable {
      * Sets the firstName property value. First name
      * @param value Value to set for the firstName property.
      */
-    public void setFirstName(@jakarta.annotation.Nullable final CreateContactInputFirstName value) {
+    public void setFirstName(@jakarta.annotation.Nullable final ContactName value) {
         this.backingStore.set("firstName", value);
     }
     /**
      * Sets the lastName property value. Last name
      * @param value Value to set for the lastName property.
      */
-    public void setLastName(@jakarta.annotation.Nullable final CreateContactInputLastName value) {
+    public void setLastName(@jakarta.annotation.Nullable final ContactName value) {
         this.backingStore.set("lastName", value);
     }
     /**
@@ -374,210 +374,6 @@ public class CreateContactInput implements BackedModel, Parsable {
          */
         public void setDateOnly(@jakarta.annotation.Nullable final LocalDate value) {
             this.backingStore.set("dateOnly", value);
-        }
-    }
-    /**
-     * Composed type wrapper for classes {@link CreateContactInputFirstNameMember1}, {@link String}
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public static class CreateContactInputFirstName implements BackedModel, ComposedTypeWrapper, Parsable {
-        /**
-         * Stores model information.
-         */
-        @jakarta.annotation.Nonnull
-        protected BackingStore backingStore;
-        /**
-         * Instantiates a new {@link CreateContactInputFirstName} and sets the default values.
-         */
-        public CreateContactInputFirstName() {
-            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        }
-        /**
-         * Creates a new instance of the appropriate class based on discriminator value
-         * @param parseNode The parse node to use to read the discriminator value and create the object
-         * @return a {@link CreateContactInputFirstName}
-         */
-        @jakarta.annotation.Nonnull
-        public static CreateContactInputFirstName createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
-            Objects.requireNonNull(parseNode);
-            final CreateContactInputFirstName result = new CreateContactInputFirstName();
-            if (parseNode.getStringValue() != null) {
-                result.setString(parseNode.getStringValue());
-            } else {
-                result.setCreateContactInputFirstNameMember1(new CreateContactInputFirstNameMember1());
-            }
-            return result;
-        }
-        /**
-         * Gets the backingStore property value. Stores model information.
-         * @return a {@link BackingStore}
-         */
-        @jakarta.annotation.Nonnull
-        public BackingStore getBackingStore() {
-            return this.backingStore;
-        }
-        /**
-         * Gets the CreateContactInput_firstNameMember1 property value. Composed type representation for type {@link CreateContactInputFirstNameMember1}
-         * @return a {@link CreateContactInputFirstNameMember1}
-         */
-        @jakarta.annotation.Nullable
-        public CreateContactInputFirstNameMember1 getCreateContactInputFirstNameMember1() {
-            return this.backingStore.get("createContactInputFirstNameMember1");
-        }
-        /**
-         * The deserialization information for the current model
-         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
-         */
-        @jakarta.annotation.Nonnull
-        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-            if (this.getCreateContactInputFirstNameMember1() != null) {
-                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getCreateContactInputFirstNameMember1());
-            }
-            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-        }
-        /**
-         * Gets the string property value. Composed type representation for type {@link String}
-         * @return a {@link String}
-         */
-        @jakarta.annotation.Nullable
-        public String getString() {
-            return this.backingStore.get("string");
-        }
-        /**
-         * Serializes information the current object
-         * @param writer Serialization writer to use to serialize this model
-         */
-        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
-            Objects.requireNonNull(writer);
-            if (this.getString() != null) {
-                writer.writeStringValue(null, this.getString());
-            } else {
-                writer.writeObjectValue(null, this.getCreateContactInputFirstNameMember1());
-            }
-        }
-        /**
-         * Sets the backingStore property value. Stores model information.
-         * @param value Value to set for the backingStore property.
-         */
-        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
-            Objects.requireNonNull(value);
-            this.backingStore = value;
-        }
-        /**
-         * Sets the CreateContactInput_firstNameMember1 property value. Composed type representation for type {@link CreateContactInputFirstNameMember1}
-         * @param value Value to set for the CreateContactInput_firstNameMember1 property.
-         */
-        public void setCreateContactInputFirstNameMember1(@jakarta.annotation.Nullable final CreateContactInputFirstNameMember1 value) {
-            this.backingStore.set("createContactInputFirstNameMember1", value);
-        }
-        /**
-         * Sets the string property value. Composed type representation for type {@link String}
-         * @param value Value to set for the string property.
-         */
-        public void setString(@jakarta.annotation.Nullable final String value) {
-            this.backingStore.set("string", value);
-        }
-    }
-    /**
-     * Composed type wrapper for classes {@link CreateContactInputLastNameMember1}, {@link String}
-     */
-    @jakarta.annotation.Generated("com.microsoft.kiota")
-    public static class CreateContactInputLastName implements BackedModel, ComposedTypeWrapper, Parsable {
-        /**
-         * Stores model information.
-         */
-        @jakarta.annotation.Nonnull
-        protected BackingStore backingStore;
-        /**
-         * Instantiates a new {@link CreateContactInputLastName} and sets the default values.
-         */
-        public CreateContactInputLastName() {
-            this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
-        }
-        /**
-         * Creates a new instance of the appropriate class based on discriminator value
-         * @param parseNode The parse node to use to read the discriminator value and create the object
-         * @return a {@link CreateContactInputLastName}
-         */
-        @jakarta.annotation.Nonnull
-        public static CreateContactInputLastName createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
-            Objects.requireNonNull(parseNode);
-            final CreateContactInputLastName result = new CreateContactInputLastName();
-            if (parseNode.getStringValue() != null) {
-                result.setString(parseNode.getStringValue());
-            } else {
-                result.setCreateContactInputLastNameMember1(new CreateContactInputLastNameMember1());
-            }
-            return result;
-        }
-        /**
-         * Gets the backingStore property value. Stores model information.
-         * @return a {@link BackingStore}
-         */
-        @jakarta.annotation.Nonnull
-        public BackingStore getBackingStore() {
-            return this.backingStore;
-        }
-        /**
-         * Gets the CreateContactInput_lastNameMember1 property value. Composed type representation for type {@link CreateContactInputLastNameMember1}
-         * @return a {@link CreateContactInputLastNameMember1}
-         */
-        @jakarta.annotation.Nullable
-        public CreateContactInputLastNameMember1 getCreateContactInputLastNameMember1() {
-            return this.backingStore.get("createContactInputLastNameMember1");
-        }
-        /**
-         * The deserialization information for the current model
-         * @return a {@link Map<String, java.util.function.Consumer<ParseNode>>}
-         */
-        @jakarta.annotation.Nonnull
-        public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-            if (this.getCreateContactInputLastNameMember1() != null) {
-                return ParseNodeHelper.mergeDeserializersForIntersectionWrapper(this.getCreateContactInputLastNameMember1());
-            }
-            return new HashMap<String, java.util.function.Consumer<ParseNode>>();
-        }
-        /**
-         * Gets the string property value. Composed type representation for type {@link String}
-         * @return a {@link String}
-         */
-        @jakarta.annotation.Nullable
-        public String getString() {
-            return this.backingStore.get("string");
-        }
-        /**
-         * Serializes information the current object
-         * @param writer Serialization writer to use to serialize this model
-         */
-        public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
-            Objects.requireNonNull(writer);
-            if (this.getString() != null) {
-                writer.writeStringValue(null, this.getString());
-            } else {
-                writer.writeObjectValue(null, this.getCreateContactInputLastNameMember1());
-            }
-        }
-        /**
-         * Sets the backingStore property value. Stores model information.
-         * @param value Value to set for the backingStore property.
-         */
-        public void setBackingStore(@jakarta.annotation.Nonnull final BackingStore value) {
-            Objects.requireNonNull(value);
-            this.backingStore = value;
-        }
-        /**
-         * Sets the CreateContactInput_lastNameMember1 property value. Composed type representation for type {@link CreateContactInputLastNameMember1}
-         * @param value Value to set for the CreateContactInput_lastNameMember1 property.
-         */
-        public void setCreateContactInputLastNameMember1(@jakarta.annotation.Nullable final CreateContactInputLastNameMember1 value) {
-            this.backingStore.set("createContactInputLastNameMember1", value);
-        }
-        /**
-         * Sets the string property value. Composed type representation for type {@link String}
-         * @param value Value to set for the string property.
-         */
-        public void setString(@jakarta.annotation.Nullable final String value) {
-            this.backingStore.set("string", value);
         }
     }
     /**

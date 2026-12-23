@@ -269,6 +269,19 @@ func TestACustomerTheAppRefusesIsSkippedAndNamed(t *testing.T) {
 	})
 }
 
+func TestAStoresNamePastTheLimitIsLeftOutAndTheCustomerKept(t *testing.T) {
+	inBothFeedModes(t, func(t *testing.T, mode string) {
+		t.Helper()
+		f := setupFeed(t, mode, time.Hour)
+		f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer, FirstName: strings.Repeat("n", 256), LastName: "Kept"}, 24*time.Hour)
+		f.importAll(t, integrationstest.ChangingFeedPeople)
+
+		read := f.contact(t, feedCustomer)
+		assert.Empty(t, read.FirstName)
+		assert.Equal(t, "Kept", read.LastName)
+	})
+}
+
 func TestNoChangeFallsBetweenAnImportAndItsFirstReconciliation(t *testing.T) {
 	inBothFeedModes(t, func(t *testing.T, mode string) {
 		t.Helper()

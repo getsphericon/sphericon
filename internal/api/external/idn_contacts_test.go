@@ -28,7 +28,7 @@ func TestExternalAContactOnAnInternationalizedDomainIsOneContactWhicheverFormIsT
 	require.NoError(t, err)
 	_, err = c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
 		Email:     externalapi.NewOptNilEmailAddress("anna@xn--bcher-kva.de"),
-		FirstName: externalapi.NewOptNilString("Anna"),
+		FirstName: externalapi.NewOptNilContactName("Anna"),
 	}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 

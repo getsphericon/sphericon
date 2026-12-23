@@ -5,6 +5,10 @@ namespace Sphericon;
 // A bound of a value that may be null sits on a scalar of its own: OpenAPI 3.2 writes a bound on the
 // property beside its anyOf with null, where the server's decoder does not apply it (ADR 0222).
 
+/** A Contact's first or last name */
+@maxLength(255)
+scalar ContactName extends string;
+
 /** A Contact's city */
 @maxLength(255)
 scalar ContactCity extends string;
@@ -28,10 +32,10 @@ model CreateContactInput {
   phone?: string | null;
 
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
 
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
 
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
@@ -74,10 +78,10 @@ model UpdateContactInput {
   phone?: string | null;
 
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
 
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
 
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;

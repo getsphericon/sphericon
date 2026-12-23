@@ -155,8 +155,8 @@ class UpsertContactInput implements BackedModel, Parsable
             'email' => fn(ParseNode $n) => $o->setEmail($n->getObjectValue([EmailAddress::class, 'createFromDiscriminatorValue'])),
             'emailConsent' => fn(ParseNode $n) => $o->setEmailConsent($n->getObjectValue([ImportedConsentEvidence::class, 'createFromDiscriminatorValue'])),
             'engagementTracking' => fn(ParseNode $n) => $o->setEngagementTracking($n->getObjectValue([ContactEngagementTrackingInput::class, 'createFromDiscriminatorValue'])),
-            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([UpsertContactInput_firstName::class, 'createFromDiscriminatorValue'])),
-            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([UpsertContactInput_lastName::class, 'createFromDiscriminatorValue'])),
+            'firstName' => fn(ParseNode $n) => $o->setFirstName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
+            'lastName' => fn(ParseNode $n) => $o->setLastName($n->getObjectValue([ContactName::class, 'createFromDiscriminatorValue'])),
             'locale' => fn(ParseNode $n) => $o->setLocale($n->getObjectValue([LocaleTag::class, 'createFromDiscriminatorValue'])),
             'phone' => fn(ParseNode $n) => $o->setPhone($n->getObjectValue([UpsertContactInput_phone::class, 'createFromDiscriminatorValue'])),
             'smsConsent' => fn(ParseNode $n) => $o->setSmsConsent($n->getObjectValue([ImportedConsentEvidence::class, 'createFromDiscriminatorValue'])),
@@ -175,11 +175,11 @@ class UpsertContactInput implements BackedModel, Parsable
 
     /**
      * Gets the firstName property value. First name
-     * @return UpsertContactInput_firstName|null
+     * @return ContactName|null
     */
-    public function getFirstName(): ?UpsertContactInput_firstName {
+    public function getFirstName(): ?ContactName {
         $val = $this->getBackingStore()->get('firstName');
-        if (is_null($val) || $val instanceof UpsertContactInput_firstName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'firstName'");
@@ -187,11 +187,11 @@ class UpsertContactInput implements BackedModel, Parsable
 
     /**
      * Gets the lastName property value. Last name
-     * @return UpsertContactInput_lastName|null
+     * @return ContactName|null
     */
-    public function getLastName(): ?UpsertContactInput_lastName {
+    public function getLastName(): ?ContactName {
         $val = $this->getBackingStore()->get('lastName');
-        if (is_null($val) || $val instanceof UpsertContactInput_lastName) {
+        if (is_null($val) || $val instanceof ContactName) {
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'lastName'");
@@ -368,17 +368,17 @@ class UpsertContactInput implements BackedModel, Parsable
 
     /**
      * Sets the firstName property value. First name
-     * @param UpsertContactInput_firstName|null $value Value to set for the firstName property.
+     * @param ContactName|null $value Value to set for the firstName property.
     */
-    public function setFirstName(?UpsertContactInput_firstName $value): void {
+    public function setFirstName(?ContactName $value): void {
         $this->getBackingStore()->set('firstName', $value);
     }
 
     /**
      * Sets the lastName property value. Last name
-     * @param UpsertContactInput_lastName|null $value Value to set for the lastName property.
+     * @param ContactName|null $value Value to set for the lastName property.
     */
-    public function setLastName(?UpsertContactInput_lastName $value): void {
+    public function setLastName(?ContactName $value): void {
         $this->getBackingStore()->set('lastName', $value);
     }
 

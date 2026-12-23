@@ -88,7 +88,7 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 	ctx := t.Context()
 	created, err := c.ContactsCreate(ctx, &externalapi.CreateContactInput{
 		Email:        externalapi.NewOptNilEmailAddress("profile-events@example.com"),
-		FirstName:    externalapi.NewOptNilString("Taylor"),
+		FirstName:    externalapi.NewOptNilContactName("Taylor"),
 		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"pro"`)}),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
@@ -102,13 +102,13 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 		require.NoError(t, err)
 	}
 	change := &externalapi.UpdateContactInput{
-		FirstName:    externalapi.NewOptNilString("Jordan"),
+		FirstName:    externalapi.NewOptNilContactName("Jordan"),
 		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"team"`)}),
 	}
 	update(change)
 	update(change)
 	update(&externalapi.UpdateContactInput{Email: externalapi.NewOptNilEmailAddress("profile-new-address@example.com")})
-	update(&externalapi.UpdateContactInput{FirstName: externalapi.OptNilString{Set: true, Null: true}})
+	update(&externalapi.UpdateContactInput{FirstName: externalapi.OptNilContactName{Set: true, Null: true}})
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	page, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{

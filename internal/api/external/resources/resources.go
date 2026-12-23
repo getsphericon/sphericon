@@ -396,6 +396,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend nilTimeZone
 // goverter:extend nilCountry
 // goverter:extend nilLocale
+// goverter:extend nilContactName
 // goverter:extend nilContactCity
 // goverter:extend nilImageURL
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilDateFromPtr
@@ -1918,6 +1919,10 @@ func nilCountry(v *string) externalapi.NilCountryCode {
 
 func nilLocale(v *string) externalapi.NilLocaleTag {
 	return externalapi.NewNilLocaleTagFromPtr((*externalapi.LocaleTag)(v))
+}
+
+func nilContactName(v *string) externalapi.NilContactName {
+	return externalapi.NewNilContactNameFromPtr((*externalapi.ContactName)(v))
 }
 
 func nilContactCity(v *string) externalapi.NilContactCity {

@@ -8,9 +8,8 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
     from .contact_city import ContactCity
+    from .contact_name import ContactName
     from .contact_resource_birthday import ContactResource_birthday
-    from .contact_resource_first_name import ContactResource_firstName
-    from .contact_resource_last_name import ContactResource_lastName
     from .contact_resource_phone import ContactResource_phone
     from .contact_resource_subject_id import ContactResource_subjectId
     from .country_code import CountryCode
@@ -45,11 +44,11 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
     # Email address — an alias key. May be null for anonymous contacts.
     email: Optional[EmailAddress] = None
     # First name
-    first_name: Optional[ContactResource_firstName] = None
+    first_name: Optional[ContactName] = None
     # Unique identifier
     id: Optional[str] = None
     # Last name
-    last_name: Optional[ContactResource_lastName] = None
+    last_name: Optional[ContactName] = None
     # BCP 47 language tag of the language the contact reads in
     locale: Optional[LocaleTag] = None
     # Phone number in E.164 (`+14155550100`) — an alias key. May be null.
@@ -80,9 +79,8 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         Returns: dict[str, Callable[[ParseNode], None]]
         """
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .contact_resource_birthday import ContactResource_birthday
-        from .contact_resource_first_name import ContactResource_firstName
-        from .contact_resource_last_name import ContactResource_lastName
         from .contact_resource_phone import ContactResource_phone
         from .contact_resource_subject_id import ContactResource_subjectId
         from .country_code import CountryCode
@@ -93,9 +91,8 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
         from .time_zone_name import TimeZoneName
 
         from .contact_city import ContactCity
+        from .contact_name import ContactName
         from .contact_resource_birthday import ContactResource_birthday
-        from .contact_resource_first_name import ContactResource_firstName
-        from .contact_resource_last_name import ContactResource_lastName
         from .contact_resource_phone import ContactResource_phone
         from .contact_resource_subject_id import ContactResource_subjectId
         from .country_code import CountryCode
@@ -113,9 +110,9 @@ class ContactResource(AdditionalDataHolder, BackedModel, Parsable):
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "customFields": lambda n : setattr(self, 'custom_fields', n.get_object_value(JsonObject)),
             "email": lambda n : setattr(self, 'email', n.get_object_value(EmailAddress)),
-            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactResource_firstName)),
+            "firstName": lambda n : setattr(self, 'first_name', n.get_object_value(ContactName)),
             "id": lambda n : setattr(self, 'id', n.get_str_value()),
-            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactResource_lastName)),
+            "lastName": lambda n : setattr(self, 'last_name', n.get_object_value(ContactName)),
             "locale": lambda n : setattr(self, 'locale', n.get_object_value(LocaleTag)),
             "phone": lambda n : setattr(self, 'phone', n.get_object_value(ContactResource_phone)),
             "revision": lambda n : setattr(self, 'revision', n.get_int_value()),

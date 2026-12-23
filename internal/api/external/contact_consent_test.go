@@ -201,7 +201,7 @@ func TestTheConsentReadOfAContactWithoutADestinationIsEmpty(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsRead)
 	created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
-		FirstName: externalapi.NewOptNilString("Nameonly"),
+		FirstName: externalapi.NewOptNilContactName("Nameonly"),
 	}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 

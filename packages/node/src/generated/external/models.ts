@@ -8894,6 +8894,12 @@ export interface ContactFieldChangedWebhookEvent {
   data: ContactFieldChangedWebhookData;
 }
 
+/**
+ * A Contact's first or last name
+ * @maxLength 255
+ */
+export type ContactName = string;
+
 export type ContactOptOutsCarriedHistoryEventAction = typeof ContactOptOutsCarriedHistoryEventAction[keyof typeof ContactOptOutsCarriedHistoryEventAction];
 
 
@@ -9007,9 +9013,9 @@ export interface ContactResource {
   /** Phone number in E.164 (`+14155550100`) — an alias key. May be null. */
   phone: string | null;
   /** First name */
-  firstName: string | null;
+  firstName: ContactName | null;
   /** Last name */
-  lastName: string | null;
+  lastName: ContactName | null;
   /** IANA time zone identifier */
   timeZone: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */
@@ -9405,9 +9411,9 @@ export interface CreateContactInput {
      */
   phone?: string | null;
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */
@@ -16041,9 +16047,9 @@ export interface UpdateContactInput {
      */
   phone?: string | null;
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */
@@ -16230,9 +16236,9 @@ export interface UpsertContactInput {
      */
   phone?: string | null;
   /** First name */
-  firstName?: string | null;
+  firstName?: ContactName | null;
   /** Last name */
-  lastName?: string | null;
+  lastName?: ContactName | null;
   /** IANA time zone identifier */
   timeZone?: TimeZoneName | null;
   /** ISO 3166-1 alpha-2 country code */

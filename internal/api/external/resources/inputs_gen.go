@@ -322,8 +322,8 @@ func (c *InputsImpl) ContactAttributes(source external.CreateContactInput) conta
 	contactsAttributes.SubjectID = nilStringPtrIn(source.SubjectID)
 	contactsAttributes.Email = nilEmailPtrIn(source.Email)
 	contactsAttributes.Phone = nilStringPtrIn(source.Phone)
-	contactsAttributes.FirstName = nilStringPtrIn(source.FirstName)
-	contactsAttributes.LastName = nilStringPtrIn(source.LastName)
+	contactsAttributes.FirstName = nilContactNamePtrIn(source.FirstName)
+	contactsAttributes.LastName = nilContactNamePtrIn(source.LastName)
 	contactsAttributes.TimeZone = nilTimeZonePtrIn(source.TimeZone)
 	contactsAttributes.Country = nilCountryPtrIn(source.Country)
 	contactsAttributes.Locale = nilLocalePtrIn(source.Locale)
@@ -1457,8 +1457,8 @@ func (c *InputsImpl) externalapiNameToString(source external.Name) string {
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {
 	var contactsCore contacts.Core
-	contactsCore.FirstName = nilStringPatch(source.FirstName)
-	contactsCore.LastName = nilStringPatch(source.LastName)
+	contactsCore.FirstName = nilContactNamePatch(source.FirstName)
+	contactsCore.LastName = nilContactNamePatch(source.LastName)
 	contactsCore.TimeZone = nilTimeZonePatch(source.TimeZone)
 	contactsCore.Country = nilCountryPatch(source.Country)
 	contactsCore.Locale = nilLocalePatch(source.Locale)
@@ -1469,8 +1469,8 @@ func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external
 }
 func (c *InputsImpl) externalapiUpsertContactInputToContactsCore(source external.UpsertContactInput) contacts.Core {
 	var contactsCore contacts.Core
-	contactsCore.FirstName = nilStringPatch(source.FirstName)
-	contactsCore.LastName = nilStringPatch(source.LastName)
+	contactsCore.FirstName = nilContactNamePatch(source.FirstName)
+	contactsCore.LastName = nilContactNamePatch(source.LastName)
 	contactsCore.TimeZone = nilTimeZonePatch(source.TimeZone)
 	contactsCore.Country = nilCountryPatch(source.Country)
 	contactsCore.Locale = nilLocalePatch(source.Locale)

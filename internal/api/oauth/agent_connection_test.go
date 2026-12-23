@@ -252,7 +252,7 @@ func TestAnAgentConnectionActsAsItsUser(t *testing.T) {
 
 	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
 	_, err := env.ExternalWithToken(t, melsAgentConnection).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.ContactVehementVicID))))})
 	require.NoError(t, err)
 
@@ -278,7 +278,7 @@ func TestAnAgentConnectionOfAMetadataDocumentClientCarriesItsHost(t *testing.T) 
 
 	// test writes: the update through the Agent connection is the operation whose Audit log entry the test checks
 	_, err := env.ExternalWithToken(t, lenas).ContactsUpdate(t.Context(),
-		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+		&externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactLacunaAdaID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(testhelper.EID[externalapi.EntityID](fixtures.ContactLacunaAdaID))))})
 	require.NoError(t, err)
 

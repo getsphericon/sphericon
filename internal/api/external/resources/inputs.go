@@ -84,6 +84,7 @@ import (
 // goverter:extend nilTimeZonePatch
 // goverter:extend nilCountryPatch
 // goverter:extend nilLocalePatch
+// goverter:extend nilContactNamePatch
 // goverter:extend nilContactCityPatch
 // goverter:extend nilImageURLPatch
 // goverter:extend nilDatePatch
@@ -103,6 +104,7 @@ import (
 // goverter:extend nilTimeZonePtrIn
 // goverter:extend nilCountryPtrIn
 // goverter:extend nilLocalePtrIn
+// goverter:extend nilContactNamePtrIn
 // goverter:extend nilContactCityPtrIn
 // goverter:extend nilClientEventIDIn
 // goverter:extend nilImageURLPtrIn
@@ -571,6 +573,9 @@ func nilCountryPatch(o externalapi.OptNilCountryCode) patch.Field[string] {
 func nilLocalePatch(o externalapi.OptNilLocaleTag) patch.Field[string] {
 	return convert.StringPatch(o)
 }
+func nilContactNamePatch(o externalapi.OptNilContactName) patch.Field[string] {
+	return convert.StringPatch(o)
+}
 func nilContactCityPatch(o externalapi.OptNilContactCity) patch.Field[string] {
 	return convert.StringPatch(o)
 }
@@ -603,6 +608,7 @@ func nilTimeZonePtrIn(o externalapi.OptNilTimeZoneName) *string   { return (*str
 func nilCountryPtrIn(o externalapi.OptNilCountryCode) *string     { return (*string)(o.Ptr()) }
 func nilLocalePtrIn(o externalapi.OptNilLocaleTag) *string        { return (*string)(o.Ptr()) }
 func nilImageURLPtrIn(o externalapi.OptNilImageURL) *string       { return (*string)(o.Ptr()) }
+func nilContactNamePtrIn(o externalapi.OptNilContactName) *string { return (*string)(o.Ptr()) }
 func nilContactCityPtrIn(o externalapi.OptNilContactCity) *string { return (*string)(o.Ptr()) }
 func nilClientEventIDIn(o externalapi.OptNilClientEventID) string { return string(o.Or("")) }
 func nilDatePtrIn(o externalapi.OptNilDate) *time.Time            { return o.Ptr() }

@@ -24273,6 +24273,8 @@ func (s *ContactFieldOperation) UnmarshalText(data []byte) error {
 	}
 }
 
+type ContactName string
+
 // One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
 // the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a
 // delivery by its `type`.
@@ -24515,9 +24517,9 @@ type ContactResource struct {
 	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
 	Phone NilString `json:"phone"`
 	// First name.
-	FirstName NilString `json:"firstName"`
+	FirstName NilContactName `json:"firstName"`
 	// Last name.
-	LastName NilString `json:"lastName"`
+	LastName NilContactName `json:"lastName"`
 	// IANA time zone identifier.
 	TimeZone NilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
@@ -24563,12 +24565,12 @@ func (s *ContactResource) GetPhone() NilString {
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *ContactResource) GetFirstName() NilString {
+func (s *ContactResource) GetFirstName() NilContactName {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *ContactResource) GetLastName() NilString {
+func (s *ContactResource) GetLastName() NilContactName {
 	return s.LastName
 }
 
@@ -24643,12 +24645,12 @@ func (s *ContactResource) SetPhone(val NilString) {
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *ContactResource) SetFirstName(val NilString) {
+func (s *ContactResource) SetFirstName(val NilContactName) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *ContactResource) SetLastName(val NilString) {
+func (s *ContactResource) SetLastName(val NilContactName) {
 	s.LastName = val
 }
 
@@ -26484,9 +26486,9 @@ type CreateContactInput struct {
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
 	Phone OptNilString `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName OptNilContactName `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName OptNilContactName `json:"lastName"`
 	// IANA time zone identifier.
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
@@ -26523,12 +26525,12 @@ func (s *CreateContactInput) GetPhone() OptNilString {
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *CreateContactInput) GetFirstName() OptNilString {
+func (s *CreateContactInput) GetFirstName() OptNilContactName {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *CreateContactInput) GetLastName() OptNilString {
+func (s *CreateContactInput) GetLastName() OptNilContactName {
 	return s.LastName
 }
 
@@ -26583,12 +26585,12 @@ func (s *CreateContactInput) SetPhone(val OptNilString) {
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *CreateContactInput) SetFirstName(val OptNilString) {
+func (s *CreateContactInput) SetFirstName(val OptNilContactName) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *CreateContactInput) SetLastName(val OptNilString) {
+func (s *CreateContactInput) SetLastName(val OptNilContactName) {
 	s.LastName = val
 }
 
@@ -47309,6 +47311,72 @@ func (o NilContactCity) Ptr() *ContactCity {
 	return &v
 }
 
+// NewNilContactName returns new NilContactName with value set to v.
+func NewNilContactName(v ContactName) NilContactName {
+	return NilContactName{
+		Value: v,
+	}
+}
+
+// NilContactName is nullable ContactName.
+type NilContactName struct {
+	Value ContactName
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactName) SetTo(v ContactName) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactName) SetToNull() {
+	o.Null = true
+	var v ContactName
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactName) Get() (v ContactName, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactName) Or(d ContactName) ContactName {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactNameFromPtr returns new NilContactName with value set to *v.
+//
+// A nil v is null.
+func NewNilContactNameFromPtr(v *ContactName) NilContactName {
+	if v == nil {
+		return NilContactName{
+			Null: true,
+		}
+	}
+	return NewNilContactName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactName) Ptr() *ContactName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilCountryCode returns new NilCountryCode with value set to v.
 func NewNilCountryCode(v CountryCode) NilCountryCode {
 	return NilCountryCode{
@@ -55771,6 +55839,97 @@ func NewOptNilContactCityFromPtr(v *ContactCity) OptNilContactCity {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilContactCity) Ptr() *ContactCity {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilContactName returns new OptNilContactName with value set to v.
+func NewOptNilContactName(v ContactName) OptNilContactName {
+	return OptNilContactName{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilContactName is optional nullable ContactName.
+type OptNilContactName struct {
+	Value ContactName
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilContactName was set.
+func (o OptNilContactName) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilContactName) Reset() {
+	var v ContactName
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilContactName) SetTo(v ContactName) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilContactName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilContactName) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v ContactName
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilContactName) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilContactName) Get() (v ContactName, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilContactName) Or(d ContactName) ContactName {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilContactNameFromPtr returns new OptNilContactName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilContactName for a value omitted from the payload.
+func NewOptNilContactNameFromPtr(v *ContactName) OptNilContactName {
+	if v == nil {
+		return OptNilContactName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilContactName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilContactName) Ptr() *ContactName {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -87062,9 +87221,9 @@ type UpdateContactInput struct {
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
 	Phone OptNilString `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName OptNilContactName `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName OptNilContactName `json:"lastName"`
 	// IANA time zone identifier.
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
@@ -87101,12 +87260,12 @@ func (s *UpdateContactInput) GetPhone() OptNilString {
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *UpdateContactInput) GetFirstName() OptNilString {
+func (s *UpdateContactInput) GetFirstName() OptNilContactName {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *UpdateContactInput) GetLastName() OptNilString {
+func (s *UpdateContactInput) GetLastName() OptNilContactName {
 	return s.LastName
 }
 
@@ -87161,12 +87320,12 @@ func (s *UpdateContactInput) SetPhone(val OptNilString) {
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *UpdateContactInput) SetFirstName(val OptNilString) {
+func (s *UpdateContactInput) SetFirstName(val OptNilContactName) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *UpdateContactInput) SetLastName(val OptNilString) {
+func (s *UpdateContactInput) SetLastName(val OptNilContactName) {
 	s.LastName = val
 }
 
@@ -87772,9 +87931,9 @@ type UpsertContactInput struct {
 	// read with the contact's `country`; one that does not parse is refused on `phone`.
 	Phone OptNilString `json:"phone"`
 	// First name.
-	FirstName OptNilString `json:"firstName"`
+	FirstName OptNilContactName `json:"firstName"`
 	// Last name.
-	LastName OptNilString `json:"lastName"`
+	LastName OptNilContactName `json:"lastName"`
 	// IANA time zone identifier.
 	TimeZone OptNilTimeZoneName `json:"timeZone"`
 	// ISO 3166-1 alpha-2 country code.
@@ -87829,12 +87988,12 @@ func (s *UpsertContactInput) GetPhone() OptNilString {
 }
 
 // GetFirstName returns the value of FirstName.
-func (s *UpsertContactInput) GetFirstName() OptNilString {
+func (s *UpsertContactInput) GetFirstName() OptNilContactName {
 	return s.FirstName
 }
 
 // GetLastName returns the value of LastName.
-func (s *UpsertContactInput) GetLastName() OptNilString {
+func (s *UpsertContactInput) GetLastName() OptNilContactName {
 	return s.LastName
 }
 
@@ -87909,12 +88068,12 @@ func (s *UpsertContactInput) SetPhone(val OptNilString) {
 }
 
 // SetFirstName sets the value of FirstName.
-func (s *UpsertContactInput) SetFirstName(val OptNilString) {
+func (s *UpsertContactInput) SetFirstName(val OptNilContactName) {
 	s.FirstName = val
 }
 
 // SetLastName sets the value of LastName.
-func (s *UpsertContactInput) SetLastName(val OptNilString) {
+func (s *UpsertContactInput) SetLastName(val OptNilContactName) {
 	s.LastName = val
 }
 

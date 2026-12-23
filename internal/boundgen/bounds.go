@@ -19,6 +19,7 @@ const (
 	visitorIDProperty    = "visitorId"
 	onsiteFormDefinition = "SiteOnsiteFormDefinition"
 	onsiteFormOwner      = "internal/domain/orchestration/onsiteforms"
+	contactName          = "ContactName"
 	contactCity          = "ContactCity"
 	city                 = "city"
 	contactOwner         = "Contact"
@@ -131,6 +132,14 @@ var Bounds = []Bound{
 	{Name: "NotifyText", Spec: external, Schema: "NotifyStepInput", Property: "text"},
 	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionInput", Property: "text"},
 	{Name: "NotifyText", Spec: site, Schema: "SiteRuleActionEdit", Property: "text"},
+	{
+		Name: contactName, Doc: "is a Contact's first or last name.",
+		Spec: external, Schema: contactName, Owners: []string{contactOwner},
+	},
+	{Name: contactName, Spec: site, Schema: "SiteCreateContactInput", Property: "firstName"},
+	{Name: contactName, Spec: site, Schema: "SiteCreateContactInput", Property: "lastName"},
+	{Name: contactName, Spec: site, Schema: "SiteUpdateContactInput", Property: "firstName"},
+	{Name: contactName, Spec: site, Schema: "SiteUpdateContactInput", Property: "lastName"},
 	{
 		Name: contactCity, Doc: "is a Contact's city.",
 		Spec: external, Schema: contactCity, Owners: []string{contactOwner},

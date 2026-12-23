@@ -5,7 +5,8 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      class UpsertContactInputLastNameMember1
+      # A Contact's first or last name
+      class ContactName
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
         include MicrosoftKiotaAbstractions::AdditionalDataHolder
@@ -22,7 +23,7 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # Instantiates a new UpsertContactInputLastNameMember1 and sets the default values.
+        # Instantiates a new ContactName and sets the default values.
         # @return a void
         def initialize
           @backing_store = MicrosoftKiotaAbstractions::BackingStoreFactorySingleton.instance.create_backing_store
@@ -31,11 +32,11 @@ module Sphericon
 
         # Creates a new instance of the appropriate class based on discriminator value
         # @param parse_node The parse node to use to read the discriminator value and create the object
-        # @return a upsert_contact_input_last_name_member1
+        # @return a contact_name
         def self.create_from_discriminator_value(parse_node)
           raise StandardError, "parse_node cannot be null" if parse_node.nil?
 
-          UpsertContactInputLastNameMember1.new
+          ContactName.new
         end
 
         # The deserialization information for the current model

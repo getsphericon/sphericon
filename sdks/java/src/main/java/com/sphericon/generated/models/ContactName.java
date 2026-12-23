@@ -10,29 +10,32 @@ import com.microsoft.kiota.store.BackingStoreFactorySingleton;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+/**
+ * A Contact&apos;s first or last name
+ */
 @jakarta.annotation.Generated("com.microsoft.kiota")
-public class ContactResourceLastNameMember1 implements AdditionalDataHolder, BackedModel, Parsable {
+public class ContactName implements AdditionalDataHolder, BackedModel, Parsable {
     /**
      * Stores model information.
      */
     @jakarta.annotation.Nonnull
     protected BackingStore backingStore;
     /**
-     * Instantiates a new {@link ContactResourceLastNameMember1} and sets the default values.
+     * Instantiates a new {@link ContactName} and sets the default values.
      */
-    public ContactResourceLastNameMember1() {
+    public ContactName() {
         this.backingStore = BackingStoreFactorySingleton.instance.createBackingStore();
         this.setAdditionalData(new HashMap<>());
     }
     /**
      * Creates a new instance of the appropriate class based on discriminator value
      * @param parseNode The parse node to use to read the discriminator value and create the object
-     * @return a {@link ContactResourceLastNameMember1}
+     * @return a {@link ContactName}
      */
     @jakarta.annotation.Nonnull
-    public static ContactResourceLastNameMember1 createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
+    public static ContactName createFromDiscriminatorValue(@jakarta.annotation.Nonnull final ParseNode parseNode) {
         Objects.requireNonNull(parseNode);
-        return new ContactResourceLastNameMember1();
+        return new ContactName();
     }
     /**
      * Gets the AdditionalData property value. Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.

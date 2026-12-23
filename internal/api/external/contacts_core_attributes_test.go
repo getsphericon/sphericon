@@ -29,8 +29,8 @@ func TestExternalUpsertOverwritesCoreAttributes(t *testing.T) {
 
 	_, err := c.ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
 		Email:     externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
-		FirstName: externalapi.NewOptNilString("Alicia"),
-		LastName:  externalapi.OptNilString{Set: true, Null: true},
+		FirstName: externalapi.NewOptNilContactName("Alicia"),
+		LastName:  externalapi.OptNilContactName{Set: true, Null: true},
 		Locale:    externalapi.NewOptNilLocaleTag("pt-br"),
 		Birthday:  externalapi.NewOptNilDate(time.Date(1990, time.May, 1, 0, 0, 0, 0, time.UTC)),
 		City:      externalapi.NewOptNilContactCity("Lisbon"),

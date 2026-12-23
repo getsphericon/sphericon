@@ -24,7 +24,7 @@ func TestExternalBatchUpsertRecordsOneImportEntry(t *testing.T) {
 		{Email: externalapi.NewOptNilEmailAddress("import.one@example.org")},
 		{Email: externalapi.NewOptNilEmailAddress("import.two@example.org")},
 		{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
-		{FirstName: externalapi.NewOptNilString("no identity")},
+		{FirstName: externalapi.NewOptNilContactName("no identity")},
 	}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
@@ -51,7 +51,7 @@ func TestExternalContactEditIsAuditedWithNamesOnly(t *testing.T) {
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
 	ctx := t.Context()
 
-	_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilString("Renamed")},
+	_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
 		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactBobID))))})
 	require.NoError(t, err)
 	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactBobID)})

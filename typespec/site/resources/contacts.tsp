@@ -21,9 +21,11 @@ model SiteContactFields {
   phone: string = "";
 
   /** First name */
+  @maxLength(255)
   firstName: string = "";
 
   /** Last name */
+  @maxLength(255)
   lastName: string = "";
 
   /** IANA time zone identifier */

@@ -37,9 +37,9 @@ func TestExternalContactsBatchUpsertMixedItems(t *testing.T) {
 
 	ok, err := c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{
-			{Email: externalapi.NewOptNilEmailAddress("batch-new@example.com"), FirstName: externalapi.NewOptNilString("New")},
+			{Email: externalapi.NewOptNilEmailAddress("batch-new@example.com"), FirstName: externalapi.NewOptNilContactName("New")},
 			{Email: externalapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail)},
-			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
+			{FirstName: externalapi.NewOptNilContactName("Nobody")}, // no alias key
 			{SubjectID: externalapi.NewOptNilString("batch-subject-1")},
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
@@ -269,7 +269,7 @@ func TestAFailedContactItemCarriesAProblemPointingIntoTheRequest(t *testing.T) {
 	out, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
 		Contacts: []externalapi.UpsertContactInput{
 			{SubjectID: externalapi.NewOptNilString("problem-shaped-ok")},
-			{FirstName: externalapi.NewOptNilString("Nobody")}, // no alias key
+			{FirstName: externalapi.NewOptNilContactName("Nobody")}, // no alias key
 		},
 	}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
