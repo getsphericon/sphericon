@@ -161,14 +161,29 @@ func (m *Module) RecordEmailByHand(ctx context.Context, s *ent.Scoped, in HandSt
 	return m.recordOrdinaryEmailStop(ctx, s, in)
 }
 
-func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
-	if !AcceptsHand(channels.Email, in.Source, in.Via) {
-		return fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
+// EmailUnsubscribeIn is EmailUnsubscribe inside the bus transaction ts is bound to, for a caller that
+// writes the Contact in the same transaction: one of its own would wait for the rows ts holds. It
+// does not read the row back.
+func (m *Module) EmailUnsubscribeIn(ctx context.Context, ts *ent.Scoped, in HandStop) error {
+	if err := m.checkOrdinaryEmailStop(ctx, ts, in); err != nil {
+		return err
 	}
-	if err := m.RequireHandTopic(ctx, s, in.Source); err != nil {
+	return m.recordEmailHandIn(ctx, events.Ingest(ts), in)
+}
+
+func (m *Module) recordOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	if err := m.checkOrdinaryEmailStop(ctx, s, in); err != nil {
 		return err
 	}
 	return m.recordEmailHand(ctx, s, in)
+}
+
+// checkOrdinaryEmailStop refuses a source EmailUnsubscribe does not take and an unknown Topic.
+func (m *Module) checkOrdinaryEmailStop(ctx context.Context, s *ent.Scoped, in HandStop) error {
+	if !AcceptsHand(channels.Email, in.Source, in.Via) {
+		return fmt.Errorf("channelstop: an email opt-out by another route is of everything, broadcasts or a topic, not %q", in.Source.String())
+	}
+	return m.RequireHandTopic(ctx, s, in.Source)
 }
 
 // ErrUnknownTopic refuses a Topic's source that names no Topic of this Workspace.
@@ -204,14 +219,19 @@ func (m *Module) RecordAutomationEmailByHand(ctx context.Context, s *ent.Scoped,
 
 func (m *Module) recordEmailHand(ctx context.Context, s *ent.Scoped, in HandStop) error {
 	return m.bus.WithinScopedTx(ctx, events.Ingest(s), func(ts *ent.Scoped, _ events.Publisher) error {
-		erased, err := workspaces.NewErasures().Erased(ctx, ts)
-		if err != nil || erased {
-			return err
-		}
-		stopped, err := m.stopEmailByHand(ctx, ts, in)
-		if err != nil {
-			return err
-		}
-		return m.PublishEmailStop(ctx, ts, stopped)
+		return m.recordEmailHandIn(ctx, ts, in)
 	})
+}
+
+// recordEmailHandIn is recordEmailHand inside the bus transaction ts is bound to.
+func (m *Module) recordEmailHandIn(ctx context.Context, ts *ent.Scoped, in HandStop) error {
+	erased, err := workspaces.NewErasures().Erased(ctx, ts)
+	if err != nil || erased {
+		return err
+	}
+	stopped, err := m.stopEmailByHand(ctx, ts, in)
+	if err != nil {
+		return err
+	}
+	return m.PublishEmailStop(ctx, ts, stopped)
 }
