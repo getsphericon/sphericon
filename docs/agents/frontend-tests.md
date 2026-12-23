@@ -62,8 +62,9 @@ fake timers and check both sides of the deadline.
 
 ## 5. Check an absence
 
-`not.toBeInTheDocument()` passes on its first attempt while the page is still loading, so on its own
-it proves nothing. Before it, wait for the moment the element would have been there:
+`not.toBeInTheDocument()` passes on the first attempt that finds nothing, so right after a render it
+may pass while the page is still loading: whether it catches the element depends on how fast the
+answer comes. Before it, wait for the moment the element would have been there:
 
 - The page shows its data: first assert something that arrives with the same answer.
 - The page has nothing to show for it (a read that fails, a late answer that must change nothing):

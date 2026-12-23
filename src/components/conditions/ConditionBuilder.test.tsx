@@ -435,11 +435,10 @@ test("an event test's filter opens in its own builder, offering the senders of t
   const { screen } = await renderBuilder(clickedLastMonth)
 
   await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
-  // Every Event is kept (ADR 0215): the test, with no window, carries no hint of a capped one.
-  await expect.element(screen.getByText(/are kept/)).not.toBeInTheDocument()
-
   const archived = screen.getByLabelText('Offer archived broadcasts and automations')
   await expect.element(archived).toBeChecked()
+  // Every Event is kept (ADR 0215): the test, with no window, carries no hint of a capped one.
+  await expect.element(screen.getByText(/are kept/)).not.toBeInTheDocument()
   const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' })
   await expect.element(sender).toHaveValue('Last month (archived)')
   await expectAccessible()
@@ -734,6 +733,7 @@ test('a revenue test with a line filter is labelled as the revenue of Orders wit
   const bought: ConditionDraft = and(propertyIs('category', 'C'))
 
   const plain = await renderBuilder(withLine())
+  await expect.element(plain.screen.getByLabelText('Amount')).toHaveValue('200')
   await expect.element(plain.screen.getByText('revenue of Orders with…')).not.toBeInTheDocument()
   await plain.screen.unmount()
   const { screen } = await renderBuilder(withLine(bought))

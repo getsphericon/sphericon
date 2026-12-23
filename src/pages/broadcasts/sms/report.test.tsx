@@ -110,6 +110,7 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
 
   const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
 
+  await expect.element(screen.getByRole('button', { name: 'Preview' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Preview' }).click()
   // The text keeps its lines.

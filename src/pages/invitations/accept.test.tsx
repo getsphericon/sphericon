@@ -110,6 +110,7 @@ test('a signed-out invitee with an account is sent to sign in and back to the ac
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
 
+  await expect.element(screen.getByRole('link', { name: 'Sign in' })).toBeVisible()
   await expect
     .element(screen.getByRole('button', { name: 'Join workspace' }))
     .not.toBeInTheDocument()
