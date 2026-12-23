@@ -156,10 +156,11 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 			p.failed = err
 		}
 	}()
-	env, projection, projected, err := p.seal(ctx, ev)
+	published, err := p.seal(ctx, ev)
 	if err != nil {
 		return err
 	}
+	env := published.Envelope
 	if !reserved {
 		first, err := p.claimExternal(ctx, env)
 		if err != nil {
@@ -170,13 +171,12 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 			return nil
 		}
 	}
-	var rowID int64
-	if projected {
-		rowID, err = storeEvent(ctx, ent.NewUnscoped(p.client), env, projection)
+	if published.Projected {
+		published.EventRowID, err = storeEvent(ctx, ent.NewUnscoped(p.client), env, published.Projection)
 		if err != nil {
 			return err
 		}
-		if rowID == 0 {
+		if published.EventRowID == 0 {
 			if reserved {
 				return &RejectedError{Reason: "event conflicts with an accepted Event identity"}
 			}
@@ -190,7 +190,6 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 	if err := p.react(ctx, env, ev); err != nil {
 		return err
 	}
-	published := Published{Envelope: env, Event: ev, Projection: projection, Projected: projected, EventRowID: rowID}
 	if err := p.journalAndQueueConsumers(Handling(ctx, env), published); err != nil {
 		return fmt.Errorf("journal and queue the consumers of %q: %w", env.Name, err)
 	}
@@ -198,14 +197,14 @@ func (p *txPublisher) publish(ctx context.Context, ev DomainEvent, reserved bool
 }
 
 // seal stamps ev's envelope: its fresh id, its times and its chain in ctx, and computes its
-// projection onto an Event row (ProjectionOf, whether it has one).
-func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (env Envelope, projection Projection, projected bool, err error) {
+// projection onto an Event row (ProjectionOf, whether it has one). No row is stored yet.
+func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (Published, error) {
 	data, err := json.Marshal(ev)
 	if err != nil {
-		return Envelope{}, Projection{}, false, fmt.Errorf("marshal event: %w", err)
+		return Published{}, fmt.Errorf("marshal event: %w", err)
 	}
 	recorded := p.bus.now().UTC()
-	projection, projected = ProjectionOf(ev)
+	projection, projected := ProjectionOf(ev)
 	occurred := projection.OccurredAt
 	if observation, ok := ev.(observed); ok {
 		occurred = observation.ObservationTime()
@@ -220,7 +219,7 @@ func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (env Envelope, p
 	if idv, ok := ev.(identifiable); ok {
 		dedupKey = idv.EventID()
 	}
-	env = Envelope{
+	env := Envelope{
 		ID:          ulid.Make().String(),
 		Name:        ev.EventName(),
 		Version:     ev.EventVersion(),
@@ -234,5 +233,5 @@ func (p *txPublisher) seal(ctx context.Context, ev DomainEvent) (env Envelope, p
 		Cause:       causeIn(ctx),
 	}
 	stamp(ctx, &env)
-	return env, projection, projected, nil
+	return Published{Envelope: env, Event: ev, Projection: projection, Projected: projected}, nil
 }

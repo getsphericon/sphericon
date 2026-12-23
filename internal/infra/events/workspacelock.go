@@ -28,7 +28,7 @@ func (b *Bus) WithinWorkspaceLockTx(ctx context.Context, s *ent.Scoped, fn func(
 // save and its quota lookup.
 func (b *Bus) WithinWorkspaceLockEnqueueTx(ctx context.Context, s *ent.Scoped, fn func(l *ent.WorkspaceLocked, pub Publisher, q Enqueuer) error) error {
 	return b.within(ctx, func(tx *ent.Client, pub *txPublisher) error {
-		l, err := s.InTx(tx, auditPublisher{pub: pub}).LockWorkspace(ctx, lockWorkspace)
+		l, err := s.InTx(tx, pub).LockWorkspace(ctx, lockWorkspace)
 		if err != nil {
 			return err
 		}

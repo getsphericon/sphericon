@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/testsendreceipts"
@@ -343,12 +342,8 @@ const testNotTaken = "the integration's provider did not accept it: check the in
 // askingUser is the User a Test send is asked for by: the scope's actor when it is a User. Any other
 // actor (an API token, MCP's Agent connection) is no User a Test send from the System sender may go to.
 func askingUser(s *ent.Scoped) (int64, bool) {
-	actor := s.Actor()
-	if actor.Kind != events.ActorUser {
-		return 0, false
-	}
-	id, err := strconv.ParseInt(actor.ID, 10, 64)
-	return id, err == nil
+	id, err := events.UserOf(s.Actor())
+	return id, err == nil && id != 0
 }
 
 // sendTestFromSystem is the Test send of a Workspace with no verified Sending domain, past the

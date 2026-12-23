@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // EraseWorkspaceJournalBatch removes a bounded batch through the journal's owner in its own
@@ -18,12 +19,9 @@ func (b *Bus) EraseWorkspaceJournalBatch(ctx context.Context, s *ent.Scoped, lim
 	}
 	removed := 0
 	err := b.WithinTx(ctx, func(client *ent.Client, _ Publisher) error {
-		ids, err := client.EventJournalEntry.Query().Where(eventjournalentry.WorkspaceID(s.WorkspaceID())).
-			Order(eventjournalentry.ByID()).Limit(limit).IDs(ctx)
-		if err != nil || len(ids) == 0 {
-			return err
-		}
-		removed, err = client.EventJournalEntry.Delete().Where(eventjournalentry.WorkspaceID(s.WorkspaceID()), eventjournalentry.IDIn(ids...)).Exec(ctx)
+		ws := eventjournalentry.WorkspaceID(s.WorkspaceID())
+		var err error
+		removed, err = client.EventJournalEntry.Delete().Where(ws, db.BatchBy(limit, eventjournalentry.FieldID, ws)).Exec(ctx)
 		return err
 	})
 	if err != nil {

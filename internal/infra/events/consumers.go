@@ -99,6 +99,8 @@ func (b *Bus) UseConsumers(cs ...Consumer) {
 		}
 		b.consumers = append(b.consumers, c)
 	}
+	// A consumer queued by another (Consumer.QueuedBy) comes after those that may queue it.
+	slices.SortStableFunc(b.consumers, func(x, y Consumer) int { return cmp.Compare(x.QueuedBy, y.QueuedBy) })
 }
 
 // journalAndQueueConsumers retains accepted publication metadata and explicitly replayable
@@ -121,9 +123,7 @@ func (p *txPublisher) consumerJobs(published Published) (params []river.InsertMa
 	inputs = map[string]retainedInput{}
 	// A consumer queued by another (Consumer.QueuedBy) waits for the others' jobs to be known.
 	queuedKinds := map[string]bool{}
-	for _, c := range slices.SortedStableFunc(slices.Values(p.bus.consumers), func(a, b Consumer) int {
-		return cmp.Compare(a.QueuedBy, b.QueuedBy)
-	}) {
+	for _, c := range p.bus.consumers {
 		if !c.Wants(published) || (c.QueuedBy != "" && queuedKinds[c.QueuedBy]) {
 			continue
 		}
