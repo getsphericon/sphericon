@@ -52,6 +52,12 @@ keep one message with a setting that also saves it to the list.
 - **A Binding per browser, as on web push.** The Inbox would not follow the person across devices.
 - **An Integration per site.** A Contact would have one Inbox per site, for no need the decision
   found.
+- **A copy in the Inbox of a message sent on another Channel**, as an option of a push (Customer.io) or
+  one campaign of both (Airship, CleverTap). The copy would need an Expiry and End events, which a
+  push does not have, and an opt-out and a report of its own. Braze has the author add a second message,
+  and so do we: a `site` send step beside the push reaches a person with no push too, since a skipped
+  step moves on (ADR 0081). A one-time send is two Broadcasts (ADR 0080). The two messages stay
+  unlinked: a click on the push leaves the Inbox item as it is (getsphericon/sphericon#3053).
 
 ## Consequences
 
