@@ -64,7 +64,7 @@ func (m *Module) admits(ctx context.Context, s *ent.Scoped, version *ent.OnsiteF
 	case onsiteformdef.Known:
 		return person != 0, nil
 	case onsiteformdef.InSegment, onsiteformdef.NotInSegment:
-		cond, ok := pinned[pinOf(version)]
+		cond, ok := pinned[segments.PinOf(version.SegmentID, version.SegmentVersion)]
 		if !ok {
 			return false, nil
 		}
@@ -87,19 +87,12 @@ func (m *Module) admits(ctx context.Context, s *ent.Scoped, version *ent.OnsiteF
 	}
 }
 
-func pinOf(v *ent.OnsiteFormVersion) segments.Pin {
-	if v.SegmentID == nil || v.SegmentVersion == nil {
-		return segments.Pin{}
-	}
-	return segments.Pin{SegmentID: *v.SegmentID, Number: *v.SegmentVersion}
-}
-
 // pinnedConditions reads the Condition of every Segment version the audiences name, one query for
 // the request. A pin whose version is missing is left out, and its audience admits nobody.
 func pinnedConditions(ctx context.Context, s *ent.Scoped, versions []*ent.OnsiteFormVersion) (map[segments.Pin]conditiontree.Segment, error) {
 	var pins []segments.Pin
 	for _, v := range versions {
-		if p := pinOf(v); v.Audience.UsesSegment() && p != (segments.Pin{}) {
+		if p := segments.PinOf(v.SegmentID, v.SegmentVersion); v.Audience.UsesSegment() && p != (segments.Pin{}) {
 			pins = append(pins, p)
 		}
 	}

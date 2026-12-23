@@ -23,15 +23,18 @@ func generation(e *ent.WebhookEndpoint) int64 {
 	return *e.HealthGeneration
 }
 
+// atGeneration matches the endpoint while it is in the reset generation e was loaded in.
+func atGeneration(e *ent.WebhookEndpoint) predicate.WebhookEndpoint {
+	if e.HealthGeneration == nil {
+		return webhookendpoint.HealthGenerationIsNil()
+	}
+	return webhookendpoint.HealthGenerationEQ(*e.HealthGeneration)
+}
+
 // atHealth fences the endpoint's row as it was loaded in this transaction: the manual-reset
 // generation and the disable moment. The failure run beside it (ADR 0168) has its own fence (atRun).
 func atHealth(e *ent.WebhookEndpoint) []predicate.WebhookEndpoint {
-	at := []predicate.WebhookEndpoint{webhookendpoint.UpdatedAtEQ(e.UpdatedAt)}
-	if e.HealthGeneration == nil {
-		at = append(at, webhookendpoint.HealthGenerationIsNil())
-	} else {
-		at = append(at, webhookendpoint.HealthGenerationEQ(*e.HealthGeneration))
-	}
+	at := []predicate.WebhookEndpoint{webhookendpoint.UpdatedAtEQ(e.UpdatedAt), atGeneration(e)}
 	if e.DisabledAt == nil {
 		at = append(at, webhookendpoint.DisabledAtIsNil())
 	} else {
@@ -88,13 +91,7 @@ func runOf(e *ent.WebhookEndpoint) []predicate.WebhookEndpointHealth {
 // delivery read it, in its reset generation and enabled. An owner's disable or enable writes the
 // endpoint, not always the run, so a result that meets one misses and is judged again.
 func deliveredRunOf(e *ent.WebhookEndpoint) []predicate.WebhookEndpointHealth {
-	held := []predicate.WebhookEndpoint{webhookendpoint.DisabledAtIsNil()}
-	if e.HealthGeneration == nil {
-		held = append(held, webhookendpoint.HealthGenerationIsNil())
-	} else {
-		held = append(held, webhookendpoint.HealthGenerationEQ(*e.HealthGeneration))
-	}
-	return append(runOf(e), webhookendpointhealth.HasWebhookEndpointWith(held...))
+	return append(runOf(e), webhookendpointhealth.HasWebhookEndpointWith(webhookendpoint.DisabledAtIsNil(), atGeneration(e)))
 }
 
 // keepRun is the compare of a delivery's success that writes nothing, on a healthy endpoint: it

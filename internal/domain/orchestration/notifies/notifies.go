@@ -4,7 +4,7 @@
 // event that Notice delivery answers (ADR 0105); it never mails anyone itself.
 //
 // The recipients are Memberships, never addresses. The module checks them and the author's text
-// when a version is saved or published (Check, CheckSender), and decides at the effect (Notify):
+// when a version is saved or published (Check), and decides at the effect (Notify):
 // no Member left, no System sender, the Workspace's hourly cap and a text that cannot be rendered are each a skip with its reason,
 // recorded in the row. Whatever a Contact, an Event or a response supplied is inert in the text and
 // the frame (Inert).
@@ -77,10 +77,19 @@ func New(bus *events.Bus, ms *memberships.Module, now func() time.Time, capPerHo
 	return &Module{bus: bus, memberships: ms, now: now, capPerHour: max(capPerHour, 1), systemSender: systemSender}
 }
 
+// CheckInput is a Notify as a version holds it; Publish says the version is being published.
+type CheckInput struct {
+	MembershipIDs []int64
+	Text          string
+	Publish       bool
+}
+
 // Check refuses a Notify that cannot be saved or published: not one to ten Memberships, one twice,
-// a Membership that is not the Workspace's (a Member who left must be dropped), or a text over the
-// bound or that does not parse. The first problem is returned as a refusal of its field.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64, text string) error {
+// a Membership that is not the Workspace's (a Member who left must be dropped), a text over the
+// bound or that does not parse, or, at Publish, an Instance with no System sender. The first problem
+// is returned, as a refusal of its field where it names one.
+func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) error {
+	membershipIDs, text := in.MembershipIDs, in.Text
 	if err := validation.Items(fieldname.MembershipIDs, len(membershipIDs), notifiesbounds.NotifyMembersMinItems, notifiesbounds.NotifyMembersMaxItems); err != nil {
 		return err
 	}
@@ -100,12 +109,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, membershipIDs []int64
 	if missing, ok := lo.Find(membershipIDs, func(id int64) bool { return !slices.Contains(found, id) }); ok {
 		return ErrNotAMember.Args(map[string]any{"ID": missing})
 	}
-	return nil
-}
-
-// CheckSender refuses a Publish of a version holding a Notify on an Instance with no System sender.
-func (m *Module) CheckSender() error {
-	if !m.systemSender {
+	if in.Publish && !m.systemSender {
 		return ErrNoSystemSender
 	}
 	return nil

@@ -4,6 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 
@@ -47,26 +49,33 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, in ListInput) (paginat
 	if err != nil {
 		return pagination.Page[ListItem]{}, err
 	}
-	page := pagination.Page[ListItem]{
-		Page: forms.Page, PageSize: forms.PageSize, TotalItems: forms.TotalItems, TotalPages: forms.TotalPages,
-		Items: make([]ListItem, 0, len(forms.Items)),
-	}
-	ids := make([]int64, 0, len(forms.Items))
-	for _, form := range forms.Items {
-		ids = append(ids, form.ID)
-	}
-	if len(ids) == 0 {
-		return page, nil
-	}
-	window, err := m.reportWindow(ctx, s)
+	totals, err := m.listTotals(ctx, s, lo.Map(forms.Items, func(form *ent.OnsiteForm, _ int) int64 { return form.ID }))
 	if err != nil {
 		return pagination.Page[ListItem]{}, err
 	}
+	return forms.Map(func(form *ent.OnsiteForm) ListItem {
+		return ListItem{
+			ID: form.ID, Name: form.Name, Format: form.Format, Revision: form.Revision,
+			ActivityState: form.ActivityState, ArchivedAt: form.ArchivedAt, LiveVersion: form.LiveVersion(),
+			DraftVersion: form.DraftVersion(), Views: totals[form.ID].Views,
+			SubmitRate: totals[form.ID].SubmitRate, NewContacts: totals[form.ID].NewContacts,
+		}
+	}), nil
+}
+
+// listTotals are the figures the list shows, over the report window, keyed by form id.
+func (m *Module) listTotals(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]Figures, error) {
+	if len(ids) == 0 {
+		return map[int64]Figures{}, nil
+	}
+	window, err := m.reportWindow(ctx, s)
+	if err != nil {
+		return nil, err
+	}
 	var rows []struct {
-		FormID      int64 `json:"onsite_form_id"`
-		Views       int64 `json:"views"`
-		Submits     int64 `json:"submits"`
-		NewContacts int64 `json:"new_contacts"`
+		Figures
+
+		FormID int64 `sql:"onsite_form_id"`
 	}
 	err = s.OnsiteFormDailyFigures().Query().Where(onsiteformdailyfigures.OnsiteFormIDIn(ids...),
 		onsiteformdailyfigures.DayGTE(window.First()), onsiteformdailyfigures.DayLTE(window.Last())).
@@ -74,21 +83,14 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, in ListInput) (paginat
 		Aggregate(sumFigure(onsiteformdailyfigures.FieldViews), sumFigure(onsiteformdailyfigures.FieldSubmits),
 			sumFigure(onsiteformdailyfigures.FieldNewContacts)).Scan(ctx, &rows)
 	if err != nil {
-		return pagination.Page[ListItem]{}, err
+		return nil, err
 	}
 	totals := make(map[int64]Figures, len(rows))
 	for _, row := range rows {
-		totals[row.FormID] = Figures{Views: row.Views, NewContacts: row.NewContacts, SubmitRate: submitRate(row.Submits, row.Views)}
+		row.SubmitRate = submitRate(row.Submits, row.Views)
+		totals[row.FormID] = row.Figures
 	}
-	for _, form := range forms.Items {
-		page.Items = append(page.Items, ListItem{
-			ID: form.ID, Name: form.Name, Format: form.Format, Revision: form.Revision,
-			ActivityState: form.ActivityState, ArchivedAt: form.ArchivedAt, LiveVersion: form.LiveVersion(),
-			DraftVersion: form.DraftVersion(), Views: totals[form.ID].Views,
-			SubmitRate: totals[form.ID].SubmitRate, NewContacts: totals[form.ID].NewContacts,
-		})
-	}
-	return page, nil
+	return totals, nil
 }
 
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {

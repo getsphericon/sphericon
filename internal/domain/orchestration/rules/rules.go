@@ -441,17 +441,13 @@ type FiringsFilter struct {
 
 // Firings returns one page of a Rule's Firings, newest first, a deleted Rule's too.
 func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params, f FiringsFilter) (pagination.Page[*ent.RuleFiring], error) {
-	q, err := m.firingsQuery(ctx, s, f)
+	// A deleted Rule's Firings stay readable (ADR 0098); an unknown Rule is its own error.
+	known, err := s.Rule().QueryWithDiscarded().Where(rule.ID(f.RuleID)).Exist(ctx)
 	if err != nil {
 		return pagination.Page[*ent.RuleFiring]{}, err
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
-}
-
-// firingsQuery is the Firings f lets through; the Rule's own error when it is unknown.
-func (m *Module) firingsQuery(ctx context.Context, s *ent.Scoped, f FiringsFilter) (*ent.RuleFiringQuery, error) {
-	if _, err := m.Get(ctx, s, f.RuleID); err != nil {
-		return nil, err
+	if !known {
+		return pagination.Page[*ent.RuleFiring]{}, ErrNotFound
 	}
 	q := s.RuleFiring().Query().Where(rulefiring.RuleID(f.RuleID))
 	if f.Event != "" {
@@ -460,12 +456,7 @@ func (m *Module) firingsQuery(ctx context.Context, s *ent.Scoped, f FiringsFilte
 	if search := strings.TrimSpace(f.Search); search != "" {
 		q.Where(resultActionContains(search))
 	}
-	return q, nil
-}
-
-// Triggers returns the actions for callers that display or compare them as names.
-func Triggers(v *ent.RuleVersion) []string {
-	return lo.Map(v.Edges.Triggers, func(t *ent.RuleVersionTrigger, _ int) string { return t.Action })
+	return pagination.List(ctx, p, q.Order(ent.Desc(rulefiring.FieldID)))
 }
 
 // byAction orders a version's Trigger events so a read is stable.
@@ -958,7 +949,6 @@ func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
 	for len(results) < len(actions) {
 		i := len(results)
 		a := &actions[i]
-		var res ruleaction.Result
 		res, deferred, err := r.runAction(acting, s, f, i, *a)
 		if err != nil {
 			return err
@@ -1085,10 +1075,7 @@ func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []rul
 		if a.Type != ruleaction.Notify {
 			continue
 		}
-		err := m.notify.Check(ctx, s, a.MembershipIDs, a.Text)
-		if err == nil && publish {
-			err = m.notify.CheckSender()
-		}
+		err := m.notify.Check(ctx, s, notifies.CheckInput{MembershipIDs: a.MembershipIDs, Text: a.Text, Publish: publish})
 		if validation.IsRefusal(err) {
 			field := "type"
 			if refused, ok := errors.AsType[*validation.RefusalError](err); ok && refused.Field() != "" {
@@ -1145,7 +1132,7 @@ func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *
 func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
 	active, err := l.Rule().Query().
 		Where(rule.ActivityStateEQ(definitionstate.ActivityStateActive), rule.HasLiveVersion()).
-		WithLiveVersion(withTriggers).
+		WithLiveVersion().
 		Order(ent.Asc(rule.FieldID)).
 		All(ctx)
 	if err != nil {

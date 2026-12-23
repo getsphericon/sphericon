@@ -100,8 +100,6 @@ func publicAudience(audience onsiteformdef.Audience) PublicAudience {
 	case onsiteformdef.Anonymous:
 		return PublicAnonymous
 	case onsiteformdef.Known, onsiteformdef.InSegment, onsiteformdef.NotInSegment:
-		return PublicPersonalized
-	default:
-		return PublicPersonalized
 	}
+	return PublicPersonalized
 }

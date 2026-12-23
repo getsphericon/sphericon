@@ -53,6 +53,7 @@ func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, t
 	return l.Broadcast().Query().
 		Where(broadcast.TopicID(topicID), broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
+		Select(broadcast.FieldID, broadcast.FieldName).
 		All(ctx)
 }
 
@@ -62,21 +63,13 @@ func armedWhere(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditio
 	armed, err := l.Broadcast().Query().
 		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending), broadcast.SegmentIDNotNil(), broadcast.SegmentVersionNotNil()).
 		Order(ent.Asc(broadcast.FieldID)).
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldSegmentID, broadcast.FieldSegmentVersion).
 		All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	pinOf := func(b *ent.Broadcast) segments.Pin {
-		return segments.Pin{SegmentID: *b.SegmentID, Number: *b.SegmentVersion}
-	}
-	conditions, err := segments.NewVersions().PinnedConditions(ctx, l.Scope(), lo.Uniq(lo.Map(armed, func(b *ent.Broadcast, _ int) segments.Pin { return pinOf(b) })))
-	if err != nil {
-		return nil, err
-	}
-	return lo.Filter(armed, func(b *ent.Broadcast, _ int) bool {
-		c, ok := conditions[pinOf(b)]
-		return ok && holds(c)
-	}), nil
+	pinOf := func(b *ent.Broadcast) segments.Pin { return segments.PinOf(b.SegmentID, b.SegmentVersion) }
+	return segments.Holding(ctx, l.Scope(), armed, pinOf, holds)
 }
 
 // LiveSends returns the sends of the Broadcasts in Live use (ADR 0099), in id order: one per
@@ -87,6 +80,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 	live, err := l.Broadcast().Query().
 		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
+		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldIntegrationID, broadcast.FieldFromEmail).
 		All(ctx)
 	if err != nil {
 		return nil, err

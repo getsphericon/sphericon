@@ -37,13 +37,16 @@ func (m *Module) Unknown(ctx context.Context, s *ent.Scoped, named []condition.N
 	ids := func(sender conditiontree.Sender) []int64 {
 		return lo.Uniq(lo.FilterMap(named, func(n condition.NamedSender, _ int) (int64, bool) { return n.ID, n.Sender == sender }))
 	}
-	broadcasts, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(ids(conditiontree.SenderBroadcast)...)).IDs(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("read the named broadcasts: %w", err)
+	var broadcasts []int64
+	if asked := ids(conditiontree.SenderBroadcast); len(asked) > 0 {
+		var err error
+		if broadcasts, err = s.Broadcast().QueryWithArchived().Where(broadcast.IDIn(asked...)).IDs(ctx); err != nil {
+			return nil, fmt.Errorf("read the named broadcasts: %w", err)
+		}
 	}
-	automations, err := s.Automation().QueryWithArchived().Where(automation.IDIn(ids(conditiontree.SenderAutomation)...)).IDs(ctx)
+	automations, err := m.KnownAutomations(ctx, s, ids(conditiontree.SenderAutomation))
 	if err != nil {
-		return nil, fmt.Errorf("read the named automations: %w", err)
+		return nil, err
 	}
 	has := map[conditiontree.Sender][]int64{conditiontree.SenderBroadcast: broadcasts, conditiontree.SenderAutomation: automations}
 	for _, n := range named {

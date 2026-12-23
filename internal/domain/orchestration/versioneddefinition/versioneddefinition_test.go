@@ -156,7 +156,7 @@ func ruleVersion(v *ent.RuleVersion) version {
 	if v == nil {
 		return version{}
 	}
-	return version{number: v.Version, mark: rules.Triggers(v)[0]}
+	return version{number: v.Version, mark: rules.TriggerMatchers(v)[0].Action}
 }
 
 func ruleView(r *ent.Rule, err error) (view, error) {

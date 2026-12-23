@@ -51,25 +51,18 @@ func (m *Module) pinning(ctx context.Context, l *ent.WorkspaceLocked, holds func
 		Where(
 			onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive),
 			onsiteformversion.SegmentIDNotNil(), onsiteformversion.SegmentVersionNotNil(),
-		).All(ctx)
+		).
+		Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldSegmentID, onsiteformversion.FieldSegmentVersion).
+		All(ctx)
 	if err != nil || len(pins) == 0 {
 		return nil, err
 	}
-	pinOf := func(p *ent.OnsiteFormVersion) segments.Pin {
-		return segments.Pin{SegmentID: *p.SegmentID, Number: *p.SegmentVersion}
-	}
-	conditions, err := segments.NewVersions().PinnedConditions(ctx, l.Scope(), lo.Uniq(lo.Map(pins, func(p *ent.OnsiteFormVersion, _ int) segments.Pin { return pinOf(p) })))
-	if err != nil {
+	pinOf := func(p *ent.OnsiteFormVersion) segments.Pin { return segments.PinOf(p.SegmentID, p.SegmentVersion) }
+	held, err := segments.Holding(ctx, l.Scope(), pins, pinOf, func(c conditiontree.Segment) bool { return holds(c.Group) })
+	if err != nil || len(held) == 0 {
 		return nil, err
 	}
-	var ids []int64
-	for _, p := range pins {
-		if c, ok := conditions[pinOf(p)]; ok && holds(c.Group) {
-			ids = append(ids, p.OnsiteFormID)
-		}
-	}
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	return l.OnsiteForm().QueryWithArchived().Where(onsiteform.IDIn(ids...)).Order(ent.Asc(onsiteform.FieldID)).All(ctx)
+	ids := lo.Map(held, func(p *ent.OnsiteFormVersion, _ int) int64 { return p.OnsiteFormID })
+	return l.OnsiteForm().QueryWithArchived().Where(onsiteform.IDIn(ids...)).Order(ent.Asc(onsiteform.FieldID)).
+		Select(onsiteform.FieldID, onsiteform.FieldName).All(ctx)
 }

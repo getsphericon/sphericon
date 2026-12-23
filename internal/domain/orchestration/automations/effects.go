@@ -65,10 +65,7 @@ func (m *DefinitionChecks) checkEffects(ctx context.Context, s *ent.Scoped, step
 				return refuseAt(st, at, validation.Message(err))
 			}
 		case automationstep.Notify:
-			err := m.notify.Check(ctx, s, p.MembershipIDs, p.Text)
-			if err == nil && publish {
-				err = m.notify.CheckSender()
-			}
+			err := m.notify.Check(ctx, s, notifies.CheckInput{MembershipIDs: p.MembershipIDs, Text: p.Text, Publish: publish})
 			if validation.IsRefusal(err) {
 				return refusePart(st, "", err)
 			}
