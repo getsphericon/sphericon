@@ -3,6 +3,7 @@ package analyticsstore
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	entgo "entgo.io/ent"
 
@@ -32,72 +33,59 @@ func Hook(next entgo.Mutator) entgo.Mutator {
 		if !m.Op().Is(entgo.OpDelete|entgo.OpDeleteOne) || erasingWorkspace(ctx) {
 			return next.Mutate(ctx, m)
 		}
-		kind, ok := removedKind(m.Type())
+		kind, client, matched, ok := removal(m)
 		if !ok {
 			return next.Mutate(ctx, m)
 		}
 		return db.InTransaction(ctx, m, func(ctx context.Context, _ *db.Tx) (entgo.Value, error) {
-			rows, err := matched(ctx, m)
-			if err != nil {
-				return nil, err
+			var rows []row
+			if err := matched.Scan(ctx, &rows); err != nil {
+				return nil, fmt.Errorf("reading the %s rows a delete removes: %w", m.Type(), err)
 			}
 			v, err := next.Mutate(ctx, m)
 			if err != nil {
 				return v, err
 			}
-			return v, record(ctx, m, kind, rows)
+			if err := record(ctx, client, kind, rows); err != nil {
+				return v, fmt.Errorf("recording the removals of %s rows: %w", m.Type(), err)
+			}
+			return v, nil
 		})
 	})
 }
 
-// removedKind is the kind of the removal of a row of the entity, and whether the store loads it.
-func removedKind(entity string) (analyticsremovalkind.Kind, bool) {
-	switch entity {
-	case "Event":
-		return analyticsremovalkind.Event, true
-	case "Order":
-		return analyticsremovalkind.Order, true
-	case "OrderMovement":
-		return analyticsremovalkind.OrderMovement, true
-	}
-	return "", false
+// scanner reads the rows of a query into v.
+type scanner interface {
+	Scan(ctx context.Context, v any) error
 }
 
-// matched reads the rows the delete m matches.
-func matched(ctx context.Context, m entgo.Mutation) ([]row, error) {
-	var rows []row
-	var err error
+// removal is, for a delete of a row the store loads, the kind of its removal, the client of the
+// mutation and the read of the rows the delete matches; ok is false for any other mutation.
+func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Client, matched scanner, ok bool) {
 	switch mu := m.(type) {
 	case *ent.EventMutation:
-		err = ent.NewUnscoped(mu.Client()).Event.Query().Where(mu.Predicates()...).Select("id", "workspace_id").Scan(ctx, &rows)
+		q := ent.NewUnscoped(mu.Client()).Event.Query().Where(mu.Predicates()...)
+		return analyticsremovalkind.Event, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.OrderMutation:
-		err = ent.NewUnscoped(mu.Client()).Order.Query().Where(mu.Predicates()...).Select("id", "workspace_id").Scan(ctx, &rows)
+		q := ent.NewUnscoped(mu.Client()).Order.Query().Where(mu.Predicates()...)
+		return analyticsremovalkind.Order, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.OrderMovementMutation:
-		err = ent.NewUnscoped(mu.Client()).OrderMovement.Query().Where(mu.Predicates()...).Select("id", "workspace_id").Scan(ctx, &rows)
-	default:
-		err = fmt.Errorf("the %s delete is not one the store loads", m.Type())
+		q := ent.NewUnscoped(mu.Client()).OrderMovement.Query().Where(mu.Predicates()...)
+		return analyticsremovalkind.OrderMovement, mu.Client(), q.Select("id", "workspace_id"), true
 	}
-	if err != nil {
-		return nil, fmt.Errorf("reading the %s rows a delete removes: %w", m.Type(), err)
-	}
-	return rows, nil
+	return "", nil, nil, false
 }
 
 // record records a removal of kind for each of rows.
-func record(ctx context.Context, m entgo.Mutation, kind analyticsremovalkind.Kind, rows []row) error {
-	client, ok := m.(interface{ Client() *ent.Client })
-	if !ok {
-		return fmt.Errorf("the %s delete has no client to record its removals on", m.Type())
-	}
-	unscoped := ent.NewUnscoped(client.Client())
-	for start := 0; start < len(rows); start += removalChunk {
-		chunk := rows[start:min(start+removalChunk, len(rows))]
+func record(ctx context.Context, client *ent.Client, kind analyticsremovalkind.Kind, rows []row) error {
+	unscoped := ent.NewUnscoped(client)
+	for chunk := range slices.Chunk(rows, removalChunk) {
 		creates := make([]*ent.AnalyticsRemovalCreate, len(chunk))
 		for i, r := range chunk {
 			creates[i] = unscoped.AnalyticsRemoval.Create().SetWorkspaceID(r.WorkspaceID).SetKind(kind).SetSubjectID(r.ID)
 		}
 		if err := unscoped.AnalyticsRemoval.CreateBulk(creates...).Exec(ctx); err != nil {
-			return fmt.Errorf("recording the removals of %s rows: %w", m.Type(), err)
+			return err
 		}
 	}
 	return nil

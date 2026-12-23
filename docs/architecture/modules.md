@@ -214,7 +214,8 @@ update (a `Guard` that `webhookendpoints` runs under the Workspace lock before t
 every caller), so a gap between two observations starts the next subscription from a silent baseline.
 Instance, the top context (`domain-instance`), is `instancestates` and `instanceauditentries`,
 which hold the raw client, `upgrade`, `upgradenote`, `orderofmagnitude` (the one place the Telemetry report drops an exact number: a count goes out as the band it falls in, ADR 0032) and `activityfacts` (which events tell the
-Instance activity a fact, a pure mapping the consumer's filter and its use case both ask). The Release check and the
+Instance activity a fact, a pure mapping the consumer's filter and its use case both ask); its stateless rules
+are `stateless/releasecheck` and `stateless/reportschedule` (when the Telemetry report is due). The Release check and the
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.

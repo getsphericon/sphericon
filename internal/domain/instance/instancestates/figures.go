@@ -34,12 +34,9 @@ type figures struct {
 	Workspaces int
 	// Contacts is the number of Contacts with an email address in live Workspaces.
 	Contacts int
-	// EmailsSent is the number of email messages a provider accepted since the start of the window,
-	// Captured ones excluded (ADR 0248).
-	EmailsSent int
-	// EmailsUnconfirmed is the number of email messages that ended Unconfirmed since the start of the
-	// window, Captured ones excluded (ADR 0245). The Telemetry report does not carry it (ADR 0032).
-	EmailsUnconfirmed int
+	// Emails counts the email messages since the start of the window. The Telemetry report carries
+	// only the accepted ones (ADR 0032).
+	Emails EmailFigures
 	// UsedBroadcasts is whether a Broadcast was sent since the start of the window.
 	UsedBroadcasts bool
 	// AutomationsActive is whether an Automation is active.
@@ -58,7 +55,7 @@ type figures struct {
 
 // readFigures reads the figures of the whole Instance as of now: "recent" figures start at the
 // start of the window, now less reportWindow. It creates the Instance state row on the first
-// start, like Ensure. The Telemetry report and the Staff console's email figures both read it.
+// start, like Ensure. The Telemetry report reads it.
 func (m *Telemetry) readFigures(ctx context.Context, now time.Time) (figures, error) {
 	since := now.Add(-reportWindow)
 	client := m.ent
@@ -73,8 +70,9 @@ func (m *Telemetry) readFigures(ctx context.Context, now time.Time) (figures, er
 	// Contact is already gone, and those of a Workspace in its deletion window are left out; anonymous tracker Contacts have no email and are left out.
 	f.Contacts = q.count(client.Contact.Query().
 		Where(contact.EmailNotNil(), contact.EmailNEQ(""), contact.HasWorkspaceWith(workspaces.Live())).Count(ctx))
-	f.EmailsSent = q.count(m.countEmail(ctx, handedover.Counted(), since, now))
-	f.EmailsUnconfirmed = q.count(m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed), outboundmessage.Captured(false)), since, now))
+	emails, err := m.emailFigures(ctx, now)
+	q.err = cmp.Or(q.err, err)
+	f.Emails = emails
 	f.UsedBroadcasts = q.exists(client.Broadcast.Query().
 		Where(broadcast.SendStateEQ(sendstate.Sent), broadcast.SentAtGTE(since)).Exist(ctx))
 	f.AutomationsActive = q.exists(client.Automation.Query().Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive)).Exist(ctx))
@@ -98,6 +96,22 @@ func (m *Telemetry) readFigures(ctx context.Context, now time.Time) (figures, er
 	return f, nil
 }
 
+// emailFigures counts the email messages of the window that ends at now: those a provider accepted,
+// Captured ones excluded (ADR 0248), and those that ended Unconfirmed, Captured ones excluded too
+// (ADR 0245).
+func (m *Telemetry) emailFigures(ctx context.Context, now time.Time) (EmailFigures, error) {
+	since := now.Add(-reportWindow)
+	accepted, err := m.countEmail(ctx, handedover.Counted(), since, now)
+	if err != nil {
+		return EmailFigures{}, err
+	}
+	unconfirmed, err := m.countEmail(ctx, outboundmessage.And(outboundmessage.DeliveryStateEQ(deliverystate.Unconfirmed), outboundmessage.Captured(false)), since, now)
+	if err != nil {
+		return EmailFigures{}, err
+	}
+	return EmailFigures{Accepted: accepted, Unconfirmed: unconfirmed}, nil
+}
+
 // countEmail counts the email messages matching rule whose sent_at is in the window from since to
 // until. sent_at is stamped when a message ends, Unconfirmed included, so one window column serves
 // both counts (the rule of the Usage's emails_sent, ADR 0248).
@@ -116,13 +130,9 @@ type EmailFigures struct {
 }
 
 // EmailFigures reads the exact email counts of the Telemetry report's window, ending now: the
-// figures the report is built from, so the console and the report never disagree.
+// counts the report is built from, so the console and the report never disagree.
 func (m *Telemetry) EmailFigures(ctx context.Context) (EmailFigures, error) {
-	f, err := m.readFigures(ctx, m.now())
-	if err != nil {
-		return EmailFigures{}, err
-	}
-	return EmailFigures{Accepted: f.EmailsSent, Unconfirmed: f.EmailsUnconfirmed}, nil
+	return m.emailFigures(ctx, m.now())
 }
 
 // figureQueries keeps the first error of a run of reads, so readFigures reads top to bottom.

@@ -192,15 +192,6 @@ func (m *Settings) License() License {
 	return License{Features: m.env.LicenseFeatures, ExpiredAt: m.env.LicenseExpiredAt}
 }
 
-// Setting is the effective Telemetry report setting right now.
-func (m *Settings) Setting(ctx context.Context) (Setting, error) {
-	row, err := m.Ensure(ctx)
-	if err != nil {
-		return Setting{}, err
-	}
-	return Effective(m.env, row.TelemetryEnabled), nil
-}
-
 // State is the Instance state a Staff member sees.
 func (m *Settings) State(ctx context.Context) (State, error) {
 	row, err := m.Ensure(ctx)

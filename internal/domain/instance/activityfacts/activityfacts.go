@@ -53,28 +53,29 @@ func Of(ev events.DomainEvent, envID string) *Fact {
 		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, UserOnly: true, Key: string(kind) + ":" + id(e.UserID)}
 	case *identityevents.WorkspaceCreated:
 		kind := systemevent.InstanceActivityWorkspaceCreated
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: string(kind) + ":" + id(e.WorkspaceID),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID)}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, string(kind)+":"+id(e.WorkspaceID), map[string]any{})
 	case *sendingevents.SendingDomainVerified:
 		kind := systemevent.InstanceActivitySendingDomainVerified
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "sendingDomainId": id(e.SendingDomainID)}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"sendingDomainId": id(e.SendingDomainID)})
 	case *orchestrationevents.AutomationCreated:
 		kind := systemevent.InstanceActivityAutomationCreated
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID)}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"automationId": id(e.AutomationID)})
 	case *orchestrationevents.AutomationPublished:
 		kind := systemevent.InstanceActivityAutomationPublished
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "automationId": id(e.AutomationID), "wasActive": e.WasActive}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind),
+			map[string]any{"automationId": id(e.AutomationID), "wasActive": e.WasActive})
 	case *orchestrationevents.BroadcastCreated:
 		kind := systemevent.InstanceActivityBroadcastCreated
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
 	case *orchestrationevents.BroadcastSendingStarted:
 		kind := systemevent.InstanceActivityBroadcastSendingStarted
-		return &Fact{Kind: kind, OccurredAt: e.OccurredAt, UserID: e.UserID, Key: occurrence(kind),
-			Properties: map[string]any{SourceWorkspaceProperty: id(e.WorkspaceID), "broadcastId": id(e.BroadcastID)}}
+		return workspaceFact(kind, e.OccurredAt, e.UserID, e.WorkspaceID, occurrence(kind), map[string]any{"broadcastId": id(e.BroadcastID)})
 	}
 	return nil
+}
+
+// workspaceFact is a fact that came from a Workspace, which its Event names beside properties.
+func workspaceFact(kind systemevent.ActivityKind, occurredAt time.Time, userID, workspaceID int64, key string, properties map[string]any) *Fact {
+	properties[SourceWorkspaceProperty] = strconv.FormatInt(workspaceID, 10)
+	return &Fact{Kind: kind, OccurredAt: occurredAt, UserID: userID, Key: key, Properties: properties}
 }

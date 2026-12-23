@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/domain/instance/stateless/reportschedule"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
 	"github.com/getsphericon/sphericon/internal/telemetryschema"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -128,7 +129,7 @@ func (r *rig) lastSent(t *testing.T) *time.Time {
 func (r *rig) offset(t *testing.T) time.Duration {
 	t.Helper()
 	row := r.db.InstanceState.Query().OnlyX(t.Context())
-	return instancestates.ReportOffset(row.InstanceID)
+	return reportschedule.Offset(row.InstanceID)
 }
 
 // firstSend moves the clock to the moment the first report is due.

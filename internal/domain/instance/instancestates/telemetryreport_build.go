@@ -67,7 +67,7 @@ func (m *Telemetry) buildReport(ctx context.Context, now time.Time) (telemetryap
 		InstanceAgeDays:    max(0, narrow.Int32(now.Sub(row.CreatedAt)/(24*time.Hour))),
 		Workspaces:         orderofmagnitude.Of(f.Workspaces),
 		Contacts:           orderofmagnitude.Of(f.Contacts),
-		EmailsSent30d:      orderofmagnitude.Of(f.EmailsSent),
+		EmailsSent30d:      orderofmagnitude.Of(f.Emails.Accepted),
 		UsedBroadcasts30d:  f.UsedBroadcasts,
 		AutomationsActive:  f.AutomationsActive,
 		UsedTracker30d:     f.UsedTracker,

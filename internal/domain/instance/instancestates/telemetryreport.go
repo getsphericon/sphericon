@@ -8,37 +8,16 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
+	"github.com/getsphericon/sphericon/internal/domain/instance/stateless/reportschedule"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 )
 
-const (
-	// reportInterval is how often an Instance reports: once a day.
-	reportInterval = 24 * time.Hour
-	// reportTimeout bounds one send; there is no retry beyond the next cycle.
-	reportTimeout = 5 * time.Second
-)
+// reportTimeout bounds one send; there is no retry beyond the next cycle.
+const reportTimeout = 5 * time.Second
 
 // NewTelemetryReceiver builds the client that submits the Instance's Telemetry report.
 func NewTelemetryReceiver(url string, client *http.Client) (*telemetryapi.Client, error) {
 	return telemetryapi.NewClient(url, telemetryapi.WithClient(client))
-}
-
-// reportDue is whether a report is due at now. The first one goes out once the Instance's
-// offset (ReportOffset) has passed since its notice was acknowledged (never at the first tick).
-// After that the report goes out in the day's slot, midnight UTC plus the offset, and at least
-// half a day after the last one, so the time of day does not drift and a first report sent late
-// in the day is not followed by a second a few hours later.
-func reportDue(row *ent.InstanceState, now time.Time) bool {
-	offset := ReportOffset(row.InstanceID)
-	last := row.LastReportSentAt
-	if last == nil {
-		return now.Sub(*row.NoticeAcknowledgedAt) >= offset
-	}
-	slot := now.UTC().Truncate(reportInterval).Add(offset)
-	if slot.After(now) {
-		slot = slot.Add(-reportInterval)
-	}
-	return last.Before(slot) && now.Sub(*last) >= reportInterval/2
 }
 
 // Telemetry builds the Instance's Telemetry report and sends it when due.
@@ -86,7 +65,7 @@ func (m *Telemetry) SendTelemetryReport(ctx context.Context) error {
 		return nil
 	}
 	now := m.now()
-	if !reportDue(row, now) {
+	if !reportschedule.Due(row.InstanceID, *row.NoticeAcknowledgedAt, row.LastReportSentAt, now) {
 		return nil
 	}
 	report, err := m.buildReport(ctx, now)
@@ -99,13 +78,5 @@ func (m *Telemetry) SendTelemetryReport(ctx context.Context) error {
 		m.log.DebugContext(ctx, "telemetry report not sent", "err", err)
 		return nil
 	}
-	return m.markReportSent(ctx, now)
-}
-
-// markReportSent stores when the last Telemetry report went out.
-func (m *Telemetry) markReportSent(ctx context.Context, at time.Time) error {
-	if _, err := ensureRow(ctx, m.ent); err != nil {
-		return err
-	}
-	return m.ent.InstanceState.UpdateOneID(stateID).SetLastReportSentAt(at).Exec(ctx)
+	return m.ent.InstanceState.UpdateOneID(stateID).SetLastReportSentAt(now).Exec(ctx)
 }
