@@ -212,7 +212,7 @@ var owners = map[string]string{
 	"StaffInvitation":               "internal/domain/identity/staffmembers",
 	"StaffMember":                   "internal/domain/identity/staffmembers",
 	"StartToken":                    "internal/domain/contacts/bindings",
-	"BusinessEventDelivery":               "internal/domain/sending/businesseventdeliveries",
+	"BusinessEventDelivery":         "internal/domain/sending/businesseventdeliveries",
 	"Suppression":                   "internal/domain/contacts/suppressions",
 	"Tag":                           "internal/domain/contacts/tags",
 	"Topic":                         "internal/domain/contacts/topics",
