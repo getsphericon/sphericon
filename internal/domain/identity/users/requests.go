@@ -75,17 +75,15 @@ func (r *Requests) PasswordReset(ctx context.Context, typed, botToken string) er
 	return nil
 }
 
-// ResendInput is a request for the verification link again: the address as typed, the Sign-up
-// browser the link trusts ("" for none) and the token of the bot-check widget (ADR 0237).
+// ResendInput is a request for the verification link again: the address as typed and the token of
+// the bot-check widget (ADR 0237).
 type ResendInput struct {
 	Email    string
-	Browser  string
 	BotToken string
 }
 
 // Verification asks for the verification link of the address typed again, the same link as at
-// Sign-up: it works until the password is replaced or the address verified, and it trusts the
-// Sign-up browser whose cookie value is in.Browser ("" for none; then the link asks for a password).
+// Sign-up: it works until the password is replaced or the address verified, whichever browser asks.
 // Every address takes a slot of the Sign-up's budget (ADR 0223). With the verification gate off,
 // the budget stays silent. Of accepted requests, only those for an Unverified User deliver mail.
 // With the bot check on, in.BotToken is verified before anything else (ADR 0237).
@@ -112,7 +110,7 @@ func (r *Requests) Verification(ctx context.Context, in ResendInput) (throttle.V
 	if err != nil {
 		return throttle.VerificationSchedule{}, err
 	}
-	request := &identityevents.LinkRequested{Action: identityevents.NameUserVerificationRequested, Email: email, BrowserHash: BrowserHash(in.Browser)}
+	request := &identityevents.LinkRequested{Action: identityevents.NameUserVerificationRequested, Email: email}
 	if u != nil {
 		request.UserID, request.Email, request.Deliver = u.ID, u.Email.String(), granted && u.EmailVerifiedAt == nil
 		if request.Deliver {

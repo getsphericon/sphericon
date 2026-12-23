@@ -33,7 +33,6 @@ import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as secondFactorRoute } from '../../routes/sign-in_/second-factor.tsx'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
-import { isEmailVerificationRequiredError } from '../../utils/apiErrors.ts'
 import { isDeclined } from '../../utils/webauthn.ts'
 import { SigninRefusal } from './SigninRefusal.tsx'
 
@@ -109,20 +108,20 @@ export function LoginPage() {
             state: { signinEmail: variables.data.email, secondFactorChallenge: result.challenge },
           })
         }
+        if (result.outcome === 'unverified') {
+          return navigate({
+            to: checkEmailRoute.to,
+            state: { loginVerification: { email: variables.data.email, redirect } },
+          })
+        }
         return signedIn()
       },
-      onError: async (error, variables) => {
+      onError: () => {
         if (leaving.current) {
           return
         }
         // Drop the rejected password so the user retypes a fresh one.
         form.setFieldValue('password', '', { dontValidate: true })
-        if (isEmailVerificationRequiredError(error)) {
-          await navigate({
-            to: checkEmailRoute.to,
-            state: { loginVerification: { email: variables.data.email, redirect } },
-          })
-        }
       },
     },
   })
@@ -156,10 +155,6 @@ export function LoginPage() {
   const passkeyButtonPending =
     passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
 
-  // An unverified address is no refusal to read here: the person is sent on to verify it.
-  const passwordError = isEmailVerificationRequiredError(loginMutation.error)
-    ? null
-    : loginMutation.error
   const passkeyError =
     passkeyMutation.variables?.from === 'button' && !isDeclined(passkeyMutation.error)
       ? passkeyMutation.error
@@ -203,7 +198,7 @@ export function LoginPage() {
           <form.AppField name="password">
             {(field) => <field.PasswordField label={t(($) => $.login.passwordLabel)} required />}
           </form.AppField>
-          <SigninRefusal form={form} error={passwordError ?? passkeyError} />
+          <SigninRefusal form={form} error={loginMutation.error ?? passkeyError} />
 
           <Group justify="space-between" align="center">
             {/* Apart enough that each link keeps the 24px target WCAG 2.2 asks of it. */}

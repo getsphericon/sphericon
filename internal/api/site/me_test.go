@@ -17,7 +17,9 @@ import (
 // used to prove a password change took effect end to end.
 func loginStatus(t *testing.T, env *testhelper.TestEnv, email, password string) int {
 	t.Helper()
-	return postLogin(t, env, email, password).Code
+	rec := postLogin(t, env, email, password)
+	require.NotContains(t, rec.Body.String(), siteapi.SiteLoginOutcomeUnverified, "the address is not verified")
+	return rec.Code
 }
 
 func TestSiteUserGetMe(t *testing.T) {

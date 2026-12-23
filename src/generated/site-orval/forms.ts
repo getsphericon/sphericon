@@ -9943,7 +9943,7 @@ export const SiteLoginInput = zod.object({
 export type SiteLoginInput = zod.input<typeof SiteLoginInput>;
 export type SiteLoginInputOutput = zod.output<typeof SiteLoginInput>;
 
-export const SiteLoginOutcome = zod.enum(['session', 'challenge']).describe('What a login granted (ADR 0020). `session`: the session cookie is set.\n`challenge`: the password was right but the User has a Second factor; no session\nexists yet, and the `challenge` goes with a code to `/session/second-factor`.');
+export const SiteLoginOutcome = zod.enum(['session', 'challenge', 'unverified']).describe('What a login granted (ADR 0020). `session`: the session cookie is set.\n`challenge`: the password was right but the User has a Second factor; no session\nexists yet, and the `challenge` goes with a code to `/session/second-factor`.\n`unverified`: the password was right but the address is not verified (ADR 0030); no session\nexists, and the verification link opened in this browser keeps the password (ADR 0358).');
 
 export type SiteLoginOutcome = zod.input<typeof SiteLoginOutcome>;
 export type SiteLoginOutcomeOutput = zod.output<typeof SiteLoginOutcome>;
@@ -12882,9 +12882,9 @@ export const SiteAuthEmailChangeReversalsCreateResponse = zod.unknown()
  * credential): stamps the Verified email, ends every earlier session, creates the
  * User's first Workspace, sends the welcome email and starts the session (the cookie
  * is issued after the epoch bump, as login does, ADR 0020). When the request carries
- * the Sign-up browser cookie the link was minted for, the password from Sign-up
- * stays; otherwise the request must carry a password, which replaces it, and without
- * one the answer is 428 and nothing changes, the link stays valid (a mail scanner
+ * the Sign-up browser cookie, set where the stored password was entered (at Sign-up or at a
+ * sign-in, ADR 0358), that password stays; otherwise the request must carry a
+ * password, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner
  * consumes nothing); a password outside the length rule answers 400, and the link stays
  * valid too. A link is single use and scoped to the address it was sent to.
  * Rate limited by the human-endpoint limit.
@@ -13453,8 +13453,8 @@ export const SiteSchemaApplyMigrationsResponse = zod.void()
  * 0020). Unknown email and wrong password answer the same 401; failures feed the
  * Login throttle, which answers 429 even for a correct password while its delay
  * runs (ADR 0025). Only a started session resets the throttle's counter. A correct
- * password for an Unverified User (ADR 0030) gets 403 with code
- * `email_verification_required`, with no challenge or session.
+ * password for an Unverified User (ADR 0030) gets outcome `unverified`, with no
+ * challenge or session, and makes this browser the Sign-up browser (ADR 0358).
  */
 export const SiteAuthSessionCreateBody = SiteLoginInput
 

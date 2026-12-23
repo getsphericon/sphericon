@@ -190,7 +190,7 @@ test('shows an error notification when login fails', async () => {
 const unverifiedUser = () => [
   http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
   http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
-    siteRefusal(403, { fields: {}, code: 'email_verification_required' }),
+    HttpResponse.json({ outcome: 'unverified' }),
   ),
 ]
 

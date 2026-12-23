@@ -17,6 +17,7 @@ package authtoken
 import (
 	"crypto/hkdf"
 	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
@@ -63,6 +64,9 @@ const (
 	// Sign-up items (ADR 0062). Its id is the pending sign-up's, not a User's, and it is keyed to
 	// the provider's subject: once the pending sign-up is gone the reference names nothing.
 	PurposePendingSignup Purpose = "pending_signup"
+	// PurposeSignUpBrowser is the value of the Sign-up browser's cookie (ADR 0030, ADR 0358): a
+	// Proof of the password hash stored for an Unverified User, never a token.
+	PurposeSignUpBrowser Purpose = "sign_up_browser"
 )
 
 // claims are the token's typed payload. The user id travels as a JSON string
@@ -134,6 +138,20 @@ func (s *Signer) Parse(token string, purpose Purpose, bindingFor func(userID int
 		c.Extra = map[string]string{}
 	}
 	return c.UserID, c.Extra, nil
+}
+
+// Proof is an opaque value only this signer derives from binding for purpose: it names no User and
+// carries no expiry, so it says nothing to whoever holds it, and it stops matching once the
+// binding changes. An empty binding has no proof.
+func (s *Signer) Proof(purpose Purpose, binding string) (string, error) {
+	if binding == "" {
+		return "", errors.New("authtoken: a proof needs a binding")
+	}
+	key, err := s.deriveKey(purpose, 0, binding)
+	if err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(key), nil
 }
 
 // Expired reports that a signed token passed signature verification and its deadline has passed.

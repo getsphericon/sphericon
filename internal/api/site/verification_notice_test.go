@@ -179,5 +179,5 @@ func tryResendVerification(t *testing.T, browser *siteapi.Client, address string
 	// test writes: the resend of the verification mail is the operation under test: every caller asserts the budget and schedule of its answers
 	return browser.SiteAuthVerificationEmailsCreate(t.Context(), &siteapi.SiteResendVerificationInput{
 		Email: siteapi.EmailAddress(address),
-	}, siteapi.SiteAuthVerificationEmailsCreateParams{})
+	})
 }

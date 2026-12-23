@@ -1,5 +1,8 @@
 # Email verification gates access
 
+> **Amended by [[0358-a-sign-up-browser-stands-for-the-password-entered-in-it]]:** the Sign-up browser's cookie is
+> derived from the stored password, a sign-in sets it too, and the link carries nothing of the browser.
+
 > [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] sets when a repeated Sign-up can replace the pending registration and how its verification mail is recovered.
 
 > **Amended by [[0158-an-invitation-link-verifies-an-address-but-proves-nothing]]:** the inviter

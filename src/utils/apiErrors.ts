@@ -75,12 +75,6 @@ export function isSecondFactorRequiredError(error: unknown) {
   return hasSiteCode(error, 403, SiteErrorCode.second_factor_required)
 }
 
-// A 403 problem with code email_verification_required: login refused an Unverified
-// User until the emailed link is followed (ADR 0030).
-export function isEmailVerificationRequiredError(error: unknown) {
-  return hasSiteCode(error, 403, SiteErrorCode.email_verification_required)
-}
-
 // A 503 problem with code migrations_pending: a development server's database has not run the
 // migrations its build needs (ADR 0033), and the error page offers to run them.
 export function isMigrationsPendingError(error: unknown) {

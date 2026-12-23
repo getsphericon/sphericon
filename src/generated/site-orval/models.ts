@@ -16261,6 +16261,8 @@ export interface SiteLoginInput {
  * What a login granted (ADR 0020). `session`: the session cookie is set.
  * `challenge`: the password was right but the User has a Second factor; no session
  * exists yet, and the `challenge` goes with a code to `/session/second-factor`.
+ * `unverified`: the password was right but the address is not verified (ADR 0030); no session
+ * exists, and the verification link opened in this browser keeps the password (ADR 0358).
  */
 export type SiteLoginOutcome = typeof SiteLoginOutcome[keyof typeof SiteLoginOutcome];
 
@@ -16268,6 +16270,7 @@ export type SiteLoginOutcome = typeof SiteLoginOutcome[keyof typeof SiteLoginOut
 export const SiteLoginOutcome = {
   session: 'session',
   challenge: 'challenge',
+  unverified: 'unverified',
 } as const;
 
 export interface SiteLoginResult {

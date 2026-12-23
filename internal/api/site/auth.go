@@ -28,13 +28,9 @@ func (h *Handlers) SiteAuthSignUpsCreate(ctx context.Context, req *siteapi.SiteS
 // SiteAuthVerificationEmailsCreate sends the verification link again to an Unverified User (ADR 0030,
 // users.Requests.Verification). It answers 202 the same way for an unknown, an already verified
 // and an unverified address, so neither the answer nor its timing says whether the address has an
-// account. The per-IP cap answers 429 in the rate limit middleware, before this runs. The Sign-up
-// browser cookie is SameSite=Strict: the browser withholds it on the cross-site click from the
-// mail, but sends it on the page's own request that follows (same site), which carries the token.
-func (h *Handlers) SiteAuthVerificationEmailsCreate(ctx context.Context, req *siteapi.SiteResendVerificationInput, params siteapi.SiteAuthVerificationEmailsCreateParams) (*siteapi.SiteVerificationRequestAccepted, error) {
-	resend := inputs.ResendVerification(req)
-	resend.Browser = params.SIGNUPBROWSER.Or("")
-	schedule, err := h.Requests.Verification(ctx, resend)
+// account. The per-IP cap answers 429 in the rate limit middleware, before this runs.
+func (h *Handlers) SiteAuthVerificationEmailsCreate(ctx context.Context, req *siteapi.SiteResendVerificationInput) (*siteapi.SiteVerificationRequestAccepted, error) {
+	schedule, err := h.Requests.Verification(ctx, inputs.ResendVerification(req))
 	if err != nil {
 		return nil, err
 	}

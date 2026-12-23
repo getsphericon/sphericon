@@ -483,13 +483,13 @@
     "/email-verifications": {
       "post": {
         "operationId": "SiteAuth_emailVerificationsCreate",
-        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie the link was minted for, the password from Sign-up\nstays; otherwise the request must carry a password, which replaces it, and without\none the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. A link is single use and scoped to the address it was sent to.\nRate limited by the human-endpoint limit.",
+        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie, set where the stored password was entered (at Sign-up or at a\nsign-in, ADR 0358), that password stays; otherwise the request must carry a\npassword, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. A link is single use and scoped to the address it was sent to.\nRate limited by the human-endpoint limit.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
             "in": "cookie",
             "required": false,
-            "description": "The Sign-up browser cookie of the browser that signed up, if any. Its path is the\n`/site` prefix shared with resend, and it is SameSite=Strict: not sent on the\ncross-site click from the mail, but sent on the page's own later request.",
+            "description": "The Sign-up browser cookie, if any. It is SameSite=Strict: not sent on the\ncross-site click from the mail, but sent on the page's own later request.",
             "schema": {
               "type": "string"
             },
@@ -3731,7 +3731,7 @@
     "/session": {
       "post": {
         "operationId": "SiteAuth_sessionCreate",
-        "description": "Check the password. A User without a Second factor gets a session (outcome\n`session`, the JWT cookie set here); a User with one gets outcome `challenge`,\na short-lived single-use challenge for the second step and no cookie (ADR\n0020). Unknown email and wrong password answer the same 401; failures feed the\nLogin throttle, which answers 429 even for a correct password while its delay\nruns (ADR 0025). Only a started session resets the throttle's counter. A correct\npassword for an Unverified User (ADR 0030) gets 403 with code\n`email_verification_required`, with no challenge or session.",
+        "description": "Check the password. A User without a Second factor gets a session (outcome\n`session`, the JWT cookie set here); a User with one gets outcome `challenge`,\na short-lived single-use challenge for the second step and no cookie (ADR\n0020). Unknown email and wrong password answer the same 401; failures feed the\nLogin throttle, which answers 429 even for a correct password while its delay\nruns (ADR 0025). Only a started session resets the throttle's counter. A correct\npassword for an Unverified User (ADR 0030) gets outcome `unverified`, with no\nchallenge or session, and makes this browser the Sign-up browser (ADR 0358).",
         "parameters": [],
         "responses": {
           "200": {
@@ -3739,7 +3739,7 @@
             "headers": {
               "Set-Cookie": {
                 "required": false,
-                "description": "The session cookie, set when the outcome is `session`",
+                "description": "The session cookie when the outcome is `session`, the Sign-up browser cookie when it is\n`unverified`, absent when it is `challenge`",
                 "schema": {
                   "type": "string"
                 }
@@ -4468,18 +4468,7 @@
       "post": {
         "operationId": "SiteAuth_verificationEmailsCreate",
         "description": "Send the verification link again to an Unverified User. Answers 202 the same\nway whether the address is unknown, already verified or unverified, so it adds no\nenumeration; only an Unverified User gets a mail. Uses Sign-up's address wait\n(ADR 0223) when email verification is required and has its own per-IP limit.\nWhen verification is off, the per-address budget is silent and acceptance carries no `nextRequestAt`.",
-        "parameters": [
-          {
-            "name": "SIGN_UP_BROWSER",
-            "in": "cookie",
-            "required": false,
-            "description": "The Sign-up browser cookie of the browser asking, if any: the new link binds to\nwhatever cookie the caller holds and then signs that browser in without a\npassword",
-            "schema": {
-              "type": "string"
-            },
-            "explode": false
-          }
-        ],
+        "parameters": [],
         "responses": {
           "202": {
             "description": "The request has been accepted for processing, but processing has not yet completed.",
@@ -51585,8 +51574,8 @@
       },
       "SiteLoginOutcome": {
         "type": "string",
-        "enum": ["session", "challenge"],
-        "description": "What a login granted (ADR 0020). `session`: the session cookie is set.\n`challenge`: the password was right but the User has a Second factor; no session\nexists yet, and the `challenge` goes with a code to `/session/second-factor`."
+        "enum": ["session", "challenge", "unverified"],
+        "description": "What a login granted (ADR 0020). `session`: the session cookie is set.\n`challenge`: the password was right but the User has a Second factor; no session\nexists yet, and the `challenge` goes with a code to `/session/second-factor`.\n`unverified`: the password was right but the address is not verified (ADR 0030); no session\nexists, and the verification link opened in this browser keeps the password (ADR 0358)."
       },
       "SiteLoginResult": {
         "type": "object",

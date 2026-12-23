@@ -7,6 +7,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 )
 
 // SiteAuthSessionCreate is the one route that starts a session (ADR 0020), by the User's Login
@@ -14,10 +15,11 @@ import (
 // address's delay runs it answers 429 even for a correct password, else guessing until one
 // attempt succeeds would skip the delay. An unknown email, a wrong password and a User without a
 // password all answer the same 401, after the same password hash work, and all count as a failure
-// of the address. With the right password, an Unverified User is refused by the gate (ADR 0030)
-// with no session, no challenge and nothing counted. The refusals are the login module's
-// errors. A success resets the counter, is recorded as `user.login` in each of the User's
-// Workspaces (ADR 0022) and sets the session cookie.
+// of the address. With the right password, an Unverified User is stopped by the gate (ADR 0030)
+// with no session, no challenge and nothing counted: the outcome sends them to verify the address,
+// and the browser becomes the Sign-up browser, so the link opened in it keeps the password
+// (ADR 0358). The refusals are the login module's errors. A success resets the counter, is
+// recorded as `user.login` in each of the User's Workspaces (ADR 0022) and sets the session cookie.
 //
 // A User with an active Second factor gets a challenge instead of the cookie, and
 // the counter is not reset: only the second step resets it, else knowing the
@@ -33,6 +35,11 @@ func (h *Handlers) SiteAuthSessionCreate(ctx context.Context, req *siteapi.SiteL
 			Outcome:   siteapi.SiteLoginOutcomeChallenge,
 			Challenge: siteapi.NewOptString(res.Challenge),
 		}}, nil
+	case login.Gated:
+		return &siteapi.SiteLoginResultHeaders{
+			SetCookie: siteapi.NewOptString(h.Sessions.SignUpBrowser(res.Browser, users.VerificationLinkTTL).String()),
+			Response:  siteapi.SiteLoginResult{Outcome: siteapi.SiteLoginOutcomeUnverified},
+		}, nil
 	case login.Authenticated:
 		return sessionResult(h.Sessions.Issue(res.Principal, res.Session))
 	}

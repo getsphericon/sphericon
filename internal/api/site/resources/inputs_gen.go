@@ -1733,7 +1733,6 @@ func (c *InputsImpl) ResendVerification(source *site.SiteResendVerificationInput
 	var usersResendInput users.ResendInput
 	if source != nil {
 		usersResendInput.Email = string((*source).Email)
-		// usersResendInput.Browser: ignore
 		usersResendInput.BotToken = stringIn((*source).TurnstileToken)
 	}
 	return usersResendInput

@@ -4629,11 +4629,12 @@ func (s *Server) handleSiteAuthEmailChangeReversalsCreateRequest(args [0]string,
 // Complete a Sign-up from the verification link (the token is the credential): stamps the Verified
 // email, ends every earlier session, creates the User's first Workspace, sends the welcome email and
 // starts the session (the cookie is issued after the epoch bump, as login does, ADR 0020). When the
-// request carries the Sign-up browser cookie the link was minted for, the password from Sign-up stays;
-// otherwise the request must carry a password, which replaces it, and without one the answer is 428
-// and nothing changes, the link stays valid (a mail scanner consumes nothing); a password outside the
-// length rule answers 400, and the link stays valid too. A link is single use and scoped to the
-// address it was sent to. Rate limited by the human-endpoint limit.
+// request carries the Sign-up browser cookie, set where the stored password was entered (at Sign-up or
+// at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
+// replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
+// scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
+// too. A link is single use and scoped to the address it was sent to. Rate limited by the
+// human-endpoint limit.
 //
 // POST /email-verifications
 func (s *Server) handleSiteAuthEmailVerificationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5782,7 +5783,8 @@ func (s *Server) handleSiteAuthPendingSignUpGetRequest(args [0]string, argsEscap
 // second step and no cookie (ADR 0020). Unknown email and wrong password answer the same 401; failures
 // feed the Login throttle, which answers 429 even for a correct password while its delay runs (ADR
 // 0025). Only a started session resets the throttle's counter. A correct password for an Unverified
-// User (ADR 0030) gets 403 with code `email_verification_required`, with no challenge or session.
+// User (ADR 0030) gets outcome `unverified`, with no challenge or session, and makes this browser the
+// Sign-up browser (ADR 0358).
 //
 // POST /session
 func (s *Server) handleSiteAuthSessionCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7323,17 +7325,6 @@ func (s *Server) handleSiteAuthVerificationEmailsCreateRequest(args [0]string, a
 			ID:   "SiteAuth_verificationEmailsCreate",
 		}
 	)
-	params, err := decodeSiteAuthVerificationEmailsCreateParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeSiteAuthVerificationEmailsCreateRequest(r)
@@ -7362,19 +7353,14 @@ func (s *Server) handleSiteAuthVerificationEmailsCreateRequest(args [0]string, a
 			OperationID:      "SiteAuth_verificationEmailsCreate",
 			Body:             request,
 			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "SIGN_UP_BROWSER",
-					In:   "cookie",
-				}: params.SIGNUPBROWSER,
-			},
-			ParamsStruct: params,
-			Raw:          r,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
 		}
 
 		type (
 			Request  = *SiteResendVerificationInput
-			Params   = SiteAuthVerificationEmailsCreateParams
+			Params   = struct{}
 			Response = *SiteVerificationRequestAccepted
 		)
 		response, err = middleware.HookMiddleware[
@@ -7384,14 +7370,14 @@ func (s *Server) handleSiteAuthVerificationEmailsCreateRequest(args [0]string, a
 		](
 			m,
 			mreq,
-			unpackSiteAuthVerificationEmailsCreateParams,
+			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteAuthVerificationEmailsCreate(ctx, request, params)
+				response, err = s.h.SiteAuthVerificationEmailsCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteAuthVerificationEmailsCreate(ctx, request, params)
+		response, err = s.h.SiteAuthVerificationEmailsCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {

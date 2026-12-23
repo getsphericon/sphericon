@@ -2,7 +2,6 @@ package signup
 
 import (
 	"context"
-	"crypto/rand"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -82,8 +81,8 @@ type SignUpInput struct {
 // is the Sign-up browser's value, whatever the address; without, the User is Verified with its
 // first Workspace and the welcome mail is queued.
 type SignUpResult struct {
-	// Browser is the random value of the Sign-up browser's cookie, for a Sign-up that a
-	// verification link follows; empty otherwise. Its hash is what the link carries.
+	// Browser is the value of the Sign-up browser's cookie (users.Links.SignUpBrowser), for a
+	// Sign-up that a verification link follows; empty otherwise.
 	Browser      string
 	Verification throttle.VerificationSchedule
 }
@@ -95,6 +94,8 @@ type Budget interface {
 
 // SignUpConfig is what a Sign-up needs besides the modules and the password hasher.
 type SignUpConfig struct {
+	// Links gives the Sign-up browser its value (ADR 0358).
+	Links *users.Links
 	// Budget is the mail budget of an address, a seam to the infrastructure's throttle.
 	Budget Budget
 	// RequireVerification is the email verification gate (ADR 0030): on in the saas Mode.
@@ -138,7 +139,7 @@ type SignUpConfig struct {
 //  3. two Sign-ups of one new address may race on the unique email: the loser finds the
 //     winner's User and goes on as a repeated Sign-up of it, so a race is no answer of its own;
 //  4. a repeated Sign-up of an Unverified address replaces its password, which ends every
-//     earlier link, and draws a new Sign-up browser;
+//     earlier link and every earlier Sign-up browser;
 //  5. with verification off there is no mail to tell the owner, so a Taken address is the
 //     answer (the one exception, ADR 0031), and the User is Verified at once with its first
 //     Workspace.
@@ -193,12 +194,16 @@ func (m *Registration) SignUp(ctx context.Context, in SignUpInput) (SignUpResult
 	}
 
 	// The link is bound to the stored password hash, so it works until a Sign-up replaces the
-	// hash or the address is verified, and it trusts the Sign-up browser drawn here. A Verified
-	// User draws the same browser, and the notice to its owner carries no token.
-	browser, browserHash := newBrowser()
+	// hash or the address is verified, and so is the Sign-up browser. For a Verified User the value
+	// stands for the hash dropped here, so it looks the same and opens nothing, and the notice to
+	// its owner carries no token.
+	browser, err := cfg.Links.SignUpBrowser(newUser.PasswordHash)
+	if err != nil {
+		return SignUpResult{}, err
+	}
 	var request events.DomainEvent = &identityevents.LinkRequested{
 		Action: identityevents.NameUserVerificationRequested, UserID: usr.ID, Email: usr.Email.String(),
-		BrowserHash: browserHash, SessionEpoch: usr.SessionEpoch, Deliver: true,
+		SessionEpoch: usr.SessionEpoch, Deliver: true,
 	}
 	if usr.EmailVerifiedAt != nil {
 		request = &identityevents.AddressClaimed{Email: usr.Email.String(), Deliver: true}
@@ -306,13 +311,6 @@ func (m *Registration) createUnverified(ctx context.Context, n users.NewUser) (*
 		return err
 	})
 	return created, err
-}
-
-// newBrowser draws the random value that marks one Sign-up browser and returns it with the
-// hash that goes into the verification token.
-func newBrowser() (value, hash string) {
-	value = rand.Text()
-	return value, users.BrowserHash(value)
 }
 
 // SignUpVerified is a Sign-up on an install that does not require email verification (ADR

@@ -821,6 +821,7 @@ var identityPackage = do.Package(
 		return signup.NewRegistration(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i),
 			do.MustInvoke[*consentrecords.Module](i), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*signup.Enrollment](i),
 			signup.SignUpConfig{
+				Links:               do.MustInvoke[*users.Links](i),
 				Budget:              do.MustInvoke[*throttle.Attempts](i),
 				RequireVerification: do.MustInvoke[*config.Config](i).RequireEmailVerification,
 				Mail:                do.MustInvoke[addresscheck.Resolver](i),
@@ -909,6 +910,7 @@ var identityPackage = do.Package(
 			SecondFactors:       do.MustInvoke[*secondfactors.Module](i),
 			Passkeys:            do.MustInvoke[*passkeys.Module](i),
 			Throttle:            do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin),
+			Links:               do.MustInvoke[*users.Links](i),
 			Passwords:           do.MustInvoke[*credentials.Hasher](i),
 			Challenges:          do.MustInvoke[*authtoken.Signer](i),
 			Now:                 do.MustInvoke[Clock](i),

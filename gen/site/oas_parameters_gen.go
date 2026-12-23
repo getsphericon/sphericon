@@ -3805,9 +3805,8 @@ func decodeSiteAuthEmailChangeConfirmationsCreateParams(args [0]string, argsEsca
 
 // SiteAuthEmailVerificationsCreateParams is parameters of SiteAuth_emailVerificationsCreate operation.
 type SiteAuthEmailVerificationsCreateParams struct {
-	// The Sign-up browser cookie of the browser that signed up, if any. Its path is the `/site` prefix
-	// shared with resend, and it is SameSite=Strict: not sent on the cross-site click from the mail, but
-	// sent on the page's own later request.
+	// The Sign-up browser cookie, if any. It is SameSite=Strict: not sent on the cross-site click from the
+	// mail, but sent on the page's own later request.
 	SIGNUPBROWSER OptString `json:",omitempty,omitzero"`
 }
 
@@ -4531,70 +4530,6 @@ func decodeSiteAuthSignInProviderCallbackParams(args [1]string, argsEscaped bool
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "JWT",
-			In:   "cookie",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// SiteAuthVerificationEmailsCreateParams is parameters of SiteAuth_verificationEmailsCreate operation.
-type SiteAuthVerificationEmailsCreateParams struct {
-	// The Sign-up browser cookie of the browser asking, if any: the new link binds to whatever cookie the
-	// caller holds and then signs that browser in without a password.
-	SIGNUPBROWSER OptString `json:",omitempty,omitzero"`
-}
-
-func unpackSiteAuthVerificationEmailsCreateParams(packed middleware.Parameters) (params SiteAuthVerificationEmailsCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "SIGN_UP_BROWSER",
-			In:   "cookie",
-		}
-		if v, ok := packed[key]; ok {
-			params.SIGNUPBROWSER = v.(OptString)
-		}
-	}
-	return params
-}
-
-func decodeSiteAuthVerificationEmailsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthVerificationEmailsCreateParams, _ error) {
-	c := uri.NewCookieDecoder(r)
-	// Decode cookie: SIGN_UP_BROWSER.
-	if err := func() error {
-		cfg := uri.CookieParameterDecodingConfig{
-			Name:    "SIGN_UP_BROWSER",
-			Explode: false,
-		}
-		if err := c.HasParam(cfg); err == nil {
-			if err := c.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotSIGNUPBROWSERVal string
-				if err := func() error {
-					val, err := d.DecodeValue()
-					if err != nil {
-						return err
-					}
-
-					c, err := conv.ToString(val)
-					if err != nil {
-						return err
-					}
-
-					paramsDotSIGNUPBROWSERVal = c
-					return nil
-				}(); err != nil {
-					return err
-				}
-				params.SIGNUPBROWSER.SetTo(paramsDotSIGNUPBROWSERVal)
-				return nil
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "SIGN_UP_BROWSER",
 			In:   "cookie",
 			Err:  err,
 		}

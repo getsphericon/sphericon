@@ -345,11 +345,11 @@ var linkCopies = map[string]linkCopy{
 	identityevents.NameUserVerificationRequested: {
 		subject: i18n.EmailEmailVerifySubject, page: pagelinks.VerifyEmail, intro: i18n.EmailEmailVerifyIntro,
 		verification: true,
-		mint: func(l *users.Links, usr *ent.User, e *identityevents.LinkRequested) (string, error) {
-			return l.VerificationLink(usr, e.BrowserHash)
+		mint: func(l *users.Links, usr *ent.User, _ *identityevents.LinkRequested) (string, error) {
+			return l.VerificationLink(usr)
 		},
 		stale: func(usr *ent.User, e *identityevents.LinkRequested) bool {
-			// A replacement Sign-up must not issue a credential bound to an earlier browser.
+			// A replacement Sign-up mails its own link.
 			return usr.EmailVerifiedAt != nil || addressMoved(usr, e) || sessionEnded(usr, e)
 		},
 	},

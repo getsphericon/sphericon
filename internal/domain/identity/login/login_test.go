@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
@@ -254,18 +253,14 @@ func TestASuccessWithoutASecondFactorResetsTheCounter(t *testing.T) {
 
 func TestTheVerificationGatePrecedesTheChallengeAndCountsNothing(t *testing.T) {
 	gate := func(c *login.Config[*ent.User]) {
-		c.Gate = func(u *ent.User) error {
-			if u.Email == fixtures.SecondFactorSamEmail {
-				return users.ErrEmailNotVerified
-			}
-			return nil
-		}
+		c.Gate = func(u *ent.User) bool { return u.Email != fixtures.SecondFactorSamEmail }
 	}
 	r := newRig(t, gate)
 	// A correct password on a gated account gets neither a challenge nor a failure.
 	for range 3 {
-		err := r.passwordErr(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
-		require.ErrorIs(t, err, users.ErrEmailNotVerified)
+		res := r.password(t, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
+		require.Equal(t, login.Gated, res.Outcome)
+		assert.Empty(t, res.Challenge)
 	}
 	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
 	assert.Zero(t, delay)
