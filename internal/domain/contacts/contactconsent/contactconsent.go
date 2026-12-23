@@ -112,7 +112,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Cons
 	if err != nil {
 		return Consent{}, err
 	}
-	tracking, err := m.tracking.ContactConsentsOf(ctx, s, engagementtracking.DestinationsOf(c, slices.Sorted(slices.Values(chats))), r.rows.Tracking)
+	tracking, err := m.tracking.ContactConsentsOf(ctx, s, c, chats, r.rows.Tracking)
 	if err != nil {
 		return Consent{}, err
 	}

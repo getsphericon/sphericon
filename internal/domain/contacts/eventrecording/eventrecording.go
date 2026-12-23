@@ -212,7 +212,7 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 	if source != events.SourceAPI {
 		feed = orderorigin.Forwarded
 	}
-	collected := &events.CollectedEvent{
+	return &events.CollectedEvent{
 		WorkspaceID: ts.WorkspaceID(),
 		OrderFeed:   feed,
 
@@ -221,14 +221,9 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 		OccurredAt: in.OccurredAt,
 		Properties: in.Properties,
 		DedupID:    dedupID,
+		Email:      lo.FromPtr(in.Email),
+		Phone:      lo.FromPtr(in.Phone),
 	}
-	if in.Email != nil {
-		collected.Email = *in.Email
-	}
-	if in.Phone != nil {
-		collected.Phone = *in.Phone
-	}
-	return collected
 }
 
 // accept publishes collected through the order check, which holds the one rule of an Event's

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -19,7 +20,9 @@ type SourceAdmission func(context.Context, *ent.Scoped) error
 // SourceDelivery pairs an Event source input with its transaction-time admission check.
 type SourceDelivery struct {
 	Input *ent.EventSourceInput
-	Admit SourceAdmission
+	// Platform is the platform of Input's Event source.
+	Platform string
+	Admit    SourceAdmission
 }
 
 // RecordFromSource records a named Event from an Event source. A first Track for an
@@ -39,6 +42,27 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 	if err != nil {
 		return err
 	}
+	return m.recordDelivered(ctx, s, delivery, in, func(itemCtx context.Context, ts *ent.Scoped, collected *events.CollectedEvent) error {
+		if claim != nil {
+			if _, err := m.contacts.UpsertIn(itemCtx, ts, contactsource.EventSource, *claim); err != nil {
+				return err
+			}
+		}
+		contactID, err := m.contacts.ResolveID(itemCtx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
+		if err != nil {
+			return err
+		}
+		collected.ContactID = contactID
+		trackingintake.Attribute(itemCtx, contactID)
+		return nil
+	})
+}
+
+// recordDelivered records in, an Event of delivery, in one transaction that rechecks the admission
+// first. complete adds what is the Event's own once its identity is reserved.
+func (m *Module) recordDelivered(ctx context.Context, s *ent.Scoped, delivery SourceDelivery, in Input,
+	complete func(context.Context, *ent.Scoped, *events.CollectedEvent) error,
+) error {
 	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
 		if err := delivery.Admit(ctx, ts); err != nil {
 			return err
@@ -46,20 +70,7 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 		collected := m.collected(ts, in, in.Door.Namespace)
 		collected.EventSourceInputID = delivery.Input.ID
 		itemCtx := trackingintake.At(ctx, 0)
-		return m.accept(itemCtx, ts, in, collected, func() error {
-			if claim != nil {
-				if _, err := m.contacts.UpsertIn(itemCtx, ts, contactsource.EventSource, *claim); err != nil {
-					return err
-				}
-			}
-			contactID, err := m.contacts.ResolveID(itemCtx, ts, contacts.AliasKeys{SubjectID: &in.SubjectID, Email: in.Email, Phone: in.Phone})
-			if err != nil {
-				return err
-			}
-			collected.ContactID = contactID
-			trackingintake.Attribute(itemCtx, contactID)
-			return nil
-		})
+		return m.accept(itemCtx, ts, in, collected, func() error { return complete(itemCtx, ts, collected) })
 	})
 }
 
@@ -106,28 +117,16 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *ent.Scoped, delivery So
 	if err := m.validateEvent(input); err != nil {
 		return err
 	}
-	return m.bus.WithinCollectionTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := delivery.Admit(ctx, ts); err != nil {
+	return m.recordDelivered(ctx, s, delivery, input, func(itemCtx context.Context, ts *ent.Scoped, collected *events.CollectedEvent) error {
+		ref := visitors.Ref{EventSourceID: &delivery.Input.EventSourceID, VisitorID: visitorID}
+		who, err := m.visitors.SeeIn(itemCtx, ts, ref)
+		if err != nil {
 			return err
 		}
-		collected := m.collected(ts, input, door.Namespace)
-		collected.EventSourceInputID = delivery.Input.ID
-		itemCtx := trackingintake.At(ctx, 0)
-		return m.accept(itemCtx, ts, input, collected, func() error {
-			ref := visitors.Ref{EventSourceID: &delivery.Input.EventSourceID, VisitorID: visitorID}
-			who, err := m.visitors.SeeIn(itemCtx, ts, ref)
-			if err != nil {
-				return err
-			}
-			platformSource, err := ts.EventSource().Get(itemCtx, delivery.Input.EventSourceID)
-			if err != nil {
-				return err
-			}
-			collected.VisitorID, collected.EventSourceID = visitorID, delivery.Input.EventSourceID
-			collected.VisitorNamespace = visitornamespace.OfPlatform(platformSource.Platform)
-			collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
-			trackingintake.Attribute(itemCtx, who.ContactID)
-			return nil
-		})
+		collected.VisitorID, collected.EventSourceID = visitorID, delivery.Input.EventSourceID
+		collected.VisitorNamespace = visitornamespace.OfPlatform(delivery.Platform)
+		collected.ContactID, collected.SubjectID, collected.Email, collected.Phone = who.ContactID, who.SubjectID, who.Email, who.Phone
+		trackingintake.Attribute(itemCtx, who.ContactID)
+		return nil
 	})
 }

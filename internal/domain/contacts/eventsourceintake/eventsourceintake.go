@@ -37,8 +37,10 @@ const (
 // Input is one message, and the Event source it came through.
 type Input struct {
 	SourceInput *ent.EventSourceInput
-	KeyID       int64
-	Message     Message
+	// Platform is the platform of SourceInput's Event source.
+	Platform eventsources.Platform
+	KeyID    int64
+	Message  Message
 }
 
 // Kind is the operation an Event source adapter found.
@@ -132,12 +134,6 @@ func (u *Messages) receive(ctx context.Context, s *ent.Scoped, in Input) (Result
 	return res, err
 }
 
-// countUnreadableRequest counts a request of an Event source whose body could not be read as a message:
-// received, and refused as invalid. The request has no message to receive.
-func countUnreadableRequest(ctx context.Context) {
-	eventintake.Unread(ctx, intakemetrics.SourceEntry, 1)
-}
-
 // track records the Event on the Contact the userId names or on the Event source's
 // Visitor when the message supplies an anonymousId alone.
 func (u *Messages) track(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
@@ -185,7 +181,8 @@ func (u *Messages) recordAnonymous(ctx context.Context, s *ent.Scoped, in Input)
 
 func (u *Messages) sourceDelivery(in Input) eventrecording.SourceDelivery {
 	return eventrecording.SourceDelivery{
-		Input: in.SourceInput,
+		Input:    in.SourceInput,
+		Platform: in.Platform,
 		Admit: func(ctx context.Context, s *ent.Scoped) error {
 			_, err := u.sources.AdmitIn(ctx, s, in.SourceInput.ID, in.KeyID)
 			return err

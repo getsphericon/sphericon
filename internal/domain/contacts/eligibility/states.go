@@ -156,48 +156,39 @@ func (sel Selected) Keys() map[channels.Channel][]string {
 // with the rows behind each Destination taken from rows: the ones ConsentRows read for keys that
 // include Keys. A Suppression lifted is no Suppression that stands.
 func (sel Selected) StatesFrom(rows ConsentRows, contacts []*ent.Contact) (map[int64]ContactStates, error) {
-	out := make(map[int64]ContactStates, len(contacts))
 	f, err := factsOf(rows)
 	if err != nil {
 		return nil, err
 	}
+	return byContact[ContactStates](contacts, sel.rows, ChannelState{State: StateNone}, f.state), nil
+}
+
+// byContact keys what of reads of each row by its Contact and Channel: every one of contacts on
+// every Channel, none where it has no Destination.
+func byContact[M ~map[channels.Channel]T, T any](contacts []*ent.Contact, rows []contactRow, none T, of func(channels.Channel, stateRow) T) map[int64]M {
+	out := make(map[int64]M, len(contacts))
 	for _, c := range contacts {
-		out[c.ID] = ContactStates{}
+		out[c.ID] = M{}
 		for _, ch := range channels.All() {
-			out[c.ID][ch] = ChannelState{State: StateNone}
+			out[c.ID][ch] = none
 		}
 	}
-	for _, r := range sel.rows {
+	for _, r := range rows {
 		for ch, sr := range r.byChannel() {
-			out[r.ContactID][ch] = f.state(ch, sr)
+			out[r.ContactID][ch] = of(ch, sr)
 		}
 	}
-	return out, nil
+	return out
 }
 
 // States reads the State of each of contacts on email, sms and Telegram, keyed by Contact id, as
 // ChannelStates does but without the rows behind it, in one query: what a list of Contacts shows.
 func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]map[channels.Channel]State, error) {
-	out := make(map[int64]map[channels.Channel]State, len(contacts))
-	if len(contacts) == 0 {
-		return out, nil
-	}
-	rows, err := contactStates(ctx, s, lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID }))
+	sel, err := m.Select(ctx, s, contacts)
 	if err != nil {
 		return nil, err
 	}
-	for _, c := range contacts {
-		out[c.ID] = map[channels.Channel]State{}
-		for _, ch := range channels.All() {
-			out[c.ID][ch] = StateNone
-		}
-	}
-	for _, r := range rows {
-		for ch, sr := range r.byChannel() {
-			out[r.ContactID][ch] = sr.State
-		}
-	}
-	return out, nil
+	return byContact[map[channels.Channel]State](contacts, sel.rows, StateNone, func(_ channels.Channel, r stateRow) State { return r.State }), nil
 }
 
 // stateRow is one Destination of a Contact with the State the layers select for it.
@@ -284,20 +275,14 @@ func bestBindings(dialect string, ids []int64) *sql.Selector {
 	return best.OrderBy(contactID).OrderExprFunc(byRank(states.C(bindingStateColumn))).OrderBy(states.C(entbinding.FieldID))
 }
 
-// destKey names a Destination on a Channel.
-type destKey struct {
-	channel     channels.Channel
-	destination string
-}
-
 // facts are the rows behind the Destinations' states, by the key each is kept by.
 type facts struct {
-	optOuts       map[destKey][]optOutRow
-	suppressions  map[destKey][]*ent.Suppression
-	confirmations map[destKey][]*ent.Confirmation
+	optOuts       map[NamedDestination][]optOutRow
+	suppressions  map[NamedDestination][]*ent.Suppression
+	confirmations map[NamedDestination][]*ent.Confirmation
 	// stamps are the consent stamps of the opt-outs and the Confirmations, by their stored key and
 	// Sending source.
-	stamps map[destKey]map[sendingsource.Source]*ent.ConsentStamp
+	stamps map[NamedDestination]map[sendingsource.Source]*ent.ConsentStamp
 }
 
 // optOutRow is an opt-out with its Sending source read back.
@@ -309,13 +294,13 @@ type optOutRow struct {
 
 // factsOf is the consent rows of the Destinations' states by the key each is kept by.
 func factsOf(rows ConsentRows) (facts, error) {
-	keyOf := func(ch channels.Channel, d string) destKey { return destKey{ch, d} }
+	keyOf := func(ch channels.Channel, d string) NamedDestination { return NamedDestination{ch, d} }
 	f := facts{
-		optOuts: map[destKey][]optOutRow{},
+		optOuts: map[NamedDestination][]optOutRow{},
 		// Only a Suppression that stands: the rows may hold the lifted ones too.
-		suppressions:  lo.GroupBy(lo.Filter(rows.Suppressions, func(u *ent.Suppression, _ int) bool { return u.LiftedAt == nil }), func(u *ent.Suppression) destKey { return keyOf(u.Channel, u.Destination) }),
-		confirmations: lo.GroupBy(rows.Confirmations, func(u *ent.Confirmation) destKey { return keyOf(u.Channel, u.Destination) }),
-		stamps:        map[destKey]map[sendingsource.Source]*ent.ConsentStamp{},
+		suppressions:  lo.GroupBy(lo.Filter(rows.Suppressions, func(u *ent.Suppression, _ int) bool { return u.LiftedAt == nil }), func(u *ent.Suppression) NamedDestination { return keyOf(u.Channel, u.Destination) }),
+		confirmations: lo.GroupBy(rows.Confirmations, func(u *ent.Confirmation) NamedDestination { return keyOf(u.Channel, u.Destination) }),
+		stamps:        map[NamedDestination]map[sendingsource.Source]*ent.ConsentStamp{},
 	}
 	for _, u := range rows.OptOuts {
 		src, err := unsubscribes.SourceOf(u)
@@ -325,7 +310,7 @@ func factsOf(rows ConsentRows) (facts, error) {
 		k := keyOf(u.Channel, u.Destination)
 		f.optOuts[k] = append(f.optOuts[k], optOutRow{source: src, at: u.CreatedAt, via: u.Via})
 	}
-	for k, stamps := range lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) destKey { return keyOf(st.Channel, st.Destination) }) {
+	for k, stamps := range lo.GroupBy(rows.Stamps, func(st *ent.ConsentStamp) NamedDestination { return keyOf(st.Channel, st.Destination) }) {
 		bySource, err := StampsBySource(stamps)
 		if err != nil {
 			return facts{}, err
@@ -336,8 +321,8 @@ func factsOf(rows ConsentRows) (facts, error) {
 }
 
 // keys are the keys a Destination's rows may be kept by, as the layers match them (destkey).
-func keys(channel channels.Channel, destination string) []destKey {
-	return lo.Map(destkey.Keys(channel, destination), func(d string, _ int) destKey { return destKey{channel, d} })
+func keys(channel channels.Channel, destination string) []NamedDestination {
+	return lo.Map(destkey.Keys(channel, destination), func(d string, _ int) NamedDestination { return NamedDestination{channel, d} })
 }
 
 // state is the ChannelState of the Destination r, with its rows.

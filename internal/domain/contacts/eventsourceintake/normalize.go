@@ -1,13 +1,12 @@
 package eventsourceintake
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 )
@@ -50,17 +49,19 @@ func toMessage(item *v1.EventSourceResult) (Message, error) {
 		}
 		message.Kind = Track
 		message.Action = operation.Track.GetAction()
-		var err error
-		message.Properties, err = decodeObject(operation.Track.GetPropertiesJson())
-		return message, err
+		var ok bool
+		if message.Properties, ok = businessfacts.ParseObject(operation.Track.GetPropertiesJson()); !ok {
+			return message, errNormalization
+		}
 	case *v1.EventSourceResult_Identify:
 		if operation == nil || operation.Identify == nil {
 			return message, errNormalization
 		}
 		message.Kind = Identify
-		var err error
-		message.Traits, err = decodeObject(operation.Identify.GetTraitsJson())
-		return message, err
+		var ok bool
+		if message.Traits, ok = businessfacts.ParseObject(operation.Identify.GetTraitsJson()); !ok {
+			return message, errNormalization
+		}
 	case *v1.EventSourceResult_Ignore:
 		if operation == nil || operation.Ignore == nil {
 			return message, errNormalization
@@ -77,22 +78,6 @@ func toMessage(item *v1.EventSourceResult) (Message, error) {
 		return message, errNormalization
 	}
 	return message, nil
-}
-
-func decodeObject(body []byte) (map[string]any, error) {
-	if len(body) == 0 {
-		return nil, nil
-	}
-	if !json.Valid(body) {
-		return nil, errNormalization
-	}
-	var object map[string]any
-	decoder := json.NewDecoder(bytes.NewReader(body))
-	decoder.UseNumber()
-	if err := decoder.Decode(&object); err != nil || object == nil {
-		return nil, errNormalization
-	}
-	return object, nil
 }
 
 // callOf records Identify, Group and Alias separately from the Event action.

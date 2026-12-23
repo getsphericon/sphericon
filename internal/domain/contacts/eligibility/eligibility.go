@@ -358,6 +358,17 @@ type ref struct {
 	dataSource  *sql.Predicate
 }
 
+// inWorkspace is true when the Workspace column that column names is r's. column is rendered when
+// the query is built, so it is quoted in its dialect.
+func (r ref) inWorkspace(column func() string) *sql.Predicate {
+	// raw sql: correlates a subquery with the outer query's workspace column (or a bound value), a
+	// correlation ent predicates cannot name.
+	return sql.P(func(b *sql.Builder) {
+		b.WriteString(column()).WriteString(" = ")
+		r.workspace(b)
+	})
+}
+
 // contactRef correlates to the outer contacts row and its (lower-cased) email. Writers defer
 // column rendering to build time so the outer selector's dialect is applied — eager string
 // formatting would emit mis-quoted identifiers.
@@ -480,9 +491,7 @@ func match(r ref, st store, channel channels.Channel, where ...func(sub *sql.Sel
 	sub := sql.Select(st.id).From(sql.Table(st.table))
 	conds := make([]*sql.Predicate, 0, 3+len(st.liveWhenNull)+len(where))
 	conds = append(conds,
-		// raw sql: the right side is a column of the outer query (or a bound value) rendered at build
-		// time, a correlation ent predicates cannot name.
-		sql.P(func(b *sql.Builder) { b.WriteString(sub.C(st.workspace)).WriteString(" = "); r.workspace(b) }),
+		r.inWorkspace(func() string { return sub.C(st.workspace) }),
 		// The same correlation, on the destination: on sms by the number or, once its Contact was
 		// erased, by its hash, so an erased person's refusal holds when the number comes back.
 		destkey.Match(channel, func() string { return sub.C(st.destination) }, r.destination),
@@ -518,11 +527,7 @@ func dataSourceDestination(r ref) *sql.Predicate {
 	sub := sql.Select(table.C(contact.FieldID)).From(table)
 	return sql.Exists(sub.Where(sql.And(
 		sql.EQ(table.C(contact.FieldSource), string(contactsource.DataSource)),
-		// raw sql: the Check binds the Workspace and destination when the query is built.
-		sql.P(func(b *sql.Builder) {
-			b.WriteString(table.C(contact.FieldWorkspaceID)).WriteString(" = ")
-			r.workspace(b)
-		}),
+		r.inWorkspace(func() string { return table.C(contact.FieldWorkspaceID) }),
 		// raw sql: the destination may be a bound value or a correlated column.
 		sql.P(func(b *sql.Builder) { b.WriteString(table.C(contact.FieldEmail)).WriteString(" = "); r.destination(b) }),
 	)))
@@ -535,12 +540,7 @@ func dataSourceDestination(r ref) *sql.Predicate {
 func requireConfirmed(r ref) *sql.Predicate {
 	sub := sql.Select(workspace.FieldID).From(sql.Table(workspace.Table))
 	return sql.Exists(sub.Where(sql.And(
-		// raw sql: correlates the subquery with the outer query's workspace column (or a bound
-		// value), a correlation ent predicates cannot name.
-		sql.P(func(b *sql.Builder) {
-			b.WriteString(sub.C(workspace.FieldID)).WriteString(" = ")
-			r.workspace(b)
-		}),
+		r.inWorkspace(func() string { return sub.C(workspace.FieldID) }),
 		sql.EQ(sub.C(workspace.FieldRequireConfirmedOptIn), true),
 	)))
 }

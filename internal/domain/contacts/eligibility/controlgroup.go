@@ -21,12 +21,7 @@ func inOpenControlGroup(r ref) *sql.Predicate {
 	p := sql.Table(controlgroupperiod.Table)
 	sub := sql.Select(p.C(controlgroupperiod.FieldID)).From(p)
 	return sql.Exists(sub.Where(sql.And(
-		// raw sql: correlates the subquery with the outer query's workspace column (or a bound
-		// value), a correlation ent predicates cannot name.
-		sql.P(func(b *sql.Builder) {
-			b.WriteString(p.C(controlgroupperiod.FieldWorkspaceID)).WriteString(" = ")
-			r.workspace(b)
-		}),
+		r.inWorkspace(func() string { return p.C(controlgroupperiod.FieldWorkspaceID) }),
 		sql.IsNull(p.C(controlgroupperiod.FieldEndedAt)),
 		drawn(
 			func(b *sql.Builder) { b.WriteString(p.C(controlgroupperiod.FieldSalt)) },

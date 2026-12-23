@@ -24,12 +24,13 @@ func TestIssuingAKeyMakesThePlatformsEventSourceOnceAndResolvesTheKeyToTheWorksp
 	require.NoError(t, err)
 
 	assert.Equal(t, "Website", first.Source.InputName)
-	got, err := sources.Resolve(ctx, first.Key)
+	key, err := sources.ResolveOn(ctx, "segment", first.Key)
 	require.NoError(t, err)
+	got := key.Edges.EventSourceInput.Edges.EventSource
 	assert.Equal(t, first.Source.ID, got.ID)
 	assert.Equal(t, int64(fixtures.AcmeID), got.WorkspaceID)
 	require.NotNil(t, got.Edges.Workspace)
-	_, err = sources.Resolve(ctx, "omes_notakey")
+	_, err = sources.ResolveOn(ctx, "segment", "omes_notakey")
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid)
 }
 
@@ -44,7 +45,7 @@ func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testin
 	require.NoError(t, sources.RevokeKey(ctx, s, issued.Source.InputID))
 	require.NoError(t, sources.RevokeKey(ctx, s, issued.Source.InputID), "revoking a Key that is not held is a no-op")
 
-	_, err = sources.Resolve(ctx, issued.Key)
+	_, err = sources.ResolveOn(ctx, "segment", issued.Key)
 	require.ErrorIs(t, err, eventsources.ErrKeyInvalid)
 	listed, err := sources.List(ctx, s)
 	require.NoError(t, err)
@@ -56,7 +57,7 @@ func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testin
 	again, err := sources.ReissueKey(ctx, s, issued.Source.InputID)
 	require.NoError(t, err)
 	assert.Equal(t, issued.Source.ID, again.Source.ID)
-	_, err = sources.Resolve(ctx, again.Key)
+	_, err = sources.ResolveOn(ctx, "segment", again.Key)
 	require.NoError(t, err)
 }
 
@@ -92,8 +93,9 @@ func TestConcurrentFirstInputsShareOneEventSource(t *testing.T) {
 	assert.NotEqual(t, issued[0].Source.InputID, issued[1].Source.InputID)
 	assert.NotEqual(t, issued[0].Key, issued[1].Key)
 	for _, input := range issued {
-		got, err := sources.Resolve(ctx, input.Key)
+		key, err := sources.ResolveOn(ctx, "segment", input.Key)
 		require.NoError(t, err)
+		got := key.Edges.EventSourceInput.Edges.EventSource
 		assert.Equal(t, input.Source.ID, got.ID)
 	}
 }

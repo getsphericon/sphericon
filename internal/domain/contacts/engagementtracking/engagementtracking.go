@@ -211,7 +211,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in RecordInput) (Rec
 // RecordIn records an observation of a Destination's consent inside the bus transaction s is bound
 // to, and returns what it did with the consent that stands after it. Provenance is checked first:
 // a `denied` applies from any provenance, a `granted` over a standing `denied` only through
-// grantFromPageIn with fresh proof, else ErrRefusalStands. Then time (consentstamps): an observation
+// GrantFromPreference with fresh proof, else ErrRefusalStands. Then time (consentstamps): an observation
 // older than the one that set consent changes nothing and is recorded as contact.consent_superseded for
 // the Contact holding the Destination (Superseded), once however often it is replayed, whether or
 // not it agrees with the consent standing; the observation that set the consent, replayed, records
@@ -229,18 +229,6 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, in RecordInput) (R
 		return Recorded{}, err
 	}
 	return Recorded{Outcome: r.outcome, Consent: consentOf(r.in.Channel, r.in.Destination, r.standing, dflt)}, nil
-}
-
-// pageGrantInput identifies the Destination whose holder is granting tracking.
-type pageGrantInput struct {
-	Channel     channels.Channel
-	Destination string
-}
-
-// grantFromPageIn records the person's own grant from fresh proof in the caller's transaction.
-func (m *Module) grantFromPageIn(ctx context.Context, s *ent.Scoped, in pageGrantInput, proof destinationproof.Proof) error {
-	_, err := m.record(ctx, s, RecordInput{Channel: in.Channel, Destination: in.Destination, State: Granted, Provenance: Page}, &proof)
-	return err
 }
 
 // recorded is what record did: its outcome, the observation as it was checked, and the consent
@@ -437,30 +425,13 @@ type ContactConsents struct {
 	Destinations []Consent
 }
 
-// ReadContact reads the consent of each Destination of the Contact c: its email address, its phone,
-// and each of telegramUsers, the Telegram users of its own chats, which its caller has read. A
-// Contact without any has none.
-func (m *Module) ReadContact(ctx context.Context, s *ent.Scoped, c *ent.Contact, telegramUsers []string) (ContactConsents, error) {
-	held := destinationsOf(c, telegramUsers)
-	rows, err := standingsOf(ctx, s, held)
-	if err != nil {
-		return ContactConsents{}, err
-	}
-	return m.consentsOf(ctx, s, held, rows)
-}
-
-// ContactConsentsOf is ReadContact over consent rows its caller has read, the rows
-// eligibility.ConsentRows holds of a set of Destinations that includes the Contact's: held is the
-// Contact's Destinations (DestinationsOf), and a Destination's row is the one kept by one of its keys
-// (destkey).
-func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, held map[channels.Channel][]string, rows []*ent.EngagementTrackingConsent) (ContactConsents, error) {
-	var ds []destination
-	for _, ch := range channels.All() {
-		for _, address := range held[ch] {
-			ds = append(ds, destination{channel: ch, address: address})
-		}
-	}
-	return m.consentsOf(ctx, s, ds, rowsByKey(rows))
+// ContactConsentsOf is the consent of each Destination of the Contact c: its email address, its
+// phone, and each of telegramUsers, the Telegram users of its own chats, which its caller has read.
+// A Contact without any has none. rows are consent rows its caller has read, the rows
+// eligibility.ConsentRows holds of a set of Destinations that includes the Contact's; a
+// Destination's row is the one kept by one of its keys (destkey).
+func (m *Module) ContactConsentsOf(ctx context.Context, s *ent.Scoped, c *ent.Contact, telegramUsers []string, rows []*ent.EngagementTrackingConsent) (ContactConsents, error) {
+	return m.consentsOf(ctx, s, destinationsOf(c, telegramUsers), rowsByKey(rows))
 }
 
 // consentsOf is the consent of each of held, from the rows by the Channel and the key each is stored
@@ -488,25 +459,6 @@ func rowsByKey(rows []*ent.EngagementTrackingConsent) map[destination]*ent.Engag
 	return lo.SliceToMap(rows, func(r *ent.EngagementTrackingConsent) (destination, *ent.EngagementTrackingConsent) {
 		return destination{channel: r.Channel, address: r.Destination}, r
 	})
-}
-
-// standingsOf are the consent rows of the Destinations held, in one read, by the Channel and the
-// key each is stored by (destkey): standingOf for many.
-func standingsOf(ctx context.Context, s *ent.Scoped, held []destination) (map[destination]*ent.EngagementTrackingConsent, error) {
-	if len(held) == 0 {
-		return nil, nil
-	}
-	of := lo.Map(held, func(d destination, _ int) predicate.EngagementTrackingConsent {
-		return engagementtrackingconsent.And(
-			engagementtrackingconsent.ChannelEQ(d.channel),
-			engagementtrackingconsent.DestinationIn(destkey.Keys(d.channel, d.address)...),
-		)
-	})
-	rows, err := s.EngagementTrackingConsent().Query().Where(engagementtrackingconsent.Or(of...)).All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("read engagement tracking consent: %w", err)
-	}
-	return rowsByKey(rows), nil
 }
 
 // MemberInput is a member's observation, on the Contact card, of one of the Contact's

@@ -244,12 +244,20 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) 
 
 // RecordDelivery writes the input's last delivery only when the stored moment is older than
 // activityGranularity, as RecordKeyUse does for a Key (ADR 0326): a busy feed does not rewrite the row per item.
-func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, inputID int64) error {
+// A write that succeeds sets input.LastDeliveredAt too, for the next item of the same request.
+func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput) error {
 	now := m.now()
-	return s.EventSourceInput().Update().
-		Where(eventsourceinput.ID(inputID), eventsourceinput.Or(
+	if input.LastDeliveredAt != nil && input.LastDeliveredAt.After(now.Add(-activityGranularity)) {
+		return nil
+	}
+	err := s.EventSourceInput().Update().
+		Where(eventsourceinput.ID(input.ID), eventsourceinput.Or(
 			eventsourceinput.LastDeliveredAtIsNil(), eventsourceinput.LastDeliveredAtLTE(now.Add(-activityGranularity)),
 		)).SetLastDeliveredAt(now).Exec(ctx)
+	if err == nil {
+		input.LastDeliveredAt = &now
+	}
+	return err
 }
 
 func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.EventSourceKey) error {
@@ -263,16 +271,8 @@ func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.Event
 		)).SetLastUsedAt(now).Exec(ctx)
 }
 
-// Stalled reports every enabled input whose established delivery has stopped.
-func (m *Module) Stalled(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
-	return m.stalled(ctx, s)
-}
-
-func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
-	return m.stalled(ctx, s, eventsourceinput.LastDeliveredAtGTE(m.now().Add(-quietMemory)))
-}
-
-func (m *Module) stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.EventSourceInput) ([]InputView, error) {
+// Stalled reports every enabled input whose established delivery has stopped, narrowed by extra.
+func (m *Module) Stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.EventSourceInput) ([]InputView, error) {
 	now := m.now()
 	rows, err := s.EventSourceInput().Query().
 		Where(eventsourceinput.Enabled(true),
@@ -289,13 +289,8 @@ func (m *Module) stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.
 	return out, nil
 }
 
-// Resolve returns the authenticated source of a Key independent of the intake path.
-func (m *Module) Resolve(ctx context.Context, presented string) (*ent.EventSource, error) {
-	row, err := m.resolve(ctx, presented)
-	if err != nil {
-		return nil, err
-	}
-	return row.Edges.EventSourceInput.Edges.EventSource, nil
+func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+	return m.Stalled(ctx, s, eventsourceinput.LastDeliveredAtGTE(m.now().Add(-quietMemory)))
 }
 
 func (m *Module) resolve(ctx context.Context, presented string) (*ent.EventSourceKey, error) {
