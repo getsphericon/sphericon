@@ -219,7 +219,7 @@ func (c *ConverterImpl) SignedChallenge(source forms.FormSignedChallenge) onsite
 }
 func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Submission {
 	var onsiteformsSubmission onsiteforms.Submission
-	onsiteformsSubmission.Filling = submittedFilling(source)
+	onsiteformsSubmission.Filling = c.SubmittedFilling(source)
 	onsiteformsSubmission.Proof = c.Proof(source.Proof)
 	onsiteformsSubmission.VisitorID = optionalString(source.VisitorID)
 	onsiteformsSubmission.Email = submittedEmail(source.Email)
@@ -230,6 +230,13 @@ func (c *ConverterImpl) Submission(source forms.FormSubmitInput) onsiteforms.Sub
 	onsiteformsSubmission.Context = c.ResponseContext(source.Context.Value)
 	onsiteformsSubmission.Honeypot = optionalString(source.Honeypot)
 	return onsiteformsSubmission
+}
+func (c *ConverterImpl) SubmittedFilling(source forms.FormSubmitInput) onsiteforms.Filling {
+	var onsiteformsFilling onsiteforms.Filling
+	onsiteformsFilling.ID = entityKey(source.ID)
+	onsiteformsFilling.Version = entityKey(source.Version)
+	onsiteformsFilling.FillingID = source.SubmissionID
+	return onsiteformsFilling
 }
 func (c *ConverterImpl) formsapiFormEntryCampaignToOnsiteformdefEntryCampaign(source forms.FormEntryCampaign) onsiteformdef.EntryCampaign {
 	var onsiteformdefEntryCampaign onsiteformdef.EntryCampaign
