@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
 
 // DomainRates are the Complaint and Bounce rates of one Sending domain, as the (numerator,
@@ -18,9 +19,9 @@ import (
 type DomainRates struct {
 	SendingDomainID   int64
 	Domain            string
-	Complaint, Bounce reputation.Rate
-	SenderRejection   reputation.Rate
-	ComplaintCoverage reputation.Rate
+	Complaint, Bounce ratio.Rate
+	SenderRejection   ratio.Rate
+	ComplaintCoverage ratio.Rate
 }
 
 // Deliverability is the Sending domains' rates over a window.

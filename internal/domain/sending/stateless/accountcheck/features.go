@@ -4,6 +4,8 @@ package accountcheck
 import (
 	"cmp"
 	"math"
+
+	"github.com/samber/lo"
 )
 
 // CheckState is whether an account check found the account, a permission or a feature available.
@@ -54,14 +56,8 @@ func Features[C comparable](access CheckState, accountIssue CheckIssue, capabili
 			byCapability[feature.Capability] = feature
 		}
 	}
-	var zero C
 	var result []Feature[C]
-	seen := make(map[C]bool, len(capabilities))
-	for _, capability := range capabilities {
-		if capability == zero || seen[capability] {
-			continue
-		}
-		seen[capability] = true
+	for _, capability := range lo.Uniq(lo.Compact(capabilities)) {
 		status, present := byCapability[capability]
 		if !present {
 			status = Feature[C]{Capability: capability, Availability: CheckUnknown}

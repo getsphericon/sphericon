@@ -22,30 +22,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
-
-// Rate is a numerator over a denominator. Rate is nil when it is undefined: the Denominator is
-// zero, or, for the Complaint rate, under the volume floor.
-type Rate struct {
-	Numerator   int
-	Denominator int
-	Rate        *float64
-}
-
-// newRate is numerator over denominator, undefined while the denominator is under floor (and
-// always when it is zero).
-func newRate(numerator, denominator, floor int) Rate {
-	r := Rate{Numerator: numerator, Denominator: denominator}
-	if denominator > 0 && denominator >= floor {
-		v := float64(numerator) / float64(denominator)
-		r.Rate = &v
-	}
-	return r
-}
 
 // DomainRates are the rates of one Sending domain.
 type DomainRates struct {
@@ -54,15 +36,15 @@ type DomainRates struct {
 	// and through sources that reported both when the notice arrived (ADR 0185, 0232): the same
 	// mail on both sides, so it stays in [0, 1]. Undefined while those deliveries are under the
 	// volume floor.
-	Complaint Rate
+	Complaint ratio.Rate
 	// ComplaintCoverage is the share of the window's deliveries the Complaint rate counts: its
 	// denominator over every delivery. Undefined with no delivery.
-	ComplaintCoverage Rate
+	ComplaintCoverage ratio.Rate
 	// Bounce is hard bounces / sent. Soft bounces and Sender rejections are not counted.
-	Bounce Rate
+	Bounce ratio.Rate
 	// SenderRejection is Sender rejections / sent (ADR 0267): temporary and permanent alike, the
 	// same window as Bounce, undefined only when nothing was sent. They are not in Bounce.
-	SenderRejection Rate
+	SenderRejection ratio.Rate
 }
 
 // Window is the span the rates are over: events from Since up to, not including, Until.
@@ -94,8 +76,9 @@ func (m *Module) ComplaintFloor() int { return m.floor }
 
 // Rates returns the rates of every Sending domain of the workspace, archived ones too (ADR 0049:
 // archiving never changes past figures), in the order of their ids, over the window. A domain with
-// no traffic is still listed, with undefined rates. Each figure is one query over the window's
-// Events, grouped by the Sending domain they name, however many domains the Workspace has.
+// no traffic is still listed, with undefined rates. However many domains the Workspace has, the
+// window's Events are counted in three grouped queries: the sends, deliveries and bounces in one,
+// then the deliveries and the complaints the Complaint rate counts.
 func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRates, error) {
 	domains, err := s.SendingDomain().QueryWithDiscarded().
 		Order(ent.Asc(sendingdomain.FieldID)).
@@ -115,19 +98,12 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 		}, extra...)
 		return countByDomain(ctx, s.Event().Query().Where(preds...))
 	}
-	sent, err := count(systemevent.MessageSent, events.OnChannel(channels.Email))
-	if err != nil {
-		return nil, err
-	}
-	hard, err := count(systemevent.EmailBounced, hardBounce())
-	if err != nil {
-		return nil, err
-	}
-	rejected, err := count(systemevent.EmailBounced, senderRejection())
-	if err != nil {
-		return nil, err
-	}
-	delivered, err := count(systemevent.MessageDelivered, events.OnChannel(channels.Email))
+	// A bounce counts whatever its Channel, a send and a delivery only on email.
+	figures, err := countByFigure(ctx, s.Event().Query().Where(
+		counts(w, names),
+		event.ActionIn(systemevent.MessageSent, systemevent.MessageDelivered, systemevent.EmailBounced),
+		event.Or(event.Action(systemevent.EmailBounced), events.OnChannel(channels.Email)),
+	))
 	if err != nil {
 		return nil, err
 	}
@@ -140,12 +116,16 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 		return nil, err
 	}
 	for _, d := range domains {
+		sent := figures[figure{domain: d.Domain, action: systemevent.MessageSent}]
+		delivered := figures[figure{domain: d.Domain, action: systemevent.MessageDelivered}]
+		hard := figures[figure{domain: d.Domain, action: systemevent.EmailBounced, kind: systemevent.BounceKindHard}]
+		rejected := figures[figure{domain: d.Domain, action: systemevent.EmailBounced, kind: systemevent.BounceKindSender}]
 		out = append(out, DomainRates{
 			Domain:            d,
-			Complaint:         newRate(complaints[d.Domain], counted[d.Domain], m.floor),
-			ComplaintCoverage: newRate(counted[d.Domain], delivered[d.Domain], 0),
-			Bounce:            newRate(hard[d.Domain], sent[d.Domain], 0),
-			SenderRejection:   newRate(rejected[d.Domain], sent[d.Domain], 0),
+			Complaint:         ratio.New(complaints[d.Domain], counted[d.Domain], m.floor),
+			ComplaintCoverage: ratio.New(counted[d.Domain], delivered, 0),
+			Bounce:            ratio.New(hard, sent, 0),
+			SenderRejection:   ratio.New(rejected, sent, 0),
 		})
 	}
 	return out, nil
@@ -176,6 +156,42 @@ type domainCount struct {
 	Count  int    `sql:"count"`
 }
 
+// figure is what Rates counts together: the Events of one action that name one Sending domain,
+// a bounce by its kind as well.
+type figure struct {
+	domain, action string
+	kind           systemevent.BounceKind
+}
+
+// countByFigure counts the Events q selects by their figure.
+func countByFigure(ctx context.Context, q *ent.EventQuery) (map[figure]int, error) {
+	var rows []struct {
+		Domain string  `sql:"domain"`
+		Action string  `sql:"action"`
+		Kind   *string `sql:"kind"`
+		Count  int     `sql:"count"`
+	}
+	err := q.Modify(func(sel *sql.Selector) {
+		domain := sendingDomainOf(sel)
+		action := sel.C(event.FieldAction)
+		kind := textProperty(sel, systemevent.BounceKindProperty)
+		sel.Select(sql.As(domain, "domain"), sql.As(action, "action"), sql.As(kind, "kind"), sql.As(sql.Count("*"), "count")).
+			GroupBy(domain, action, kind)
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	out := map[figure]int{}
+	for _, r := range rows {
+		f := figure{domain: r.Domain, action: r.Action}
+		if r.Action == systemevent.EmailBounced {
+			f.kind = systemevent.BounceKind(lo.FromPtr(r.Kind))
+		}
+		out[f] += r.Count
+	}
+	return out, nil
+}
+
 // counted selects the mail the Complaint rate counts (ADR 0185): to a recipient domain recorded
 // at a Mailbox provider that reports complaints, through a source that reported both
 // complaints and deliveries when the notice arrived. Mail through a source that did not, or
@@ -194,9 +210,7 @@ func counts(w Window, names []string) predicate.Event {
 // notTestSend leaves out the Events of a Test send.
 func notTestSend() predicate.Event {
 	return func(s *sql.Selector) {
-		var b sql.Builder
-		b.SetDialect(s.Dialect())
-		surface := b.Join(sqljson.ValuePath(s.C(event.FieldProperties), sqljson.Path(systemevent.SurfaceProperty), sqljson.Unquote(true))).String()
+		surface := textProperty(s, systemevent.SurfaceProperty)
 		s.Where(sql.Or(sql.IsNull(surface), sql.NEQ(surface, string(messagesurface.Test))))
 	}
 }
@@ -220,18 +234,17 @@ func onDomains(names []string) predicate.Event {
 	}
 }
 
-// sendingDomainOf is the expression of the Sending domain each Event sel selects names, as text,
-// rendered by ent for sel's dialect.
+// sendingDomainOf is the expression of the Sending domain each Event sel selects names, as text.
 func sendingDomainOf(sel *sql.Selector) string {
-	var b sql.Builder
-	b.SetDialect(sel.Dialect())
-	return b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(sendingDomainProperty), sqljson.Unquote(true))).String()
+	return textProperty(sel, sendingDomainProperty)
 }
 
-func hardBounce() predicate.Event {
-	return func(s *sql.Selector) {
-		s.Where(sqljson.ValueEQ(event.FieldProperties, systemevent.BounceKindHard, sqljson.Path(systemevent.BounceKindProperty)))
-	}
+// textProperty is the expression of a property of each Event sel selects, as text, rendered by ent
+// for sel's dialect.
+func textProperty(sel *sql.Selector, name string) string {
+	var b sql.Builder
+	b.SetDialect(sel.Dialect())
+	return b.Join(sqljson.ValuePath(sel.C(event.FieldProperties), sqljson.Path(name), sqljson.Unquote(true))).String()
 }
 
 // senderRejection selects the bounces in which the receiving side refused the sender or the

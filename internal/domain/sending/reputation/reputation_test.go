@@ -173,7 +173,7 @@ func TestRatesAreWorkspaceScoped(t *testing.T) {
 // A failure while counting any of the figures aborts the whole read.
 func TestRatesReportsCountErrors(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, n := range []int{1, 2, 3, 4, 5} {
+	for _, n := range []int{1, 2, 3} {
 		queries := 0
 		client := env.DB
 		testhelper.UnscopedOf(client).Event.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {

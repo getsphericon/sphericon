@@ -13,6 +13,7 @@ import (
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	reputation "github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
+	ratio "github.com/getsphericon/sphericon/internal/kernel/ratio"
 	signupsurvey "github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	suspensionactor "github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"time"
@@ -149,7 +150,7 @@ func (c *StaffConverterImpl) HoldsToResources(source []*ent.Hold, context int64)
 	}
 	return staffeeapiStaffHoldList
 }
-func (c *StaffConverterImpl) RateToResource(source reputation.Rate) staffee.StaffRate {
+func (c *StaffConverterImpl) RateToResource(source ratio.Rate) staffee.StaffRate {
 	var staffeeapiStaffRate staffee.StaffRate
 	staffeeapiStaffRate.Numerator = count(source.Numerator)
 	staffeeapiStaffRate.Denominator = count(source.Denominator)

@@ -10,6 +10,8 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	entwindow "github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
@@ -36,10 +38,7 @@ func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (
 	if err != nil {
 		return sendpolicy.WindowRule{}, fmt.Errorf("sendingwindow: read the windows: %w", err)
 	}
-	settings := make([]Setting, 0, len(rows)+1)
-	for _, r := range rows {
-		settings = append(settings, Setting{Channel: r.Channel, Country: r.Country, Hours: Hours(r)})
-	}
+	settings := lo.Map(rows, func(r *ent.SendingWindow, _ int) Setting { return settingOf(r) })
 	var own *window.Window
 	// The Channel's Default holds while the Workspace has no row of its own on it.
 	for _, r := range WithDefaults(settings) {

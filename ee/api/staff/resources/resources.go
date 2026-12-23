@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )
@@ -93,7 +94,7 @@ type StaffConverter interface {
 	// goverter:map Complaint ComplaintRate
 	// goverter:map Bounce BounceRate
 	DomainRatesToResource(source abusedetector.DomainRates) staffeeapi.StaffDomainRates
-	RateToResource(source reputation.Rate) staffeeapi.StaffRate
+	RateToResource(source ratio.Rate) staffeeapi.StaffRate
 	// goverter:map Window WindowHours | windowHours
 	DeliverabilityToResource(source abusedetector.Deliverability) staffeeapi.StaffDeliverability
 

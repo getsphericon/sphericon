@@ -9,7 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -119,11 +119,11 @@ func (m *Module) sendCapWarning(ctx context.Context, s *ent.Scoped, recipients i
 	}}, nil
 }
 
-// volumeJumpWarning warns when an email Broadcast has more than reputation.JumpFloor Recipients and more
-// than reputation.JumpFactor times the most its Sending domain sent in one day over the last 90 Report
-// days of the Workspace; a domain with no history counts as zero (ADR 0272).
+// volumeJumpWarning warns when an email Broadcast's Recipients are a jump (volumejump.Jumped) over
+// the most its Sending domain sent in one day over the last volumejump.BusiestDayDays Report days of
+// the Workspace (ADR 0272).
 func (m *Module) volumeJumpWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
-	if recipients <= reputation.JumpFloor {
+	if recipients <= volumejump.Floor {
 		return nil, nil
 	}
 	from, err := m.out.EmailFrom(ctx, s, b.IntegrationID, lo.FromPtr(b.FromEmail))
@@ -134,19 +134,19 @@ func (m *Module) volumeJumpWarning(ctx context.Context, s *ent.Scoped, b *ent.Br
 	if err != nil {
 		return nil, err
 	}
-	days, err := reportday.TrailingIn(m.now(), ws.Timezone, reputation.BusiestDayDays)
+	days, err := reportday.TrailingIn(m.now(), ws.Timezone, volumejump.BusiestDayDays)
 	if err != nil {
 		return nil, err
 	}
 	domain := from.Domain()
 	busiest, err := m.rates.BusiestDay(ctx, s, domain, days)
-	if err != nil || recipients <= reputation.JumpFactor*busiest {
+	if err != nil || !volumejump.Jumped(recipients, busiest) {
 		return nil, err
 	}
 	return []Warning{{
 		Code: WarningVolumeJump,
 		Message: fmt.Sprintf("This broadcast goes to %d recipients, more than %d times the most %s sent in one day over the last %d days (%d). Start with a smaller segment.",
-			recipients, reputation.JumpFactor, domain, reputation.BusiestDayDays, busiest),
+			recipients, volumejump.Factor, domain, volumejump.BusiestDayDays, busiest),
 		Figures: WarningFigures{Recipients: &recipients, SendingDomain: domain, BusiestDay: &busiest},
 	}}, nil
 }

@@ -187,7 +187,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	var row *ent.SendingDomain
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped, _ events.Publisher) error {
-		cur, err := editable(ctx, ts, id)
+		cur, err := m.editable(ctx, ts, id)
 		if err != nil {
 			return err
 		}
@@ -280,10 +280,10 @@ func validSelector(raw string) (string, error) {
 
 // editable returns the Sending domain of the id for its owner to change or check. A deleted one is
 // read, never changed (ADR 0100): it is ErrNotFound, as an unknown id is.
-func editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.SendingDomain, error) {
-	row, err := s.SendingDomain().Get(ctx, id)
+func (m *Module) editable(ctx context.Context, s *ent.Scoped, id int64) (*ent.SendingDomain, error) {
+	row, err := m.row(ctx, s, id)
 	if err != nil {
-		return nil, db.NotFoundAs(err, ErrNotFound)
+		return nil, err
 	}
 	if row.DiscardedAt != nil {
 		return nil, ErrNotFound

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -52,7 +53,7 @@ func (r *bounceRun) complaintRateAt(t *testing.T, at time.Time) rateCounts {
 	return rateCounts{Complaints: figure.Numerator, Counted: figure.Denominator}
 }
 
-func (r *bounceRun) complaintFigureAt(t *testing.T, at time.Time) reputation.Rate {
+func (r *bounceRun) complaintFigureAt(t *testing.T, at time.Time) ratio.Rate {
 	t.Helper()
 	rates, err := testhelper.Module[*reputation.Module](r.env).Rates(t.Context(), r.scope, reputation.Window{Since: at.Add(-time.Hour), Until: at.Add(time.Hour)})
 	require.NoError(t, err)
@@ -62,7 +63,7 @@ func (r *bounceRun) complaintFigureAt(t *testing.T, at time.Time) reputation.Rat
 		}
 	}
 	require.FailNow(t, r.domain+" is not listed")
-	return reputation.Rate{}
+	return ratio.Rate{}
 }
 
 func TestComplaintRateCountsNoticesOfASourceThatReportedBothSidesWhenTheyArrived(t *testing.T) {

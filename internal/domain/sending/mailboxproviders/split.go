@@ -12,24 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
 )
-
-// Rate is a figure as the (numerator, denominator, rate) triple of ADR 0011, with no floor: Rate
-// is nil only when the denominator is zero, never reported as 0.
-type Rate struct {
-	Numerator, Denominator int
-	Rate                   *float64
-}
-
-func rateOf(numerator, denominator int) Rate {
-	r := Rate{Numerator: numerator, Denominator: denominator}
-	if denominator > 0 {
-		r.Rate = new(float64(numerator) / float64(denominator))
-	}
-	return r
-}
 
 // Figures are the figures of the email messages sent to one Mailbox provider's domains (ADR 0185),
 // each rate beside its denominator: delivered and bounced over the messages sent, clicked over the
@@ -38,7 +24,7 @@ func rateOf(numerator, denominator int) Rate {
 type Figures struct {
 	// Provider is the Mailbox provider; nil on the row of the domains not yet looked up.
 	Provider                    *Provider
-	Delivered, Bounced, Clicked Rate
+	Delivered, Bounced, Clicked ratio.Rate
 	// Complained counts the complaints, whatever the provider.
 	Complained int
 	// Unconfirmed counts the messages handed to the provider whose answer never came (ADR 0245): in
@@ -46,7 +32,7 @@ type Figures struct {
 	Unconfirmed int
 	// ComplaintRate is complaints over delivered, nil on the row of a provider that reports no
 	// complaints (ReportsComplaints) and on the row of the domains not yet looked up.
-	ComplaintRate *Rate
+	ComplaintRate *ratio.Rate
 }
 
 // Split reads email messages split by the Mailbox provider of their recipient domain.
@@ -157,14 +143,14 @@ type counted struct {
 func (c *counted) figures(p *Provider) Figures {
 	f := Figures{
 		Provider:    p,
-		Delivered:   rateOf(c.delivered, c.sent),
-		Bounced:     rateOf(c.bounced, c.sent),
-		Clicked:     rateOf(c.clicked, c.tracked),
+		Delivered:   ratio.New(c.delivered, c.sent, 0),
+		Bounced:     ratio.New(c.bounced, c.sent, 0),
+		Clicked:     ratio.New(c.clicked, c.tracked, 0),
 		Complained:  c.complained,
 		Unconfirmed: c.unconfirmed,
 	}
 	if p != nil && ReportsComplaints(*p) {
-		f.ComplaintRate = new(rateOf(c.complained, c.delivered))
+		f.ComplaintRate = new(ratio.New(c.complained, c.delivered, 0))
 	}
 	return f
 }

@@ -199,16 +199,18 @@ func Same(a, b Setting) bool {
 func Default(ch channels.Channel) *Setting {
 	switch ch {
 	case channels.SMS:
-		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
-		for _, day := range localcalendar.Weekdays {
-			h := lo.Must(window.ParseHours(day, sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault))
-			hours = append(hours, h)
-		}
-		return &Setting{Channel: ch, Hours: hours}
+		return &Setting{Channel: ch, Hours: everyDay(sendingwindowbounds.OpensDefault, sendingwindowbounds.ClosesDefault)}
 	case channels.Email, channels.Telegram:
 		return nil
 	}
 	return nil
+}
+
+// everyDay is the hours of a window open from opens to closes on every day of the week.
+func everyDay(opens, closes string) []window.OpenHours {
+	return lo.Map(localcalendar.Weekdays[:], func(day localcalendar.Weekday, _ int) window.OpenHours {
+		return lo.Must(window.ParseHours(day, opens, closes))
+	})
 }
 
 // WithDefaults is rows with the Channel's Default added for each Channel that has no own row among
@@ -225,11 +227,7 @@ func WithoutFallback(rows []Setting) []Setting {
 		if Default(ch) == nil {
 			return nil
 		}
-		hours := make([]window.OpenHours, 0, len(localcalendar.Weekdays))
-		for _, day := range localcalendar.Weekdays {
-			hours = append(hours, lo.Must(window.ParseHours(day, "00:00", "00:00")))
-		}
-		return &Setting{Channel: ch, Hours: hours}
+		return &Setting{Channel: ch, Hours: everyDay("00:00", "00:00")}
 	})
 }
 
@@ -241,11 +239,12 @@ func (m *Module) Settings(ctx context.Context, s *ent.Scoped) ([]Setting, error)
 	if err != nil {
 		return nil, fmt.Errorf("sendingwindow: read the windows: %w", err)
 	}
-	out := make([]Setting, 0, len(rows))
-	for _, r := range rows {
-		out = append(out, Setting{Channel: r.Channel, Country: r.Country, Hours: Hours(r)})
-	}
-	return WithDefaults(out), nil
+	return WithDefaults(lo.Map(rows, func(r *ent.SendingWindow, _ int) Setting { return settingOf(r) })), nil
+}
+
+// settingOf is the window a Sending window row holds.
+func settingOf(r *ent.SendingWindow) Setting {
+	return Setting{Channel: r.Channel, Country: r.Country, Hours: Hours(r)}
 }
 
 // ReplaceIn deletes the scoped Workspace's windows and writes windows in their place, on ts, the

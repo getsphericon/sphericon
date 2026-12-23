@@ -71,9 +71,10 @@ func Action(k inboundfacts.Kind) string {
 		return systemevent.EmailDropped
 	case inboundfacts.Complaint:
 		return systemevent.EmailComplained
-	default:
+	case inboundfacts.Bounce, inboundfacts.Undelivered:
 		return systemevent.EmailBounced
 	}
+	return systemevent.EmailBounced
 }
 
 // FailureKind is why a provider says an SMS failed, as the shell maps it from the provider's own
@@ -97,9 +98,8 @@ func Refusal(kind FailureKind) smsrefusal.Refusal {
 		return smsrefusal.Content
 	case FailureOther:
 		return ""
-	default:
-		return ""
 	}
+	return ""
 }
 
 // SafeCode is a provider's delivery code when it is up to 32 digits, "" otherwise: a code is stored

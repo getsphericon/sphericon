@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
+	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
 
 // Window is the trailing span the detector judges (ADR 0026).
@@ -106,7 +107,7 @@ func (l Limits) Classify(rates []reputation.DomainRates) Breach {
 	for _, r := range rates {
 		for _, m := range []struct {
 			metric Metric
-			rate   reputation.Rate
+			rate   ratio.Rate
 			judged bool
 			freeze int
 		}{
