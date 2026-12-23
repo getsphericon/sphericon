@@ -10,7 +10,6 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/uri"
@@ -5083,8 +5082,6 @@ func decodeContactConsentsGetParams(args [1]string, argsEscaped bool, r *http.Re
 type ContactDataExportsCreateParams struct {
 	// Unique identifier.
 	ContactID EntityID
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
 }
 
 func unpackContactDataExportsCreateParams(packed middleware.Parameters) (params ContactDataExportsCreateParams) {
@@ -5095,20 +5092,10 @@ func unpackContactDataExportsCreateParams(packed middleware.Parameters) (params 
 		}
 		params.ContactID = packed[key].(EntityID)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "Accept",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.Accept = v.(ht.AcceptHeader)
-		}
-	}
 	return params
 }
 
 func decodeContactDataExportsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params ContactDataExportsCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
 	// Decode path: contactId.
 	if err := func() error {
 		param := args[0]
@@ -5166,27 +5153,6 @@ func decodeContactDataExportsCreateParams(args [1]string, argsEscaped bool, r *h
 		return params, &ogenerrors.DecodeParamError{
 			Name: "contactId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode header: Accept.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				return params.Accept.DecodeURI(d)
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Accept",
-			In:   "header",
 			Err:  err,
 		}
 	}
@@ -10206,51 +10172,6 @@ func decodePreferenceLinksCreateParams(args [0]string, argsEscaped bool, r *http
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "Idempotency-Key",
-			In:   "header",
-			Err:  err,
-		}
-	}
-	return params, nil
-}
-
-// PrivacyDataExportsCreateParams is parameters of PrivacyDataExports_create operation.
-type PrivacyDataExportsCreateParams struct {
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
-}
-
-func unpackPrivacyDataExportsCreateParams(packed middleware.Parameters) (params PrivacyDataExportsCreateParams) {
-	{
-		key := middleware.ParameterKey{
-			Name: "Accept",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.Accept = v.(ht.AcceptHeader)
-		}
-	}
-	return params
-}
-
-func decodePrivacyDataExportsCreateParams(args [0]string, argsEscaped bool, r *http.Request) (params PrivacyDataExportsCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
-	// Decode header: Accept.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				return params.Accept.DecodeURI(d)
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Accept",
 			In:   "header",
 			Err:  err,
 		}

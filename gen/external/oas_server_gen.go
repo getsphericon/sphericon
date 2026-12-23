@@ -727,7 +727,7 @@ type Handler interface {
 	// data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
 	//
 	// POST /privacy-data-exports
-	PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyDataExportsCreateParams) (PrivacyDataExportsCreateRes, error)
+	PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput) (PrivacyDataExportsCreateRes, error)
 	// PrivacyErasuresCreate implements PrivacyErasures_create operation.
 	//
 	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact

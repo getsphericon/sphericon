@@ -10,7 +10,6 @@ import (
 
 	"github.com/go-faster/errors"
 	"github.com/ogen-go/ogen/conv"
-	ht "github.com/ogen-go/ogen/http"
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/uri"
@@ -15245,8 +15244,6 @@ type SiteContactDataExportsCreateParams struct {
 	WorkspaceID EntityID
 	// Unique identifier.
 	ContactID EntityID
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
 }
 
 func unpackSiteContactDataExportsCreateParams(packed middleware.Parameters) (params SiteContactDataExportsCreateParams) {
@@ -15264,20 +15261,10 @@ func unpackSiteContactDataExportsCreateParams(packed middleware.Parameters) (par
 		}
 		params.ContactID = packed[key].(EntityID)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "Accept",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.Accept = v.(ht.AcceptHeader)
-		}
-	}
 	return params
 }
 
 func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteContactDataExportsCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -15395,27 +15382,6 @@ func decodeSiteContactDataExportsCreateParams(args [2]string, argsEscaped bool, 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "contactId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode header: Accept.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				return params.Accept.DecodeURI(d)
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Accept",
-			In:   "header",
 			Err:  err,
 		}
 	}
@@ -30854,8 +30820,6 @@ type SitePrivacyDataExportsCreateParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID EntityID
-	// Auto-generated parameter for the Accept header.
-	Accept ht.AcceptHeader
 }
 
 func unpackSitePrivacyDataExportsCreateParams(packed middleware.Parameters) (params SitePrivacyDataExportsCreateParams) {
@@ -30866,20 +30830,10 @@ func unpackSitePrivacyDataExportsCreateParams(packed middleware.Parameters) (par
 		}
 		params.WorkspaceID = packed[key].(EntityID)
 	}
-	{
-		key := middleware.ParameterKey{
-			Name: "Accept",
-			In:   "header",
-		}
-		if v, ok := packed[key]; ok {
-			params.Accept = v.(ht.AcceptHeader)
-		}
-	}
 	return params
 }
 
 func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, r *http.Request) (params SitePrivacyDataExportsCreateParams, _ error) {
-	h := uri.NewHeaderDecoder(r.Header)
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -30937,27 +30891,6 @@ func decodeSitePrivacyDataExportsCreateParams(args [1]string, argsEscaped bool, 
 		return params, &ogenerrors.DecodeParamError{
 			Name: "workspaceId",
 			In:   "path",
-			Err:  err,
-		}
-	}
-	// Decode header: Accept.
-	if err := func() error {
-		cfg := uri.HeaderParameterDecodingConfig{
-			Name:    "Accept",
-			Explode: false,
-		}
-		if err := h.HasParam(cfg); err == nil {
-			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
-				return params.Accept.DecodeURI(d)
-			}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		return params, &ogenerrors.DecodeParamError{
-			Name: "Accept",
-			In:   "header",
 			Err:  err,
 		}
 	}

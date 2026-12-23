@@ -148,9 +148,9 @@ func TestAnOwnerOrAdminGrantsExportAndSuppressions(t *testing.T) {
 			api := env.ExternalWithToken(t, tok.AccessToken)
 
 			// test writes: the export through the Agent connection is the operation under test
-			exported, err := api.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactBobEmail)}, externalapi.PrivacyDataExportsCreateParams{})
+			exported, err := api.PrivacyDataExportsCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactBobEmail)})
 			require.NoError(t, err)
-			assert.IsType(t, &externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders{}, exported)
+			assert.IsType(t, &externalapi.PrivacyDataExportsCreateOKHeaders{}, exported)
 
 			// test writes: the suppression through the Agent connection is the operation under test
 			_, err = api.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{Destination: "bounded@example.com"}, externalapi.SuppressionsCreateParams{})

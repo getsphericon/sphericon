@@ -8254,10 +8254,6 @@ func (s *Server) handleContactDataExportsCreateRequest(args [1]string, argsEscap
 					Name: "contactId",
 					In:   "path",
 				}: params.ContactID,
-				{
-					Name: "Accept",
-					In:   "header",
-				}: params.Accept,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -18908,17 +18904,6 @@ func (s *Server) handlePrivacyDataExportsCreateRequest(args [0]string, argsEscap
 			return
 		}
 	}
-	params, err := decodePrivacyDataExportsCreateParams(args, argsEscaped, r)
-	if err != nil {
-		err = &ogenerrors.DecodeParamsError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeParams", err)
-		}
-		return
-	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodePrivacyDataExportsCreateRequest(r)
@@ -18947,19 +18932,14 @@ func (s *Server) handlePrivacyDataExportsCreateRequest(args [0]string, argsEscap
 			OperationID:      "PrivacyDataExports_create",
 			Body:             request,
 			RawBody:          rawBody,
-			Params: middleware.Parameters{
-				{
-					Name: "Accept",
-					In:   "header",
-				}: params.Accept,
-			},
-			ParamsStruct: params,
-			Raw:          r,
+			Params:           middleware.Parameters{},
+			ParamsStruct:     nil,
+			Raw:              r,
 		}
 
 		type (
 			Request  = *PrivacyRequestInput
-			Params   = PrivacyDataExportsCreateParams
+			Params   = struct{}
 			Response = PrivacyDataExportsCreateRes
 		)
 		response, err = middleware.HookMiddleware[
@@ -18969,14 +18949,14 @@ func (s *Server) handlePrivacyDataExportsCreateRequest(args [0]string, argsEscap
 		](
 			m,
 			mreq,
-			unpackPrivacyDataExportsCreateParams,
+			nil,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.PrivacyDataExportsCreate(ctx, request, params)
+				response, err = s.h.PrivacyDataExportsCreate(ctx, request)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.PrivacyDataExportsCreate(ctx, request, params)
+		response, err = s.h.PrivacyDataExportsCreate(ctx, request)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*ProblemDetailsStatusCodeWithHeaders](err); ok {

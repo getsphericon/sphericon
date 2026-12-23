@@ -17,9 +17,10 @@ func (h *Handlers) ContactDataExportsCreate(ctx context.Context, params external
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders{
+	return &externalapi.ContactDataExportsCreateOKHeaders{
 		ContentDisposition: attachment.ContentDisposition(d.Filename),
-		Response: externalapi.ContactDataExportsCreateOKApplicationOctetStream{
+		ContentType:        externalapi.MediaTypeApplicationJSON,
+		Response: externalapi.ContactDataExportsCreateOK{
 			Data: seqreader.New(d.Chunks),
 		},
 	}, nil
@@ -28,14 +29,15 @@ func (h *Handlers) ContactDataExportsCreate(ctx context.Context, params external
 // PrivacyDataExportsCreate streams the Data export of the contact holding an email address, named
 // in the body so that no personal data is in a URL (ADR 0222). Its audit and scope are those of the
 // export of a contact by id.
-func (h *Handlers) PrivacyDataExportsCreate(ctx context.Context, req *externalapi.PrivacyRequestInput, _ externalapi.PrivacyDataExportsCreateParams) (externalapi.PrivacyDataExportsCreateRes, error) {
+func (h *Handlers) PrivacyDataExportsCreate(ctx context.Context, req *externalapi.PrivacyRequestInput) (externalapi.PrivacyDataExportsCreateRes, error) {
 	d, err := h.Exports.Open(ctx, auth.TokenScoped(ctx), inputs.PrivacyDataExport(req))
 	if err != nil {
 		return nil, err
 	}
-	return &externalapi.PrivacyDataExportsCreateOKApplicationOctetStreamHeaders{
+	return &externalapi.PrivacyDataExportsCreateOKHeaders{
 		ContentDisposition: attachment.ContentDisposition(d.Filename),
-		Response: externalapi.PrivacyDataExportsCreateOKApplicationOctetStream{
+		ContentType:        externalapi.MediaTypeApplicationJSON,
+		Response: externalapi.PrivacyDataExportsCreateOK{
 			Data: seqreader.New(d.Chunks),
 		},
 	}, nil

@@ -309,7 +309,7 @@ func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *te
 	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactID: testhelper.EID[externalapi.EntityID](id)})
 	require.NoError(t, err)
 
-	exported, ok := res.(*externalapi.ContactDataExportsCreateOKApplicationOctetStreamHeaders)
+	exported, ok := res.(*externalapi.ContactDataExportsCreateOKHeaders)
 	require.Truef(t, ok, "got %T", res)
 	raw, err := io.ReadAll(exported.Response)
 	require.NoError(t, err)

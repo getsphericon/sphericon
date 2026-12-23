@@ -99,7 +99,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"same-id","type":"track","anonymousId":"same-visitor","event":"Segment viewed"}`, http.StatusOK)
 	post("segment", trustedBuiltin.Key.Value, `{"messageId":"bind","type":"identify","anonymousId":"same-visitor","userId":"example-cdp-person","traits":{"email":"example-cdp-person@example.com"}}`, http.StatusOK)
 	exporter := env.ExternalScoped(t, apitokens.ScopeContactsExport)
-	export, err := exporter.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("example-cdp-person@example.com")}, externalapi.PrivacyDataExportsCreateParams{})
+	export, err := exporter.PrivacyDataExportsCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("example-cdp-person@example.com")})
 	require.NoError(t, err)
 	doc, _, _ := readExport(t, export)
 	assert.ElementsMatch(t, []string{"segment", examplecdp.ID}, lo.Map(doc.Visitors, func(visitor externalapi.ContactExportVisitor, _ int) string {

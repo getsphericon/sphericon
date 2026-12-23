@@ -184,9 +184,6 @@ var (
 	rn105AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn147AllowedHeaders = map[string]string{
-		"POST": "Accept",
-	}
 	rn178AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -296,7 +293,7 @@ var (
 		"POST": "Content-Type",
 	}
 	rn291AllowedHeaders = map[string]string{
-		"POST": "Accept,Content-Type",
+		"POST": "Content-Type",
 	}
 	rn293AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
@@ -5641,7 +5638,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																default:
 																	s.notAllowed(w, r, notAllowedParams{
 																		allowedMethods: "POST",
-																		allowedHeaders: rn147AllowedHeaders,
+																		allowedHeaders: nil,
 																		acceptPost:     "",
 																		acceptPatch:    "",
 																	})
