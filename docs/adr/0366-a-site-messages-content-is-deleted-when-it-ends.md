@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3822, 3827, 3828, 3833, 3837, 3838]
 ---
 
 # A Site message's content is deleted when it ends, and its record stays

@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3822, 3829, 3830]
 ---
 
 # A browser reads Site messages once per page view

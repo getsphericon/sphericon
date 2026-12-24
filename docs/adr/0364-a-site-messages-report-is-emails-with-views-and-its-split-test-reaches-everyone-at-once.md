@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3822, 3835, 3836, 3839]
 ---
 
 # A Site message's report is email's with views, and its Split test reaches everyone at once

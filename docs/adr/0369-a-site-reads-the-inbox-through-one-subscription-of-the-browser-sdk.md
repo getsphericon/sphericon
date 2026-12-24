@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3822, 3826, 3829, 3830]
 ---
 
 # A site reads the Inbox through one subscription of the browser SDK

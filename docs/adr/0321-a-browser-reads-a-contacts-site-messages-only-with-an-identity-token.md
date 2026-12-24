@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: none
+build: [3822, 3823, 3827, 3829, 3830]
 ---
 
 # A browser reads a Contact's Site messages only with an Identity token
