@@ -902,6 +902,18 @@ func (UnimplementedHandler) EventActionsList(ctx context.Context) (r *EventActio
 	return r, ht.ErrNotImplemented
 }
 
+// EventPropertiesList implements EventProperties_list operation.
+//
+// List the properties the last Events of an action carried, with their types and common values. Read
+// it before writing a Condition or an Event filter over a property: a test of the wrong type, or of a
+// value written differently, never holds. A filter of a System event takes only the keys the contract
+// names for its action, and is refused over any other.
+//
+// GET /events/properties
+func (UnimplementedHandler) EventPropertiesList(ctx context.Context, params EventPropertiesListParams) (r *EventPropertyList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // EventsCreate implements Events_create operation.
 //
 // Record one Event or many, at most 1000. The answer is `200` with a result per Event, in request
@@ -915,6 +927,27 @@ func (UnimplementedHandler) EventActionsList(ctx context.Context) (r *EventActio
 //
 // POST /events
 func (UnimplementedHandler) EventsCreate(ctx context.Context, req *RecordEventsInput, params EventsCreateParams) (r *RecordEventsResult, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EventsGet implements Events_get operation.
+//
+// Read one Event with its properties and the addresses it arrived with. An Event of another Workspace
+// answers 404.
+//
+// GET /events/{eventId}
+func (UnimplementedHandler) EventsGet(ctx context.Context, params EventsGetParams) (r *EventResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// EventsList implements Events_list operation.
+//
+// List the Workspace's Events, the last recorded first: a customer's own and the System events, such
+// as a message opened or a Contact created. A row says what happened, to which Contact and when; read
+// the Event for its properties.
+//
+// GET /events
+func (UnimplementedHandler) EventsList(ctx context.Context, params EventsListParams) (r *EventPage, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

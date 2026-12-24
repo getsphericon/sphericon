@@ -9,6 +9,9 @@ use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Events\Actions\ActionsRequestBuilder;
+use Sphericon\Generated\Events\Item\WithEventItemRequestBuilder;
+use Sphericon\Generated\Events\Properties\PropertiesRequestBuilder;
+use Sphericon\Generated\Models\EventPage;
 use Sphericon\Generated\Models\ProblemDetails;
 use Sphericon\Generated\Models\RecordEventsInput;
 use Sphericon\Generated\Models\RecordEventsResult;
@@ -26,17 +29,50 @@ class EventsRequestBuilder extends BaseRequestBuilder
     }
     
     /**
+     * The properties property
+    */
+    public function properties(): PropertiesRequestBuilder {
+        return new PropertiesRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * Gets an item from the Sphericon/Generated.events.item collection
+     * @param string $eventId Unique identifier
+     * @return WithEventItemRequestBuilder
+    */
+    public function byEventId(string $eventId): WithEventItemRequestBuilder {
+        $urlTplParams = $this->pathParameters;
+        $urlTplParams['eventId'] = $eventId;
+        return new WithEventItemRequestBuilder($urlTplParams, $this->requestAdapter);
+    }
+
+    /**
      * Instantiates a new EventsRequestBuilder and sets the default values.
      * @param array<string, mixed>|string $pathParametersOrRawUrl Path parameters for the request or a String representing the raw URL.
      * @param RequestAdapter $requestAdapter The request adapter to use to execute the requests.
     */
     public function __construct($pathParametersOrRawUrl, RequestAdapter $requestAdapter) {
-        parent::__construct($requestAdapter, [], '{+baseurl}/events');
+        parent::__construct($requestAdapter, [], '{+baseurl}/events{?action,automationId,broadcastId,contactId,includeMachine,page,pageSize}');
         if (is_array($pathParametersOrRawUrl)) {
             $this->pathParameters = $pathParametersOrRawUrl;
         } else {
             $this->pathParameters = ['request-raw-url' => $pathParametersOrRawUrl];
         }
+    }
+
+    /**
+     * List the Workspace's Events, the last recorded first: a customer's own and the System events,such as a message opened or a Contact created. A row says what happened, to which Contact andwhen; read the Event for its properties.
+     * @param EventsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return Promise<EventPage|null>
+     * @throws Exception
+    */
+    public function get(?EventsRequestBuilderGetRequestConfiguration $requestConfiguration = null): Promise {
+        $requestInfo = $this->toGetRequestInformation($requestConfiguration);
+        $errorMappings = [
+                '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+        ];
+        return $this->requestAdapter->sendAsync($requestInfo, [EventPage::class, 'createFromDiscriminatorValue'], $errorMappings);
     }
 
     /**
@@ -53,6 +89,27 @@ class EventsRequestBuilder extends BaseRequestBuilder
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
         return $this->requestAdapter->sendAsync($requestInfo, [RecordEventsResult::class, 'createFromDiscriminatorValue'], $errorMappings);
+    }
+
+    /**
+     * List the Workspace's Events, the last recorded first: a customer's own and the System events,such as a message opened or a Contact created. A row says what happened, to which Contact andwhen; read the Event for its properties.
+     * @param EventsRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
+     * @return RequestInformation
+    */
+    public function toGetRequestInformation(?EventsRequestBuilderGetRequestConfiguration $requestConfiguration = null): RequestInformation {
+        $requestInfo = new RequestInformation();
+        $requestInfo->urlTemplate = $this->urlTemplate;
+        $requestInfo->pathParameters = $this->pathParameters;
+        $requestInfo->httpMethod = HttpMethod::GET;
+        if ($requestConfiguration !== null) {
+            $requestInfo->addHeaders($requestConfiguration->headers);
+            if ($requestConfiguration->queryParameters !== null) {
+                $requestInfo->setQueryParameters($requestConfiguration->queryParameters);
+            }
+            $requestInfo->addRequestOptions(...$requestConfiguration->options);
+        }
+        $requestInfo->tryAddHeader('Accept', "application/json");
+        return $requestInfo;
     }
 
     /**

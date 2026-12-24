@@ -321,8 +321,20 @@ type EventActionsListRes interface {
 	eventActionsListRes()
 }
 
+type EventPropertiesListRes interface {
+	eventPropertiesListRes()
+}
+
 type EventsCreateRes interface {
 	eventsCreateRes()
+}
+
+type EventsGetRes interface {
+	eventsGetRes()
+}
+
+type EventsListRes interface {
+	eventsListRes()
 }
 
 type FiringPreviewsCreateRes interface {

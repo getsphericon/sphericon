@@ -136,7 +136,12 @@ import type {
   EnrollmentsListParams,
   EntityId,
   EventActionList,
+  EventPage,
+  EventPropertiesListParams,
+  EventPropertyList,
+  EventResource,
   EventsCreateHeaders,
+  EventsListParams,
   IntegrationKeyRotation,
   IntegrationKeyRotationsCreateHeaders,
   IntegrationPage,
@@ -5877,6 +5882,71 @@ export const enrollmentsTimeline = async (enrollmentId: EntityId, options?: Requ
 
 
 
+export type eventsListResponse200 = {
+  data: EventPage
+  status: 200
+}
+
+export type eventsListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type eventsListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type eventsListResponseSuccess = (eventsListResponse200) & {
+  headers: Headers;
+};
+export type eventsListResponseError = (eventsListResponse429 | eventsListResponseDefault) & {
+  headers: Headers;
+};
+
+export type eventsListResponse = (eventsListResponseSuccess | eventsListResponseError)
+
+export const getEventsListUrl = (params?: EventsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/events?${stringifiedParams}` : `${externalConfig.baseUrl}/events`
+}
+
+/**
+ * List the Workspace's Events, the last recorded first: a customer's own and the System events,
+ * such as a message opened or a Contact created. A row says what happened, to which Contact and
+ * when; read the Event for its properties.
+ * @summary List Events
+ */
+export const eventsList = async (params?: EventsListParams, options?: RequestInit): Promise<eventsListResponse> => {
+
+  const res = await fetch(getEventsListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: eventsListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as eventsListResponse
+}
+
+
+
 export type eventsCreateResponse200 = {
   data: RecordEventsResult
   status: 200
@@ -5993,6 +6063,128 @@ export const eventActionsList = async ( options?: RequestInit): Promise<eventAct
 
   const data: eventActionsListResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as eventActionsListResponse
+}
+
+
+
+export type eventPropertiesListResponse200 = {
+  data: EventPropertyList
+  status: 200
+}
+
+export type eventPropertiesListResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type eventPropertiesListResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type eventPropertiesListResponseSuccess = (eventPropertiesListResponse200) & {
+  headers: Headers;
+};
+export type eventPropertiesListResponseError = (eventPropertiesListResponse429 | eventPropertiesListResponseDefault) & {
+  headers: Headers;
+};
+
+export type eventPropertiesListResponse = (eventPropertiesListResponseSuccess | eventPropertiesListResponseError)
+
+export const getEventPropertiesListUrl = (params: EventPropertiesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/events/properties?${stringifiedParams}` : `${externalConfig.baseUrl}/events/properties`
+}
+
+/**
+ * List the properties the last Events of an action carried, with their types and common values.
+ * Read it before writing a Condition or an Event filter over a property: a test of the wrong
+ * type, or of a value written differently, never holds. A filter of a System event takes only the
+ * keys the contract names for its action, and is refused over any other.
+ * @summary List the properties of an Event action
+ */
+export const eventPropertiesList = async (params: EventPropertiesListParams, options?: RequestInit): Promise<eventPropertiesListResponse> => {
+
+  const res = await fetch(getEventPropertiesListUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: eventPropertiesListResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as eventPropertiesListResponse
+}
+
+
+
+export type eventsGetResponse200 = {
+  data: EventResource
+  status: 200
+}
+
+export type eventsGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type eventsGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type eventsGetResponseSuccess = (eventsGetResponse200) & {
+  headers: Headers;
+};
+export type eventsGetResponseError = (eventsGetResponse429 | eventsGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type eventsGetResponse = (eventsGetResponseSuccess | eventsGetResponseError)
+
+export const getEventsGetUrl = (eventId: string,) => {
+
+
+
+
+  return `${externalConfig.baseUrl}/events/${encodeURIComponent(String(eventId))}`
+}
+
+/**
+ * Read one Event with its properties and the addresses it arrived with. An Event of another Workspace answers 404.
+ * @summary Read an Event
+ */
+export const eventsGet = async (eventId: string, options?: RequestInit): Promise<eventsGetResponse> => {
+
+  const res = await fetch(getEventsGetUrl(eventId),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: eventsGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as eventsGetResponse
 }
 
 

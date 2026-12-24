@@ -12359,6 +12359,113 @@ export interface EventInput {
 }
 
 /**
+ * An Event in the list; its get answers the properties and the addresses
+ */
+export interface EventSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
+  action: string;
+  /** The Channel of a System event; null on every other Event, on a System event about no Channel, and on one whose Channel an Erasure cleared */
+  channel: ChannelStateChannel | null;
+  /** The Contact the Event is linked to; null for an anonymous Event, and once the Contact is erased */
+  contactId: EntityId | null;
+  /** The Broadcast whose message the Event is about; null on every other Event, and once the Contact is erased */
+  broadcastId: EntityId | null;
+  /** The Automation the Event is about: an Enrollment's, or the one whose message it is about; null on every other Event, and once the Contact is erased */
+  automationId: EntityId | null;
+  /** Whether the open or click was made by software, such as a link scanner, and not by the person. False on every other Event */
+  machine: boolean;
+  /** When the Event happened: the time the source gave, or when it was published if it gave none */
+  occurredAt: Timestamp;
+  /** When the Event was recorded */
+  createdAt: Timestamp;
+}
+
+/**
+ * A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR 0342)
+ */
+export interface EventPage {
+  /** The items of the page, in the order of the list */
+  items: EventSummary[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
+ * What a property of an Event held, in the words of the tests a Condition or an Event filter has for it
+ */
+export type EventPropertyType = typeof EventPropertyType[keyof typeof EventPropertyType];
+
+
+export const EventPropertyType = {
+  text: 'text',
+  number: 'number',
+  boolean: 'boolean',
+  list: 'list',
+  object: 'object',
+  null: 'null',
+} as const;
+
+/**
+ * A top-level property seen on the recent Events of an action
+ */
+export interface EventPropertyResource {
+  /** The property's key */
+  key: string;
+  /** Every type its values had, the most frequent first. A test of another type never holds */
+  types: EventPropertyType[];
+  /** How many of the sampled Events have the property */
+  events: number;
+  /** Up to five of its most frequent values, the most frequent first: short texts, numbers and booleans that at least two of the sampled Events share. Empty when no value repeats, as with an order's number */
+  examples: (string | number | boolean)[];
+}
+
+/**
+ * The properties of an Event action, the most frequent first. A hint drawn from its last Events, never a schema: an Event may carry others
+ */
+export interface EventPropertyList {
+  /** How many Events were read: the action's last 50 by when they happened, or all of them when it has fewer. 0 when the action was never recorded */
+  sampledEvents: number;
+  /** Every item of the set */
+  items: EventPropertyResource[];
+}
+
+/**
+ * One Event of the Event log: what happened, to whom and when. What happened never changes. An anonymous Event is linked to its Contact once the person is identified, and an Erasure of the Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses, the references and the personal properties.
+ */
+export interface EventResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Event action: a System event (`SystemEventAction`), an Instance activity Event (`InstanceActivityAction`), or the customer's own */
+  action: string;
+  /** The Channel of a System event; null on every other Event, on a System event about no Channel, and on one whose Channel an Erasure cleared */
+  channel: ChannelStateChannel | null;
+  /** The Contact the Event is linked to; null for an anonymous Event, and once the Contact is erased */
+  contactId: EntityId | null;
+  /** The Broadcast whose message the Event is about; null on every other Event, and once the Contact is erased */
+  broadcastId: EntityId | null;
+  /** The Automation the Event is about: an Enrollment's, or the one whose message it is about; null on every other Event, and once the Contact is erased */
+  automationId: EntityId | null;
+  /** Whether the open or click was made by software, such as a link scanner, and not by the person. False on every other Event */
+  machine: boolean;
+  /** The subject identifier the Event arrived with; empty when it had none, and once the Contact is erased */
+  subjectId: string;
+  /** The email address the Event arrived with; null when it had none, and once the Contact is erased */
+  email: string | null;
+  /** The phone number the Event arrived with, as it was sent; null when it had none, and once the Contact is erased */
+  phone: string | null;
+  /** The Event's properties; null when it has none. A number of more than 15 digits is rounded */
+  properties: JsonObject | null;
+  /** When the Event happened: the time the source gave, or when it was published if it gave none */
+  occurredAt: Timestamp;
+  /** When the Event was recorded */
+  createdAt: Timestamp;
+}
+
+/**
  * Outcome of one Event of a request
  */
 export type EventResultStatus = typeof EventResultStatus[keyof typeof EventResultStatus];
@@ -17122,6 +17229,22 @@ export type BroadcastsListFilterArchivedParameter = boolean;
 export type BroadcastsListFilterChannelParameter = BroadcastChannel;
 
 /**
+ * Only the Events of this action
+ */
+export type EventsListFilterActionParameter = string;
+
+export type EventsListFilterAutomationIdParameter = EntityId;
+
+export type EventsListFilterBroadcastIdParameter = EntityId;
+
+export type EventsListFilterContactIdParameter = EntityId;
+
+/**
+ * true lists the opens and clicks made by software too; the default leaves them out
+ */
+export type EventsListFilterIncludeMachineParameter = boolean;
+
+/**
  * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
  */
 export type IdempotencyKeyHeaderParameter = string;
@@ -17738,6 +17861,39 @@ export type EngagementTrackingRefusalsCreateHeaders = {
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
 };
 
+export type EventsListParams = {
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
+  /** Only the Events of this action */
+  action?: EventsListFilterActionParameter;
+  /**
+   * An id: a decimal string
+   * @pattern ^[1-9][0-9]{0,17}$
+   */
+  contactId?: EventsListFilterContactIdParameter;
+  /**
+   * An id: a decimal string
+   * @pattern ^[1-9][0-9]{0,17}$
+   */
+  broadcastId?: EventsListFilterBroadcastIdParameter;
+  /**
+   * An id: a decimal string
+   * @pattern ^[1-9][0-9]{0,17}$
+   */
+  automationId?: EventsListFilterAutomationIdParameter;
+  /** true lists the opens and clicks made by software too; the default leaves them out */
+  includeMachine?: EventsListFilterIncludeMachineParameter;
+};
+
 export type EventsCreateHeaders = {
   /**
    * A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`
@@ -17745,6 +17901,11 @@ export type EventsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type EventPropertiesListParams = {
+  /** The Event action whose last Events are read */
+  action: string;
 };
 
 export type IntegrationsListParams = {

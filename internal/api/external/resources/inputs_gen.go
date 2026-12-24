@@ -24,6 +24,7 @@ import (
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
+	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	reportday "github.com/getsphericon/sphericon/internal/kernel/reportday"
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
@@ -688,6 +689,15 @@ func (c *InputsImpl) Events(source []external.EventInput, context bool) ([]event
 		}
 	}
 	return eventrecordingInputList, nil
+}
+func (c *InputsImpl) EventsLogFilter(source external.EventsListParams) eventlogpage.LogFilter {
+	var eventlogpageLogFilter eventlogpage.LogFilter
+	eventlogpageLogFilter.Action = stringIn(source.Action)
+	eventlogpageLogFilter.ContactID = entityIDPtrIn(source.ContactID)
+	eventlogpageLogFilter.BroadcastID = entityIDPtrIn(source.BroadcastID)
+	eventlogpageLogFilter.AutomationID = entityIDPtrIn(source.AutomationID)
+	eventlogpageLogFilter.IncludeMachine = boolIn(source.IncludeMachine)
+	return eventlogpageLogFilter
 }
 func (c *InputsImpl) FiringsFilter(source external.RuleFiringsListParams) rules.FiringsFilter {
 	var rulesFiringsFilter rules.FiringsFilter

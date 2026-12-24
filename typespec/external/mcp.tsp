@@ -40,6 +40,7 @@ namespace Sphericon;
 @@mcp(ConfirmationRequests.create, #{ name: "contacts_confirmation_request" });
 @@mcp(Events.create, #{ name: "events_record" });
 @@mcp(EventActions.list, #{ name: "events_actions_list" });
+@@mcp(EventProperties.list, #{ name: "events_properties_list" });
 @@mcp(SkippedEntries.list, #{ name: "automations_skipped_entries_list" });
 @@mcp(ContactsBatch.upsert, #{ name: "contacts_upsert_batch" });
 

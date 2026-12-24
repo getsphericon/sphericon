@@ -9,8 +9,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
 // LogFilter narrows the Events ListLog returns; a zero field does not filter.
@@ -48,6 +51,15 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 		q = q.Where(events.HumanOnly())
 	}
 	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldID)))
+}
+
+// ErrEventNotFound is the refusal of an Event the Workspace does not have; an Event of another Workspace reads the same.
+var ErrEventNotFound = validation.NotFound("events: event not found", i18n.ErrorsEventNotFound)
+
+// Read returns the Workspace's Event of the id, one made by software too, or ErrEventNotFound.
+func Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Event, error) {
+	e, err := s.Event().Get(ctx, id)
+	return e, db.NotFoundAs(err, ErrEventNotFound)
 }
 
 // DistinctActions returns the Workspace's distinct Event actions, sorted. The Events are the only

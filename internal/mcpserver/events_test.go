@@ -1,0 +1,31 @@
+package mcpserver_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// Whoever sends an Event writes its action, its phone, its properties and their keys (ADR 0132), so each
+// reaches an agent wrapped.
+func TestMCPWrapsWhatTheSenderOfAnEventWrote(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEventsRead))
+
+	read := call(t, s, "events_get", map[string]any{"eventId": testhelper.ID(fixtures.EventPurchaseLiamID)})
+	require.False(t, read.IsError, read.Text)
+	event := decode(t, read.Text)
+	assert.Equal(t, wrapped("purchase"), event["action"])
+	assert.Equal(t, wrapped(map[string]any{"amount": 49.0, "currency": "USD"}), event["properties"])
+
+	listed := call(t, s, "events_properties_list", map[string]any{"action": "purchase"})
+	require.False(t, listed.IsError, listed.Text)
+	currency := item(t, decode(t, listed.Text), "items", 1)
+	assert.Equal(t, wrapped("currency"), currency["key"])
+	assert.Equal(t, wrapped([]any{"USD"}), currency["examples"])
+}

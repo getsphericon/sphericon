@@ -22,9 +22,9 @@ func TestACustomFieldTypeReadsOnlyAValueOfItsOwnJSONType(t *testing.T) {
 		"numeric text":  "42",
 		"ISO date":      "2026-01-15",
 		"ISO date-time": "2026-01-15T10:00:00Z",
-		"object":        map[string]any{"a": 1.0},
-		"list":          []any{1.0},
-		"null":          nil,
+		"JSON object":   map[string]any{"a": 1.0},
+		"JSON list":     []any{1.0},
+		"JSON null":     nil,
 	}
 	for _, c := range []struct {
 		fieldType customfieldtype.Type

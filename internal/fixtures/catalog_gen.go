@@ -17387,6 +17387,14 @@ const (
 	SxCursorDomainBDomain = "b.sxcursor.test"
 	// SxCursorDomainBID is from fixtures/sending_domains.
 	SxCursorDomainBID = 944102
+	// SxCursorEventAAction is from fixtures/events.
+	SxCursorEventAAction = "plan_changed"
+	// SxCursorEventAID is from fixtures/events.
+	SxCursorEventAID = 944101
+	// SxCursorEventBAction is from fixtures/events.
+	SxCursorEventBAction = "plan_changed"
+	// SxCursorEventBID is from fixtures/events.
+	SxCursorEventBID = 944102
 	// SxCursorFieldAID is from fixtures/custom_fields.
 	SxCursorFieldAID = 944101
 	// SxCursorFieldAKey is from fixtures/custom_fields.
@@ -17561,6 +17569,14 @@ const (
 	SxCursorTokenEnrollmentsPrefix = "sc0000909452"
 	// SxCursorTokenEnrollmentsSecret is from fixtures/api_tokens.
 	SxCursorTokenEnrollmentsSecret = "scoped-token-secret-00000000000000909452"
+	// SxCursorTokenEventsID is from fixtures/api_tokens.
+	SxCursorTokenEventsID = 949937
+	// SxCursorTokenEventsName is from fixtures/api_tokens.
+	SxCursorTokenEventsName = "sxcursor events:read"
+	// SxCursorTokenEventsPrefix is from fixtures/api_tokens.
+	SxCursorTokenEventsPrefix = "sc0000949937"
+	// SxCursorTokenEventsSecret is from fixtures/api_tokens.
+	SxCursorTokenEventsSecret = "scoped-token-secret-00000000000000949937"
 	// SxCursorTokenIntegrationsID is from fixtures/api_tokens.
 	SxCursorTokenIntegrationsID = 909456
 	// SxCursorTokenIntegrationsName is from fixtures/api_tokens.

@@ -40198,6 +40198,353 @@ func (s *EventMatcherInput) SetFilter(val OptEventFilterInput) {
 	s.Filter = val
 }
 
+// A page of the Workspace's Events, the last recorded first, with the exact totals of the list (ADR
+// 0342).
+// Ref: #/components/schemas/EventPage
+type EventPage struct {
+	// The items of the page, in the order of the list.
+	Items []EventSummary `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *EventPage) GetItems() []EventSummary {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *EventPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *EventPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *EventPage) SetItems(val []EventSummary) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *EventPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *EventPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// EventPageHeaders wraps EventPage with response headers.
+type EventPageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EventPage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventPageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventPageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventPageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EventPageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EventPageHeaders) GetResponse() EventPage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventPageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventPageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventPageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EventPageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventPageHeaders) SetResponse(val EventPage) {
+	s.Response = val
+}
+
+func (*EventPageHeaders) eventsListRes() {}
+
+// The properties of an Event action, the most frequent first. A hint drawn from its last Events, never
+// a schema: an Event may carry others.
+// Ref: #/components/schemas/EventPropertyList
+type EventPropertyList struct {
+	// How many Events were read: the action's last 50 by when they happened, or all of them when it has
+	// fewer. 0 when the action was never recorded.
+	SampledEvents int32 `json:"sampledEvents"`
+	// Every item of the set.
+	Items []EventPropertyResource `json:"items"`
+}
+
+// GetSampledEvents returns the value of SampledEvents.
+func (s *EventPropertyList) GetSampledEvents() int32 {
+	return s.SampledEvents
+}
+
+// GetItems returns the value of Items.
+func (s *EventPropertyList) GetItems() []EventPropertyResource {
+	return s.Items
+}
+
+// SetSampledEvents sets the value of SampledEvents.
+func (s *EventPropertyList) SetSampledEvents(val int32) {
+	s.SampledEvents = val
+}
+
+// SetItems sets the value of Items.
+func (s *EventPropertyList) SetItems(val []EventPropertyResource) {
+	s.Items = val
+}
+
+// EventPropertyListHeaders wraps EventPropertyList with response headers.
+type EventPropertyListHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EventPropertyList
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventPropertyListHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventPropertyListHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventPropertyListHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EventPropertyListHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EventPropertyListHeaders) GetResponse() EventPropertyList {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventPropertyListHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventPropertyListHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventPropertyListHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EventPropertyListHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventPropertyListHeaders) SetResponse(val EventPropertyList) {
+	s.Response = val
+}
+
+func (*EventPropertyListHeaders) eventPropertiesListRes() {}
+
+// A top-level property seen on the recent Events of an action.
+// Ref: #/components/schemas/EventPropertyResource
+type EventPropertyResource struct {
+	// The property's key.
+	Key string `json:"key"`
+	// Every type its values had, the most frequent first. A test of another type never holds.
+	Types []EventPropertyType `json:"types"`
+	// How many of the sampled Events have the property.
+	Events int32 `json:"events"`
+	// Up to five of its most frequent values, the most frequent first: short texts, numbers and booleans
+	// that at least two of the sampled Events share. Empty when no value repeats, as with an order's
+	// number.
+	Examples []EventPropertyResourceExamplesItem `json:"examples"`
+}
+
+// GetKey returns the value of Key.
+func (s *EventPropertyResource) GetKey() string {
+	return s.Key
+}
+
+// GetTypes returns the value of Types.
+func (s *EventPropertyResource) GetTypes() []EventPropertyType {
+	return s.Types
+}
+
+// GetEvents returns the value of Events.
+func (s *EventPropertyResource) GetEvents() int32 {
+	return s.Events
+}
+
+// GetExamples returns the value of Examples.
+func (s *EventPropertyResource) GetExamples() []EventPropertyResourceExamplesItem {
+	return s.Examples
+}
+
+// SetKey sets the value of Key.
+func (s *EventPropertyResource) SetKey(val string) {
+	s.Key = val
+}
+
+// SetTypes sets the value of Types.
+func (s *EventPropertyResource) SetTypes(val []EventPropertyType) {
+	s.Types = val
+}
+
+// SetEvents sets the value of Events.
+func (s *EventPropertyResource) SetEvents(val int32) {
+	s.Events = val
+}
+
+// SetExamples sets the value of Examples.
+func (s *EventPropertyResource) SetExamples(val []EventPropertyResourceExamplesItem) {
+	s.Examples = val
+}
+
+// EventPropertyResourceExamplesItem represents sum type.
+type EventPropertyResourceExamplesItem struct {
+	// Type selects the active sum variant, switch on this field.
+	Type    EventPropertyResourceExamplesItemType
+	String  string
+	Float64 float64
+	Bool    bool
+}
+
+// EventPropertyResourceExamplesItemType is oneOf type of EventPropertyResourceExamplesItem.
+type EventPropertyResourceExamplesItemType string
+
+// Possible values for EventPropertyResourceExamplesItemType.
+const (
+	StringEventPropertyResourceExamplesItem  EventPropertyResourceExamplesItemType = "string"
+	Float64EventPropertyResourceExamplesItem EventPropertyResourceExamplesItemType = "float64"
+	BoolEventPropertyResourceExamplesItem    EventPropertyResourceExamplesItemType = "bool"
+)
+
+// IsString reports whether EventPropertyResourceExamplesItem is string.
+func (s EventPropertyResourceExamplesItem) IsString() bool {
+	return s.Type == StringEventPropertyResourceExamplesItem
+}
+
+// IsFloat64 reports whether EventPropertyResourceExamplesItem is float64.
+func (s EventPropertyResourceExamplesItem) IsFloat64() bool {
+	return s.Type == Float64EventPropertyResourceExamplesItem
+}
+
+// IsBool reports whether EventPropertyResourceExamplesItem is bool.
+func (s EventPropertyResourceExamplesItem) IsBool() bool {
+	return s.Type == BoolEventPropertyResourceExamplesItem
+}
+
+// SetString sets EventPropertyResourceExamplesItem to string.
+func (s *EventPropertyResourceExamplesItem) SetString(v string) {
+	s.Type = StringEventPropertyResourceExamplesItem
+	s.String = v
+}
+
+// GetString returns string and true boolean if EventPropertyResourceExamplesItem is string.
+func (s EventPropertyResourceExamplesItem) GetString() (v string, ok bool) {
+	if !s.IsString() {
+		return v, false
+	}
+	return s.String, true
+}
+
+// NewStringEventPropertyResourceExamplesItem returns new EventPropertyResourceExamplesItem from string.
+func NewStringEventPropertyResourceExamplesItem(v string) EventPropertyResourceExamplesItem {
+	var s EventPropertyResourceExamplesItem
+	s.SetString(v)
+	return s
+}
+
+// SetFloat64 sets EventPropertyResourceExamplesItem to float64.
+func (s *EventPropertyResourceExamplesItem) SetFloat64(v float64) {
+	s.Type = Float64EventPropertyResourceExamplesItem
+	s.Float64 = v
+}
+
+// GetFloat64 returns float64 and true boolean if EventPropertyResourceExamplesItem is float64.
+func (s EventPropertyResourceExamplesItem) GetFloat64() (v float64, ok bool) {
+	if !s.IsFloat64() {
+		return v, false
+	}
+	return s.Float64, true
+}
+
+// NewFloat64EventPropertyResourceExamplesItem returns new EventPropertyResourceExamplesItem from float64.
+func NewFloat64EventPropertyResourceExamplesItem(v float64) EventPropertyResourceExamplesItem {
+	var s EventPropertyResourceExamplesItem
+	s.SetFloat64(v)
+	return s
+}
+
+// SetBool sets EventPropertyResourceExamplesItem to bool.
+func (s *EventPropertyResourceExamplesItem) SetBool(v bool) {
+	s.Type = BoolEventPropertyResourceExamplesItem
+	s.Bool = v
+}
+
+// GetBool returns bool and true boolean if EventPropertyResourceExamplesItem is bool.
+func (s EventPropertyResourceExamplesItem) GetBool() (v bool, ok bool) {
+	if !s.IsBool() {
+		return v, false
+	}
+	return s.Bool, true
+}
+
+// NewBoolEventPropertyResourceExamplesItem returns new EventPropertyResourceExamplesItem from bool.
+func NewBoolEventPropertyResourceExamplesItem(v bool) EventPropertyResourceExamplesItem {
+	var s EventPropertyResourceExamplesItem
+	s.SetBool(v)
+	return s
+}
+
 // What a test asks of an Event property, including a filter of one list element.
 // Ref: #/components/schemas/EventPropertyTest
 type EventPropertyTest struct {
@@ -40530,6 +40877,310 @@ func NewListTestEventPropertyTestSum(v ListTest) EventPropertyTestSum {
 	return s
 }
 
+// What a property of an Event held, in the words of the tests a Condition or an Event filter has for
+// it.
+// Ref: #/components/schemas/EventPropertyType
+type EventPropertyType string
+
+const (
+	EventPropertyTypeText    EventPropertyType = "text"
+	EventPropertyTypeNumber  EventPropertyType = "number"
+	EventPropertyTypeBoolean EventPropertyType = "boolean"
+	EventPropertyTypeList    EventPropertyType = "list"
+	EventPropertyTypeObject  EventPropertyType = "object"
+	EventPropertyTypeNull    EventPropertyType = "null"
+)
+
+// AllValues returns all EventPropertyType values.
+func (EventPropertyType) AllValues() []EventPropertyType {
+	return []EventPropertyType{
+		EventPropertyTypeText,
+		EventPropertyTypeNumber,
+		EventPropertyTypeBoolean,
+		EventPropertyTypeList,
+		EventPropertyTypeObject,
+		EventPropertyTypeNull,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s EventPropertyType) MarshalText() ([]byte, error) {
+	switch s {
+	case EventPropertyTypeText:
+		return []byte(s), nil
+	case EventPropertyTypeNumber:
+		return []byte(s), nil
+	case EventPropertyTypeBoolean:
+		return []byte(s), nil
+	case EventPropertyTypeList:
+		return []byte(s), nil
+	case EventPropertyTypeObject:
+		return []byte(s), nil
+	case EventPropertyTypeNull:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *EventPropertyType) UnmarshalText(data []byte) error {
+	switch EventPropertyType(data) {
+	case EventPropertyTypeText:
+		*s = EventPropertyTypeText
+		return nil
+	case EventPropertyTypeNumber:
+		*s = EventPropertyTypeNumber
+		return nil
+	case EventPropertyTypeBoolean:
+		*s = EventPropertyTypeBoolean
+		return nil
+	case EventPropertyTypeList:
+		*s = EventPropertyTypeList
+		return nil
+	case EventPropertyTypeObject:
+		*s = EventPropertyTypeObject
+		return nil
+	case EventPropertyTypeNull:
+		*s = EventPropertyTypeNull
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One Event of the Event log: what happened, to whom and when. What happened never changes. An
+// anonymous Event is linked to its Contact once the person is identified, and an Erasure of the
+// Contact deletes the Event or, for most System events, keeps it without the Contact, the addresses,
+// the references and the personal properties.
+// Ref: #/components/schemas/EventResource
+type EventResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Event action: a System event (`SystemEventAction`), an Instance activity Event
+	// (`InstanceActivityAction`), or the customer's own.
+	Action string `json:"action"`
+	// The Channel of a System event; null on every other Event, on a System event about no Channel, and on
+	// one whose Channel an Erasure cleared.
+	Channel NilChannelStateChannel `json:"channel"`
+	// The Contact the Event is linked to; null for an anonymous Event, and once the Contact is erased.
+	ContactID NilEntityID `json:"contactId"`
+	// The Broadcast whose message the Event is about; null on every other Event, and once the Contact is
+	// erased.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation the Event is about: an Enrollment's, or the one whose message it is about; null on
+	// every other Event, and once the Contact is erased.
+	AutomationID NilEntityID `json:"automationId"`
+	// Whether the open or click was made by software, such as a link scanner, and not by the person. False
+	// on every other Event.
+	Machine bool `json:"machine"`
+	// The subject identifier the Event arrived with; empty when it had none, and once the Contact is
+	// erased.
+	SubjectID string `json:"subjectId"`
+	// The email address the Event arrived with; null when it had none, and once the Contact is erased.
+	Email NilString `json:"email"`
+	// The phone number the Event arrived with, as it was sent; null when it had none, and once the Contact
+	// is erased.
+	Phone NilString `json:"phone"`
+	// The Event's properties; null when it has none. A number of more than 15 digits is rounded.
+	Properties NilJSONObject `json:"properties"`
+	// When the Event happened: the time the source gave, or when it was published if it gave none.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// When the Event was recorded.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *EventResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetAction returns the value of Action.
+func (s *EventResource) GetAction() string {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EventResource) GetChannel() NilChannelStateChannel {
+	return s.Channel
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EventResource) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EventResource) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EventResource) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetMachine returns the value of Machine.
+func (s *EventResource) GetMachine() bool {
+	return s.Machine
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *EventResource) GetSubjectID() string {
+	return s.SubjectID
+}
+
+// GetEmail returns the value of Email.
+func (s *EventResource) GetEmail() NilString {
+	return s.Email
+}
+
+// GetPhone returns the value of Phone.
+func (s *EventResource) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetProperties returns the value of Properties.
+func (s *EventResource) GetProperties() NilJSONObject {
+	return s.Properties
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EventResource) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EventResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *EventResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetAction sets the value of Action.
+func (s *EventResource) SetAction(val string) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EventResource) SetChannel(val NilChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EventResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EventResource) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EventResource) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *EventResource) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *EventResource) SetSubjectID(val string) {
+	s.SubjectID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *EventResource) SetEmail(val NilString) {
+	s.Email = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *EventResource) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *EventResource) SetProperties(val NilJSONObject) {
+	s.Properties = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EventResource) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EventResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// EventResourceHeaders wraps EventResource with response headers.
+type EventResourceHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           EventResource
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *EventResourceHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *EventResourceHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *EventResourceHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *EventResourceHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *EventResourceHeaders) GetResponse() EventResource {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *EventResourceHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *EventResourceHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *EventResourceHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *EventResourceHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *EventResourceHeaders) SetResponse(val EventResource) {
+	s.Response = val
+}
+
+func (*EventResourceHeaders) eventsGetRes() {}
+
 // What became of one Event of the request, in request order.
 // Ref: #/components/schemas/EventResult
 type EventResult struct {
@@ -40614,6 +41265,124 @@ func (s *EventResultStatus) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// An Event in the list; its get answers the properties and the addresses.
+// Ref: #/components/schemas/EventSummary
+type EventSummary struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// Event action: a System event (`SystemEventAction`), an Instance activity Event
+	// (`InstanceActivityAction`), or the customer's own.
+	Action string `json:"action"`
+	// The Channel of a System event; null on every other Event, on a System event about no Channel, and on
+	// one whose Channel an Erasure cleared.
+	Channel NilChannelStateChannel `json:"channel"`
+	// The Contact the Event is linked to; null for an anonymous Event, and once the Contact is erased.
+	ContactID NilEntityID `json:"contactId"`
+	// The Broadcast whose message the Event is about; null on every other Event, and once the Contact is
+	// erased.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation the Event is about: an Enrollment's, or the one whose message it is about; null on
+	// every other Event, and once the Contact is erased.
+	AutomationID NilEntityID `json:"automationId"`
+	// Whether the open or click was made by software, such as a link scanner, and not by the person. False
+	// on every other Event.
+	Machine bool `json:"machine"`
+	// When the Event happened: the time the source gave, or when it was published if it gave none.
+	OccurredAt Timestamp `json:"occurredAt"`
+	// When the Event was recorded.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *EventSummary) GetID() EntityID {
+	return s.ID
+}
+
+// GetAction returns the value of Action.
+func (s *EventSummary) GetAction() string {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *EventSummary) GetChannel() NilChannelStateChannel {
+	return s.Channel
+}
+
+// GetContactID returns the value of ContactID.
+func (s *EventSummary) GetContactID() NilEntityID {
+	return s.ContactID
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *EventSummary) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *EventSummary) GetAutomationID() NilEntityID {
+	return s.AutomationID
+}
+
+// GetMachine returns the value of Machine.
+func (s *EventSummary) GetMachine() bool {
+	return s.Machine
+}
+
+// GetOccurredAt returns the value of OccurredAt.
+func (s *EventSummary) GetOccurredAt() Timestamp {
+	return s.OccurredAt
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *EventSummary) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *EventSummary) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetAction sets the value of Action.
+func (s *EventSummary) SetAction(val string) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *EventSummary) SetChannel(val NilChannelStateChannel) {
+	s.Channel = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *EventSummary) SetContactID(val NilEntityID) {
+	s.ContactID = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *EventSummary) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *EventSummary) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
+}
+
+// SetMachine sets the value of Machine.
+func (s *EventSummary) SetMachine(val bool) {
+	s.Machine = val
+}
+
+// SetOccurredAt sets the value of OccurredAt.
+func (s *EventSummary) SetOccurredAt(val Timestamp) {
+	s.OccurredAt = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *EventSummary) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
 }
 
 // A Trigger that enrolls a Contact on an Event (ADR 0133): its action, and an optional filter on that
@@ -49309,6 +50078,72 @@ func NewNilBroadcastScheduleFromPtr(v *BroadcastSchedule) NilBroadcastSchedule {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilChannelStateChannel returns new NilChannelStateChannel with value set to v.
+func NewNilChannelStateChannel(v ChannelStateChannel) NilChannelStateChannel {
+	return NilChannelStateChannel{
+		Value: v,
+	}
+}
+
+// NilChannelStateChannel is nullable ChannelStateChannel.
+type NilChannelStateChannel struct {
+	Value ChannelStateChannel
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilChannelStateChannel) SetTo(v ChannelStateChannel) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilChannelStateChannel) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilChannelStateChannel) SetToNull() {
+	o.Null = true
+	var v ChannelStateChannel
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilChannelStateChannel) Get() (v ChannelStateChannel, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilChannelStateChannel) Or(d ChannelStateChannel) ChannelStateChannel {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilChannelStateChannelFromPtr returns new NilChannelStateChannel with value set to *v.
+//
+// A nil v is null.
+func NewNilChannelStateChannelFromPtr(v *ChannelStateChannel) NilChannelStateChannel {
+	if v == nil {
+		return NilChannelStateChannel{
+			Null: true,
+		}
+	}
+	return NewNilChannelStateChannel(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilChannelStateChannel) Ptr() *ChannelStateChannel {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -66387,7 +67222,10 @@ func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsGetRes()                 
 func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsListRes()                    {}
 func (*ProblemDetailsStatusCodeWithHeaders) enrollmentsTimelineRes()                {}
 func (*ProblemDetailsStatusCodeWithHeaders) eventActionsListRes()                   {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventPropertiesListRes()                {}
 func (*ProblemDetailsStatusCodeWithHeaders) eventsCreateRes()                       {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsGetRes()                          {}
+func (*ProblemDetailsStatusCodeWithHeaders) eventsListRes()                         {}
 func (*ProblemDetailsStatusCodeWithHeaders) firingPreviewsCreateRes()               {}
 func (*ProblemDetailsStatusCodeWithHeaders) hTTPStepPreviewsCreateRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) initialTokensCreateRes()                {}

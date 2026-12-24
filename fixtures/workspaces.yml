@@ -2990,7 +2990,7 @@
 # SxCursor: Cursor paging of the external lists: a small Workspace holding three Automations (SxCursorAutomationA to C, each with a live version), three
 # Enrollments and two Skipped entries of the first, two Broadcasts, two Captured messages of its Test inbox, three Tags (two on SxCursorContactA), two
 # Integrations, two Rules with two Firings of the first, two Custom fields, two Segments, two Sending domains, two Templates, two Webhook endpoints, two
-# audit entries, an archived Automation the lists leave out, three Suppressions, Unsubscribes, Confirmations and Engagement tracking refusals, and one API token
+# audit entries, an archived Automation the lists leave out, three Suppressions, Unsubscribes, Confirmations and Engagement tracking refusals, two Events, and one API token
 # for each scope the lists need (the token list pages over exactly those); read by lists_cursor_test.go, consent_records_test.go and automations_test.go of the external API.
 - id: 944100 # fixture: SxCursor
   revision: 1

@@ -130,6 +130,7 @@ model ContactExportEvent {
   email: string | null;
 
   /** Phone number associated with the event */
+  @untrusted
   phone: string | null;
 
   /** Event action */

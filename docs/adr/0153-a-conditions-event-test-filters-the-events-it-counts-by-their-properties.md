@@ -5,6 +5,9 @@ build: [1446]
 
 # A Condition's Event test filters the Events it counts by their properties
 
+> **Amended by [[0374-an-agent-reads-the-event-log-and-what-an-events-properties-hold]]:** over `/api` a suggestion
+> also says the types and the common values of a key.
+
 > **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
 > An Event count requires an action and Channel selection permitted for counting.
 

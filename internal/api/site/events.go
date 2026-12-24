@@ -4,10 +4,11 @@ import (
 	"context"
 	"slices"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -38,10 +39,12 @@ func (h *Handlers) SiteEventsActions(ctx context.Context, _ siteapi.SiteEventsAc
 // SiteEventsPropertyKeys returns the property keys of the action's most recent events, distinct
 // and sorted: the Enrollment key picker's suggestions (ADR 0165).
 func (h *Handlers) SiteEventsPropertyKeys(ctx context.Context, params siteapi.SiteEventsPropertyKeysParams) (*siteapi.SiteEventPropertyKeysResult, error) {
-	keys, err := events.PropertyKeys(ctx, workspaceScope(ctx), params.Action)
+	properties, err := eventlogpage.PropertiesOf(ctx, workspaceScope(ctx), params.Action)
 	if err != nil {
 		return nil, err
 	}
+	keys := lo.Map(properties.Items, func(p eventlogpage.Property, _ int) string { return p.Key })
+	slices.Sort(keys)
 	return new(mapper.EventPropertyKeysToResult(resources.EventPropertyKeys{Keys: keys})), nil
 }
 

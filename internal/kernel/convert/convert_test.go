@@ -220,3 +220,13 @@ func TestParseEnumReadsAMemberAndRefusesAnyOtherValue(t *testing.T) {
 	_, ok = convert.ParseEnum[suit]("clubs")
 	assert.False(t, ok)
 }
+
+// A stored Event is read back with float64 numbers, so a number none can hold would fail every read
+// of the Event: it is left out, as RawMap leaves it, in a list and an object too.
+func TestNumberMapLeavesOutANumberNoFloatHolds(t *testing.T) {
+	got := convert.NumberMap(map[string]jx.Raw{
+		"total": jx.Raw("1e400"), "lines": jx.Raw(`[{"price":1e400}]`), "price": jx.Raw("19.990"),
+	})
+
+	assert.Equal(t, map[string]any{"price": json.Number("19.990")}, got)
+}
