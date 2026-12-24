@@ -660,6 +660,8 @@ func (s AttributionWindowDays) Validate() error {
 
 func (s AuditAction) Validate() error {
 	switch s {
+	case "api_token.bootstrap":
+		return nil
 	case "connection.configure":
 		return nil
 	case "connection.setup_failed":

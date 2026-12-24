@@ -45,6 +45,7 @@ public enum ProblemCode implements ValuedEnum {
     Consent_statement_required("consent_statement_required"),
     Local_time_passed("local_time_passed"),
     Unverified_from("unverified_from"),
+    Bootstrap_token_spent("bootstrap_token_spent"),
     Confirmation_email_required("confirmation_email_required"),
     Unsubscribe_not_liftable("unsubscribe_not_liftable"),
     Image_storage_not_configured("image_storage_not_configured"),
@@ -98,6 +99,7 @@ public enum ProblemCode implements ValuedEnum {
             case "consent_statement_required": return Consent_statement_required;
             case "local_time_passed": return Local_time_passed;
             case "unverified_from": return Unverified_from;
+            case "bootstrap_token_spent": return Bootstrap_token_spent;
             case "confirmation_email_required": return Confirmation_email_required;
             case "unsubscribe_not_liftable": return Unsubscribe_not_liftable;
             case "image_storage_not_configured": return Image_storage_not_configured;

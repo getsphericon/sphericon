@@ -7,6 +7,10 @@ namespace Sphericon.Generated.Models
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public enum AuditAction
     {
+        [EnumMember(Value = "api_token.bootstrap")]
+        #pragma warning disable CS1591
+        Api_tokenBootstrap,
+        #pragma warning restore CS1591
         [EnumMember(Value = "connection.configure")]
         #pragma warning disable CS1591
         ConnectionConfigure,

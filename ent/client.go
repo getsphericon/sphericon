@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/bootstrapspend"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
@@ -187,6 +188,8 @@ type Client struct {
 	AutomationVersion *AutomationVersionClient
 	// Binding is the client for interacting with the Binding builders.
 	Binding *BindingClient
+	// BootstrapSpend is the client for interacting with the BootstrapSpend builders.
+	BootstrapSpend *BootstrapSpendClient
 	// BrandKit is the client for interacting with the BrandKit builders.
 	BrandKit *BrandKitClient
 	// Broadcast is the client for interacting with the Broadcast builders.
@@ -454,6 +457,7 @@ func (c *Client) init() {
 	c.AutomationStepRecord = NewAutomationStepRecordClient(c.config)
 	c.AutomationVersion = NewAutomationVersionClient(c.config)
 	c.Binding = NewBindingClient(c.config)
+	c.BootstrapSpend = NewBootstrapSpendClient(c.config)
 	c.BrandKit = NewBrandKitClient(c.config)
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
@@ -681,6 +685,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
 		AutomationVersion:             NewAutomationVersionClient(cfg),
 		Binding:                       NewBindingClient(cfg),
+		BootstrapSpend:                NewBootstrapSpendClient(cfg),
 		BrandKit:                      NewBrandKitClient(cfg),
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
@@ -835,6 +840,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AutomationStepRecord:          NewAutomationStepRecordClient(cfg),
 		AutomationVersion:             NewAutomationVersionClient(cfg),
 		Binding:                       NewBindingClient(cfg),
+		BootstrapSpend:                NewBootstrapSpendClient(cfg),
 		BrandKit:                      NewBrandKitClient(cfg),
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
@@ -988,14 +994,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
 		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.BusinessEventDelivery,
-		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
-		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSyncRun,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
+		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConnectionSyncRun, c.ConnectionTopicSubscription, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1031,14 +1038,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.APIToken, c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem,
 		c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BrandKit,
-		c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient, c.BusinessEventDelivery,
-		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
-		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSyncRun,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
+		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
+		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConnectionSyncRun, c.ConnectionTopicSubscription, c.ConsentRecord,
+		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1098,6 +1106,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AutomationVersion.mutate(ctx, m)
 	case *BindingMutation:
 		return c.Binding.mutate(ctx, m)
+	case *BootstrapSpendMutation:
+		return c.BootstrapSpend.mutate(ctx, m)
 	case *BrandKitMutation:
 		return c.BrandKit.mutate(ctx, m)
 	case *BroadcastMutation:
@@ -3828,6 +3838,139 @@ func (c *BindingClient) mutate(ctx context.Context, m *BindingMutation) (Value, 
 		return (&BindingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Binding mutation op: %q", m.Op())
+	}
+}
+
+// BootstrapSpendClient is a client for the BootstrapSpend schema.
+type BootstrapSpendClient struct {
+	config
+}
+
+// NewBootstrapSpendClient returns a client for the BootstrapSpend from the given config.
+func NewBootstrapSpendClient(c config) *BootstrapSpendClient {
+	return &BootstrapSpendClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `bootstrapspend.Hooks(f(g(h())))`.
+func (c *BootstrapSpendClient) Use(hooks ...Hook) {
+	c.hooks.BootstrapSpend = append(c.hooks.BootstrapSpend, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `bootstrapspend.Intercept(f(g(h())))`.
+func (c *BootstrapSpendClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BootstrapSpend = append(c.inters.BootstrapSpend, interceptors...)
+}
+
+// Create returns a builder for creating a BootstrapSpend entity.
+func (c *BootstrapSpendClient) Create() *BootstrapSpendCreate {
+	mutation := newBootstrapSpendMutation(c.config, OpCreate)
+	return &BootstrapSpendCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BootstrapSpend entities.
+func (c *BootstrapSpendClient) CreateBulk(builders ...*BootstrapSpendCreate) *BootstrapSpendCreateBulk {
+	return &BootstrapSpendCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BootstrapSpendClient) MapCreateBulk(slice any, setFunc func(*BootstrapSpendCreate, int)) *BootstrapSpendCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BootstrapSpendCreateBulk{err: fmt.Errorf("calling to BootstrapSpendClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BootstrapSpendCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BootstrapSpendCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BootstrapSpend.
+func (c *BootstrapSpendClient) Update() *BootstrapSpendUpdate {
+	mutation := newBootstrapSpendMutation(c.config, OpUpdate)
+	return &BootstrapSpendUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BootstrapSpendClient) UpdateOne(_m *BootstrapSpend) *BootstrapSpendUpdateOne {
+	mutation := newBootstrapSpendMutation(c.config, OpUpdateOne, withBootstrapSpend(_m))
+	return &BootstrapSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BootstrapSpendClient) UpdateOneID(id int64) *BootstrapSpendUpdateOne {
+	mutation := newBootstrapSpendMutation(c.config, OpUpdateOne, withBootstrapSpendID(id))
+	return &BootstrapSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BootstrapSpend.
+func (c *BootstrapSpendClient) Delete() *BootstrapSpendDelete {
+	mutation := newBootstrapSpendMutation(c.config, OpDelete)
+	return &BootstrapSpendDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BootstrapSpendClient) DeleteOne(_m *BootstrapSpend) *BootstrapSpendDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BootstrapSpendClient) DeleteOneID(id int64) *BootstrapSpendDeleteOne {
+	builder := c.Delete().Where(bootstrapspend.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BootstrapSpendDeleteOne{builder}
+}
+
+// Query returns a query builder for BootstrapSpend.
+func (c *BootstrapSpendClient) Query() *BootstrapSpendQuery {
+	return &BootstrapSpendQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBootstrapSpend},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BootstrapSpend entity by its id.
+func (c *BootstrapSpendClient) Get(ctx context.Context, id int64) (*BootstrapSpend, error) {
+	return c.Query().Where(bootstrapspend.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BootstrapSpendClient) GetX(ctx context.Context, id int64) *BootstrapSpend {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *BootstrapSpendClient) Hooks() []Hook {
+	return c.hooks.BootstrapSpend
+}
+
+// Interceptors returns the client interceptors.
+func (c *BootstrapSpendClient) Interceptors() []Interceptor {
+	return c.inters.BootstrapSpend
+}
+
+func (c *BootstrapSpendClient) mutate(ctx context.Context, m *BootstrapSpendMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BootstrapSpendCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BootstrapSpendUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BootstrapSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BootstrapSpendDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BootstrapSpend mutation op: %q", m.Op())
 	}
 }
 
@@ -26320,9 +26463,9 @@ type (
 		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
 		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
 		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
-		Binding, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
-		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
-		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
+		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
+		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
 		Contact, ContactDate, ContactImport, ContactImportChunk,
 		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
@@ -26352,9 +26495,9 @@ type (
 		APIToken, AnalyticsRemoval, AttentionBaseline, AttentionItem, AuditEntry,
 		AuthAttempt, Automation, AutomationAuthor, AutomationOccurrenceCursor,
 		AutomationRun, AutomationSkippedEntry, AutomationStepRecord, AutomationVersion,
-		Binding, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
-		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
-		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
+		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
+		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
 		Contact, ContactDate, ContactImport, ContactImportChunk,
 		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,

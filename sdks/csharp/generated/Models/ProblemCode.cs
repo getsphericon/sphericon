@@ -155,6 +155,10 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Unverified_from,
         #pragma warning restore CS1591
+        [EnumMember(Value = "bootstrap_token_spent")]
+        #pragma warning disable CS1591
+        Bootstrap_token_spent,
+        #pragma warning restore CS1591
         [EnumMember(Value = "confirmation_email_required")]
         #pragma warning disable CS1591
         Confirmation_email_required,

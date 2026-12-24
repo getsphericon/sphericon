@@ -131,7 +131,7 @@ func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
 
 func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{
-		Tokens: apitokens.New(testhelper.UnscopedOf(testhelper.ClosedClient(t)), nil, nil, nil, "", time.Now),
+		Tokens: apitokens.New(testhelper.UnscopedOf(testhelper.ClosedClient(t)), nil, nil, time.Now),
 	})
 	_, err := h.Authenticate(t.Context(), credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
 	require.ErrorContains(t, err, "database is closed")

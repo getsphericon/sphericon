@@ -17,9 +17,7 @@ package apitokens
 
 import (
 	"context"
-	"crypto/subtle"
 	"errors"
-	"fmt"
 	"slices"
 	"time"
 
@@ -27,7 +25,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -54,24 +51,10 @@ var (
 	// ErrBootstrapTokenInvalid: the instance has no bootstrap token, or the request presented
 	// another one.
 	ErrBootstrapTokenInvalid = validation.Unauthorized("apitokens: invalid bootstrap token", i18n.ErrorsBootstrapTokenInvalid)
+	// ErrBootstrapTokenSpent: the request presented the bootstrap token, which has already minted.
+	ErrBootstrapTokenSpent = validation.Conflict("apitokens: the bootstrap token is spent", i18n.ErrorsBootstrapTokenSpent).
+				Coded(validation.CodeBootstrapTokenSpent)
 )
-
-// Bootstrap mints the first token of an Instance, which no caller token can mint yet: for a request
-// that presents the Instance's bootstrap token, a token with any scope of the vocabulary, into the
-// oldest live Workspace. The token presented must be the one configured, compared in constant time,
-// and an Instance without one admits none (ErrBootstrapTokenInvalid).
-func (m *Module) Bootstrap(ctx context.Context, presented string, in Input) (Minted, error) {
-	if m.bootstrapToken == "" || subtle.ConstantTimeCompare([]byte(presented), []byte(m.bootstrapToken)) != 1 {
-		return Minted{}, ErrBootstrapTokenInvalid
-	}
-	id, err := m.workspaces.OldestLiveID(ctx)
-	if err != nil {
-		return Minted{}, fmt.Errorf("apitokens: bootstrap workspace: %w", err)
-	}
-	// The bootstrap token names the Workspace rather than a login, so the scope is the ingest
-	// actor's: no one is audited for the first token.
-	return m.Mint(ctx, events.Ingest(m.ent.Scoped(id)), in)
-}
 
 // ErrUnknownScope is a scope that is not in the vocabulary (Scopes).
 var ErrUnknownScope = validation.RefuseField(fieldname.Scopes, "apitokens: unknown scope", i18n.ErrorsTokenScopeUnknown)
@@ -96,9 +79,14 @@ type Minted struct {
 }
 
 // Mint creates a token with any scope of the vocabulary. The caller has already
-// been authorized to hold that power: a Membership whose Role holds tokens:manage on /site,
-// or the bootstrap token (Bootstrap). A token minting another token goes through MintWithin.
+// been authorized to hold that power: a Membership whose Role holds tokens:manage on /site.
+// A token minting another token goes through MintWithin.
 func (m *Module) Mint(ctx context.Context, s *ent.Scoped, in Input) (Minted, error) {
+	return mintInput(ctx, s, in)
+}
+
+// mintInput checks what a caller chose and stores the Workspace's token.
+func mintInput(ctx context.Context, s *ent.Scoped, in Input) (Minted, error) {
 	name, scopes, err := checked(in)
 	if err != nil {
 		return Minted{}, err

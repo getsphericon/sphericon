@@ -48,6 +48,9 @@ type AutomationVersion func(*sql.Selector)
 // Binding is the predicate function for binding builders.
 type Binding func(*sql.Selector)
 
+// BootstrapSpend is the predicate function for bootstrapspend builders.
+type BootstrapSpend func(*sql.Selector)
+
 // BrandKit is the predicate function for brandkit builders.
 type BrandKit func(*sql.Selector)
 

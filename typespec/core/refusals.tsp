@@ -82,6 +82,7 @@ enum ProblemCode {
   consentStatementRequired: "consent_statement_required",
   localTimePassed: "local_time_passed",
   unverifiedFrom: "unverified_from",
+  bootstrapTokenSpent: "bootstrap_token_spent",
   confirmationEmailRequired: "confirmation_email_required",
   unsubscribeNotLiftable: "unsubscribe_not_liftable",
   imageStorageNotConfigured: "image_storage_not_configured",

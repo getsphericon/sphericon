@@ -21,6 +21,8 @@ func (c *ConverterImpl) Code(source validation.Code) forms.ProblemCode {
 		formsapiProblemCode = forms.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
 		formsapiProblemCode = forms.ProblemCodeArchived
+	case validation.CodeBootstrapTokenSpent:
+		formsapiProblemCode = forms.ProblemCodeBootstrapTokenSpent
 	case validation.CodeBotCheckFailed:
 		formsapiProblemCode = forms.ProblemCodeBotCheckFailed
 	case validation.CodeBotCheckUnavailable:

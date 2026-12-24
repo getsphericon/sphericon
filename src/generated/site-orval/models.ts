@@ -491,6 +491,7 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 
 
 export const AuditAction = {
+  api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
   connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',

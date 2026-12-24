@@ -2146,6 +2146,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch AuditAction(v) {
+	case AuditActionAPITokenBootstrap:
+		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
 		*s = AuditActionConnectionConfigure
 	case AuditActionConnectionSetupFailed:

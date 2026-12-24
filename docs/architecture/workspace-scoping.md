@@ -168,8 +168,9 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    whose token names a `tracked_links` row that it reads with an `*ent.Unscoped` for the message and
    the Workspace it belongs to; sealed unsubscribe/confirm tokens
    (`workspaces.Module.LinkScope`, which the unsubscribe page, the confirmation page and the one-click POST of the tracked links build
-   the scope with), the bootstrap token (`apitokens.Module.Bootstrap`, which checks the token
-   and then scopes to the oldest live Workspace, `workspaces.Module.OldestLiveID`), and the token
+   the scope with), the bootstrap token (`apitokens.Bootstrap.Mint`, which checks the token,
+   spends the bootstrap in a bus transaction and scopes its `Bus.UnscopedIn` to the oldest live Workspace,
+   `workspaces.Module.OldestLiveID`), and the token
    endpoint of the OAuth server (`internal/api/oauth`, over `apitokens.Module.ExchangeCode` and
    `Refresh`), where an authorization
    code or a refresh token names its grant: `apitokens`

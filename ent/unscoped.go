@@ -44,6 +44,8 @@ type Unscoped struct {
 	AutomationVersion *AutomationVersionClient
 	// Binding is the client for interacting with the Binding builders.
 	Binding *BindingClient
+	// BootstrapSpend is the client for interacting with the BootstrapSpend builders.
+	BootstrapSpend *BootstrapSpendClient
 	// BrandKit is the client for interacting with the BrandKit builders.
 	BrandKit *BrandKitClient
 	// Broadcast is the client for interacting with the Broadcast builders.
@@ -307,6 +309,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		AutomationStepRecord:          c.AutomationStepRecord,
 		AutomationVersion:             c.AutomationVersion,
 		Binding:                       c.Binding,
+		BootstrapSpend:                c.BootstrapSpend,
 		BrandKit:                      c.BrandKit,
 		Broadcast:                     c.Broadcast,
 		BroadcastAuthor:               c.BroadcastAuthor,

@@ -49,9 +49,10 @@ type Deps struct {
 	// ADR 0222).
 	Idempotency *idempotencykeys.Module
 	Reputation  *reputation.Module
-	// Tokens mints, lists and revokes the Workspace's tokens, and the first token of the Instance by
-	// its bootstrap token (apitokens.Module).
+	// Tokens mints, lists and revokes the Workspace's tokens.
 	Tokens *apitokens.Module
+	// Bootstrap mints the Instance's first token by its bootstrap token.
+	Bootstrap *apitokens.Bootstrap
 	// Unsubscribes reads the opt-outs of the Workspace, and Destinations the consent of a
 	// Destination, whether or not a Contact holds it.
 	Unsubscribes *unsubscribes.Module

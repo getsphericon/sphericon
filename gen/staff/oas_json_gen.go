@@ -1213,6 +1213,8 @@ func (s *ProblemCode) Decode(d *jx.Decoder) error {
 		*s = ProblemCodeLocalTimePassed
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
+	case ProblemCodeBootstrapTokenSpent:
+		*s = ProblemCodeBootstrapTokenSpent
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired
 	case ProblemCodeUnsubscribeNotLiftable:

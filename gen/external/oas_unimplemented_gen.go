@@ -939,9 +939,11 @@ func (UnimplementedHandler) HTTPStepPreviewsCreate(ctx context.Context, req *Dry
 
 // InitialTokensCreate implements InitialTokens_create operation.
 //
-// Create the first API token of a Workspace from its one-time bootstrap token, without any other
-// credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with
-// none.
+// Create the first API token of a Workspace from the Instance's bootstrap token, without any other
+// credential. The bootstrap token works once: after the call that mints, every call that presents it
+// is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further
+// tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes
+// no `Idempotency-Key`: keys are kept per API token, and this call is made with none.
 //
 // POST /initial-tokens
 func (UnimplementedHandler) InitialTokensCreate(ctx context.Context, req *CreateAPITokenInput) (r *CreateAPITokenResponseHeaders, _ error) {

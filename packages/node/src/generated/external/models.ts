@@ -1273,6 +1273,7 @@ export type AuditAction = typeof AuditAction[keyof typeof AuditAction];
 
 
 export const AuditAction = {
+  api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
   connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
@@ -7254,6 +7255,7 @@ export const ProblemCode = {
   consent_statement_required: 'consent_statement_required',
   local_time_passed: 'local_time_passed',
   unverified_from: 'unverified_from',
+  bootstrap_token_spent: 'bootstrap_token_spent',
   confirmation_email_required: 'confirmation_email_required',
   unsubscribe_not_liftable: 'unsubscribe_not_liftable',
   image_storage_not_configured: 'image_storage_not_configured',

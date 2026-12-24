@@ -134,7 +134,8 @@ type Environment struct {
 	Replicas int `env:"SPHERICON_REPLICAS" envDefault:"1"`
 
 	// The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
-	// token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
+	// token of the oldest Workspace without a caller token. It works once: after it has minted, every
+	// call is refused. Empty refuses every bootstrap.
 	BootstrapToken string `env:"SPHERICON_BOOTSTRAP_TOKEN"`
 	// Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
 	// (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token

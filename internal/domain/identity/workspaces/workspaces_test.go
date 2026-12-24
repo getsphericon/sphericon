@@ -30,7 +30,7 @@ func TestByIDIn(t *testing.T) {
 func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	a := testhelper.Module[*workspaces.Module](env)
-	oldest, err := a.OldestLiveID(t.Context())
+	oldest, err := a.OldestLiveID(t.Context(), env.DB)
 	require.NoError(t, err)
 	require.EqualValues(t, fixtures.AcmeID, oldest, "Elder is older and deleted")
 
@@ -38,7 +38,7 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	_, err = testhelper.Module[*workspaceview.UseCase](env).Delete(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser})
 	require.NoError(t, err)
 
-	next, err := a.OldestLiveID(t.Context())
+	next, err := a.OldestLiveID(t.Context(), env.DB)
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, next)
 }

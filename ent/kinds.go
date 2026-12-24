@@ -37,6 +37,7 @@ var Kinds = map[string]Kind{
 	"AutomationStepRecord":          {Table: "automation_step_records", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AutomationVersion":             {Table: "automation_versions", Kind: schema.Kind{WorkspaceOwned: true}},
 	"Binding":                       {Table: "bindings", Kind: schema.Kind{WorkspaceOwned: true}},
+	"BootstrapSpend":                {Table: "bootstrap_spend", Kind: schema.Kind{}},
 	"BrandKit":                      {Table: "brand_kits", Kind: schema.Kind{WorkspaceOwned: true, Revised: true, Singleton: true}},
 	"Broadcast":                     {Table: "broadcasts", Kind: schema.Kind{WorkspaceOwned: true, Archivable: true, Revised: true}},
 	"BroadcastAuthor":               {Table: "broadcast_authors", Kind: schema.Kind{WorkspaceOwned: true}},

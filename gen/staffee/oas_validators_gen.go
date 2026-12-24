@@ -65,6 +65,8 @@ func (s *AbuseWarning) Validate() error {
 
 func (s AuditAction) Validate() error {
 	switch s {
+	case "api_token.bootstrap":
+		return nil
 	case "connection.configure":
 		return nil
 	case "connection.setup_failed":
@@ -618,6 +620,8 @@ func (s ProblemCode) Validate() error {
 	case "local_time_passed":
 		return nil
 	case "unverified_from":
+		return nil
+	case "bootstrap_token_spent":
 		return nil
 	case "confirmation_email_required":
 		return nil

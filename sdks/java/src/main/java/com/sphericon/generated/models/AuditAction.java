@@ -8,6 +8,7 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum AuditAction implements ValuedEnum {
+    Api_tokenBootstrap("api_token.bootstrap"),
     ConnectionConfigure("connection.configure"),
     ConnectionSetup_failed("connection.setup_failed"),
     ConnectionBusiness_event_delivery_retry("connection.business_event_delivery_retry"),
@@ -157,6 +158,7 @@ public enum AuditAction implements ValuedEnum {
     public static AuditAction forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
+            case "api_token.bootstrap": return Api_tokenBootstrap;
             case "connection.configure": return ConnectionConfigure;
             case "connection.setup_failed": return ConnectionSetup_failed;
             case "connection.business_event_delivery_retry": return ConnectionBusiness_event_delivery_retry;

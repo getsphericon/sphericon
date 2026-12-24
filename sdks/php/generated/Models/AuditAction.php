@@ -5,6 +5,7 @@ namespace Sphericon\Generated\Models;
 use Microsoft\Kiota\Abstractions\Enum;
 
 class AuditAction extends Enum {
+    public const API_TOKEN_BOOTSTRAP = "api_token.bootstrap";
     public const CONNECTION_CONFIGURE = "connection.configure";
     public const CONNECTION_SETUP_FAILED = "connection.setup_failed";
     public const CONNECTION_BUSINESS_EVENT_DELIVERY_RETRY = "connection.business_event_delivery_retry";
