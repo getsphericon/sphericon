@@ -60,6 +60,18 @@ class EngagementTrackingConsentResource implements AdditionalDataHolder, BackedM
     }
 
     /**
+     * Gets the capturedGrant property value. Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+     * @return bool|null
+    */
+    public function getCapturedGrant(): ?bool {
+        $val = $this->getBackingStore()->get('capturedGrant');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'capturedGrant'");
+    }
+
+    /**
      * Gets the channel property value. The Channel the consent is on
      * @return EngagementTrackingChannel|null
     */
@@ -102,6 +114,7 @@ class EngagementTrackingConsentResource implements AdditionalDataHolder, BackedM
     public function getFieldDeserializers(): array {
         $o = $this;
         return  [
+            'capturedGrant' => fn(ParseNode $n) => $o->setCapturedGrant($n->getBooleanValue()),
             'channel' => fn(ParseNode $n) => $o->setChannel($n->getEnumValue(EngagementTrackingChannel::class)),
             'createdAt' => fn(ParseNode $n) => $o->setCreatedAt($n->getDateTimeValue()),
             'destination' => fn(ParseNode $n) => $o->setDestination($n->getStringValue()),
@@ -165,6 +178,7 @@ class EngagementTrackingConsentResource implements AdditionalDataHolder, BackedM
      * @param SerializationWriter $writer Serialization writer to use to serialize this model
     */
     public function serialize(SerializationWriter $writer): void {
+        $writer->writeBooleanValue('capturedGrant', $this->getCapturedGrant());
         $writer->writeEnumValue('channel', $this->getChannel());
         $writer->writeDateTimeValue('createdAt', $this->getCreatedAt());
         $writer->writeStringValue('destination', $this->getDestination());
@@ -189,6 +203,14 @@ class EngagementTrackingConsentResource implements AdditionalDataHolder, BackedM
     */
     public function setBackingStore(BackingStore $value): void {
         $this->backingStore = $value;
+    }
+
+    /**
+     * Sets the capturedGrant property value. Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+     * @param bool|null $value Value to set for the capturedGrant property.
+    */
+    public function setCapturedGrant(?bool $value): void {
+        $this->getBackingStore()->set('capturedGrant', $value);
     }
 
     /**

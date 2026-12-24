@@ -133,7 +133,7 @@ type Module struct {
 // resolves an audience and a Segment's Condition, and reads the Event and Order tests from the sets
 // it was made to (ADR 0347).
 func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, owners ArmingOwners, now func() time.Time) *Module {
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: owners.Limits, audiences: newAudiences(bus, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), limits: owners.Limits, audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }
 
 // ArmingOwners are the modules whose reads arming a Broadcast applies: the Send caps, the hosts

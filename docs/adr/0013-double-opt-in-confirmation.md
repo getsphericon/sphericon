@@ -9,6 +9,9 @@ build: [1500, 1604]
 > also writes the button's label and the closing line of the confirmation email, the defaults are in English on every
 > Instance, and the confirmation page is in the browser's language.
 
+> **Amended by [[0058-a-test-inbox-is-a-provider-the-send-path-does-not-know]]:** what the links of a
+> Captured message record counts only for a send that is captured too.
+
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > The email Confirmation action is now `email.confirmed`.
 
@@ -211,6 +214,10 @@ address no more than 7 days before is the person's own act on fresh proof, as a 
 Preference page is (ADR 0121). It deletes that Unsubscribe and records `email.resubscribed`, then
 the Confirmation, ordered with the opt-out by when each occurred (ADR 0154). A per-source opt-out
 is not lifted: the person returns to everything else and keeps the narrower refusal.
+
+**Only a delivered link proves the address.** A link of a Captured message (ADR 0058) confirms and
+returns for captured sends alone: a send that delivers outside sees no Confirmation and the opt-out
+still standing, and the real request can still be asked for.
 
 ### Eligibility ordering: negatives dominate
 

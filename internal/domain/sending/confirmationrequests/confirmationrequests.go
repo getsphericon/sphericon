@@ -276,11 +276,13 @@ func (m *Module) setUp(ctx context.Context, s *ent.Scoped) error {
 	return workspaces.RequireConfirmationEmail(ws)
 }
 
-// holdsConfirmation reports whether the address holds a Confirmation, whatever its provenance.
+// holdsConfirmation reports whether the address holds a Confirmation, whatever its provenance. One
+// given through a Captured message's link is none: the person can still be sent the real request.
 func holdsConfirmation(ctx context.Context, s *ent.Scoped, address string) (bool, error) {
 	ok, err := s.Confirmation().Query().Where(
 		confirmation.ChannelEQ(channels.Email),
 		confirmation.DestinationEQ(address),
+		confirmation.Captured(false),
 	).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("confirmation request: read the confirmation: %w", err)

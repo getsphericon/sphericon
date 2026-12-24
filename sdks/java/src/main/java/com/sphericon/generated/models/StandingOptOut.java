@@ -65,9 +65,10 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(4);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(5);
         deserializerMap.put("message", (n) -> { this.setMessage(n.getObjectValue(OptOutMessage::createFromDiscriminatorValue)); });
         deserializerMap.put("optedOutAt", (n) -> { this.setOptedOutAt(n.getOffsetDateTimeValue()); });
+        deserializerMap.put("returnedByCapture", (n) -> { this.setReturnedByCapture(n.getBooleanValue()); });
         deserializerMap.put("sendingSource", (n) -> { this.setSendingSource(n.getObjectValue(SendingSource::createFromDiscriminatorValue)); });
         deserializerMap.put("via", (n) -> { this.setVia(n.getEnumValue(OptOutVia::forValue)); });
         return deserializerMap;
@@ -87,6 +88,14 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
     @jakarta.annotation.Nullable
     public OffsetDateTime getOptedOutAt() {
         return this.backingStore.get("optedOutAt");
+    }
+    /**
+     * Gets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getReturnedByCapture() {
+        return this.backingStore.get("returnedByCapture");
     }
     /**
      * Gets the sendingSource property value. The Sending source opted out of
@@ -112,6 +121,7 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
         Objects.requireNonNull(writer);
         writer.writeObjectValue("message", this.getMessage());
         writer.writeOffsetDateTimeValue("optedOutAt", this.getOptedOutAt());
+        writer.writeBooleanValue("returnedByCapture", this.getReturnedByCapture());
         writer.writeObjectValue("sendingSource", this.getSendingSource());
         writer.writeEnumValue("via", this.getVia());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -144,6 +154,13 @@ public class StandingOptOut implements AdditionalDataHolder, BackedModel, Parsab
      */
     public void setOptedOutAt(@jakarta.annotation.Nullable final OffsetDateTime value) {
         this.backingStore.set("optedOutAt", value);
+    }
+    /**
+     * Sets the returnedByCapture property value. Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+     * @param value Value to set for the returnedByCapture property.
+     */
+    public void setReturnedByCapture(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("returnedByCapture", value);
     }
     /**
      * Sets the sendingSource property value. The Sending source opted out of

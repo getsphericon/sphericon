@@ -77,6 +77,9 @@ type OptOut struct {
 	At      time.Time
 	Via     *unsubscribevia.Via
 	Message *Message
+	// ReturnedByCapture says the person returned through a Captured message's link (ADR 0058): the
+	// opt-out stands all the same for every send that delivers outside.
+	ReturnedByCapture bool
 }
 
 // Message is the message an opt-out answered, by its Broadcast or its Automation.
@@ -227,7 +230,7 @@ func channelOf(ch channels.Channel, st eligibility.ChannelState, tracking engage
 		OptOuts: make([]OptOut, 0, len(st.OptOuts)), EngagementTracking: []engagementtracking.Consent{},
 	}
 	for _, o := range st.OptOuts {
-		opt := OptOut{Source: o.Scope, At: o.At, Via: o.Via}
+		opt := OptOut{Source: o.Scope, At: o.At, Via: o.Via, ReturnedByCapture: o.ReturnedByCapture}
 		if e := r.optOutEvent(ch, st.Destination, o.Scope); e != nil {
 			opt.Message = messageOf(ch, e)
 		}

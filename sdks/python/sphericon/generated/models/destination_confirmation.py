@@ -24,6 +24,8 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand the person agreed to hear from, as an import or the API brought it; null when the Confirmation carries no evidence
     brand: Optional[DestinationConfirmation_brand] = None
+    # Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+    captured: Optional[bool] = None
     # When the person consented
     confirmed_at: Optional[datetime.datetime] = None
     # How the consent was obtained
@@ -61,6 +63,7 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "brand": lambda n : setattr(self, 'brand', n.get_object_value(DestinationConfirmation_brand)),
+            "captured": lambda n : setattr(self, 'captured', n.get_bool_value()),
             "confirmedAt": lambda n : setattr(self, 'confirmed_at', n.get_datetime_value()),
             "provenance": lambda n : setattr(self, 'provenance', n.get_enum_value(ConfirmationProvenance)),
             "source": lambda n : setattr(self, 'source', n.get_object_value(DestinationConfirmation_source)),
@@ -77,6 +80,7 @@ class DestinationConfirmation(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("brand", self.brand)
+        writer.write_bool_value("captured", self.captured)
         writer.write_datetime_value("confirmedAt", self.confirmed_at)
         writer.write_enum_value("provenance", self.provenance)
         writer.write_object_value("source", self.source)

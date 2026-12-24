@@ -104,6 +104,9 @@ type grant struct {
 	form *linktarget.ConfirmationForm
 	// liftedRefusal is present for keyword proof.
 	liftedRefusal *bool
+	// captured says possession was shown by the link of a Captured message: the Confirmation counts
+	// only for a captured send, moves no consent stamp and replaces no other proof.
+	captured bool
 }
 
 // ErrSuperseded refuses a Confirmation given before the destination's consent was withdrawn: it
@@ -123,7 +126,9 @@ var _ = db.Declare(
 // to the row. It reports whether it wrote g's Confirmation now. One
 // given before the destination's Confirmation state was last set (an opt-out of everything
 // withdrew it later) records nothing either, and is ErrSuperseded when no Confirmation stands (ADR
-// 0154): provenance is checked first, then time.
+// 0154): provenance is checked first, then time. A captured grant (ADR 0058) is weaker than every
+// other: it writes only where none stands, leaves the consent stamp as it was and is replaced by any
+// proof that is not captured.
 func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, error) {
 	key := consentstamps.Everything(g.channel, g.destination)
 	held, err := m.stamps.Hold(ctx, s, key)
@@ -136,22 +141,30 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 	).Only(ctx)
 	switch {
 	case ent.IsNotFound(err):
-		standing = nil
+		standing, err = nil, nil
 	case err != nil:
 		return false, fmt.Errorf("find confirmation: %w", err)
-	case !consentorder.Stronger(g.provenance, standing.Provenance):
+	case g.captured:
+		return false, nil
+	case !standing.Captured && !consentorder.Stronger(g.provenance, standing.Provenance):
 		return false, nil
 	}
-	admitted, err := m.stamps.AdmitHeld(ctx, s, held, consentstamps.Observation{Key: key, Fact: consentstamps.Confirmation, Occurred: g.at})
+	admitted := true
+	if !g.captured {
+		admitted, err = m.stamps.AdmitHeld(ctx, s, held, consentstamps.Observation{Key: key, Fact: consentstamps.Confirmation, Occurred: g.at})
+	}
 	switch {
 	case err != nil:
 		return false, err
-	case !admitted && standing == nil:
+	// A captured Confirmation is no consent a later one is ordered after.
+	case !admitted && (standing == nil || standing.Captured):
 		return false, ErrSuperseded
 	case !admitted:
 		return false, nil
 	case standing != nil:
-		g.form = nil // A stronger proof for a standing Confirmation is not a new opt-in.
+		if !standing.Captured {
+			g.form = nil // A stronger proof for a standing Confirmation is not a new opt-in.
+		}
 		// The stronger Confirmation replaces the row whole, so its evidence and time are its own;
 		// the replaced one's Event stays in the log.
 		if err := s.Confirmation().DeleteOneID(standing.ID).Exec(ctx); err != nil {
@@ -168,7 +181,8 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 	create := s.Confirmation().Create().
 		SetChannel(g.channel).
 		SetDestination(g.destination).
-		SetProvenance(g.provenance)
+		SetProvenance(g.provenance).
+		SetCaptured(g.captured)
 	if g.contactID != 0 {
 		create.SetContactID(g.contactID)
 	}
@@ -194,6 +208,10 @@ func (m *Module) recordIn(ctx context.Context, s *ent.Scoped, g grant) (bool, er
 		// A concurrent request recorded the destination first: its Confirmation stands, and its
 		// proof is its own.
 		return false, nil
+	}
+	if g.captured {
+		// History: it starts no Automation and reaches no Webhook endpoint.
+		ctx = events.WithCause(ctx, events.Backfill())
 	}
 	if err := m.bus.PublishIn(ctx, s, proof); err != nil {
 		return false, err
@@ -221,7 +239,7 @@ func (g grant) proof(workspaceID int64) (events.DomainEvent, error) {
 	case channels.Email:
 		e := &contactevents.EmailConfirmed{
 			WorkspaceID: workspaceID, ContactID: g.contactID, Email: g.destination,
-			Provenance: g.provenance, IP: g.ip, Via: g.via, Form: g.form, ObservedAt: g.at.At,
+			Provenance: g.provenance, IP: g.ip, Via: g.via, Form: g.form, ObservedAt: g.at.At, Captured: g.captured,
 		}
 		if ev := g.evidence; ev != nil {
 			e.Wording, e.Source, e.Brand = ev.Wording, ev.Source, ev.Brand

@@ -134,6 +134,20 @@ func (_c *ConfirmationCreate) SetNillableContactID(v *int64) *ConfirmationCreate
 	return _c
 }
 
+// SetCaptured sets the "captured" field.
+func (_c *ConfirmationCreate) SetCaptured(v bool) *ConfirmationCreate {
+	_c.mutation.SetCaptured(v)
+	return _c
+}
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (_c *ConfirmationCreate) SetNillableCaptured(v *bool) *ConfirmationCreate {
+	if v != nil {
+		_c.SetCaptured(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ConfirmationCreate) SetID(v int64) *ConfirmationCreate {
 	_c.mutation.SetID(v)
@@ -193,6 +207,10 @@ func (_c *ConfirmationCreate) defaults() {
 		v := confirmation.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Captured(); !ok {
+		v := confirmation.DefaultCaptured
+		_c.mutation.SetCaptured(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -229,6 +247,9 @@ func (_c *ConfirmationCreate) check() error {
 		if err := confirmation.ProvenanceValidator(v); err != nil {
 			return &ValidationError{Name: "provenance", err: fmt.Errorf(`ent: validator failed for field "Confirmation.provenance": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Captured(); !ok {
+		return &ValidationError{Name: "captured", err: errors.New(`ent: missing required field "Confirmation.captured"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Confirmation.workspace"`)}
@@ -297,6 +318,10 @@ func (_c *ConfirmationCreate) createSpec() (*Confirmation, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.Brand(); ok {
 		_spec.SetField(confirmation.FieldBrand, field.TypeString, value)
 		_node.Brand = &value
+	}
+	if value, ok := _c.mutation.Captured(); ok {
+		_spec.SetField(confirmation.FieldCaptured, field.TypeBool, value)
+		_node.Captured = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -504,6 +529,18 @@ func (u *ConfirmationUpsert) ClearContactID() *ConfirmationUpsert {
 	return u
 }
 
+// SetCaptured sets the "captured" field.
+func (u *ConfirmationUpsert) SetCaptured(v bool) *ConfirmationUpsert {
+	u.Set(confirmation.FieldCaptured, v)
+	return u
+}
+
+// UpdateCaptured sets the "captured" field to the value that was provided on create.
+func (u *ConfirmationUpsert) UpdateCaptured() *ConfirmationUpsert {
+	u.SetExcluded(confirmation.FieldCaptured)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -695,6 +732,20 @@ func (u *ConfirmationUpsertOne) UpdateContactID() *ConfirmationUpsertOne {
 func (u *ConfirmationUpsertOne) ClearContactID() *ConfirmationUpsertOne {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetCaptured sets the "captured" field.
+func (u *ConfirmationUpsertOne) SetCaptured(v bool) *ConfirmationUpsertOne {
+	return u.Update(func(s *ConfirmationUpsert) {
+		s.SetCaptured(v)
+	})
+}
+
+// UpdateCaptured sets the "captured" field to the value that was provided on create.
+func (u *ConfirmationUpsertOne) UpdateCaptured() *ConfirmationUpsertOne {
+	return u.Update(func(s *ConfirmationUpsert) {
+		s.UpdateCaptured()
 	})
 }
 
@@ -1055,6 +1106,20 @@ func (u *ConfirmationUpsertBulk) UpdateContactID() *ConfirmationUpsertBulk {
 func (u *ConfirmationUpsertBulk) ClearContactID() *ConfirmationUpsertBulk {
 	return u.Update(func(s *ConfirmationUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetCaptured sets the "captured" field.
+func (u *ConfirmationUpsertBulk) SetCaptured(v bool) *ConfirmationUpsertBulk {
+	return u.Update(func(s *ConfirmationUpsert) {
+		s.SetCaptured(v)
+	})
+}
+
+// UpdateCaptured sets the "captured" field to the value that was provided on create.
+func (u *ConfirmationUpsertBulk) UpdateCaptured() *ConfirmationUpsertBulk {
+	return u.Update(func(s *ConfirmationUpsert) {
+		s.UpdateCaptured()
 	})
 }
 

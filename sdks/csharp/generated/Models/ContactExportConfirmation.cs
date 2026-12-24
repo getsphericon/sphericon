@@ -38,6 +38,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("brand", value); }
         }
 #endif
+        /// <summary>Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures</summary>
+        public bool? Captured
+        {
+            get { return BackingStore?.Get<bool?>("captured"); }
+            set { BackingStore?.Set("captured", value); }
+        }
         /// <summary>Channel the confirmation applies to</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -167,6 +173,7 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "brand", n => { Brand = n.GetObjectValue<global::Sphericon.Generated.Models.ContactExportConfirmation.ContactExportConfirmation_brand>(global::Sphericon.Generated.Models.ContactExportConfirmation.ContactExportConfirmation_brand.CreateFromDiscriminatorValue); } },
+                { "captured", n => { Captured = n.GetBoolValue(); } },
                 { "channel", n => { Channel = n.GetStringValue(); } },
                 { "createdAt", n => { CreatedAt = n.GetDateTimeOffsetValue(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
@@ -184,6 +191,7 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ContactExportConfirmation.ContactExportConfirmation_brand>("brand", Brand);
+            writer.WriteBoolValue("captured", Captured);
             writer.WriteStringValue("channel", Channel);
             writer.WriteDateTimeOffsetValue("createdAt", CreatedAt);
             writer.WriteStringValue("destination", Destination);

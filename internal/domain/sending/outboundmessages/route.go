@@ -47,6 +47,11 @@ type Route struct {
 // does not, nor does a held route, which has no sender.
 func (r Route) DeliversOutside() bool { return r.Sender != nil && r.Sender.DeliversOutside() }
 
+// Captures reports that the route has a sender and it keeps what it is given (a Test inbox): the
+// one case in which a send counts the consent given through a Captured message's links. A held route
+// captures nothing.
+func (r Route) Captures() bool { return r.Sender != nil && !r.Sender.DeliversOutside() }
+
 // Held reports whether nothing can go through the route.
 func (r Route) Held() bool { return r.Hold != "" }
 

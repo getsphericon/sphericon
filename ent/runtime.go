@@ -619,6 +619,10 @@ func init() {
 	confirmationDescDestination := confirmationFields[1].Descriptor()
 	// confirmation.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	confirmation.DestinationValidator = confirmationDescDestination.Validators[0].(func(string) error)
+	// confirmationDescCaptured is the schema descriptor for captured field.
+	confirmationDescCaptured := confirmationFields[7].Descriptor()
+	// confirmation.DefaultCaptured holds the default value on creation for the captured field.
+	confirmation.DefaultCaptured = confirmationDescCaptured.Default.(bool)
 	connectionMixin := schema.Connection{}.Mixin()
 	connectionMixinFields0 := connectionMixin[0].Fields()
 	_ = connectionMixinFields0
@@ -1168,6 +1172,10 @@ func init() {
 	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[1].Descriptor()
 	// engagementtrackingconsent.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	engagementtrackingconsent.DestinationValidator = engagementtrackingconsentDescDestination.Validators[0].(func(string) error)
+	// engagementtrackingconsentDescCapturedGrant is the schema descriptor for captured_grant field.
+	engagementtrackingconsentDescCapturedGrant := engagementtrackingconsentFields[4].Descriptor()
+	// engagementtrackingconsent.DefaultCapturedGrant holds the default value on creation for the captured_grant field.
+	engagementtrackingconsent.DefaultCapturedGrant = engagementtrackingconsentDescCapturedGrant.Default.(bool)
 	eventMixin := schema.Event{}.Mixin()
 	eventMixinFields0 := eventMixin[0].Fields()
 	_ = eventMixinFields0
@@ -3098,6 +3106,10 @@ func init() {
 	unsubscribeDescDestination := unsubscribeFields[1].Descriptor()
 	// unsubscribe.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	unsubscribe.DestinationValidator = unsubscribeDescDestination.Validators[0].(func(string) error)
+	// unsubscribeDescReturnedByCapture is the schema descriptor for returned_by_capture field.
+	unsubscribeDescReturnedByCapture := unsubscribeFields[7].Descriptor()
+	// unsubscribe.DefaultReturnedByCapture holds the default value on creation for the returned_by_capture field.
+	unsubscribe.DefaultReturnedByCapture = unsubscribeDescReturnedByCapture.Default.(bool)
 	usageMixin := schema.Usage{}.Mixin()
 	usageMixinFields0 := usageMixin[0].Fields()
 	_ = usageMixinFields0

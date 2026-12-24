@@ -1368,6 +1368,7 @@ var (
 		{Name: "wording", Type: field.TypeString, Nullable: true},
 		{Name: "source", Type: field.TypeString, Nullable: true},
 		{Name: "brand", Type: field.TypeString, Nullable: true},
+		{Name: "captured", Type: field.TypeBool, Default: false},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -1379,13 +1380,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "confirmations_contacts_contact",
-				Columns:    []*schema.Column{ConfirmationsColumns[9]},
+				Columns:    []*schema.Column{ConfirmationsColumns[10]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "confirmations_workspaces_confirmations",
-				Columns:    []*schema.Column{ConfirmationsColumns[10]},
+				Columns:    []*schema.Column{ConfirmationsColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1394,17 +1395,17 @@ var (
 			{
 				Name:    "confirmation_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConfirmationsColumns[10], ConfirmationsColumns[1], ConfirmationsColumns[0]},
+				Columns: []*schema.Column{ConfirmationsColumns[11], ConfirmationsColumns[1], ConfirmationsColumns[0]},
 			},
 			{
 				Name:    "confirmations_ws_channel_dest",
 				Unique:  true,
-				Columns: []*schema.Column{ConfirmationsColumns[10], ConfirmationsColumns[3], ConfirmationsColumns[4]},
+				Columns: []*schema.Column{ConfirmationsColumns[11], ConfirmationsColumns[3], ConfirmationsColumns[4]},
 			},
 			{
 				Name:    "confirmations_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConfirmationsColumns[10], ConfirmationsColumns[9]},
+				Columns: []*schema.Column{ConfirmationsColumns[11], ConfirmationsColumns[10]},
 			},
 		},
 	}
@@ -2477,6 +2478,7 @@ var (
 		{Name: "destination", Type: field.TypeString},
 		{Name: "state", Type: field.TypeEnum, Enums: []string{"granted", "denied"}},
 		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"page", "manual", "imported", "onsite_form"}},
+		{Name: "captured_grant", Type: field.TypeBool, Default: false},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EngagementTrackingConsentsTable holds the schema information for the "engagement_tracking_consents" table.
@@ -2487,7 +2489,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "engagement_tracking_consents_workspaces_engagement_tracking_consents",
-				Columns:    []*schema.Column{EngagementTrackingConsentsColumns[7]},
+				Columns:    []*schema.Column{EngagementTrackingConsentsColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2496,12 +2498,12 @@ var (
 			{
 				Name:    "engagementtrackingconsent_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{EngagementTrackingConsentsColumns[7], EngagementTrackingConsentsColumns[1], EngagementTrackingConsentsColumns[0]},
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[8], EngagementTrackingConsentsColumns[1], EngagementTrackingConsentsColumns[0]},
 			},
 			{
 				Name:    "engagement_tracking_consents_ws_channel_dest",
 				Unique:  true,
-				Columns: []*schema.Column{EngagementTrackingConsentsColumns[7], EngagementTrackingConsentsColumns[3], EngagementTrackingConsentsColumns[4]},
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[8], EngagementTrackingConsentsColumns[3], EngagementTrackingConsentsColumns[4]},
 			},
 		},
 	}
@@ -6206,6 +6208,7 @@ var (
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
 		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action"}},
+		{Name: "returned_by_capture", Type: field.TypeBool, Default: false},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "topic_id", Type: field.TypeInt64, Nullable: true},
@@ -6219,25 +6222,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "unsubscribes_contacts_contact",
-				Columns:    []*schema.Column{UnsubscribesColumns[7]},
+				Columns:    []*schema.Column{UnsubscribesColumns[8]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "unsubscribes_automations_automation",
-				Columns:    []*schema.Column{UnsubscribesColumns[8]},
+				Columns:    []*schema.Column{UnsubscribesColumns[9]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "unsubscribes_topics_topic",
-				Columns:    []*schema.Column{UnsubscribesColumns[9]},
+				Columns:    []*schema.Column{UnsubscribesColumns[10]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "unsubscribes_workspaces_unsubscribes",
-				Columns:    []*schema.Column{UnsubscribesColumns[10]},
+				Columns:    []*schema.Column{UnsubscribesColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -6246,12 +6249,12 @@ var (
 			{
 				Name:    "unsubscribe_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{UnsubscribesColumns[10], UnsubscribesColumns[1], UnsubscribesColumns[0]},
+				Columns: []*schema.Column{UnsubscribesColumns[11], UnsubscribesColumns[1], UnsubscribesColumns[0]},
 			},
 			{
 				Name:    "unsubscribes_ws_channel_dest_source",
 				Unique:  true,
-				Columns: []*schema.Column{UnsubscribesColumns[10], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5], UnsubscribesColumns[8], UnsubscribesColumns[9]},
+				Columns: []*schema.Column{UnsubscribesColumns[11], UnsubscribesColumns[3], UnsubscribesColumns[4], UnsubscribesColumns[5], UnsubscribesColumns[9], UnsubscribesColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					NullsNotDistinct: true,
 				},
@@ -6259,17 +6262,17 @@ var (
 			{
 				Name:    "unsubscribes_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{UnsubscribesColumns[10], UnsubscribesColumns[7]},
+				Columns: []*schema.Column{UnsubscribesColumns[11], UnsubscribesColumns[8]},
 			},
 			{
 				Name:    "unsubscribes_workspace_id_automation_id",
 				Unique:  false,
-				Columns: []*schema.Column{UnsubscribesColumns[10], UnsubscribesColumns[8]},
+				Columns: []*schema.Column{UnsubscribesColumns[11], UnsubscribesColumns[9]},
 			},
 			{
 				Name:    "unsubscribes_workspace_id_topic_id",
 				Unique:  false,
-				Columns: []*schema.Column{UnsubscribesColumns[10], UnsubscribesColumns[9]},
+				Columns: []*schema.Column{UnsubscribesColumns[11], UnsubscribesColumns[10]},
 			},
 		},
 	}

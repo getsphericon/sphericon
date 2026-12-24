@@ -1792,6 +1792,7 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) external.
 		externalapiContactExportConfirmation.Source = external.NewNilStringFromPtr((*source).Source)
 		externalapiContactExportConfirmation.Brand = external.NewNilStringFromPtr((*source).Brand)
 		externalapiContactExportConfirmation.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiContactExportConfirmation.Captured = (*source).Captured
 	}
 	return externalapiContactExportConfirmation
 }
@@ -2070,6 +2071,7 @@ func (c *ConverterImpl) ConsentHistoryEntryToResource(source contactconsent.Hist
 	externalapiConsentHistoryEntry.Message = nilOptOutMessage(c, source.Message)
 	externalapiConsentHistoryEntry.SuppressionReason = nilSuppressionReason(c, source.SuppressionReason)
 	externalapiConsentHistoryEntry.TrackingProvenance = nilEngagementTrackingProvenance(c, source.TrackingProvenance)
+	externalapiConsentHistoryEntry.Captured = source.Captured
 	return externalapiConsentHistoryEntry
 }
 func (c *ConverterImpl) ConsentHistoryKindToResource(source contactconsent.HistoryKind) external.ConsentHistoryKind {
@@ -2452,6 +2454,7 @@ func (c *ConverterImpl) DestinationConfirmationToResource(source eligibility.Con
 	externalapiDestinationConfirmation.Source = external.NewNilStringFromPtr(source.Source)
 	externalapiDestinationConfirmation.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiDestinationConfirmation.ConfirmedAt = timestamp(source.At)
+	externalapiDestinationConfirmation.Captured = source.Captured
 	return externalapiDestinationConfirmation
 }
 func (c *ConverterImpl) DestinationConsentHistoryToResource(source contactconsent.DestinationHistory) external.DestinationConsentHistory {
@@ -2676,6 +2679,7 @@ func (c *ConverterImpl) EngagementTrackingConsentRowToResource(source *ent.Engag
 		externalapiEngagementTrackingConsentResource.Provenance = c.EngagementTrackingProvenanceToResource((*source).Provenance)
 		externalapiEngagementTrackingConsentResource.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiEngagementTrackingConsentResource.UpdatedAt = timestamp((*source).UpdatedAt)
+		externalapiEngagementTrackingConsentResource.CapturedGrant = (*source).CapturedGrant
 	}
 	return externalapiEngagementTrackingConsentResource
 }
@@ -2687,6 +2691,7 @@ func (c *ConverterImpl) EngagementTrackingConsentToResource(source engagementtra
 	externalapiEngagementTrackingConsent.Provenance = nilEngagementTrackingProvenance(c, source.Provenance)
 	externalapiEngagementTrackingConsent.Effective = c.EngagementTrackingDecisionToResource(source.Effective)
 	externalapiEngagementTrackingConsent.UpdatedAt = nilTimestamp(source.UpdatedAt)
+	externalapiEngagementTrackingConsent.CapturedGrant = source.Captured
 	return externalapiEngagementTrackingConsent
 }
 func (c *ConverterImpl) EngagementTrackingCreated(source engagementtracking.Recorded) external.RecordedEngagementTrackingConsentHeaders {
@@ -4907,6 +4912,7 @@ func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) e
 	externalapiStandingOptOut.OptedOutAt = timestamp(source.At)
 	externalapiStandingOptOut.Via = nilOptOutVia(c, source.Via)
 	externalapiStandingOptOut.Message = nilOptOutMessage(c, source.Message)
+	externalapiStandingOptOut.ReturnedByCapture = source.ReturnedByCapture
 	return externalapiStandingOptOut
 }
 func (c *ConverterImpl) StartLinkToResource(source integrations.StartLink) external.TelegramStartLinkResource {
@@ -5620,6 +5626,7 @@ func (c *ConverterImpl) UnsubscribeToExport(source *ent.Unsubscribe) external.Co
 		externalapiContactExportUnsubscribe.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiContactExportUnsubscribe.Via = nilOptOutVia(c, (*source).Via)
 		externalapiContactExportUnsubscribe.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiContactExportUnsubscribe.ReturnedByCapture = (*source).ReturnedByCapture
 	}
 	return externalapiContactExportUnsubscribe
 }
@@ -5631,6 +5638,7 @@ func (c *ConverterImpl) UnsubscribeToResource(source *ent.Unsubscribe) external.
 		externalapiUnsubscribeResource.Destination = (*source).Destination
 		externalapiUnsubscribeResource.SendingSource = unsubscribeSendingSource(c, source)
 		externalapiUnsubscribeResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiUnsubscribeResource.ReturnedByCapture = (*source).ReturnedByCapture
 	}
 	return externalapiUnsubscribeResource
 }
@@ -6218,6 +6226,7 @@ func (c *ConverterImpl) entConfirmationToExternalapiConfirmationResource(source 
 	externalapiConfirmationResource.Source = external.NewNilStringFromPtr(source.Source)
 	externalapiConfirmationResource.Brand = external.NewNilStringFromPtr(source.Brand)
 	externalapiConfirmationResource.CreatedAt = timestamp(source.CreatedAt)
+	externalapiConfirmationResource.Captured = source.Captured
 	return externalapiConfirmationResource
 }
 func (c *ConverterImpl) entContactToExternalapiContactResource(source ent.Contact) external.ContactResource {

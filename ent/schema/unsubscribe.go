@@ -92,6 +92,11 @@ func (Unsubscribe) Fields() []ent.Field {
 		field.Int64("contact_id").
 			Optional().
 			Nillable(),
+		// The person returned by the link of a Captured message (ADR 0058): the opt-out is lifted for a
+		// send that is captured too, and stands for every other send and every read.
+		field.Bool("returned_by_capture").
+			Default(false).
+			Annotations(Attribute("how far a return counts; a return from a delivered message deletes the row and a new opt-out replaces it")),
 	}
 }
 

@@ -21,6 +21,8 @@ class EngagementTrackingConsentResource(AdditionalDataHolder, BackedModel, Parsa
 
     # Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.
     additional_data: dict[str, Any] = field(default_factory=dict)
+    # Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures
+    captured_grant: Optional[bool] = None
     # The Channel the consent is on
     channel: Optional[EngagementTrackingChannel] = None
     # When the consent was first recorded
@@ -61,6 +63,7 @@ class EngagementTrackingConsentResource(AdditionalDataHolder, BackedModel, Parsa
         from .engagement_tracking_state import EngagementTrackingState
 
         fields: dict[str, Callable[[Any], None]] = {
+            "capturedGrant": lambda n : setattr(self, 'captured_grant', n.get_bool_value()),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(EngagementTrackingChannel)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
@@ -79,6 +82,7 @@ class EngagementTrackingConsentResource(AdditionalDataHolder, BackedModel, Parsa
         """
         if writer is None:
             raise TypeError("writer cannot be null.")
+        writer.write_bool_value("capturedGrant", self.captured_grant)
         writer.write_enum_value("channel", self.channel)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("destination", self.destination)

@@ -70,6 +70,14 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
         return this.backingStore.get("brand");
     }
     /**
+     * Gets the captured property value. Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getCaptured() {
+        return this.backingStore.get("captured");
+    }
+    /**
      * Gets the changedNothing property value. An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
      * @return a {@link Boolean}
      */
@@ -83,8 +91,9 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("brand", (n) -> { this.setBrand(n.getObjectValue(ConsentHistoryEntryBrand::createFromDiscriminatorValue)); });
+        deserializerMap.put("captured", (n) -> { this.setCaptured(n.getBooleanValue()); });
         deserializerMap.put("changedNothing", (n) -> { this.setChangedNothing(n.getBooleanValue()); });
         deserializerMap.put("kind", (n) -> { this.setKind(n.getEnumValue(ConsentHistoryKind::forValue)); });
         deserializerMap.put("liftedRefusal", (n) -> { this.setLiftedRefusal(n.getObjectValue(ConsentHistoryEntryLiftedRefusal::createFromDiscriminatorValue)); });
@@ -203,6 +212,7 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("brand", this.getBrand());
+        writer.writeBooleanValue("captured", this.getCaptured());
         writer.writeBooleanValue("changedNothing", this.getChangedNothing());
         writer.writeEnumValue("kind", this.getKind());
         writer.writeObjectValue("liftedRefusal", this.getLiftedRefusal());
@@ -239,6 +249,13 @@ public class ConsentHistoryEntry implements AdditionalDataHolder, BackedModel, P
      */
     public void setBrand(@jakarta.annotation.Nullable final ConsentHistoryEntryBrand value) {
         this.backingStore.set("brand", value);
+    }
+    /**
+     * Sets the captured property value. Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+     * @param value Value to set for the captured property.
+     */
+    public void setCaptured(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("captured", value);
     }
     /**
      * Sets the changedNothing property value. An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect

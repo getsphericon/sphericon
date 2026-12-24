@@ -22,6 +22,12 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
+        /// <summary>Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures</summary>
+        public bool? CapturedGrant
+        {
+            get { return BackingStore?.Get<bool?>("capturedGrant"); }
+            set { BackingStore?.Set("capturedGrant", value); }
+        }
         /// <summary>The Channel</summary>
         public global::Sphericon.Generated.Models.EngagementTrackingChannel? Channel
         {
@@ -104,6 +110,7 @@ namespace Sphericon.Generated.Models
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "capturedGrant", n => { CapturedGrant = n.GetBoolValue(); } },
                 { "channel", n => { Channel = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingChannel>(); } },
                 { "destination", n => { Destination = n.GetStringValue(); } },
                 { "effective", n => { Effective = n.GetEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>(); } },
@@ -119,6 +126,7 @@ namespace Sphericon.Generated.Models
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteBoolValue("capturedGrant", CapturedGrant);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingChannel>("channel", Channel);
             writer.WriteStringValue("destination", Destination);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.EngagementTrackingDecision>("effective", Effective);

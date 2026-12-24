@@ -160,6 +160,20 @@ func (_u *ConfirmationUpdate) ClearContactID() *ConfirmationUpdate {
 	return _u
 }
 
+// SetCaptured sets the "captured" field.
+func (_u *ConfirmationUpdate) SetCaptured(v bool) *ConfirmationUpdate {
+	_u.mutation.SetCaptured(v)
+	return _u
+}
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (_u *ConfirmationUpdate) SetNillableCaptured(v *bool) *ConfirmationUpdate {
+	if v != nil {
+		_u.SetCaptured(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ConfirmationUpdate) SetContact(v *Contact) *ConfirmationUpdate {
 	return _u.SetContactID(v.ID)
@@ -282,6 +296,9 @@ func (_u *ConfirmationUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.BrandCleared() {
 		_spec.ClearField(confirmation.FieldBrand, field.TypeString)
+	}
+	if value, ok := _u.mutation.Captured(); ok {
+		_spec.SetField(confirmation.FieldCaptured, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -462,6 +479,20 @@ func (_u *ConfirmationUpdateOne) ClearContactID() *ConfirmationUpdateOne {
 	return _u
 }
 
+// SetCaptured sets the "captured" field.
+func (_u *ConfirmationUpdateOne) SetCaptured(v bool) *ConfirmationUpdateOne {
+	_u.mutation.SetCaptured(v)
+	return _u
+}
+
+// SetNillableCaptured sets the "captured" field if the given value is not nil.
+func (_u *ConfirmationUpdateOne) SetNillableCaptured(v *bool) *ConfirmationUpdateOne {
+	if v != nil {
+		_u.SetCaptured(*v)
+	}
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ConfirmationUpdateOne) SetContact(v *Contact) *ConfirmationUpdateOne {
 	return _u.SetContactID(v.ID)
@@ -614,6 +645,9 @@ func (_u *ConfirmationUpdateOne) sqlSave(ctx context.Context) (_node *Confirmati
 	}
 	if _u.mutation.BrandCleared() {
 		_spec.ClearField(confirmation.FieldBrand, field.TypeString)
+	}
+	if value, ok := _u.mutation.Captured(); ok {
+		_spec.SetField(confirmation.FieldCaptured, field.TypeBool, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -133,7 +134,9 @@ func subscriptionsByDay(ctx context.Context, s *ent.Scoped, days reportday.Windo
 	}
 	actions := append([]string{unsubscribed}, subscribed...)
 	err := s.Event().Query().
-		Where(event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until), event.ActionIn(actions...)).
+		Where(event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until), event.ActionIn(actions...),
+			// Consent given through a Captured message's link subscribed nobody (ADR 0058).
+			events.NotCaptured()).
 		Modify(func(sel *sql.Selector) {
 			moment := sel.C(event.FieldOccurredAt)
 			sel.Select(aggregates.CountEQ(event.FieldAction, unsubscribed, "unsubscribed")(sel))

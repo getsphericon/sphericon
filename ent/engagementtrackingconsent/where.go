@@ -78,6 +78,11 @@ func Destination(v string) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldDestination, v))
 }
 
+// CapturedGrant applies equality check predicate on the "captured_grant" field. It's identical to CapturedGrantEQ.
+func CapturedGrant(v bool) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldCapturedGrant, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldCreatedAt, v))
@@ -331,6 +336,16 @@ func ProvenanceNotIn(vs ...provenance.Tracking) predicate.EngagementTrackingCons
 		v[i] = vs[i]
 	}
 	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldProvenance, v...))
+}
+
+// CapturedGrantEQ applies the EQ predicate on the "captured_grant" field.
+func CapturedGrantEQ(v bool) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldCapturedGrant, v))
+}
+
+// CapturedGrantNEQ applies the NEQ predicate on the "captured_grant" field.
+func CapturedGrantNEQ(v bool) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldCapturedGrant, v))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

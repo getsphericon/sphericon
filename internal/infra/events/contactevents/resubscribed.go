@@ -22,6 +22,8 @@ type EmailResubscribed struct {
 	TopicID    int64     `json:"topicId,omitempty"`
 	Via        string    `json:"via"`
 	ObservedAt time.Time `json:"observedAt"`
+	// Captured says the link was read in a Captured message (ADR 0058). Published as history.
+	Captured bool `json:"captured,omitempty"`
 }
 
 func (*EmailResubscribed) EventName() string            { return systemevent.EmailResubscribed }
@@ -32,9 +34,10 @@ func (e *EmailResubscribed) Project() events.Projection {
 	props := map[string]any{"source": e.Source, events.ViaProperty: e.Via}
 	events.SetNonZero(props, "automationId", e.AutomationID)
 	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
+	events.SetNonZero(props, events.CapturedProperty, e.Captured)
 	return events.Projection{
 		Subject: e.Email, Action: systemevent.EmailResubscribed, Email: e.Email, ContactID: e.ContactID,
-		AutomationID: e.AutomationID, OccurredAt: e.ObservedAt, Properties: props,
+		AutomationID: e.AutomationID, OccurredAt: e.ObservedAt, Properties: props, Captured: e.Captured,
 	}
 }
 

@@ -32,6 +32,8 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand a Confirmation's evidence names, as an import or the API brought it; null without one
     brand: Optional[ConsentHistoryEntry_brand] = None
+    # Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact
+    captured: Optional[bool] = None
     # An observation that occurred before the standing state and so changed nothing (ADR 0154): recorded at its own time, with no effect
     changed_nothing: Optional[bool] = None
     # What the fact is
@@ -103,6 +105,7 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "brand": lambda n : setattr(self, 'brand', n.get_object_value(ConsentHistoryEntry_brand)),
+            "captured": lambda n : setattr(self, 'captured', n.get_bool_value()),
             "changedNothing": lambda n : setattr(self, 'changed_nothing', n.get_bool_value()),
             "kind": lambda n : setattr(self, 'kind', n.get_enum_value(ConsentHistoryKind)),
             "liftedRefusal": lambda n : setattr(self, 'lifted_refusal', n.get_object_value(ConsentHistoryEntry_liftedRefusal)),
@@ -128,6 +131,7 @@ class ConsentHistoryEntry(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("brand", self.brand)
+        writer.write_bool_value("captured", self.captured)
         writer.write_bool_value("changedNothing", self.changed_nothing)
         writer.write_enum_value("kind", self.kind)
         writer.write_object_value("liftedRefusal", self.lifted_refusal)

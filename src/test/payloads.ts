@@ -117,6 +117,7 @@ export function consentHistoryEntry(fields: Partial<ConsentHistoryEntry>): Conse
     message: null,
     suppressionReason: null,
     trackingProvenance: null,
+    captured: false,
     ...fields,
   }
 }
@@ -953,7 +954,14 @@ export function optOut(
   sendingSource: SendingSource,
   over: Partial<StandingOptOut> = {},
 ): StandingOptOut {
-  return { sendingSource, optedOutAt: TIMESTAMPS.createdAt, via: 'manual', message: null, ...over }
+  return {
+    sendingSource,
+    optedOutAt: TIMESTAMPS.createdAt,
+    via: 'manual',
+    message: null,
+    returnedByCapture: false,
+    ...over,
+  }
 }
 
 // What a lookup holds for an address, from an all-zero baseline: a Contact not held, nothing counted,

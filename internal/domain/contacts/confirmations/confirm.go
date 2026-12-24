@@ -93,6 +93,7 @@ func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarge
 		_, err = m.recordIn(ctx, sc, grant{
 			channel: channels.Email, destination: dest, provenance: provenance.DoubleOptIn,
 			contactID: contactID, ip: clientip.FromContext(ctx), at: consentorder.At(at), form: target.Form,
+			captured: r.proof.Captured(),
 		})
 		if errors.Is(err, ErrSuperseded) {
 			// The address left after the link was followed: the click changed nothing, and is in the
@@ -104,18 +105,18 @@ func (r emailReturn) record(ctx context.Context, s *ent.Scoped, target linktarge
 		if err != nil || target.FormEngagementConsentAt == 0 {
 			return err
 		}
-		return m.grantFormTracking(ctx, sc, dest, time.Unix(target.FormEngagementConsentAt, 0))
+		return m.grantFormTracking(ctx, sc, engagementtracking.RecordInput{
+			Destination: dest, OccurredAt: time.Unix(target.FormEngagementConsentAt, 0), Captured: r.proof.Captured(),
+		})
 	})
 }
 
-// grantFormTracking records the Engagement tracking consent a form's permission gave email
-// destination at observedAt. A refusal of tracking the person made stands: nothing is recorded then
+// grantFormTracking records the Engagement tracking consent a form's permission gave in's email
+// Destination when it occurred, captured when the link that proved it was. A refusal of tracking the person made stands: nothing is recorded then
 // and it is no error (ErrRefusalStands).
-func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, destination string, observedAt time.Time) error {
-	_, err := m.tracking.RecordIn(ctx, s, engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: destination, State: engagementtracking.Granted,
-		Provenance: engagementtracking.OnsiteForm, OccurredAt: observedAt,
-	})
+func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, in engagementtracking.RecordInput) error {
+	in.Channel, in.State, in.Provenance = channels.Email, engagementtracking.Granted, engagementtracking.OnsiteForm
+	_, err := m.tracking.RecordIn(ctx, s, in)
 	if errors.Is(err, engagementtracking.ErrRefusalStands) {
 		return nil
 	}
@@ -146,7 +147,7 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 	if target.FormEngagementConsentAt == 0 {
 		return false, nil
 	}
-	return false, m.grantFormTracking(ctx, s, target.Destination, observedAt)
+	return false, m.grantFormTracking(ctx, s, engagementtracking.RecordInput{Destination: target.Destination, OccurredAt: observedAt})
 }
 
 // A page return requires a standing opt-out and the current holder. Read them under the
@@ -187,6 +188,6 @@ func (r emailReturn) liftEverything(ctx context.Context, s *ent.Scoped, contactI
 		return fmt.Errorf("lock the returning contact: %w", err)
 	}
 	return r.module.unsubs.PublishEmailReturn(ctx, s, unsubscribes.EmailReturn{
-		ContactID: holder, Email: r.address.String(), Source: sendingsource.Everything(), Via: r.via, ObservedAt: at,
+		ContactID: holder, Email: r.address.String(), Source: sendingsource.Everything(), Via: r.via, ObservedAt: at, Captured: r.proof.Captured(),
 	})
 }

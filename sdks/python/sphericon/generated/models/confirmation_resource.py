@@ -25,6 +25,8 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
     additional_data: dict[str, Any] = field(default_factory=dict)
     # The brand the person agreed to hear from; null when the confirmation carries no evidence
     brand: Optional[ConfirmationResource_brand] = None
+    # Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+    captured: Optional[bool] = None
     # The Channel the confirmation is on
     channel: Optional[ConsentChannel] = None
     # When the consent was recorded
@@ -70,6 +72,7 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
 
         fields: dict[str, Callable[[Any], None]] = {
             "brand": lambda n : setattr(self, 'brand', n.get_object_value(ConfirmationResource_brand)),
+            "captured": lambda n : setattr(self, 'captured', n.get_bool_value()),
             "channel": lambda n : setattr(self, 'channel', n.get_enum_value(ConsentChannel)),
             "createdAt": lambda n : setattr(self, 'created_at', n.get_datetime_value()),
             "destination": lambda n : setattr(self, 'destination', n.get_str_value()),
@@ -89,6 +92,7 @@ class ConfirmationResource(AdditionalDataHolder, BackedModel, Parsable):
         if writer is None:
             raise TypeError("writer cannot be null.")
         writer.write_object_value("brand", self.brand)
+        writer.write_bool_value("captured", self.captured)
         writer.write_enum_value("channel", self.channel)
         writer.write_datetime_value("createdAt", self.created_at)
         writer.write_str_value("destination", self.destination)

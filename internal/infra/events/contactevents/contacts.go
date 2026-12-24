@@ -86,6 +86,8 @@ type EmailConfirmed struct {
 	Brand   string `json:"brand,omitempty"`
 	// Form is read only by the synchronous report subscriber.
 	Form *linktarget.ConfirmationForm `json:"-"`
+	// Captured says the link was read in a Captured message (ADR 0058). Published as history.
+	Captured bool `json:"captured,omitempty"`
 }
 
 func (*EmailConfirmed) EventName() string  { return systemevent.EmailConfirmed }
@@ -99,7 +101,8 @@ func (e *EmailConfirmed) Project() events.Projection {
 	events.SetNonZero(props, "wording", e.Wording)
 	events.SetNonZero(props, "source", e.Source)
 	events.SetNonZero(props, "brand", e.Brand)
-	return events.Projection{Subject: e.Email, Action: systemevent.EmailConfirmed, Email: e.Email, OccurredAt: e.ObservedAt, Properties: props, ContactID: e.ContactID}
+	events.SetNonZero(props, events.CapturedProperty, e.Captured)
+	return events.Projection{Subject: e.Email, Action: systemevent.EmailConfirmed, Email: e.Email, OccurredAt: e.ObservedAt, Properties: props, ContactID: e.ContactID, Captured: e.Captured}
 }
 
 // SmsConfirmed is emitted when a phone number's SMS Confirmation is recorded (ADR 0077): consent

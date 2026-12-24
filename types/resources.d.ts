@@ -2300,6 +2300,7 @@ export default interface Resources {
     "contacts": {
       "actions": "Contact actions",
       "addContact": "Add contact",
+      "capturedOnly": "Given through a Captured message: counts only for Test inbox sends",
       "channelStateFilters": {
         "email": "Email state",
         "sms": "SMS state",
@@ -2315,6 +2316,7 @@ export default interface Resources {
       "detailsTitle": "Details",
       "emailBrand": "Brand",
       "emailConfirmedAt": "Confirmed",
+      "emailCounts": "Counts",
       "emailLoadError": "Failed to load the email consent",
       "emailNoConfirmation": "No confirmation recorded",
       "emailOnlyThePerson": "Only the person can undo an opt-out",
@@ -2325,6 +2327,7 @@ export default interface Resources {
       "emailOptedOutOfBroadcasts": "Opted out of all broadcasts",
       "emailOptedOutOfEverything": "Opted out of everything",
       "emailProvenance": "How",
+      "emailReturned": "Returned",
       "emailSource": "Source",
       "emailStateMayReceiveDetails": "Broadcasts reach this address",
       "emailStateNeedsConfirmationDetails": "No broadcast reaches this address until the person confirms it",

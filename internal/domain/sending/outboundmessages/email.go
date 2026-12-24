@@ -182,32 +182,28 @@ type linkMint interface {
 }
 
 // linksOf mints the tokens of the links of req's message: inert ones when it is no send (ADR 0256).
-func linksOf(req Request, messageID int64, dest string, ws *ent.Workspace) linkMint {
-	if req.inert {
-		return inertLinks{ws: ws}
+func linksOf(in rendering) linkMint {
+	if in.req.inert {
+		return inertLinks{ws: in.ws}
 	}
-	return liveLinks{req: req, messageID: messageID, dest: dest, ws: ws}
+	return liveLinks{in}
 }
 
 // liveLinks mints the tokens of a message that is sent: they name its Outbound message.
-type liveLinks struct {
-	req       Request
-	messageID int64
-	dest      string
-	ws        *ent.Workspace
-}
+type liveLinks struct{ in rendering }
 
 func (l liveLinks) unsubscribeURL(tr *messagetoken.Tracker) (string, error) {
 	// The link names this message, so the unsubscribe Event is about it.
 	target := linktarget.Unsubscribe{
-		Channel: l.req.Channel(), Source: l.req.source(), Destination: l.dest, WorkspaceID: l.ws.ID,
-		ContactID: l.req.contactID(), BroadcastID: l.req.broadcastID(), OutboundMessageID: l.messageID,
+		Channel: l.in.req.Channel(), Source: l.in.req.source(), Destination: l.in.dest, WorkspaceID: l.in.ws.ID,
+		ContactID: l.in.req.contactID(), BroadcastID: l.in.req.broadcastID(), OutboundMessageID: l.in.messageID,
+		Captured: !l.in.delivers,
 	}
 	return tr.UnsubscribeURL(target.ForMessage())
 }
 
 func (l liveLinks) instrument(tr *messagetoken.Tracker, html string, keep ...string) (string, error) {
-	return tr.Instrument(html, messagetoken.Message{WorkspaceID: l.ws.ID, ID: l.messageID}, keep...)
+	return tr.Instrument(html, messagetoken.Message{WorkspaceID: l.in.ws.ID, ID: l.in.messageID}, keep...)
 }
 
 // inertLinks mints the tokens of a message that is no send (ADR 0256): a Test send's or a Preview's
@@ -237,13 +233,13 @@ func emailContentOf(content Content) (EmailContent, error) {
 // contentError is deterministic for this message, so the caller records it as Failed; any other
 // error is not the message's and is returned to be retried. From and To are the adapter's.
 func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (messaging.EmailMessage, error) {
-	req, messageID, dest, ws := in.req, in.messageID, in.dest, in.ws
+	req, messageID, ws := in.req, in.messageID, in.ws
 	switch req.Kind() {
 	case messagekind.Preference:
-		return m.renderPreferenceEmail(ctx, s, req, dest)
+		return m.renderPreferenceEmail(ctx, s, in)
 	case messagekind.Confirmation:
 		// A confirmation email is its own frame around the Workspace's text, never a template.
-		return m.renderConfirmation(ctx, s, req, dest, ws)
+		return m.renderConfirmation(ctx, s, in)
 	case messagekind.Broadcast, messagekind.Automation, messagekind.Transactional:
 	}
 	content, err := emailContentOf(req.Content)
@@ -268,7 +264,7 @@ func (m *Module) renderEmail(ctx context.Context, s *ent.Scoped, in rendering, t
 			return messaging.EmailMessage{}, err
 		}
 	}
-	links := linksOf(req, messageID, dest, ws)
+	links := linksOf(in)
 	var unsubscribeURL string
 	if marketing {
 		if unsubscribeURL, err = links.unsubscribeURL(tr); err != nil {

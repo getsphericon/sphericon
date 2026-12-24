@@ -26,6 +26,7 @@ type Mutation struct {
 	wording          *string
 	source           *string
 	brand            *string
+	captured         *bool
 	clearedFields    map[string]struct{}
 	workspace        *int64
 	clearedworkspace bool
@@ -290,6 +291,25 @@ func (m *Mutation) ResetContactID() {
 	delete(m.clearedFields, FieldContactID)
 }
 
+// SetCaptured sets the "captured" field.
+func (m *Mutation) SetCaptured(b bool) {
+	m.captured = &b
+}
+
+// Captured returns the value of the "captured" field in the mutation.
+func (m *Mutation) Captured() (r bool, exists bool) {
+	v := m.captured
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCaptured resets all changes to the "captured" field.
+func (m *Mutation) ResetCaptured() {
+	m.captured = nil
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -378,7 +398,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -409,6 +429,9 @@ func (m *Mutation) Fields() []string {
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
 	}
+	if m.captured != nil {
+		fields = append(fields, FieldCaptured)
+	}
 	return fields
 }
 
@@ -437,6 +460,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Brand()
 	case FieldContactID:
 		return m.ContactID()
+	case FieldCaptured:
+		return m.Captured()
 	}
 	return nil, false
 }
@@ -522,6 +547,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetContactID(v)
+		return nil
+	case FieldCaptured:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCaptured(v)
 		return nil
 	}
 	return fmt.Errorf("unknown Confirmation field %s", name)
@@ -631,6 +663,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldContactID:
 		m.ResetContactID()
+		return nil
+	case FieldCaptured:
+		m.ResetCaptured()
 		return nil
 	}
 	return fmt.Errorf("unknown Confirmation field %s", name)

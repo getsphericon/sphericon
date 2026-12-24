@@ -6160,6 +6160,8 @@ export interface DestinationConfirmation {
   brand: string | null;
   /** When the person consented */
   confirmedAt: Timestamp;
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**
@@ -6228,6 +6230,8 @@ export interface StandingOptOut {
   via: OptOutVia | null;
   /** The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named */
   message: OptOutMessage | null;
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /**
@@ -6282,6 +6286,8 @@ export interface EngagementTrackingConsent {
   effective: EngagementTrackingDecision;
   /** When the consent last changed; null while none is recorded */
   updatedAt: Timestamp | null;
+  /** Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures */
+  capturedGrant: boolean;
 }
 
 /**
@@ -6346,6 +6352,8 @@ export interface ConsentHistoryEntry {
   suppressionReason: SuppressionReason | null;
   /** Who recorded an Engagement tracking consent; null on every other kind */
   trackingProvenance: EngagementTrackingProvenance | null;
+  /** Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact */
+  captured: boolean;
 }
 
 /**
@@ -7132,6 +7140,8 @@ export interface ContactExportConfirmation {
   brand: string | null;
   /** Creation timestamp */
   createdAt: Timestamp;
+  /** Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures */
+  captured: boolean;
 }
 
 /**
@@ -7216,6 +7226,8 @@ export interface ContactExportUnsubscribe {
   via: OptOutVia | null;
   /** Creation timestamp */
   createdAt: Timestamp;
+  /** Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other */
+  returnedByCapture: boolean;
 }
 
 /**
@@ -9358,6 +9370,8 @@ export interface EmailConfirmationEventProperties {
   brand?: string;
   ip?: string;
   via?: string;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 export type EmailConfirmedHistoryEventAction = typeof EmailConfirmedHistoryEventAction[keyof typeof EmailConfirmedHistoryEventAction];
@@ -9467,6 +9481,8 @@ export const EmailEngagementTrackingDeniedHistoryEventChannel = {
 
 export interface TrackingDecisionEventProperties {
   provenance: string;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 /**
@@ -9559,6 +9575,8 @@ export interface EmailReturnEventProperties {
   via: ConsentReturnVia;
   topicId?: number;
   automationId?: number;
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 /**

@@ -70,6 +70,14 @@ public class ContactExportConfirmation implements AdditionalDataHolder, BackedMo
         return this.backingStore.get("brand");
     }
     /**
+     * Gets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getCaptured() {
+        return this.backingStore.get("captured");
+    }
+    /**
      * Gets the channel property value. Channel the confirmation applies to
      * @return a {@link String}
      */
@@ -99,8 +107,9 @@ public class ContactExportConfirmation implements AdditionalDataHolder, BackedMo
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(8);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(9);
         deserializerMap.put("brand", (n) -> { this.setBrand(n.getObjectValue(ContactExportConfirmationBrand::createFromDiscriminatorValue)); });
+        deserializerMap.put("captured", (n) -> { this.setCaptured(n.getBooleanValue()); });
         deserializerMap.put("channel", (n) -> { this.setChannel(n.getStringValue()); });
         deserializerMap.put("createdAt", (n) -> { this.setCreatedAt(n.getOffsetDateTimeValue()); });
         deserializerMap.put("destination", (n) -> { this.setDestination(n.getStringValue()); });
@@ -149,6 +158,7 @@ public class ContactExportConfirmation implements AdditionalDataHolder, BackedMo
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeObjectValue("brand", this.getBrand());
+        writer.writeBooleanValue("captured", this.getCaptured());
         writer.writeStringValue("channel", this.getChannel());
         writer.writeOffsetDateTimeValue("createdAt", this.getCreatedAt());
         writer.writeStringValue("destination", this.getDestination());
@@ -179,6 +189,13 @@ public class ContactExportConfirmation implements AdditionalDataHolder, BackedMo
      */
     public void setBrand(@jakarta.annotation.Nullable final ContactExportConfirmationBrand value) {
         this.backingStore.set("brand", value);
+    }
+    /**
+     * Sets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @param value Value to set for the captured property.
+     */
+    public void setCaptured(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("captured", value);
     }
     /**
      * Sets the channel property value. Channel the confirmation applies to

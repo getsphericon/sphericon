@@ -137,6 +137,20 @@ func (_c *UnsubscribeCreate) SetNillableContactID(v *int64) *UnsubscribeCreate {
 	return _c
 }
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (_c *UnsubscribeCreate) SetReturnedByCapture(v bool) *UnsubscribeCreate {
+	_c.mutation.SetReturnedByCapture(v)
+	return _c
+}
+
+// SetNillableReturnedByCapture sets the "returned_by_capture" field if the given value is not nil.
+func (_c *UnsubscribeCreate) SetNillableReturnedByCapture(v *bool) *UnsubscribeCreate {
+	if v != nil {
+		_c.SetReturnedByCapture(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *UnsubscribeCreate) SetID(v int64) *UnsubscribeCreate {
 	_c.mutation.SetID(v)
@@ -206,6 +220,10 @@ func (_c *UnsubscribeCreate) defaults() {
 		v := unsubscribe.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.ReturnedByCapture(); !ok {
+		v := unsubscribe.DefaultReturnedByCapture
+		_c.mutation.SetReturnedByCapture(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -247,6 +265,9 @@ func (_c *UnsubscribeCreate) check() error {
 		if err := unsubscribe.ViaValidator(v); err != nil {
 			return &ValidationError{Name: "via", err: fmt.Errorf(`ent: validator failed for field "Unsubscribe.via": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.ReturnedByCapture(); !ok {
+		return &ValidationError{Name: "returned_by_capture", err: errors.New(`ent: missing required field "Unsubscribe.returned_by_capture"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "Unsubscribe.workspace"`)}
@@ -307,6 +328,10 @@ func (_c *UnsubscribeCreate) createSpec() (*Unsubscribe, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Via(); ok {
 		_spec.SetField(unsubscribe.FieldVia, field.TypeEnum, value)
 		_node.Via = &value
+	}
+	if value, ok := _c.mutation.ReturnedByCapture(); ok {
+		_spec.SetField(unsubscribe.FieldReturnedByCapture, field.TypeBool, value)
+		_node.ReturnedByCapture = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -548,6 +573,18 @@ func (u *UnsubscribeUpsert) ClearContactID() *UnsubscribeUpsert {
 	return u
 }
 
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (u *UnsubscribeUpsert) SetReturnedByCapture(v bool) *UnsubscribeUpsert {
+	u.Set(unsubscribe.FieldReturnedByCapture, v)
+	return u
+}
+
+// UpdateReturnedByCapture sets the "returned_by_capture" field to the value that was provided on create.
+func (u *UnsubscribeUpsert) UpdateReturnedByCapture() *UnsubscribeUpsert {
+	u.SetExcluded(unsubscribe.FieldReturnedByCapture)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -739,6 +776,20 @@ func (u *UnsubscribeUpsertOne) UpdateContactID() *UnsubscribeUpsertOne {
 func (u *UnsubscribeUpsertOne) ClearContactID() *UnsubscribeUpsertOne {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (u *UnsubscribeUpsertOne) SetReturnedByCapture(v bool) *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetReturnedByCapture(v)
+	})
+}
+
+// UpdateReturnedByCapture sets the "returned_by_capture" field to the value that was provided on create.
+func (u *UnsubscribeUpsertOne) UpdateReturnedByCapture() *UnsubscribeUpsertOne {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateReturnedByCapture()
 	})
 }
 
@@ -1099,6 +1150,20 @@ func (u *UnsubscribeUpsertBulk) UpdateContactID() *UnsubscribeUpsertBulk {
 func (u *UnsubscribeUpsertBulk) ClearContactID() *UnsubscribeUpsertBulk {
 	return u.Update(func(s *UnsubscribeUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetReturnedByCapture sets the "returned_by_capture" field.
+func (u *UnsubscribeUpsertBulk) SetReturnedByCapture(v bool) *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.SetReturnedByCapture(v)
+	})
+}
+
+// UpdateReturnedByCapture sets the "returned_by_capture" field to the value that was provided on create.
+func (u *UnsubscribeUpsertBulk) UpdateReturnedByCapture() *UnsubscribeUpsertBulk {
+	return u.Update(func(s *UnsubscribeUpsert) {
+		s.UpdateReturnedByCapture()
 	})
 }
 

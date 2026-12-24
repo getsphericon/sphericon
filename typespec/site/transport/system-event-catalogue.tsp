@@ -98,6 +98,9 @@ model EmailConfirmationEventProperties {
   ...ConfirmationEventProperties;
   ip?: string;
   via?: string;
+
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 model EnrollmentIdentityProperties {
@@ -306,6 +309,9 @@ model EmailReturnEventProperties {
   via: ConsentReturnVia;
   topicId?: int64;
   automationId?: int64;
+
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 model TelegramReturnEventProperties {
@@ -319,6 +325,9 @@ model TelegramReturnEventProperties {
 
 model TrackingDecisionEventProperties {
   provenance: string;
+
+  /** Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures */
+  captured?: boolean;
 }
 
 model SupersededConsentEventProperties {

@@ -60,6 +60,15 @@ module Sphericon
           @backing_store.set("id", value)
         end
 
+        # Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+        def returned_by_capture
+          @backing_store.get("returnedByCapture")
+        end
+
+        def returned_by_capture=(value)
+          @backing_store.set("returnedByCapture", value)
+        end
+
         # The sending source (kind of mail) opted out of
         def sending_source
           @backing_store.get("sendingSource")
@@ -102,6 +111,7 @@ module Sphericon
             "createdAt" => ->(n) { @backing_store.set("createdAt", n.get_date_time_value) },
             "destination" => ->(n) { @backing_store.set("destination", n.get_string_value) },
             "id" => ->(n) { @backing_store.set("id", n.get_string_value) },
+            "returnedByCapture" => ->(n) { @backing_store.set("returnedByCapture", n.get_boolean_value) },
             "sendingSource" => ->(n) { @backing_store.set("sendingSource", n.get_object_value(->(pn) { Sphericon::Generated::Models::SendingSource.create_from_discriminator_value(pn) })) },
             "via" => ->(n) { @backing_store.set("via", n.get_enum_value(Sphericon::Generated::Models::OptOutVia)) }
           }
@@ -117,6 +127,7 @@ module Sphericon
           writer.write_date_time_value("createdAt", @backing_store.get("createdAt"))
           writer.write_string_value("destination", @backing_store.get("destination"))
           writer.write_string_value("id", @backing_store.get("id"))
+          writer.write_boolean_value("returnedByCapture", @backing_store.get("returnedByCapture"))
           writer.write_object_value("sendingSource", @backing_store.get("sendingSource"))
           writer.write_enum_value("via", @backing_store.get("via"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

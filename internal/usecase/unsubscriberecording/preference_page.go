@@ -166,6 +166,11 @@ func (u *PreferencePage) ReadPreferences(ctx context.Context, s *ent.Scoped, lin
 		return PreferenceView{}, preferenceRefusal(err)
 	}
 	target.Destination = consent.Destination
+	// The page of a Captured message's link shows what its own returns and grants did.
+	if target.Captured {
+		consent.OptOuts = slices.DeleteFunc(consent.OptOuts, func(o *ent.Unsubscribe) bool { return o.ReturnedByCapture })
+		consent.Tracking = consent.Tracking.ForCapture(true)
+	}
 	page.Channel = &target.Channel
 	description, err := u.actions.Describe(ctx, s, preferenceactions.LinkInput{Link: link, Target: target, Proof: proof})
 	if err != nil {

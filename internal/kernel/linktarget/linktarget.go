@@ -30,6 +30,9 @@ type Unsubscribe struct {
 	ContactID         int64
 	BroadcastID       int64
 	OutboundMessageID int64
+	// Captured says the message carrying the link was captured (ADR 0058): a return or a grant it
+	// gives counts only for a send that is captured too. An opt-out it records is not limited.
+	Captured bool
 }
 
 // ErrInvalidPreference marks a Preference link whose scope or Destination cannot be used.
@@ -67,6 +70,8 @@ type Confirmation struct {
 	// FormEngagementConsentAt is the Unix time of an explicit form permission awaiting confirmation.
 	FormEngagementConsentAt int64
 	Form                    *ConfirmationForm
+	// Captured says the message carrying the link was captured (ADR 0058).
+	Captured bool
 }
 
 // ConfirmationForm is the originating filling's trusted report attribution.
@@ -85,6 +90,8 @@ type Preference struct {
 	Channel       channels.Channel
 	Destination   string
 	IntegrationID int64
+	// Captured says the message carrying the link was captured (ADR 0058).
+	Captured bool
 }
 
 // OnHost reports whether a link or a message of workspaceID may act on host, the Workspace whose

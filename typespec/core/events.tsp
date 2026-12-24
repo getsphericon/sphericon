@@ -545,6 +545,7 @@ model EmailOptOutEventProperties {
 model EmailConfirmationEventProperties {
   provenance: string;
   via: string;
+  captured: boolean;
 }
 
 model ContactTagEventProperties {
@@ -618,6 +619,7 @@ model SmsOptOutEventProperties {
 
 model TrackingDecisionEventProperties {
   provenance: string;
+  captured: boolean;
 }
 
 model EmailReturnEventProperties {
@@ -625,6 +627,7 @@ model EmailReturnEventProperties {
   via: string;
   topicId: int64;
   automationId: int64;
+  captured: boolean;
 }
 
 /** System events projected by an available producer. */

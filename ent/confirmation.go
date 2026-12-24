@@ -41,6 +41,8 @@ type Confirmation struct {
 	Brand *string `json:"brand,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID *int64 `json:"contact_id,omitempty"`
+	// Captured holds the value of the "captured" field.
+	Captured bool `json:"captured,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConfirmationQuery when eager-loading is set.
 	Edges        ConfirmationEdges `json:"edges"`
@@ -85,6 +87,8 @@ func (*Confirmation) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case confirmation.FieldCaptured:
+			values[i] = new(sql.NullBool)
 		case confirmation.FieldID, confirmation.FieldWorkspaceID, confirmation.FieldContactID:
 			values[i] = new(sql.NullInt64)
 		case confirmation.FieldChannel, confirmation.FieldDestination, confirmation.FieldProvenance, confirmation.FieldWording, confirmation.FieldSource, confirmation.FieldBrand:
@@ -176,6 +180,12 @@ func (_m *Confirmation) assignValues(columns []string, values []any) error {
 				_m.ContactID = new(int64)
 				*_m.ContactID = value.Int64
 			}
+		case confirmation.FieldCaptured:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field captured", values[i])
+			} else if value.Valid {
+				_m.Captured = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -259,6 +269,9 @@ func (_m *Confirmation) String() string {
 		builder.WriteString("contact_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("captured=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Captured))
 	builder.WriteByte(')')
 	return builder.String()
 }

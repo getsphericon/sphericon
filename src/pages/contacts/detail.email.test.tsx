@@ -118,6 +118,7 @@ test('the Confirmation shows how and when, and its evidence when it carries some
         source: 'checkout form',
         brand: 'Acme',
         confirmedAt: TIMESTAMPS.createdAt,
+        captured: false,
       },
     }),
   )
@@ -144,6 +145,7 @@ test('a Confirmation without evidence shows no evidence rows', async () => {
         source: null,
         brand: null,
         confirmedAt: TIMESTAMPS.createdAt,
+        captured: false,
       },
     }),
   )

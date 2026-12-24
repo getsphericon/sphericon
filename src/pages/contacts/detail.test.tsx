@@ -520,6 +520,7 @@ test('shows the SMS consent of the contact phone with its evidence, and its opt-
         source: 'checkout form',
         brand: 'Acme',
         confirmedAt: NOW,
+        captured: false,
       },
       optOuts: [optOut({ kind: 'everything' }, { via: 'keyword' })],
     }),
@@ -601,6 +602,7 @@ test('a consent texted with START carries no evidence, so it shows no evidence r
         brand: null,
         provenance: 'keyword',
         confirmedAt: NOW,
+        captured: false,
       },
     }),
   )
@@ -621,6 +623,7 @@ const ADA_TRACKING: EngagementTrackingConsent = {
   destination: 'ada@example.com',
   state: 'default',
   effective: 'track',
+  capturedGrant: false,
 }
 
 function tracking(consent: Partial<EngagementTrackingConsent>) {

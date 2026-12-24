@@ -25,6 +25,8 @@ class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
     message: Optional[OptOutMessage] = None
     # When the person opted out
     opted_out_at: Optional[datetime.datetime] = None
+    # Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other
+    returned_by_capture: Optional[bool] = None
     # The Sending source opted out of
     sending_source: Optional[SendingSource] = None
     # How the person stopped; null on an opt-out recorded before the way was kept
@@ -57,6 +59,7 @@ class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
         fields: dict[str, Callable[[Any], None]] = {
             "message": lambda n : setattr(self, 'message', n.get_object_value(OptOutMessage)),
             "optedOutAt": lambda n : setattr(self, 'opted_out_at', n.get_datetime_value()),
+            "returnedByCapture": lambda n : setattr(self, 'returned_by_capture', n.get_bool_value()),
             "sendingSource": lambda n : setattr(self, 'sending_source', n.get_object_value(SendingSource)),
             "via": lambda n : setattr(self, 'via', n.get_enum_value(OptOutVia)),
         }
@@ -72,6 +75,7 @@ class StandingOptOut(AdditionalDataHolder, BackedModel, Parsable):
             raise TypeError("writer cannot be null.")
         writer.write_object_value("message", self.message)
         writer.write_datetime_value("optedOutAt", self.opted_out_at)
+        writer.write_bool_value("returnedByCapture", self.returned_by_capture)
         writer.write_object_value("sendingSource", self.sending_source)
         writer.write_enum_value("via", self.via)
         writer.write_additional_data_value(self.additional_data)

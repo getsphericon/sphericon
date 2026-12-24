@@ -82,6 +82,20 @@ func (_c *EngagementTrackingConsentCreate) SetProvenance(v provenance.Tracking) 
 	return _c
 }
 
+// SetCapturedGrant sets the "captured_grant" field.
+func (_c *EngagementTrackingConsentCreate) SetCapturedGrant(v bool) *EngagementTrackingConsentCreate {
+	_c.mutation.SetCapturedGrant(v)
+	return _c
+}
+
+// SetNillableCapturedGrant sets the "captured_grant" field if the given value is not nil.
+func (_c *EngagementTrackingConsentCreate) SetNillableCapturedGrant(v *bool) *EngagementTrackingConsentCreate {
+	if v != nil {
+		_c.SetCapturedGrant(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *EngagementTrackingConsentCreate) SetID(v int64) *EngagementTrackingConsentCreate {
 	_c.mutation.SetID(v)
@@ -136,6 +150,10 @@ func (_c *EngagementTrackingConsentCreate) defaults() {
 		v := engagementtrackingconsent.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.CapturedGrant(); !ok {
+		v := engagementtrackingconsent.DefaultCapturedGrant
+		_c.mutation.SetCapturedGrant(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -180,6 +198,9 @@ func (_c *EngagementTrackingConsentCreate) check() error {
 		if err := engagementtrackingconsent.ProvenanceValidator(v); err != nil {
 			return &ValidationError{Name: "provenance", err: fmt.Errorf(`ent: validator failed for field "EngagementTrackingConsent.provenance": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.CapturedGrant(); !ok {
+		return &ValidationError{Name: "captured_grant", err: errors.New(`ent: missing required field "EngagementTrackingConsent.captured_grant"`)}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
 		return &ValidationError{Name: "workspace", err: errors.New(`ent: missing required edge "EngagementTrackingConsent.workspace"`)}
@@ -239,6 +260,10 @@ func (_c *EngagementTrackingConsentCreate) createSpec() (*EngagementTrackingCons
 	if value, ok := _c.mutation.Provenance(); ok {
 		_spec.SetField(engagementtrackingconsent.FieldProvenance, field.TypeEnum, value)
 		_node.Provenance = value
+	}
+	if value, ok := _c.mutation.CapturedGrant(); ok {
+		_spec.SetField(engagementtrackingconsent.FieldCapturedGrant, field.TypeBool, value)
+		_node.CapturedGrant = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

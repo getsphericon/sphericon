@@ -59,6 +59,12 @@ func (EngagementTrackingConsent) Fields() []ent.Field {
 		// On-site form's checkbox (onsite_form).
 		field.Enum("provenance").
 			GoType(provenance.Tracking("")),
+		// A grant was given through the link of a Captured message (ADR 0058). It holds for a send that
+		// is captured too; for every other one a `granted` row with it reads as nothing recorded, and a
+		// `denied` row stays `denied`.
+		field.Bool("captured_grant").
+			Default(false).
+			Annotations(Attribute("how far a grant counts; a later decision from a delivered message clears it")),
 	}
 }
 

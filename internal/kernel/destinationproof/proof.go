@@ -9,12 +9,18 @@ type Proof struct {
 	workspaceID int64
 	channel     channels.Channel
 	destination string
+	captured    bool
 }
 
-// IssueFreshDestinationProof constructs the evidence after verifying the link and its freshness.
-func IssueFreshDestinationProof(workspaceID int64, channel channels.Channel, destination string) Proof {
-	return Proof{workspaceID: workspaceID, channel: channel, destination: destination}
+// IssueFreshDestinationProof constructs the evidence after verifying the link and its freshness;
+// captured says the message that carried the link was captured, never delivered (ADR 0058).
+func IssueFreshDestinationProof(workspaceID int64, channel channels.Channel, destination string, captured bool) Proof {
+	return Proof{workspaceID: workspaceID, channel: channel, destination: destination, captured: captured}
 }
+
+// Captured reports that the link was read in a Captured message: what it records counts only for a
+// send that is captured too.
+func (p Proof) Captured() bool { return p.captured }
 
 // Matches reports whether the proof names this exact Workspace, Channel and canonical Destination.
 func (p Proof) Matches(workspaceID int64, channel channels.Channel, destination string) bool {

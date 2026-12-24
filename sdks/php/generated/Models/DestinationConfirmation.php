@@ -72,6 +72,18 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
     }
 
     /**
+     * Gets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @return bool|null
+    */
+    public function getCaptured(): ?bool {
+        $val = $this->getBackingStore()->get('captured');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'captured'");
+    }
+
+    /**
      * Gets the confirmedAt property value. When the person consented
      * @return DateTime|null
     */
@@ -91,6 +103,7 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
         $o = $this;
         return  [
             'brand' => fn(ParseNode $n) => $o->setBrand($n->getObjectValue([DestinationConfirmation_brand::class, 'createFromDiscriminatorValue'])),
+            'captured' => fn(ParseNode $n) => $o->setCaptured($n->getBooleanValue()),
             'confirmedAt' => fn(ParseNode $n) => $o->setConfirmedAt($n->getDateTimeValue()),
             'provenance' => fn(ParseNode $n) => $o->setProvenance($n->getEnumValue(ConfirmationProvenance::class)),
             'source' => fn(ParseNode $n) => $o->setSource($n->getObjectValue([DestinationConfirmation_source::class, 'createFromDiscriminatorValue'])),
@@ -140,6 +153,7 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('brand', $this->getBrand());
+        $writer->writeBooleanValue('captured', $this->getCaptured());
         $writer->writeDateTimeValue('confirmedAt', $this->getConfirmedAt());
         $writer->writeEnumValue('provenance', $this->getProvenance());
         $writer->writeObjectValue('source', $this->getSource());
@@ -169,6 +183,14 @@ class DestinationConfirmation implements AdditionalDataHolder, BackedModel, Pars
     */
     public function setBrand(?DestinationConfirmation_brand $value): void {
         $this->getBackingStore()->set('brand', $value);
+    }
+
+    /**
+     * Sets the captured property value. Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures
+     * @param bool|null $value Value to set for the captured property.
+    */
+    public function setCaptured(?bool $value): void {
+        $this->getBackingStore()->set('captured', $value);
     }
 
     /**

@@ -52,6 +52,8 @@ type consentFact struct {
 	// Wording, EvidenceSource and Brand are a Confirmation's evidence, "" where it carries none.
 	Wording, EvidenceSource, Brand string
 	IntegrationID                  int64
+	// Captured marks a fact recorded through a Captured message's link (ADR 0058).
+	Captured bool
 }
 
 // consentFactOf reads the consent Event e (one of systemevent.ConsentFactActions); false for any
@@ -63,6 +65,7 @@ func consentFactOf(e *ent.Event) (consentFact, bool) {
 		return v
 	}
 	f := consentFact{Via: text("via"), Provenance: text("provenance"), IntegrationID: events.IntegrationOf(e)}
+	f.Captured = e.Captured
 	switch e.Action {
 	case systemevent.EmailConfirmed, systemevent.SmsConfirmed:
 		f.Channel, f.Kind = confirmedChannels[e.Action], HistoryConfirmed

@@ -194,6 +194,11 @@ function EntryDetails({
       <Text c="dimmed" size="xs">
         {formatDateTime(entry.occurredAt)}
       </Text>
+      {entry.captured ? (
+        <Text c="dimmed" size="sm">
+          {t(($) => $.contacts.capturedOnly)}
+        </Text>
+      ) : null}
       {entry.changedNothing ? (
         <Text c="dimmed" size="sm">
           {t(($) => $.contacts.historyChangedNothing)}

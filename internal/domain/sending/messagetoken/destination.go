@@ -52,6 +52,8 @@ type unsubClaims struct {
 	BroadcastID int64  `json:"bid,string"`
 	// MessageID is absent when the opt-out names no received message.
 	MessageID int64 `json:"mid,string,omitempty"`
+	// Captured marks a link of a Captured message.
+	Captured bool `json:"captured,omitempty"`
 }
 
 type confirmClaims struct {
@@ -62,6 +64,7 @@ type confirmClaims struct {
 	Destination string `json:"dest"`
 	WorkspaceID int64  `json:"ws,string"`
 	ContactID   int64  `json:"cid,string"`
+	Captured    bool   `json:"captured,omitempty"`
 }
 
 // target is the link the claims name: a token that names no address or no Workspace is no link of
@@ -73,7 +76,7 @@ func (c confirmClaims) target() (linktarget.Confirmation, error) {
 	case c.WorkspaceID == 0:
 		return linktarget.Confirmation{}, ErrLinkInvalid.With("missing ws claim")
 	}
-	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt, Form: c.Form}, nil
+	return linktarget.Confirmation{Destination: c.Destination, WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, FormEngagementConsentAt: c.FormEngagementConsentAt, Form: c.Form, Captured: c.Captured}, nil
 }
 
 // unsubToken seals a scoped unsubscribe token.
@@ -86,6 +89,7 @@ func (t *Tracker) unsubToken(target linktarget.Unsubscribe) (string, error) {
 		ContactID:   target.ContactID,
 		BroadcastID: target.BroadcastID,
 		MessageID:   target.OutboundMessageID,
+		Captured:    target.Captured,
 	})
 }
 
@@ -119,7 +123,7 @@ func (t *Tracker) DecodeUnsub(token string) (linktarget.Unsubscribe, error) {
 	return linktarget.Unsubscribe{
 		Channel: channel, Source: source, Destination: c.Destination,
 		WorkspaceID: c.WorkspaceID, ContactID: c.ContactID, BroadcastID: c.BroadcastID,
-		OutboundMessageID: c.MessageID,
+		OutboundMessageID: c.MessageID, Captured: c.Captured,
 	}, nil
 }
 
@@ -131,6 +135,7 @@ func (t *Tracker) confirmToken(target linktarget.Confirmation) (string, error) {
 		WorkspaceID:             target.WorkspaceID,
 		ContactID:               target.ContactID,
 		FormEngagementConsentAt: target.FormEngagementConsentAt, Form: target.Form,
+		Captured: target.Captured,
 	})
 }
 

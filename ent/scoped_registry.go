@@ -1904,6 +1904,7 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetContactID(to)
 					}
 				}
+				b.SetCaptured(src.Captured)
 				switch via {
 				case ReplantBulk:
 					created, err := s.Confirmation().CreateBulk(b).Save(ctx)
@@ -3390,6 +3391,7 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetDestination(src.Destination)
 				b.SetState(src.State)
 				b.SetProvenance(src.Provenance)
+				b.SetCapturedGrant(src.CapturedGrant)
 				switch via {
 				case ReplantBulk:
 					created, err := s.EngagementTrackingConsent().CreateBulk(b).Save(ctx)
@@ -7707,6 +7709,7 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetContactID(to)
 					}
 				}
+				b.SetReturnedByCapture(src.ReturnedByCapture)
 				switch via {
 				case ReplantBulk:
 					created, err := s.Unsubscribe().CreateBulk(b).Save(ctx)

@@ -42727,6 +42727,7 @@
                 "wording": "I agree to receive text messages from Acme.",
                 "source": "Checkout page",
                 "brand": "Acme",
+                "captured": false,
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
@@ -42771,7 +42772,8 @@
           "wording",
           "source",
           "brand",
-          "createdAt"
+          "createdAt",
+          "captured"
         ],
         "properties": {
           "id": {
@@ -42826,6 +42828,10 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the consent was recorded"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           }
         },
         "description": "A recorded consent of a destination on a Channel (ADR 0077): on `sms` a text goes only to a number that has one",
@@ -42838,6 +42844,7 @@
             "wording": "I agree to receive text messages from Acme.",
             "source": "Checkout page",
             "brand": "Acme",
+            "captured": false,
             "createdAt": "2026-03-14T09:30:00Z"
           }
         ]
@@ -43533,7 +43540,8 @@
           "returnVia",
           "message",
           "suppressionReason",
-          "trackingProvenance"
+          "trackingProvenance",
+          "captured"
         ],
         "properties": {
           "kind": {
@@ -43671,6 +43679,10 @@
               }
             ],
             "description": "Who recorded an Engagement tracking consent; null on every other kind"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether a Confirmation, a return or a grant was recorded through a link of a Captured message, so it counts only for sends that a Test inbox captures; false on every other fact"
           }
         },
         "description": "One fact of a Destination's Consent history, at the time it occurred. The fields beside the kind are set on the kinds they describe and null on the rest"
@@ -43919,7 +43931,8 @@
                   "wording": null,
                   "source": null,
                   "brand": null,
-                  "confirmedAt": "2026-03-14T09:30:00Z"
+                  "confirmedAt": "2026-03-14T09:30:00Z",
+                  "captured": false
                 },
                 "suppression": null,
                 "optOuts": [],
@@ -44445,7 +44458,8 @@
           "wording",
           "source",
           "brand",
-          "createdAt"
+          "createdAt",
+          "captured"
         ],
         "properties": {
           "id": {
@@ -44500,6 +44514,10 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           }
         },
         "description": "A recorded confirmation of a channel destination"
@@ -45314,7 +45332,15 @@
       },
       "ContactExportUnsubscribe": {
         "type": "object",
-        "required": ["id", "channel", "destination", "sendingSource", "via", "createdAt"],
+        "required": [
+          "id",
+          "channel",
+          "destination",
+          "sendingSource",
+          "via",
+          "createdAt",
+          "returnedByCapture"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -45346,6 +45372,10 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
+          },
+          "returnedByCapture": {
+            "type": "boolean",
+            "description": "Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other"
           }
         },
         "description": "An opt-out of a channel destination"
@@ -48196,7 +48226,7 @@
       },
       "DestinationConfirmation": {
         "type": "object",
-        "required": ["provenance", "wording", "source", "brand", "confirmedAt"],
+        "required": ["provenance", "wording", "source", "brand", "confirmedAt", "captured"],
         "properties": {
           "provenance": {
             "$ref": "#/components/schemas/ConfirmationProvenance",
@@ -48241,6 +48271,10 @@
           "confirmedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the person consented"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Whether it was given through a link of a Captured message: it then counts only for sends that a Test inbox captures"
           }
         },
         "description": "The Confirmation a Destination holds (ADR 0077): when and how it consented, with the evidence an imported one carries"
@@ -48348,6 +48382,7 @@
                 "sendingSource": {
                   "kind": "broadcasts"
                 },
+                "returnedByCapture": false,
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
@@ -48357,6 +48392,7 @@
               "state": "granted",
               "provenance": "imported",
               "effective": "track",
+              "capturedGrant": false,
               "updatedAt": "2026-03-14T09:30:00Z"
             }
           }
@@ -49170,6 +49206,10 @@
           },
           "via": {
             "type": "string"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures"
           }
         }
       },
@@ -50489,6 +50529,10 @@
           "automationId": {
             "type": "integer",
             "format": "int64"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures"
           }
         }
       },
@@ -50978,7 +51022,15 @@
       },
       "EngagementTrackingConsent": {
         "type": "object",
-        "required": ["channel", "destination", "state", "provenance", "effective", "updatedAt"],
+        "required": [
+          "channel",
+          "destination",
+          "state",
+          "provenance",
+          "effective",
+          "updatedAt",
+          "capturedGrant"
+        ],
         "properties": {
           "channel": {
             "$ref": "#/components/schemas/EngagementTrackingChannel",
@@ -51017,6 +51069,10 @@
               }
             ],
             "description": "When the consent last changed; null while none is recorded"
+          },
+          "capturedGrant": {
+            "type": "boolean",
+            "description": "Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures"
           }
         },
         "description": "The Engagement tracking consent of one Destination on one Channel (ADR 0120)"
@@ -51053,6 +51109,7 @@
                 "destination": "ann@example.com",
                 "state": "granted",
                 "provenance": "imported",
+                "capturedGrant": false,
                 "createdAt": "2026-03-14T09:30:00Z",
                 "updatedAt": "2026-03-14T09:30:00Z"
               }
@@ -51071,7 +51128,8 @@
           "state",
           "provenance",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "capturedGrant"
         ],
         "properties": {
           "id": {
@@ -51101,6 +51159,10 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the consent last changed"
+          },
+          "capturedGrant": {
+            "type": "boolean",
+            "description": "Whether a grant was given through a link of a Captured message: it then holds only for sends that a Test inbox captures"
           }
         },
         "description": "An Engagement tracking consent as it is recorded (ADR 0120): the row the lookup and the Workspace's default read",
@@ -51111,6 +51173,7 @@
             "destination": "ann@example.com",
             "state": "granted",
             "provenance": "imported",
+            "capturedGrant": false,
             "createdAt": "2026-03-14T09:30:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
           }
@@ -59524,6 +59587,7 @@
               "state": "granted",
               "provenance": "imported",
               "effective": "track",
+              "capturedGrant": false,
               "updatedAt": "2026-03-14T09:30:00Z"
             }
           }
@@ -63864,7 +63928,7 @@
       },
       "StandingOptOut": {
         "type": "object",
-        "required": ["sendingSource", "optedOutAt", "via", "message"],
+        "required": ["sendingSource", "optedOutAt", "via", "message", "returnedByCapture"],
         "properties": {
           "sendingSource": {
             "$ref": "#/components/schemas/SendingSource",
@@ -63895,6 +63959,10 @@
               }
             ],
             "description": "The message whose link or button the person used; null for an opt-out recorded by hand or imported, made another way, or whose message is no longer named"
+          },
+          "returnedByCapture": {
+            "type": "boolean",
+            "description": "Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other"
           }
         },
         "description": "An opt-out that stands on a Destination: the Sending source the person left, when, how, and the message it answered"
@@ -66971,6 +67039,10 @@
         "properties": {
           "provenance": {
             "type": "string"
+          },
+          "captured": {
+            "type": "boolean",
+            "description": "Present and true when recorded through a link of a Captured message: it counts only for sends that a Test inbox captures"
           }
         }
       },
@@ -67197,6 +67269,7 @@
                 "sendingSource": {
                   "kind": "broadcasts"
                 },
+                "returnedByCapture": false,
                 "createdAt": "2026-03-14T09:30:00Z"
               }
             ],
@@ -67207,7 +67280,14 @@
       },
       "UnsubscribeResource": {
         "type": "object",
-        "required": ["id", "channel", "destination", "sendingSource", "createdAt"],
+        "required": [
+          "id",
+          "channel",
+          "destination",
+          "sendingSource",
+          "createdAt",
+          "returnedByCapture"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId",
@@ -67228,6 +67308,10 @@
           "createdAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Creation timestamp"
+          },
+          "returnedByCapture": {
+            "type": "boolean",
+            "description": "Whether the person returned through a link of a Captured message: the opt-out then lets through only sends that a Test inbox captures, and stands for every other"
           }
         },
         "description": "A per-sending-source opt-out of marketing",
@@ -67239,6 +67323,7 @@
             "sendingSource": {
               "kind": "broadcasts"
             },
+            "returnedByCapture": false,
             "createdAt": "2026-03-14T09:30:00Z"
           }
         ]

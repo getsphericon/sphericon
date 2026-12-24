@@ -590,6 +590,7 @@ func (c *InputsImpl) EngagementTracking(source *external.RecordEngagementTrackin
 		// engagementtrackingRecordInput.State: ignore
 		// engagementtrackingRecordInput.Provenance: ignore
 		engagementtrackingRecordInput.OccurredAt = timestampIn((*source).OccurredAt)
+		// engagementtrackingRecordInput.Captured: ignore
 	}
 	return engagementtrackingRecordInput
 }

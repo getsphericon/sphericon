@@ -77,6 +77,9 @@ type HistoryEntry struct {
 	Message                        *Message
 	SuppressionReason              *suppressionfact.Reason
 	TrackingProvenance             *provenance.Tracking
+	// Captured marks a Confirmation, a return or a grant given through a Captured message's link (ADR
+	// 0058), which counts only for captured sends.
+	Captured bool
 }
 
 // held is a Destination of the Contact's on a Channel, with whether it holds it now.
@@ -319,7 +322,7 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 		for _, conf := range r.confirmations[k] {
 			out = append(out, HistoryEntry{
 				Kind: HistoryConfirmed, OccurredAt: eligibility.ConfirmedAt(conf.CreatedAt, stamps), Provenance: new(conf.Provenance),
-				Wording: conf.Wording, EvidenceSource: conf.Source, Brand: conf.Brand,
+				Wording: conf.Wording, EvidenceSource: conf.Source, Brand: conf.Brand, Captured: conf.Captured,
 			})
 		}
 	}
@@ -338,7 +341,7 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 		for _, consent := range r.tracking[k] {
 			at := consentstamps.OccurredAt(everything, consentstamps.EngagementTracking, consent.UpdatedAt)
 			kind := lo.Ternary(consent.State == trackingconsent.Granted, HistoryTrackingGranted, HistoryTrackingDenied)
-			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(consent.Provenance)})
+			out = append(out, HistoryEntry{Kind: kind, OccurredAt: at.UTC(), TrackingProvenance: new(consent.Provenance), Captured: consent.CapturedGrant && consent.State == trackingconsent.Granted})
 		}
 	}
 	return sorted(out), nil
@@ -349,7 +352,8 @@ func (r *historyRead) entries(ch channels.Channel, destination string) ([]Histor
 func standsOnEvent(facts []factEvent, src sendingsource.Source) bool {
 	for i := len(facts) - 1; i >= 0; i-- {
 		f := &facts[i].fact
-		if f.ChangedNothing || f.SendingSource == nil || *f.SendingSource != src {
+		// A captured return leaves the opt-out standing.
+		if f.ChangedNothing || f.Captured || f.SendingSource == nil || *f.SendingSource != src {
 			continue
 		}
 		switch f.Kind {
@@ -372,7 +376,7 @@ func kindOf(kinds ...HistoryKind) func(factEvent) bool {
 
 // entryOf is the Consent history entry of the consent Event e, whose fact f is.
 func entryOf(f consentFact, e *ent.Event) HistoryEntry {
-	out := HistoryEntry{Kind: f.Kind, OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing}
+	out := HistoryEntry{Kind: f.Kind, OccurredAt: e.OccurredAt.UTC(), ChangedNothing: f.ChangedNothing, Captured: f.Captured}
 	switch f.Kind {
 	case HistoryConfirmed:
 		out.Provenance = known(f.Provenance, confirmation.ProvenanceValidator)
