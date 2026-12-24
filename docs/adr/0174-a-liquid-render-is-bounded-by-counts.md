@@ -18,10 +18,15 @@ the check made when the content is saved.
 
 - **A render has a budget of counts, not a clock.** At most 5,000 loop iterations, assigns and
   captures together, whatever a loop body writes; a value (an assign, a capture, a filter's input,
-  argument or result) of at most 256 KiB of text and 1,000 items; at most 1 MiB written. Counts make a
-  render end the same way every time, so a test pins it, as Shopify's Liquid bounds a render by its
-  score rather than by time.
-- **A range is fixed where it is written**: two whole numbers at most 1,000 apart. A range is the one
+  argument or result) of at most 256 KiB of text and 1,000 items; at most 1 MiB written; at most
+  16 MiB read again, which is the source of a loop's body on each pass and what every filter takes
+  and gives. Counts make a render end the same way every time, so a test pins it, as Shopify's Liquid
+  bounds a render by its score rather than by time.
+- **A text is bounded while it is built**, the inside of a capture as well as the render's output.
+- **A tag holds at most 8 KiB.** A longer one is refused by a render and is text to the scan that finds
+  the tags of a message, so a text of tags never closed is read once, not once per tag.
+- **A range is fixed where it is written**: two whole numbers at most 1,000 apart, and anything
+  else the library takes as a bound, a variable or an expression in parentheses, is refused. A range is the one
   value a template can make as large as it likes in a few characters, and a filter given one builds
   all of it.
 - **A filter that multiplies its input is measured before it builds**: `replace` by its matches,

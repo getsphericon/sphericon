@@ -182,6 +182,7 @@ func loopTag(node render.BlockNode) (func(io.Writer, render.Context) error, erro
 	if err != nil {
 		return nil, err
 	}
+	pass := sourceBytes(node.Body)
 	return func(w io.Writer, ctx render.Context) error {
 		val, err := ctx.Evaluate(stmt.Expr)
 		if err != nil {
@@ -201,7 +202,7 @@ func loopTag(node render.BlockNode) (func(io.Writer, render.Context) error, erro
 		if iter.Len() == 0 && len(node.Clauses) == 1 && node.Clauses[0].Name == "else" {
 			return ctx.RenderBlock(w, node.Clauses[0])
 		}
-		return loopRenderer{stmt.Loop, node.Name}.render(iter, w, ctx)
+		return loopRenderer{stmt.Loop, node.Name, pass}.render(iter, w, ctx)
 	}, nil
 }
 
@@ -209,6 +210,33 @@ type loopRenderer struct {
 	expressions.Loop
 
 	tagName string
+	// pass is the source one iteration renders again (sourceBytes).
+	pass int
+}
+
+// sourceBytes is how much source rendering nodes once reads, without the bodies of the loops in it,
+// which are charged for by their own iterations. What a raw block writes is bounded as output.
+func sourceBytes(nodes []render.Node) int {
+	n := 0
+	for _, node := range nodes {
+		switch node := node.(type) {
+		case *render.TextNode:
+			n += len(node.Source)
+		case *render.ObjectNode:
+			n += len(node.Source)
+		case *render.TagNode:
+			n += len(node.Source)
+		case *render.BlockNode:
+			n += len(node.Source)
+			if node.Name != "for" && node.Name != "tablerow" {
+				n += sourceBytes(node.Body)
+			}
+			for _, clause := range node.Clauses {
+				n += len(clause.Source) + sourceBytes(clause.Body)
+			}
+		}
+	}
+	return n
 }
 
 func (loop loopRenderer) render(iter iterable, w io.Writer, ctx render.Context) error {
@@ -230,7 +258,7 @@ func (loop loopRenderer) render(iter iterable, w io.Writer, ctx render.Context) 
 
 loop:
 	for i, l := 0, iter.Len(); i < l; i++ {
-		if err := charge(ctx); err != nil {
+		if err := charge(ctx, loop.pass); err != nil {
 			return ctx.WrapError(err)
 		}
 		ctx.Set(loop.Variable, iter.Index(i))

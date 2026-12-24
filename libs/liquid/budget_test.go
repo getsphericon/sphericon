@@ -14,6 +14,8 @@ import (
 // process every Workspace shares fails as its own template instead. Each of these would run for
 // minutes or take gigabytes unbounded; each ends at once.
 func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
+	// s holds 128 KiB.
+	const double = `{% assign s = "x" %}{% for i in (1..17) %}{% assign s = s | append: s %}{% endfor %}`
 	for name, tmpl := range map[string]string{
 		"doubling by append":          `{% assign a = "x" %}{% for i in (1..40) %}{% assign a = a | append: a %}{% endfor %}{{ a | size }}`,
 		"doubling by capture":         `{% assign a = "x" %}{% for i in (1..40) %}{% capture a %}{{a}}{{a}}{% endcapture %}{% endfor %}{{ a | size }}`,
@@ -25,8 +27,19 @@ func TestARenderThatDoesTooMuchWorkFails(t *testing.T) {
 			`{{ (1..1000) | join: sep }}`,
 		"output past the bound": `{% capture a %}{% for i in (1..500) %}0123456789{% endfor %}{% endcapture %}` +
 			`{% for i in (1..1000) %}{{ a }}{% endfor %}`,
-		"a range wider than an array may be": `{% for i in (1..1000000000) %}{% endfor %}`,
-		"a range with a bound it reads":      `{% for i in (1..n) %}x{% endfor %}`,
+		"a range wider than an array may be":      `{% for i in (1..1000000000) %}{% endfor %}`,
+		"a range with a bound it reads":           `{% for i in (1..n) %}x{% endfor %}`,
+		"a range with a bound in parentheses":     `{{ ((1)..(2000000000)) | join }}`,
+		"a range of a range's size":               `{{ (1..(1..2000000000)) | join }}`,
+		"a range over all whole numbers":          `{{ (-9223372036854775808..9223372036854775807) | join }}`,
+		"a range that ends at the largest number": `{{ (9223372036854775800..9223372036854775807) | join }}`,
+		"a range after a string":                  `{{ "a\"..b" | append: '(1..2)' }}{{ ((1)..(2000000000)) | size }}`,
+		"a capture of a large text many times": double + `{% capture x %}{% for i in (1..1000) %}` +
+			strings.Repeat("{{ s }}", 100) + `{% endfor %}{% endcapture %}`,
+		"a chain of filters in a loop": double + `{% for i in (1..1000) %}{% if s == "" %}{% endif %}{% assign n = s` +
+			strings.Repeat(" | upcase | downcase", 100) + ` | size %}{% endfor %}`,
+		"a long body that writes nothing": `{% for i in (1..1000) %}` + strings.Repeat("{{ none }}", 5000) + `{% endfor %}`,
+		"a tag longer than a tag may be":  `{{ "` + strings.Repeat("a", liquid.MaxTagBytes) + `" | size }}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := liquid.RenderHTML(tmpl, map[string]any{"n": 3})
@@ -56,6 +69,9 @@ func TestABoundedRenderRendersOrdinaryTemplatesAsBefore(t *testing.T) {
 		`{% assign n = contact.tags | size %}{% capture c %}{{ n }} tags{% endcapture %}{{ c }}`:         "3 tags",
 		`{{ contact.tags | join: ", " | prepend: "[" | append: "]" }}`:                                   "[vip, beta, news]",
 		`{{ "<b>" }}{{ "<b>" | safe }}`:                                                                  "&lt;b&gt;<b>",
+		`{{ (1..3) | join: ".." }}{{ "a\"..b" | size }}{{ 'to 1..n' }}`:                                  "1..2..35to 1..n",
+		`{% comment %}{{ (1..n) }}{% endcomment %}{% raw %}{{ (1..n) }}{% endraw %}`:                     "{{ (1..n) }}",
+		`{% capture c %}  a {%- if true -%} b {%- endif -%} c{% endcapture %}{{ c }}`:                    "  abc",
 		`{{ product.title | truncate: 8, "..." }}`:                                                       "",
 	} {
 		got, err := liquid.RenderHTML(tmpl, bindings)

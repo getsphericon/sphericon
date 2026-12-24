@@ -44,6 +44,8 @@ describe('liquidEnd', () => {
     { name: 'is the index after the tag opening at the place', text: 'x{{ a }}y', at: 1, end: 8 },
     { name: 'is -1 where no tag opens', text: 'x{{ a }}y', at: 0, end: -1 },
     { name: 'is -1 where the tag never closes', text: '{{ a', at: 0, end: -1 },
+    { name: 'finds the longest tag', text: `{{${' '.repeat(8188)}}}`, at: 0, end: 8192 },
+    { name: 'is -1 for a longer one', text: `{{${' '.repeat(8189)}}}`, at: 0, end: -1 },
   ])('$name', ({ text, at, end }) => {
     expect(liquidEnd(text, at)).toBe(end)
   })

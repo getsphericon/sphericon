@@ -36,6 +36,13 @@ func TestSplitAgreesWithTheSharedTable(t *testing.T) {
 	}
 }
 
+func TestATagLongerThanATagMayBeIsText(t *testing.T) {
+	longest := "{{" + strings.Repeat(" ", liquid.MaxTagBytes-4) + "}}"
+	for text, want := range map[string]int{longest: len(longest), "{{ " + longest[2:]: -1} {
+		assert.Equal(t, want, liquid.End(text, 0))
+	}
+}
+
 func TestHasOutputFindsOnlyDirectOutputsOutsideLiteralBlocks(t *testing.T) {
 	const name = "account.url"
 	const hidden = "{%- raw -%}{{ account.url }}{% endraw %}{% comment %}{{ account.url }}{% endcomment %}"

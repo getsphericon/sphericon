@@ -45,14 +45,14 @@ var compiledTrees = otter.Must(&otter.Options[compiledKey, render.Node]{
 	Weigher:       entryWeight,
 })
 
-// compiled is the tree of source, compiled on the first render of it: its ranges are checked
-// (checkRanges) and it is parsed only then. A source that does not compile is not kept.
+// compiled is the tree of source, compiled on the first render of it: its tags are checked
+// (checkTags) and it is parsed only then. A source that does not compile is not kept.
 func (e *boundedEngine) compiled(source string) (render.Node, error) {
 	key := compiledKey{engine: e, source: source}
 	if root, ok := compiledTrees.GetIfPresent(key); ok {
 		return root, nil
 	}
-	if err := checkRanges(source); err != nil {
+	if err := checkTags(source); err != nil {
 		return nil, err
 	}
 	root, err := e.cfg.Compile(source, parser.SourceLoc{})
