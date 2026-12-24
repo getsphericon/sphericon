@@ -24,6 +24,12 @@ a way to report and undo an unauthorized move even if the address has since chan
   password reset at the restored address. Recovery also invalidates links for subsequent
   changes so those mailboxes cannot undo the recovery. A taken address gives the same refusal as a used,
   expired or forged link.
+- Recovery also drops the ways into the account added since the change was confirmed, in the same
+  transaction, as whoever made the change could have added them: Linked identities, Passkeys, a
+  Second factor confirmed since with its Recovery codes (else the Recovery codes generated since),
+  and the Personal tokens and Agent connections in every Workspace of the User, with every pending
+  authorization code. What the account had before the change stays. The time of the change is the
+  recovery's own creation.
 - Changing a password in the profile publishes `user.password_changed` in the same transaction.
   Notice delivery tells the account's address that the other sessions ended and advises anyone
   who did not make the change to reset the password and contact the administrator. The account

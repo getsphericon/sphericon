@@ -28,7 +28,9 @@ tell a person from a script.
 - **Sign-up is a setting of the Instance, defaulted by the Mode.** The Staff console holds one
   switch, sign-up open. It is open by default in `saas` and closed by default in `selfhosted`, and a
   Staff member turns it either way in both Modes. While the Instance has no User, sign-up is open
-  whatever the switch, so the first run is unchanged. `sphericon user create-owner` works whatever
+  whatever the switch, so the first run is unchanged. A closed switch admits that first User only:
+  the transaction that creates it holds a lock while the Instance has no User, so of two first
+  sign-ups one is refused. `sphericon user create-owner` works whatever
   the switch.
 - **A closed sign-up admits only what an Owner already allowed.** An Invitation still creates its
   User. A Sign-in provider creates a new User only for an address on a verified Join domain whose

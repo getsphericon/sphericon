@@ -39,9 +39,11 @@ nothing at all but set the new password.
 - **Only the first proof.** An address already proven keeps everything: a later reset link is a
   plain password change, and a provider link of a proven address adds an identity and drops
   nothing. The verify link of an Unverified User and a provider's take-over of one are first proofs
-  too, but such a User could not sign in, so nothing was set up to drop. A confirmed email change
+  too, but such a User could not sign in, so no credential was set up to drop. The pending Join link
+  their Sign-up stored is replaced by the one of the proving step (ADR 0317). A confirmed email change
   stamps the new address from empty as well, but it proves an address the signed-in User chose for
-  their own account, so it drops nothing.
+  their own account, so it drops nothing. Undoing that change drops what was added since it
+  ([[0198-account-notices-for-email-and-password-changes]]).
 
 ## Consequences
 

@@ -59,6 +59,9 @@ type ProviderSignin struct {
 	// Pending is the pending sign-up the sign-in kept instead of creating a User, until the
 	// person answers the Sign-up items (ADR 0062); nil otherwise.
 	Pending *ent.PendingSignup
+	// InvitationAccepted: the transaction that created the User accepted the Invitation the
+	// sign-in began from.
+	InvitationAccepted bool
 }
 
 // DecidedSignin is the one decision on a provider's answer and the Users it rests on.
@@ -236,6 +239,8 @@ var (
 	ErrIdentityInUse = validation.Conflict("users: the provider account is linked to another user", i18n.ErrorsIdentityInUse)
 	// ErrIdentityNotFound is an identity that is not the User's.
 	ErrIdentityNotFound = validation.NotFound("users: no such linked identity", i18n.ErrorsLinkedIdentityNotFound)
+	// ErrSessionEnded is a link asked for by a session that has ended since.
+	ErrSessionEnded = validation.Unauthorized("users: the session ended", i18n.ErrorsUnauthorized)
 	// ErrLastSignIn is an unlink that would leave the User with no way to sign in.
 	ErrLastSignIn = validation.Conflict("users: the identity is the user's last way to sign in", i18n.ErrorsLinkedIdentityLastSignIn)
 )
@@ -254,6 +259,9 @@ type LinkIdentityInput struct {
 	UserID   int64
 	Provider string
 	Subject  string
+	// SessionEpoch is the epoch of the session that asks: the link lands only while the User
+	// still has it.
+	SessionEpoch int64
 }
 
 // IdentityLink is the User a provider account was linked to, as it stands afterwards, and whether
@@ -269,7 +277,7 @@ type IdentityLink struct {
 // does: it publishes identityevents.IdentityLinked in its transaction, whose notice carries the "this was
 // not me" link that undoes it (ADR 0176). A subject that already belongs to another User is
 // ErrIdentityInUse; one that already belongs to this User changes nothing and tells nobody
-// (Added is false).
+// (Added is false). A session ended since it asked (in.SessionEpoch) is ErrSessionEnded.
 func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (IdentityLink, error) {
 	userID, provider, subject := in.UserID, in.Provider, in.Subject
 	var saved *ent.User
@@ -278,6 +286,9 @@ func (a *Module) LinkIdentity(ctx context.Context, in LinkIdentityInput) (Identi
 		u, err := a.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
+		}
+		if u.SessionEpoch != in.SessionEpoch {
+			return ErrSessionEnded
 		}
 		saved = u
 		// A provider account linked already inserts nothing; whose it is decides the answer.
@@ -413,22 +424,24 @@ func dropIdentitiesIn(ctx context.Context, tx *ent.Client, userID int64) error {
 
 // TakeOverIn writes the take-over of the Unverified User holderID in tx, the provider's proof
 // winning over a Sign-up nobody proved: Verified with the provider's name, no password, earlier
-// sessions ended, and the Linked identity; a pending Invitation to the address is not touched.
+// sessions ended, the Join link the sign-in began from in place of the Sign-up's (MarkVerifiedIn),
+// and the Linked identity; a pending Invitation to the address is not touched.
 // The caller gives it its first Workspace on the same transaction, as a verify link would
 // (internal/domain/identity/signup). It is Verified and proven by the module's clock.
 // ErrAlreadyVerified when the User is no longer Unverified.
 func (a *Module) TakeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin) (*ent.User, error) {
-	return takeOverIn(ctx, tx, holderID, in, a.now())
+	return a.takeOverIn(ctx, tx, holderID, in, a.now())
 }
 
 // takeOverIn is TakeOverIn at now.
-func takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin, now time.Time) (*ent.User, error) {
-	u, err := markVerifiedIn(ctx, tx, MarkVerifiedInput{
+func (a *Module) takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in ProviderLogin, now time.Time) (*ent.User, error) {
+	u, err := a.markVerifiedIn(ctx, tx, MarkVerifiedInput{
 		UserID:        holderID,
 		Name:          providerName(in),
 		ClearPassword: true,
 		JoinLinkID:    linkID(in),
 		Proven:        true,
+		Invited:       in.Invitation != nil,
 	}, now)
 	if err != nil {
 		return nil, err

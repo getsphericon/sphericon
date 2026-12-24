@@ -449,6 +449,13 @@ func (p *Module) RemoveAllIn(ctx context.Context, tx *ent.Client, userID int64) 
 	return err
 }
 
+// RemoveAddedSinceIn removes the User's Passkeys registered at or after since on the transaction
+// tx, as part of undoing an email change (ADR 0198), whose caller ends the User's sessions.
+func (p *Module) RemoveAddedSinceIn(ctx context.Context, tx *ent.Client, userID int64, since time.Time) error {
+	_, err := tx.Passkey.Delete().Where(passkey.UserID(userID), passkey.CreatedAtGTE(since)).Exec(ctx)
+	return err
+}
+
 // PruneSpentChallenges deletes the spent challenges recorded more than SpentChallengeRetention ago,
 // longer than a ceremony can live, drain.Size rows per DELETE, and returns how many went.
 func (p *Module) PruneSpentChallenges(ctx context.Context) (int, error) {

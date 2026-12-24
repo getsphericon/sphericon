@@ -100,6 +100,20 @@ func (m *Module) RevokeOfUser(ctx context.Context, s *ent.Scoped, userID int64) 
 	return err
 }
 
+// RevokeOfUserSince is RevokeOfUser of the credentials minted at or after since: the undoing of
+// an email change (ADR 0198). Every authorization code goes, whenever approved.
+func (m *Module) RevokeOfUserSince(ctx context.Context, s *ent.Scoped, userID int64, since time.Time) error {
+	if err := m.clients.EndCodesOfUser(ctx, s, userID); err != nil {
+		return err
+	}
+	err := m.revoke(ctx, s, apitoken.HasMembershipWith(membership.UserID(userID)), apitoken.CreatedAtGTE(since))
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		// None that new.
+		return nil
+	}
+	return err
+}
+
 // RevokePersonal retires the active Personal token id of the Workspace s now on behalf of caller: the
 // caller's own, or anyone's when the Role holds members:manage. One the caller may not see is
 // ErrPersonalTokenNotFound, as an unknown one is.

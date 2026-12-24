@@ -138,9 +138,15 @@ func (a *InvitedAccounts) AcceptInvitation(ctx context.Context, inv *ent.Invitat
 
 // acceptInvitationIn is AcceptInvitation in the caller's bus transaction tx, publishing there. account
 // sets up the account of an address no Verified User holds; a caller that accepts for a Verified
-// User by its proof of the address (sessionEmail) passes none.
+// User by its proof of the address (sessionEmail) passes none. The Invitation is read again in tx
+// and locked: one revoked, expired or reissued since inv was read, which ends its link and may
+// change its Role, is invitations.ErrInvitationLinkNotFound.
 func (a *InvitedAccounts) acceptInvitationIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, account newAccount, sessionEmail emailaddress.Address) error {
 	at := a.users.now()
+	inv, err := a.invitations.LockPendingIn(ctx, tx.Scoped(inv.WorkspaceID), inv)
+	if err != nil {
+		return err
+	}
 	role := memberships.InvitedRole(inv.Role)
 	u, byInvitation, err := a.invitee(ctx, tx, inv, account, sessionEmail, at)
 	if err != nil {
@@ -236,7 +242,7 @@ func (a *InvitedAccounts) invitee(ctx context.Context, tx *ent.Client, inv *ent.
 			return cerr
 		})
 	} else {
-		u, err = markVerifiedIn(ctx, tx, MarkVerifiedInput{UserID: u.ID, Name: name, PasswordHash: &hash}, at)
+		u, err = a.users.markVerifiedIn(ctx, tx, MarkVerifiedInput{UserID: u.ID, Name: name, PasswordHash: &hash}, at)
 		if err == nil {
 			// The person who signed up is an invitee now, not a public Sign-up.
 			err = clearSurveyDue(ctx, tx, u.ID)
@@ -249,6 +255,13 @@ func (a *InvitedAccounts) invitee(ctx context.Context, tx *ent.Client, inv *ent.
 		return nil, false, err
 	}
 	return u, true, nil
+}
+
+// AcceptInvitationByProofIn accepts inv for the Verified User who holds its address, which the
+// caller has proof of (email, a Sign-in provider's), on the transaction tx that made that User, so
+// an Invitation that ended meanwhile creates nobody.
+func (a *InvitedAccounts) AcceptInvitationByProofIn(ctx context.Context, tx *ent.Client, inv *ent.Invitation, email emailaddress.Address) error {
+	return a.acceptInvitationIn(ctx, tx, inv, newAccount{}, email)
 }
 
 // ownSession accepts for a Verified User by their own session (ADR 0030): ErrSignInRequired without

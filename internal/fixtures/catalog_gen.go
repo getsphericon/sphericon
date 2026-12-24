@@ -14375,6 +14375,10 @@ const (
 	PasskeyUnverifiedUnaKeyPrivateKey = "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQguowMP4wuJ9ofK0aijK+GXVmDX4/derRRvLf8WgO1wrOhRANCAATfabl10uHErPKsk8Ao9GEtTJNeofsEXz2DLGpS58oqCc1WMieN2JR+ji0ukpyQSHewMb0/b5Bbv7rSeQeA7keK"
 	// PasskeyUnverifiedUnaName is from fixtures/users.
 	PasskeyUnverifiedUnaName = "Una"
+	// PatEmailChangeAfterWaysInID is from fixtures/email_change_recoveries.
+	PatEmailChangeAfterWaysInID = 974004
+	// PatEmailChangeBeforeWaysInID is from fixtures/email_change_recoveries.
+	PatEmailChangeBeforeWaysInID = 974003
 	// PatientCollectKey is from fixtures/workspaces.
 	PatientCollectKey = "omck_test_patient_collect_key"
 	// PatientID is from fixtures/workspaces.
@@ -14831,6 +14835,10 @@ const (
 	RevokedTokenPrefix = "revokedtok01"
 	// RevokedTokenSecret is from fixtures/api_tokens.
 	RevokedTokenSecret = "revoked-token-secret-0000000000000000000"
+	// RitaEmailChangeAfterWaysInID is from fixtures/email_change_recoveries.
+	RitaEmailChangeAfterWaysInID = 974006
+	// RitaEmailChangeBeforeWaysInID is from fixtures/email_change_recoveries.
+	RitaEmailChangeBeforeWaysInID = 974005
 	// RuleActivatedLaterID is from fixtures/rules.
 	RuleActivatedLaterID = 105
 	// RuleActivatedLaterName is from fixtures/rules.
@@ -15131,6 +15139,10 @@ const (
 	SabreOwnerSuePassword = "password"
 	// SabreSueMembershipID is from fixtures/memberships.
 	SabreSueMembershipID = 7300
+	// SamEmailChangeAfterWaysInID is from fixtures/email_change_recoveries.
+	SamEmailChangeAfterWaysInID = 974002
+	// SamEmailChangeBeforeWaysInID is from fixtures/email_change_recoveries.
+	SamEmailChangeBeforeWaysInID = 974001
 	// SamGoogleIdentityID is from fixtures/user_identities.
 	SamGoogleIdentityID = 2
 	// SamGoogleIdentityProvider is from fixtures/user_identities.

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -37,4 +38,22 @@ func TestLinkingAProviderAccountTheUserHoldsMailsNothing(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Empty(t, env.SystemMail.Messages())
+}
+
+// A link lands only while the User has the session epoch of the session that asked for it.
+func TestAProviderAccountIsNotLinkedForASessionEndedSinceItAsked(t *testing.T) {
+	env := testhelper.Setup(t)
+	acc := testhelper.Module[*users.Module](env)
+	mary, err := acc.User(t.Context(), fixtures.MemberMaryID)
+	require.NoError(t, err)
+	// test writes: ending every session is what the link below must notice
+	require.NoError(t, acc.EndSessions(t.Context(), mary.ID))
+
+	_, err = acc.LinkIdentity(t.Context(), users.LinkIdentityInput{UserID: mary.ID, Provider: "google", Subject: "google-subject-of-mary-at-work", SessionEpoch: mary.SessionEpoch})
+
+	require.ErrorIs(t, err, users.ErrSessionEnded)
+	held, err := acc.Identities(t.Context(), mary.ID)
+	require.NoError(t, err)
+	subjects := lo.Map(held, func(i *ent.UserIdentity, _ int) string { return i.Subject })
+	assert.Equal(t, []string{fixtures.MaryGoogleIdentitySubject}, subjects)
 }

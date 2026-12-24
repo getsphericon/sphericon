@@ -192,7 +192,7 @@ func (a *Module) completeProviderSignup(ctx context.Context, tx *ent.Client, in 
 	case signinjoin.SigninCreate:
 		return createProviderUserIn(ctx, tx, in, now)
 	case signinjoin.SigninTakeOver:
-		u, err := takeOverIn(ctx, tx, holder.ID, in, now)
+		u, err := a.takeOverIn(ctx, tx, holder.ID, in, now)
 		if errors.Is(err, ErrAlreadyVerified) {
 			return nil, ErrPendingSignupGone
 		}

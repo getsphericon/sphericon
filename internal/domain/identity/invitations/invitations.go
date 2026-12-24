@@ -110,6 +110,17 @@ func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invi
 	return inv, db.NotFoundAs(err, ErrInvitationLinkNotFound)
 }
 
+// LockPendingIn reads the Invitation inv of the scoped Workspace again, on the transaction of the
+// acceptance, and locks its row. ErrInvitationLinkNotFound when the link inv was read by has ended
+// since: revoked, expired, accepted, or reissued with a new token.
+func (m *Module) LockPendingIn(ctx context.Context, ts *ent.Scoped, inv *ent.Invitation) (*ent.Invitation, error) {
+	locked, err := ts.Invitation().Query().
+		Where(invitation.ID(inv.ID), invitation.TokenHash(inv.TokenHash), PendingAt(m.now())).
+		ForUpdate().
+		Only(ctx)
+	return locked, db.NotFoundAs(err, ErrInvitationLinkNotFound)
+}
+
 // PendingAt is the one definition of an Invitation still pending at now: not accepted and not
 // expired.
 func PendingAt(now time.Time) predicate.Invitation {

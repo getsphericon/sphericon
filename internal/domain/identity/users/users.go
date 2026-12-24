@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // Issuer names the Instance to authenticator apps and Passkeys.
@@ -244,7 +245,9 @@ func (a *Module) CreateUnverifiedIn(ctx context.Context, tx *ent.Client, n NewUs
 
 // ReplaceUnverifiedPassword is a repeated Sign-up of an address (ADR 0030): it
 // stores the new password hash while the User is Unverified, invalidating previous links,
-// and advances the session epoch to invalidate queued verification requests. It writes the
+// and advances the session epoch to invalidate queued verification requests. The pending Join link
+// becomes the one of this Sign-up, none when it came from none, so a link an earlier Sign-up
+// stored for the address does not outlive it. It writes the
 // Consent records of the repeated Sign-up in the same transaction. It returns the User as
 // it stands afterwards, leaving a Verified User untouched.
 func (a *Module) ReplaceUnverifiedPassword(ctx context.Context, in ReplaceUnverifiedPasswordInput) (*ent.User, error) {
@@ -258,6 +261,8 @@ func (a *Module) ReplaceUnverifiedPassword(ctx context.Context, in ReplaceUnveri
 		if in.JoinLinkID != nil {
 			// A repeated Sign-up from a Join link joins by it when the address is verified.
 			upd = upd.SetPendingJoinLinkID(*in.JoinLinkID)
+		} else {
+			upd = upd.ClearPendingJoinLinkID()
 		}
 		saved, err = upd.Save(ctx)
 		if ent.IsNotFound(err) {
@@ -311,16 +316,19 @@ func (a *Module) CreateUser(ctx context.Context, in CreateUserInput) (*ent.User,
 
 // MarkVerifiedInput is the completion of an Unverified User's row: the User, the password hash to
 // set (nil keeps the stored one) or ClearPassword to leave none, the name (empty keeps it), the
-// pending Join link (nil keeps the stored one), and whether the step proved the address.
+// Join link the completing step states, and whether the step proved the address.
 type MarkVerifiedInput struct {
 	UserID       int64
 	Name         string
 	PasswordHash *string
 	// ClearPassword removes the stored password hash.
 	ClearPassword bool
-	// JoinLinkID is the Join link the User joins by once verified.
+	// JoinLinkID is the Join link the User joins by once verified, nil for none. It replaces the
+	// stored one, which a Sign-up nobody had proven set.
 	JoinLinkID *int64
 	Proven     bool
+	// Invited: an Invitation admits the User, whatever the sign-up switch says.
+	Invited bool
 }
 
 // MarkVerifiedIn completes an Unverified User's row on the transaction tx, at the module's clock:
@@ -330,13 +338,42 @@ type MarkVerifiedInput struct {
 // wins; the other gets ErrAlreadyVerified and changes nothing. in.Proven also stamps the address
 // as proven: a verify link was followed, which only the address received; an Invitation link is no
 // proof (ADR 0158).
+//
+// A proving step that states no Join link drops the stored one. When there was one, the Sign-up may
+// have been let in by it alone, so the step is admitted as a new User without a link is (the switch
+// or a Join domain, ADR 0317), else refused with a *SigninRefusedError of signinreason.SignupClosed.
 func (a *Module) MarkVerifiedIn(ctx context.Context, tx *ent.Client, in MarkVerifiedInput) (*ent.User, error) {
-	return markVerifiedIn(ctx, tx, in, a.now())
+	return a.markVerifiedIn(ctx, tx, in, a.now())
+}
+
+// admitsWithoutLinkIn refuses the completion of the Unverified User id that drops their pending
+// Join link on an Instance that admits them no other way.
+func (a *Module) admitsWithoutLinkIn(ctx context.Context, tx *ent.Client, id int64) error {
+	held, err := a.LockIn(ctx, tx, id)
+	if ent.IsNotFound(err) {
+		return nil // the completion itself finds nobody Unverified
+	}
+	if err != nil || held.EmailVerifiedAt != nil || held.PendingJoinLinkID == nil {
+		return err
+	}
+	open, joins, err := a.Joining.admitsNewUser(ctx, tx, ProviderLogin{Email: held.Email})
+	if err != nil {
+		return err
+	}
+	if !open && !joins {
+		return &SigninRefusedError{Reason: signinreason.SignupClosed}
+	}
+	return nil
 }
 
 // markVerifiedIn is MarkVerifiedIn at `at`.
-func markVerifiedIn(ctx context.Context, tx *ent.Client, in MarkVerifiedInput, at time.Time) (*ent.User, error) {
+func (a *Module) markVerifiedIn(ctx context.Context, tx *ent.Client, in MarkVerifiedInput, at time.Time) (*ent.User, error) {
 	id, name, passwordHash, proven := in.UserID, in.Name, in.PasswordHash, in.Proven
+	if proven && in.JoinLinkID == nil && !in.Invited {
+		if err := a.admitsWithoutLinkIn(ctx, tx, id); err != nil {
+			return nil, err
+		}
+	}
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		upd := tx.User.Update().
 			Where(user.ID(id), user.EmailVerifiedAtIsNil()).
@@ -353,6 +390,8 @@ func markVerifiedIn(ctx context.Context, tx *ent.Client, in MarkVerifiedInput, a
 		}
 		if in.JoinLinkID != nil {
 			upd = upd.SetPendingJoinLinkID(*in.JoinLinkID)
+		} else {
+			upd = upd.ClearPendingJoinLinkID()
 		}
 		n, err := upd.Save(ctx)
 		return n > 0, err

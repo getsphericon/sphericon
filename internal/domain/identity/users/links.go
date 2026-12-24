@@ -9,9 +9,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
+	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -260,6 +260,8 @@ type VerificationInput struct {
 // VerificationLinkRead is a read verification link: the User it names and the password hash that
 // goes live, the stored one the browser stands for or the one of the password it sent.
 type VerificationLinkRead struct {
+	// binding is the stored password hash the link was checked against.
+	binding      string
 	UserID       int64
 	PasswordHash string
 }
@@ -268,7 +270,8 @@ type VerificationLinkRead struct {
 // (internal/domain/identity/signup): the User it names and the password hash to set. in.Browser is
 // the Sign-up browser cookie the request carries, "" for none: the browser the stored password was
 // entered in keeps it (SignUpBrowser), and any other browser must send in.Password, which replaces
-// it. The kept hash is returned too, so a Sign-up that replaces it meanwhile does not go live. The
+// it. The completion (Module.VerifyByLinkIn) lands only while the stored hash is still the one the
+// link was checked against, so a Sign-up that replaces it meanwhile does not go live. The
 // link is single use and scoped to the address it was sent to. Refusals: ErrVerifyLinkInvalid, ErrVerifyLinkExpired, ErrVerifyLinkUsed, ErrVerifyLinkStale,
 // ErrVerifyPasswordNeeded, and a *validation.FieldsError for a password the rule refuses (the
 // link stays valid for a better one).
@@ -284,7 +287,7 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 		return VerificationLinkRead{}, err
 	}
 	if own {
-		return VerificationLinkRead{UserID: u.ID, PasswordHash: u.PasswordHash}, nil
+		return VerificationLinkRead{binding: u.PasswordHash, UserID: u.ID, PasswordHash: u.PasswordHash}, nil
 	}
 	if in.Password == "" {
 		return VerificationLinkRead{}, ErrVerifyPasswordNeeded
@@ -293,7 +296,27 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 	if err != nil {
 		return VerificationLinkRead{}, err
 	}
-	return VerificationLinkRead{UserID: u.ID, PasswordHash: replacement}, nil
+	return VerificationLinkRead{binding: u.PasswordHash, UserID: u.ID, PasswordHash: replacement}, nil
+}
+
+// VerifyByLinkIn completes, on the transaction tx, the Sign-up a followed verification link names
+// (MarkVerifiedIn). The User's row is locked and the link checked against it again: a password a
+// Sign-up replaced since the link was read is ErrVerifyLinkInvalid. The pending Join link stays,
+// as it is the one of the Sign-up whose password the link stands for.
+func (a *Module) VerifyByLinkIn(ctx context.Context, tx *ent.Client, link VerificationLinkRead) (*ent.User, error) {
+	held, err := a.LockIn(ctx, tx, link.UserID)
+	if ent.IsNotFound(err) {
+		return nil, ErrAlreadyVerified
+	}
+	if err != nil {
+		return nil, err
+	}
+	if held.EmailVerifiedAt == nil && held.PasswordHash != link.binding {
+		return nil, ErrVerifyLinkInvalid
+	}
+	return a.MarkVerifiedIn(ctx, tx, MarkVerifiedInput{
+		UserID: link.UserID, PasswordHash: &link.PasswordHash, JoinLinkID: held.PendingJoinLinkID, Proven: true,
+	})
 }
 
 // verificationHolder validates the signed credential against the User and email it names, and
@@ -524,41 +547,62 @@ func (l *Links) EmailRecoveryLink(ctx context.Context, change *identityevents.Em
 	return l.tokens.Mint(authtoken.PurposeUndoEmailChange, change.UserID, "", notMeLinkTTL, map[string]string{claimEmail: change.Email, claimRecovery: strconv.FormatInt(change.RecoveryID, 10)})
 }
 
-// UndoEmailChange spends the change's recovery and those issued after it. Earlier mailboxes
-// retain their own recovery even when a later mailbox has already used its link.
-func (l *Links) UndoEmailChange(ctx context.Context, token string) error {
+// EmailRecoveryRead is a read recovery link: the User whose change it undoes and the address the
+// change moved them from.
+type EmailRecoveryRead struct {
+	UserID     int64
+	recoveryID int64
+	previous   emailaddress.Address
+}
+
+// EmailRecovery reads the former mailbox's recovery link, ErrConfirmLinkInvalid when it does not
+// stand.
+func (l *Links) EmailRecovery(token string) (EmailRecoveryRead, error) {
 	uid, extra, err := l.tokens.Parse(token, authtoken.PurposeUndoEmailChange, func(int64) (string, error) { return "", nil })
 	if err != nil {
-		return ErrConfirmLinkInvalid
+		return EmailRecoveryRead{}, ErrConfirmLinkInvalid
 	}
 	recoveryID, err := strconv.ParseInt(extra[claimRecovery], 10, 64)
 	if err != nil {
-		return ErrConfirmLinkInvalid
+		return EmailRecoveryRead{}, ErrConfirmLinkInvalid
 	}
 	previous, err := emailaddress.Parse(extra[claimEmail])
 	if err != nil {
-		return ErrConfirmLinkInvalid
+		return EmailRecoveryRead{}, ErrConfirmLinkInvalid
 	}
-	return l.users.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		if _, err := l.users.LockIn(ctx, tx, uid); err != nil {
-			return db.NotFoundAs(err, ErrConfirmLinkInvalid)
-		}
-		n, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.ID(recoveryID)).Exec(ctx)
-		if err != nil {
-			return err
-		}
-		if n == 0 {
-			return ErrConfirmLinkInvalid
-		}
-		if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.IDGT(recoveryID)).Exec(ctx); err != nil {
-			return err
-		}
-		err = constraints.Write(ctx, tx, func() error {
-			return tx.User.UpdateOneID(uid).SetEmail(previous).ClearPasswordHash().AddSessionEpoch(1).Exec(ctx)
-		})
-		if errors.Is(err, ErrEmailTaken) {
-			return ErrConfirmLinkInvalid
-		}
-		return err
+	return EmailRecoveryRead{UserID: uid, recoveryID: recoveryID, previous: previous}, nil
+}
+
+// UndoEmailChangeIn undoes, on the transaction tx, the change a recovery link names: it restores
+// the former address, removes the password, ends every session and unlinks the Linked identities
+// added since the change was confirmed. It spends the change's recovery and those issued after it;
+// earlier mailboxes retain their own recovery even when a later mailbox has already used its link.
+// It returns when the change was confirmed, so the caller drops the other ways in added since
+// (internal/domain/identity/signup). A link already spent is ErrConfirmLinkInvalid, as is an
+// address taken since.
+func (l *Links) UndoEmailChangeIn(ctx context.Context, tx *ent.Client, read EmailRecoveryRead) (time.Time, error) {
+	uid, recoveryID := read.UserID, read.recoveryID
+	var none time.Time
+	if _, err := l.users.LockIn(ctx, tx, uid); err != nil {
+		return none, db.NotFoundAs(err, ErrConfirmLinkInvalid)
+	}
+	change, err := tx.EmailChangeRecovery.Query().
+		Where(emailchangerecovery.UserID(uid), emailchangerecovery.ID(recoveryID)).Only(ctx)
+	if err != nil {
+		return none, db.NotFoundAs(err, ErrConfirmLinkInvalid)
+	}
+	if _, err := tx.EmailChangeRecovery.Delete().Where(emailchangerecovery.UserID(uid), emailchangerecovery.IDGTE(recoveryID)).Exec(ctx); err != nil {
+		return none, err
+	}
+	err = constraints.Write(ctx, tx, func() error {
+		return tx.User.UpdateOneID(uid).SetEmail(read.previous).ClearPasswordHash().AddSessionEpoch(1).Exec(ctx)
 	})
+	if errors.Is(err, ErrEmailTaken) {
+		return none, ErrConfirmLinkInvalid
+	}
+	if err != nil {
+		return none, err
+	}
+	_, err = tx.UserIdentity.Delete().Where(useridentity.UserID(uid), useridentity.CreatedAtGTE(change.CreatedAt)).Exec(ctx)
+	return change.CreatedAt, err
 }

@@ -4,8 +4,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -106,6 +108,29 @@ func (m *Module) ClearFactorAndPasskeysIn(ctx context.Context, tx *ent.Client, u
 		return tx.User.Get(ctx, userID)
 	}
 	return u, err
+}
+
+// ClearAddedSinceIn drops, on the transaction tx, what the User's second step and Passkeys gained
+// at or after since, the confirmation of an email change being undone (ADR 0198): a Second factor
+// confirmed since with its Recovery codes, else the Recovery codes generated since, and the
+// Passkeys registered since. The caller ends the User's sessions.
+func (m *Module) ClearAddedSinceIn(ctx context.Context, tx *ent.Client, userID int64, since time.Time) error {
+	before, err := snapshotIn(ctx, tx, userID)
+	if err != nil {
+		return err
+	}
+	if f := before.Factor; f != nil && f.ConfirmedAt != nil && !f.ConfirmedAt.Before(since) {
+		held, err := m.passkeys.HeldIn(ctx, tx, userID)
+		if err != nil {
+			return err
+		}
+		if _, err := m.remove(ctx, tx, before, change{trigger: factorReset, held: held}); err != nil {
+			return err
+		}
+	} else if _, err := tx.RecoveryCode.Delete().Where(recoverycode.UserID(userID), recoverycode.CreatedAtGTE(since)).Exec(ctx); err != nil {
+		return err
+	}
+	return m.passkeys.RemoveAddedSinceIn(ctx, tx, userID, since)
 }
 
 // resetIn clears the User's factor (a pending enrollment included), Recovery codes and Passkeys on
