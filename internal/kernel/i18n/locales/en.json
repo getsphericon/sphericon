@@ -237,6 +237,7 @@
   "errors.provider_settings_do_not_fit": "These settings do not fit together: check each against the Provider's instructions",
   "errors.provider_setup_unsupported": "This version of Sphericon cannot set up the installed Provider.",
   "errors.contact_import_not_found": "import not found",
+  "errors.contact_import_nul": "the file holds a NUL character; save it as CSV UTF-8 and upload it again",
   "errors.contact_import_not_utf8": "the file is not UTF-8; save it as CSV UTF-8 and upload it again",
   "errors.contact_import_no_header": "the file has no header row; its first row must name its columns",
   "errors.contact_import_too_many_columns": "the file has more than {{.Max}} columns",

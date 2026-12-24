@@ -32,6 +32,8 @@ var bom = []byte("\xEF\xBB\xBF")
 
 // Refusals of an upload: the file is refused whole.
 var (
+	// ErrNUL means the file holds a NUL byte, which the database stores in no text.
+	ErrNUL     = validation.Refuse("contactimports: the file holds a NUL character", i18n.ErrorsContactImportNul)
 	ErrNotUTF8 = validation.Refuse("contactimports: the file is not UTF-8", i18n.ErrorsContactImportNotUtf8)
 	// ErrNoHeader means the file has no row, so no header.
 	ErrNoHeader = validation.Refuse("contactimports: the file has no header row", i18n.ErrorsContactImportNoHeader)
@@ -105,10 +107,13 @@ type File struct {
 	Malformed int
 }
 
-// Inspect reads a file whole as Upload keeps it, or refuses it as Upload says: ErrNotUTF8,
+// Inspect reads a file whole as Upload keeps it, or refuses it as Upload says: ErrNUL, ErrNotUTF8,
 // ErrNoHeader, ErrTooManyColumns or ErrUnparsable.
 func Inspect(data []byte) (File, error) {
 	data = bytes.TrimPrefix(data, bom)
+	if bytes.IndexByte(data, 0) >= 0 {
+		return File{}, ErrNUL
+	}
 	if !utf8.Valid(data) {
 		return File{}, ErrNotUTF8
 	}

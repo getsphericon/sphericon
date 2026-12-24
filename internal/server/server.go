@@ -465,11 +465,9 @@ type siteRoutes interface {
 }
 
 // fileBody is what an operation whose body is a file does differently from the rest: the cap of its
-// body, read from the limits, and whether the file is binary, which noNUL leaves unread (it holds
-// NUL bytes as data and never reaches a text column).
+// body, read from the limits. noNUL leaves such a body unread.
 type fileBody struct {
-	limit  func(config.BodyLimits) int64
-	binary bool
+	limit func(config.BodyLimits) int64
 }
 
 // fileBodies are the /site operations whose body is a file, by the contract's operation name: the
@@ -477,7 +475,7 @@ type fileBody struct {
 // 0078). Each has its own cap and a timeout that fits it (Timeouts).
 var fileBodies = map[siteapi.OperationName]fileBody{
 	siteapi.SiteContactImportsCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
-	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }, binary: true},
+	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 
 // Uploads tells which operation of fileBodies a request is, through the site router, and what its
@@ -493,11 +491,10 @@ func NewUploads(routes siteRoutes, limits config.BodyLimits) Uploads {
 	return Uploads{routes: routes, limits: limits}
 }
 
-// upload is a request whose body is a file: its cap, its timeout and whether it is binary.
+// upload is a request whose body is a file: its cap and its timeout.
 type upload struct {
 	limit   int64
 	timeout time.Duration
-	binary  bool
 }
 
 // of is the upload r is, if it is one.

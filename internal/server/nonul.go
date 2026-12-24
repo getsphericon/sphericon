@@ -19,9 +19,10 @@ const maxJSONDepth = 200
 // (as the raw byte or as the escape \u0000). PostgreSQL stores no NUL in text and cannot parse
 // the escape into jsonb, so such a value would otherwise reach a query and fail it as a 500, or
 // sit in a stored document until a later cast over it (an erasure's jsonb lookup) fails.
-// The body of a binary upload (a picture, Uploads) is not read: it holds NUL bytes as data and
-// never reaches a text column. A JSON body nested deeper than maxJSONDepth is refused here too, before
-// a decoder reads it; an uploaded file (Uploads) is no JSON, and its brackets are text. Run it after bodyLimit: the body it reads is already capped.
+// The body of an upload (Uploads) is not read: it is large, this runs before the request is
+// authenticated, and a picture holds NUL bytes as data. The module that reads an uploaded text file
+// refuses a NUL in it. A JSON body nested deeper than maxJSONDepth is refused here too, before a
+// decoder reads it. Run it after bodyLimit: the body it reads is already capped.
 func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -30,10 +31,9 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 				failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 				return
 			}
-			upload, isUpload := files.of(r)
-			binary := isUpload && upload.binary
+			_, isUpload := files.of(r)
 			// ContentLength 0 is a request without a body (a GET): there is nothing to read.
-			if !binary && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
+			if !isUpload && r.ContentLength != 0 && r.Body != nil && r.Body != http.NoBody {
 				body, err := io.ReadAll(r.Body)
 				if err != nil {
 					countRefusedRequest(r.Context(), r, nil)
@@ -45,7 +45,7 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 					return
 				}
-				if !isUpload && jsonvalue.DeeperThan(body, maxJSONDepth) {
+				if jsonvalue.DeeperThan(body, maxJSONDepth) {
 					countRefusedRequest(r.Context(), r, nil)
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "the request body is nested too deep"))
 					return
