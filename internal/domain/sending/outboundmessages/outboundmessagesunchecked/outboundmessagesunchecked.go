@@ -78,8 +78,8 @@ func textsTo(phone string) predicate.OutboundMessage {
 
 // AnonymizeContact turns the Contact's delivery records into anonymous rows: they keep their
 // status and timing, so reports keep their totals, but no longer name anyone. Its SMS messages
-// first forget what they hold besides their destination (forgetTexts); phone is the Contact's
-// number, "" when it has none.
+// first forget what they hold besides their destination (forgetTexts); phone is the
+// subject's number, "" when it has none.
 func (m *Module) AnonymizeContact(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
 	if err := forgetTexts(ctx, s, contactID, phone); err != nil {
 		return err

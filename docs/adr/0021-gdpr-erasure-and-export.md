@@ -30,7 +30,7 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
 ## Decisions
 
 - **Delete is erasure.** One primitive, no soft variant that keeps PII. Single Contact only;
-  accepts a contact id or an email, or a `visitor_id` for an anonymous Visitor with no Contact.
+  accepts a contact id, an email or a phone number, or a `visitor_id` for an anonymous Visitor with no Contact.
   Workspace action (the Workspace is the controller): Site UI (owner/admin only, enforceable in core
   through `scopedWithRoleFor`) and External API with a new `contacts:erase` scope, separate from
   `contacts:write`; MCP inherits it (ADR 0016). This replaces the existing CRUD contact DELETE

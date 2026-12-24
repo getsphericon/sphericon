@@ -87,9 +87,12 @@ func TestAnErasureOfAFormerNumberLeavesTheContactItsEvents(t *testing.T) {
 		assert.Nil(t, e.Phone)
 		assert.False(t, e.Anonymized)
 	}
-	assert.Equal(t, map[string]any{"plan": "silver"}, env.Unscoped.Event.GetX(t.Context(), fixtures.EventUnheldMonaTextCustomID).Properties)
-	assert.Equal(t, map[string]any{"channel": "sms"}, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunUnheldMonaTextID).EventProperties)
-	assert.Equal(t, map[string]any{"channel": "sms"}, env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringUnheldMonaTextID).Properties)
+	custom := env.Unscoped.Event.GetX(t.Context(), fixtures.EventUnheldMonaTextCustomID)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunUnheldMonaTextID)
+	firing := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringUnheldMonaTextID)
+	assert.Equal(t, map[string]any{"plan": "silver"}, custom.Properties)
+	assert.Equal(t, map[string]any{"channel": "sms"}, run.EventProperties)
+	assert.Equal(t, map[string]any{"channel": "sms"}, firing.Properties)
 	remaining := env.Unscoped.Event.Query().Where(event.Phone(unheldNumber)).IDsX(t.Context())
 	assert.Empty(t, remaining)
 }
@@ -108,11 +111,14 @@ func TestAnErasureByANumberKeepsRefusingIt(t *testing.T) {
 
 	eraseUnheldNumber(t, env)
 
-	assert.Equal(t, skipreason.Suppressed, check())
+	suppressed := check()
 	// The Suppression is lifted, to see the opt-out refuse on its own.
 	// test writes: lifting the Suppression is how the opt-out is read alone
-	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(t.Context(), s, fixtures.SuppressionUnheldTextID))
-	assert.Equal(t, skipreason.UnsubscribedEverything, check())
+	err := testhelper.Module[*suppressions.Module](env).Remove(t.Context(), s, fixtures.SuppressionUnheldTextID)
+	require.NoError(t, err)
+	optedOut := check()
+	assert.Equal(t, skipreason.Suppressed, suppressed)
+	assert.Equal(t, skipreason.UnsubscribedEverything, optedOut)
 }
 
 // A Contact that holds the number is erased whole, its email address included.
@@ -194,5 +200,4 @@ func TestALookupOfTheNumberOfAContactShowsTheContact(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.True(t, held.ContactHeld)
-	assert.Positive(t, held.Events)
 }

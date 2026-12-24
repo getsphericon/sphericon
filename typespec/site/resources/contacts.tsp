@@ -291,15 +291,7 @@ model SitePrivacyLookupInput {
 
 /** The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330). */
 model SitePrivacyErasureInput {
-  /**
-   * The email address or the phone number, as typed. The schema checks no format: the server
-   * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
-   * phone number with its country code, and refuses it (400) unless it is a single plain address
-   * or a valid number.
-   */
-  @minLength(1)
-  @maxLength(320)
-  address: string;
+  ...SitePrivacyLookupInput;
 }
 
 @tag("Site Contacts")
