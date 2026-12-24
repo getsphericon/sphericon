@@ -1,0 +1,26 @@
+# The service of the .deb and .rpm packages (ADR 0379). Change a setting of it with
+# `systemctl edit sphericon`: an upgrade of the package replaces this file.
+[Unit]
+Description=Sphericon
+Documentation=https://getsphericon.com/docs/self-hosting
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+User=sphericon
+Group=sphericon
+EnvironmentFile=/etc/sphericon/env
+ExecStart=/usr/bin/sphericon
+StateDirectory=sphericon
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5
+# A shutdown takes up to 30s (app.StopTimeout and the telemetry flush).
+TimeoutStopSec=40
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

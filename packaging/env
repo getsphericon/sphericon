@@ -1,0 +1,13 @@
+# The settings of the sphericon service, all of them: https://getsphericon.com/docs/configuration
+# After a change: systemctl restart sphericon
+
+# The database. This one is on the same server and needs no password. Make it once:
+#   sudo -u postgres createuser sphericon
+#   sudo -u postgres createdb -O sphericon sphericon
+SPHERICON_DATABASE_URL=postgres:///sphericon?host=/var/run/postgresql
+
+# The encryption key, the session secret and uploaded pictures. Back it up with the database.
+SPHERICON_DATA_DIR=/var/lib/sphericon
+
+# The public address, behind a proxy with HTTPS.
+#SPHERICON_APP_URL=https://mail.example.com

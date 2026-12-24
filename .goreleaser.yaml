@@ -45,6 +45,47 @@ archives:
       - packages/analytics/LICENSE
     name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
 
+# The .deb and .rpm for a server without Docker (ADR 0379): the binary, its systemd service and its
+# settings. The file names carry no version, so `releases/latest/download/<name>` is a stable address.
+nfpms:
+  - id: packages
+    ids:
+      - sphericon
+    package_name: sphericon
+    file_name_template: '{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}'
+    vendor: Sphericon
+    homepage: https://getsphericon.com
+    maintainer: Sphericon <https://github.com/getsphericon/sphericon>
+    description: Marketing automation platform
+    license: Elastic-2.0
+    formats:
+      - deb
+      - rpm
+    recommends:
+      - postgresql
+    contents:
+      - src: packaging/sphericon.service
+        dst: /usr/lib/systemd/system/sphericon.service
+      - src: packaging/sysusers.conf
+        dst: /usr/lib/sysusers.d/sphericon.conf
+      # noreplace: an upgrade keeps the operator's file.
+      - src: packaging/env
+        dst: /etc/sphericon/env
+        type: config|noreplace
+        file_info:
+          mode: 0640
+      - src: LICENSE
+        dst: /usr/share/doc/sphericon/LICENSE
+      - src: LICENSING.md
+        dst: /usr/share/doc/sphericon/LICENSING.md
+      - src: ee/LICENSE
+        dst: /usr/share/doc/sphericon/ee/LICENSE
+      - src: packages/analytics/LICENSE
+        dst: /usr/share/doc/sphericon/packages/analytics/LICENSE
+    scripts:
+      postinstall: packaging/postinstall.sh
+      preremove: packaging/preremove.sh
+
 checksum:
   name_template: checksums.txt
 
