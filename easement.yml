@@ -300,6 +300,7 @@ components:
         api-hooks,
         api-sources,
         api-tlsask,
+        api-media,
         mcp,
         ee-api,
         wiring,
