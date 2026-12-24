@@ -80,6 +80,7 @@ import { Route as WorkspacesWorkspaceIdContactsNewRouteImport } from './routes/w
 import { Route as WorkspacesWorkspaceIdContactsContactIdRouteRouteImport } from './routes/workspaces/$workspaceId/contacts_/$contactId/route.tsx'
 import { Route as WorkspacesWorkspaceIdCustomFieldsIndexRouteImport } from './routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as WorkspacesWorkspaceIdOnsiteFormsNewRouteImport } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
+import { Route as WorkspacesWorkspaceIdPrototypeSiteBroadcastRouteImport } from './routes/workspaces/$workspaceId/prototype/site-broadcast.tsx'
 import { Route as WorkspacesWorkspaceIdRulesIndexRouteImport } from './routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as WorkspacesWorkspaceIdRulesNewRouteImport } from './routes/workspaces/$workspaceId/rules/new.tsx'
 import { Route as WorkspacesWorkspaceIdSegmentsIndexRouteImport } from './routes/workspaces/$workspaceId/segments/index.tsx'
@@ -735,6 +736,16 @@ const WorkspacesWorkspaceIdOnsiteFormsNewRoute =
     getParentRoute: () => WorkspacesWorkspaceIdOnsiteFormsRoute,
   } as any).lazy(() =>
     import('./routes/workspaces/$workspaceId/onsite-forms/new.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute =
+  WorkspacesWorkspaceIdPrototypeSiteBroadcastRouteImport.update({
+    id: '/prototype/site-broadcast',
+    path: '/prototype/site-broadcast',
+    getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/workspaces/$workspaceId/prototype/site-broadcast.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1586,6 +1597,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/new': typeof WorkspacesWorkspaceIdContactsNewRoute
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
+  '/workspaces/$workspaceId/prototype/site-broadcast': typeof WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
@@ -1726,6 +1738,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/new': typeof WorkspacesWorkspaceIdContactsNewRoute
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
+  '/workspaces/$workspaceId/prototype/site-broadcast': typeof WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
@@ -1875,6 +1888,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/broadcasts/new': typeof WorkspacesWorkspaceIdBroadcastsNewRoute
   '/workspaces/$workspaceId/contacts/new': typeof WorkspacesWorkspaceIdContactsNewRoute
   '/workspaces/$workspaceId/onsite-forms/new': typeof WorkspacesWorkspaceIdOnsiteFormsNewRoute
+  '/workspaces/$workspaceId/prototype/site-broadcast': typeof WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute
   '/workspaces/$workspaceId/rules/new': typeof WorkspacesWorkspaceIdRulesNewRoute
   '/workspaces/$workspaceId/segments/new': typeof WorkspacesWorkspaceIdSegmentsNewRoute
   '/workspaces/$workspaceId/settings/ai-agents': typeof WorkspacesWorkspaceIdSettingsAiAgentsRoute
@@ -2024,6 +2038,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/new'
     | '/workspaces/$workspaceId/onsite-forms/new'
+    | '/workspaces/$workspaceId/prototype/site-broadcast'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
@@ -2164,6 +2179,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/new'
     | '/workspaces/$workspaceId/onsite-forms/new'
+    | '/workspaces/$workspaceId/prototype/site-broadcast'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
@@ -2312,6 +2328,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/broadcasts/new'
     | '/workspaces/$workspaceId/contacts/new'
     | '/workspaces/$workspaceId/onsite-forms/new'
+    | '/workspaces/$workspaceId/prototype/site-broadcast'
     | '/workspaces/$workspaceId/rules/new'
     | '/workspaces/$workspaceId/segments/new'
     | '/workspaces/$workspaceId/settings/ai-agents'
@@ -2918,6 +2935,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/onsite-forms/new'
       preLoaderRoute: typeof WorkspacesWorkspaceIdOnsiteFormsNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdOnsiteFormsRoute
+    }
+    '/workspaces/$workspaceId/prototype/site-broadcast': {
+      id: '/workspaces/$workspaceId/prototype/site-broadcast'
+      path: '/prototype/site-broadcast'
+      fullPath: '/workspaces/$workspaceId/prototype/site-broadcast'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdPrototypeSiteBroadcastRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
     '/workspaces/$workspaceId/rules/': {
       id: '/workspaces/$workspaceId/rules/'
@@ -3989,6 +4013,7 @@ interface WorkspacesWorkspaceIdRouteRouteChildren {
   WorkspacesWorkspaceIdTopicsRoute: typeof WorkspacesWorkspaceIdTopicsRouteWithChildren
   WorkspacesWorkspaceIdIndexRoute: typeof WorkspacesWorkspaceIdIndexRoute
   WorkspacesWorkspaceIdContactsContactIdRouteRoute: typeof WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren
+  WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute: typeof WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute
   WorkspacesWorkspaceIdRulesNewRoute: typeof WorkspacesWorkspaceIdRulesNewRoute
   WorkspacesWorkspaceIdSegmentsNewRoute: typeof WorkspacesWorkspaceIdSegmentsNewRoute
   WorkspacesWorkspaceIdTemplatesNewRoute: typeof WorkspacesWorkspaceIdTemplatesNewRoute
@@ -4046,6 +4071,8 @@ const WorkspacesWorkspaceIdRouteRouteChildren: WorkspacesWorkspaceIdRouteRouteCh
     WorkspacesWorkspaceIdIndexRoute: WorkspacesWorkspaceIdIndexRoute,
     WorkspacesWorkspaceIdContactsContactIdRouteRoute:
       WorkspacesWorkspaceIdContactsContactIdRouteRouteWithChildren,
+    WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute:
+      WorkspacesWorkspaceIdPrototypeSiteBroadcastRoute,
     WorkspacesWorkspaceIdRulesNewRoute: WorkspacesWorkspaceIdRulesNewRoute,
     WorkspacesWorkspaceIdSegmentsNewRoute:
       WorkspacesWorkspaceIdSegmentsNewRoute,
