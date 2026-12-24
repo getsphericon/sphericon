@@ -157,19 +157,21 @@ func testSystemHistoryKeepsChannelLessFactsAndUncorrelatedObservations(t *testin
 	assert.JSONEq(t, `{"action":"email.bounced","channel":"email","properties":{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}}`, typed[systemevent.EmailBounced])
 }
 
-func TestSiteEventsListMostRecentFirst(t *testing.T) {
+func TestSiteEventsListNewestFirstByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+		Action:      siteapi.NewOptString(fixtures.EventOrderLowerIDAction),
+	})
 	require.NoError(t, err)
 
-	// The page is ordered most-recent-first: each item's createdAt is >= the next.
-	require.NotEmpty(t, ok.Items)
-	for i := 1; i < len(ok.Items); i++ {
-		assert.Falsef(t, time.Time(ok.Items[i-1].CreatedAt).Before(time.Time(ok.Items[i].CreatedAt)),
-			"events must be newest-first, but item %d is older than item %d", i-1, i)
-	}
+	// The higher id has the earlier createdAt: the id decides the order (ADR 0342).
+	assert.Equal(t, []siteapi.EntityID{
+		testhelper.EID[siteapi.EntityID](fixtures.EventOrderHigherIDID),
+		testhelper.EID[siteapi.EntityID](fixtures.EventOrderLowerIDID),
+	}, lo.Map(ok.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID }))
 }
 
 func TestSiteEventsListFilterByAction(t *testing.T) {

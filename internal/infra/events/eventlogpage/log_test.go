@@ -3,7 +3,6 @@ package eventlogpage_test
 import (
 	"sort"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -22,28 +21,26 @@ func logIDs(rows []*ent.Event) []int64 {
 	return lo.Map(rows, func(row *ent.Event, _ int) int64 { return row.ID })
 }
 
-func TestListLogFiltersByActionAndOrdersNewestFirst(t *testing.T) {
+func TestListLogFiltersByActionAndOrdersNewestFirstByID(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: "purchase"}, firstPage)
 	require.NoError(t, err)
 	ids := logIDs(p.Items)
-	assert.Equal(t, []int64{fixtures.EventPurchaseLiamID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseBobID}, ids,
-		"Acme's four purchases, the newest first (Bob's anchor purchase is the oldest)")
+	assert.Equal(t, []int64{fixtures.EventPurchaseMatthewID, fixtures.EventPurchaseSophiaID, fixtures.EventPurchaseLiamID, fixtures.EventPurchaseBobID}, ids,
+		"Acme's four purchases, the highest id first")
 	for _, e := range p.Items {
 		assert.Equal(t, "purchase", e.Action)
 	}
-	created := lo.Map(p.Items, func(e *ent.Event, _ int) time.Time { return e.CreatedAt })
-	assert.True(t, sort.SliceIsSorted(created, func(i, j int) bool { return created[i].After(created[j]) }), "newest first")
 }
 
-func TestListLogBreaksCreatedAtTiesByIDDescending(t *testing.T) {
+func TestListLogOrdersByIDWhereCreatedAtDisagrees(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: "tie_probe"}, firstPage)
+	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: fixtures.EventOrderLowerIDAction}, firstPage)
 	require.NoError(t, err)
-	ids := logIDs(p.Items)
-	assert.Equal(t, []int64{fixtures.EventTieSecondID, fixtures.EventTieFirstID}, ids)
+	require.Equal(t, []int64{fixtures.EventOrderHigherIDID, fixtures.EventOrderLowerIDID}, logIDs(p.Items))
+	assert.True(t, p.Items[0].CreatedAt.Before(p.Items[1].CreatedAt), "the higher id was created earlier")
 }
 
 func TestListLogFiltersByContactID(t *testing.T) {

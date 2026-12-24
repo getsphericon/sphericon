@@ -77,7 +77,7 @@ func New(m Modules) *UseCase {
 	return &UseCase{outbound: m.Outbound, tags: m.Tags, contacts: m.Contacts, automations: m.Automations, broadcasts: m.Broadcasts, topics: m.Topics}
 }
 
-// List returns one page of the Workspace's Events matching f, newest first (eventlogpage.ListLog), each
+// List returns one page of the Workspace's Events matching f, newest first by id (eventlogpage.ListLog), each
 // with what its row names.
 func (u *UseCase) List(ctx context.Context, s *ent.Scoped, f eventlogpage.LogFilter, p pagination.Params) (pagination.Page[Entry], error) {
 	page, err := eventlogpage.ListLog(ctx, s, f, p)

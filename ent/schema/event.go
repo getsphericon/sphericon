@@ -216,6 +216,8 @@ func (Event) Edges() []ent.Edge {
 
 func (Event) Indexes() []ent.Index {
 	return []ent.Index{
+		// Backs the Event log's order, newest first by id, and its count (ADR 0342).
+		index.Fields("workspace_id", "id"),
 		// Backs the Analytics store's loader (ADR 0347): the Events written between two transactions.
 		index.Fields("workspace_id", "written_xid", "id"),
 		// An upstream identifier belongs to its Workspace, not to another customer's source.

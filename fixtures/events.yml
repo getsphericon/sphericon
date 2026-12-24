@@ -679,16 +679,16 @@
   occurred_at: '2026-02-01 09:00:00'
   created_at: '2026-02-01 09:00:00'
 
-# --- Same-instant events: the Event log lists them by id (events.ListLog) ---
-- id: 990 # fixture: EventTieFirst
-  email: tie@example.com
-  action: tie_probe
+# --- The Event log lists by id (ADR 0342): the higher id has the earlier created_at ---
+- id: 990 # fixture: EventOrderLowerID
+  email: order@example.com
+  action: order_probe
   workspace_id: 1
-  occurred_at: '2030-01-01 00:00:00'
-  created_at: '2030-01-01 00:00:00'
-- id: 991 # fixture: EventTieSecond
-  email: tie@example.com
-  action: tie_probe
+  occurred_at: '2030-01-02 00:00:00'
+  created_at: '2030-01-02 00:00:00'
+- id: 991 # fixture: EventOrderHigherID
+  email: order@example.com
+  action: order_probe
   workspace_id: 1
   occurred_at: '2030-01-01 00:00:00'
   created_at: '2030-01-01 00:00:00'

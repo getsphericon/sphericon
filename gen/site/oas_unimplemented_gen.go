@@ -1562,7 +1562,7 @@ func (UnimplementedHandler) SiteEventsActions(ctx context.Context, params SiteEv
 
 // SiteEventsList implements SiteEvents_list operation.
 //
-// List events for the site UI (most recent first).
+// List events for the site UI, newest first by id (ADR 0342).
 //
 // GET /workspaces/{workspaceId}/events
 func (UnimplementedHandler) SiteEventsList(ctx context.Context, params SiteEventsListParams) (r *SiteEventsListOK, _ error) {

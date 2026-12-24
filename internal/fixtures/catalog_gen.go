@@ -9189,6 +9189,18 @@ const (
 	EventOpenedSentBroadcastEmail = "feed.names@example.com"
 	// EventOpenedSentBroadcastID is from fixtures/events.
 	EventOpenedSentBroadcastID = 20443
+	// EventOrderHigherIDAction is from fixtures/events.
+	EventOrderHigherIDAction = "order_probe"
+	// EventOrderHigherIDEmail is from fixtures/events.
+	EventOrderHigherIDEmail = "order@example.com"
+	// EventOrderHigherIDID is from fixtures/events.
+	EventOrderHigherIDID = 991
+	// EventOrderLowerIDAction is from fixtures/events.
+	EventOrderLowerIDAction = "order_probe"
+	// EventOrderLowerIDEmail is from fixtures/events.
+	EventOrderLowerIDEmail = "order@example.com"
+	// EventOrderLowerIDID is from fixtures/events.
+	EventOrderLowerIDID = 990
 	// EventPageView300DaysOldAction is from fixtures/events.
 	EventPageView300DaysOldAction = "page_view"
 	// EventPageView300DaysOldEmail is from fixtures/events.
@@ -9467,18 +9479,6 @@ const (
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
 	EventTelegramErasableSentID = 20430
-	// EventTieFirstAction is from fixtures/events.
-	EventTieFirstAction = "tie_probe"
-	// EventTieFirstEmail is from fixtures/events.
-	EventTieFirstEmail = "tie@example.com"
-	// EventTieFirstID is from fixtures/events.
-	EventTieFirstID = 990
-	// EventTieSecondAction is from fixtures/events.
-	EventTieSecondAction = "tie_probe"
-	// EventTieSecondEmail is from fixtures/events.
-	EventTieSecondEmail = "tie@example.com"
-	// EventTieSecondID is from fixtures/events.
-	EventTieSecondID = 991
 	// EventUmbrellaMachineOpenTrackedAction is from fixtures/events.
 	EventUmbrellaMachineOpenTrackedAction = "email.opened"
 	// EventUmbrellaMachineOpenTrackedEmail is from fixtures/events.

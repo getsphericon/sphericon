@@ -320,7 +320,7 @@ export const getSiteEventsListUrl = (workspaceId: string,
 }
 
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -390,7 +390,7 @@ export type SiteEventsListQueryError = globalThis.Error & { info?: SiteError; st
 
 
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -406,7 +406,7 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -422,7 +422,7 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -432,7 +432,7 @@ export function useSiteEventsList<TData = Awaited<ReturnType<typeof siteEventsLi
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -478,7 +478,7 @@ export type SiteEventsListSuspenseQueryError = globalThis.Error & { info?: SiteE
 
 
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -488,7 +488,7 @@ export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -498,7 +498,7 @@ export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -508,7 +508,7 @@ export function useSiteEventsListSuspense<TData = Awaited<ReturnType<typeof site
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteEventsList>>, TError> }
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
