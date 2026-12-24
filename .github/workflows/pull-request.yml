@@ -48,12 +48,12 @@ jobs:
           SPHERICON_PR_TITLE: ${{ github.event.pull_request.title }}
         run: mise run check:pr-title
 
-      # The AI assistance section of the pull request template is filled in. A bot's pull request
-      # has no template to fill in, and neither has the release pull request, which release-please
-      # opens as the maintainer when it runs with a personal access token. A fork cannot borrow the
-      # release branch name, because the head must live in this repository. The body is
-      # attacker-controlled text: it reaches the program through the environment, never through the
-      # script.
+      # The AI assistance section of the pull request template is filled in, and every repository of
+      # ours that the body names is public. A bot's pull request has no template to fill in, and
+      # neither has the release pull request, which release-please opens as the maintainer when it
+      # runs with a personal access token. A fork cannot borrow the release branch name, because the
+      # head must live in this repository. The body is attacker-controlled text: it reaches the
+      # program through the environment, never through the script.
       - name: Check the pull request body
         if: >-
           github.event.pull_request.user.type != 'Bot'
