@@ -11,6 +11,9 @@ build: none
 > **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
 > the site renders the opt-out of an Inbox item, the SDK that of a Display.
 
+> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> the Inbox's status, not an event, tells the site why nothing is read.
+
 Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now
 gates Site messages too), [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]]
 (a personal request needs `granted` besides the token) and

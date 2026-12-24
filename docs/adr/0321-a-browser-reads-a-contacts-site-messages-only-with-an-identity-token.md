@@ -8,6 +8,9 @@ build: none
 > **Amended by [[0329-a-browser-reads-site-messages-once-per-page-view]]:** a personal read is a plain
 > read of everything live, never conditional, once per page view.
 
+> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> the renewal hook is `onIdentityTokenExpiring`, and the site learns of an expired token from the Inbox's status, not from an event.
+
 Amends [[0171-an-identify-through-the-collect-key-is-a-claim-until-the-customers-server-proves-it]]
 (the tracker's token gains a renewal hook, and `reset()` reaches every tab) and
 [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]] (how a browser

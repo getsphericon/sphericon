@@ -580,8 +580,8 @@ _Avoid_: Popup, banner, in-app message; Display rules (an On-site form's)
 
 **Inbox item**:
 The Presentation of a Site message in its Contact's **Inbox**: unread until the person opens it, and
-marked read or unread by the person at will; the Display does not change it. Following its link ends
-the Display (ADR 0367). Removing it ends the message (ADR 0322).
+marked read or unread by the person at will; the Display does not change it. Following its link reads
+it (ADR 0368) and ends the Display (ADR 0367). Removing it ends the message (ADR 0322).
 _Avoid_: Card, feed item, notification; seen, archived, dismissed
 
 **View** (of a Site message):
@@ -611,9 +611,9 @@ _Avoid_: Expired, recalled, archived, deleted
 
 **Inbox**:
 The list of one Contact's Site messages on the customer's own website, which the person returns
-to on any device. The site renders it itself (ADR 0367). Only a browser that holds an **Identity
-token** naming the Contact reads it. Its count is the number of its unread items that have not Ended.
-Not the Workspace's **Test inbox**.
+to on any device. The site renders it itself (ADR 0367), from the browser SDK (ADR 0368). Only a
+browser that holds an **Identity token** naming the Contact reads it. Its count is the number of its
+unread items that have not Ended. Not the Workspace's **Test inbox**.
 _Avoid_: Notification center, message center, feed, Test inbox; badge count (say the Inbox's count)
 
 **Suppression**:

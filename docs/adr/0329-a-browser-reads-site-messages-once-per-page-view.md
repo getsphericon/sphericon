@@ -8,6 +8,9 @@ build: none
 > **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
 > a Display whose message has ended leaves the page at the next read; the site lists the Inbox itself.
 
+> **Amended by [[0368-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
+> the site learns from the Inbox's status whether a read is under way, done or not possible.
+
 Amends [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]] (a personal read
 is a plain read of everything live, never conditional).
 
