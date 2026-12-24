@@ -49,8 +49,8 @@ func (p *Module) BeginLogin() (Begun, error) {
 }
 
 // FindLogin returns the User a login response belongs to, by the credential id it carries.
-// It verifies nothing: the caller consults the User's Login throttle and the verification
-// gate first, then calls FinishLogin. ErrPasskeyUnknown when no credential matches.
+// It verifies nothing: the caller consults the verification gate first, then calls
+// FinishLogin. ErrPasskeyUnknown when no credential matches.
 func (p *Module) FindLogin(ctx context.Context, response []byte) (*ent.User, error) {
 	if !p.Available() {
 		return nil, ErrPasskeysUnavailable

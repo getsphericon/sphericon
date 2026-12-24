@@ -33,7 +33,9 @@ ingress. The edge may add its own limits on top.
 - **Login: exponential delay, no hard lockout.** After 5 failures in 15 minutes the delay doubles
   (1 s, 2 s, … capped at 15 min) and login answers 429 with `Retry-After` even for a correct
   password. A hard lockout would let anyone lock any account (a DoS); `forgot-password` always
-  works. `auth_attempt` rows are also created for unknown emails so the table cannot enumerate
+  works, and a password reset leaves the counter as it is: only a completed login resets it
+  (ADR 0020), else whoever holds the mailbox would get new guesses at the Second factor. A Passkey
+  login is not delayed (ADR 0052): it cannot be guessed. `auth_attempt` rows are also created for unknown emails so the table cannot enumerate
   accounts; a river job purges stale rows.
   The login module (`internal/login`, ADR 0020, used by `/site` and `/staff`) consults `auth_attempt` before it checks
   the password, answers 429 itself, and records the failure or success. The check and the count

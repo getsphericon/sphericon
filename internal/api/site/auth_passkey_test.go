@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -238,17 +239,59 @@ func TestAPasskeyThatFailsVerificationCountsNoFailure(t *testing.T) {
 	assert.Equal(t, http.StatusOK, status)
 }
 
-func TestTheLoginThrottleOfTheUserFoundStopsAPasskeyLogin(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 2}))
+// delayedLoginEnv is an instance whose Login throttle delays after two failures, on a clock that
+// stands still, so that the delay is still running however long the requests take.
+func delayedLoginEnv(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	return testhelper.Setup(t, testhelper.WithClock(clock.Now),
+		testhelper.WithRateLimits(config.RateLimits{LoginFailures: 2}))
+}
+
+// startLoginDelay sends the wrong passwords that start the delay of an instance that takes two.
+func startLoginDelay(t *testing.T, env *testhelper.TestEnv, email string) {
+	t.Helper()
 	for range 2 {
-		status := loginStatus(t, env, fixtures.PasskeyPatEmail, "wrong")
+		status := loginStatus(t, env, email, "wrong")
 		require.Equal(t, http.StatusUnauthorized, status)
 	}
+}
+
+func TestTheLoginDelayDoesNotRefuseAPasskeyLogin(t *testing.T) {
+	env := delayedLoginEnv(t)
+	startLoginDelay(t, env, fixtures.PasskeyPatEmail)
+	delayed := postLogin(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword)
+	require.Equal(t, http.StatusTooManyRequests, delayed.Code, delayed.Body.String())
+	assert.NotEmpty(t, delayed.Header().Get("Retry-After"))
 
 	rec := loginWithFixturePasskey(t, env)
 
-	assert.Equal(t, http.StatusTooManyRequests, rec.Code, "even a right assertion waits for the delay")
-	assert.Nil(t, sessionCookie(rec.Result()))
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.NotNil(t, sessionCookie(rec.Result()))
+	status := loginStatus(t, env, fixtures.PasskeyPatEmail, fixtures.PasskeyPatPassword)
+	assert.Equal(t, http.StatusOK, status, "the Passkey login reset the counter")
+}
+
+func TestAnInvalidPasskeyResponseDuringTheDelayGetsTheGenericFailure(t *testing.T) {
+	env := delayedLoginEnv(t)
+	generic := loginWithFixturePasskey(t, env, testhelper.WithoutUserVerification())
+	require.Equal(t, http.StatusUnauthorized, generic.Code)
+	startLoginDelay(t, env, fixtures.PasskeyPatEmail)
+
+	rec := loginWithFixturePasskey(t, env, testhelper.WithoutUserVerification())
+
+	assert.Equal(t, generic.Code, rec.Code)
+	assert.Equal(t, generic.Body.String(), rec.Body.String())
+}
+
+func TestAPasswordResetLeavesTheLoginDelayRunning(t *testing.T) {
+	env := delayedLoginEnv(t)
+	startLoginDelay(t, env, fixtures.PasskeyPatEmail)
+
+	resetPassword(t, env, fixtures.PasskeyPatEmail)
+
+	status := loginStatus(t, env, fixtures.PasskeyPatEmail, "brandnewpass1")
+	assert.Equal(t, http.StatusTooManyRequests, status)
 }
 
 func TestTheVerificationGateStopsAPasskeyLoginLikeAnyOtherFailure(t *testing.T) {

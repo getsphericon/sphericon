@@ -247,7 +247,8 @@ type Handler interface {
 	// not have been used before. A Passkey replaces the password and the Second factor, so the session
 	// cookie is set at once (ADR 0052). Every failure (an unknown credential, a response that does not
 	// verify, a spent or expired challenge, an Unverified User) answers the same 401 and counts against no
-	// one; while a known User's Login throttle delay runs the answer is 429 (ADR 0025).
+	// one. The User's Login throttle delay does not refuse it (ADR 0025); 429 is the per-IP limit on
+	// logins.
 	//
 	// POST /session/passkey
 	SiteAuthSessionPasskeyCreate(ctx context.Context, req *SitePasskeyLoginInput, params SiteAuthSessionPasskeyCreateParams) (*SiteLoginResultHeaders, error)

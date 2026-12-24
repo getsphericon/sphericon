@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -72,6 +71,15 @@ func (r rig) passkeyErr(t *testing.T, response string) error {
 	return err
 }
 
+// startDelay sends the wrong passwords that start John's delay.
+func (r rig) startDelay(t *testing.T) {
+	t.Helper()
+	for range 2 {
+		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
+		require.ErrorIs(t, err, login.ErrInvalidCredentials)
+	}
+}
+
 func userResponse(id int) string { return "user-" + strconv.Itoa(id) }
 
 func forgedResponse(id int) string { return "forged-" + strconv.Itoa(id) }
@@ -107,32 +115,26 @@ func TestAResponseThatDoesNotVerifyFailsAndCountsNothing(t *testing.T) {
 	r.passkey(t, userResponse(fixtures.OwnerJohnID))
 }
 
-func TestTheThrottleOfTheUserFoundPrecedesTheVerification(t *testing.T) {
-	r, adapter := newPasskeyRig(t)
-	for range 2 {
-		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
-		require.ErrorIs(t, err, login.ErrInvalidCredentials)
-	}
-
-	wait := waitOf(t, r.passkeyErr(t, userResponse(fixtures.OwnerJohnID)))
-
-	assert.Positive(t, wait.Wait)
-	assert.Equal(t, 2, wait.Limit)
-	assert.Zero(t, adapter.verifyHits, "a correct response is not even checked while the delay runs")
-}
-
-func TestAPasskeyLoginWorksAgainOnceTheDelayHasPassed(t *testing.T) {
+func TestAVerifiedPasskeyAuthenticatesWhileTheDelayRuns(t *testing.T) {
 	r, _ := newPasskeyRig(t)
-	for range 2 {
-		err := r.passwordErr(t, fixtures.OwnerJohnEmail, "wrong")
-		require.ErrorIs(t, err, login.ErrInvalidCredentials)
-	}
-	waitOf(t, r.passkeyErr(t, userResponse(fixtures.OwnerJohnID)))
-
-	r.clock.Advance(2 * time.Second)
+	r.startDelay(t)
+	waitOf(t, r.passwordErr(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
 
 	res := r.passkey(t, userResponse(fixtures.OwnerJohnID))
+
 	assert.Equal(t, int64(fixtures.OwnerJohnID), res.Principal.ID)
+	r.password(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
+}
+
+func TestAResponseThatDoesNotVerifyDuringTheDelayGetsTheGenericFailure(t *testing.T) {
+	r, _ := newPasskeyRig(t)
+	r.startDelay(t)
+
+	err := r.passkeyErr(t, forgedResponse(fixtures.OwnerJohnID))
+
+	require.ErrorIs(t, err, login.ErrPasskeyFailed)
+	delay := delayOf(t, r.login, fixtures.OwnerJohnEmail)
+	assert.Positive(t, delay, "the failed response leaves the delay as it was")
 }
 
 func TestTheVerificationGateRefusesAPasskeyLoginLikeAnyOtherFailure(t *testing.T) {
@@ -143,7 +145,7 @@ func TestTheVerificationGateRefusesAPasskeyLoginLikeAnyOtherFailure(t *testing.T
 
 	err := r.passkeyErr(t, userResponse(fixtures.SecondFactorSamID))
 
-	require.ErrorIs(t, err, login.ErrPasskeyFailed, "not the verification refusal: a Passkey login does not tell that the address waits")
+	require.ErrorIs(t, err, login.ErrPasskeyFailed, "not the verification refusal: a Passkey login does not tell why it failed")
 	assert.Zero(t, adapter.verifyHits)
 	delay := delayOf(t, r.login, fixtures.SecondFactorSamEmail)
 	assert.Zero(t, delay)
