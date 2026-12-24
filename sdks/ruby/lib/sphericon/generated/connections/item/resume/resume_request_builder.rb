@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/connections/{connectionId}/resume")
             end
 
-            # Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+            # Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of connection_resource
             def post(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionResource.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+            # Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_post_request_information(request_configuration = nil)

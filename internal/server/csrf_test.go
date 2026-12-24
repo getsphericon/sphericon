@@ -57,6 +57,7 @@ func TestACrossSiteStartOfASignInThatJoinsAWorkspaceIsRefused(t *testing.T) {
 	}{
 		"a Join link from another site":     {start + "?join=token", "cross-site", true},
 		"an Invitation from another site":   {start + "?invitation=token", "cross-site", true},
+		"a Join link from a sibling host":   {start + "?join=token", "same-site", true},
 		"a plain sign-in from another site": {start, "cross-site", false},
 		"a Join link from the console":      {start + "?join=token", "same-origin", false},
 	} {

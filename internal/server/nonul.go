@@ -21,7 +21,7 @@ const maxJSONDepth = 200
 // sit in a stored document until a later cast over it (an erasure's jsonb lookup) fails.
 // The body of a binary upload (a picture, Uploads) is not read: it holds NUL bytes as data and
 // never reaches a text column. A JSON body nested deeper than maxJSONDepth is refused here too, before
-// a decoder reads it. Run it after bodyLimit: the body it reads is already capped.
+// a decoder reads it; an uploaded file (Uploads) is no JSON, and its brackets are text. Run it after bodyLimit: the body it reads is already capped.
 func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +45,7 @@ func (failures requestFailures) noNUL(files Uploads) func(http.Handler) http.Han
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "NUL characters are not allowed"))
 					return
 				}
-				if jsonvalue.DeeperThan(body, maxJSONDepth) {
+				if !isUpload && jsonvalue.DeeperThan(body, maxJSONDepth) {
 					countRefusedRequest(r.Context(), r, nil)
 					failures.write(r.Context(), w, r, response.Body(http.StatusBadRequest, "the request body is nested too deep"))
 					return

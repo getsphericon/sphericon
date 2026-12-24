@@ -231089,7 +231089,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409."
+								"text": "Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. Processing it can start an Automation that sends, so an Agent connection also needs the mcp:send scope."
 							}
 						],
 						"blockTags": [
@@ -232862,7 +232862,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing."
+								"text": "Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any."
 							}
 						],
 						"blockTags": [
@@ -256137,7 +256137,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write."
+								"text": "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting "
+							},
+							{
+								"kind": "code",
+								"text": "`audit.entry`"
+							},
+							{
+								"kind": "text",
+								"text": " audit:read."
 							}
 						],
 						"blockTags": [
@@ -256239,7 +256247,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope."
+								"text": "Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of "
+							},
+							{
+								"kind": "code",
+								"text": "`audit.entry`"
+							},
+							{
+								"kind": "text",
+								"text": " audit:read."
 							}
 						],
 						"blockTags": [
@@ -256727,7 +256743,15 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write."
+								"text": "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and "
+							},
+							{
+								"kind": "code",
+								"text": "`audit.entry`"
+							},
+							{
+								"kind": "text",
+								"text": " audit:read."
 							}
 						],
 						"blockTags": [

@@ -94,7 +94,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
      * @param WithWebhookItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
@@ -148,7 +148,7 @@ class WithWebhookItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param UpdateWebhookInput $body Request body for updating a webhook endpoint
      * @param WithWebhookItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

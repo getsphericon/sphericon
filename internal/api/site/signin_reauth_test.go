@@ -77,10 +77,11 @@ func TestReauthAPasswordlessUserWithAFreshProviderLoginEnrollsRegeneratesAndDisa
 
 	session, secret := r.enroll(t, session)
 
-	code, session, raw := r.call(t, http.MethodPost, regeneratePath, session, `{}`)
+	r.clock.Advance(time.Minute) // a code works once: the next one is of the next step
+	code, session, raw := r.call(t, http.MethodPost, regeneratePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
 	require.Equal(t, http.StatusOK, code, raw)
 	require.NotEmpty(t, session)
-	r.clock.Advance(time.Minute) // a code works once: the next one is of the next step
+	r.clock.Advance(time.Minute)
 	code, _, raw = r.call(t, http.MethodDelete, disablePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
 	assert.Equal(t, http.StatusNoContent, code, raw)
 }
@@ -145,8 +146,9 @@ func TestReauthTheProofSurvivesTheChallengeOfASecondFactor(t *testing.T) {
 	rec := secondStepStatus(t, r.env, challenge, r.totp(t, secret))
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	session := sessionCookie(rec.Result()).Value
+	r.clock.Advance(time.Minute)
 
-	code, _, raw := r.call(t, http.MethodPost, regeneratePath, session, `{}`)
+	code, _, raw := r.call(t, http.MethodPost, regeneratePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
 	assert.Equal(t, http.StatusOK, code, raw)
 }
 

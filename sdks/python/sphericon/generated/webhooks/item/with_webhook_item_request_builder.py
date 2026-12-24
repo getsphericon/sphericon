@@ -77,7 +77,7 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
     
     async def patch(self,body: UpdateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookResource]:
         """
-        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
         param body: Request body for updating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookResource]
@@ -125,7 +125,7 @@ class WithWebhookItemRequestBuilder(BaseRequestBuilder):
     
     def to_patch_request_information(self,body: UpdateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+        Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
         param body: Request body for updating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

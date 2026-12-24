@@ -26,9 +26,9 @@ var (
 // ErrDeliveryNotFailed is the refusal the processing_state table names for a retry of a delivery that is not failed.
 var ErrDeliveryNotFailed = validation.Conflict("Business event delivery is not failed", i18n.ErrorsBusinessEventDeliveryNotFailed)
 
-// ErrSendLocked is a retry through an Agent connection without mcp:send: the delivery it processes can
-// start an Automation that sends (ADR 0061).
-var ErrSendLocked = validation.Denied("Business event delivery: the retry needs mcp:send", i18n.ErrorsBusinessEventDeliverySendLocked)
+// ErrSendLocked is a retry, or the resume of a Connection that kept deliveries, through an Agent
+// connection without mcp:send: a delivery it processes can start an Automation that sends (ADR 0061).
+var ErrSendLocked = validation.Denied("Business event delivery: processing it needs mcp:send", i18n.ErrorsBusinessEventDeliverySendLocked)
 
 // EventHistory reads one page of delivery metadata of the scoped Connection by number, newest
 // first by id, with the total counted for this Connection (ADR 0342). It selects the metadata

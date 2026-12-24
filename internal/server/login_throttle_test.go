@@ -229,7 +229,7 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 	cookie := map[string]string{"Cookie": "JWT=" + env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)}
 	regenerate := func(password string) int {
 		return postJSON(t, env, "/site/me/second-factor/recovery-codes",
-			fmt.Sprintf(`{"currentPassword":%q}`, password), cookie).Code
+			fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, password, fixtures.SecondFactorSamRecoveryCode), cookie).Code
 	}
 	for i := range loginFailures {
 		require.Equal(t, http.StatusForbidden, regenerate("wrong-password"), "failure %d", i+1)

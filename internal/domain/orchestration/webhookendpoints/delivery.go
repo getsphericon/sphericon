@@ -66,9 +66,10 @@ type sentDelivery struct {
 
 // sendKept sends the kept delivery of the id to the endpoint of id, read in s, and reports false
 // when nothing goes out: the endpoint was deleted or disabled since the delivery was queued, the
-// delivery is gone (erased with its Contact or aged out), or it is a Suppression change the
-// endpoint's filter no longer selects (an endpoint can change its filter after fan-out, so the
-// explicit subscription is checked again before a queued one goes to the endpoint's current URL).
+// delivery is gone (erased with its Contact or aged out), or it is a Suppression change or an Audit
+// entry the endpoint's filter no longer selects (an endpoint can change its filter and its URL after
+// fan-out, and Authority judges only the filter it is left with, so the explicit subscription is
+// checked again before a kept one goes to the endpoint's current URL).
 func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (sentDelivery, bool, error) {
 	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -84,7 +85,7 @@ func (m *Module) sendKept(ctx context.Context, s *ent.Scoped, id int64, delivery
 	if err != nil {
 		return sentDelivery{}, false, err
 	}
-	if IsSuppressionAction(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
+	if needsAuthority(kept.EventType) && !receives(e.EventTypes, events.WebhookDelivery{Name: kept.EventType, Explicit: true}) {
 		return sentDelivery{}, false, nil
 	}
 	// The endpoint was disabled since the delivery was queued.

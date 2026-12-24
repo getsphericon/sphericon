@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,4 +27,18 @@ func TestARetryIsRefusedToAnAgentConnectionWithoutMcpSend(t *testing.T) {
 
 	require.ErrorIs(t, refused, businesseventdeliveries.ErrSendLocked)
 	assert.Equal(t, businesseventprocessing.Failed, kept.ProcessingState)
+}
+
+// Nor does it by resuming the Connection that kept deliveries: the Connection stays paused.
+func TestAResumeThatQueuesDeliveriesIsRefusedToAnAgentConnectionWithoutMcpSend(t *testing.T) {
+	env := testhelper.Setup(t)
+	stores := testhelper.Module[*connections.Module](env)
+	s := env.DB.Scoped(fixtures.InitechID)
+
+	_, refused := stores.SetPaused(events.SendLocked(t.Context()), s, fixtures.ConnectionInitechStoreID, false)
+	store, err := stores.Get(t.Context(), s, fixtures.ConnectionInitechStoreID)
+	require.NoError(t, err)
+
+	require.ErrorIs(t, refused, businesseventdeliveries.ErrSendLocked)
+	assert.True(t, store.Paused)
 }

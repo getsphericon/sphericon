@@ -84,3 +84,11 @@
   body: '{"data":{"contactId":null,"email":"not-mona@unheld.test"}}'
   webhook_endpoint_id: 3374000
   workspace_id: 3374000
+- id: 301 # fixture: WebhookDeliveryInitechAudit
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  delivery_id: 'msg_audit'
+  event_type: 'audit.entry'
+  body: '{"type":"audit.entry"}'
+  webhook_endpoint_id: 301
+  workspace_id: 3

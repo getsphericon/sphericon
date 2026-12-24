@@ -36,7 +36,7 @@ public class ResumeRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/connections/{connectionId}/resume", rawUrl);
     }
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 429 status code
      * @throws ProblemDetails When receiving a 4XX or 5XX status code
@@ -46,7 +46,7 @@ public class ResumeRequestBuilder extends BaseRequestBuilder {
         return post(null);
     }
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link ConnectionResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -61,7 +61,7 @@ public class ResumeRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, ConnectionResource::createFromDiscriminatorValue);
     }
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @return a {@link RequestInformation}
      */
     @jakarta.annotation.Nonnull
@@ -69,7 +69,7 @@ public class ResumeRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(null);
     }
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}
      */

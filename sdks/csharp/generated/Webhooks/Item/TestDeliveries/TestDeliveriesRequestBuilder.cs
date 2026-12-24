@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Webhooks.Item.TestDeliveries
         {
         }
         /// <summary>
-        /// Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+        /// Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.WebhookTestResult"/></returns>
         /// <param name="body">Request body for sending a sample event to a webhook endpoint</param>
@@ -61,7 +61,7 @@ namespace Sphericon.Generated.Webhooks.Item.TestDeliveries
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.WebhookTestResult>(requestInfo, global::Sphericon.Generated.Models.WebhookTestResult.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+        /// Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">Request body for sending a sample event to a webhook endpoint</param>

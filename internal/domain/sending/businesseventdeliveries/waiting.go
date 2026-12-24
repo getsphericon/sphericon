@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
@@ -28,11 +29,14 @@ func (ProcessBusinessEventDeliveryArgs) InsertOpts() river.InsertOpts {
 }
 
 // QueueWaitingIn queues the deliveries a paused Connection kept, in order of receipt, in the transaction that
-// resumes it.
+// resumes it. An Agent connection without mcp:send is refused with ErrSendLocked when there is one to queue.
 func (m *Module) QueueWaitingIn(ctx context.Context, s *ent.Scoped, id int64) error {
 	ids, err := waiting(s, id).Order(ent.Asc(businesseventdelivery.FieldID)).IDs(ctx)
 	if err != nil {
 		return err
+	}
+	if len(ids) > 0 && events.IsSendLocked(ctx) {
+		return ErrSendLocked
 	}
 	for _, eventID := range ids {
 		if err := m.bus.EnqueueIn(ctx, s, ProcessBusinessEventDeliveryArgs{WorkspaceID: s.WorkspaceID(), EventID: eventID}, nil); err != nil {

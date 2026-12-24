@@ -31,7 +31,7 @@ class ResumeRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @param ResumeRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
      * @throws Exception
@@ -46,7 +46,7 @@ class ResumeRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+     * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
      * @param ResumeRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

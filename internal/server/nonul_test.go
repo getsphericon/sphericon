@@ -8,6 +8,9 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // bodyRecorder is a surface that keeps the body it was handed and answers 204.
@@ -90,4 +93,17 @@ func TestAJSONBodyNestedTooDeepNeverReachesTheHandler(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, deep.Code)
 	assert.Empty(t, seen)
 	assert.Equal(t, http.StatusNoContent, passed.Code)
+}
+
+// The brackets of an uploaded CSV file are text, however many its rows hold: the request goes on to the
+// session check.
+func TestTheBracketsOfAnUploadedFileAreNotNesting(t *testing.T) {
+	env := testhelper.Setup(t)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost,
+		"/site/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports", strings.NewReader("name\n"+strings.Repeat("Ann :[\n", 201)))
+	req.Header.Set("Content-Type", "text/csv")
+
+	rec := env.Serve(req)
+
+	assert.Equal(t, http.StatusUnauthorized, rec.Code, rec.Body.String())
 }

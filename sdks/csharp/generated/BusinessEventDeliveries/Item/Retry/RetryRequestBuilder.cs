@@ -34,7 +34,7 @@ namespace Sphericon.Generated.BusinessEventDeliveries.Item.Retry
         {
         }
         /// <summary>
-        /// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409.
+        /// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. Processing it can start an Automation that sends, so an Agent connection also needs the mcp:send scope.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.BusinessEventDeliveryResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.BusinessEventDeliveries.Item.Retry
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.BusinessEventDeliveryResource>(requestInfo, global::Sphericon.Generated.Models.BusinessEventDeliveryResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409.
+        /// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. Processing it can start an Automation that sends, so an Agent connection also needs the mcp:send scope.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

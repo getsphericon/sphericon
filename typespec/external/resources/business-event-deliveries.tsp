@@ -31,7 +31,7 @@ interface BusinessEventDeliveries {
     | RateLimited<BusinessEventDeliveryResource>
     | ApiProblem;
 
-  /** Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. */
+  /** Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. Processing it can start an Automation that sends, so an Agent connection also needs the mcp:send scope. */
   @summary("Retry a Business event delivery")
   @post
   @action("retry")

@@ -637,10 +637,14 @@ func crossOriginGuard(appURL string, allowed []string) (func(http.Handler) http.
 }
 
 // crossSiteJoin reports whether the request starts a sign-in with a provider that joins a Workspace,
-// from a page of another site. It is a GET, which http.CrossOriginProtection lets through, yet the
+// from a page of another origin. It is a GET, which http.CrossOriginProtection lets through, yet the
 // sign-in it starts makes a Membership, so only the console's own Join and Invitation pages start it.
 func crossSiteJoin(r *http.Request) bool {
-	if r.Header.Get("Sec-Fetch-Site") != "cross-site" || !strings.HasPrefix(r.URL.Path, paths.Site+"/sign-in-providers/") {
+	switch r.Header.Get("Sec-Fetch-Site") {
+	case "", "same-origin", "none": // as http.CrossOriginProtection takes the header
+		return false
+	}
+	if !strings.HasPrefix(r.URL.Path, paths.Site+"/sign-in-providers/") {
 		return false
 	}
 	query := r.URL.Query()

@@ -499,6 +499,11 @@ func (a Authority) over(types []string) error {
 	return nil
 }
 
+// needsAuthority reports whether an endpoint selects the action only under a check of Authority.
+func needsAuthority(action string) bool {
+	return IsSuppressionAction(action) || action == events.NameAuditEntry
+}
+
 // allowed runs the check, or refuses for want of the Permission when the caller gave none.
 func allowed(check func() error, needs memberships.Permission) error {
 	if check == nil {
