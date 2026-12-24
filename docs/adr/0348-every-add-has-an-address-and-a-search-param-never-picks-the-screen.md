@@ -44,8 +44,9 @@ error of an OAuth return). The test: without the param, the same screen shows th
 
 - A tab with an address is a path: `settings/team`, `settings/team/invitations` and
   `settings/team/access`. Invite opens `team/invitations/new`, over the list the Invitation lands in.
-- A CSV import is the pages `contacts/imports/new` and `contacts/imports/$importId`; the dialog over
-  the Contacts list goes, and so does the `importId` param.
+- A CSV import starts in the dialog `contacts/imports/new` over the Contacts list, which picks the
+  file; its mapping, preview and progress are the page `contacts/imports/$importId`. The `importId`
+  param goes.
 - `data-sources/stores/new` goes: nothing links to it, and `platforms/$platform` connects a store.
 
 How such a dialog behaves:

@@ -28,10 +28,10 @@ import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { Route as newContactRoute } from '../../routes/workspaces/$workspaceId/contacts/new.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
-import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
@@ -216,6 +216,8 @@ export function ContactsListPage() {
                   leftSection={<Icon icon={IconUpload} />}
                   to={newImportRoute.to}
                   params={{ workspaceId }}
+                  search
+                  resetScroll={false}
                 >
                   {t(($) => $.contacts.importCsv)}
                 </MenuItemLink>

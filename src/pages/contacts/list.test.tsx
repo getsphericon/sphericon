@@ -13,6 +13,7 @@ import {
 import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newImportRoute } from '../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { Route as importPageRoute } from '../../routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -30,10 +31,10 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactImportPage } from './importPage.tsx'
+import { NewContactImportModal } from './importUpload.tsx'
 import { ContactsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(contactsRoute, { workspaceId: '101' })
-const LIST = '/workspaces/101/contacts'
 
 // The Workspace as its Owner sees it, who may export its contacts and import them.
 beforeEach(() => {
@@ -100,15 +101,19 @@ test('offers no other ways to add when the member cannot import contacts', async
   await expect.element(screen.getByRole('link', { name: 'Add contact', exact: true })).toBeVisible()
 })
 
-test('Import CSV leads to the page of a new import', async () => {
+test('Import CSV opens the upload over the list, its filter kept', async () => {
   worker.use(getSiteContactsListMockHandler(page([ALICE])))
-  const { screen } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
+  const { screen, router } = await renderWithRouter(<ContactsListPage />, {
+    ...withSearch(LIST_ROUTE, { country: '["FR"]' }),
+    destinations: [{ route: newImportRoute, ui: <NewContactImportModal /> }],
+  })
 
   await screen.getByRole('button', { name: 'More ways to add contacts' }).click()
+  await screen.getByRole('menuitem', { name: 'Import CSV' }).click()
 
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Import CSV' }))
-    .toHaveAttribute('href', `${LIST}/imports/new`)
+  await expect.element(screen.getByRole('dialog', { name: 'Import contacts' })).toBeVisible()
+  await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
+  expect(router.state.location.search).toMatchObject({ country: ['FR'] })
 })
 
 // The import's job adds Contacts after the write that started it, so the list read before is old.

@@ -35,10 +35,10 @@ import { Route as analyticsRoute } from './routes/workspaces/$workspaceId/analyt
 import { Route as newAutomationRoute } from './routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as newBroadcastRoute } from './routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { Route as contactsRoute } from './routes/workspaces/$workspaceId/contacts.tsx'
+import { Route as newImportRoute } from './routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { Route as newContactRoute } from './routes/workspaces/$workspaceId/contacts/new.tsx'
 import { Route as contactRoute } from './routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { Route as importContactsRoute } from './routes/workspaces/$workspaceId/contacts_/imports/$importId.tsx'
-import { Route as newImportRoute } from './routes/workspaces/$workspaceId/contacts_/imports/new.tsx'
 import { Route as newOnsiteFormRoute } from './routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as workspaceRoute } from './routes/workspaces/$workspaceId/route.tsx'
 import { Route as newApiTokenRoute } from './routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
@@ -411,7 +411,16 @@ test.each([
   expect(matches.at(-1)?.fullPath).toBe(route.fullPath)
 })
 
-test.each(['imports/new', testId(7)])(
+test.each(['new', 'imports/new'])(
+  'the dialog at contacts/%s is drawn over the list of Contacts',
+  (dialog) => {
+    const matches = newRouter().matchRoutes(`/workspaces/1/contacts/${dialog}`)
+    const ids = matches.map(({ routeId }) => routeId)
+    expect(ids).toContain(contactsRoute.id)
+  },
+)
+
+test.each([`imports/${testId(7)}`, testId(7)])(
   'the list of Contacts does not wrap the page at contacts/%s',
   (sibling) => {
     const matches = newRouter().matchRoutes(`/workspaces/1/contacts/${sibling}`)
