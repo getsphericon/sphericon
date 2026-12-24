@@ -27,10 +27,11 @@ type Release struct {
 var (
 	// "## [0.2.0](compare-url) (date)" or "## 0.1.0 (date)".
 	heading = regexp.MustCompile(`^##\s+\[?v?(\d+\.\d+\.\d+[0-9A-Za-z.+-]*?)\]?(?:[\s(]|$)`)
-	// An entry may sit in a bullet, behind a bold scope ("**api:** ") and a bold marker.
 	// "### ⚠ BREAKING CHANGES": the only section that carries Upgrade entries.
 	breakingSection = regexp.MustCompile(`^###\s+\W*BREAKING CHANGES\s*$`)
-	upgradeLine     = regexp.MustCompile(`^\s*(?:[-*]\s+)?(?:\*\*[^*]*:\*\*\s+)*(?:\*\*)?Upgrade:(?:\*\*)?\s*(.*)$`)
+	// The marker, bold or not, starts a line or follows the text of the change: release-please joins
+	// the lines of a footer into one.
+	upgradeLine = regexp.MustCompile(`(?:^|\s)(?:\*\*)?Upgrade:(?:\*\*)?\s*(.*)$`)
 )
 
 // Parse returns the releases of a changelog in file order (newest first).
