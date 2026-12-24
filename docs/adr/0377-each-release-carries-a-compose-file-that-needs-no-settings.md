@@ -5,7 +5,7 @@ build: done
 
 # Each release carries a Compose file that needs no settings
 
-Builds on [[0376-an-instance-can-make-its-own-keys]] and [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]].
+Builds on [[0376-an-instance-can-make-its-own-keys]], [[0378-one-data-directory-and-a-database-start-an-instance]] and [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]].
 
 ## Context
 

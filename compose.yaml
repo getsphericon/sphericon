@@ -19,12 +19,10 @@ x-sphericon: &sphericon
       required: false
   environment:
     SPHERICON_DATABASE_URL: &database-url postgres://sphericon:${POSTGRES_PASSWORD:-sphericon}@postgres:5432/sphericon?sslmode=disable
-    # The encryption key and the JWT secret, made by the first start on the `keys` volume. One that is
-    # set in `.env` wins (ADR 0376).
-    SPHERICON_KEYS_DIR: /var/lib/sphericon/keys
-    # The pictures Members upload, on the `uploads` volume. Its temporary files are written beside
-    # the files, on the volume: a rename from the container's /tmp would cross devices.
-    SPHERICON_BLOB_URL: ${SPHERICON_BLOB_URL:-file:///var/lib/sphericon/uploads?no_tmp_dir=true}
+    # The encryption key and the JWT secret, made by the first start on the `keys` volume, and the
+    # pictures Members upload, on the `uploads` volume. A key or a SPHERICON_BLOB_URL that is set in
+    # `.env` wins (ADR 0378).
+    SPHERICON_DATA_DIR: /var/lib/sphericon
 
 services:
   postgres:
