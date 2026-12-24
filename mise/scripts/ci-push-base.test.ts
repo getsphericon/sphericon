@@ -1,0 +1,176 @@
+// Runs ci-push-base.sh, the choice the CI `changes` job makes on a push to main, against a
+// repository made for the test and a `gh` that answers from its environment.
+import { spawnSync } from 'node:child_process'
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+
+const script = path.join(import.meta.dirname, 'ci-push-base.sh')
+
+// Refuses any request but the two the script makes, so that the asked-for runs are pinned here: the
+// successful push runs of ci.yml on main.
+const fakeGh = `#!/usr/bin/env bash
+case "$2" in
+  'repos/o/r/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1')
+    [ -z "$FAKE_RUNS_FAIL" ] || exit 1
+    echo "$FAKE_LAST_GREEN" ;;
+  repos/o/r/commits/*/pulls)
+    [ -z "$FAKE_PULLS_FAIL" ] || exit 1
+    sha=\${2#repos/o/r/commits/}
+    case " $FAKE_DIRECT " in *" \${sha%/pulls} "*) echo 0 ;; *) echo 1 ;; esac ;;
+  *) echo "unexpected request: $*" >&2; exit 2 ;;
+esac
+`
+
+let dir = ''
+
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), 'ci-push-base-'))
+  writeFileSync(path.join(dir, 'gh'), fakeGh)
+  chmodSync(path.join(dir, 'gh'), 0o755)
+  git('init', '--quiet', '--initial-branch=main')
+})
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true })
+})
+
+function git(...args: string[]): string {
+  const r = spawnSync('git', args, {
+    cwd: dir,
+    encoding: 'utf8',
+    // The machine's own configuration (signing, hooks) has no say in the test's repository.
+    env: {
+      ...process.env,
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_AUTHOR_NAME: 'test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    },
+  })
+  expect({ args, status: r.status, stderr: r.stderr }).toMatchObject({ status: 0 })
+  return r.stdout.trim()
+}
+
+function commit(file: string): string {
+  writeFileSync(path.join(dir, file), `${file}\n`)
+  git('add', file)
+  git('commit', '--quiet', '-m', file)
+  return git('rev-parse', 'HEAD')
+}
+
+function choose(head: string, env: Record<string, string>): Record<string, string> {
+  const output = path.join(dir, 'output')
+  writeFileSync(output, '')
+  const r = spawnSync('bash', [script], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      PATH: `${dir}:${process.env.PATH ?? ''}`,
+      REPO: 'o/r',
+      SHA: head,
+      GITHUB_OUTPUT: output,
+      FAKE_LAST_GREEN: '',
+      FAKE_DIRECT: '',
+      FAKE_RUNS_FAIL: '',
+      FAKE_PULLS_FAIL: '',
+      ...env,
+    },
+  })
+  expect({ status: r.status, stderr: r.stderr }).toMatchObject({ status: 0 })
+  return Object.fromEntries(
+    readFileSync(output, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => {
+        const [key = '', value = ''] = line.split('=')
+        return [key, value]
+      }),
+  )
+}
+
+describe('ci-push-base.sh', () => {
+  it('compares with the last successful run, past the pushes whose runs did not succeed', () => {
+    const green = commit('a.go')
+    commit('b.go') // its run was cancelled or red
+    const head = commit('c.md')
+    const out = choose(head, { FAKE_LAST_GREEN: green })
+    expect(out).toEqual({ base: green, direct: 'false' })
+    // What the path filters then read: the Go change is still among the changed files.
+    const changed = git('diff', '--name-only', `${out.base}..${head}`)
+    expect(changed).toBe('b.go\nc.md')
+  })
+
+  it('counts only the new commit after a successful run', () => {
+    commit('a.go')
+    const green = commit('b.go')
+    const head = commit('c.md')
+    const out = choose(head, { FAKE_LAST_GREEN: green })
+    const changed = git('diff', '--name-only', `${out.base}..${head}`)
+    expect(changed).toBe('c.md')
+  })
+
+  it('takes a push for direct when any commit since the base came through no pull request', () => {
+    const green = commit('a')
+    const direct = commit('b')
+    const head = commit('c')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_DIRECT: direct })
+    expect(out.direct).toBe('true')
+  })
+
+  it('leaves a direct commit that a successful run already covered', () => {
+    const direct = commit('a')
+    const head = commit('b')
+    const out = choose(head, { FAKE_LAST_GREEN: direct, FAKE_DIRECT: direct })
+    expect(out.direct).toBe('false')
+  })
+
+  it('takes the push for direct when the pull requests cannot be read', () => {
+    const green = commit('a')
+    const head = commit('b')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_PULLS_FAIL: '1' })
+    expect(out.direct).toBe('true')
+  })
+
+  it('takes a range too long to ask about for direct', () => {
+    const green = commit('a')
+    for (let i = 0; i <= 100; i++) {
+      git('commit', '--quiet', '--allow-empty', '-m', `${i}`)
+    }
+    const head = git('rev-parse', 'HEAD')
+    const out = choose(head, { FAKE_LAST_GREEN: green })
+    expect(out.direct).toBe('true')
+  })
+
+  it('runs everything with no successful run', () => {
+    const out = choose(commit('a'), {})
+    expect(out).toEqual({ all: 'true' })
+  })
+
+  it('runs everything when the runs cannot be read', () => {
+    const green = commit('a')
+    const out = choose(commit('b'), { FAKE_LAST_GREEN: green, FAKE_RUNS_FAIL: '1' })
+    expect(out).toEqual({
+      all: 'true',
+    })
+  })
+
+  it('runs everything when the successful head is not an ancestor', () => {
+    commit('a')
+    const rewritten = commit('b')
+    git('reset', '--quiet', '--hard', 'HEAD~1')
+    const head = commit('c')
+    const out = choose(head, { FAKE_LAST_GREEN: rewritten })
+    expect(out).toEqual({ all: 'true' })
+  })
+
+  it('runs everything when the successful head is not in the repository', () => {
+    const out = choose(commit('a'), { FAKE_LAST_GREEN: 'f'.repeat(40) })
+    expect(out).toEqual({ all: 'true' })
+  })
+})
