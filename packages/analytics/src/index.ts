@@ -30,7 +30,7 @@ const isBrowser = typeof window !== 'undefined'
 
 /** Where the tracker sends: the Workspace's collect key and the host that serves its tracking. */
 export interface TrackerConfig {
-  /** The Workspace's collect key, from **Settings → Tracking**. It is public: it sits in the page. */
+  /** The Workspace's collect key, from **Settings → Data sources → Website**. It is public: it sits in the page. */
   collectKey: string
   /**
    * The origin the tracker sends to, without `/collect`: the Workspace's Tracking domain while it

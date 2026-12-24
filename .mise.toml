@@ -198,7 +198,7 @@ SPHERICON_ENCRYPTION_KEY = "CIamsc4JEmQKWAowdHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUu
 # the Brightpath collect key from the fixtures.
 SPHERICON_DEMO_HOST = "{% if env.CADDY_PORT == '443' %}brightpath.localhost{% else %}brightpath.{{ env.SPHERICON_APP_HOST }}{% endif %}"
 SPHERICON_DEMO_COLLECT_URL = "https://{{ env.SPHERICON_COLLECT_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
-# The snippet on the Tracking settings page shows the same tracker host.
+# The snippet on Settings → Data sources → Website shows the same tracker host.
 SPHERICON_TRACKER_URL = "{{ env.SPHERICON_DEMO_COLLECT_URL }}"
 SPHERICON_DEMO_COLLECT_KEY = "omck_test_brightpath_collect_key"
 # Its On-site forms come from the Form host, the app host: the `collect.` host serves only /collect.

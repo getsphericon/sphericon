@@ -319,7 +319,7 @@ the CNAME and the ownership TXT of the Workspace's Tracking domain `t.brightpath
 proof of `brightpath.example`. These domains are verified and stay so under the background re-check.
 `launch.brightpath.localhost` is `pending` and has no record on purpose: publish it as below and press
 **Verify** to see the flow, and a Tracking domain moves from `pending` to `dns_verified` the same way
-on the Tracking settings page (its CNAME points at `edge.sphericon.localhost`, `SPHERICON_TRACKING_CNAME_TARGET`).
+on **Settings → Domains** (its CNAME points at `edge.sphericon.localhost`, `SPHERICON_TRACKING_CNAME_TARGET`).
 `serving` needs the edge to answer an HTTPS probe, which a development stack cannot offer, so no
 fixture sits in it.
 
