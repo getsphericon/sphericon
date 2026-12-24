@@ -40,7 +40,8 @@ only with Tracker consent.
   tracker runs, and only an `https` destination on one of them gets the token; a link to anyone
   else's site never carries it, and neither does a plain `http` one, where it would travel in clear.
 - **Off until the Workspace turns it on and lists its domains.** It changes how identities are joined,
-  which a Workspace decides on purpose.
+  which a Workspace decides on purpose. Turning it off also ends the tokens already sent: the collect
+  call binds nothing while it is off.
 - **It binds only an anonymous Visitor**, as a claim binds (ADR 0171). The tracker, with Tracker
   consent, reads the token and binds the Visitor to the Contact, stitching its anonymous Events onto
   it and writing no attribute. A Visitor that already belongs to a Contact stays where it is, as a
