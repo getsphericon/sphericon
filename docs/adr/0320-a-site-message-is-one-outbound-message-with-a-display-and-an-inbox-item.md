@@ -6,6 +6,9 @@ terms: [Site message, Inbox item]
 
 # A Site message is one Outbound message with a Display and an Inbox item, addressed to the Contact
 
+> **Amended by [[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]:**
+> the link and the button are one address, and the button is its label.
+
 Amends [[0074-one-integration-per-channel-and-integration-bound-destinations]] and
 [[0085-an-on-site-form-is-a-versioned-definition-and-its-publish-is-send-class]].
 

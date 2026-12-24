@@ -5,6 +5,9 @@ build: none
 
 # A site reads the Inbox through one subscription of the browser SDK
 
+> **Amended by [[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]:**
+> the text is plain in a Display too, and an item's button is the label of its one link.
+
 Amends [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]] (the shape of the renewal
 hook, and a status in place of the expiry event),
 [[0322-a-site-message-keeps-one-state-for-every-device-and-ends-for-good]] (a followed link reads the item),

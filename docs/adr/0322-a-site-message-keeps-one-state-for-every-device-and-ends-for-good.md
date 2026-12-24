@@ -22,6 +22,9 @@ terms: [End event]
 > **Amended by [[0369-a-site-reads-the-inbox-through-one-subscription-of-the-browser-sdk]]:**
 > following the link of an Inbox item also marks it read.
 
+> **Amended by [[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]:**
+> a Test send ends an hour after it was sent, whatever its Expiry.
+
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
 > gone, since no product has them, and a Presentation no longer changes the other's state.
 

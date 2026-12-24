@@ -5,6 +5,9 @@ build: [2684, 2705, 2706, 2707, 2708, 2709]
 
 # A Test send and the Preview show the real mail
 
+> **Amended by [[0371-a-site-message-is-plain-text-with-one-link-and-its-test-send-lives-for-an-hour]]:**
+> a Test send on `site` goes to a Contact, is stored and ends after an hour.
+
 > Amends [[0041-test-send-falls-back-to-the-system-sender]] (the Test send's result names the sender
 > that made it) and [[0218-an-email-is-written-in-blocknote-and-rendered-to-html-in-go]] (what Preview
 > renders). Follows the SMS Test send, whose tracked links redirect and record nothing.
