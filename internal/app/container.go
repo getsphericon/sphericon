@@ -852,9 +852,12 @@ var identityPackage = do.Package(
 			cfg.RequireEmailVerification, do.MustInvoke[SystemSender](i).EmailSender != nil, do.MustInvoke[*botcheck.Guard](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.ProviderSignIn, error) {
-		return signup.NewProviderSignIn(do.MustInvoke[*users.Module](i), do.MustInvoke[*signup.Enrollment](i),
-			do.MustInvoke[*signup.FirstProof](i), do.MustInvoke[*secondfactors.Module](i),
-			do.MustInvoke[*signup.ProviderEntry](i), do.MustInvoke[*users.Requests](i), do.MustInvoke[*users.Links](i), do.MustInvoke[Clock](i)), nil
+		return signup.NewProviderSignIn(signup.ProviderSignInDeps{
+			Users: do.MustInvoke[*users.Module](i), Enrollment: do.MustInvoke[*signup.Enrollment](i),
+			Proof: do.MustInvoke[*signup.FirstProof](i), Factors: do.MustInvoke[*secondfactors.Module](i),
+			Entry: do.MustInvoke[*signup.ProviderEntry](i), Requests: do.MustInvoke[*users.Requests](i),
+			Links: do.MustInvoke[*users.Links](i), Now: do.MustInvoke[Clock](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.ProviderEntry, error) {
 		return signup.NewProviderEntry(do.MustInvoke[*users.Profile](i), do.MustInvoke[*users.InvitedAccounts](i),

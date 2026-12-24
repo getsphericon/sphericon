@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
@@ -52,13 +51,21 @@ func confirmationLanding(t *testing.T, resp testhelper.Reply) testhelper.Reply {
 	return testhelper.Reply{StatusCode: http.StatusFound, Header: http.Header{"Location": {answer.Location}}, Body: resp.Body}
 }
 
+// followMailedLink is the link mailed last followed in the browser b.
+func followMailedLink(t *testing.T, env *testhelper.TestEnv, b *testhelper.RedirectBrowser) testhelper.Reply {
+	t.Helper()
+	token := mailedToken(t, env)
+	resp := postConfirmation(t, b, token)
+	return confirmationLanding(t, resp)
+}
+
 // signInWithGitHubByMail is the whole sign-in of a person whose address needs the mailed link: the
 // callback, the link followed in the same browser and, when asked, the Sign-up items.
 func signInWithGitHubByMail(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) testhelper.Reply {
 	t.Helper()
 	held := signInGitHubHolding(t, fake, b, who)
 	require.Equal(t, confirmationPage, held.Header.Get("Location"))
-	return b.AnswerPending(t, confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env))))
+	return b.AnswerPending(t, followMailedLink(t, env, b))
 }
 
 // requireNothingLinked asserts that Mary's account is as the fixtures left it: no GitHub identity
@@ -84,7 +91,7 @@ func TestAGitHubSigninOfAHeldAddressDoesNothingUntilTheMailedLinkIsFollowed(t *t
 	assert.Equal(t, http.StatusUnauthorized, status)
 	requireNothingLinked(t, env, before.SessionEpoch)
 
-	landed := confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env)))
+	landed := followMailedLink(t, env, b)
 
 	assert.Equal(t, "/", landed.Header.Get("Location"))
 	status = meStatus(t, b)
@@ -141,7 +148,7 @@ func TestTheMailedLinkExpires(t *testing.T) {
 	signInGitHubHolding(t, fake, b, maryOnGitHub)
 	token := mailedToken(t, env)
 
-	clock.Advance(users.SigninConfirmationTTL + time.Second)
+	clock.Advance(time.Hour + time.Second)
 
 	late := postConfirmation(t, b, token)
 	assert.Equal(t, http.StatusBadRequest, late.StatusCode, late.Body)
@@ -155,7 +162,7 @@ func TestAHolderWithASecondFactorIsStillAskedForItAfterTheMailedLink(t *testing.
 	b := env.NewRedirectBrowser(t)
 	signInGitHubHolding(t, fake, b, sam)
 
-	landed := confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env)))
+	landed := followMailedLink(t, env, b)
 
 	assert.Contains(t, landed.Header.Get("Location"), "/sign-in/second-factor?challenge=")
 	status := meStatus(t, b)
@@ -222,7 +229,41 @@ func TestAnInvitationFlowOnAJoinDomainWaitsForTheMailedLinkToo(t *testing.T) {
 	exists := userExists(t, env, colleague.Email)
 	assert.False(t, exists)
 
-	b.AnswerPending(t, confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env))))
+	b.AnswerPending(t, followMailedLink(t, env, b))
 
 	requireDomainJoined(t, env, colleague.Email)
+}
+
+// A Deactivation stands (ADR 0318): the link proves the mailbox, and the Join link still refuses.
+func TestADeactivatedMemberIsNotAdmittedByTheJoinLinkOfAConfirmedSignin(t *testing.T) {
+	env, fake := githubEnv(t)
+	dana := maryOnGitHub
+	dana.Email = fixtures.AcmeDomainJoinerDeactivatedEmail
+	b := env.NewRedirectBrowser(t)
+	start := b.Get(t, signinGitHubStartPath+"?"+url.Values{"join": {fixtures.JoinLinkAcmeToken}}.Encode())
+	held := b.Get(t, fake.Authorize(t, start.Header.Get("Location"), dana))
+	require.Equal(t, confirmationPage, held.Header.Get("Location"))
+
+	landed := followMailedLink(t, env, b)
+
+	reason := refusalCode(t, landed, "/join/"+fixtures.JoinLinkAcmeToken)
+	assert.Equal(t, signinreason.AccessRemoved, reason)
+}
+
+// Past the address's mail budget (ADR 0025) the answer is the same, nothing is mailed, and the link
+// mailed before still works in the browser it was for.
+func TestASpentMailBudgetMailsNoSecondLinkAndKeepsTheFirst(t *testing.T) {
+	env, fake := githubEnv(t, testhelper.WithConfig(func(c *config.Config) { c.RateLimits.ForgotAddress = 1 }))
+	b := env.NewRedirectBrowser(t)
+	signInGitHubHolding(t, fake, b, maryOnGitHub)
+	token := mailedToken(t, env)
+	sent := env.SystemMail.Messages()
+
+	again := signInGitHubHolding(t, fake, b, maryOnGitHub)
+
+	assert.Equal(t, confirmationPage, again.Header.Get("Location"))
+	after := env.SystemMail.Messages()
+	assert.Equal(t, sent, after, "no mail is sent")
+	followed := postConfirmation(t, b, token)
+	assert.Equal(t, http.StatusOK, followed.StatusCode, followed.Body)
 }

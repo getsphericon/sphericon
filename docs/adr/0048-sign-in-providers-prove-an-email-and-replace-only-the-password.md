@@ -29,7 +29,7 @@ status: accepted
 
 > **Amended:** GitHub's `verified` says that the address
 > was confirmed once, not that the person still holds it. Where the address grants something, a link
-> mailed to it comes first ("Trust of the email").
+> mailed to it comes first ("Authority over the mailbox").
 
 A person who wants to try sphericon should not have to invent a password and wait for a verify
 link. The open core lets a visitor sign up or log in with a **Sign-in provider** (Google first,

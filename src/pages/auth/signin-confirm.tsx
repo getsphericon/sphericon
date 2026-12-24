@@ -13,7 +13,7 @@ import {
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as signinConfirmRoute } from '../../routes/sign-in_/confirm.tsx'
-import { hasErrorStatus, isInvalidReferenceError } from '../../utils/apiErrors.ts'
+import { hasErrorStatus } from '../../utils/apiErrors.ts'
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
 
 function Message({ title, body }: { title: string; body: string }) {
@@ -21,7 +21,7 @@ function Message({ title, body }: { title: string; body: string }) {
   return (
     <>
       <PageHeader title={title} />
-      <Text c="dimmed" ta="center">
+      <Text variant="description" ta="center">
         {body}
       </Text>
       <AnchorLink to={loginRoute.to} size="sm" mt="md">
@@ -43,12 +43,9 @@ function Follow({ token }: { token: string }) {
           const { location } = await siteAuthSignInConfirmationsCreate({ token })
           return { location }
         } catch (error) {
-          // Another browser (409) and a spent link (400) are answers, not faults.
+          // Another browser (409) is an answer, not a fault, as a spent link (400) is.
           if (hasErrorStatus(error, [409])) {
             return 'elsewhere' as const
-          }
-          if (isInvalidReferenceError(error)) {
-            return 'invalid' as const
           }
           throw error
         }

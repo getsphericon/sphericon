@@ -5135,7 +5135,7 @@ export default interface Resources {
       "errorTitle": "Link not accepted",
       "goToLogin": "Go to sign in",
       "title": "Finish signing in",
-      "working": "Finishing your sign-in…"
+      "working": "Finishing your sign-in"
     },
     "signinNotMe": {
       "errorBody": "This link is invalid, has expired or was already used",

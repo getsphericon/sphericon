@@ -95,22 +95,50 @@ func (m *Enrollment) provedIn(ctx context.Context, tx *ent.Client, usr *ent.User
 	if err != nil {
 		return nil, nil, err
 	}
+	joined, _, err := m.joinsIn(ctx, tx, usr)
+	if err != nil {
+		return nil, nil, err
+	}
+	return usr, joined, nil
+}
+
+// provedByProviderIn is provedIn for a User a Sign-in provider's answer just proved. The Join domain
+// is read again by the join itself, so one that started admitting the address since the decision
+// shows only here: for a person whose mailbox is not proven it is users.ErrMailboxProofDue, which
+// rolls the whole write back.
+func (m *Enrollment) provedByProviderIn(ctx context.Context, tx *ent.Client, usr *ent.User, mailboxProven bool, err error) (*ent.User, *Joined, error) {
+	if err != nil {
+		return nil, nil, err
+	}
+	joined, byDomain, err := m.joinsIn(ctx, tx, usr)
+	if err == nil && byDomain && !mailboxProven {
+		err = users.ErrMailboxProofDue
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	return usr, joined, nil
+}
+
+// joinsIn applies the joins of a proof of usr's address in tx: the Workspace to land in, nil for
+// none, and whether a Domain join made a Membership.
+func (m *Enrollment) joinsIn(ctx context.Context, tx *ent.Client, usr *ent.User) (*Joined, bool, error) {
 	// The link the person signed up from joins first: it lands them in its Workspace and makes no
 	// first one. It proves no address, so the Domain join below is no consequence of it (ADR 0158).
 	byLink, err := m.applyPendingLink(ctx, tx, usr)
 	if err != nil {
-		return nil, nil, err
+		return nil, false, err
 	}
 	byDomain, err := m.users.Joining.ApplyDomainJoinIn(ctx, tx, usr)
 	switch {
 	case err != nil:
-		return nil, nil, err
+		return nil, false, err
 	case byLink != nil:
-		return usr, &Joined{Workspace: byLink, ByLink: true}, nil
+		return &Joined{Workspace: byLink, ByLink: true}, byDomain != nil, nil
 	case byDomain != nil:
-		return usr, &Joined{Workspace: byDomain}, nil
+		return &Joined{Workspace: byDomain}, true, nil
 	}
-	return usr, nil, nil
+	return nil, false, nil
 }
 
 // applyPendingLink joins the Workspace of the Join link usr signed up from, in tx, nil when they

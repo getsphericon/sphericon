@@ -2062,6 +2062,14 @@ func (c *InputsImpl) SigninCallback(source site.SiteAuthSignInProviderCallbackPa
 	// signupProviderSignInInput.Session: ignore
 	return signupProviderSignInInput
 }
+func (c *InputsImpl) SigninConfirmation(source *site.SiteSigninConfirmationInput) signup.ConfirmInput {
+	var signupConfirmInput signup.ConfirmInput
+	if source != nil {
+		signupConfirmInput.Token = (*source).Token
+		// signupConfirmInput.BrowserPendingID: ignore
+	}
+	return signupConfirmInput
+}
 func (c *InputsImpl) SignupAnswers(source []site.SiteSignupItemAnswer) []consentanswers.Answer {
 	var consentanswersAnswerList []consentanswers.Answer
 	if source != nil {

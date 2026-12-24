@@ -35,12 +35,23 @@ type ProviderSignIn struct {
 	now        func() time.Time
 }
 
+// ProviderSignInDeps are what the provider sign-in works with. Requests and Links are the mailed
+// confirmation's: holding the sign-in and reading its link. Now is the Instance clock.
+type ProviderSignInDeps struct {
+	Users      *users.Module
+	Enrollment *Enrollment
+	Proof      *FirstProof
+	Factors    *secondfactors.Module
+	Entry      *ProviderEntry
+	Requests   *users.Requests
+	Links      *users.Links
+	Now        func() time.Time
+}
+
 // NewProviderSignIn builds the provider callback.
-func NewProviderSignIn(accounts *users.Module, enrollment *Enrollment, proof *FirstProof,
-	factors *secondfactors.Module, entry *ProviderEntry, requests *users.Requests, links *users.Links, now func() time.Time,
-) *ProviderSignIn {
-	return &ProviderSignIn{users: accounts, enrollment: enrollment, proof: proof, factors: factors, entry: entry,
-		requests: requests, links: links, now: now}
+func NewProviderSignIn(deps ProviderSignInDeps) *ProviderSignIn {
+	return &ProviderSignIn{users: deps.Users, enrollment: deps.Enrollment, proof: deps.Proof, factors: deps.Factors,
+		entry: deps.Entry, requests: deps.Requests, links: deps.Links, now: deps.Now}
 }
 
 // ProviderEntry authenticates the provider and resolves how a browser entered the sign-in.
@@ -192,11 +203,11 @@ func (m *ProviderSignIn) land(ctx context.Context, login users.ProviderLogin, at
 // sign-in began in: nothing changes and the link stays good.
 var ErrConfirmationElsewhere = validation.Conflict("signup: the sign-in began in another browser", i18n.ErrorsSigninConfirmationElsewhere)
 
-// ConfirmInput is the link of a mail followed: its token, and the flow of the confirmation cookie
-// the browser presented, the zero Flow when it presented none that opens.
+// ConfirmInput is the link of a mail followed: its token, and the pending sign-up the confirmation
+// cookie of the browser names, 0 when it presented none that opens.
 type ConfirmInput struct {
-	Token   string
-	Browser signinprovider.Flow
+	Token            string
+	BrowserPendingID int64
 }
 
 // ConfirmSignIn finishes the provider sign-in whose mailed link was followed (ADR 0048). Only the
@@ -212,7 +223,7 @@ func (m *ProviderSignIn) ConfirmSignIn(ctx context.Context, in ConfirmInput) (*P
 	if err != nil {
 		return nil, err
 	}
-	if in.Browser.PendingID != pending.ID {
+	if in.BrowserPendingID != pending.ID {
 		return nil, ErrConfirmationElsewhere
 	}
 	if !m.entry.providers.Has(pending.Provider) {
@@ -447,8 +458,8 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			return &users.ProviderSignin{Pending: held}, nil
 		case signinjoin.SigninLink:
 			linked, err := m.proof.linkToHolder(ctx, holder.ID, in)
-			if lostRace(err) && attempt == 0 {
-				continue // the same sign-in raced itself: read the facts again
+			if (lostRace(err) || errors.Is(err, users.ErrHolderMoved)) && attempt == 0 {
+				continue // the same sign-in raced itself, or the holder's address moved: read the facts again
 			}
 			if err != nil {
 				return nil, err
@@ -457,8 +468,8 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 		case signinjoin.SigninTakeOver:
 			taken, err := m.takeOver(ctx, holder.ID, in)
 			if (errors.Is(err, users.ErrAlreadyVerified) || errors.Is(err, users.ErrMailboxProofDue) || lostRace(err)) && attempt == 0 {
-				// The person who signed up verified the address first (it is a Verified User now), or
-				// the sign-in raced itself: read the facts again.
+				// The person who signed up verified the address first (it is a Verified User now), a
+				// Join domain started admitting it, or the sign-in raced itself: read the facts again.
 				continue
 			}
 			if err != nil {
@@ -489,7 +500,7 @@ func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.Provid
 		if err == nil && acceptsAsCreated(in) {
 			err = m.entry.invitedAccounts.AcceptInvitationByProofIn(ctx, tx, in.Invitation, usr.Email)
 		}
-		return m.enrollment.provedIn(ctx, tx, usr, err)
+		return m.enrollment.provedByProviderIn(ctx, tx, usr, in.MailboxProven, err)
 	})
 	if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
@@ -505,7 +516,7 @@ func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.Provid
 func (m *ProviderSignIn) takeOver(ctx context.Context, holderID int64, in users.ProviderLogin) (*ent.User, error) {
 	taken, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		usr, err := m.users.TakeOverIn(ctx, tx, holderID, in)
-		return m.enrollment.provedIn(ctx, tx, usr, err)
+		return m.enrollment.provedByProviderIn(ctx, tx, usr, in.MailboxProven, err)
 	})
 	return taken, err
 }

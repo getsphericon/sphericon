@@ -29,7 +29,7 @@ type Flow struct {
 	Invitation string `json:"i,omitempty"`
 	// JoinLink is the raw token of the Join link the flow began from, "" for none (ADR 0317).
 	JoinLink string `json:"j,omitempty"`
-	// PendingID is the pending sign-in that waits for its mailed link, in the value of the cookie
+	// PendingID is the pending sign-up that waits for its mailed link, in the value of the cookie
 	// that binds the link to this browser; 0 in a flow cookie.
 	PendingID int64 `json:"w,omitempty"`
 }
@@ -99,7 +99,7 @@ func (f Flow) StateMatches(echoed string) bool {
 }
 
 // SealConfirmation is the value of the cookie that lets this browser, and no other, finish the
-// pending sign-in id of the flow f: what f began from, with none of its protocol secrets, so the
+// pending sign-up id of the flow f: what f began from, with none of its protocol secrets, so the
 // value never passes for a flow cookie.
 func (c *FlowCodec) SealConfirmation(f Flow, id int64, ttl time.Duration) (string, error) {
 	return c.Seal(Flow{Provider: f.Provider, ReturnTo: f.ReturnTo, Invitation: f.Invitation, JoinLink: f.JoinLink, PendingID: id}, ttl)

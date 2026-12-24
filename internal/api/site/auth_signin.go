@@ -98,7 +98,9 @@ func (h *Handlers) SiteAuthSignInConfirmationsCreate(ctx context.Context, req *s
 		flow = signinprovider.Flow{}
 	}
 	var found *siteapi.SiteAuthSignInProviderCallbackFound
-	res, err := h.ProviderSignIn.ConfirmSignIn(ctx, signup.ConfirmInput{Token: req.Token, Browser: flow})
+	in := inputs.SigninConfirmation(req)
+	in.BrowserPendingID = flow.PendingID
+	res, err := h.ProviderSignIn.ConfirmSignIn(ctx, in)
 	refused, isRefused := errors.AsType[*users.SigninRefusedError](err)
 	switch {
 	case isRefused:
@@ -152,7 +154,7 @@ func (h *Handlers) signinAnswered(flow signinprovider.Flow, session string, res 
 
 // signinAwaitingLink is the redirect of a sign-in that waits for its mailed link: to the screen
 // that says so, with the cookie that lets this browser, and no other, follow the link. With no
-// pending sign-in no link was mailed (the address's mail budget is spent); the screen is the same, so
+// pending sign-up no link was mailed (the address's mail budget is spent); the screen is the same, so
 // it does not tell, and a cookie of an earlier link stays.
 func (h *Handlers) signinAwaitingLink(flow signinprovider.Flow, pending *ent.PendingSignup) (*siteapi.SiteAuthSignInProviderCallbackFound, error) {
 	cookie := h.Sessions.ClearedSigninFlow()

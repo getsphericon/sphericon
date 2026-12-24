@@ -125,6 +125,9 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 		return CompletedSignup{}, err
 	}
 	inv, link, err := a.users.admissionsOf(ctx, tx, p, now)
+	if _, ok := errors.AsType[*SigninRefusedError](err); ok {
+		err = ErrPendingSignupGone
+	}
 	if err != nil {
 		return CompletedSignup{}, err
 	}
@@ -156,8 +159,8 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 }
 
 // admissionsOf is the Invitation and the Join link the flow of the pending sign-up p began from,
-// as they stand in tx at now, nil for none; ErrPendingSignupGone when either admits nobody any
-// more.
+// as they stand in tx at now, nil for none; a *SigninRefusedError naming the one that admits nobody
+// any more.
 func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.PendingSignup, now time.Time) (*ent.Invitation, *ent.JoinLink, error) {
 	if p.InvitationID == nil && p.JoinLinkID == nil {
 		return nil, nil, nil
@@ -172,7 +175,7 @@ func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.Pendin
 			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
 			Only(ctx)
 		if err != nil {
-			return nil, nil, db.NotFoundAs(err, ErrPendingSignupGone)
+			return nil, nil, db.NotFoundAs(err, &SigninRefusedError{Reason: signinreason.InvitationInvalid})
 		}
 	}
 	var link *ent.JoinLink
@@ -180,7 +183,7 @@ func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.Pendin
 		// A link revoked, replaced or ended while the person answered admits nobody.
 		link, err = a.Joining.links.StandingByID(ctx, unscoped, *p.JoinLinkID)
 		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
-			return nil, nil, ErrPendingSignupGone
+			return nil, nil, &SigninRefusedError{Reason: signinreason.JoinLinkInvalid}
 		}
 		if err != nil {
 			return nil, nil, err
@@ -199,9 +202,10 @@ type ClaimedSignin struct {
 	AnsweredAt time.Time
 }
 
-// ClaimSigninConfirmation takes the pending sign-in id for the person who followed its link, so it
+// ClaimSigninConfirmation takes the pending sign-up id for the person who followed its link, so it
 // works once: it deletes the row, still open by the module's clock, and reads its Invitation and
-// Join link again. ErrPendingSignupGone when the row is gone or one of them admits nobody any more.
+// Join link again. ErrPendingSignupGone when the row is gone, a *SigninRefusedError when one of them
+// admits nobody any more.
 // The caller takes the sign-in decision anew on the facts it then reads.
 func (a *Module) ClaimSigninConfirmation(ctx context.Context, id int64) (ClaimedSignin, error) {
 	now := a.now()

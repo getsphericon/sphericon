@@ -257,6 +257,9 @@ func createProviderUserIn(ctx context.Context, tx *ent.Client, in ProviderLogin,
 // are shown to hold it: the facts changed since the sign-in decision, which is then taken again.
 var ErrMailboxProofDue = errors.New("users: the address needs a mailed link first")
 
+// ErrHolderMoved is a link to a User whose address changed since the sign-in decision read it.
+var ErrHolderMoved = errors.New("users: the holder of the address changed")
+
 var (
 	// ErrIdentityInUse is a provider account that is already linked to another User.
 	ErrIdentityInUse = validation.Conflict("users: the provider account is linked to another user", i18n.ErrorsIdentityInUse)
@@ -404,6 +407,15 @@ func (a *Module) LinkToHolderIn(ctx context.Context, tx *ent.Client, holderID in
 	// the User returned here, so it holds the new epoch.
 	// The provider's proof proves the address. A password set before its first proof is not
 	// the owner's for sure, so that proof drops it.
+	// The holder was read before this transaction: the proof is of the address, so the User must
+	// still have it.
+	holder, err := a.LockIn(ctx, tx, holderID)
+	if err != nil {
+		return HolderLink{}, err
+	}
+	if holder.Email != in.Email {
+		return HolderLink{}, ErrHolderMoved
+	}
 	stamped, err := firstProofIn(ctx, tx, holderID, a.now())
 	if err != nil {
 		return HolderLink{}, err

@@ -111,7 +111,7 @@ type IdentityLinked struct {
 func (*IdentityLinked) EventName() string { return NameUserIdentityLinked }
 func (*IdentityLinked) EventVersion() int { return 1 }
 
-// SigninConfirmationRequested is the pending sign-in PendingSignupID waiting for its mailed link.
+// SigninConfirmationRequested is the pending sign-up PendingSignupID waiting for its mailed link.
 // The address and the link are read and minted when it is mailed, so the event carries neither.
 type SigninConfirmationRequested struct {
 	PendingSignupID int64 `json:"pendingSignupId"`

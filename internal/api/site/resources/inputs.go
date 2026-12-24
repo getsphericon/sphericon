@@ -339,6 +339,9 @@ type Inputs interface {
 	// assigns.
 	// goverter:ignore Flow Session
 	SigninCallback(source siteapi.SiteAuthSignInProviderCallbackParams) signup.ProviderSignInInput
+	// The browser's cookie is the handler's to open and assign.
+	// goverter:ignore BrowserPendingID
+	SigninConfirmation(source *siteapi.SiteSigninConfirmationInput) signup.ConfirmInput
 
 	// A Template's content, from which the server renders its body (ADR 0218); the body an update
 	// takes with the read is not read (ADR 0206).

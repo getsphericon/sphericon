@@ -528,7 +528,7 @@ func (l *Links) pendingOf(ctx context.Context, token string, purpose authtoken.P
 	return pending, nil
 }
 
-// SigninConfirmationMail is the link to mail for the pending sign-in id and the address it goes
+// SigninConfirmationMail is the link to mail for the pending sign-up id and the address it goes
 // to.
 type SigninConfirmationMail struct {
 	Token    string
@@ -541,7 +541,7 @@ func signinConfirmationBinding(p *ent.PendingSignup) string {
 	return p.Subject + " " + p.Email.String()
 }
 
-// SigninConfirmationMail mints the link of the pending sign-in id, nil when it is gone. The link
+// SigninConfirmationMail mints the link of the pending sign-up id, nil when it is gone. The link
 // and the address both come from the row, so a link only ever reaches the mailbox it confirms.
 func (l *Links) SigninConfirmationMail(ctx context.Context, id int64) (*SigninConfirmationMail, error) {
 	p, err := l.users.pendingSignup(ctx, id, l.users.now())
@@ -558,7 +558,7 @@ func (l *Links) SigninConfirmationMail(ctx context.Context, id int64) (*SigninCo
 	return &SigninConfirmationMail{Token: token, Email: p.Email, Provider: p.Provider}, nil
 }
 
-// SigninConfirmation is the pending sign-in a mailed confirmation link names while it is open, or
+// SigninConfirmation is the pending sign-up a mailed confirmation link names while it is open, or
 // ErrPendingSignupGone for a link that is forged, expired or spent. Reading it consumes nothing.
 func (l *Links) SigninConfirmation(ctx context.Context, token string) (*ent.PendingSignup, error) {
 	return l.pendingOf(ctx, token, authtoken.PurposeSigninConfirmation, signinConfirmationBinding)
