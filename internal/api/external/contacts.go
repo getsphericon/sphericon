@@ -96,7 +96,7 @@ func (h *Handlers) VisitorsDelete(ctx context.Context, params externalapi.Visito
 // ContactLookupsCreate finds the Contact by the alias key in the body, so that no personal data
 // is in a URL. It only reads.
 func (h *Handlers) ContactLookupsCreate(ctx context.Context, req *externalapi.LookupContactInput) (*externalapi.LookupContactResult, error) {
-	found, err := h.Contacts.Lookup(ctx, auth.TokenScoped(ctx), contacts.AliasKey(req.Key), req.Value)
+	found, err := h.Contacts.Lookup(ctx, auth.TokenScoped(ctx), inputs.ContactAliasKeyIn(req.Key), req.Value)
 	if err != nil {
 		return nil, err
 	}

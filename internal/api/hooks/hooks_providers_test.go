@@ -52,14 +52,14 @@ func postmarkPost(t *testing.T, env *testhelper.TestEnv, key, user, password, bo
 // adapter bounds the signature's age by its own clock, not by the Instance's.
 func mailgunPost(t *testing.T, env *testhelper.TestEnv, key, signingKey, eventData string) *httptest.ResponseRecorder {
 	t.Helper()
-	return mailgunPostSigned(t, env, key, signingKey, rand.Text(), eventData)
+	return mailgunPostSigned(t, env, key, signingKey, time.Now(), rand.Text(), eventData)
 }
 
-// mailgunPostSigned is mailgunPost with the token the signature is made of, which Mailgun makes anew
-// for each callback.
-func mailgunPostSigned(t *testing.T, env *testhelper.TestEnv, key, signingKey, token, eventData string) *httptest.ResponseRecorder {
+// mailgunPostSigned is mailgunPost with the time and the token the signature is made of, which Mailgun
+// makes anew for each callback.
+func mailgunPostSigned(t *testing.T, env *testhelper.TestEnv, key, signingKey string, signedAt time.Time, token, eventData string) *httptest.ResponseRecorder {
 	t.Helper()
-	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
+	timestamp := strconv.FormatInt(signedAt.Unix(), 10)
 	mac := hmac.New(sha256.New, []byte(signingKey))
 	mac.Write([]byte(timestamp + token))
 	body := `{"signature":{"token":"` + token + `","timestamp":"` + timestamp + `","signature":"` + hex.EncodeToString(mac.Sum(nil)) + `"},"event-data":` + eventData + `}`
@@ -264,13 +264,14 @@ func TestASignatureThatLeavesTheBodyOutIsGoodForOneBody(t *testing.T) {
 	key := fixtures.IntegrationAcmeMailgunIngestKey
 	alice, bounced := fixtures.ContactAliceEmail, "bounced@example.com"
 	forged := mailgunEvent("failed", "evt-forged", "permanent", alice)
+	signedAt := time.Now()
 
 	report := mailgunEvent("failed", "evt-report", "permanent", bounced)
-	reported := mailgunPostSigned(t, env, key, mailgunKey, "report-token", report)
-	retried := mailgunPostSigned(t, env, key, mailgunKey, "report-token", report)
-	onReport := mailgunPostSigned(t, env, key, mailgunKey, "report-token", forged)
-	opened := mailgunPostSigned(t, env, key, mailgunKey, "opened-token", mailgunEvent("opened", "evt-opened", "", bounced))
-	onOpened := mailgunPostSigned(t, env, key, mailgunKey, "opened-token", forged)
+	reported := mailgunPostSigned(t, env, key, mailgunKey, signedAt, "report-token", report)
+	retried := mailgunPostSigned(t, env, key, mailgunKey, signedAt, "report-token", report)
+	onReport := mailgunPostSigned(t, env, key, mailgunKey, signedAt, "report-token", forged)
+	opened := mailgunPostSigned(t, env, key, mailgunKey, signedAt, "opened-token", mailgunEvent("opened", "evt-opened", "", bounced))
+	onOpened := mailgunPostSigned(t, env, key, mailgunKey, signedAt, "opened-token", forged)
 
 	assert.Equal(t, http.StatusOK, reported.Code)
 	assert.Equal(t, http.StatusOK, retried.Code)

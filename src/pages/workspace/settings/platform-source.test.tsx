@@ -178,7 +178,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
   await add.getByRole('button', { name: 'Cancel' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
-    .toHaveValue(`${window.location.origin}/sources/segment`)
+    .toHaveValue('https://ingest.sphericon.test/sources/segment')
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   await expectAccessible()
 })
@@ -320,7 +320,7 @@ test('a Member opening a manual-only platform directly can read how to authorize
   await expect.element(screen.getByText('Authorization: Bearer <key>')).toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
-    .toHaveValue(`${window.location.origin}/sources/segment`)
+    .toHaveValue('https://ingest.sphericon.test/sources/segment')
   await expect
     .element(screen.getByRole('tab', { name: 'Catalog destination' }))
     .not.toBeInTheDocument()
@@ -377,7 +377,7 @@ test('an unavailable executor preserves a connected Event source and its control
     .toBeVisible()
   await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
-    .toHaveValue(`${window.location.origin}/sources/segment`)
+    .toHaveValue('https://ingest.sphericon.test/sources/segment')
   await expect
     .element(screen.getByRole('switch', { name: /^Only server-side sources are connected/ }))
     .toBeChecked()
@@ -727,10 +727,10 @@ test('shows the selected connection’s authentication and sample delivery endpo
     .toBeVisible()
   await expect
     .element(settings.getByRole('textbox', { name: 'Test authentication URL' }))
-    .toHaveValue(`${window.location.origin}/sources/segment/test-auth`)
+    .toHaveValue('https://ingest.sphericon.test/sources/segment/test-auth')
   await expect
     .element(settings.getByRole('textbox', { name: 'Test delivery URL' }))
-    .toHaveValue(`${window.location.origin}/sources/segment/test`)
+    .toHaveValue('https://ingest.sphericon.test/sources/segment/test')
   await expect.element(settings.getByText('Key starting omes_klmnopqrst34')).toBeVisible()
   await expect
     .element(settings.getByRole('textbox', { name: /^Copy this Key now/ }))

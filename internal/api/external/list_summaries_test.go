@@ -79,6 +79,7 @@ func assertVersionedSummaries(t *testing.T, env *testhelper.TestEnv, bearer, pat
 	for _, w := range want {
 		summary := listed[strconv.FormatInt(w.id, 10)]
 		read := readAsWritten(t, env, bearer, path, w.id)
+		// contractcopy-ignore-next-line -- the names of two fields, not the version a path preview reads
 		assertSummaryOf(t, summary, read, []string{"live", "draft"}, "hasLive", "hasDraft")
 		hasLive, hasDraft := string(summary["hasLive"]), string(summary["hasDraft"])
 		assert.Equal(t, strconv.FormatBool(w.hasLive), hasLive, "hasLive of %d", w.id)

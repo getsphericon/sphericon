@@ -31,13 +31,17 @@ func ownHosts(cfg *config.Config) map[string]ownHost {
 		h.paths = append(h.paths, paths.Hooks, paths.Sources)
 		hosts[host] = h
 	}
-	for host, more := range map[string][]string{
-		cfg.TrackerURL.Host(): {paths.Collect + "/"},
-		cfg.MCPURL.Host():     {paths.MCP, "/.well-known/"},
+	// Not a map by host: the tracker and MCP may share one.
+	for _, more := range []struct {
+		host  string
+		paths []string
+	}{
+		{cfg.TrackerURL.Host(), []string{paths.Collect + "/"}},
+		{cfg.MCPURL.Host(), []string{paths.MCP, "/.well-known/"}},
 	} {
-		if h, ok := hosts[host]; ok {
-			h.paths = append(h.paths, more...)
-			hosts[host] = h
+		if h, ok := hosts[more.host]; ok {
+			h.paths = append(h.paths, more.paths...)
+			hosts[more.host] = h
 		}
 	}
 	return hosts

@@ -28,7 +28,7 @@ test('a Mobile developer can send a sample event and locate it in Live Events', 
     .element(screen.getByText(/https:\/\/t\.sphericon\.test\/collect\/events/))
     .toBeVisible()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
-  await expect.element(screen.getByText(/"action":"app.setup_test"/)).toBeVisible()
+  await expect.element(screen.getByText(/"action": "app.setup_test"/)).toBeVisible()
   const verify = screen.getByRole('link', { name: 'Open Live Events' })
   await expect.element(verify).toBeVisible()
   expect(linkTarget(verify.element())).toMatchObject({

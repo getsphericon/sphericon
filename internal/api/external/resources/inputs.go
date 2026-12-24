@@ -164,6 +164,8 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SendingSourceKindIn(source externalapi.SendingSourceKind) sendingsource.Kind
 	// goverter:enum:transform value
+	ContactAliasKeyIn(source externalapi.ContactAliasKey) contacts.AliasKey
+	// goverter:enum:transform value
 	IntegrationChannelIn(source externalapi.IntegrationChannel) channels.Channel
 	// goverter:enum:transform value
 	ChannelStateChannelIn(source externalapi.ChannelStateChannel) channels.Channel
