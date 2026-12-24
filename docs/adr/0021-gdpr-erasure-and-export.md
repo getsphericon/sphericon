@@ -5,6 +5,9 @@ build: [3540]
 
 # GDPR erasure and subject-access export: delete is erasure, Events are the one append-only exception
 
+> **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** the Data export holds the content of
+> live Site messages, and a refusal on `site` goes with its Contact.
+
 > **Amended by [[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]:** Erasure reaches the
 > Analytics store asynchronously, and its file is rewritten so the data leaves the disk within the month.
 

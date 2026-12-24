@@ -13,6 +13,9 @@ terms: [End event]
 > **Amended by [[0361-a-site-message-is-sent-when-it-is-stored-and-ends-when-its-source-is-stopped]]:**
 > a Deactivate, or a Cancel of its Broadcast, ends a Site message; leaving an Automation does not.
 
+> **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** the stored content is deleted when the
+> message ends; its title, state and times stay.
+
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
 > gone, since no product has them, and a Presentation no longer changes the other's state.
 

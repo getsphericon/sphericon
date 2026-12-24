@@ -5,6 +5,9 @@ build: none
 
 # A Site message is shown only with Tracker consent and measured only when tracked
 
+> **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** an opt-out, a Suppression and a tracking
+> refusal on `site` go with the Contact at its Erasure.
+
 Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now
 gates Site messages too), [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]]
 (a personal request needs `granted` besides the token) and

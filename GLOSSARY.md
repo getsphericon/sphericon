@@ -312,7 +312,8 @@ does not change either, and a **Business event delivery** not yet settled that n
 of the person is the minimum that keeps the refusal honored: the
 Unsubscribe rows, the active Suppression rows and the `denied` Engagement tracking consents for
 its Destinations (lifted ones refuse nothing and go); on SMS they keep only the phone number's hash, which still refuses the number, and
-nothing else of the number stays (sphericon does not delete the texts in Twilio's own log). It
+nothing else of the number stays (sphericon does not delete the texts in Twilio's own log); on site all
+three go, since they are keyed by the Contact itself (ADR 0366). It
 leaves a PII-free `contact.erased`
 Event, stored without any Contact reference (its webhook delivery carries the customer's own
 subject_id so downstream copies can be erased). A person who later reappears (Identify, import) is a new Contact and
@@ -333,8 +334,8 @@ bulk retention policy, a separate concern)
 
 **Data export** (subject access):
 A machine-readable bundle of everything held about one Contact (GDPR Art. 15/20): the Contact,
-its attributes, Tags, Visitors, Events, opt-outs and delivery metadata — not rendered message
-bodies.
+its attributes, Tags, Visitors, Events, opt-outs and delivery metadata, and the content of its
+**Site messages** that have not Ended. Rendered bodies of other messages are not in it.
 _Avoid_: Backup, dump, contact export (that is the **CSV export**)
 
 **Retention**:
@@ -559,7 +560,8 @@ _Avoid_: Subscription (a rejected concept), endpoint, device, channel identity
 An Outbound message on the `site` Channel: one message to a known Contact, shown on the customer's
 own website as a **Display**, an **Inbox item** or both, as its Message content says. Its
 Destination is the Contact itself, and it is sent through the Workspace's one `site` Integration,
-a Built-in provider. It has no fields: collecting data is an On-site form's (ADR 0320).
+a Built-in provider. Its rendered content is stored beside it until it has **Ended** (ADR 0366). It has
+no fields: collecting data is an On-site form's (ADR 0320).
 _Avoid_: On-site message, in-app message, web message, banner, notification
 
 **Presentation**:
@@ -603,7 +605,8 @@ A Site message that shows nowhere any longer, on any device: its Expiry passed, 
 matched, the person removed its Inbox item, an
 opt-out or a Suppression came to cover it, or its source was stopped (its Broadcast cancelled, its
 Automation deactivated, ADR 0361). Leaving an Automation does not end it.
-It never comes back, and the person sees no history of ended ones.
+It never comes back, and the person sees no history of ended ones. Its content is deleted; its title,
+state and times stay (ADR 0366).
 _Avoid_: Expired, recalled, archived, deleted
 
 **Inbox**:
@@ -652,7 +655,8 @@ _Avoid_: Display name (the sender's display name is the From name), label
 A per-(workspace, channel, destination, Sending source) opt-out from marketing — keyed by
 destination, not by Contact, so it survives contact deletion and re-import (the GDPR-erasure
 case: the opt-out is the minimum data retained to honor the refusal; on SMS it keeps the number's
-hash instead of the number once its Contact is erased). Only the person lifts it: from the
+hash instead of the number once its Contact is erased; on site, where the Contact is the
+destination, it goes with it). Only the person lifts it: from the
 **Preference page** on email and for a Telegram source (and on email an _everything_ opt-out by the
 confirmation email's Confirm too), by START or `/start` in the Channel, or a web push
 subscribe from the site's own button, for a Channel stop. A member and an agent only ever add one; an
@@ -1590,8 +1594,8 @@ Site messages)
 
 **Captured message**:
 The kept copy of one message sent through a Test inbox: its headers, HTML and text parts and the links
-in it, owned by the Workspace and the Integration. It is the only place rendered content is stored (an
-Outbound message holds none), expires with the Test inbox's retention and is never a record of a send.
+in it, owned by the Workspace and the Integration. Beside the content of a live **Site message**, it
+is the only rendered content stored (an Outbound message holds none). It expires with the Test inbox's retention and is never a record of a send.
 _Avoid_: Inbox message, email log
 
 **Tracking domain**:
