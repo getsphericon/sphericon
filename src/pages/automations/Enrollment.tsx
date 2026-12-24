@@ -32,7 +32,7 @@ export function EnrollmentPage() {
 
 function Enrollment() {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatDateTime, formatZonedDateTime } = useFormat()
   const path = enrollmentRoute.useParams()
   const { workspaceId, automationId } = path
   const [{ data: enrollment }, { data: automation }] = useSuspenseQueries({
@@ -127,7 +127,7 @@ function Enrollment() {
               <StepEffects step={step} />
               {step.retryAt ? (
                 <Text size="sm">
-                  {t(($) => $.automations.waitingUntil)} {formatDateTime(step.retryAt)}
+                  {t(($) => $.automations.waitingUntil)} {formatZonedDateTime(step.retryAt)}
                 </Text>
               ) : null}
             </>

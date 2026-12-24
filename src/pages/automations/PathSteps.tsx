@@ -23,7 +23,7 @@ export function PathSteps<S extends PathStep>({
   details: (step: S) => ReactNode
 }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatDateTime, formatZonedDateTime } = useFormat()
   const kindLabel = useStepKindLabel()
   if (steps.length === 0) {
     return <Text c="dimmed">{t(($) => $.automations.timelineEmpty)}</Text>
@@ -41,7 +41,7 @@ export function PathSteps<S extends PathStep>({
             </Text>
             {step.dueAt ? (
               <Text size="sm">
-                {t(($) => $.automations.waitingUntil)} {formatDateTime(step.dueAt)}
+                {t(($) => $.automations.waitingUntil)} {formatZonedDateTime(step.dueAt)}
               </Text>
             ) : null}
             {step.wentOn ? (

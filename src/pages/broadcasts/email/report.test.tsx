@@ -14,12 +14,14 @@ import {
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteSegmentVersionsGetMockHandler } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { getSiteSegmentsGetUrl } from '../../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteUserGetMeQueryKey } from '../../../generated/site-orval/site-user/site-user.ts'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   broadcastSummary,
   MAILBOX_PROVIDER_ROWS,
   openFigure,
+  siteUser,
   testId,
   TIMESTAMPS,
 } from '../../../test/payloads.ts'
@@ -28,7 +30,12 @@ import { requestGate } from '../../../test/requestGate.ts'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { formatDate, formatDateTime, formatLocalTime } from '../../../utils/datetime.ts'
+import {
+  browserTimeZone,
+  formatDate,
+  formatDateTime,
+  formatLocalTime,
+} from '../../../utils/datetime.ts'
 import { EmailBroadcastReportPage } from './report.tsx'
 
 const REPORT_ROUTE = routeMount(emailReportRoute, {
@@ -462,7 +469,7 @@ test('shows a local-time schedule, the span of its due moments and the Recipient
   await expect
     .element(
       screen.getByText(
-        `Due from ${formatDateTime('2030-05-05T20:00:00Z', 'en')} to ${formatDateTime('2030-05-06T22:00:00Z', 'en')}`,
+        `Due from ${formatDateTime('2030-05-05T20:00:00Z', 'en')} ${browserTimeZone()} to ${formatDateTime('2030-05-06T22:00:00Z', 'en')} ${browserTimeZone()}`,
       ),
     )
     .toBeInTheDocument()
@@ -472,6 +479,28 @@ test('shows a local-time schedule, the span of its due moments and the Recipient
   await expect
     .element(screen.getByText("Sent at the local time in each recipient's time zone"))
     .toBeInTheDocument()
+})
+
+// The report shows a moment in the User's zone and names it (docs/standards/ui.md, "Timestamps"):
+// the Broadcast was scheduled on the Workspace's clock, which may be another.
+test("names the User's zone beside the span of the due moments and the sent time", async () => {
+  serve({
+    ...BROADCAST,
+    sentAt: '2030-05-07T00:00:00Z',
+    stats: { ...STATS, firstDueAt: '2030-05-05T20:00:00Z', lastDueAt: '2030-05-06T22:00:00Z' },
+  })
+
+  const { screen, queryClient } = await renderWithRouter(<EmailBroadcastReportPage />, REPORT_ROUTE)
+  queryClient.setQueryData(getSiteUserGetMeQueryKey(), siteUser({ timezone: 'Asia/Kathmandu' }))
+
+  await expect
+    .element(
+      screen.getByText(
+        'Due from 05/06/2030 1:45:00 AM Asia/Kathmandu to 05/07/2030 3:45:00 AM Asia/Kathmandu',
+      ),
+    )
+    .toBeVisible()
+  await expect.element(screen.getByText('Sent 05/07/2030 5:45:00 AM Asia/Kathmandu')).toBeVisible()
 })
 
 test("says a scheduled local time is the Recipient's own, and shows no span before it is frozen", async () => {

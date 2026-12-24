@@ -91,7 +91,7 @@ export function BroadcastReportView({
   contentHeldAt?: string | undefined
 }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatZonedDateTime } = useFormat()
   const { scheduleText } = useScheduleText()
   const schedule = shownSchedule(broadcast.sendState, broadcast.schedule)
   const { workspaceId } = workspaceRoute.useParams()
@@ -181,14 +181,16 @@ export function BroadcastReportView({
               {stats.firstDueAt && stats.lastDueAt ? (
                 <div>
                   {t(($) => $.broadcastReport.dueSpan, {
-                    from: formatDateTime(stats.firstDueAt),
-                    to: formatDateTime(stats.lastDueAt),
+                    from: formatZonedDateTime(stats.firstDueAt),
+                    to: formatZonedDateTime(stats.lastDueAt),
                   })}
                 </div>
               ) : null}
               {broadcast.sentAt ? (
                 <div>
-                  {t(($) => $.broadcastReport.sentAt, { date: formatDateTime(broadcast.sentAt) })}
+                  {t(($) => $.broadcastReport.sentAt, {
+                    date: formatZonedDateTime(broadcast.sentAt),
+                  })}
                 </div>
               ) : null}
             </DataList.ItemValue>

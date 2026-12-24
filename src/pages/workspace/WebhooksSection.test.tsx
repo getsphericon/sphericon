@@ -9,6 +9,7 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteAuditListUrl } from '../../generated/site-orval/site-audit/site-audit.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteUserGetMeQueryKey } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWebhooksListMockHandler } from '../../generated/site-orval/site-webhooks/site-webhooks.msw.ts'
 import {
   getSiteWebhooksListUrl,
@@ -24,7 +25,7 @@ import { Route as newWebhookRoute } from '../../routes/workspaces/$workspaceId/s
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
-import { eventActions, page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { eventActions, page, siteUser, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -295,7 +296,8 @@ test('rotates the secret after confirmation', async () => {
       },
     ),
   )
-  const { screen } = await renderWithRouter(<WebhooksPage />, mount)
+  const { screen, queryClient } = await renderWithRouter(<WebhooksPage />, mount)
+  queryClient.setQueryData(getSiteUserGetMeQueryKey(), siteUser({ timezone: 'Asia/Kathmandu' }))
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Rotate secret' }).click()
@@ -305,6 +307,8 @@ test('rotates the secret after confirmation', async () => {
   await dialog.getByRole('button', { name: 'Rotate secret' }).click()
 
   await expect.poll(() => regenerated).toBe(true)
+  // When the old secret stops working, in the User's zone by its name.
+  await expect.element(screen.getByText(/12\/11\/2026 2:45:00 PM Asia\/Kathmandu/)).toBeVisible()
 })
 
 test('sends the subscribed complaint sample and shows what the receiver answered', async () => {

@@ -13,6 +13,7 @@ import {
   formatLocalTime,
   formatLongDate,
   formatRelative,
+  formatZonedDateTime,
 } from '../utils/datetime.ts'
 import { formatDuration } from '../utils/duration.ts'
 import { formatMoney } from '../utils/money.ts'
@@ -82,6 +83,7 @@ export function useFormat() {
   return {
     locale,
     formatDateTime: (value: DateInput) => formatDateTime(value, locale, timeZone),
+    formatZonedDateTime: (value: DateInput) => formatZonedDateTime(value, locale, timeZone),
     formatDate: (value: DateInput) => formatDate(value, locale, timeZone),
     formatLongDate: (value: DateInput) => formatLongDate(value, locale),
     formatRelative: (value: DateInput) => formatRelative(value, locale),
