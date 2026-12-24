@@ -627,6 +627,24 @@ test('a refused Passkey login says so and stays on the page', async () => {
   expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
+test('a Passkey chosen from autofill that the server refuses says so and stays on the page', async () => {
+  webauthn.autofill.mockResolvedValue(true)
+  const ceremony = passkeyCeremony()
+  worker.use(
+    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
+    http.post<PathParams, SitePasskeyLoginInput>(getSiteAuthSessionPasskeyCreateUrl(), () =>
+      siteRefusal(401, { fields: {}, form: 'the passkey sign-in failed' }),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
+
+  await ceremony.started
+  ceremony.choose()
+
+  await expect.element(screen.getByText('the passkey sign-in failed')).toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
+})
+
 test('a browser without WebAuthn offers no Passkey button', async () => {
   webauthn.supported.mockReturnValue(false)
   const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
