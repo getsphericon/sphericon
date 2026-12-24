@@ -163,15 +163,15 @@ func TestSiteEventsListNewestFirstByID(t *testing.T) {
 
 	ok, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Action:      siteapi.NewOptString(fixtures.EventOrderLowerIDAction),
+		Action:      siteapi.NewOptString(fixtures.EventLogSortFirstAction),
 	})
 	require.NoError(t, err)
 
 	// The higher id has the earlier createdAt: the id decides the order (ADR 0342).
-	assert.Equal(t, []siteapi.EntityID{
-		testhelper.EID[siteapi.EntityID](fixtures.EventOrderHigherIDID),
-		testhelper.EID[siteapi.EntityID](fixtures.EventOrderLowerIDID),
-	}, lo.Map(ok.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID }))
+	listed := lo.Map(ok.Items, func(item siteapi.SiteEventResource, _ int) siteapi.EntityID { return item.ID })
+	higher := testhelper.EID[siteapi.EntityID](fixtures.EventLogSortSecondID)
+	lower := testhelper.EID[siteapi.EntityID](fixtures.EventLogSortFirstID)
+	assert.Equal(t, []siteapi.EntityID{higher, lower}, listed)
 }
 
 func TestSiteEventsListFilterByAction(t *testing.T) {

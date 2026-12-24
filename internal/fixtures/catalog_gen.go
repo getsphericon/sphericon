@@ -9067,6 +9067,18 @@ const (
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
+	// EventLogSortFirstAction is from fixtures/events.
+	EventLogSortFirstAction = "sort_probe"
+	// EventLogSortFirstEmail is from fixtures/events.
+	EventLogSortFirstEmail = "sort@example.com"
+	// EventLogSortFirstID is from fixtures/events.
+	EventLogSortFirstID = 990
+	// EventLogSortSecondAction is from fixtures/events.
+	EventLogSortSecondAction = "sort_probe"
+	// EventLogSortSecondEmail is from fixtures/events.
+	EventLogSortSecondEmail = "sort@example.com"
+	// EventLogSortSecondID is from fixtures/events.
+	EventLogSortSecondID = 991
 	// EventOldClickAction is from fixtures/events.
 	EventOldClickAction = "message.clicked"
 	// EventOldClickEmail is from fixtures/events.
@@ -9189,18 +9201,6 @@ const (
 	EventOpenedSentBroadcastEmail = "feed.names@example.com"
 	// EventOpenedSentBroadcastID is from fixtures/events.
 	EventOpenedSentBroadcastID = 20443
-	// EventOrderHigherIDAction is from fixtures/events.
-	EventOrderHigherIDAction = "order_probe"
-	// EventOrderHigherIDEmail is from fixtures/events.
-	EventOrderHigherIDEmail = "order@example.com"
-	// EventOrderHigherIDID is from fixtures/events.
-	EventOrderHigherIDID = 991
-	// EventOrderLowerIDAction is from fixtures/events.
-	EventOrderLowerIDAction = "order_probe"
-	// EventOrderLowerIDEmail is from fixtures/events.
-	EventOrderLowerIDEmail = "order@example.com"
-	// EventOrderLowerIDID is from fixtures/events.
-	EventOrderLowerIDID = 990
 	// EventPageView300DaysOldAction is from fixtures/events.
 	EventPageView300DaysOldAction = "page_view"
 	// EventPageView300DaysOldEmail is from fixtures/events.

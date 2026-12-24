@@ -679,16 +679,16 @@
   occurred_at: '2026-02-01 09:00:00'
   created_at: '2026-02-01 09:00:00'
 
-# --- The Event log lists by id (ADR 0342): the higher id has the earlier created_at ---
-- id: 990 # fixture: EventOrderLowerID
-  email: order@example.com
-  action: order_probe
+# --- The Event log lists by id (ADR 0342): the second has the higher id and the earlier created_at ---
+- id: 990 # fixture: EventLogSortFirst
+  email: sort@example.com
+  action: sort_probe
   workspace_id: 1
   occurred_at: '2030-01-02 00:00:00'
   created_at: '2030-01-02 00:00:00'
-- id: 991 # fixture: EventOrderHigherID
-  email: order@example.com
-  action: order_probe
+- id: 991 # fixture: EventLogSortSecond
+  email: sort@example.com
+  action: sort_probe
   workspace_id: 1
   occurred_at: '2030-01-01 00:00:00'
   created_at: '2030-01-01 00:00:00'

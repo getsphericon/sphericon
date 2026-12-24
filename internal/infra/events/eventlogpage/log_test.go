@@ -34,15 +34,6 @@ func TestListLogFiltersByActionAndOrdersNewestFirstByID(t *testing.T) {
 	}
 }
 
-func TestListLogOrdersByIDWhereCreatedAtDisagrees(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	p, err := eventlogpage.ListLog(t.Context(), env.DB.Scoped(fixtures.AcmeID), eventlogpage.LogFilter{Action: fixtures.EventOrderLowerIDAction}, firstPage)
-	require.NoError(t, err)
-	require.Equal(t, []int64{fixtures.EventOrderHigherIDID, fixtures.EventOrderLowerIDID}, logIDs(p.Items))
-	assert.True(t, p.Items[0].CreatedAt.Before(p.Items[1].CreatedAt), "the higher id was created earlier")
-}
-
 func TestListLogFiltersByContactID(t *testing.T) {
 	env := testhelper.Setup(t)
 	cid := int64(fixtures.ContactAliceID)
