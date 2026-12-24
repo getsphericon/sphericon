@@ -54,6 +54,9 @@ jobs:
       contents: read
       pull-requests: read
     outputs:
+      # A push only: what it is compared with, empty when there is nothing to trust (and on a
+      # pull request).
+      base: ${{ steps.push.outputs.base }}
       backend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
       frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.frontend == 'true' && (github.event_name == 'pull_request' || steps.push.outputs.direct == 'true')) }}
       code: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')) }}
@@ -173,6 +176,7 @@ jobs:
               - '!schemalens.yml'
 
   lint:
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -206,18 +210,19 @@ jobs:
         with:
           scope: lint-tools
 
-      # The secret scan reads only the commits this run adds: those of the pull request, or those a
-      # push brings to main. Every older commit was scanned by the run that added it.
+      # The secret scan reads the commits of the pull request, or those of main since the head of the
+      # last successful run: a cancelled or failed run has not scanned its own. With no such head it
+      # reads the whole history.
       - name: Run checks
         env:
           EVENT: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
+          BASE: ${{ needs.changes.outputs.base }}
         run: |
           if [ "$EVENT" = pull_request ]; then
             range="origin/$BASE_REF..HEAD"
           else
-            range="$BEFORE..HEAD"
+            range="${BASE:+$BASE..}HEAD"
           fi
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
 
@@ -437,7 +442,9 @@ jobs:
       - name: Check the tracker size budget
         run: mise run check:tracker-size
 
-      # Conventional Commits drive release-please; lint only the commits being added.
+      # Conventional Commits drive release-please; lint only the commits being added. On a push that
+      # is what the push brought, not everything since the last successful run: a message on main
+      # cannot be corrected, so linting it again would keep main red for good.
       - name: Lint commit messages
         env:
           FROM: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}

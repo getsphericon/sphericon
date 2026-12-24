@@ -6,7 +6,7 @@
 # Reads REPO, SHA (the pushed head) and GH_TOKEN. Writes to GITHUB_OUTPUT either
 #   all=true            no base can be trusted: every job a push can run runs;
 # or
-#   base=<sha>          what the path filters compare HEAD with;
+#   base=<sha>          what the path filters and the secret scan compare HEAD with;
 #   direct=true|false   whether a commit since the base came through no pull request.
 # A question that cannot be answered takes the answer that runs more.
 set -uo pipefail
@@ -36,8 +36,9 @@ if [ "$(wc -w <<<"$commits")" -gt "$max_commits" ]; then
 else
   for commit in $commits; do
     merged=$(gh api "repos/$REPO/commits/$commit/pulls" \
-      --jq '[.[] | select(.merged_at != null)] | length') || merged=0
-    if [ "$merged" = 0 ]; then
+      --jq '[.[] | select(.merged_at != null)] | length') || merged=''
+    # Only a count of merged pull requests clears the commit: any other answer counts as direct.
+    if ! [[ $merged =~ ^[1-9][0-9]*$ ]]; then
       direct=true
       break
     fi

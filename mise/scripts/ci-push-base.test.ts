@@ -52,7 +52,7 @@ function git(...args: string[]): string {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     },
   })
-  expect(r.stderr).not.toContain('fatal')
+  expect({ args, status: r.status, stderr: r.stderr }).toMatchObject({ status: 0 })
   return r.stdout.trim()
 }
 
@@ -102,7 +102,8 @@ describe('ci-push-base.sh', () => {
     const out = choose(head, { FAKE_LAST_GREEN: green })
     expect(out).toEqual({ base: green, direct: 'false' })
     // What the path filters then read: the Go change is still among the changed files.
-    expect(git('diff', '--name-only', `${out.base}..${head}`)).toBe('b.go\nc.md')
+    const changed = git('diff', '--name-only', `${out.base}..${head}`)
+    expect(changed).toBe('b.go\nc.md')
   })
 
   it('counts only the new commit after a successful run', () => {
@@ -110,26 +111,30 @@ describe('ci-push-base.sh', () => {
     const green = commit('b.go')
     const head = commit('c.md')
     const out = choose(head, { FAKE_LAST_GREEN: green })
-    expect(git('diff', '--name-only', `${out.base}..${head}`)).toBe('c.md')
+    const changed = git('diff', '--name-only', `${out.base}..${head}`)
+    expect(changed).toBe('c.md')
   })
 
   it('takes a push for direct when any commit since the base came through no pull request', () => {
     const green = commit('a')
     const direct = commit('b')
     const head = commit('c')
-    expect(choose(head, { FAKE_LAST_GREEN: green, FAKE_DIRECT: direct }).direct).toBe('true')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_DIRECT: direct })
+    expect(out.direct).toBe('true')
   })
 
   it('leaves a direct commit that a successful run already covered', () => {
     const direct = commit('a')
     const head = commit('b')
-    expect(choose(head, { FAKE_LAST_GREEN: direct, FAKE_DIRECT: direct }).direct).toBe('false')
+    const out = choose(head, { FAKE_LAST_GREEN: direct, FAKE_DIRECT: direct })
+    expect(out.direct).toBe('false')
   })
 
   it('takes the push for direct when the pull requests cannot be read', () => {
     const green = commit('a')
     const head = commit('b')
-    expect(choose(head, { FAKE_LAST_GREEN: green, FAKE_PULLS_FAIL: '1' }).direct).toBe('true')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_PULLS_FAIL: '1' })
+    expect(out.direct).toBe('true')
   })
 
   it('takes a range too long to ask about for direct', () => {
@@ -138,16 +143,19 @@ describe('ci-push-base.sh', () => {
       git('commit', '--quiet', '--allow-empty', '-m', `${i}`)
     }
     const head = git('rev-parse', 'HEAD')
-    expect(choose(head, { FAKE_LAST_GREEN: green }).direct).toBe('true')
+    const out = choose(head, { FAKE_LAST_GREEN: green })
+    expect(out.direct).toBe('true')
   })
 
   it('runs everything with no successful run', () => {
-    expect(choose(commit('a'), {})).toEqual({ all: 'true' })
+    const out = choose(commit('a'), {})
+    expect(out).toEqual({ all: 'true' })
   })
 
   it('runs everything when the runs cannot be read', () => {
     const green = commit('a')
-    expect(choose(commit('b'), { FAKE_LAST_GREEN: green, FAKE_RUNS_FAIL: '1' })).toEqual({
+    const out = choose(commit('b'), { FAKE_LAST_GREEN: green, FAKE_RUNS_FAIL: '1' })
+    expect(out).toEqual({
       all: 'true',
     })
   })
@@ -157,10 +165,12 @@ describe('ci-push-base.sh', () => {
     const rewritten = commit('b')
     git('reset', '--quiet', '--hard', 'HEAD~1')
     const head = commit('c')
-    expect(choose(head, { FAKE_LAST_GREEN: rewritten })).toEqual({ all: 'true' })
+    const out = choose(head, { FAKE_LAST_GREEN: rewritten })
+    expect(out).toEqual({ all: 'true' })
   })
 
   it('runs everything when the successful head is not in the repository', () => {
-    expect(choose(commit('a'), { FAKE_LAST_GREEN: 'f'.repeat(40) })).toEqual({ all: 'true' })
+    const out = choose(commit('a'), { FAKE_LAST_GREEN: 'f'.repeat(40) })
+    expect(out).toEqual({ all: 'true' })
   })
 })

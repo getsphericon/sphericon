@@ -1345,9 +1345,9 @@ run = "lychee --config lychee.toml --no-progress '**/*.md'"
 ["check:security"]
 description = "Secrets and workflow linters"
 # The secret scan reads the history of HEAD, not every ref: CI fetches every branch, and another
-# branch's commit, checked against this branch's allowlist, would fail this one. CI narrows it to the
-# commits its run adds (SPHERICON_SECRET_SCAN_RANGE, a git range): each older commit was scanned by
-# the run that added it. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
+# branch's commit, checked against this branch's allowlist, would fail this one. CI narrows it
+# (SPHERICON_SECRET_SCAN_RANGE, a git range) to a pull request's commits, or on main to those since
+# the last successful run. BETTERLEAKS_CONFIG (.mise.toml) selects the project's filters.
 run = [
   'betterleaks git --no-banner --redact --revision="${SPHERICON_SECRET_SCAN_RANGE:-HEAD}"',
   "arbitre",
