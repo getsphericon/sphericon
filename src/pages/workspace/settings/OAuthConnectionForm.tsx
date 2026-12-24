@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, useModalCloseGuard } from '@mantine/core'
 import { omit } from 'es-toolkit'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
@@ -38,6 +38,7 @@ export function OAuthConnectionForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const schema = parseSchema(accountSchema)
   const identity = z.object({ 'x-identity': z.array(z.string()).optional() }).safeParse(schema)
     .data?.['x-identity']
@@ -134,7 +135,7 @@ export function OAuthConnectionForm({
           </form.AppField>
           <Group justify="end">
             {onCancel && (
-              <Button type="button" variant="default" disabled={start.isPending} onClick={onCancel}>
+              <Button type="button" variant="default" disabled={start.isPending} onClick={cancel}>
                 {t(($) => $.actions.cancel)}
               </Button>
             )}

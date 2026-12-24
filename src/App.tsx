@@ -1,4 +1,4 @@
-import { MantineProvider } from '@mantine/core'
+import { MantineProvider, Modal } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { QueryClient } from '@tanstack/react-query'
@@ -30,11 +30,13 @@ export function App({ queryClient, router }: { queryClient: QueryClient; router:
         >
           <RegionalDates>
             <RegionalNumberInputs>
-              <ModalsProvider>
-                <NotificationsProvider>
-                  <RouterProvider router={router} />
-                </NotificationsProvider>
-              </ModalsProvider>
+              <Modal.Stack withStackTransform={false}>
+                <ModalsProvider>
+                  <NotificationsProvider>
+                    <RouterProvider router={router} />
+                  </NotificationsProvider>
+                </ModalsProvider>
+              </Modal.Stack>
             </RegionalNumberInputs>
           </RegionalDates>
         </MantineProvider>

@@ -313,7 +313,7 @@ function ImportControls({
 
   return (
     <>
-      <SaveForm form={form} pending={busy}>
+      <SaveForm form={form} pending={busy} saving={save.isPending}>
         <Stack>
           {(customers || stream.syncModes.length > 1) && (
             <form.AppField name="syncMode">

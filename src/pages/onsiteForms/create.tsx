@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, useModalCloseGuard } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -30,19 +30,20 @@ export function NewOnsiteFormModal() {
   const { workspaceId } = listRoute.useParams()
   return (
     <RoutedDialog list={listRoute.to} title={t(($) => $.onsiteForms.create)}>
-      {(close) => (
+      {() => (
         <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.onsiteForms.loadError)}>
-          <CreatePopupBody onClose={() => close()} workspaceId={workspaceId} />
+          <CreatePopupBody workspaceId={workspaceId} />
         </QueryBoundary>
       )}
     </RoutedDialog>
   )
 }
 
-function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; workspaceId: string }) {
+function CreatePopupBody({ workspaceId }: { workspaceId: string }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const navigate = useNavigate()
   const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   const blank: CreatePopupValues = { name: '' }
@@ -112,7 +113,7 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
           )}
         </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={pending}>

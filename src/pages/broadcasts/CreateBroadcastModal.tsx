@@ -1,4 +1,4 @@
-import { Button, Group, Radio, Stack, Text } from '@mantine/core'
+import { Button, Group, Radio, Stack, Text, useModalCloseGuard } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -46,12 +46,12 @@ export function NewBroadcastModal() {
   const { t } = useTranslation()
   return (
     <RoutedDialog list={broadcastsRoute.to} title={t(($) => $.broadcasts.createTitle)}>
-      {(close) => (
+      {() => (
         <QueryBoundary
           fallback={<BlockSkeleton />}
           errorTitle={t(($) => $.broadcasts.channelsLoadError)}
         >
-          <CreateBroadcastBody onClose={() => close()} />
+          <CreateBroadcastBody />
         </QueryBoundary>
       )}
     </RoutedDialog>
@@ -62,8 +62,9 @@ export function NewBroadcastModal() {
 // are the name the Channel's create takes (ADR 0203) and the Channel itself, none picked: a default
 // would be a choice the person never made, and it cannot be changed later. The draft's other fields
 // take their defaults.
-function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
+function CreateBroadcastBody() {
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
 
@@ -171,7 +172,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           )}
         </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={pending}>

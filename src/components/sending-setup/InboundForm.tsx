@@ -1,4 +1,13 @@
-import { ActionIcon, Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import {
+  ActionIcon,
+  Alert,
+  Button,
+  Group,
+  Stack,
+  Text,
+  useModalCloseGuard,
+  Modal,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
@@ -250,6 +259,7 @@ function AdapterForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const setup = useSchemaParts()
   const saved = data.inbound
   const defaultValues: AdapterValues = {
@@ -330,7 +340,7 @@ function AdapterForm({
           </form.AppField>
         )}
         <Group justify="flex-end">
-          <Button variant="default" disabled={mutation.isPending} onClick={onClose}>
+          <Button variant="default" disabled={mutation.isPending} onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>

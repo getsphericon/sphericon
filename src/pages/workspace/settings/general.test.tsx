@@ -29,6 +29,7 @@ import {
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/index.tsx'
 import { answerOf } from '../../../test/answers.ts'
+import { WAYS_TO_CLOSE } from '../../../test/closeModal.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { readAgain } from '../../../test/queryClients.ts'
@@ -260,18 +261,42 @@ test('workspace:timezone sets the time zone in its modal', async () => {
   expect(bodies).toEqual([expect.objectContaining({ timezone: 'Europe/Berlin', name: 'Acme' })])
 })
 
-test('Cancel drops the edit of a setting', async () => {
+test.each(WAYS_TO_CLOSE)('%s asks before it drops the edit of a setting', async (_, close) => {
   worker.use(...workspaceHandlers(workspace))
   const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
   const dialog = await openSetting(screen, 'Edit workspace name')
-  await dialog.getByLabelText(/^Workspace name/).fill('Changed')
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
+  const name = dialog.getByLabelText(/^Workspace name/)
+  const question = screen.getByRole('dialog', { name: 'Leave without saving?' })
+  await name.fill('Changed')
 
+  await close(screen, dialog)
+  await question.getByRole('button', { name: 'Keep editing' }).click()
+  await expect.element(question).not.toBeInTheDocument()
+  await expect.element(name).toHaveValue('Changed')
+
+  await close(screen, dialog)
+  await question.getByRole('button', { name: 'Leave' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Edit workspace name' })).toHaveFocus()
   const reopened = await openSetting(screen, 'Edit workspace name')
   await expect.element(reopened.getByLabelText(/^Workspace name/)).toHaveValue('Acme')
 })
+
+test.each(WAYS_TO_CLOSE)(
+  '%s closes a setting typed back to its value at once',
+  async (_, close) => {
+    worker.use(...workspaceHandlers(workspace))
+    const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
+    const dialog = await openSetting(screen, 'Edit workspace name')
+    const name = dialog.getByLabelText(/^Workspace name/)
+    await name.fill('Changed')
+    await name.fill('Acme')
+
+    await close(screen, dialog)
+
+    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  },
+)
 
 test('without workspace:timezone the time zone shows as text', async () => {
   worker.use(

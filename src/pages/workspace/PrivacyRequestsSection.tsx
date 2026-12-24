@@ -232,7 +232,7 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Box>
-      <SaveForm form={form} pending={lookupMutation.isPending}>
+      <SaveForm form={form} pending={lookupMutation.isPending} savesNothing>
         <form.AppField name="address">
           {(f) => (
             <f.TextField

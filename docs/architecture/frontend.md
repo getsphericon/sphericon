@@ -90,7 +90,7 @@ fills its defaults and names refused fields as the form does (`entries[1].name`)
 Only a widget keeps a shape of its own: the Condition builder's tree, the Automation canvas's flow,
 a `NumberInput`'s blank as `null`. After a Save the form closes or resets to the saved values, according to the workflow. A page writes its form in the open, as [UI standards](../standards/ui.md) ("Forms and
 validation", "Editors") says. A manifest's JSON Schema (a Provider's account fields) is drawn by react-jsonschema-form as the
-value of one field of the form, `field.SchemaField` (ADR 0307). A form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/></form.AppForm>`, the form's `LeaveDialog` (`pending` is its write in flight).
+value of one field of the form, `field.SchemaField` (ADR 0307). A form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/></form.AppForm>`, the form's `LeaveDialog` (`pending` is its write in flight). A `SaveForm` in a modal asks before closing drops its edits ([UI standards](../standards/ui.md), "Unsaved changes").
 
 ## Data
 

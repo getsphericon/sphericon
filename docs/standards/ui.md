@@ -629,9 +629,19 @@ form a person can leave half-typed renders `<form.AppForm><form.LeaveGuard …/>
 and names what would be lost. No "don't ask again". It asks while the form is not at its defaults
 (`!isDefaultValue`, which `LeaveGuard` reads; `isDirty` stays once a field changed, even typed back)
 and no Save is pending: a pending Save carries the changes, and once it succeeds the form is reset
-to them. A form in a modal renders it inside the modal, so it asks while the modal is open; Cancel,
-the close button and Escape close the modal and drop its edits without asking (in a modal with a path,
-ADR 0348, they navigate past the guard with `ignoreBlocker`).
+to them.
+
+A modal asks the same question before Cancel, the close button, Escape or a click outside drops its
+edits (ADR 0372), a form of one field included, and closes at once when nothing changed. It is
+Mantine's close guard (`useModalCloseGuard`), which `CloseGuard` (`src/components/CloseGuard.tsx`)
+sets: `SaveForm` renders it, so a form in any `Modal` has it, and an input outside a form renders it
+itself. A Cancel is `useModalCloseGuard()`, as `FormActions`' is, so that it asks what the close
+button asks. A write closes the modal by setting `opened`, which asks nothing. A form in a modal
+with a path renders `LeaveGuard` too, for Back and a link, and closes to its list with
+`ignoreBlocker`. A form whose answer shows in the same modal (a lookup, a test send, a preview)
+saves nothing and says so (`<SaveForm savesNothing>`). A form with another write beside its Save
+names the Save (`saving`). Modals stack in one `Modal.Stack` (`src/App.tsx`): the top one alone
+takes Escape and the focus.
 
 ## Editors
 
@@ -688,6 +698,7 @@ several Save buttons, and nothing on it is a disabled field.
 - The modal is titled for the setting; its body mounts with it and starts from the read
   ("Editors"). It ends with Cancel and Save, Save filled. A Save that succeeds closes it with a
   toast and focus goes back to the pencil; a refusal shows under its field and keeps it open.
+  Closing it with an unsaved edit asks first ("Unsaved changes").
 - What acts on the click or after a confirmation (a switch, a reset, the Engagement tracking
   default, a Danger zone's delete) stays a control of its section and opens no form.
 - A task the page offers that is no setting (a Privacy request's lookup, with its result and the
@@ -696,7 +707,7 @@ several Save buttons, and nothing on it is a disabled field.
 
 A departure from Cloudscape, which edits a container's several properties in one modal: a settings
 page is a list of settings that do not depend on one another, so each is edited alone and its
-modal asks nothing the person did not mean to change.
+modal holds nothing the person did not mean to change.
 
 ## Checklists
 

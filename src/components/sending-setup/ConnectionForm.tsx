@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Button, Group, Stack, Text, useModalCloseGuard } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { refusedBy } from '../../forms/refusals.ts'
@@ -42,6 +42,7 @@ function EditConnection({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,
@@ -110,7 +111,7 @@ function EditConnection({
           )}
           <Group justify="end">
             {onCancel && (
-              <Button variant="default" onClick={onCancel}>
+              <Button variant="default" onClick={cancel}>
                 {t(($) => $.actions.cancel)}
               </Button>
             )}

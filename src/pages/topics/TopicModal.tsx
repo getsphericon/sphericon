@@ -1,9 +1,7 @@
-import { Button, Modal, Stack, Text } from '@mantine/core'
+import { Button, Stack, Text, Modal } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { UnsavedChangesDialog } from '../../components/LeaveDialog.tsx'
 import { placeRefusals, submitRefusal } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -46,7 +44,6 @@ export function TopicModal({
   const { t } = useTranslation()
   const { workspaceId } = workspaceRoute.useParams()
   const feedback = useMutationFeedback()
-  const [confirmClose, setConfirmClose] = useState(false)
   const create = useSiteTopicsCreate()
   const rename = useSiteTopicsUpdate()
   const form = useAppForm({
@@ -88,72 +85,49 @@ export function TopicModal({
     },
   })
   const pending = useSelector(form.store, (state) => state.isSubmitting)
-  // isDirty stays once a field changed, even when it is typed back; this follows the values.
-  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
-
-  // Nothing closes the dialog while the write is pending or the discard question is up.
-  const locked = pending || confirmClose
-
-  // A rename protects dirty edits on dismissal as well as on navigation. A dialog with an address
-  // drops what was typed without asking (ADR 0348).
-  const requestClose = () => {
-    if (locked) {
-      return
-    }
-    if (topic && changed) {
-      setConfirmClose(true)
-    } else {
-      onClose()
-    }
-  }
-
   return (
-    <>
-      <Modal
-        opened
-        onClose={requestClose}
-        title={topic ? t(($) => $.topics.renameTitle) : t(($) => $.topics.createTitle)}
-        closeOnEscape={!locked}
-        closeOnClickOutside={!locked}
-        closeButtonProps={{
-          disabled: pending,
-          size: 'md',
-          'aria-label': t(($) => $.actions.close),
-        }}
-        trapFocus={!confirmClose}
-      >
-        <SaveForm form={form} pending={pending}>
-          <Stack>
-            {topic === null ? (
-              <Text variant="description" size="sm" c="dimmed">
-                {t(($) => $.topics.createDescription)}
-              </Text>
-            ) : null}
-            <form.AppField name="name">
-              {(field) => (
-                <field.TextField
-                  label={t(($) => $.topics.nameLabel)}
-                  description={t(($) => $.topics.nameDescription)}
-                  withAsterisk
-                  data-autofocus
-                />
-              )}
-            </form.AppField>
-            <Button type="submit" loading={pending}>
-              {t(($) => $.actions.save)}
-            </Button>
-          </Stack>
-        </SaveForm>
-        <form.AppForm>
-          <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
-        </form.AppForm>
-      </Modal>
-      <UnsavedChangesDialog
-        opened={confirmClose}
-        message={t(($) => $.leave.message)}
-        onStay={() => setConfirmClose(false)}
-        onDiscard={onClose}
-      />
-    </>
+    // Nothing closes the dialog while the write is pending.
+    <Modal
+      opened
+      onClose={() => {
+        if (!pending) {
+          onClose()
+        }
+      }}
+      title={topic ? t(($) => $.topics.renameTitle) : t(($) => $.topics.createTitle)}
+      closeOnEscape={!pending}
+      closeOnClickOutside={!pending}
+      closeButtonProps={{
+        disabled: pending,
+        size: 'md',
+        'aria-label': t(($) => $.actions.close),
+      }}
+    >
+      <SaveForm form={form} pending={pending}>
+        <Stack>
+          {topic === null ? (
+            <Text variant="description" size="sm" c="dimmed">
+              {t(($) => $.topics.createDescription)}
+            </Text>
+          ) : null}
+          <form.AppField name="name">
+            {(field) => (
+              <field.TextField
+                label={t(($) => $.topics.nameLabel)}
+                description={t(($) => $.topics.nameDescription)}
+                withAsterisk
+                data-autofocus
+              />
+            )}
+          </form.AppField>
+          <Button type="submit" loading={pending}>
+            {t(($) => $.actions.save)}
+          </Button>
+        </Stack>
+      </SaveForm>
+      <form.AppForm>
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+      </form.AppForm>
+    </Modal>
   )
 }

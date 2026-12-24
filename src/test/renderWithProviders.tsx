@@ -1,4 +1,4 @@
-import { createTheme, MantineProvider, mergeThemeOverrides, Portal } from '@mantine/core'
+import { createTheme, MantineProvider, mergeThemeOverrides, Portal, Modal } from '@mantine/core'
 import { ModalsProvider } from '@mantine/modals'
 import { QueryClientProvider } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -43,9 +43,11 @@ export async function renderWithProviders(ui: ReactNode, queryClient = makeQuery
         <MantineProvider theme={testTheme} cssVariablesResolver={cssVariablesResolver}>
           <div {...{ [PORTALS]: true }} />
           <RegionalNumberInputs>
-            <ModalsProvider>
-              <NotificationsProvider>{children}</NotificationsProvider>
-            </ModalsProvider>
+            <Modal.Stack withStackTransform={false}>
+              <ModalsProvider>
+                <NotificationsProvider>{children}</NotificationsProvider>
+              </ModalsProvider>
+            </Modal.Stack>
           </RegionalNumberInputs>
         </MantineProvider>
       </QueryClientProvider>

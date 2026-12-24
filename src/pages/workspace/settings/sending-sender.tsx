@@ -1,4 +1,4 @@
-import { Divider, Modal, Stack, Text } from '@mantine/core'
+import { Divider, Stack, Text, Modal } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -25,8 +25,13 @@ export function SenderModal() {
   const { t } = useTranslation()
   const { workspaceId, providerId, accountId, senderId } = Route.useParams()
   const navigate = Route.useNavigate()
+  // Past the form's leave guard: the modal has asked (ADR 0372).
   const close = () =>
-    void navigate({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
+    void navigate({
+      to: accountRoute.to,
+      params: { workspaceId, providerId, accountId },
+      ignoreBlocker: true,
+    })
   return (
     <QueryBoundary
       fallback={null}

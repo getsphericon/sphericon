@@ -1,8 +1,9 @@
-import { Box, Button, EmptyState, Group, List, Menu, Modal, Select, Stack } from '@mantine/core'
+import { Box, Button, EmptyState, Group, List, Menu, Select, Stack, Modal } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { CloseGuard } from '../components/CloseGuard.tsx'
 import { DataTable } from '../components/DataTable.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { QueryBoundary } from '../components/QueryBoundary.tsx'
@@ -135,6 +136,8 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
           )}
         />
       )}
+      {/* A permission picked and not granted is what closing the dialog would drop. */}
+      <CloseGuard unsaved={chosen !== undefined && !grant.isPending} />
       {totp.dialog}
     </Stack>
   )

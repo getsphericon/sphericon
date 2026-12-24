@@ -339,7 +339,7 @@ function TestEventForm({
 
   return (
     <>
-      <SaveForm form={form} pending={testMutation.isPending}>
+      <SaveForm form={form} pending={testMutation.isPending} savesNothing>
         <Stack gap="sm">
           <Text variant="description" size="sm" c="dimmed">
             {t(($) => $.settings.webhooks.sendTestHint)}

@@ -1,4 +1,4 @@
-import { Alert, Modal, SegmentedControl, Stack } from '@mantine/core'
+import { Alert, SegmentedControl, Stack, Modal } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,8 +31,13 @@ export function NewSenderModal() {
   const { t } = useTranslation()
   const { workspaceId, providerId, accountId } = Route.useParams()
   const navigate = Route.useNavigate()
+  // Past the form's leave guard: the modal has asked (ADR 0372).
   const toAccount = () =>
-    void navigate({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
+    void navigate({
+      to: accountRoute.to,
+      params: { workspaceId, providerId, accountId },
+      ignoreBlocker: true,
+    })
   return (
     <Modal
       opened

@@ -1,4 +1,4 @@
-import { Button, Group } from '@mantine/core'
+import { Button, Group, useModalCloseGuard } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 // The footer of a form: in a modal, Cancel closes it, the submit button runs the step.
@@ -13,10 +13,12 @@ export function FormActions({
   onCancel?: (() => void) | undefined
 }) {
   const { t } = useTranslation()
+  // The modal's own close, so that Cancel asks what the close button asks (`CloseGuard`).
+  const cancel = useModalCloseGuard()
   return (
     <Group justify="flex-end">
       {onCancel ? (
-        <Button variant="default" onClick={onCancel}>
+        <Button variant="default" onClick={cancel}>
           {t(($) => $.actions.cancel)}
         </Button>
       ) : null}

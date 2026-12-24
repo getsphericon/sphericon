@@ -1,4 +1,4 @@
-import { Button, Group, Stack } from '@mantine/core'
+import { Button, Group, Stack, useModalCloseGuard } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
@@ -35,6 +35,7 @@ export function GenericSenderForm({
   channel: IntegrationChannel
   onClose: () => void
 }) {
+  const cancel = useModalCloseGuard()
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -92,7 +93,7 @@ export function GenericSenderForm({
             )}
           </form.AppField>
           <Group justify="space-between">
-            <Button variant="default" disabled={mutation.isPending} onClick={onClose}>
+            <Button variant="default" disabled={mutation.isPending} onClick={cancel}>
               {t(($) => $.actions.close)}
             </Button>
             <Button type="submit" loading={mutation.isPending}>

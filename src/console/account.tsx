@@ -38,7 +38,10 @@ function ChangePasswordForm({ onClose }: { onClose: () => void }) {
   const change = useStaffMeChangePassword({
     mutation: {
       gcTime: 0,
-      onSuccess: () => actionFeedback.success(t(($) => $.console.account.passwordChanged)),
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.console.account.passwordChanged))
+        onClose()
+      },
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -113,7 +116,10 @@ function ConfirmReplacementForm({
   const replace = useStaffMeReplaceAuthenticator({
     mutation: {
       gcTime: 0,
-      onSuccess: () => actionFeedback.success(t(($) => $.console.account.authenticatorChanged)),
+      onSuccess: () => {
+        actionFeedback.success(t(($) => $.console.account.authenticatorChanged))
+        onClose()
+      },
       onError: (error) =>
         actionFeedback.error(
           error,

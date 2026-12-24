@@ -8,6 +8,7 @@ import {
   Stack,
   Text,
   VisuallyHidden,
+  useModalCloseGuard,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import type { DatesRangeValue } from '@mantine/dates'
@@ -404,6 +405,7 @@ function RetentionForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCloseGuard()
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,
@@ -452,7 +454,7 @@ function RetentionForm({
             )}
           </form.AppField>
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
+            <Button variant="default" onClick={cancel}>
               {t(($) => $.actions.cancel)}
             </Button>
             <Button type="submit" loading={mutation.isPending}>

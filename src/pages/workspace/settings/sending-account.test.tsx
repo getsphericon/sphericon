@@ -276,6 +276,7 @@ test('replaces the token of the selected bot and checks its access again', async
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByRole('button', { name: 'Leave' }).click()
   await screen.getByRole('button', { name: 'Replace credentials' }).click()
   await expect.element(dialog.getByLabelText(/^Bot token/)).toHaveValue('')
   await dialog.getByLabelText(/^Bot token/).fill('7:replacement')
