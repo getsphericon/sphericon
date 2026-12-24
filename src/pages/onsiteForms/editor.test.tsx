@@ -16,6 +16,7 @@ import { getSiteOnsiteFormsGetMockHandler } from '../../generated/site-orval/sit
 import {
   getSiteOnsiteFormsListUrl,
   getSiteOnsiteFormsCreateUrl,
+  getSiteOnsiteFormsGetUrl,
   getSiteOnsiteFormsUpdateUrl,
   getSiteOnsiteFormsPreviewUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
@@ -318,6 +319,50 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   }
   await expectSavedStep('capture', 'Signup')
   await expectSavedStep('success', 'Thank you')
+})
+
+test('stands on the saved draft when the read after the save fails', async () => {
+  await browser.viewport(1280, 900)
+  const stored: SiteOnsiteFormDetail = {
+    ...detail,
+    definition: {
+      segmentVersion: null,
+      audience: 'everyone',
+      content: popup({ heading: 'Signup' }),
+    },
+  }
+  const read = inTurn(
+    () => HttpResponse.json(stored),
+    () => new HttpResponse(null, { status: 503 }),
+  )
+  worker.use(
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    http.get(getSiteOnsiteFormsGetUrl(':workspaceId', ':onsiteFormId'), read),
+    http.put<{ workspaceId: string; onsiteFormId: string }, SiteOnsiteFormInput>(
+      getSiteOnsiteFormsUpdateUrl(':workspaceId', ':onsiteFormId'),
+      async ({ request }) => {
+        const body = await request.json()
+        return HttpResponse.json({
+          ...stored,
+          definition: { ...body.definition, segmentVersion: null },
+          revision: stored.revision + 1,
+        })
+      },
+    ),
+  )
+  await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  const save = browser.getByRole('button', { name: 'Save draft' })
+  await expect.element(save).toBeDisabled()
+
+  await selectBlock('Heading')
+  await browser.getByRole('textbox', { name: 'Text' }).fill('Join the list')
+  await save.click()
+  await expect.element(browser.getByText('On-site form draft saved')).toBeVisible()
+
+  await expect.element(save).toBeDisabled()
 })
 
 test('opens and copies a saved draft preview after a temporary link request fails', async () => {

@@ -136,8 +136,13 @@ function DraftEditor({
     [t],
   )
   const [step, setStep] = useState<FormStep>(FormStep.capture)
-  const defaults = { name: form.name, definition: { ...definition, content: document } }
-  const [saved, setSaved] = useState({ definition: defaults.definition, revision: form.revision })
+  const [saved, setSaved] = useState({
+    definition: { ...definition, content: document },
+    revision: form.revision,
+  })
+  // The form stands on what was saved, not on the query: until the read after a save answers, the
+  // query holds the document from before it, and the form would go back to that.
+  const defaults = { name: form.name, definition: saved.definition }
   const draft = useAppForm({
     defaultValues: defaults,
     validators: {
