@@ -37,7 +37,7 @@ const completionWindow = time.Hour
 var (
 	ErrAnswers          = errors.New("onsiteforms: answers do not fit the displayed version")
 	ErrSubmissionClosed = errors.New("onsiteforms: the displayed version is closed to submissions")
-	// ErrEmailDomainNoMail is an address new to the Workspace whose domain cannot receive mail (ADR 0117).
+	// ErrEmailDomainNoMail is an address whose domain cannot receive mail (ADR 0117).
 	ErrEmailDomainNoMail = validation.RefuseField(fieldname.Email, "onsiteforms: the email's domain does not accept mail", i18n.ErrorsEmailDomainNoMail)
 )
 
@@ -135,7 +135,7 @@ func formProperties(form *ent.OnsiteForm, version *ent.OnsiteFormVersion, step o
 // recordSpamIn counts a caught filling once in the daily figures and writes nothing else. Its answers
 // are refused as anyone's are, so the response tells a bot nothing of the checks.
 func (m *Submissions) recordSpamIn(ctx context.Context, s *ent.Scoped, filling submittedFilling, content onsiteformdef.Content, bucket figureBucket) error {
-	if _, err := filling.checkIn(ctx, s, content); err != nil {
+	if _, err := filling.checkIn(content); err != nil {
 		return err
 	}
 	// The solved proof of one filling can be sent again at no cost, so the filling counts once.
@@ -160,7 +160,7 @@ type checkedFilling struct {
 }
 
 // checkIn reads whether the answers fit the displayed version and its checks, and writes nothing.
-func (f submittedFilling) checkIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content) (checkedFilling, error) {
+func (f submittedFilling) checkIn(content onsiteformdef.Content) (checkedFilling, error) {
 	in := f.input
 	answers, err := content.Answers()
 	if err != nil {
@@ -194,16 +194,16 @@ func (f submittedFilling) checkIn(ctx context.Context, s *ent.Scoped, content on
 		}
 	}
 	// A refusal rolls back the receipt reservation too, so the filling can retry with another address.
-	err = f.module.contacts.AdmitEmailIn(ctx, s, f.admission)
-	if errors.Is(err, contacts.ErrEmailDomainNoMail) {
+	// Unlike the intake, a form refuses a held address as a new one: its visitor is anonymous.
+	if f.admission.TakesNoMail() {
 		return checkedFilling{}, ErrEmailDomainNoMail
 	}
-	return checked, err
+	return checked, nil
 }
 
 func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
 	m, in := f.module, f.input
-	checked, err := f.checkIn(ctx, s, content)
+	checked, err := f.checkIn(content)
 	if err != nil {
 		return err
 	}

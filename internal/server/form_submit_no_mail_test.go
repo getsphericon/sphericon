@@ -76,12 +76,16 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	mail := env.CustomerMail.Messages()
 	assert.Empty(t, mail)
 
+	// A held address gets the answer of a new one: the form tells nobody whom the Workspace has.
+	held := send("held", fixtures.ContactSqConfirmerAliceEmail)
+	require.Equal(t, http.StatusBadRequest, held.Code, held.Body.String())
+	assert.JSONEq(t, res.Body.String(), held.Body.String())
+
 	res = send("typo", "typo@gmaii.com")
 	require.Equal(t, http.StatusOK, res.Code, "the typo suggestion answers first: %s", res.Body.String())
 
 	for filling, email := range map[string]string{
 		"corrected":  "new@example.org",
-		"held":       fixtures.ContactSqConfirmerAliceEmail,
 		"unjudged":   "unjudged@flaky.example",
 		"role":       "info@example.net",
 		"disposable": "visitor@mailinator.com",
@@ -91,6 +95,6 @@ func TestFormHostRefusesANewAddressAtADomainThatCannotReceiveMail(t *testing.T) 
 	}
 	accepted := submitted()
 	assert.ElementsMatch(t, []string{
-		"new@example.org", fixtures.ContactSqConfirmerAliceEmail, "unjudged@flaky.example", "info@example.net", "visitor@mailinator.com",
+		"new@example.org", "unjudged@flaky.example", "info@example.net", "visitor@mailinator.com",
 	}, accepted)
 }
