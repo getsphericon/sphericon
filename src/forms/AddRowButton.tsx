@@ -13,7 +13,7 @@ export function AddRowButton({
   children,
   ...button
 }: Pick<ButtonProps, 'size' | 'leftSection'> & {
-  // The list's Add of useRowRemoval, which takes the focus once no row is left.
+  // The list's Add of useRowRemoval, which takes the focus when no Remove can.
   ref: Ref<HTMLButtonElement>
   // Why no row can be added, once the list holds the most its contract takes.
   limitReason?: string | undefined

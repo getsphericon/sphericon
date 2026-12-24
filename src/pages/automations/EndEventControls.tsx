@@ -19,7 +19,9 @@ import { useTranslation } from 'react-i18next'
 import { emptyGroup } from '../../components/conditions/condition.ts'
 import { EventActionOption } from '../../components/EventActionName.tsx'
 import { Icon } from '../../components/Icon.tsx'
+import { AddRowButton } from '../../forms/AddRowButton.tsx'
 import type { Refusal } from '../../forms/refusals.ts'
+import { useRowRemoval } from '../../forms/useRowRemoval.ts'
 import { SystemEventAction } from '../../generated/site-orval/models.ts'
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useEventActionFilter } from '../../hooks/useEventActionLabel.ts'
@@ -38,7 +40,7 @@ function EndingEditor({
   label,
   draft,
   onChange,
-  onRemove,
+  removeProps,
   actionError,
   channelsError,
   use,
@@ -48,7 +50,8 @@ function EndingEditor({
   label: string
   draft: EndingDraft
   onChange: (draft: EndingDraft) => void
-  onRemove: () => void
+  // The props of its Remove, from the useRowRemoval of the list it is in.
+  removeProps: ReturnType<ReturnType<typeof useRowRemoval>['removeProps']>
   // What the server refused of its action.
   actionError?: string | undefined
   channelsError?: string | undefined
@@ -90,7 +93,7 @@ function EndingEditor({
                   variant="subtle"
                   size="input-sm"
                   aria-label={t(($) => $.automations.endingRemove)}
-                  onClick={onRemove}
+                  {...removeProps}
                 >
                   <Icon icon={IconTrash} />
                 </ActionIcon>
@@ -173,6 +176,13 @@ export function MatcherListControl({
   // Each row keeps its key while the panel is open, so removing one never hands its builder to
   // the next.
   const [keys, setKeys] = useState(() => drafts.map(() => crypto.randomUUID()))
+  const { addRef, removeProps } = useRowRemoval()
+  const rows = {
+    removeValue: (row: number) => {
+      setKeys(keys.filter((_, j) => j !== row))
+      write(drafts.filter((_, j) => j !== row))
+    },
+  }
 
   return (
     <Input.Wrapper withBlockChildren label={label} description={description} error={error}>
@@ -187,22 +197,19 @@ export function MatcherListControl({
             use={use}
             filterErrors={filterErrorsOf(draft, i)}
             onChange={(next) => write(drafts.map((d, j) => (j === i ? next : d)))}
-            onRemove={() => {
-              setKeys(keys.filter((_, j) => j !== i))
-              write(drafts.filter((_, j) => j !== i))
-            }}
+            removeProps={removeProps(rows, i)}
           />
         ))}
-        <Button
-          variant="default"
+        <AddRowButton
+          ref={addRef}
           leftSection={<Icon icon={IconPlus} />}
-          onClick={() => {
+          onAdd={() => {
             setKeys([...keys, crypto.randomUUID()])
             write([...drafts, NO_ENDING])
           }}
         >
           {addLabel}
-        </Button>
+        </AddRowButton>
       </Stack>
     </Input.Wrapper>
   )
@@ -247,6 +254,8 @@ export function GoalEventControl({
   const { t } = useTranslation()
   const filterErrorsOf = useFilterErrors()
   const errorOf = useControlError()
+  // A list of at most one row, whose Add stands in the row's place.
+  const { addRef, removeProps } = useRowRemoval()
 
   return (
     <Input.Wrapper
@@ -257,6 +266,7 @@ export function GoalEventControl({
       <Stack gap="xs">
         {draft === null ? (
           <Button
+            ref={addRef}
             variant="default"
             leftSection={<Icon icon={IconPlus} />}
             onClick={() => write(NO_ENDING)}
@@ -272,7 +282,7 @@ export function GoalEventControl({
             channelsError={errorOf('goalEvent.selection.channels')}
             filterErrors={filterErrorsOf(draft, 'goalEvent.filter')}
             onChange={write}
-            onRemove={() => write(null)}
+            removeProps={removeProps({ removeValue: () => write(null) }, 0)}
           />
         )}
       </Stack>

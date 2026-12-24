@@ -33,16 +33,16 @@ const UPLOADED = contactImport({
 })
 
 // The page of the import for a Member who manages suppressions, the saves it sends in sent.
-async function renderImport(sent: ContactImportMappingInput[]) {
+async function renderImport(sent: ContactImportMappingInput[], imp = UPLOADED) {
   worker.use(
     getSiteWorkspacesListMockHandler([
       workspace({ permissions: ['contacts:import', 'suppressions:manage'] }),
     ]),
-    getSiteContactImportsGetMockHandler(UPLOADED),
+    getSiteContactImportsGetMockHandler(imp),
     getSiteCustomFieldsListMockHandler(page([])),
     http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
       getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
-      recording(sent, UPLOADED),
+      recording(sent, imp),
     ),
     getSiteContactImportsPreviewMockHandler(importPreview({ totalRows: 1 })),
   )
@@ -130,4 +130,85 @@ test('adds and removes the values of a refusal column', async () => {
       channel: 'email',
       values: [{ value: 'bounced', refusal: 'suppression', topicId: null }],
     })
+})
+
+// The page of an import whose Consent column is saved as refusals of the values given.
+async function renderRefusals(values: string[]) {
+  return renderImport(
+    [],
+    contactImport({
+      header: ['email', 'Consent'],
+      mapping: {
+        columns: [
+          { kind: 'key', key: 'email' },
+          {
+            kind: 'refusal',
+            channel: 'email',
+            values: values.map((value) => ({
+              value,
+              refusal: 'unsubscribeEverything',
+              topicId: null,
+            })),
+          },
+        ],
+      },
+    }),
+  )
+}
+
+test('removing the last of three refusal values by keyboard moves the focus to the one now last', async () => {
+  const { screen } = await renderRefusals(['a', 'b', 'c'])
+  const third = screen.getByRole('button', { name: 'Remove value 3 of Consent' })
+  await expect.element(third).toBeVisible()
+
+  third.element().focus()
+  await userEvent.keyboard('{Enter}')
+
+  await expect.element(third).not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: 'Remove value 2 of Consent' }))
+    .toHaveFocus()
+})
+
+// The one value left cannot be removed, so its disabled Remove cannot take the focus.
+test.each([
+  { removed: 1, left: 'b' },
+  { removed: 2, left: 'a' },
+])(
+  'removing refusal value $removed of two by keyboard moves the focus to Add',
+  async ({ removed, left }) => {
+    const { screen } = await renderRefusals(['a', 'b'])
+    const remove = screen.getByRole('button', { name: `Remove value ${removed} of Consent` })
+    await expect.element(remove).toBeVisible()
+
+    remove.element().focus()
+    await userEvent.keyboard('{Enter}')
+
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Value 2 of Consent' }))
+      .not.toBeInTheDocument()
+    await expect
+      .element(screen.getByRole('textbox', { name: 'Value 1 of Consent' }))
+      .toHaveValue(left)
+    await expect.element(screen.getByRole('button', { name: 'Add a value' })).toHaveFocus()
+  },
+)
+
+test('at the limit of fifty refusal values Add adds nothing and says why', async () => {
+  const { screen } = await renderRefusals(Array.from({ length: 50 }, (_, i) => `v${i + 1}`))
+  const last = screen.getByRole('button', { name: 'Remove value 50 of Consent' })
+  await expect.element(last).toBeVisible()
+
+  // The Remove of the last value is the stop before Add.
+  last.element().focus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(screen.getByRole('button', { name: 'Add a value' })).toHaveFocus()
+  await expect
+    .element(screen.getByRole('tooltip', { name: 'You have reached the limit of 50 values' }))
+    .toBeVisible()
+
+  await userEvent.keyboard('{Enter}')
+  await expect
+    .element(screen.getByRole('textbox', { name: 'Value 51 of Consent' }))
+    .not.toBeInTheDocument()
 })
