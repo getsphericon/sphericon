@@ -108,7 +108,8 @@ Workspace's image library (ADR 0078).
   people who left; that is what keeps the data the Workspace's own.
 - **A cell is written so a spreadsheet cannot run it.** A value beginning with `=`, `+`, `-`, `@`, a
   tab or a carriage return is written with a leading apostrophe; most of these values are untrusted
-  (ADR 0132). The same rule holds for the refused rows' report and every CSV the app writes.
+  (ADR 0132). So is each of those characters after a semicolon, a tab or a line end inside a value: a
+  spreadsheet whose list separator is a semicolon begins a cell there. The same rule holds for the refused rows' report and every CSV the app writes.
 
 ## Consequences
 

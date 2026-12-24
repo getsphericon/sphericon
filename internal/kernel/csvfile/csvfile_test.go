@@ -5,6 +5,7 @@ import (
 	"encoding/csv"
 	"errors"
 	"iter"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -154,6 +155,18 @@ func TestAListOfPlainNamesIsTheNamesJoinedByCommas(t *testing.T) {
 	assert.Empty(t, csvfile.List(nil))
 }
 
+// A formula character after a semicolon, a tab or a line end inside a cell is guarded too: a
+// spreadsheet of another locale begins a cell there.
+func TestAFormulaAfterAnotherSeparatorIsGuarded(t *testing.T) {
+	var buf bytes.Buffer
+	w := csvfile.NewWriter(&buf)
+
+	require.NoError(t, w.Write([]string{"x;=1+1", "y\t@SUM(A1)", "z\n-2", "a;b"}))
+	require.NoError(t, w.Flush())
+
+	assert.Equal(t, bom+"x;'=1+1,y\t'@SUM(A1),\"z\n'-2\",a;b\n", buf.String())
+}
+
 // A cell the writer guarded reads back as it was written: the apostrophe before a character a
 // spreadsheet would run is taken off once, and an apostrophe the cell begins with otherwise is the
 // cell's own.
@@ -173,6 +186,8 @@ func TestAGuardedCellReadsBackAsItWasWritten(t *testing.T) {
 		{"the cell's own apostrophe", "'hello", "'hello"},
 		{"a lone apostrophe", "'", "'"},
 		{"two apostrophes", "''+1", "''+1"},
+		{"after a semicolon", "x;'=1", "x;=1"},
+		{"an apostrophe inside a word", "rock'-n-roll", "rock'-n-roll"},
 		{"no apostrophe", "+1", "+1"},
 		{"blank", "", ""},
 	}
@@ -186,13 +201,12 @@ func TestAGuardedCellReadsBackAsItWasWritten(t *testing.T) {
 }
 
 // Any cell the writer writes reads back as it was, CRLF as the LF a reader gives back, but one that
-// begins with an apostrophe before a character a spreadsheet would run or a line end: the writer
-// cannot tell it from one it guarded itself.
+// holds an apostrophe before a character a spreadsheet would run or a line end, at its start or
+// after a separator: the writer cannot tell it from one it guarded itself.
 func TestEveryWrittenCellReadsBackUnguarded(t *testing.T) {
+	own := regexp.MustCompile("(^|[;\t\r\n])'[=+@\\-\t\r\n]")
 	rapid.Check(t, func(t *rapid.T) {
-		cell := rapid.String().Filter(func(s string) bool {
-			return !strings.HasPrefix(s, "'") || len(s) < 2 || !strings.ContainsRune("=+-@\t\r\n", rune(s[1]))
-		}).Draw(t, "cell")
+		cell := rapid.String().Filter(func(s string) bool { return !own.MatchString(s) }).Draw(t, "cell")
 		var buf bytes.Buffer
 		w := csvfile.NewWriter(&buf)
 		require.NoError(t, w.Write([]string{cell, "x"}))
