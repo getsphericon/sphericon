@@ -108,7 +108,7 @@ type Module struct {
 }
 
 // New builds the module over the ent client; bus opens the transaction of a code; fetcher downloads
-// Client ID Metadata Documents and must come from webhook.NewClient or NewClientAllowing; admit is the
+// Client ID Metadata Documents and must come from webhook.NewClient (NewFetcher); admit is the
 // admission module, which admits the User whose decision Decide records; issuer is the app's public
 // origin, which the authorization responses name; now is the Instance clock.
 func New(client *ent.Client, bus *events.Bus, fetcher webhook.Doer, admit *admission.Module, issuer origin.Origin, now func() time.Time) *Module {

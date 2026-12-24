@@ -247,7 +247,8 @@ type Environment struct {
 	// Comma-separated `host:port` pairs (a name or an IP address, one port each, no wildcards) that
 	// an outbound call to a third-party URL, such as a Webhook endpoint delivery, may reach although
 	// the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
-	// followed; a malformed value stops the start. Leave it empty on a multi-tenant host.
+	// followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
+	// does not take it. Leave it empty on a multi-tenant host.
 	OutboundAllow webhook.Allowlist `env:"SPHERICON_OUTBOUND_ALLOW"`
 	// The Instance's language for the UI and its own mail. `en` is the only one.
 	Locale string `env:"SPHERICON_APP_LOCALE" envDefault:"en"`

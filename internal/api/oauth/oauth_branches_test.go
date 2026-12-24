@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -125,7 +124,7 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 func TestStorageFailureIsAServerError(t *testing.T) {
 	mux := http.NewServeMux()
 	closed := testhelper.ClosedClient(t)
-	clients := oauthclients.New(closed, nil, oauthclients.NewFetcher(webhook.Allowlist{}), nil, "https://app.test", time.Now)
+	clients := oauthclients.New(closed, nil, oauthclients.NewFetcher(), nil, "https://app.test", time.Now)
 	oauth.New(apitokens.New(testhelper.ClosedUnscoped(t), clients, nil, time.Now), clients, "https://app.test", "https://app.test").Mount(mux)
 	do := func(req *http.Request) *httptest.ResponseRecorder {
 		rec := httptest.NewRecorder()

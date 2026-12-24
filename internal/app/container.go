@@ -1714,7 +1714,7 @@ var surfacesPackage = do.Package(
 		return apiauth.NewSessions(cfg.JWTSecret, cfg.SessionTTL, cfg.SecureCookies(), do.MustInvoke[Clock](i), cfg.JWTVerifySecrets()...), nil
 	}),
 	do.Lazy(func(i do.Injector) (OAuthFetcher, error) {
-		return OAuthFetcher{oauthclients.NewFetcher(do.MustInvoke[*config.Config](i).OutboundAllow)}, nil
+		return OAuthFetcher{oauthclients.NewFetcher()}, nil
 	}),
 	// The OAuth server's protocol endpoints (internal/api/oauth), which the router mounts.
 	do.Lazy(func(i do.Injector) (*oauth.Server, error) {

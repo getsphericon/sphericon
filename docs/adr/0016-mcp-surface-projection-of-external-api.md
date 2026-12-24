@@ -122,8 +122,11 @@ modelled and stay out.
   wrapping) is not walked around with the same token; a script takes a Personal token. Send-class scopes are
   granted only when the user opts in on the consent screen. A `client_id` that is an https URL is a
   Client ID Metadata Document (MCP spec 2025-11-25): any such client is trusted behind the consent
-  screen (no allowlist). The document is fetched through the SSRF-hardened client (the Instance's
-  outbound allowlist applies), must name its own URL as `client_id` and list its redirect URIs, and
+  screen (no allowlist). The document is fetched through the SSRF-hardened client alone: a private
+  or loopback address is refused whatever the Instance's outbound allowlist says (ADR 0039). The URL
+  is the `client_id` of an anonymous request, so an allowlisted internal host would answer to anyone,
+  and the refusal would tell them what it answered; a client whose document is on such a host connects
+  by dynamic registration, which fetches nothing. The document must name its own URL as `client_id` and list its redirect URIs, and
   is cached on the `oauth_clients` row for its `Cache-Control` max-age (default 1 hour, at most 24).
   It is accepted when it supports `none` at the token endpoint: its
   `token_endpoint_auth_methods_supported` contains `none`, or, without that list, its

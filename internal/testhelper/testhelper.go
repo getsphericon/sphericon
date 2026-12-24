@@ -353,11 +353,11 @@ func WithMailResolver(r addresscheck.Resolver) Option { return func(s *setup) { 
 func WithWebhookReceiver(base string) Option { return func(s *setup) { s.receiver = base } }
 
 // fetcher is the client that downloads OAuth Client ID Metadata Documents: the test's own, or the production one.
-func (s *setup) fetcher(cfg *config.Config) webhook.Doer {
+func (s *setup) fetcher() webhook.Doer {
 	if s.oauthFetcher != nil {
 		return s.oauthFetcher
 	}
-	return oauthclients.NewFetcher(cfg.OutboundAllow)
+	return oauthclients.NewFetcher()
 }
 
 // provideReceiver gives the injector the delivery client of WithWebhookReceiver, when one is set.
@@ -680,7 +680,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 	if st.certs != nil {
 		certs = st.certs
 	}
-	oauthFetcher := st.fetcher(&cfg)
+	oauthFetcher := st.fetcher()
 	fakeSES := &FakeSES{}
 	botAPI := telegramtest.New(t)
 	fakeSMS := newFakeSMS()
