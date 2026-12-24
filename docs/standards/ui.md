@@ -413,6 +413,28 @@ time and zone. A local time reached in each Recipient's zone (ADR 0157) is a sen
 ends over a span: the confirmation shows both, in the User's zone, as the server reads them.
 [Timestamps](https://cloudscape.design/patterns/general/timestamps/).
 
+## Timestamps
+
+[Timestamps](https://cloudscape.design/patterns/general/timestamps/). Which zone a time is shown in
+is ADR 0068: the User's, or the browser's while they chose none.
+
+- **Relative** ("5 minutes ago", `RelativeTime`) where the person reads how long ago something
+  happened or how soon it will: a feed, a delivery, a run, when a resource in a list was last
+  updated. It is Cloudscape's recommendation for most cases, so a new list takes it. Its tooltip
+  gives the exact time.
+- **Exact** (`formatDateTime`) where the person needs the date and time themselves: to quote it,
+  compare it with another record or a provider's log, or plan around it (the Audit log, consent
+  history, an Enrollment's steps).
+- **An exact time that a person acts on names its zone** (`formatZonedDateTime`): the tooltip of a
+  relative time, a moment still to come, and one a send is judged by, such as a Broadcast's due span
+  and sent time on its report, what an Enrollment is waiting until and when a rotated Webhook secret
+  stops working. The zone is its IANA name after the time ("Europe/Paris"), as in the Broadcast
+  editor and a User's mail. A departure from Cloudscape, which puts the UTC offset on every
+  timestamp: ADR 0068 names zones by their IANA name, and the other times are read in one's own
+  zone, where a zone on each would be noise.
+- An exact time in a table's column names no zone: a departure from Cloudscape for the same reason,
+  as every row would repeat it.
+
 ## Lists and tables
 
 [Table view](https://cloudscape.design/patterns/resource-management/view/table-view/) and

@@ -510,7 +510,7 @@ export function WebhookActions({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatZonedDateTime } = useFormat()
   const [testing, { open: openTest, close: closeTest }] = useDisclosure(false)
   const [editing, { open: openEdit, close: closeEdit }] = useDisclosure(false)
   const sendTest = t(($) => $.settings.webhooks.sendTest)
@@ -642,7 +642,7 @@ export function WebhookActions({
             </Group>
             <Text size="sm" c="dimmed">
               {t(($) => $.settings.webhooks.rotatedUntil, {
-                time: formatDateTime(rotation.previousSecretExpiresAt),
+                time: formatZonedDateTime(rotation.previousSecretExpiresAt),
               })}
             </Text>
           </Stack>

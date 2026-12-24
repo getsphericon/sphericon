@@ -286,7 +286,7 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
 
 function PreviewResult({ result }: { result: PathPreviewResult }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatDateTime, formatZonedDateTime } = useFormat()
   return (
     <Stack>
       {result.nextOccurrence ? (
@@ -317,7 +317,8 @@ function PreviewResult({ result }: { result: PathPreviewResult }) {
                 </Text>
                 {step.send.deferredUntil ? (
                   <Text size="sm">
-                    {t(($) => $.automations.waitingUntil)} {formatDateTime(step.send.deferredUntil)}
+                    {t(($) => $.automations.waitingUntil)}{' '}
+                    {formatZonedDateTime(step.send.deferredUntil)}
                   </Text>
                 ) : null}
                 {step.send.subject ? (

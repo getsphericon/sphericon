@@ -128,6 +128,16 @@ export function formatDateTime(value: DateInput, locale: string, timeZone?: stri
   return `${date} ${time}`
 }
 
+// A date and time followed by the IANA name of the zone it is written in, as a User's mail writes
+// it: an abbreviation such as CET does not exist for every zone (ADR 0068).
+export function formatZonedDateTime(
+  value: DateInput,
+  locale: string,
+  timeZone: string = browserTimeZone(),
+): string {
+  return `${formatDateTime(value, locale, timeZone)} ${timeZone}`
+}
+
 // The instant a calendar day ("2026-03-01") begins in the zone, as an ISO timestamp.
 export function startOfDay(day: string, timeZone?: string): string {
   const start = timeZone === undefined ? dayjs(day) : dayjs.tz(day, timeZone)
