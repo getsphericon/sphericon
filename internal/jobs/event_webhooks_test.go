@@ -169,6 +169,7 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	publishEvent(t, env, &events.AuditEntry{
 		WorkspaceID: fixtures.InitechID, Actor: events.Actor{Kind: events.ActorStaff, ID: "op-42", Name: "Jane Staff"},
 		Action: events.ActionWorkspaceSuspend, TargetType: workspace.Label,
+		IP: "10.9.9.9", UserAgent: "staff-browser",
 	})
 
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
@@ -189,6 +190,8 @@ func TestAnAuditEntryReachesOnlyTheEndpointThatSelectsItWithTheStaffMasked(t *te
 	body := string(d.Body)
 	assert.NotContains(t, body, "op-42")
 	assert.NotContains(t, body, "Jane Staff")
+	assert.NotContains(t, body, "10.9.9.9")
+	assert.NotContains(t, body, "staff-browser")
 }
 
 // A receiver deduplicates a repeated opening and can distinguish the resolution from it.

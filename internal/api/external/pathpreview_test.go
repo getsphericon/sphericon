@@ -29,7 +29,7 @@ import (
 
 func TestExternalPathPreviewShowsTheSendEligibilityVerdict(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 
 	got, err := reader.AutomationPathPreviewsPreview(t.Context(), &externalapi.PathPreviewInput{
 		ContactID: entityIDString(fixtures.ContactUnsubscribedEverythingID),
@@ -53,7 +53,7 @@ func TestExternalPathPreviewMakesNoHTTPCallAndWritesNothing(t *testing.T) {
 	}))
 	t.Cleanup(receiver.Close)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(receiver.URL))
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	ctx := t.Context()
 	workspace := env.DB.Scoped(fixtures.AcmeID)
 	runsOfContact := workspace.AutomationRun().Query().Where(automationrun.AutomationID(fixtures.AutomationNotifySlackID), automationrun.ContactID(fixtures.ContactAliceID))
@@ -92,7 +92,7 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	writer := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead)
 	emailID := uuid.MustParse(variantStep)
 	unknownPath := uuid.MustParse(nestedID)
 	branch := testhelper.ExternalBranch(t, `{"type":"branch","paths":[

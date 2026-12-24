@@ -28,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
-	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // ReportKept is how long the refused rows' report is kept after its run ends when no one
@@ -73,17 +72,18 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{MaxAttempts: RunAttempts, UniqueOpts: jobkind.QueuedOnce()}
 }
 
-// Run runs the ready import id as a Member of role: it is `running`, its start stamped and the
+// Run runs the ready import id as the Member by, whom the import names from then on whoever uploaded
+// its file: it is `running`, its start stamped and the
 // Workspace's newest Contact kept as its checkpoint's floor, the Custom fields its mapping creates
-// created (which needs custom_fields:manage of role, and keys the Workspace has not taken since the
+// created (which needs custom_fields:manage of their Role, and keys the Workspace has not taken since the
 // mapping was saved), and its job queued, in one transaction that reads the import under its row's
 // lock: a mapping saved meanwhile is either the one the run uses whole or refused (ErrStarted), and
 // the job reads the mapping this transaction read. An import with no mapping saved is
 // ErrNoMapping, one running or ended ErrStarted; another import of the Workspace running is
-// ErrAlreadyRunning; one whose mapping records a Suppression needs role to hold
+// ErrAlreadyRunning; one whose mapping records a Suppression needs their Role to hold
 // suppressions:manage (ADR 0138). The saved mapping must still pass the checks of a complete
 // mapping (ADR 0288).
-func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberrole.Role) (View, error) {
+func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membership) (View, error) {
 	floor, err := m.contacts.Newest(ctx, s)
 	if err != nil {
 		return View{}, err
@@ -93,7 +93,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberro
 		if err != nil {
 			return err
 		}
-		if err := mayRecord(imp.Mapping, role); err != nil {
+		if err := mayRecord(imp.Mapping, by.Role); err != nil {
 			return err
 		}
 		if imp.ProgressState == csvimport.ProgressStateReady {
@@ -103,13 +103,14 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, role memberro
 		}
 		err = constraints.Write(ctx, ts, func() error {
 			return m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
-				u.SetStartedAt(m.now()).SetCheckpointContactFloor(floor)
+				u.SetStartedAt(m.now()).SetCheckpointContactFloor(floor).
+					SetMembershipID(by.ID).SetMemberName(by.Edges.User.Name)
 			}).FireCtx(ctx, triggerRun)
 		})
 		if err != nil {
 			return err
 		}
-		if err := m.createNewCustomFields(ctx, ts, role, imp.Mapping); err != nil {
+		if err := m.createNewCustomFields(ctx, ts, by.Role, imp.Mapping); err != nil {
 			return err
 		}
 		return q.Enqueue(ctx, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: imp.ID}, nil)

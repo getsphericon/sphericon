@@ -176,22 +176,48 @@ func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
 	audit := []string{events.NameAuditEntry}
+	auditReader := webhookendpoints.Authority{Audit: func() error { return nil }}
 
 	for name, lic := range map[string]webhookendpoints.Licensing{"nil": nil, "unlicensed": license(false)} {
 		m := module(env, lic)
 		// test writes: the Create under test: an Audit entry type needs a license
-		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
+		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Authority: auditReader, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
-		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
+		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Authority: auditReader, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
 	}
 
 	m := module(env, license(true))
 	// test writes: the Create under test: with a license it accepts an Audit entry type
-	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
+	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Authority: auditReader, Guard: noGuard})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
+	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Authority: auditReader, Guard: noGuard})
 	require.NoError(t, err)
+}
+
+// Selecting Audit entries takes the caller's authority, but dropping the selection takes none: an
+// entry kept from before does not follow the endpoint to the URL it is given in the same edit.
+func TestAKeptAuditEntryIsNotRedeliveredOnceTheFilterDropsIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	initech := env.DB.Scoped(fixtures.InitechID)
+	rcv := newReceiver(t, "whsec_aW5pdGVjaC1hdWRpdC10ZXN0LXNpZ25pbmcta2V5", http.StatusOK)
+	m := moduleAllowing(t, env, rcv)
+	redeliver := func() error {
+		return m.Redeliver(ctx, initech, fixtures.WebhookInitechAuditID, "msg_audit")
+	}
+	aimedAt := func(d delivery, _ int) string { return d.aimedAt }
+
+	err := redeliver()
+	require.NoError(t, err)
+	_, err = m.Update(ctx, initech, fixtures.WebhookInitechAuditID, webhookendpoints.UpdateInput{
+		URL: patch.Set("https://elsewhere.example/hook"), EventTypes: patch.Set([]string{systemevent.ContactCreated}), Guard: noGuard,
+	})
+	require.NoError(t, err)
+	err = redeliver()
+	require.NoError(t, err)
+
+	assert.Equal(t, []string{"https://initech.example/audit"}, lo.Map(rcv.deliveries(), aimedAt), "nothing goes to the new URL")
 }
 
 // OrWebhookList holds exactly two endpoints, the enabled one first by id.

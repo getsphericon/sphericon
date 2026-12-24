@@ -14,6 +14,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import {
   SiteSecondFactorConfirmInput as zSiteSecondFactorConfirmInput,
+  SiteRecoveryCodesInput as zSiteRecoveryCodesInput,
   SiteSecondFactorDisableInput as zSiteSecondFactorDisableInput,
 } from '../../generated/site-orval/forms.ts'
 import type {
@@ -237,7 +238,7 @@ function SetUp({
   )
 }
 
-// Regenerate replaces the Recovery codes once the proof is given; the section runs it and shows
+// Regenerate replaces the Recovery codes with the proof and a code; the section runs it and shows
 // the fresh set in the same modal.
 function Regenerate({
   passwordless,
@@ -250,8 +251,10 @@ function Regenerate({
 }) {
   const { t } = useTranslation()
   const form = useAppForm({
-    defaultValues: { currentPassword: '' },
+    defaultValues: { currentPassword: '', code: '' },
     validators: {
+      // As in Disable: a User with no password holds it blank.
+      onDynamic: zSiteRecoveryCodesInput.pick({ currentPassword: true, code: true }).required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, regenerate.mutateAsync({ data: value })),
     },
@@ -263,6 +266,9 @@ function Regenerate({
         <Text variant="description">{t(($) => $.security.regenerateDescription)}</Text>
         <form.AppField name="currentPassword">
           {() => <ProofPasswordField passwordless={passwordless} data-autofocus />}
+        </form.AppField>
+        <form.AppField name="code">
+          {(field) => <field.OneTimeCodeField label={t(($) => $.security.codeLabel)} recovery />}
         </form.AppField>
         <FormActions
           submitLabel={t(($) => $.security.regenerateButton)}

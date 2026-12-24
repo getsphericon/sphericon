@@ -54,7 +54,7 @@ func (h *Handlers) SiteContactImportsPreview(ctx context.Context, params siteapi
 // SiteContactImportsRun runs an import as the caller, whose Role creating its new Custom fields
 // and recording its Suppressions asks: its job writes the rows.
 func (h *Handlers) SiteContactImportsRun(ctx context.Context, params siteapi.SiteContactImportsRunParams) (*siteapi.SiteContactImport, error) {
-	v, err := h.ContactImports.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), callerMembership(ctx).Role)
+	v, err := h.ContactImports.Run(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), callerMembership(ctx))
 	if err != nil {
 		return nil, err
 	}

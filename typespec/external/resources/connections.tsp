@@ -70,7 +70,7 @@ namespace Connections {
     | RateLimited<ConnectionResource>
     | ApiProblem;
 
-  /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. */
+  /** Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any. */
   @summary("Resume a Connection")
   @post
   @action("resume")

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"slices"
 	"testing"
 	"time"
 
@@ -197,11 +198,11 @@ func (s *secondFactorEnv) disable(t *testing.T, session, password, code string) 
 		`{"currentPassword":"`+password+`","code":"`+code+`"}`, nil)
 }
 
-func (s *secondFactorEnv) regenerate(t *testing.T, session, password string) (status int, codes []string, raw string) {
+func (s *secondFactorEnv) regenerate(t *testing.T, session, password, code string) (status int, codes []string, raw string) {
 	t.Helper()
 	var rc recoveryCodesRes
 	status, fresh := s.send(t, http.MethodPost, "/site/me/second-factor/recovery-codes", session,
-		`{"currentPassword":"`+password+`"}`, &rc)
+		`{"currentPassword":"`+password+`","code":"`+code+`"}`, &rc)
 	return status, rc.Codes, fresh
 }
 
@@ -221,11 +222,15 @@ func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
 	other := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
 	first := fixtures.SecondFactorSamRecoveryCode
 
-	status, _, fresh := s.regenerate(t, session, "wrong-password")
+	status, _, fresh := s.regenerate(t, session, "wrong-password", first)
 	assert.Equal(t, http.StatusForbidden, status, "the password is required")
 	assert.Empty(t, fresh)
 
-	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword)
+	status, _, fresh = s.regenerate(t, session, fixtures.SecondFactorSamPassword, "wrong-code")
+	assert.Equal(t, http.StatusBadRequest, status, "a current code is required")
+	assert.Empty(t, fresh)
+
+	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword, first)
 	require.Equal(t, http.StatusOK, status)
 	stored := storedRecoveryCodeHashes(t, s.env, fixtures.SecondFactorSamID)
 	shown := recoveryCodeHashes(second)
@@ -307,20 +312,20 @@ func TestRecoveryCodesAreNotRetrievableLater(t *testing.T) {
 func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
 	s := newSecondFactorEnv(t)
 	secret, codes, session := s.enroll(t, s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-	status, regenerated, session := s.regenerate(t, session, fixtures.OwnerJohnPassword)
+	status, regenerated, session := s.regenerate(t, session, fixtures.OwnerJohnPassword, codes[0])
 	require.Equal(t, http.StatusOK, status)
 	status, _ = s.disable(t, session, fixtures.OwnerJohnPassword, regenerated[0])
 	require.Equal(t, http.StatusNoContent, status)
 
-	for _, action := range []string{
-		events.ActionUserSecondFactorEnroll,
-		events.ActionUserRecoveryCodesRegenerate,
-		events.ActionUserRecoveryCodeUse,
-		events.ActionUserSecondFactorDisable,
+	for action, times := range map[string]int{
+		events.ActionUserSecondFactorEnroll:      1,
+		events.ActionUserRecoveryCodesRegenerate: 1,
+		events.ActionUserRecoveryCodeUse:         2, // one confirmed the regeneration, one the disabling
+		events.ActionUserSecondFactorDisable:     1,
 	} {
 		got := entriesNamed(t, s.env, fixtures.OwnerJohnEmail, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), action)
 		targets := auditTargetIDs(got)
-		require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets, action)
+		require.Equal(t, slices.Repeat([]string{testhelper.ID(fixtures.OwnerJohnID)}, times), targets, action)
 		assert.Equal(t, "John", got[0].Actor.Name.Value)
 		assert.Equal(t, "user", got[0].Target.Type)
 		assert.True(t, got[0].Diff.IsNull(), "no diff: nothing secret to show")

@@ -159,7 +159,7 @@ interface Webhooks
       {},
       WebhookPage
     > {
-  /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope. */
+  /** Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read. */
   @summary("Send a test Webhook delivery")
   @action("test-deliveries")
   @autoRoute
@@ -272,9 +272,9 @@ namespace WebhookRedeliveries {
 
 @@doc(
   Webhooks.create,
-  "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write."
+  "Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read."
 );
 @@doc(
   Webhooks.update,
-  "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write."
+  "Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read."
 );

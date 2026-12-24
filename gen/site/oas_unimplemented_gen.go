@@ -1604,11 +1604,14 @@ func (UnimplementedHandler) SiteIdentitiesList(ctx context.Context) (r *SiteLink
 
 // SiteIdentitiesUnlink implements SiteIdentities_unlink operation.
 //
-// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
-// identity). Every other session ends; the acting one continues under the cookie set here.
+// Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a link
+// does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the Login
+// throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would
+// leave the User no way to sign in (no password and no other identity). Every other session ends; the
+// acting one continues under the cookie set here.
 //
 // DELETE /me/identities/{identityId}
-func (UnimplementedHandler) SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams) (r *SiteIdentitiesUnlinkNoContent, _ error) {
+func (UnimplementedHandler) SiteIdentitiesUnlink(ctx context.Context, req *SiteIdentityUnlinkInput, params SiteIdentitiesUnlinkParams) (r *SiteIdentitiesUnlinkNoContent, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2643,8 +2646,8 @@ func (UnimplementedHandler) SiteSecondFactorConfirmEnrollment(ctx context.Contex
 // SiteSecondFactorDisable implements SiteSecondFactor_disable operation.
 //
 // Disable the Second factor, proving the password and a current code. Every other session ends; the
-// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
+// acting one continues under the cookie set here. 403 on a wrong password, 400 on a wrong code (both
+// feed the Login throttle: 429 while its delay runs), 409 without an active Second factor.
 //
 // DELETE /me/second-factor
 func (UnimplementedHandler) SiteSecondFactorDisable(ctx context.Context, req *SiteSecondFactorDisableInput) (r *SiteSecondFactorDisableNoContent, _ error) {
@@ -2662,10 +2665,11 @@ func (UnimplementedHandler) SiteSecondFactorGetStatus(ctx context.Context) (r *S
 
 // SiteSecondFactorRegenerateRecoveryCodes implements SiteSecondFactor_regenerateRecoveryCodes operation.
 //
-// Replace the Recovery codes with a fresh set (the previous set stops working). Every other session
-// ends; the acting one continues under the cookie set here. 403 on a wrong password (or, for a User
-// with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login
-// throttle: 429 while its delay runs), 409 without an active Second factor.
+// Replace the Recovery codes with a fresh set (the previous set stops working), proving the password
+// and a current code. Every other session ends; the acting one continues under the cookie set here.
+// 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in
+// the last few minutes) (it feeds the Login throttle: 429 while its delay runs), 400 on a wrong code
+// (it feeds the Login throttle too), 409 without an active Second factor.
 //
 // POST /me/second-factor/recovery-codes
 func (UnimplementedHandler) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, req *SiteRecoveryCodesInput) (r *SiteRecoveryCodesHeaders, _ error) {

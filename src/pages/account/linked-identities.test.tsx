@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 import type {
   SiteLinkedIdentities,
   SiteIdentityLinkInput,
+  SiteIdentityUnlinkInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import { getSiteIdentitiesListMockHandler } from '../../generated/site-orval/site-linked-identities/site-linked-identities.msw.ts'
@@ -161,21 +162,27 @@ test('an identity of a provider the Instance no longer offers can still be disco
   await expect.element(screen.getByRole('button', { name: 'Connect' })).toBeVisible()
 })
 
-test('unlinking a provider asks first, then calls the unlink operation of that identity', async () => {
+test('unlinking a provider asks for the password, then unlinks that identity with it', async () => {
   serve(LINKED)
-  const called: string[] = []
+  const called: unknown[] = []
   worker.use(
-    http.delete<{ identityId: string }>(getSiteIdentitiesUnlinkUrl(':identityId'), ({ params }) => {
-      called.push(params['identityId'])
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.delete<{ identityId: string }, SiteIdentityUnlinkInput>(
+      getSiteIdentitiesUnlinkUrl(':identityId'),
+      async ({ params, request }) => {
+        called.push({ id: params['identityId'], body: await request.json() })
+        return new HttpResponse(null, { status: 204 })
+      },
+    ),
   )
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
 
-  await expect.poll(() => called).toEqual([testId(7)])
+  await expect
+    .poll(() => called)
+    .toEqual([{ id: testId(7), body: { currentPassword: 'secret-password' } }])
 })
 
 test('an unlink the server refuses is reported', async () => {
@@ -191,6 +198,7 @@ test('an unlink the server refuses is reported', async () => {
   const { screen } = await renderWithRouter(<SecurityPage />, SECURITY)
 
   await screen.getByRole('button', { name: 'Disconnect' }).click()
+  await screen.getByLabelText(/^Current password/).fill('secret-password')
   await screen.getByRole('dialog').getByRole('button', { name: 'Disconnect' }).click()
 
   await expect.element(screen.getByText('Could not disconnect the provider')).toBeVisible()

@@ -280,17 +280,17 @@ type Inputs interface {
 	SkippedEntriesFilter(source externalapi.SkippedEntriesListParams) automations.SkippedEntriesFilter
 
 	// goverter:map EventTypes | webhookEventTypesIn
-	// goverter:ignore AuthorizeSuppressions Guard
+	// goverter:ignore Authority Guard
 	WebhookCreate(source *externalapi.CreateWebhookInput) webhookendpoints.CreateInput
-	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
+	// The sample of a webhook test. The caller's authority over what it receives is the request's,
 	// which the handler assigns.
 	// goverter:map EventType | WebhookEventType
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore Authority
 	WebhookTest(source *externalapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
 	// goverter:map EventTypes | webhookEventTypesPatch
-	// goverter:ignore AuthorizeSuppressions Guard
+	// goverter:ignore Authority Guard
 	WebhookUpdate(source *externalapi.UpdateWebhookInput, ifMatch string) (webhookendpoints.UpdateInput, error)
 
 	// goverter:map DkimSelector Selector

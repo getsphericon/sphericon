@@ -50,10 +50,12 @@ func (h *Handlers) SiteSecondFactorConfirmEnrollment(ctx context.Context, req *s
 }
 
 // SiteSecondFactorRegenerateRecoveryCodes replaces the Recovery codes after the
-// password is proven, and reissues the acting session.
+// password and a current code are proven, and reissues the acting session.
 func (h *Handlers) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, req *siteapi.SiteRecoveryCodesInput) (*siteapi.SiteRecoveryCodesHeaders, error) {
 	u, proof := h.identityProof(ctx, req.CurrentPassword)
-	issued, err := h.FactorSelfService.RegenerateRecoveryCodes(ctx, u, proof)
+	in := inputs.RecoveryCodesRegenerate(req)
+	in.Proof = proof
+	issued, err := h.FactorSelfService.RegenerateRecoveryCodes(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}

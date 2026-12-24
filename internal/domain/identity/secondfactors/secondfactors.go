@@ -248,24 +248,47 @@ func (m *SelfService) ConfirmEnrollment(ctx context.Context, u *ent.User, in Con
 	return issued, err
 }
 
+// CodeInput is a code of the active Second factor (a current TOTP code or an unused Recovery code)
+// that confirms a change of it, with the proof of identity the change takes.
+type CodeInput struct {
+	Code  string
+	Proof users.IdentityProof
+}
+
 // RegenerateRecoveryCodes replaces the Recovery codes of the User u, once they prove their identity
-// (users.Profile.ProveIdentity), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
-// records `user.recovery_codes_regenerate`. ErrNotActive without a Second factor.
-func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, proof users.IdentityProof) (*CodesIssued, error) {
-	if err := m.profile.ProveIdentity(ctx, u, proof); err != nil {
-		return nil, err
-	}
-	userID := u.ID
+// and the code (confirmed), with a fresh set (returned once; the previous set stops working), bumps the session epoch and
+// records `user.recovery_codes_regenerate`. ErrNotActive without a Second factor,
+// ErrInvalidCode on a wrong code.
+func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, in CodeInput) (*CodesIssued, error) {
 	var issued *CodesIssued
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := snapshotIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		issued, err = m.factors.issueCodes(ctx, tx, before, change{trigger: factorRegenerate}, events.ActionUserRecoveryCodesRegenerate)
+	err := m.confirmed(ctx, u, in, factorRegenerate, func(tx *ent.Client, verified snapshot) error {
+		var err error
+		issued, err = m.factors.issueCodes(ctx, tx, verified, change{trigger: factorRegenerate}, events.ActionUserRecoveryCodesRegenerate)
 		return err
 	})
 	return issued, err
+}
+
+// confirmed runs the change t of the User's active Second factor in one transaction, once they
+// prove their identity with in.Proof and in.Code verifies, a wrong one counted on the Login throttle
+// (users.Profile.ProveWithCode). apply gets the User and the factor as the spent code left them.
+func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, t trigger, apply func(tx *ent.Client, verified snapshot) error) error {
+	return m.profile.ProveWithCode(ctx, u, users.CodeStep{Proof: in.Proof, Wrong: ErrInvalidCode, Check: func() error {
+		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+			before, err := m.factors.lockedIn(ctx, tx, u.ID)
+			if err != nil {
+				return err
+			}
+			if err := decide(ctx, before.Factor, change{trigger: t}); err != nil {
+				return err
+			}
+			_, verified, err := m.factors.verify(ctx, tx, before, in.Code)
+			if err != nil {
+				return err
+			}
+			return apply(tx, verified)
+		})
+	}})
 }
 
 // issueCodes applies the change c, replaces the User's Recovery codes with a fresh set and records
@@ -283,37 +306,14 @@ func (m *Module) issueCodes(ctx context.Context, tx *ent.Client, before snapshot
 	return issued, m.users.RecordUserAction(ctx, tx, users.UserAction{User: moved.User, Action: action})
 }
 
-// DisableInput is the code that confirms disabling the Second factor, with the proof of identity it
-// takes.
-type DisableInput struct {
-	Code  string
-	Proof users.IdentityProof
-}
-
-// Disable removes the Second factor of the User u, once they prove their identity with in.Proof
-// (users.Profile.ProveIdentity), when in.Code is a current TOTP code or an unused Recovery code. It
-// clears the factor
+// Disable removes the Second factor of the User u, once they prove their identity and the code
+// (confirmed). It clears the factor
 // and its Recovery codes, bumps the session epoch and records
 // `user.second_factor_disable`. ErrNotActive without a Second factor,
 // ErrInvalidCode on a wrong code.
-func (m *SelfService) Disable(ctx context.Context, u *ent.User, in DisableInput) (*ent.User, error) {
-	if err := m.profile.ProveIdentity(ctx, u, in.Proof); err != nil {
-		return nil, err
-	}
-	userID := u.ID
+func (m *SelfService) Disable(ctx context.Context, u *ent.User, in CodeInput) (*ent.User, error) {
 	var saved *ent.User
-	err := m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		before, err := m.factors.lockedIn(ctx, tx, userID)
-		if err != nil {
-			return err
-		}
-		if err := decide(ctx, before.Factor, change{trigger: factorDisable}); err != nil {
-			return err
-		}
-		_, verified, err := m.factors.verify(ctx, tx, before, in.Code)
-		if err != nil {
-			return err
-		}
+	err := m.confirmed(ctx, u, in, factorDisable, func(tx *ent.Client, verified snapshot) error {
 		removed, err := m.factors.remove(ctx, tx, verified, change{trigger: factorDisable})
 		if err != nil {
 			return err

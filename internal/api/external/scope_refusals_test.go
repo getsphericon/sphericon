@@ -74,6 +74,17 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 			_, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{})
 			return err
 		}},
+		{"SegmentsPreview without contacts:read", []apitokens.Scope{apitokens.ScopeSegmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.SegmentsPreview(ctx, &externalapi.PreviewSegmentInput{})
+			return err
+		}},
+		{"AutomationPathPreviewsPreview without contacts:read", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: a token without the scope is refused before anything is written
+			_, err := c.AutomationPathPreviewsPreview(ctx, &externalapi.PathPreviewInput{ContactID: entityIDString(1), Version: externalapi.PathPreviewVersionLive},
+				externalapi.AutomationPathPreviewsPreviewParams{AutomationID: entityIDString(1)})
+			return err
+		}},
 		{"SegmentsGet", []apitokens.Scope{apitokens.ScopeSegmentsWrite}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.SegmentsGet(ctx, externalapi.SegmentsGetParams{SegmentID: entityIDString(1)})
 			return err

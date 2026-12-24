@@ -74,22 +74,23 @@ func (ms *Module) Scope(ctx context.Context, u *ent.User, workspaceID int64) (Me
 	return MemberScope{Scope: ms.bus.Act(ms.unscoped.Scoped(m.WorkspaceID), actor), Membership: m}, nil
 }
 
-// Restorable is the id of the deleted Workspace workspaceID whose User's Role holds workspace:delete
-// (its Owners, ADR 0061): the Membership a restore needs. Any other Workspace, live, of which the
+// Restorable is the User's Membership, its Workspace loaded, of the deleted Workspace workspaceID
+// whose User's Role holds workspace:delete (its Owners, ADR 0061): the Membership a restore needs. Any other Workspace, live, of which the
 // User is no member, whose User's Role does not hold the Permission, or already erased (the erase
 // removes the Memberships), is workspaces.ErrNotFound: a deleted Workspace is not exposed to
 // anyone else. Unlike Deleted, which lists the Workspaces a screen can still restore, it does not
 // ask the deletion window: a Workspace past it is found, and its restore refused by the cycle
 // (a conflict, not not-found).
-func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (int64, error) {
+func (ms *Module) Restorable(ctx context.Context, userID, workspaceID int64) (*ent.Membership, error) {
 	m, err := ms.unscoped.Membership.Query().
 		Where(membership.UserID(userID), HoldersOf(PermWorkspaceDelete),
 			membership.WorkspaceID(workspaceID), membership.HasWorkspaceWith(workspaces.Deleted())).
+		WithWorkspace().
 		Only(ctx)
 	if err != nil {
-		return 0, db.NotFoundAs(err, workspaces.ErrNotFound)
+		return nil, db.NotFoundAs(err, workspaces.ErrNotFound)
 	}
-	return m.WorkspaceID, nil
+	return m, nil
 }
 
 // DeletedWorkspace is a Workspace in its deletion window, and whether it has one Owner alone: no

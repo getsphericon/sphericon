@@ -47,10 +47,10 @@ func (b *RedirectBrowser) Get(t *testing.T, target string) Reply {
 	return b.send(t, http.MethodGet, target)
 }
 
-// Delete sends a DELETE for a path to the server, as this browser.
-func (b *RedirectBrowser) Delete(t *testing.T, target string) Reply {
+// DeleteJSON sends a DELETE with a JSON body to the server, as this browser.
+func (b *RedirectBrowser) DeleteJSON(t *testing.T, target, body string) Reply {
 	t.Helper()
-	return b.send(t, http.MethodDelete, target)
+	return b.sendBody(t, http.MethodDelete, target, strings.NewReader(body))
 }
 
 // PostJSON sends a POST with a JSON body to the server, as this browser: the SPA's request from a

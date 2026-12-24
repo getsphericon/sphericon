@@ -217,7 +217,7 @@ namespace AutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
   @summary("Preview a Contact's path through an Automation")
   @post
-  @requiresScopes(#[ApiTokenScope.automationsRead])
+  @requiresScopes(#[ApiTokenScope.automationsRead, ApiTokenScope.contactsRead])
   @effect(Effect.read)
   @mcp(#{ name: "automations_path_preview" })
   @action("path-preview")

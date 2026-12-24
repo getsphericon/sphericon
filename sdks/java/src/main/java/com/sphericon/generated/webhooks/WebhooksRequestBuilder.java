@@ -77,7 +77,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookPage::createFromDiscriminatorValue);
     }
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param body Request body for creating a webhook endpoint
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 429 status code
@@ -88,7 +88,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param body Request body for creating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
@@ -125,7 +125,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param body Request body for creating a webhook endpoint
      * @return a {@link RequestInformation}
      */
@@ -134,7 +134,7 @@ public class WebhooksRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param body Request body for creating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

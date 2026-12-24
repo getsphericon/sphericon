@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	insights "github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -115,6 +116,21 @@ func TestTheMarkerLeavesTheFileSoonerOncePastTheDeletedRowsThreshold(t *testing.
 	require.Contains(t, loaded, erased)
 
 	e.erase(t, erased)
+
+	require.Eventually(t, func() bool { return !e.markerOnDisk(t) }, time.Minute, 100*time.Millisecond, "the marker leaves the file with no week passed")
+}
+
+// A row that changed in Postgres is replaced in the file, and what it held before counts toward the
+// rewrite as a removed row does.
+func TestTheOldValueOfAReplacedRowLeavesTheFileOncePastTheDeletedRowsThreshold(t *testing.T) {
+	e := followErasing(t, 1)
+	e.answeredAfter(t, time.Time{}, at(1))
+	onDisk := e.markerOnDisk(t)
+	require.True(t, onDisk)
+
+	// test writes: the change of the row the store must follow
+	require.NoError(t, e.env.DB.Scoped(e.ws).Event().Update().Where(event.ContactID(fixtures.DunderStatuslessBuyerID)).
+		SetProperties(map[string]any{"secret": "gone"}).Exec(t.Context()))
 
 	require.Eventually(t, func() bool { return !e.markerOnDisk(t) }, time.Minute, 100*time.Millisecond, "the marker leaves the file with no week passed")
 }

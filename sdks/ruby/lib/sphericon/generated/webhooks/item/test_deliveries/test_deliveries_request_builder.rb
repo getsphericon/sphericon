@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/webhooks/{webhookId}/test-deliveries")
             end
 
-            # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+            # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
             # @param body Request body for sending a sample event to a webhook endpoint
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of webhook_test_result
@@ -32,7 +32,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookTestResult.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+            # Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
             # @param body Request body for sending a sample event to a webhook endpoint
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information

@@ -38,7 +38,9 @@ mints a session around the Second factor. Failed password, Second factor and Rec
 attempts all feed the existing per-account counter of ADR 0025 (rate limiting): the Login throttle
 (GLOSSARY) is that mechanism, not a new one. So do the password checks a signed-in User passes to
 enroll, disable or regenerate Recovery codes (enrolling needs the password too, so a hijacked
-session cannot enroll a factor of its own and sign the real User out elsewhere).
+session cannot enroll a factor of its own and sign the real User out elsewhere). Disabling the Second
+factor and regenerating its Recovery codes take a current code too, so the password alone does not
+replace the second step, and a wrong one feeds the same counter.
 
 ## Considered options
 

@@ -80660,6 +80660,24 @@ func (s *SiteIdentitySecretResource) SetSecret(val OptString) {
 	s.Secret = val
 }
 
+// The proof of identity an unlink asks for.
+// Ref: #/components/schemas/SiteIdentityUnlinkInput
+type SiteIdentityUnlinkInput struct {
+	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
+	// sign-in of the last few minutes instead (ADR 0048).
+	CurrentPassword OptString `json:"currentPassword"`
+}
+
+// GetCurrentPassword returns the value of CurrentPassword.
+func (s *SiteIdentityUnlinkInput) GetCurrentPassword() OptString {
+	return s.CurrentPassword
+}
+
+// SetCurrentPassword sets the value of CurrentPassword.
+func (s *SiteIdentityUnlinkInput) SetCurrentPassword(val OptString) {
+	s.CurrentPassword = val
+}
+
 // An Image of the Workspace's image library (ADR 0078): a picture a Member uploaded and the permanent
 // public address it is served at. A message shows it by that address.
 // Ref: #/components/schemas/SiteImage
@@ -81961,12 +81979,12 @@ func (s *SiteLinkIdentityResource) SetRevision(val Revision) {
 	s.Revision = val
 }
 
-// The Linked identities of the authenticated User, and what proves the User for a link.
+// The Linked identities of the authenticated User, and what proves the User for a link or an unlink.
 // Ref: #/components/schemas/SiteLinkedIdentities
 type SiteLinkedIdentities struct {
 	Items []SiteLinkedIdentity `json:"items"`
-	// Whether the User has a password. Without one, linking a provider asks for a fresh sign-in with a
-	// Sign-in provider or a Passkey check instead.
+	// Whether the User has a password. Without one, linking or unlinking a provider asks for a fresh
+	// sign-in with a Sign-in provider or a Passkey check instead.
 	PasswordSet bool `json:"passwordSet"`
 	// Whether the session holds a fresh proof that stands in for the password: a Sign-in provider login or
 	// a Passkey check of the last few minutes (a User with a password always proves the password).
@@ -88087,13 +88105,15 @@ func (s *SiteRecoveryCodesHeaders) SetResponse(val SiteRecoveryCodes) {
 	s.Response = val
 }
 
-// Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery
-// codes.
+// Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating
+// Recovery codes.
 // Ref: #/components/schemas/SiteRecoveryCodesInput
 type SiteRecoveryCodesInput struct {
 	// Current password. Left out or blank for a User with no password, who proves a provider or Passkey
 	// sign-in of the last few minutes instead (ADR 0048).
 	CurrentPassword OptString `json:"currentPassword"`
+	// A current TOTP code, or an unused Recovery code.
+	Code string `json:"code"`
 }
 
 // GetCurrentPassword returns the value of CurrentPassword.
@@ -88101,9 +88121,19 @@ func (s *SiteRecoveryCodesInput) GetCurrentPassword() OptString {
 	return s.CurrentPassword
 }
 
+// GetCode returns the value of Code.
+func (s *SiteRecoveryCodesInput) GetCode() string {
+	return s.Code
+}
+
 // SetCurrentPassword sets the value of CurrentPassword.
 func (s *SiteRecoveryCodesInput) SetCurrentPassword(val OptString) {
 	s.CurrentPassword = val
+}
+
+// SetCode sets the value of Code.
+func (s *SiteRecoveryCodesInput) SetCode(val string) {
+	s.Code = val
 }
 
 // Request body for redelivering a kept delivery from the console.

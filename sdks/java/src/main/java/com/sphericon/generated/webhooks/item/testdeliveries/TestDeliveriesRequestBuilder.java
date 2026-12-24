@@ -37,7 +37,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/webhooks/{webhookId}/test-deliveries", rawUrl);
     }
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param body Request body for sending a sample event to a webhook endpoint
      * @return a {@link WebhookTestResult}
      * @throws ProblemDetails When receiving a 429 status code
@@ -48,7 +48,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param body Request body for sending a sample event to a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookTestResult}
@@ -65,7 +65,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookTestResult::createFromDiscriminatorValue);
     }
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param body Request body for sending a sample event to a webhook endpoint
      * @return a {@link RequestInformation}
      */
@@ -74,7 +74,7 @@ public class TestDeliveriesRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver&apos;s answer. Does not change the endpoint&apos;s failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param body Request body for sending a sample event to a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

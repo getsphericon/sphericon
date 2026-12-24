@@ -13,7 +13,7 @@ import (
 var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.AttentionGetOperation:                       {apitokens.ScopeAttentionRead},
 	externalapi.AuditEntriesListOperation:                   {apitokens.ScopeAuditRead},
-	externalapi.AutomationPathPreviewsPreviewOperation:      {apitokens.ScopeAutomationsRead},
+	externalapi.AutomationPathPreviewsPreviewOperation:      {apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead},
 	externalapi.AutomationsArchiveOperation:                 {apitokens.ScopeAutomationsWrite},
 	externalapi.AutomationsCreateOperation:                  {apitokens.ScopeAutomationsWrite},
 	externalapi.AutomationsDeactivateOperation:              {apitokens.ScopeAutomationsWrite},
@@ -138,7 +138,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.SegmentsCreateOperation:                     {apitokens.ScopeSegmentsWrite},
 	externalapi.SegmentsGetOperation:                        {apitokens.ScopeSegmentsRead},
 	externalapi.SegmentsListOperation:                       {apitokens.ScopeSegmentsRead},
-	externalapi.SegmentsPreviewOperation:                    {apitokens.ScopeSegmentsRead},
+	externalapi.SegmentsPreviewOperation:                    {apitokens.ScopeSegmentsRead, apitokens.ScopeContactsRead},
 	externalapi.SegmentsUnarchiveOperation:                  {apitokens.ScopeSegmentsWrite},
 	externalapi.SegmentsUpdateOperation:                     {apitokens.ScopeSegmentsWrite},
 	externalapi.SendingDomainRatesListOperation:             {apitokens.ScopeSendingDomainsRead},

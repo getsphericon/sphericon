@@ -59,6 +59,20 @@ func (_u *ContactImportUpdate) ClearMembershipID() *ContactImportUpdate {
 	return _u
 }
 
+// SetMemberName sets the "member_name" field.
+func (_u *ContactImportUpdate) SetMemberName(v string) *ContactImportUpdate {
+	_u.mutation.SetMemberName(v)
+	return _u
+}
+
+// SetNillableMemberName sets the "member_name" field if the given value is not nil.
+func (_u *ContactImportUpdate) SetNillableMemberName(v *string) *ContactImportUpdate {
+	if v != nil {
+		_u.SetMemberName(*v)
+	}
+	return _u
+}
+
 // SetProgressState sets the "progress_state" field.
 func (_u *ContactImportUpdate) SetProgressState(v csvimport.ProgressState) *ContactImportUpdate {
 	_u.mutation.SetProgressState(v)
@@ -590,6 +604,9 @@ func (_u *ContactImportUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimport.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.MemberName(); ok {
+		_spec.SetField(contactimport.FieldMemberName, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(contactimport.FieldProgressState, field.TypeEnum, value)
 	}
@@ -859,6 +876,20 @@ func (_u *ContactImportUpdateOne) SetNillableMembershipID(v *int64) *ContactImpo
 // ClearMembershipID clears the value of the "membership_id" field.
 func (_u *ContactImportUpdateOne) ClearMembershipID() *ContactImportUpdateOne {
 	_u.mutation.ClearMembershipID()
+	return _u
+}
+
+// SetMemberName sets the "member_name" field.
+func (_u *ContactImportUpdateOne) SetMemberName(v string) *ContactImportUpdateOne {
+	_u.mutation.SetMemberName(v)
+	return _u
+}
+
+// SetNillableMemberName sets the "member_name" field if the given value is not nil.
+func (_u *ContactImportUpdateOne) SetNillableMemberName(v *string) *ContactImportUpdateOne {
+	if v != nil {
+		_u.SetMemberName(*v)
+	}
 	return _u
 }
 
@@ -1422,6 +1453,9 @@ func (_u *ContactImportUpdateOne) sqlSave(ctx context.Context) (_node *ContactIm
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(contactimport.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.MemberName(); ok {
+		_spec.SetField(contactimport.FieldMemberName, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ProgressState(); ok {
 		_spec.SetField(contactimport.FieldProgressState, field.TypeEnum, value)

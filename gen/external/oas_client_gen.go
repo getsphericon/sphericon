@@ -232,7 +232,8 @@ type Invoker interface {
 	// BusinessEventDeliveriesRetry invokes BusinessEventDeliveries_retry operation.
 	//
 	// Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands.
-	// A delivery that is not failed is refused with 409.
+	// A delivery that is not failed is refused with 409. Processing it can start an Automation that sends,
+	// so an Agent connection also needs the mcp:send scope.
 	//
 	// POST /business-event-deliveries/{businessEventDeliveryId}/retry
 	BusinessEventDeliveriesRetry(ctx context.Context, params BusinessEventDeliveriesRetryParams, options ...RequestOption) (*BusinessEventDeliveryResource, error)
@@ -364,7 +365,8 @@ type Invoker interface {
 	// ConnectionsResume invokes Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
-	// nothing.
+	// nothing. The Business event deliveries it kept are processed, which can start an Automation that
+	// sends, so an Agent connection also needs the mcp:send scope when there are any.
 	//
 	// POST /connections/{connectionId}/resume
 	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error)
@@ -1618,14 +1620,16 @@ type Invoker interface {
 	WebhookSecretRotationsCreate(ctx context.Context, params WebhookSecretRotationsCreateParams, options ...RequestOption) (*WebhookSecretRotation, error)
 	// WebhooksCreate invokes Webhooks_create operation.
 	//
-	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+	// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and
+	// selecting `audit.entry` audit:read.
 	//
 	// POST /webhooks
 	WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams, options ...RequestOption) (*WebhookResourceHeaders, error)
 	// WebhooksCreateTestDelivery invokes Webhooks_createTestDelivery operation.
 	//
 	// Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
-	// Does not change the endpoint's failure state. Needs the webhooks:test scope.
+	// Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a
+	// Suppression event also suppressions:write, and one of `audit.entry` audit:read.
 	//
 	// POST /webhooks/{webhookId}/test-deliveries
 	WebhooksCreateTestDelivery(ctx context.Context, request *TestWebhookInput, params WebhooksCreateTestDeliveryParams, options ...RequestOption) (*WebhookTestResult, error)
@@ -1649,7 +1653,8 @@ type Invoker interface {
 	WebhooksList(ctx context.Context, params WebhooksListParams, options ...RequestOption) (*WebhookPage, error)
 	// WebhooksUpdate invokes Webhooks_update operation.
 	//
-	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+	// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write,
+	// and `audit.entry` audit:read.
 	//
 	// PATCH /webhooks/{webhookId}
 	WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams, options ...RequestOption) (*WebhooksGetOKHeaders, error)
@@ -5079,7 +5084,8 @@ func (c *Client) sendBusinessEventDeliveriesList(ctx context.Context, params Bus
 // BusinessEventDeliveriesRetry invokes BusinessEventDeliveries_retry operation.
 //
 // Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands.
-// A delivery that is not failed is refused with 409.
+// A delivery that is not failed is refused with 409. Processing it can start an Automation that sends,
+// so an Agent connection also needs the mcp:send scope.
 //
 // POST /business-event-deliveries/{businessEventDeliveryId}/retry
 func (c *Client) BusinessEventDeliveriesRetry(ctx context.Context, params BusinessEventDeliveriesRetryParams, options ...RequestOption) (*BusinessEventDeliveryResource, error) {
@@ -8069,7 +8075,8 @@ func (c *Client) sendConnectionsPause(ctx context.Context, params ConnectionsPau
 // ConnectionsResume invokes Connections_resume operation.
 //
 // Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
-// nothing.
+// nothing. The Business event deliveries it kept are processed, which can start an Automation that
+// sends, so an Agent connection also needs the mcp:send scope when there are any.
 //
 // POST /connections/{connectionId}/resume
 func (c *Client) ConnectionsResume(ctx context.Context, params ConnectionsResumeParams, options ...RequestOption) (*ConnectionResource, error) {
@@ -35608,7 +35615,8 @@ func (c *Client) sendWebhookSecretRotationsCreate(ctx context.Context, params We
 
 // WebhooksCreate invokes Webhooks_create operation.
 //
-// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and
+// selecting `audit.entry` audit:read.
 //
 // POST /webhooks
 func (c *Client) WebhooksCreate(ctx context.Context, request *CreateWebhookInput, params WebhooksCreateParams, options ...RequestOption) (*WebhookResourceHeaders, error) {
@@ -35768,7 +35776,8 @@ func (c *Client) sendWebhooksCreate(ctx context.Context, request *CreateWebhookI
 // WebhooksCreateTestDelivery invokes Webhooks_createTestDelivery operation.
 //
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
-// Does not change the endpoint's failure state. Needs the webhooks:test scope.
+// Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a
+// Suppression event also suppressions:write, and one of `audit.entry` audit:read.
 //
 // POST /webhooks/{webhookId}/test-deliveries
 func (c *Client) WebhooksCreateTestDelivery(ctx context.Context, request *TestWebhookInput, params WebhooksCreateTestDeliveryParams, options ...RequestOption) (*WebhookTestResult, error) {
@@ -36446,7 +36455,8 @@ func (c *Client) sendWebhooksList(ctx context.Context, params WebhooksListParams
 
 // WebhooksUpdate invokes Webhooks_update operation.
 //
-// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write,
+// and `audit.entry` audit:read.
 //
 // PATCH /webhooks/{webhookId}
 func (c *Client) WebhooksUpdate(ctx context.Context, request *UpdateWebhookInput, params WebhooksUpdateParams, options ...RequestOption) (*WebhooksGetOKHeaders, error) {

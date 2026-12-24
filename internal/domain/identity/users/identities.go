@@ -324,11 +324,11 @@ func identityHeldBy(ctx context.Context, tx *ent.Client, provider, subject strin
 	return nil
 }
 
-// UnlinkIdentity removes one of the User's Linked identities and bumps the session epoch.
+// unlinkIdentity removes one of the User's Linked identities and bumps the session epoch.
 // It is ErrIdentityNotFound for an identity that is not the User's and ErrLastSignIn when
 // the User would be left with no password and no other identity. The User row is locked, so
 // of two unlinks racing for the last two identities one is refused.
-func (a *Module) UnlinkIdentity(ctx context.Context, userID, identityID int64) (*ent.User, error) {
+func (a *Module) unlinkIdentity(ctx context.Context, userID, identityID int64) (*ent.User, error) {
 	var saved *ent.User
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 		u, err := a.LockIn(ctx, tx, userID)
@@ -442,7 +442,7 @@ func takeOverIn(ctx context.Context, tx *ent.Client, holderID int64, in Provider
 }
 
 // UndoLink removes one Linked identity of a User and ends every session of the User: the
-// "this was not me" answer to a link (ADR 0048, ADR 0176). Unlike UnlinkIdentity it is not
+// "this was not me" answer to a link (ADR 0048, ADR 0176). Unlike unlinkIdentity it is not
 // refused when the identity is the User's last way in (a never-proven address lost its
 // password at a link at sign-in; the reset flow gives it back). It reports false, and changes
 // nothing, when the identity is already gone (a link followed twice).

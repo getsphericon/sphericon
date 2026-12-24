@@ -63,7 +63,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::WebhookResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
           # @param body Request body for updating a webhook endpoint
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of webhook_resource
@@ -111,7 +111,7 @@ module Sphericon
             request_info
           end
 
-          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+          # Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
           # @param body Request body for updating a webhook endpoint
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

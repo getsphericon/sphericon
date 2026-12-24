@@ -38,6 +38,8 @@ it afterwards, and the owner was never told.
   password feeding the Login throttle), and no flow is drawn. The step answers the provider's
   authorization URL and the flow cookie; the browser follows the URL. The signup module owns the
   step (`signup.Module.StartLink`), beside the callback that completes it.
+- **An unlink asks for the same proof**, as removing a Passkey does: it takes away a way to sign in and
+  ends every other session.
 - **Every link tells the owner.** A link that adds a Linked identity publishes `IdentityLinked` in its
   transaction, whether the callback made it at sign-in or the User asked for it, so the owner is
   mailed the Identity linked notice with its "this was not me" link. The notice says a provider

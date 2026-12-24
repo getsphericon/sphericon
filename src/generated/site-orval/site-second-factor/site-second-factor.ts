@@ -262,8 +262,8 @@ export const getSiteSecondFactorDisableUrl = () => {
 /**
  * Disable the Second factor, proving the password and a current code. Every
  * other session ends; the acting one continues under the cookie set here. 403 on
- * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
- * on a wrong code, 409 without an active Second factor.
+ * a wrong password, 400 on a wrong code (both feed the Login throttle: 429 while its
+ * delay runs), 409 without an active Second factor.
  */
 export const siteSecondFactorDisable = async (siteSecondFactorDisableInput: SiteSecondFactorDisableInput, options?: RequestInit): Promise<void> => {
 
@@ -334,8 +334,8 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     /**
  * Disable the Second factor, proving the password and a current code. Every
  * other session ends; the acting one continues under the cookie set here. 403 on
- * a wrong password (it feeds the Login throttle: 429 while its delay runs), 400
- * on a wrong code, 409 without an active Second factor.
+ * a wrong password, 400 on a wrong code (both feed the Login throttle: 429 while its
+ * delay runs), 409 without an active Second factor.
  */
 export const useSiteSecondFactorDisable = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSecondFactorDisable>>, TError,SiteSecondFactorDisableMutationVariables, TContext>, fetch?: RequestInit}
@@ -552,10 +552,11 @@ export const useSiteSecondFactorConfirmEnrollment = <TError = globalThis.Error &
 }
 
 /**
- * Replace the Recovery codes with a fresh set (the previous set stops working).
+ * Replace the Recovery codes with a fresh set (the previous set stops working), proving the
+ * password and a current code.
  * Every other session ends; the acting one continues under the cookie set here.
  * 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay
- * runs), 409 without an active Second factor.
+ * runs), 400 on a wrong code (it feeds the Login throttle too), 409 without an active Second factor.
  */
 export const siteSecondFactorRegenerateRecoveryCodes = async (siteRecoveryCodesInput: SiteRecoveryCodesInput, options?: RequestInit): Promise<SiteRecoveryCodes> => {
 
@@ -624,10 +625,11 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     export type SiteSecondFactorRegenerateRecoveryCodesMutationVariables = {data: SiteRecoveryCodesInput}
 
     /**
- * Replace the Recovery codes with a fresh set (the previous set stops working).
+ * Replace the Recovery codes with a fresh set (the previous set stops working), proving the
+ * password and a current code.
  * Every other session ends; the acting one continues under the cookie set here.
  * 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay
- * runs), 409 without an active Second factor.
+ * runs), 400 on a wrong code (it feeds the Login throttle too), 409 without an active Second factor.
  */
 export const useSiteSecondFactorRegenerateRecoveryCodes = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSecondFactorRegenerateRecoveryCodes>>, TError,SiteSecondFactorRegenerateRecoveryCodesMutationVariables, TContext>, fetch?: RequestInit}

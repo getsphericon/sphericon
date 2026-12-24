@@ -59,7 +59,7 @@ func (h *EventSourceSecurity) authenticate(ctx context.Context, platform eventso
 	key, err := h.sources.ResolveOn(ctx, platform, Bearer(authorization))
 	if errors.Is(err, eventsources.ErrKeyInvalid) {
 		// Counted as a failed authentication, and answered as the refusal the module declares: 401.
-		return nil, errors.Join(ErrUnauthorized, err)
+		return nil, errors.Join(err, ErrUnauthorized)
 	}
 	if err != nil {
 		return nil, err

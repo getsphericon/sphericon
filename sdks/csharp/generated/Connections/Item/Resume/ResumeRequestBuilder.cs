@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Connections.Item.Resume
         {
         }
         /// <summary>
-        /// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+        /// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.ConnectionResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Connections.Item.Resume
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.ConnectionResource>(requestInfo, global::Sphericon.Generated.Models.ConnectionResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+        /// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

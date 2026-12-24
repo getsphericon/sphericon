@@ -1223,11 +1223,14 @@ type Invoker interface {
 	SiteIdentitiesList(ctx context.Context, options ...RequestOption) (*SiteLinkedIdentities, error)
 	// SiteIdentitiesUnlink invokes SiteIdentities_unlink operation.
 	//
-	// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
-	// identity). Every other session ends; the acting one continues under the cookie set here.
+	// Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a link
+	// does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the Login
+	// throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would
+	// leave the User no way to sign in (no password and no other identity). Every other session ends; the
+	// acting one continues under the cookie set here.
 	//
 	// DELETE /me/identities/{identityId}
-	SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams, options ...RequestOption) (*SiteIdentitiesUnlinkNoContent, error)
+	SiteIdentitiesUnlink(ctx context.Context, request *SiteIdentityUnlinkInput, params SiteIdentitiesUnlinkParams, options ...RequestOption) (*SiteIdentitiesUnlinkNoContent, error)
 	// SiteIdentitySecretGet invokes SiteIdentitySecret_get operation.
 	//
 	// The workspace's identity secret. Owners and admins only.
@@ -1953,8 +1956,8 @@ type Invoker interface {
 	// SiteSecondFactorDisable invokes SiteSecondFactor_disable operation.
 	//
 	// Disable the Second factor, proving the password and a current code. Every other session ends; the
-	// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-	// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
+	// acting one continues under the cookie set here. 403 on a wrong password, 400 on a wrong code (both
+	// feed the Login throttle: 429 while its delay runs), 409 without an active Second factor.
 	//
 	// DELETE /me/second-factor
 	SiteSecondFactorDisable(ctx context.Context, request *SiteSecondFactorDisableInput, options ...RequestOption) (*SiteSecondFactorDisableNoContent, error)
@@ -1966,10 +1969,11 @@ type Invoker interface {
 	SiteSecondFactorGetStatus(ctx context.Context, options ...RequestOption) (*SiteSecondFactorStatus, error)
 	// SiteSecondFactorRegenerateRecoveryCodes invokes SiteSecondFactor_regenerateRecoveryCodes operation.
 	//
-	// Replace the Recovery codes with a fresh set (the previous set stops working). Every other session
-	// ends; the acting one continues under the cookie set here. 403 on a wrong password (or, for a User
-	// with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login
-	// throttle: 429 while its delay runs), 409 without an active Second factor.
+	// Replace the Recovery codes with a fresh set (the previous set stops working), proving the password
+	// and a current code. Every other session ends; the acting one continues under the cookie set here.
+	// 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in
+	// the last few minutes) (it feeds the Login throttle: 429 while its delay runs), 400 on a wrong code
+	// (it feeds the Login throttle too), 409 without an active Second factor.
 	//
 	// POST /me/second-factor/recovery-codes
 	SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, request *SiteRecoveryCodesInput, options ...RequestOption) (*SiteRecoveryCodesHeaders, error)
@@ -30462,16 +30466,19 @@ func (c *Client) sendSiteIdentitiesList(ctx context.Context, requestOptions ...R
 
 // SiteIdentitiesUnlink invokes SiteIdentities_unlink operation.
 //
-// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
-// identity). Every other session ends; the acting one continues under the cookie set here.
+// Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a link
+// does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the Login
+// throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would
+// leave the User no way to sign in (no password and no other identity). Every other session ends; the
+// acting one continues under the cookie set here.
 //
 // DELETE /me/identities/{identityId}
-func (c *Client) SiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams, options ...RequestOption) (*SiteIdentitiesUnlinkNoContent, error) {
-	res, err := c.sendSiteIdentitiesUnlink(ctx, params, options...)
+func (c *Client) SiteIdentitiesUnlink(ctx context.Context, request *SiteIdentityUnlinkInput, params SiteIdentitiesUnlinkParams, options ...RequestOption) (*SiteIdentitiesUnlinkNoContent, error) {
+	res, err := c.sendSiteIdentitiesUnlink(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteIdentitiesUnlink(ctx context.Context, params SiteIdentitiesUnlinkParams, requestOptions ...RequestOption) (res *SiteIdentitiesUnlinkNoContent, err error) {
+func (c *Client) sendSiteIdentitiesUnlink(ctx context.Context, request *SiteIdentityUnlinkInput, params SiteIdentitiesUnlinkParams, requestOptions ...RequestOption) (res *SiteIdentitiesUnlinkNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteIdentities_unlink"),
 		semconv.HTTPRequestMethodKey.String("DELETE"),
@@ -30547,6 +30554,9 @@ func (c *Client) sendSiteIdentitiesUnlink(ctx context.Context, params SiteIdenti
 	r, err := ht.NewRequest(ctx, "DELETE", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteIdentitiesUnlinkRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
 	}
 
 	{
@@ -47832,8 +47842,8 @@ func (c *Client) sendSiteSecondFactorConfirmEnrollment(ctx context.Context, requ
 // SiteSecondFactorDisable invokes SiteSecondFactor_disable operation.
 //
 // Disable the Second factor, proving the password and a current code. Every other session ends; the
-// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
+// acting one continues under the cookie set here. 403 on a wrong password, 400 on a wrong code (both
+// feed the Login throttle: 429 while its delay runs), 409 without an active Second factor.
 //
 // DELETE /me/second-factor
 func (c *Client) SiteSecondFactorDisable(ctx context.Context, request *SiteSecondFactorDisableInput, options ...RequestOption) (*SiteSecondFactorDisableNoContent, error) {
@@ -48114,10 +48124,11 @@ func (c *Client) sendSiteSecondFactorGetStatus(ctx context.Context, requestOptio
 
 // SiteSecondFactorRegenerateRecoveryCodes invokes SiteSecondFactor_regenerateRecoveryCodes operation.
 //
-// Replace the Recovery codes with a fresh set (the previous set stops working). Every other session
-// ends; the acting one continues under the cookie set here. 403 on a wrong password (or, for a User
-// with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login
-// throttle: 429 while its delay runs), 409 without an active Second factor.
+// Replace the Recovery codes with a fresh set (the previous set stops working), proving the password
+// and a current code. Every other session ends; the acting one continues under the cookie set here.
+// 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in
+// the last few minutes) (it feeds the Login throttle: 429 while its delay runs), 400 on a wrong code
+// (it feeds the Login throttle too), 409 without an active Second factor.
 //
 // POST /me/second-factor/recovery-codes
 func (c *Client) SiteSecondFactorRegenerateRecoveryCodes(ctx context.Context, request *SiteRecoveryCodesInput, options ...RequestOption) (*SiteRecoveryCodesHeaders, error) {

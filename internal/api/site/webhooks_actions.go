@@ -25,7 +25,7 @@ func (h *Handlers) SiteWebhookSecretRotationsCreate(ctx context.Context, params 
 func (h *Handlers) SiteWebhooksTest(ctx context.Context, req *siteapi.TestWebhookInput, params siteapi.SiteWebhooksTestParams) (*siteapi.WebhookTestResult, error) {
 	scoped := workspaceScope(ctx)
 	in := inputs.WebhookTest(req)
-	in.AuthorizeSuppressions = func() error { return requireSuppressionSubscription(ctx) }
+	in.Authority = webhookAuthority(ctx)
 	res, err := h.Webhooks.TestSend(ctx, scoped, resources.EntityKey(params.WebhookID), in)
 	if err != nil {
 		return nil, err

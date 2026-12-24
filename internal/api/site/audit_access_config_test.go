@@ -60,7 +60,7 @@ func TestAccessAndConfigEntitiesAreAuditedWithoutSecrets(t *testing.T) {
 	assert.Equal(t, "changed", actions["webhook_endpoint.create"].Diff["secret_encrypted"])
 	assert.Equal(t, "changed", actions["api_token.create"].Diff["secret_hash"])
 	assert.Equal(t, "changed", actions["webhook_endpoint.create"].Diff["url"], "the URL may carry a secret")
-	assert.Equal(t, "https://example.com/audited", actions["webhook_endpoint.create"].TargetName, "scheme, host and path only")
+	assert.Equal(t, "https://example.com", actions["webhook_endpoint.create"].TargetName, "the origin alone: a path may carry a secret")
 	assert.Equal(t, "audited.example.com", actions["sending_domain.create"].TargetName)
 	assert.Equal(t, "Audited SMTP", actions["integration.create"].TargetName)
 

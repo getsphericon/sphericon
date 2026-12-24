@@ -33,6 +33,7 @@ import type {
   SiteError,
   SiteIdentityLinkInput,
   SiteIdentityLinkStarted,
+  SiteIdentityUnlinkInput,
   SiteLinkedIdentities
 } from '../models.ts';
 
@@ -257,18 +258,21 @@ export const getSiteIdentitiesUnlinkUrl = (identityId: EntityId,) => {
 }
 
 /**
- * Unlink an identity. 409 when it would leave the User no way to sign in (no password
+ * Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a
+ * link does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the
+ * Login throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would leave the User no way to sign in (no password
  * and no other identity). Every other session ends; the acting one continues under the
  * cookie set here.
  */
-export const siteIdentitiesUnlink = async (identityId: EntityId, options?: RequestInit): Promise<void> => {
+export const siteIdentitiesUnlink = async (identityId: EntityId,
+    siteIdentityUnlinkInput: SiteIdentityUnlinkInput, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSiteIdentitiesUnlinkUrl(identityId),
   {
     ...options,
-    method: 'DELETE'
-
-
+    method: 'DELETE',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteIdentityUnlinkInput)
   }
 )
 
@@ -310,9 +314,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteIdentitiesUnlink>>, SiteIdentitiesUnlinkMutationVariables> = (props) => {
-          const {identityId} = props ?? {};
+          const {identityId,data} = props ?? {};
 
-          return  siteIdentitiesUnlink(identityId,fetchOptions)
+          return  siteIdentitiesUnlink(identityId,data,fetchOptions)
         }
 
 
@@ -323,12 +327,14 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SiteIdentitiesUnlinkMutationResult = NonNullable<Awaited<ReturnType<typeof siteIdentitiesUnlink>>>
-
+    export type SiteIdentitiesUnlinkMutationBody = SiteIdentityUnlinkInput
     export type SiteIdentitiesUnlinkMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteIdentitiesUnlinkMutationVariables = {identityId: EntityId}
+    export type SiteIdentitiesUnlinkMutationVariables = {identityId: EntityId;data: SiteIdentityUnlinkInput}
 
     /**
- * Unlink an identity. 409 when it would leave the User no way to sign in (no password
+ * Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a
+ * link does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the
+ * Login throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would leave the User no way to sign in (no password
  * and no other identity). Every other session ends; the acting one continues under the
  * cookie set here.
  */

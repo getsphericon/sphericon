@@ -177,6 +177,15 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 		}
 		return body
 	}
+	// What is left of a security handler's error is no refusal of the credential, which the modules
+	// word themselves: the request carries none, or the check itself failed, a fault of the server
+	// that ogen's own status would answer as a 401 with the fault's text.
+	if _, ok := errors.AsType[*ogenerrors.SecurityError](err); ok {
+		if errors.Is(err, ogenerrors.ErrSecurityRequirementIsNotSatisfied) {
+			return Body(http.StatusUnauthorized, "authentication is required")
+		}
+		return fault(ex, http.StatusInternalServerError, err)
+	}
 	code := http.StatusInternalServerError
 	mbe, tooBig := errors.AsType[*http.MaxBytesError](err)
 	_, fromOgen := errors.AsType[ogenerrors.Error](err)
@@ -198,28 +207,36 @@ func decide(ctx context.Context, ex *exchange, err error) Failure {
 	}
 	// A value ent's validators refuse is not here: they are a backstop behind the module's own
 	// checks (ADR 0107), so one that fires is a missed check, a fault.
+	if code >= http.StatusInternalServerError {
+		return fault(ex, code, err)
+	}
 	p := Failure{Status: code, Code: StatusCode(code)}
-	if code < http.StatusInternalServerError {
-		// The client gets this text as the problem's detail; the log keeps it beside the access line.
-		p.Detail = new(err.Error())
-		if outsideWorkspace {
-			p.Detail = new("A referenced resource is unavailable in this Workspace.")
-		}
-		if tooBig {
-			// A body over its cap says the cap, so the client knows how much to send at most (a
-			// CSV import's file, which it may split).
-			p.Detail = new(fmt.Sprintf("the request body is larger than the limit of %d bytes", mbe.Limit))
-		}
-		// A body that does not decode names the property it fails at (ADR 0148).
-		if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
-			p.Fields = []FieldFailure{*bad}
-		}
-		// A body that decodes but holds a value the contract does not take names it the same way.
-		if invalid := invalidProperties(err); len(invalid) > 0 && code == http.StatusBadRequest {
-			p.Fields = invalid
-		}
-	} else if ex != nil {
-		// The client is told nothing about a server fault, so the log is the only place it shows.
+	// The client gets this text as the problem's detail; the log keeps it beside the access line.
+	p.Detail = new(err.Error())
+	if outsideWorkspace {
+		p.Detail = new("A referenced resource is unavailable in this Workspace.")
+	}
+	if tooBig {
+		// A body over its cap says the cap, so the client knows how much to send at most (a
+		// CSV import's file, which it may split).
+		p.Detail = new(fmt.Sprintf("the request body is larger than the limit of %d bytes", mbe.Limit))
+	}
+	// A body that does not decode names the property it fails at (ADR 0148).
+	if bad := undecodedProperty(ctx, err); bad != nil && code == http.StatusBadRequest {
+		p.Fields = []FieldFailure{*bad}
+	}
+	// A body that decodes but holds a value the contract does not take names it the same way.
+	if invalid := invalidProperties(err); len(invalid) > 0 && code == http.StatusBadRequest {
+		p.Fields = invalid
+	}
+	return p
+}
+
+// fault is the answer to the server fault err. The client is told nothing about it, so the log is
+// the only place it shows.
+func fault(ex *exchange, status int, err error) Failure {
+	p := Failure{Status: status, Code: StatusCode(status)}
+	if ex != nil {
 		p.Debug = Debug(ex.r, ex.w, err.Error(), "")
 	}
 	return p

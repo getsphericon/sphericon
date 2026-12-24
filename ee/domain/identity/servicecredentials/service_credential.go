@@ -39,7 +39,7 @@ var (
 	// sections, the service endpoints and their credentials are off.
 	ErrNotLicensed = validation.Unlicensed("staff: the staff feature is not licensed", i18n.ErrorsStaffNotLicensed)
 	// ErrUnauthorized is the service security handler's refusal of a missing or bad credential.
-	ErrUnauthorized = errors.New("staff: unauthorized")
+	ErrUnauthorized = validation.Unauthorized("staff: unauthorized", i18n.ErrorsUnauthorized)
 	// ErrInvalidScope: a scope that no Service credential may carry, or none at all.
 	ErrInvalidScope = validation.RefuseField(fieldname.Scopes, "staff: a service credential needs one or more known scopes",
 		i18n.ErrorsServiceCredentialScope)

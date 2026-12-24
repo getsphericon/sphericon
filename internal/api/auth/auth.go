@@ -25,13 +25,15 @@ import (
 )
 
 // ErrUnauthorized is returned by security handlers when a request is not authorized.
-var ErrUnauthorized = errors.New("unauthorized")
+var ErrUnauthorized = validation.Unauthorized("unauthorized", i18n.ErrorsUnauthorized)
 
 // TokenAuth holds the authenticated api-token context for external API requests.
 type TokenAuth struct {
 	TokenID     int64
 	WorkspaceID int64
 	Scopes      []string
+	// ExpiresAt is when the token stops authenticating, nil for never.
+	ExpiresAt *time.Time
 	// APIVersion is the version of the external API the credential pins (ADR 0222): a request that
 	// names none is answered at it.
 	APIVersion apiversion.Version
@@ -226,7 +228,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, raw string) 
 	got, err := h.tokens.Authenticate(ctx, raw)
 	if errors.Is(err, apitokens.ErrInvalidToken) {
 		// Counted as a failed authentication, and answered as the refusal the module declares: 401.
-		return ctx, errors.Join(ErrUnauthorized, err)
+		return ctx, errors.Join(err, ErrUnauthorized)
 	}
 	if err != nil {
 		// A real DB error (timeout, pool exhaustion, ...) or a refused admission surfaces as it is,
@@ -238,6 +240,7 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, raw string) 
 		TokenID:         token.ID,
 		WorkspaceID:     token.WorkspaceID,
 		Scopes:          token.Scopes,
+		ExpiresAt:       token.ExpiresAt,
 		APIVersion:      token.APIVersion,
 		Membership:      token.Edges.Membership,
 		AgentConnection: got.AgentConnection,

@@ -9,11 +9,13 @@ import (
 
 	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/validate"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	"github.com/getsphericon/sphericon/ee/api/service/serviceerror"
 	"github.com/getsphericon/sphericon/ee/api/staff/staffeeerror"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/forms/formerror"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
 	"github.com/getsphericon/sphericon/internal/api/problem/response"
@@ -86,6 +88,8 @@ func TestFullCataloguesAnswerARefusalAlike(t *testing.T) {
 		"a refusal with a wait":         {errWait, answer{http.StatusTooManyRequests, string(validation.CodeRateLimited), "rate limit exceeded, retry later"}},
 		"an answer of a handler":        {&response.Error{Status: http.StatusGone, Detail: "expired"}, answer{http.StatusGone, string(validation.CodeGone), "expired"}},
 		"a fault":                       {errors.New("boom"), answer{http.StatusInternalServerError, "internal_error", ""}},
+		"no credential sent":            {&ogenerrors.SecurityError{Err: ogenerrors.ErrSecurityRequirementIsNotSatisfied}, answer{http.StatusUnauthorized, string(validation.CodeUnauthorized), "authentication is required"}},
+		"a credential check that fails": {&ogenerrors.SecurityError{Err: errors.New("dial tcp 10.0.0.5:5432: refused")}, answer{http.StatusInternalServerError, "internal_error", ""}},
 		// ogen's own status for a body of a media type the operation does not take, not the 400 of a
 		// body that does not decode.
 		"a body of another media type": {errWrongMediaType, answer{http.StatusUnsupportedMediaType, string(validation.CodeInvalidRequest), errWrongMediaType.Error()}},
@@ -96,6 +100,18 @@ func TestFullCataloguesAnswerARefusalAlike(t *testing.T) {
 			}
 		})
 	}
+}
+
+// A refused credential is a 401, but on the public forms, which do not tell an unknown key from an unknown form.
+func TestARefusedCredentialIsUnauthorizedOutsideTheForms(t *testing.T) {
+	refused := &ogenerrors.SecurityError{Err: auth.ErrUnauthorized}
+	unauthorized := answer{http.StatusUnauthorized, string(validation.CodeUnauthorized), "authentication is required"}
+	want := lo.MapValues(surfaces, func(func(context.Context, error) answer, string) answer { return unauthorized })
+	want["forms"] = answer{http.StatusNotFound, string(validation.CodeNotFound), http.StatusText(http.StatusNotFound)}
+
+	got := lo.MapValues(surfaces, func(of func(context.Context, error) answer, _ string) answer { return of(t.Context(), refused) })
+
+	assert.Equal(t, want, got)
 }
 
 // A refusal's code reaches the external surface as its own enum member.

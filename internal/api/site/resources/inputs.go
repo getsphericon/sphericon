@@ -258,7 +258,16 @@ type Inputs interface {
 	// The proof of identity comes from the session and the password typed, which the handler
 	// assigns.
 	// goverter:ignore Proof
-	SecondFactorDisable(source *siteapi.SiteSecondFactorDisableInput) secondfactors.DisableInput
+	SecondFactorDisable(source *siteapi.SiteSecondFactorDisableInput) secondfactors.CodeInput
+	// The proof of identity comes from the session and the password typed, which the handler
+	// assigns.
+	// goverter:ignore Proof
+	RecoveryCodesRegenerate(source *siteapi.SiteRecoveryCodesInput) secondfactors.CodeInput
+	// The proof of identity comes from the session and the password typed, which the handler
+	// assigns.
+	// goverter:map IdentityID ID
+	// goverter:ignore Proof
+	IdentityUnlink(source siteapi.SiteIdentitiesUnlinkParams) users.UnlinkInput
 	// The Passkey is the path's, which the handler assigns.
 	// goverter:ignore ID
 	PasskeyRename(source *siteapi.SitePasskeyRenameInput) passkeys.RenameInput
@@ -549,15 +558,15 @@ type Inputs interface {
 	ContactCsvExportFollow(source siteapi.SiteContactCsvExportsDownloadParams) contactsexport.OpenInput
 
 	// goverter:map EventTypes | webhookEventTypesIn
-	// goverter:ignore AuthorizeSuppressions Guard
+	// goverter:ignore Authority Guard
 	WebhookCreate(source *siteapi.CreateWebhookInput) webhookendpoints.CreateInput
-	// The sample of a webhook test. The caller's authority over Suppression events is the request's,
+	// The sample of a webhook test. The caller's authority over what it receives is the request's,
 	// which the handler assigns.
 	// goverter:map EventType | WebhookEventType
-	// goverter:ignore AuthorizeSuppressions
+	// goverter:ignore Authority
 	WebhookTest(source *siteapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map EventTypes | webhookEventTypesPatch
-	// goverter:ignore AuthorizeSuppressions Guard
+	// goverter:ignore Authority Guard
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
 	// goverter:map DkimSelector Selector

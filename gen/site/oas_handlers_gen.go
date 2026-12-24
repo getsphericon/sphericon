@@ -31818,8 +31818,11 @@ func (s *Server) handleSiteIdentitiesListRequest(args [0]string, argsEscaped boo
 
 // handleSiteIdentitiesUnlinkRequest handles SiteIdentities_unlink operation.
 //
-// Unlink an identity. 409 when it would leave the User no way to sign in (no password and no other
-// identity). Every other session ends; the acting one continues under the cookie set here.
+// Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a link
+// does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the Login
+// throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would
+// leave the User no way to sign in (no password and no other identity). Every other session ends; the
+// acting one continues under the cookie set here.
 //
 // DELETE /me/identities/{identityId}
 func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -31955,6 +31958,22 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 	}
 
 	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteIdentitiesUnlinkRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
 
 	var response *SiteIdentitiesUnlinkNoContent
 	if m := s.cfg.Middleware; m != nil {
@@ -31963,7 +31982,7 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 			OperationName:    SiteIdentitiesUnlinkOperation,
 			OperationSummary: "",
 			OperationID:      "SiteIdentities_unlink",
-			Body:             nil,
+			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -31976,7 +31995,7 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 		}
 
 		type (
-			Request  = struct{}
+			Request  = *SiteIdentityUnlinkInput
 			Params   = SiteIdentitiesUnlinkParams
 			Response = *SiteIdentitiesUnlinkNoContent
 		)
@@ -31989,12 +32008,12 @@ func (s *Server) handleSiteIdentitiesUnlinkRequest(args [1]string, argsEscaped b
 			mreq,
 			unpackSiteIdentitiesUnlinkParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteIdentitiesUnlink(ctx, params)
+				response, err = s.h.SiteIdentitiesUnlink(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteIdentitiesUnlink(ctx, params)
+		response, err = s.h.SiteIdentitiesUnlink(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -53064,8 +53083,8 @@ func (s *Server) handleSiteSecondFactorConfirmEnrollmentRequest(args [0]string, 
 // handleSiteSecondFactorDisableRequest handles SiteSecondFactor_disable operation.
 //
 // Disable the Second factor, proving the password and a current code. Every other session ends; the
-// acting one continues under the cookie set here. 403 on a wrong password (it feeds the Login
-// throttle: 429 while its delay runs), 400 on a wrong code, 409 without an active Second factor.
+// acting one continues under the cookie set here. 403 on a wrong password, 400 on a wrong code (both
+// feed the Login throttle: 429 while its delay runs), 409 without an active Second factor.
 //
 // DELETE /me/second-factor
 func (s *Server) handleSiteSecondFactorDisableRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -53459,10 +53478,11 @@ func (s *Server) handleSiteSecondFactorGetStatusRequest(args [0]string, argsEsca
 
 // handleSiteSecondFactorRegenerateRecoveryCodesRequest handles SiteSecondFactor_regenerateRecoveryCodes operation.
 //
-// Replace the Recovery codes with a fresh set (the previous set stops working). Every other session
-// ends; the acting one continues under the cookie set here. 403 on a wrong password (or, for a User
-// with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login
-// throttle: 429 while its delay runs), 409 without an active Second factor.
+// Replace the Recovery codes with a fresh set (the previous set stops working), proving the password
+// and a current code. Every other session ends; the acting one continues under the cookie set here.
+// 403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in
+// the last few minutes) (it feeds the Login throttle: 429 while its delay runs), 400 on a wrong code
+// (it feeds the Login throttle too), 409 without an active Second factor.
 //
 // POST /me/second-factor/recovery-codes
 func (s *Server) handleSiteSecondFactorRegenerateRecoveryCodesRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

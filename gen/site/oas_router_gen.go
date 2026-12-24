@@ -35,6 +35,9 @@ var (
 	rn431AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn213AllowedHeaders = map[string]string{
+		"DELETE": "Content-Type",
+	}
 	rn209AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -1067,7 +1070,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									default:
 										s.notAllowed(w, r, notAllowedParams{
 											allowedMethods: "DELETE",
-											allowedHeaders: nil,
+											allowedHeaders: rn213AllowedHeaders,
 											acceptPost:     "",
 											acceptPatch:    "",
 										})

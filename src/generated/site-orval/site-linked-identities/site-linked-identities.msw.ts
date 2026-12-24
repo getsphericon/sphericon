@@ -22,6 +22,7 @@ import type {
 import type {
   SiteIdentityLinkInput,
   SiteIdentityLinkStarted,
+  SiteIdentityUnlinkInput,
   SiteLinkedIdentities
 } from '../models.ts';
 
@@ -43,8 +44,8 @@ export const getSiteIdentitiesListMockHandler = (overrideResponse?: SiteLinkedId
   }, options)
 }
 
-export const getSiteIdentitiesUnlinkMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ identityId: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.delete<{ identityId: string }>('*/site/me/identities/:identityId', async (info: Parameters<HttpResponseResolver<{ identityId: string }>>[0]) => {
+export const getSiteIdentitiesUnlinkMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ identityId: string }, SiteIdentityUnlinkInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ identityId: string }, SiteIdentityUnlinkInput>('*/site/me/identities/:identityId', async (info: Parameters<HttpResponseResolver<{ identityId: string }, SiteIdentityUnlinkInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -33,7 +33,7 @@ func (WebhookEndpoint) Mixin() []ent.Mixin {
 func (WebhookEndpoint) Fields() []ent.Field {
 	return []ent.Field{
 		// The URL may carry a secret (a token in the path or query), so a diff records
-		// only that it changed, and the name snapshot drops the query and userinfo.
+		// only that it changed, and the name snapshot keeps the origin alone.
 		field.String("url").
 			NotEmpty().
 			Annotations(Sensitive{}),

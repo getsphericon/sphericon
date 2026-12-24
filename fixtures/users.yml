@@ -1726,3 +1726,12 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+# The Owner of ImportFields, who runs its imports (contactimports newfields_test.go).
+- id: 1130001 # fixture: ImportFieldsOwnerOla
+  name: Ola
+  email: ola@import-fields.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'

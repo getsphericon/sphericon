@@ -1526,7 +1526,7 @@ export const getBusinessEventDeliveriesRetryUrl = (businessEventDeliveryId: stri
 }
 
 /**
- * Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409.
+ * Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. Processing it can start an Automation that sends, so an Agent connection also needs the mcp:send scope.
  * @summary Retry a Business event delivery
  */
 export const businessEventDeliveriesRetry = async (businessEventDeliveryId: string,
@@ -2996,7 +2996,7 @@ export const getConnectionsResumeUrl = (connectionId: string,) => {
 }
 
 /**
- * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing.
+ * Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes nothing. The Business event deliveries it kept are processed, which can start an Automation that sends, so an Agent connection also needs the mcp:send scope when there are any.
  * @summary Resume a Connection
  */
 export const connectionsResume = async (connectionId: string,
@@ -11979,7 +11979,7 @@ export const getWebhooksCreateUrl = () => {
 }
 
 /**
- * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+ * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
  * @summary Create a Webhook endpoint
  */
 export const webhooksCreate = async (createWebhookInput: CreateWebhookInput,
@@ -12102,7 +12102,7 @@ export const getWebhooksUpdateUrl = (webhookId: string,) => {
 }
 
 /**
- * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+ * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
  * @summary Update a Webhook endpoint
  */
 export const webhooksUpdate = async (webhookId: string,
@@ -12396,7 +12396,7 @@ export const getWebhooksCreateTestDeliveryUrl = (webhookId: string,) => {
 }
 
 /**
- * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+ * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
  * @summary Send a test Webhook delivery
  */
 export const webhooksCreateTestDelivery = async (webhookId: string,

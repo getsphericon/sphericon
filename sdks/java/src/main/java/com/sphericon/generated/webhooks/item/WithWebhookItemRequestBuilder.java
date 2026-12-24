@@ -119,7 +119,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, WebhookResource::createFromDiscriminatorValue);
     }
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param body Request body for updating a webhook endpoint
      * @return a {@link WebhookResource}
      * @throws ProblemDetails When receiving a 412 status code
@@ -132,7 +132,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return patch(body, null);
     }
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param body Request body for updating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link WebhookResource}
@@ -193,7 +193,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return requestInfo;
     }
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param body Request body for updating a webhook endpoint
      * @return a {@link RequestInformation}
      */
@@ -202,7 +202,7 @@ public class WithWebhookItemRequestBuilder extends BaseRequestBuilder {
         return toPatchRequestInformation(body, null);
     }
     /**
-     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+     * Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write, and `audit.entry` audit:read.
      * @param body Request body for updating a webhook endpoint
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

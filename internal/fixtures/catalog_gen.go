@@ -10439,6 +10439,16 @@ const (
 	ImportFieldsID = 1130001
 	// ImportFieldsName is from fixtures/workspaces.
 	ImportFieldsName = "Import fields"
+	// ImportFieldsOwnerMembershipID is from fixtures/memberships.
+	ImportFieldsOwnerMembershipID = 1130001
+	// ImportFieldsOwnerOlaEmail is from fixtures/users.
+	ImportFieldsOwnerOlaEmail = "ola@import-fields.test"
+	// ImportFieldsOwnerOlaID is from fixtures/users.
+	ImportFieldsOwnerOlaID = 1130001
+	// ImportFieldsOwnerOlaName is from fixtures/users.
+	ImportFieldsOwnerOlaName = "Ola"
+	// ImportFieldsOwnerOlaPassword is from fixtures/users.
+	ImportFieldsOwnerOlaPassword = "password"
 	// ImportedConsentAnnEmail is from fixtures/contacts.
 	ImportedConsentAnnEmail = "ann@importedconsent.example"
 	// ImportedConsentAnnID is from fixtures/contacts.
@@ -19059,6 +19069,8 @@ const (
 	WebhookDeliveryCodebasicsID = 100
 	// WebhookDeliveryGlobexID is from fixtures/webhook_deliveries.
 	WebhookDeliveryGlobexID = 900
+	// WebhookDeliveryInitechAuditID is from fixtures/webhook_deliveries.
+	WebhookDeliveryInitechAuditID = 301
 	// WebhookDeliveryUnheldID is from fixtures/webhook_deliveries.
 	WebhookDeliveryUnheldID = 3374000
 	// WebhookDeliveryUnheldLongerID is from fixtures/webhook_deliveries.

@@ -70,7 +70,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     async def post(self,body: CreateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[WebhookResource]:
         """
-        Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+        Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
         param body: Request body for creating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[WebhookResource]
@@ -105,7 +105,7 @@ class WebhooksRequestBuilder(BaseRequestBuilder):
     
     def to_post_request_information(self,body: CreateWebhookInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+        Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
         param body: Request body for creating a webhook endpoint
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation

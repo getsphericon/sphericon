@@ -1143,6 +1143,12 @@ func (c *InputsImpl) IdentityLinkStart(source *site.SiteIdentityLinkInput) signu
 	}
 	return signupLinkStartInput
 }
+func (c *InputsImpl) IdentityUnlink(source site.SiteIdentitiesUnlinkParams) users.UnlinkInput {
+	var usersUnlinkInput users.UnlinkInput
+	usersUnlinkInput.ID = EntityKey(source.IdentityID)
+	// usersUnlinkInput.Proof: ignore
+	return usersUnlinkInput
+}
 func (c *InputsImpl) ImageUpload(source site.SiteImagesCreateReq) imageupload.Input {
 	var imageuploadInput imageupload.Input
 	imageuploadInput.File = fileIn(source.Data)
@@ -1726,6 +1732,14 @@ func (c *InputsImpl) ProfileChange(source *site.SiteUpdateMeInput) users.Profile
 	}
 	return usersProfileChange
 }
+func (c *InputsImpl) RecoveryCodesRegenerate(source *site.SiteRecoveryCodesInput) secondfactors.CodeInput {
+	var secondfactorsCodeInput secondfactors.CodeInput
+	if source != nil {
+		secondfactorsCodeInput.Code = (*source).Code
+		// secondfactorsCodeInput.Proof: ignore
+	}
+	return secondfactorsCodeInput
+}
 func (c *InputsImpl) RemoveTagStepIn(source site.RemoveTagStepInput) automationstep.RemoveTag {
 	var automationstepRemoveTag automationstep.RemoveTag
 	automationstepRemoveTag.Tag = source.Tag
@@ -1914,13 +1928,13 @@ func (c *InputsImpl) SecondFactorConfirm(source *site.SiteSecondFactorConfirmInp
 	}
 	return secondfactorsConfirmInput
 }
-func (c *InputsImpl) SecondFactorDisable(source *site.SiteSecondFactorDisableInput) secondfactors.DisableInput {
-	var secondfactorsDisableInput secondfactors.DisableInput
+func (c *InputsImpl) SecondFactorDisable(source *site.SiteSecondFactorDisableInput) secondfactors.CodeInput {
+	var secondfactorsCodeInput secondfactors.CodeInput
 	if source != nil {
-		secondfactorsDisableInput.Code = (*source).Code
-		// secondfactorsDisableInput.Proof: ignore
+		secondfactorsCodeInput.Code = (*source).Code
+		// secondfactorsCodeInput.Proof: ignore
 	}
-	return secondfactorsDisableInput
+	return secondfactorsCodeInput
 }
 func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInput) workspaces.SetSecondFactorRequirementInput {
 	var workspacesSetSecondFactorRequirementInput workspaces.SetSecondFactorRequirementInput
@@ -2598,7 +2612,7 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 		webhookendpointsCreateInput.URL = (*source).URL
 		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn(c, (*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
-		// webhookendpointsCreateInput.AuthorizeSuppressions: ignore
+		// webhookendpointsCreateInput.Authority: ignore
 		// webhookendpointsCreateInput.Guard: ignore
 	}
 	return webhookendpointsCreateInput
@@ -2607,7 +2621,7 @@ func (c *InputsImpl) WebhookTest(source *site.TestWebhookInput) webhookendpoints
 	var webhookendpointsTestSendInput webhookendpoints.TestSendInput
 	if source != nil {
 		webhookendpointsTestSendInput.EventType = WebhookEventType(c, (*source).EventType)
-		// webhookendpointsTestSendInput.AuthorizeSuppressions: ignore
+		// webhookendpointsTestSendInput.Authority: ignore
 	}
 	return webhookendpointsTestSendInput
 }
@@ -2618,7 +2632,7 @@ func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhooke
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch(c, (*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
-		// webhookendpointsUpdateInput.AuthorizeSuppressions: ignore
+		// webhookendpointsUpdateInput.Authority: ignore
 		// webhookendpointsUpdateInput.Guard: ignore
 	}
 	return webhookendpointsUpdateInput

@@ -80,12 +80,21 @@ type Endpoint struct {
 
 // CreateInput is a new endpoint. A nil Enabled keeps the default (enabled).
 type CreateInput struct {
-	URL                   string
-	EventTypes            []string
-	Enabled               *bool
-	AuthorizeSuppressions func() error
+	URL        string
+	EventTypes []string
+	Enabled    *bool
+	Authority  Authority
 	// Guard runs under the Workspace lock before the write; a nil one is ErrUnguarded.
 	Guard Guard
+}
+
+// Authority is what the caller may receive of the events that need more than managing endpoints: each
+// check is made only when the endpoint selects such an event, and a nil one refuses it.
+type Authority struct {
+	// Suppressions allows the Suppression events.
+	Suppressions func() error
+	// Audit allows audit.entry, which carries the Audit log.
+	Audit func() error
 }
 
 // UpdateInput is a patch of an endpoint: a field that keeps is left alone. None of the fields can
@@ -97,9 +106,9 @@ type UpdateInput struct {
 	URL        patch.Field[string]
 	EventTypes patch.Field[[]string]
 	Enabled    patch.Field[bool]
-	// AuthorizeSuppressions checks the caller's authority if the updated endpoint receives
-	// Suppression changes. It runs inside the update transaction, including when the filter is kept.
-	AuthorizeSuppressions func() error
+	// Authority is checked against the filter of the updated endpoint, inside the update transaction,
+	// including when the filter is kept.
+	Authority Authority
 	// Guard runs under the Workspace lock before the write; a nil one is ErrUnguarded.
 	Guard Guard
 }
@@ -211,22 +220,22 @@ func (m *Module) rotationRefusal(ctx context.Context, s *ent.Scoped, id int64) e
 // authority to receive it.
 type TestSendInput struct {
 	EventType string
-	// AuthorizeSuppressions allows a Suppression event type, as for Create and Update.
-	AuthorizeSuppressions func() error
+	// Authority allows the event type, as for Create and Update.
+	Authority Authority
 }
 
 // TestSend delivers a sample event of the given type to the endpoint, shaped and signed as a real
 // delivery of that type (events.SampleWebhook), and returns what the receiver answered. It is synchronous, works on a
 // disabled endpoint and never touches the failure state. Its delivery is also
-// recorded as an explicit Audit entry (webhook_endpoint.test). A Suppression event type is sent only
-// when in.AuthorizeSuppressions, the caller's authority, allows it, as for Create and Update.
+// recorded as an explicit Audit entry (webhook_endpoint.test). A Suppression event type and audit.entry
+// are sent only when in.Authority allows them, as for Create and Update.
 func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestSendInput) (TestResult, error) {
 	eventType := in.EventType
 	selection := SelectionOf(eventType)
 	if !selection.valid() || len(selection.Channels) > 1 {
 		return TestResult{}, ErrInvalidEventType
 	}
-	if err := authorizeSuppressionSubscription([]string{eventType}, in.AuthorizeSuppressions); err != nil {
+	if err := in.Authority.over([]string{eventType}); err != nil {
 		return TestResult{}, err
 	}
 	if selection.Action == events.NameAuditEntry && !m.licensed() {
@@ -322,13 +331,14 @@ func (m *Module) recordTest(ctx context.Context, s *ent.Scoped, pub events.Publi
 	})
 }
 
-// urlName is the endpoint's URL without query or userinfo, the form the Audit log names it by.
+// urlName is the origin of the endpoint's URL, the form the Audit log names it by: its path, its query
+// and its userinfo may hold a secret.
 func urlName(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil {
 		return ""
 	}
-	return u.Scheme + "://" + u.Host + u.Path
+	return u.Scheme + "://" + u.Host
 }
 
 // open is the Endpoint of e with its secret and its health (HealthOf), read from s when e was read
@@ -396,7 +406,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 	if err := m.checkTypes(in.EventTypes); err != nil {
 		return Endpoint{}, err
 	}
-	if err := authorizeSuppressionSubscription(in.EventTypes, in.AuthorizeSuppressions); err != nil {
+	if err := in.Authority.over(in.EventTypes); err != nil {
 		return Endpoint{}, err
 	}
 	sealed, err := m.cipher.Encrypt([]byte(generateSecret()))
@@ -467,7 +477,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			if err != nil {
 				return err
 			}
-			return authorizeSuppressionSubscription(e.EventTypes, in.AuthorizeSuppressions)
+			return in.Authority.over(e.EventTypes)
 		})
 	})
 	if err != nil {
@@ -476,15 +486,30 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	return m.open(ctx, s, e)
 }
 
-// authorizeSuppressionSubscription requires a verified caller for the endpoint's resulting filter.
-func authorizeSuppressionSubscription(types []string, authorize func() error) error {
-	if !SelectsSuppression(types) {
-		return nil
+// over is nil when the caller may receive every type of the endpoint's resulting filter.
+func (a Authority) over(types []string) error {
+	if SelectsSuppression(types) {
+		if err := allowed(a.Suppressions, memberships.PermSuppressionsManage); err != nil {
+			return err
+		}
 	}
-	if authorize == nil {
-		return memberships.Refusal(memberships.PermSuppressionsManage)
+	if slices.Contains(types, events.NameAuditEntry) {
+		return allowed(a.Audit, memberships.PermAuditRead)
 	}
-	return authorize()
+	return nil
+}
+
+// needsAuthority reports whether an endpoint selects the action only under a check of Authority.
+func needsAuthority(action string) bool {
+	return IsSuppressionAction(action) || action == events.NameAuditEntry
+}
+
+// allowed runs the check, or refuses for want of the Permission when the caller gave none.
+func allowed(check func() error, needs memberships.Permission) error {
+	if check == nil {
+		return memberships.Refusal(needs)
+	}
+	return check()
 }
 
 // Delete removes the endpoint. An unknown id is ErrNotFound.

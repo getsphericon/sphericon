@@ -3883,7 +3883,8 @@ func (s *Server) handleBusinessEventDeliveriesListRequest(args [1]string, argsEs
 // handleBusinessEventDeliveriesRetryRequest handles BusinessEventDeliveries_retry operation.
 //
 // Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands.
-// A delivery that is not failed is refused with 409.
+// A delivery that is not failed is refused with 409. Processing it can start an Automation that sends,
+// so an Agent connection also needs the mcp:send scope.
 //
 // POST /business-event-deliveries/{businessEventDeliveryId}/retry
 func (s *Server) handleBusinessEventDeliveriesRetryRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -7637,7 +7638,8 @@ func (s *Server) handleConnectionsPauseRequest(args [1]string, argsEscaped bool,
 // handleConnectionsResumeRequest handles Connections_resume operation.
 //
 // Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
-// nothing.
+// nothing. The Business event deliveries it kept are processed, which can start an Automation that
+// sends, so an Agent connection also needs the mcp:send scope when there are any.
 //
 // POST /connections/{connectionId}/resume
 func (s *Server) handleConnectionsResumeRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -41863,7 +41865,8 @@ func (s *Server) handleWebhookSecretRotationsCreateRequest(args [1]string, argsE
 
 // handleWebhooksCreateRequest handles Webhooks_create operation.
 //
-// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+// Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and
+// selecting `audit.entry` audit:read.
 //
 // POST /webhooks
 func (s *Server) handleWebhooksCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -42085,7 +42088,8 @@ func (s *Server) handleWebhooksCreateRequest(args [0]string, argsEscaped bool, w
 // handleWebhooksCreateTestDeliveryRequest handles Webhooks_createTestDelivery operation.
 //
 // Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer.
-// Does not change the endpoint's failure state. Needs the webhooks:test scope.
+// Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a
+// Suppression event also suppressions:write, and one of `audit.entry` audit:read.
 //
 // POST /webhooks/{webhookId}/test-deliveries
 func (s *Server) handleWebhooksCreateTestDeliveryRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -42929,7 +42933,8 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 
 // handleWebhooksUpdateRequest handles Webhooks_update operation.
 //
-// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write.
+// Update a webhook endpoint. Keeping or selecting Suppression events also requires suppressions:write,
+// and `audit.entry` audit:read.
 //
 // PATCH /webhooks/{webhookId}
 func (s *Server) handleWebhooksUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

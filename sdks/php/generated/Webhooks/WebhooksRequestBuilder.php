@@ -60,7 +60,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param CreateWebhookInput $body Request body for creating a webhook endpoint
      * @param WebhooksRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookResource|null>
@@ -97,7 +97,7 @@ class WebhooksRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write.
+     * Create a webhook endpoint. Selecting Suppression events also requires suppressions:write, and selecting `audit.entry` audit:read.
      * @param CreateWebhookInput $body Request body for creating a webhook endpoint
      * @param WebhooksRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

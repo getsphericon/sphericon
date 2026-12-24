@@ -44,15 +44,17 @@ func (h *Handlers) SiteIdentitiesLinksCreate(ctx context.Context, req *siteapi.S
 	}, nil
 }
 
-// SiteIdentitiesUnlink removes a Linked identity of the session User, unless it is the last
-// way to sign in, ends the other sessions and reissues the acting one.
-func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
-	userID := auth.GetSiteAuth(ctx).User.ID
-	u, err := h.Users.UnlinkIdentity(ctx, userID, resources.EntityKey(params.IdentityID))
+// SiteIdentitiesUnlink removes a Linked identity of the session User once they prove their identity
+// (the password, or a fresh provider login or Passkey check), unless it is the last way to sign in, ends the other sessions and reissues the acting one.
+func (h *Handlers) SiteIdentitiesUnlink(ctx context.Context, req *siteapi.SiteIdentityUnlinkInput, params siteapi.SiteIdentitiesUnlinkParams) (*siteapi.SiteIdentitiesUnlinkNoContent, error) {
+	u, proof := h.identityProof(ctx, req.CurrentPassword)
+	in := inputs.IdentityUnlink(params)
+	in.Proof = proof
+	saved, err := h.Profile.UnlinkIdentity(ctx, u, in)
 	if err != nil {
 		return nil, err
 	}
-	cookie, err := h.Sessions.Issue(u, auth.GetSiteAuth(ctx).Session)
+	cookie, err := h.Sessions.Issue(saved, auth.GetSiteAuth(ctx).Session)
 	if err != nil {
 		return nil, err
 	}

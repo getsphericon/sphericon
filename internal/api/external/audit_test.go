@@ -150,6 +150,25 @@ func TestExternalAuditStaffIdCannotBeProbed(t *testing.T) {
 		ActorKind: externalapi.NewOptAuditActorKind(externalapi.AuditActorKindStaff), ActorID: externalapi.NewOptString("anything")}))
 }
 
+// Nor can the address and the browser a Staff member worked from: they are not shown, and the address
+// matches no entry.
+func TestExternalAuditStaffAddressIsNeitherShownNorMatched(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeAuditRead))
+
+	staff, err := c.AuditEntriesList(ctx, externalapi.AuditEntriesListParams{ActorKind: externalapi.NewOptAuditActorKind(externalapi.AuditActorKindStaff)})
+	require.NoError(t, err)
+	matched, err := c.AuditEntriesList(ctx, externalapi.AuditEntriesListParams{IP: externalapi.NewOptString("10.9.9.9")})
+	require.NoError(t, err)
+
+	actions := lo.Map(staff.Items, func(e externalapi.AuditEntryResource, _ int) string { return string(e.Action) })
+	require.Equal(t, []string{"workspace.suspend"}, actions)
+	assert.True(t, staff.Items[0].IP.IsNull())
+	assert.True(t, staff.Items[0].UserAgent.IsNull())
+	assert.Empty(t, matched.Items)
+}
+
 func TestExternalAuditListWithoutLicenseIsPaymentRequired(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense())
 	_, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})

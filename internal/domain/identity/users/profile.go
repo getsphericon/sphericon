@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -130,6 +131,48 @@ func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof Identity
 		return nil
 	}
 	return ErrIdentityProofRequired
+}
+
+// CodeStep is a step that takes a Second factor code after the proof of identity: Check verifies the
+// code and applies the step, and returns Wrong for a wrong code.
+type CodeStep struct {
+	Proof IdentityProof
+	Wrong error
+	Check func() error
+}
+
+// ProveWithCode is ProveIdentity for a step that then takes a Second factor code: a wrong one counts
+// on the account's Login throttle as a wrong password does (ADR 0025). The throttle is consulted
+// first, also for a User with no password, so a code cannot be guessed past its budget.
+func (a *Profile) ProveWithCode(ctx context.Context, u *ent.User, in CodeStep) error {
+	if err := a.prover.CheckThrottle(ctx, u.Email.String()); err != nil {
+		return err
+	}
+	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
+		return err
+	}
+	err := in.Check()
+	if errors.Is(err, in.Wrong) {
+		if cerr := a.prover.CountFailure(ctx, u.Email.String()); cerr != nil {
+			return cerr
+		}
+	}
+	return err
+}
+
+// UnlinkInput is the Linked identity to remove and the proof of identity the removal takes.
+type UnlinkInput struct {
+	ID    int64
+	Proof IdentityProof
+}
+
+// UnlinkIdentity removes one of the Linked identities of the User u once they prove their identity
+// with in.Proof (ProveIdentity), and bumps the session epoch (Module.unlinkIdentity).
+func (a *Profile) UnlinkIdentity(ctx context.Context, u *ent.User, in UnlinkInput) (*ent.User, error) {
+	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
+		return nil, err
+	}
+	return a.users.unlinkIdentity(ctx, u.ID, in.ID)
 }
 
 // ErrNewEmailSame refuses an email change to the address the User already has.

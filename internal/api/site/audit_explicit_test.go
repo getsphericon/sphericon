@@ -301,10 +301,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	require.NoError(t, err)
 	code, err := totp.GenerateCode(started.Secret, time.Now())
 	require.NoError(t, err)
-	_, err = owner.SiteSecondFactorConfirmEnrollment(ctx, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: started.EnrollmentID, CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: code}) // user.second_factor_enroll
+	confirmed, err := owner.SiteSecondFactorConfirmEnrollment(ctx, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: started.EnrollmentID, CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: code}) // user.second_factor_enroll
 	require.NoError(t, err)
 	regenerated, err := owner.SiteSecondFactorRegenerateRecoveryCodes(ctx, // user.recovery_codes_regenerate
-		&siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString("another-pass-1")})
+		&siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: confirmed.Response.Codes[0]})
 	require.NoError(t, err)
 	_, err = owner.SiteSecondFactorDisable(ctx, &siteapi.SiteSecondFactorDisableInput{ // user.recovery_code_use, user.second_factor_disable
 		CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: regenerated.Response.Codes[0]})
@@ -395,7 +395,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	b := signedIn(t, env, fake, mary)                         // user.login by a provider
 	link(t, fake, b, maryAtWork, fixtures.MemberMaryPassword) // user.identity_link
 	identities := listIdentities(t, b)
-	unlinked := b.Delete(t, identitiesPath+"/"+identities.Items[0].ID) // user.identity_unlink
+	unlinked := unlink(t, b, identities.Items[0].ID, fixtures.MemberMaryPassword) // user.identity_unlink
 	require.Equal(t, http.StatusNoContent, unlinked.StatusCode)
 
 	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere

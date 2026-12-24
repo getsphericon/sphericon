@@ -269,7 +269,8 @@ func predicates(f events.AuditFilter) []predicate.AuditEntry {
 		ps = append(ps, auditentry.TargetID(f.TargetID))
 	}
 	if f.IP != "" {
-		ps = append(ps, auditentry.IP(f.IP))
+		// A staff member's address is not shown either, so an address never matches their entries.
+		ps = append(ps, auditentry.IP(f.IP), auditentry.ActorKindNotIn(events.StaffKinds()...))
 	}
 	if f.RequestID != "" {
 		ps = append(ps, auditentry.RequestID(f.RequestID))

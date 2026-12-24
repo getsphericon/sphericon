@@ -1370,7 +1370,7 @@
     "/me/identities/{identityId}": {
       "delete": {
         "operationId": "SiteIdentities_unlink",
-        "description": "Unlink an identity. 409 when it would leave the User no way to sign in (no password\nand no other identity). Every other session ends; the acting one continues under the\ncookie set here.",
+        "description": "Unlink an identity, proving the password (or a fresh provider login or Passkey check) as a\nlink does. 400 on a blank password of a User who has one, 403 on a wrong password (it feeds the\nLogin throttle: 429 while its delay runs) or, for a User with none, no fresh proof, 409 when it would leave the User no way to sign in (no password\nand no other identity). Every other session ends; the acting one continues under the\ncookie set here.",
         "parameters": [
           {
             "name": "identityId",
@@ -1426,7 +1426,17 @@
             }
           }
         },
-        "tags": ["Site Linked Identities"]
+        "tags": ["Site Linked Identities"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteIdentityUnlinkInput"
+              }
+            }
+          }
+        }
       }
     },
     "/me/identity-links": {
@@ -2258,7 +2268,7 @@
       },
       "delete": {
         "operationId": "SiteSecondFactor_disable",
-        "description": "Disable the Second factor, proving the password and a current code. Every\nother session ends; the acting one continues under the cookie set here. 403 on\na wrong password (it feeds the Login throttle: 429 while its delay runs), 400\non a wrong code, 409 without an active Second factor.",
+        "description": "Disable the Second factor, proving the password and a current code. Every\nother session ends; the acting one continues under the cookie set here. 403 on\na wrong password, 400 on a wrong code (both feed the Login throttle: 429 while its\ndelay runs), 409 without an active Second factor.",
         "parameters": [],
         "responses": {
           "204": {
@@ -2452,7 +2462,7 @@
     "/me/second-factor/recovery-codes": {
       "post": {
         "operationId": "SiteSecondFactor_regenerateRecoveryCodes",
-        "description": "Replace the Recovery codes with a fresh set (the previous set stops working).\nEvery other session ends; the acting one continues under the cookie set here.\n403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay\nruns), 409 without an active Second factor.",
+        "description": "Replace the Recovery codes with a fresh set (the previous set stops working), proving the\npassword and a current code.\nEvery other session ends; the acting one continues under the cookie set here.\n403 on a wrong password (or, for a User with no password, no provider sign-in or Passkey check in the last few minutes) (it feeds the Login throttle: 429 while its delay\nruns), 400 on a wrong code (it feeds the Login throttle too), 409 without an active Second factor.",
         "parameters": [],
         "responses": {
           "200": {
@@ -51085,6 +51095,17 @@
         },
         "description": "The workspace's identity secret (ADR 0171): its server signs identity tokens with it (HS256), so\nan identify from its site proves who is signed in. Owners and admins only"
       },
+      "SiteIdentityUnlinkInput": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
+          }
+        },
+        "description": "The proof of identity an unlink asks for",
+        "additionalProperties": false
+      },
       "SiteImage": {
         "type": "object",
         "required": ["id", "url", "type", "size", "createdAt"],
@@ -51623,14 +51644,14 @@
           },
           "passwordSet": {
             "type": "boolean",
-            "description": "Whether the User has a password. Without one, linking a provider asks for a fresh\nsign-in with a Sign-in provider or a Passkey check instead."
+            "description": "Whether the User has a password. Without one, linking or unlinking a provider asks for a fresh\nsign-in with a Sign-in provider or a Passkey check instead."
           },
           "identityProofFresh": {
             "type": "boolean",
             "description": "Whether the session holds a fresh proof that stands in for the password: a Sign-in\nprovider login or a Passkey check of the last few minutes (a User with a password always\nproves the password)."
           }
         },
-        "description": "The Linked identities of the authenticated User, and what proves the User for a link"
+        "description": "The Linked identities of the authenticated User, and what proves the User for a link or an unlink"
       },
       "SiteLinkedIdentity": {
         "type": "object",
@@ -53932,13 +53953,19 @@
       },
       "SiteRecoveryCodesInput": {
         "type": "object",
+        "required": ["code"],
         "properties": {
           "currentPassword": {
             "type": "string",
             "description": "Current password. Left out or blank for a User with no password, who proves a provider or\nPasskey sign-in of the last few minutes instead (ADR 0048)."
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A current TOTP code, or an unused Recovery code"
           }
         },
-        "description": "Proof of the User's password (or a fresh provider login or Passkey check), for regenerating Recovery codes",
+        "description": "Proof of password (or a fresh provider login or Passkey check) and possession, for regenerating Recovery codes",
         "additionalProperties": false
       },
       "SiteRedeliverWebhookInput": {

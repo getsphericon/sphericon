@@ -102,7 +102,7 @@ func TestAuditLinkAndUnlinkNameTheProviderInEachOfTheUsersWorkspaces(t *testing.
 	linkedID := providerIdentityID(t, env, maryAtWork.Subject)
 	ids := list.ids()
 	require.ElementsMatch(t, []string{testhelper.ID(fixtures.MaryGoogleIdentityID), linkedID}, ids)
-	removed := b.Delete(t, identitiesPath+"/"+linkedID)
+	removed := unlink(t, b, linkedID, fixtures.MemberMaryPassword)
 	require.Equal(t, http.StatusNoContent, removed.StatusCode)
 
 	acme, globex = entriesInMarysWorkspaces(t, env, events.ActionUserIdentityUnlink)
@@ -122,7 +122,7 @@ func TestAuditARefusedLinkOrUnlinkRecordsNothing(t *testing.T) {
 	ids := list.ids()
 	require.Equal(t, []string{id}, ids)
 
-	result := b.Delete(t, identitiesPath+"/"+id)
+	result := unlink(t, b, id, "")
 	require.Equal(t, http.StatusConflict, result.StatusCode, "the last way to sign in")
 
 	for _, action := range []string{events.ActionUserIdentityLink, events.ActionUserIdentityUnlink} {

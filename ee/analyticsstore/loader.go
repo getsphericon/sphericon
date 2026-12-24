@@ -22,8 +22,8 @@ const insertChunk = 250
 type batch interface {
 	len() int
 	// delete removes the rows the batch holds from the file, by id, so that a row changed in Postgres is
-	// replaced and never updated.
-	delete(ctx context.Context, tx *sql.Tx, alias string) error
+	// replaced and never updated, and returns how many it removed.
+	delete(ctx context.Context, tx *sql.Tx, alias string) (int64, error)
 	// insert appends the rows.
 	insert(ctx context.Context, tx *sql.Tx, alias string) error
 }
@@ -120,7 +120,7 @@ type eventRows []event
 
 func (b eventRows) len() int { return len(b) }
 
-func (b eventRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
+func (b eventRows) delete(ctx context.Context, tx *sql.Tx, alias string) (int64, error) {
 	return deleteIDs(ctx, tx, alias+".events", "id", len(b), func(i int) int64 { return b[i].id })
 }
 
@@ -160,12 +160,14 @@ type orderRows []order
 
 func (b orderRows) len() int { return len(b) }
 
-func (b orderRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
+func (b orderRows) delete(ctx context.Context, tx *sql.Tx, alias string) (int64, error) {
 	id := func(i int) int64 { return b[i].id }
-	if err := deleteIDs(ctx, tx, alias+".order_lines", "order_id", len(b), id); err != nil {
-		return err
+	lines, err := deleteIDs(ctx, tx, alias+".order_lines", "order_id", len(b), id)
+	if err != nil {
+		return 0, err
 	}
-	return deleteIDs(ctx, tx, alias+".orders", "id", len(b), id)
+	orders, err := deleteIDs(ctx, tx, alias+".orders", "id", len(b), id)
+	return lines + orders, err
 }
 
 func (b orderRows) insert(ctx context.Context, tx *sql.Tx, alias string) error {
@@ -229,7 +231,7 @@ type movementRows []movement
 
 func (b movementRows) len() int { return len(b) }
 
-func (b movementRows) delete(ctx context.Context, tx *sql.Tx, alias string) error {
+func (b movementRows) delete(ctx context.Context, tx *sql.Tx, alias string) (int64, error) {
 	return deleteIDs(ctx, tx, alias+".order_movements", "id", len(b), func(i int) int64 { return b[i].id })
 }
 
@@ -255,20 +257,21 @@ func (s *Store) readMovements(ctx context.Context, workspaces []int64, own func(
 		func(rs []movement) batch { return movementRows(rs) }), nil
 }
 
-// deleteIDs removes the rows of table whose column is one of the n ids.
-func deleteIDs(ctx context.Context, tx *sql.Tx, table, column string, n int, id func(int) int64) error {
+// deleteIDs removes the rows of table whose column is one of the n ids, and returns how many.
+func deleteIDs(ctx context.Context, tx *sql.Tx, table, column string, n int, id func(int) int64) (int64, error) {
 	if n == 0 {
-		return nil
+		return 0, nil
 	}
 	ids := make([]string, n)
 	for i := range ids {
 		ids[i] = strconv.FormatInt(id(i), 10)
 	}
 	// raw sql: DuckDB; the ids are numbers read from Postgres.
-	if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE "+column+" IN ("+strings.Join(ids, ",")+")"); err != nil {
-		return fmt.Errorf("replace rows of %s: %w", table, err)
+	res, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE "+column+" IN ("+strings.Join(ids, ",")+")")
+	if err != nil {
+		return 0, fmt.Errorf("replace rows of %s: %w", table, err)
 	}
-	return nil
+	return res.RowsAffected()
 }
 
 // insertRows appends n rows of width columns, insertChunk to a statement.
@@ -294,20 +297,24 @@ func insertRows(ctx context.Context, tx *sql.Tx, table string, width, n int, row
 var errFileChanged = errors.New("the file is not as the loader left it")
 
 // write commits the batch and the watermark next in one DuckDB transaction, to the file as prev left
-// it. A file that has been loaded once replaces the rows it holds by their ids, and a load appends only.
-func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, prev, next meta) error {
-	return s.commit(ctx, ws, prev, func(tx *sql.Tx) (meta, error) {
+// it, and returns next with the rows it deleted counted. A file that has been loaded once replaces the
+// rows it holds by their ids, and a load appends only.
+func (s *Store) write(ctx context.Context, ws int64, replace bool, rows batch, prev, next meta) (meta, error) {
+	err := s.commit(ctx, ws, prev, func(tx *sql.Tx) (meta, error) {
 		if rows == nil {
 			return next, nil
 		}
 		a := alias(ws)
 		if replace {
-			if err := rows.delete(ctx, tx, a); err != nil {
+			deleted, err := rows.delete(ctx, tx, a)
+			if err != nil {
 				return meta{}, err
 			}
+			next.Deleted += deleted
 		}
 		return next, rows.insert(ctx, tx, a)
 	})
+	return next, err
 }
 
 // commit runs change on the Workspace's file and writes the watermark and the cursors it returns, in

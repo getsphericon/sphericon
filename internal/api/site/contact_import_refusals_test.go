@@ -244,7 +244,7 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 	_, err := imports.SaveMapping(ctx, acme, testhelper.Key(imp.ID), contactimports.MappingInput{Mapping: mapping(csvimport.RefusalSuppression, channels.Email), Role: memberrole.Owner})
 	require.NoError(t, err)
 	// test writes: the run is the operation under test: a Member's run of a mapping that records suppressions is refused
-	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), memberrole.Member)
+	_, runByMember := imports.Run(ctx, acme, testhelper.Key(imp.ID), &ent.Membership{ID: fixtures.AcmeMemberMembershipID, UserID: fixtures.MemberMaryID, Role: memberrole.Member})
 
 	lacking := memberships.Require(memberrole.Member, memberships.PermSuppressionsManage)
 	require.ErrorIs(t, suppressing, lacking)

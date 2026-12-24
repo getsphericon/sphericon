@@ -32,7 +32,7 @@ class TestDeliveriesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param TestWebhookInput $body Request body for sending a sample event to a webhook endpoint
      * @param TestDeliveriesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<WebhookTestResult|null>
@@ -48,7 +48,7 @@ class TestDeliveriesRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope.
+     * Send a sample event of the chosen type, signed as a real delivery, and return the receiver's answer. Does not change the endpoint's failure state. Needs the webhooks:test scope; a sample of a Suppression event also suppressions:write, and one of `audit.entry` audit:read.
      * @param TestWebhookInput $body Request body for sending a sample event to a webhook endpoint
      * @param TestDeliveriesRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
