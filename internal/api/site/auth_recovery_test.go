@@ -50,7 +50,7 @@ func TestForgotPasswordFullResetFlow(t *testing.T) {
 	_, body := lastSystemEmail(t, env)
 	token := tokenFromEmail(t, body)
 
-	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"})
+	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 
 	// The new password logs in; the old one no longer does.
@@ -61,7 +61,7 @@ func TestForgotPasswordFullResetFlow(t *testing.T) {
 
 	// The token is single-use: replaying it after the reset fails (the binding —
 	// the password hash — has changed).
-	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "another123"})
+	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "another123"}, siteapi.SiteAuthPasswordUpdateParams{})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "reset token must not be reusable")
 }
 
@@ -92,7 +92,7 @@ func TestResetPasswordRejectsInvalidToken(t *testing.T) {
 	c := env.SiteAnonymous(t)
 
 	err := c.SiteAuthPasswordUpdate(t.Context(),
-		&siteapi.SiteResetPasswordInput{Token: "not-a-token", Password: "whatever123"})
+		&siteapi.SiteResetPasswordInput{Token: "not-a-token", Password: "whatever123"}, siteapi.SiteAuthPasswordUpdateParams{})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
@@ -104,7 +104,7 @@ func TestResetPasswordRejectsWrongPurposeToken(t *testing.T) {
 	// Take a verify token from a Sign-up mail, then try to use it as a reset token.
 	verifyToken := signUpLink(t, env, "Grace Hopper", "grace@example.com")
 
-	err := pub.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: verifyToken, Password: "whatever123"})
+	err := pub.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: verifyToken, Password: "whatever123"}, siteapi.SiteAuthPasswordUpdateParams{})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a verify token must not reset a password")
 }
 

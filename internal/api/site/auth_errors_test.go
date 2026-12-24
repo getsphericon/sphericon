@@ -71,7 +71,7 @@ func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
 	require.NoError(t, err)
 
 	t.Run("reset requires a password", func(t *testing.T) {
-		err := c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""})
+		err := c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""}, siteapi.SiteAuthPasswordUpdateParams{})
 		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		assert.Contains(t, map[string]string(problem.Fields), "password")
 	})

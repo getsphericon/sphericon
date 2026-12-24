@@ -81,6 +81,8 @@ func verifyInput(token, password string) *siteapi.SiteVerifyEmailInput {
 	input := &siteapi.SiteVerifyEmailInput{Token: token}
 	if password != "" {
 		input.Password = siteapi.NewOptString(password)
+		// Outside the Sign-up browser the items are answered with the password (ADR 0062).
+		input.SignupItems = testhelper.RequiredSignupAnswers()
 	}
 	return input
 }
@@ -457,7 +459,7 @@ func TestPasswordResetProvesTheAddressOfAnUnverifiedUser(t *testing.T) {
 	_, body := lastSystemEmail(t, env)
 
 	err = c.SiteAuthPasswordUpdate(t.Context(),
-		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
+		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2", SignupItems: testhelper.RequiredSignupAnswers()}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 
 	msgs := env.SystemMail.Messages()
@@ -485,7 +487,7 @@ func TestPasswordResetOfAVerifiedUserCreatesNoWorkspaceAndSendsNoWelcome(t *test
 	before := env.SystemMail.Messages()
 
 	err = c.SiteAuthPasswordUpdate(t.Context(),
-		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
+		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 
 	after := env.SystemMail.Messages()
@@ -570,7 +572,7 @@ func TestPasswordResetEndsEveryEarlierSession(t *testing.T) {
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	err = c.SiteAuthPasswordUpdate(t.Context(),
-		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"})
+		&siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "grace-password-2"}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 
 	sessionStatus = workspacesStatus(t, env, earlier)

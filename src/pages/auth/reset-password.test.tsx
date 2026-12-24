@@ -1,11 +1,13 @@
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
 import type { SiteResetPasswordInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthPasswordUpdateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
+import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
@@ -17,6 +19,12 @@ import { ResetPasswordPage } from './reset-password.tsx'
 
 const mount = routeMount(resetPasswordRoute)
 const MOUNT = withSearch(mount, { token: 'tok-9' })
+const TERMS = {
+  key: 'terms',
+  title: 'Terms of service',
+  kind: 'required_acceptance',
+  version: '2026-01',
+} as const
 
 async function fill(screen: Screen, password: string, confirm: string) {
   await screen.getByLabelText(/^New password/).fill(password)
@@ -91,4 +99,36 @@ test('keeps the password and shows blank and refused password errors under it', 
   await expect.element(password).toHaveAccessibleDescription('Password refused')
   await expect.element(password).toHaveValue('s3cret-pass')
   await expect.element(screen.getByLabelText(/^Confirm/)).toHaveValue('s3cret-pass')
+})
+
+test('asks the Sign-up items when the reset needs them and keeps the typed password', async () => {
+  const bodies: unknown[] = []
+  const answers = inTurn<Response>(
+    () => siteRefusal(428, { fields: {}, form: 'accept the sign-up items' }),
+    () => HttpResponse.json({}),
+  )
+  worker.use(
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [TERMS] }),
+    http.put<PathParams, SiteResetPasswordInput>(
+      getSiteAuthPasswordUpdateUrl(),
+      recording(bodies, answers),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
+
+  await fill(screen, 'new-secret', 'new-secret')
+  await screen.getByRole('checkbox', { name: 'Terms of service' }).click()
+  await expect.element(screen.getByLabelText(/^New password/)).toHaveValue('new-secret')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Set password' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
+  expect(bodies).toEqual([
+    { token: 'tok-9', password: 'new-secret' },
+    {
+      token: 'tok-9',
+      password: 'new-secret',
+      signupItems: [{ key: TERMS.key, version: TERMS.version, accepted: true }],
+    },
+  ])
 })

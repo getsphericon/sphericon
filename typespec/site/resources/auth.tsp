@@ -98,6 +98,10 @@ model SiteResendVerificationInput {
 model SiteResetPasswordInput {
   token: string;
   password: string;
+
+  /** The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a
+   * Sign-up outside the Sign-up browser. Ignored otherwise. */
+  signupItems?: SiteSignupItemAnswer[];
 }
 
 /** Prove an email address with the token sent to it */
@@ -107,6 +111,11 @@ model SiteVerifyEmailInput {
   /** Needed only when the link is not opened in the Sign-up browser: it replaces
    * the password given at Sign-up. Ignored in the Sign-up browser. */
   password?: string;
+
+  /** The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the
+   * Sign-up browser: they replace the ones given at Sign-up, and an optional consent left out is
+   * declined. Ignored in the Sign-up browser. */
+  signupItems?: SiteSignupItemAnswer[];
 }
 
 /** Where a User who proved their address goes next */
@@ -525,15 +534,23 @@ namespace SiteAuth {
     | SiteErrorResponse;
 
   /** Set a new password from a reset token. A password outside the length rule answers 400
-   * with the field error; an invalid or expired token answers 400. */
+   * with the field error; an invalid or expired token answers 400.
+   *
+   * For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then
+   * needs the answers to the Sign-up items in effect: without any the answer is 428, and a
+   * required acceptance not ticked answers 400 under its field, as on Sign-up. Either way nothing
+   * changes and the link stays valid. A token that does not stand says nothing of items. */
   @useAuth(NoAuth)
   @put
   // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/password")
   @rateLimited("human")
-  op passwordUpdate(@body body: SiteResetPasswordInput):
-    | OkResponse
-    | SiteErrorResponse;
+  op passwordUpdate(
+    /** The Sign-up browser cookie, if any. */
+    @cookie("SIGN_UP_BROWSER") signUpBrowser?: string,
+
+    @body body: SiteResetPasswordInput,
+  ): OkResponse | SiteErrorResponse;
 
   /** Complete a Sign-up from the verification link (the token is the
    * credential): stamps the Verified email, ends every earlier session, creates the
@@ -543,7 +560,9 @@ namespace SiteAuth {
    * sign-in, ADR 0358), that password stays; otherwise the request must carry a
    * password, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner
    * consumes nothing); a password outside the length rule answers 400, and the link stays
-   * valid too. A link is single use and scoped to the address it was sent to.
+   * valid too. Without the cookie the request also carries the answers to the Sign-up items in
+   * effect (ADR 0062); a required acceptance not ticked answers 400 under its field, and the link
+   * stays valid. A link is single use and scoped to the address it was sent to.
    * Rate limited by the human-endpoint limit. */
   @useAuth(NoAuth)
   @post

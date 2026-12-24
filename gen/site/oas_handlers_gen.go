@@ -4721,8 +4721,10 @@ func (s *Server) handleSiteAuthEmailChangeReversalsCreateRequest(args [0]string,
 // at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
 // replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
 // scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
-// too. A link is single use and scoped to the address it was sent to. Rate limited by the
-// human-endpoint limit.
+// too. Without the cookie the request also carries the answers to the Sign-up items in effect (ADR
+// 0062); a required acceptance not ticked answers 400 under its field, and the link stays valid. A
+// link is single use and scoped to the address it was sent to. Rate limited by the human-endpoint
+// limit.
 //
 // POST /email-verifications
 func (s *Server) handleSiteAuthEmailVerificationsCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -5223,6 +5225,11 @@ func (s *Server) handleSiteAuthPasswordResetsCreateRequest(args [0]string, argsE
 // Set a new password from a reset token. A password outside the length rule answers 400 with the field
 // error; an invalid or expired token answers 400.
 //
+// For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then needs
+// the answers to the Sign-up items in effect: without any the answer is 428, and a required acceptance
+// not ticked answers 400 under its field, as on Sign-up. Either way nothing changes and the link stays
+// valid. A token that does not stand says nothing of items.
+//
 // PUT /password
 func (s *Server) handleSiteAuthPasswordUpdateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
@@ -5298,6 +5305,17 @@ func (s *Server) handleSiteAuthPasswordUpdateRequest(args [0]string, argsEscaped
 			ID:   "SiteAuth_passwordUpdate",
 		}
 	)
+	params, err := decodeSiteAuthPasswordUpdateParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
 
 	var rawBody []byte
 	request, rawBody, close, err := s.decodeSiteAuthPasswordUpdateRequest(r)
@@ -5326,14 +5344,19 @@ func (s *Server) handleSiteAuthPasswordUpdateRequest(args [0]string, argsEscaped
 			OperationID:      "SiteAuth_passwordUpdate",
 			Body:             request,
 			RawBody:          rawBody,
-			Params:           middleware.Parameters{},
-			ParamsStruct:     nil,
-			Raw:              r,
+			Params: middleware.Parameters{
+				{
+					Name: "SIGN_UP_BROWSER",
+					In:   "cookie",
+				}: params.SIGNUPBROWSER,
+			},
+			ParamsStruct: params,
+			Raw:          r,
 		}
 
 		type (
 			Request  = *SiteResetPasswordInput
-			Params   = struct{}
+			Params   = SiteAuthPasswordUpdateParams
 			Response = *SiteAuthPasswordUpdateOK
 		)
 		response, err = middleware.HookMiddleware[
@@ -5343,14 +5366,14 @@ func (s *Server) handleSiteAuthPasswordUpdateRequest(args [0]string, argsEscaped
 		](
 			m,
 			mreq,
-			nil,
+			unpackSiteAuthPasswordUpdateParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				err = s.h.SiteAuthPasswordUpdate(ctx, request)
+				err = s.h.SiteAuthPasswordUpdate(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		err = s.h.SiteAuthPasswordUpdate(ctx, request)
+		err = s.h.SiteAuthPasswordUpdate(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {

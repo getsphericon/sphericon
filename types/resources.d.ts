@@ -3380,6 +3380,7 @@ export default interface Resources {
       "confirmPasswordLabel": "Confirm new password",
       "errorMessage": "We couldn't reset your password. The link may have expired — request a new one.",
       "errorTitle": "Could not reset password",
+      "itemsBody": "Review the items below to finish setting up your account.",
       "mismatch": "Passwords do not match",
       "newPasswordLabel": "New password",
       "submitButton": "Set password",

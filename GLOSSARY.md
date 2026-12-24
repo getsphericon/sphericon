@@ -2427,9 +2427,8 @@ _Avoid_: Consent log, consent ledger, Consent record (that is a User's legal acc
 **Consent record**:
 One decision of a User on one version of a Sign-up item's Legal document (accepted, declined or
 withdrawn, or shown for a notice), with when and where it was made (the sign-up form, the provider
-screen, an Invitation or account settings) and the IP address and user agent it
-came from. Records
-are only added, never changed; the latest per item is the User's current answer. It belongs to the
+screen, an Invitation, a verification or password reset link, or account settings) and the IP
+address and user agent it came from. Records are only added, never changed; the latest per item is the User's current answer. It belongs to the
 User, not a Workspace, and is unrelated to a Contact's consent proof.
 _Avoid_: Acceptance flag, opt-in (alone)
 

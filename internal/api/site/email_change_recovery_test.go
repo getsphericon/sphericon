@@ -77,7 +77,7 @@ func TestEarlierMailboxCanRecoverAfterASecondChange(t *testing.T) {
 	expected := append(noticeHeaders(delivered), noticeHeader{old, "Reset your Sphericon password"})
 	require.Equal(t, expected, headers)
 	resetToken := tokenFromEmail(t, msgs[len(expected)-1].Text)
-	require.NoError(t, pub.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: resetToken, Password: "recovered-password"}))
+	require.NoError(t, pub.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: resetToken, Password: "recovered-password"}, siteapi.SiteAuthPasswordUpdateParams{}))
 	recoveredLogin := loginStatus(t, env, old, "recovered-password")
 	assert.Equal(t, http.StatusOK, recoveredLogin)
 	afterReset := env.SystemMail.Messages()

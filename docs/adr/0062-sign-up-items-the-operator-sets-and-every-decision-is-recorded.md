@@ -35,6 +35,15 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   items; the User (created, or taken over), its Linked identity, its first Workspace and the Consent
   records are written together on submit, and declining changes nothing. A
   known Linked identity signs in as before.
+- **Whoever proves the address answers the items.** With email verification required, the answers
+  given on the sign-up form are stored before anyone proved the address is theirs. So a Sign-up
+  completed outside the Sign-up browser
+  ([[0358-a-sign-up-browser-stands-for-the-password-entered-in-it]]), through the verification link
+  or a password reset link, asks the items in effect with the new password. A required acceptance
+  not ticked refuses the completion and leaves the link standing, and the answers given there
+  become the User's current ones, an optional consent left out as declined. In the Sign-up browser
+  nothing is asked. A reset asks only after its link stood, so it says nothing of an address to
+  anyone else, and a Verified User's reset asks nothing.
 - **A new version asks nothing of the Users who signed up before.** Sign-up asks for the version
   in effect, and the Consent records keep which version each User accepted. Telling the Users of a
   new text is the operator's, by their own mail (the feed of Users below), and what continued use
@@ -44,7 +53,7 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   before an optional item existed is not asked.
 - **A Consent record** is one decision of a User on one version: accepted, declined or withdrawn, or
   shown for a notice, with the time, where it was made (sign-up form, provider screen, Invitation,
-  account settings), the IP address and the user agent. Records are only ever added; the latest per item is
+  verification link, password reset, account settings), the IP address and the user agent. Records are only ever added; the latest per item is
   the current state. They belong to the User, not to a Workspace, so a User who joins another
   Workspace answers nothing again, and they are deleted with the User
   ([[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]]).

@@ -99,7 +99,7 @@ func DecisionValidator(d consentdecision.Decision) error {
 // SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
 func SourceValidator(s consentdecision.Source) error {
 	switch s {
-	case "sign_up_form", "provider_screen", "invitation", "account_settings":
+	case "sign_up_form", "provider_screen", "invitation", "account_settings", "verification_link", "password_reset":
 		return nil
 	default:
 		return fmt.Errorf("consentrecord: invalid enum value for source field: %q", s)

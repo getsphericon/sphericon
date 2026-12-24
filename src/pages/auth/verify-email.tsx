@@ -8,16 +8,19 @@ import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
+import { SignupItemFields } from '../../components/SignupItemFields.tsx'
 import { StatusCard } from '../../components/StatusCard.tsx'
 import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
+import { SiteVerifyEmailInput as zSiteVerifyEmailInput } from '../../generated/site-orval/forms.ts'
 import {
   getSiteAuthEmailVerificationsCreateMutationKey,
   siteAuthEmailVerificationsCreate,
   useSiteAuthEmailVerificationsCreate,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-legal-documents/site-legal-documents.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -30,6 +33,7 @@ import {
   isInvalidReferenceError,
 } from '../../utils/apiErrors.ts'
 import { oneShotTokenQuery } from '../../utils/oneShotToken.ts'
+import { blankAnswers } from '../../utils/signupItems.ts'
 import { passwordSchema } from './passwordSchema.ts'
 
 // A refused link says so instead of the form. A spent or garbage one is told apart from one that only
@@ -69,19 +73,25 @@ function VerificationFailed() {
   )
 }
 
-// The link was not opened in the Sign-up browser: the form sets the password that goes live.
+// The link was not opened in the Sign-up browser: the form sets the password that goes live and
+// asks the Sign-up items in effect, whose answers replace the ones given at sign-up (ADR 0062).
 function PasswordForm({ token }: { token: string }) {
   const { t } = useTranslation()
   const notify = useNotify()
   const navigate = useNavigate()
   const [, , removeNotice] = useSignUpNotice()
+  const { items } = useSuspenseQuery(
+    getSiteLegalDocumentsSignUpItemsListSuspenseQueryOptions(),
+  ).data
 
   const form = useAppForm({
-    defaultValues: { password: '', confirm: '' },
+    defaultValues: { password: '', confirm: '', signupItems: blankAnswers(items) },
     validators: {
-      onDynamic: passwordSchema(t(($) => $.verifyEmail.mismatch)),
+      onDynamic: passwordSchema(t(($) => $.verifyEmail.mismatch)).safeExtend({
+        signupItems: zSiteVerifyEmailInput.shape.signupItems.unwrap(),
+      }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, save(value.password)),
+        refusedBy(formApi, save(value.password, value.signupItems)),
     },
   })
 
@@ -119,8 +129,10 @@ function PasswordForm({ token }: { token: string }) {
   })
 
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
-  async function save(password: string) {
-    await mutation.mutateAsync({ data: { token, password } })
+  async function save(password: string, signupItems: typeof form.state.values.signupItems) {
+    await mutation.mutateAsync({
+      data: { token, password, ...(signupItems.length > 0 ? { signupItems } : {}) },
+    })
   }
 
   if (mutation.isError && isGoneError(mutation.error)) {
@@ -155,6 +167,7 @@ function PasswordForm({ token }: { token: string }) {
               />
             )}
           </form.AppField>
+          <SignupItemFields form={form} fields={{ signupItems: 'signupItems' }} items={items} />
           <Group justify="flex-end">
             <Button type="submit" loading={mutation.isPending}>
               {t(($) => $.verifyEmail.submitButton)}

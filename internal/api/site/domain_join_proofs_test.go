@@ -248,7 +248,7 @@ func resetPassword(t *testing.T, env *testhelper.TestEnv, email string) {
 	require.NoError(t, err)
 	_, body := lastSystemEmail(t, env)
 	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
-	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1", SignupItems: testhelper.RequiredSignupAnswers()}, siteapi.SiteAuthPasswordUpdateParams{})
 	require.NoError(t, err)
 }
 

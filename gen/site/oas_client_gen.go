@@ -238,8 +238,10 @@ type Invoker interface {
 	// at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
 	// replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
 	// scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
-	// too. A link is single use and scoped to the address it was sent to. Rate limited by the
-	// human-endpoint limit.
+	// too. Without the cookie the request also carries the answers to the Sign-up items in effect (ADR
+	// 0062); a required acceptance not ticked answers 400 under its field, and the link stays valid. A
+	// link is single use and scoped to the address it was sent to. Rate limited by the human-endpoint
+	// limit.
 	//
 	// POST /email-verifications
 	SiteAuthEmailVerificationsCreate(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams, options ...RequestOption) (*SiteVerifyEmailResultHeaders, error)
@@ -265,8 +267,13 @@ type Invoker interface {
 	// Set a new password from a reset token. A password outside the length rule answers 400 with the field
 	// error; an invalid or expired token answers 400.
 	//
+	// For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then needs
+	// the answers to the Sign-up items in effect: without any the answer is 428, and a required acceptance
+	// not ticked answers 400 under its field, as on Sign-up. Either way nothing changes and the link stays
+	// valid. A token that does not stand says nothing of items.
+	//
 	// PUT /password
-	SiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, options ...RequestOption) error
+	SiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, params SiteAuthPasswordUpdateParams, options ...RequestOption) error
 	// SiteAuthPendingSignUpAccept invokes SiteAuth_pendingSignUpAccept operation.
 	//
 	// Complete a pending sign-up with the answers to the Sign-up items: creates the User with its Verified
@@ -7342,8 +7349,10 @@ func (c *Client) sendSiteAuthEmailChangeReversalsCreate(ctx context.Context, req
 // at a sign-in, ADR 0358), that password stays; otherwise the request must carry a password, which
 // replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail
 // scanner consumes nothing); a password outside the length rule answers 400, and the link stays valid
-// too. A link is single use and scoped to the address it was sent to. Rate limited by the
-// human-endpoint limit.
+// too. Without the cookie the request also carries the answers to the Sign-up items in effect (ADR
+// 0062); a required acceptance not ticked answers 400 under its field, and the link stays valid. A
+// link is single use and scoped to the address it was sent to. Rate limited by the human-endpoint
+// limit.
 //
 // POST /email-verifications
 func (c *Client) SiteAuthEmailVerificationsCreate(ctx context.Context, request *SiteVerifyEmailInput, params SiteAuthEmailVerificationsCreateParams, options ...RequestOption) (*SiteVerifyEmailResultHeaders, error) {
@@ -7697,13 +7706,18 @@ func (c *Client) sendSiteAuthPasswordResetsCreate(ctx context.Context, request *
 // Set a new password from a reset token. A password outside the length rule answers 400 with the field
 // error; an invalid or expired token answers 400.
 //
+// For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then needs
+// the answers to the Sign-up items in effect: without any the answer is 428, and a required acceptance
+// not ticked answers 400 under its field, as on Sign-up. Either way nothing changes and the link stays
+// valid. A token that does not stand says nothing of items.
+//
 // PUT /password
-func (c *Client) SiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, options ...RequestOption) error {
-	_, err := c.sendSiteAuthPasswordUpdate(ctx, request, options...)
+func (c *Client) SiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, params SiteAuthPasswordUpdateParams, options ...RequestOption) error {
+	_, err := c.sendSiteAuthPasswordUpdate(ctx, request, params, options...)
 	return err
 }
 
-func (c *Client) sendSiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, requestOptions ...RequestOption) (res *SiteAuthPasswordUpdateOK, err error) {
+func (c *Client) sendSiteAuthPasswordUpdate(ctx context.Context, request *SiteResetPasswordInput, params SiteAuthPasswordUpdateParams, requestOptions ...RequestOption) (res *SiteAuthPasswordUpdateOK, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteAuth_passwordUpdate"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
@@ -7761,6 +7775,25 @@ func (c *Client) sendSiteAuthPasswordUpdate(ctx context.Context, request *SiteRe
 	}
 	if err := encodeSiteAuthPasswordUpdateRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeCookieParams"
+	cookie := uri.NewCookieEncoder(r)
+	{
+		// Encode "SIGN_UP_BROWSER" parameter.
+		cfg := uri.CookieParameterEncodingConfig{
+			Name:    "SIGN_UP_BROWSER",
+			Explode: false,
+		}
+
+		if err := cookie.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.SIGNUPBROWSER.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode cookie")
+		}
 	}
 
 	if err := c.onRequest(ctx, r); err != nil {

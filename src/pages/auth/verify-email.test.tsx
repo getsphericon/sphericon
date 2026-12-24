@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 
 import type { SiteVerifyEmailInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthEmailVerificationsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteLegalDocumentsSignUpItemsListMockHandler } from '../../generated/site-orval/site-legal-documents/site-legal-documents.msw.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as verifyEmailRoute } from '../../routes/verify-email.tsx'
 import { Route as overviewRoute } from '../../routes/workspaces/$workspaceId/index.tsx'
@@ -19,6 +20,12 @@ import { worker } from '../../test/worker.ts'
 import { VerifyEmailPage } from './verify-email.tsx'
 
 const LANDING = 'JoinedWs'
+const TERMS = {
+  key: 'terms',
+  title: 'Terms of service',
+  kind: 'required_acceptance',
+  version: '2026-01',
+} as const
 const mount = routeMount(verifyEmailRoute)
 const MOUNT = withSearch(mount, { token: 'tok-v' })
 const LANDING_PATH = routeMount(overviewRoute, { workspaceId: LANDING }).initialPath
@@ -185,4 +192,39 @@ test('keeps the password and shows blank and refused password errors under it', 
   await expect.element(password).toHaveAccessibleDescription('Password refused')
   await expect.element(password).toHaveValue('s3cret-pass')
   await expect.element(screen.getByLabelText(/^Confirm/)).toHaveValue('s3cret-pass')
+})
+
+test('asks the Sign-up items with the password and shows a refused one under its box', async () => {
+  const bodies: unknown[] = []
+  const answers = inTurn<Response>(
+    () => siteRefusal(428, { fields: {}, form: 'set a password' }),
+    () =>
+      siteRefusal(400, {
+        fields: { 'signupItems[0].accepted': 'accept the Terms of service to sign up' },
+      }),
+    () => HttpResponse.json({ landingWorkspaceId: LANDING }),
+  )
+  worker.use(
+    getSiteLegalDocumentsSignUpItemsListMockHandler({ items: [TERMS] }),
+    http.post<PathParams, SiteVerifyEmailInput>(
+      getSiteAuthEmailVerificationsCreateUrl(),
+      recording(bodies, answers),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
+
+  await fillAndSubmit(screen, 's3cret-pass')
+  const terms = screen.getByRole('checkbox', { name: 'Terms of service' })
+  await expect.element(terms).toHaveAccessibleDescription(/accept the Terms of service to sign up/)
+  await expectAccessible()
+  await terms.click()
+  await screen.getByRole('button', { name: 'Set password' }).click()
+
+  await expect.poll(() => router.state.location.pathname).toBe(LANDING_PATH)
+  const answer = (accepted: boolean) => ({
+    token: 'tok-v',
+    password: 's3cret-pass',
+    signupItems: [{ key: TERMS.key, version: TERMS.version, accepted }],
+  })
+  expect(bodies).toEqual([{ token: 'tok-v' }, answer(false), answer(true)])
 })

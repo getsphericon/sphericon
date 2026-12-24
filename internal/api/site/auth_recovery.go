@@ -15,9 +15,12 @@ func (h *Handlers) SiteAuthPasswordResetsCreate(ctx context.Context, req *siteap
 }
 
 // SiteAuthPasswordUpdate sets a new password from a reset link (users.Links, through the Sign-up
-// module signup, which completes the Sign-up of an Unverified User and then welcomes them).
-func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.SiteResetPasswordInput) error {
-	_, err := h.Verification.ResetPasswordLink(ctx, req.Token, req.Password)
+// module signup, which completes the Sign-up of an Unverified User and then welcomes them). Such a
+// completion outside the Sign-up browser asks the Sign-up items, as the verification link does.
+func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.SiteResetPasswordInput, params siteapi.SiteAuthPasswordUpdateParams) error {
+	link := inputs.ResetPasswordLink(req)
+	link.Browser = params.SIGNUPBROWSER.Or("")
+	_, err := h.Verification.ResetPasswordLink(ctx, link)
 	return err
 }
 
@@ -25,7 +28,8 @@ func (h *Handlers) SiteAuthPasswordUpdate(ctx context.Context, req *siteapi.Site
 // token proves the address, so it stamps the Verified email, ends every earlier session,
 // creates the User's first Workspace and welcomes the User, then starts the session through
 // the login issuer. The stored password stays only when the request carries the Sign-up browser
-// cookie of that password (ADR 0358); any other browser must send a password, which replaces it.
+// cookie of that password (ADR 0358); any other browser must send a password, which replaces it,
+// and the answers to the Sign-up items, which replace the ones given at Sign-up (ADR 0062).
 // The cookie is SameSite=Strict: the browser withholds it on the cross-site click from the mail,
 // but sends it on the page's own request that follows (same site), which carries the token.
 func (h *Handlers) SiteAuthEmailVerificationsCreate(ctx context.Context, req *siteapi.SiteVerifyEmailInput, params siteapi.SiteAuthEmailVerificationsCreateParams) (*siteapi.SiteVerifyEmailResultHeaders, error) {

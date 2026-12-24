@@ -5,6 +5,8 @@
 package consentanswers
 
 import (
+	"slices"
+
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -59,6 +61,24 @@ var (
 	// ErrItemRequired is a required acceptance not answered ticked, on the item's own field.
 	ErrItemRequired = validation.Refuse("consentanswers: a required acceptance is not given", i18n.ErrorsSignupItemRequired)
 )
+
+// DeclineUnanswered is answers with an unticked answer added for every optional consent in effect
+// they leave out, for a form whose answers replace ones given before: an optional consent left
+// unanswered there is declined, not left as it was recorded. The answers given keep their places,
+// which a refusal names.
+func DeclineUnanswered(inEffect []Document, answers []Answer) []Answer {
+	answered := make(map[string]bool, len(answers))
+	for _, a := range answers {
+		answered[a.Key] = true
+	}
+	all := slices.Clone(answers)
+	for _, d := range inEffect {
+		if d.Kind == signupitemkind.OptionalConsent && !answered[d.Key] {
+			all = append(all, Answer{Key: d.Key, Version: d.Label})
+		}
+	}
+	return all
+}
 
 // Decide answers a form against the Sign-up items in effect, in their order. Each answered item
 // is recorded accepted or declined, and each notice in effect shown at its current version; an

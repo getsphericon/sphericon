@@ -488,6 +488,7 @@ var (
 	ErrorsReportPeriodReversed                            = ID{key: "errors.report_period_reversed"}
 	ErrorsReportPeriodTooLong                             = ID{key: "errors.report_period_too_long"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}
+	ErrorsResetSignupItemsNeeded                          = ID{key: "errors.reset_signup_items_needed"}
 	ErrorsRuleActionAutomationRequired                    = ID{key: "errors.rule_action_automation_required"}
 	ErrorsRuleActionTagRequired                           = ID{key: "errors.rule_action_tag_required"}
 	ErrorsRuleInvalid                                     = ID{key: "errors.rule_invalid"}

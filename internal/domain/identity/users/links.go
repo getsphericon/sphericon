@@ -155,13 +155,24 @@ type ResetLinkRead struct {
 	// Unverified reports that the User had no Verified email when the link was read: following
 	// it completes their Sign-up.
 	Unverified bool
+	// SignUpBrowser is as on VerificationLinkRead.
+	SignUpBrowser bool
+}
+
+// PasswordResetInput is a followed reset link: its token, the new password and the Sign-up
+// browser cookie the request carries ("" for none).
+type PasswordResetInput struct {
+	Token    string
+	Password string
+	Browser  string
 }
 
 // PasswordReset reads a reset link and the new password it sets: the password rule first (a
 // refused one costs no hash), then the link (ErrResetLinkInvalid). It returns the User the link
 // names and the new password's hash, for the reset (internal/domain/identity/signup, which
 // completes the Sign-up of an Unverified User).
-func (l *Links) PasswordReset(ctx context.Context, token, password string) (ResetLinkRead, error) {
+func (l *Links) PasswordReset(ctx context.Context, in PasswordResetInput) (ResetLinkRead, error) {
+	token, password := in.Token, in.Password
 	if err := checkPassword(password); err != nil {
 		return ResetLinkRead{}, err
 	}
@@ -176,11 +187,15 @@ func (l *Links) PasswordReset(ctx context.Context, token, password string) (Rese
 	if err != nil {
 		return ResetLinkRead{}, err
 	}
+	own, err := l.signUpBrowser(u, in.Browser)
+	if err != nil {
+		return ResetLinkRead{}, err
+	}
 	hash, err := l.users.passwords.Hash(password)
 	if err != nil {
 		return ResetLinkRead{}, err
 	}
-	return ResetLinkRead{UserID: uid, PasswordHash: hash, binding: resetBinding(u), Unverified: u.EmailVerifiedAt == nil}, nil
+	return ResetLinkRead{UserID: uid, PasswordHash: hash, binding: resetBinding(u), Unverified: u.EmailVerifiedAt == nil, SignUpBrowser: own}, nil
 }
 
 // VerificationLink mints the token of the email verification link mailed to u (ADR 0030),
@@ -264,6 +279,9 @@ type VerificationLinkRead struct {
 	binding      string
 	UserID       int64
 	PasswordHash string
+	// SignUpBrowser reports that the link was followed in the Sign-up browser of the stored
+	// password, so what was entered with that password at Sign-up is the follower's own.
+	SignUpBrowser bool
 }
 
 // Verification reads a verification link (ADR 0030) for the completion of its Sign-up
@@ -287,7 +305,7 @@ func (l *Links) Verification(ctx context.Context, in VerificationInput) (Verific
 		return VerificationLinkRead{}, err
 	}
 	if own {
-		return VerificationLinkRead{binding: u.PasswordHash, UserID: u.ID, PasswordHash: u.PasswordHash}, nil
+		return VerificationLinkRead{binding: u.PasswordHash, UserID: u.ID, PasswordHash: u.PasswordHash, SignUpBrowser: true}, nil
 	}
 	if in.Password == "" {
 		return VerificationLinkRead{}, ErrVerifyPasswordNeeded
@@ -317,6 +335,25 @@ func (a *Module) VerifyByLinkIn(ctx context.Context, tx *ent.Client, link Verifi
 	return a.MarkVerifiedIn(ctx, tx, MarkVerifiedInput{
 		UserID: link.UserID, PasswordHash: &link.PasswordHash, JoinLinkID: held.PendingJoinLinkID, Proven: true,
 	})
+}
+
+// ResetByLinkIn completes, on the transaction tx, the Sign-up of an Unverified User a followed
+// reset link names (MarkVerifiedIn). The User's row is locked and the link checked against it
+// again, as VerifyByLinkIn does: a password a Sign-up replaced since the link was read is
+// ErrResetLinkInvalid. The reset states no Join link, so the one an earlier Sign-up stored is
+// dropped.
+func (a *Module) ResetByLinkIn(ctx context.Context, tx *ent.Client, link ResetLinkRead) (*ent.User, error) {
+	held, err := a.LockIn(ctx, tx, link.UserID)
+	if ent.IsNotFound(err) {
+		return nil, ErrAlreadyVerified
+	}
+	if err != nil {
+		return nil, err
+	}
+	if held.EmailVerifiedAt == nil && resetBinding(held) != link.binding {
+		return nil, ErrResetLinkInvalid
+	}
+	return a.MarkVerifiedIn(ctx, tx, MarkVerifiedInput{UserID: link.UserID, PasswordHash: &link.PasswordHash, Proven: true})
 }
 
 // verificationHolder validates the signed credential against the User and email it names, and

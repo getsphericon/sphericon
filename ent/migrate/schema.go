@@ -1735,7 +1735,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "decision", Type: field.TypeEnum, Enums: []string{"accepted", "declined", "withdrawn", "shown"}},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"sign_up_form", "provider_screen", "invitation", "account_settings"}},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"sign_up_form", "provider_screen", "invitation", "account_settings", "verification_link", "password_reset"}},
 		{Name: "ip", Type: field.TypeString, Nullable: true},
 		{Name: "user_agent", Type: field.TypeString, Nullable: true},
 		{Name: "version_id", Type: field.TypeInt64},

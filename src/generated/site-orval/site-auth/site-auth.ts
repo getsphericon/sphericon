@@ -298,7 +298,9 @@ export const useSiteAuthEmailChangeReversalsCreate = <TError = globalThis.Error 
  * sign-in, ADR 0358), that password stays; otherwise the request must carry a
  * password, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner
  * consumes nothing); a password outside the length rule answers 400, and the link stays
- * valid too. A link is single use and scoped to the address it was sent to.
+ * valid too. Without the cookie the request also carries the answers to the Sign-up items in
+ * effect (ADR 0062); a required acceptance not ticked answers 400 under its field, and the link
+ * stays valid. A link is single use and scoped to the address it was sent to.
  * Rate limited by the human-endpoint limit.
  */
 export const siteAuthEmailVerificationsCreate = async (siteVerifyEmailInput: SiteVerifyEmailInput, options?: RequestInit): Promise<SiteVerifyEmailResult> => {
@@ -376,7 +378,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * sign-in, ADR 0358), that password stays; otherwise the request must carry a
  * password, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner
  * consumes nothing); a password outside the length rule answers 400, and the link stays
- * valid too. A link is single use and scoped to the address it was sent to.
+ * valid too. Without the cookie the request also carries the answers to the Sign-up items in
+ * effect (ADR 0062); a required acceptance not ticked answers 400 under its field, and the link
+ * stays valid. A link is single use and scoped to the address it was sent to.
  * Rate limited by the human-endpoint limit.
  */
 export const useSiteAuthEmailVerificationsCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
@@ -496,6 +500,11 @@ export const useSiteAuthLinkedIdentityRevocationsCreate = <TError = globalThis.E
 /**
  * Set a new password from a reset token. A password outside the length rule answers 400
  * with the field error; an invalid or expired token answers 400.
+ *
+ * For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then
+ * needs the answers to the Sign-up items in effect: without any the answer is 428, and a
+ * required acceptance not ticked answers 400 under its field, as on Sign-up. Either way nothing
+ * changes and the link stays valid. A token that does not stand says nothing of items.
  */
 export const siteAuthPasswordUpdate = async (siteResetPasswordInput: SiteResetPasswordInput, options?: RequestInit): Promise<void> => {
 
@@ -566,6 +575,11 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
     /**
  * Set a new password from a reset token. A password outside the length rule answers 400
  * with the field error; an invalid or expired token answers 400.
+ *
+ * For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then
+ * needs the answers to the Sign-up items in effect: without any the answer is 428, and a
+ * required acceptance not ticked answers 400 under its field, as on Sign-up. Either way nothing
+ * changes and the link stays valid. A token that does not stand says nothing of items.
  */
 export const useSiteAuthPasswordUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAuthPasswordUpdate>>, TError,SiteAuthPasswordUpdateMutationVariables, TContext>, fetch?: RequestInit}
