@@ -166,7 +166,7 @@ func (s *Server) handleAttentionGetRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AttentionGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read what needs attention",
 			OperationID:      "Attention_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -366,7 +366,7 @@ func (s *Server) handleAuditEntriesListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AuditEntriesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List the Audit log",
 			OperationID:      "AuditEntries_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -627,7 +627,7 @@ func (s *Server) handleAutomationPathPreviewsPreviewRequest(args [1]string, args
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationPathPreviewsPreviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Preview a Contact's path through an Automation",
 			OperationID:      "AutomationPathPreviews_preview",
 			Body:             request,
 			RawBody:          rawBody,
@@ -834,7 +834,7 @@ func (s *Server) handleAutomationsArchiveRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive an Automation",
 			OperationID:      "Automations_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1059,7 +1059,7 @@ func (s *Server) handleAutomationsCreateRequest(args [0]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create an Automation",
 			OperationID:      "Automations_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -1267,7 +1267,7 @@ func (s *Server) handleAutomationsDeactivateRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsDeactivateOperation,
-			OperationSummary: "",
+			OperationSummary: "Deactivate an Automation",
 			OperationID:      "Automations_deactivate",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1476,7 +1476,7 @@ func (s *Server) handleAutomationsGetRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Automation",
 			OperationID:      "Automations_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1681,7 +1681,7 @@ func (s *Server) handleAutomationsListRequest(args [0]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Automations",
 			OperationID:      "Automations_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -1905,7 +1905,7 @@ func (s *Server) handleAutomationsPublishRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsPublishOperation,
-			OperationSummary: "",
+			OperationSummary: "Publish an Automation",
 			OperationID:      "Automations_publish",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -2123,7 +2123,7 @@ func (s *Server) handleAutomationsReportRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsReportOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Automation's report",
 			OperationID:      "Automations_report",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -2337,7 +2337,7 @@ func (s *Server) handleAutomationsRevertRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsRevertOperation,
-			OperationSummary: "",
+			OperationSummary: "Revert an Automation to its live version",
 			OperationID:      "Automations_revert",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -2554,7 +2554,7 @@ func (s *Server) handleAutomationsReviewRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsReviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Review an Automation before it is published",
 			OperationID:      "Automations_review",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -2760,7 +2760,7 @@ func (s *Server) handleAutomationsUnarchiveRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore an Automation",
 			OperationID:      "Automations_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -2986,7 +2986,7 @@ func (s *Server) handleAutomationsUpdateRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    AutomationsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update an Automation",
 			OperationID:      "Automations_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -3187,7 +3187,7 @@ func (s *Server) handleBrandKitGetRequest(args [0]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    BrandKitGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Brand kit",
 			OperationID:      "BrandKit_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -3388,7 +3388,7 @@ func (s *Server) handleBroadcastsListRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    BroadcastsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Broadcasts",
 			OperationID:      "Broadcasts_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -3605,7 +3605,7 @@ func (s *Server) handleBusinessEventDeliveriesGetRequest(args [1]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    BusinessEventDeliveriesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Business event delivery",
 			OperationID:      "BusinessEventDeliveries_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -3811,7 +3811,7 @@ func (s *Server) handleBusinessEventDeliveriesListRequest(args [1]string, argsEs
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    BusinessEventDeliveriesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Connection's Business event deliveries",
 			OperationID:      "BusinessEventDeliveries_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4025,7 +4025,7 @@ func (s *Server) handleBusinessEventDeliveriesRetryRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    BusinessEventDeliveriesRetryOperation,
-			OperationSummary: "",
+			OperationSummary: "Retry a Business event delivery",
 			OperationID:      "BusinessEventDeliveries_retry",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4234,7 +4234,7 @@ func (s *Server) handleCapturedMessagesDeleteRequest(args [1]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CapturedMessagesDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Captured message",
 			OperationID:      "CapturedMessages_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4428,7 +4428,7 @@ func (s *Server) handleCapturedMessagesDeleteAllRequest(args [0]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CapturedMessagesDeleteAllOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete every Captured message",
 			OperationID:      "CapturedMessages_deleteAll",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4628,7 +4628,7 @@ func (s *Server) handleCapturedMessagesGetRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CapturedMessagesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Captured message",
 			OperationID:      "CapturedMessages_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -4833,7 +4833,7 @@ func (s *Server) handleCapturedMessagesListRequest(args [0]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CapturedMessagesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Captured messages",
 			OperationID:      "CapturedMessages_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -5053,7 +5053,7 @@ func (s *Server) handleConfirmationRequestsCreateRequest(args [1]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConfirmationRequestsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a Confirmation request",
 			OperationID:      "ConfirmationRequests_create",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -5284,7 +5284,7 @@ func (s *Server) handleConfirmationsCreateRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConfirmationsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Record a Confirmation",
 			OperationID:      "Confirmations_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -5489,7 +5489,7 @@ func (s *Server) handleConfirmationsGetRequest(args [1]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConfirmationsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Confirmation",
 			OperationID:      "Confirmations_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -5695,7 +5695,7 @@ func (s *Server) handleConfirmationsListRequest(args [0]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConfirmationsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Confirmations",
 			OperationID:      "Confirmations_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -5925,7 +5925,7 @@ func (s *Server) handleConnectionsCreateRequest(args [0]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Connection",
 			OperationID:      "Connections_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -6130,7 +6130,7 @@ func (s *Server) handleConnectionsCreateCheckRequest(args [1]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsCreateCheckOperation,
-			OperationSummary: "",
+			OperationSummary: "Check a Connection",
 			OperationID:      "Connections_createCheck",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -6335,7 +6335,7 @@ func (s *Server) handleConnectionsDeleteRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Connection",
 			OperationID:      "Connections_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -6540,7 +6540,7 @@ func (s *Server) handleConnectionsDeleteAuthorizationRequest(args [1]string, arg
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsDeleteAuthorizationOperation,
-			OperationSummary: "",
+			OperationSummary: "Revoke a Connection's authorization",
 			OperationID:      "Connections_deleteAuthorization",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -6745,7 +6745,7 @@ func (s *Server) handleConnectionsDependenciesRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsDependenciesOperation,
-			OperationSummary: "",
+			OperationSummary: "List what uses a Connection",
 			OperationID:      "Connections_dependencies",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -6950,7 +6950,7 @@ func (s *Server) handleConnectionsGetRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Connection",
 			OperationID:      "Connections_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -7155,7 +7155,7 @@ func (s *Server) handleConnectionsListRequest(args [0]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Connections",
 			OperationID:      "Connections_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -7364,7 +7364,7 @@ func (s *Server) handleConnectionsListTopicSubscriptionsRequest(args [1]string, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsListTopicSubscriptionsOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Connection's topic subscriptions",
 			OperationID:      "Connections_listTopicSubscriptions",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -7569,7 +7569,7 @@ func (s *Server) handleConnectionsPauseRequest(args [1]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsPauseOperation,
-			OperationSummary: "",
+			OperationSummary: "Pause a Connection",
 			OperationID:      "Connections_pause",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -7779,7 +7779,7 @@ func (s *Server) handleConnectionsResumeRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsResumeOperation,
-			OperationSummary: "",
+			OperationSummary: "Resume a Connection",
 			OperationID:      "Connections_resume",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -8004,7 +8004,7 @@ func (s *Server) handleConnectionsSenderOptionsRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsSenderOptionsOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Connection's sender options",
 			OperationID:      "Connections_senderOptions",
 			Body:             request,
 			RawBody:          rawBody,
@@ -8226,7 +8226,7 @@ func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Connection",
 			OperationID:      "Connections_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -8447,7 +8447,7 @@ func (s *Server) handleConnectionsUpdateTopicSubscriptionRequest(args [2]string,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ConnectionsUpdateTopicSubscriptionOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Connection's topic subscription",
 			OperationID:      "Connections_updateTopicSubscription",
 			Body:             request,
 			RawBody:          rawBody,
@@ -8666,7 +8666,7 @@ func (s *Server) handleContactConsentsGetRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactConsentsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Contact's consent",
 			OperationID:      "ContactConsents_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -8874,7 +8874,7 @@ func (s *Server) handleContactDataExportsCreateRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactDataExportsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Export a Contact's data",
 			OperationID:      "ContactDataExports_create",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -9085,7 +9085,7 @@ func (s *Server) handleContactLookupsCreateRequest(args [0]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactLookupsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Find a Contact",
 			OperationID:      "ContactLookups_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -9308,7 +9308,7 @@ func (s *Server) handleContactsBatchUpsertRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsBatchUpsertOperation,
-			OperationSummary: "",
+			OperationSummary: "Create or update many Contacts",
 			OperationID:      "ContactsBatch_upsert",
 			Body:             request,
 			RawBody:          rawBody,
@@ -9529,7 +9529,7 @@ func (s *Server) handleContactsCreateRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Contact",
 			OperationID:      "Contacts_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -9735,7 +9735,7 @@ func (s *Server) handleContactsDeleteRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Erase a Contact",
 			OperationID:      "Contacts_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -9940,7 +9940,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Contact",
 			OperationID:      "Contacts_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -10145,7 +10145,7 @@ func (s *Server) handleContactsListRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Contacts",
 			OperationID:      "Contacts_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -10371,7 +10371,7 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ContactsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Contact",
 			OperationID:      "Contacts_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -10580,7 +10580,7 @@ func (s *Server) handleCustomFieldsGetRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CustomFieldsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Custom field",
 			OperationID:      "CustomFields_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -10785,7 +10785,7 @@ func (s *Server) handleCustomFieldsListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CustomFieldsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Custom fields",
 			OperationID:      "CustomFields_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -10995,7 +10995,7 @@ func (s *Server) handleCustomFieldsUnreadCountRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CustomFieldsUnreadCountOperation,
-			OperationSummary: "",
+			OperationSummary: "Count values a new Custom field type cannot read",
 			OperationID:      "CustomFields_unreadCount",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -11223,7 +11223,7 @@ func (s *Server) handleCustomFieldsUpdateRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    CustomFieldsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Custom field",
 			OperationID:      "CustomFields_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -11441,7 +11441,7 @@ func (s *Server) handleDestinationLookupsCreateRequest(args [0]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    DestinationLookupsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Look up a Destination",
 			OperationID:      "DestinationLookups_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -11643,7 +11643,7 @@ func (s *Server) handleEmailBroadcastsArchiveRequest(args [1]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive an email Broadcast",
 			OperationID:      "EmailBroadcasts_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -11856,7 +11856,7 @@ func (s *Server) handleEmailBroadcastsCancelRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsCancelOperation,
-			OperationSummary: "",
+			OperationSummary: "Cancel an email Broadcast",
 			OperationID:      "EmailBroadcasts_cancel",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -12081,7 +12081,7 @@ func (s *Server) handleEmailBroadcastsCreateRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create an email Broadcast",
 			OperationID:      "EmailBroadcasts_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -12288,7 +12288,7 @@ func (s *Server) handleEmailBroadcastsDeleteSegmentRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsDeleteSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Clear the Segment of an email Broadcast",
 			OperationID:      "EmailBroadcasts_deleteSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -12497,7 +12497,7 @@ func (s *Server) handleEmailBroadcastsGetRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an email Broadcast",
 			OperationID:      "EmailBroadcasts_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -12703,7 +12703,7 @@ func (s *Server) handleEmailBroadcastsGetSegmentRequest(args [1]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsGetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Segment of an email Broadcast",
 			OperationID:      "EmailBroadcasts_getSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -12909,7 +12909,7 @@ func (s *Server) handleEmailBroadcastsReportRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsReportOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the report of an email Broadcast",
 			OperationID:      "EmailBroadcasts_report",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -13119,7 +13119,7 @@ func (s *Server) handleEmailBroadcastsReviewRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsReviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Review an email Broadcast before it is sent",
 			OperationID:      "EmailBroadcasts_review",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -13357,7 +13357,7 @@ func (s *Server) handleEmailBroadcastsScheduleRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsScheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Schedule an email Broadcast",
 			OperationID:      "EmailBroadcasts_schedule",
 			Body:             request,
 			RawBody:          rawBody,
@@ -13587,7 +13587,7 @@ func (s *Server) handleEmailBroadcastsSetSegmentRequest(args [1]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsSetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Set the Segment of an email Broadcast",
 			OperationID:      "EmailBroadcasts_setSegment",
 			Body:             request,
 			RawBody:          rawBody,
@@ -13818,7 +13818,7 @@ func (s *Server) handleEmailBroadcastsTestSendRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsTestSendOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a test of an email Broadcast",
 			OperationID:      "EmailBroadcasts_testSend",
 			Body:             request,
 			RawBody:          rawBody,
@@ -14027,7 +14027,7 @@ func (s *Server) handleEmailBroadcastsUnarchiveRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore an email Broadcast",
 			OperationID:      "EmailBroadcasts_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -14238,7 +14238,7 @@ func (s *Server) handleEmailBroadcastsUnscheduleRequest(args [1]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsUnscheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Unschedule an email Broadcast",
 			OperationID:      "EmailBroadcasts_unschedule",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -14465,7 +14465,7 @@ func (s *Server) handleEmailBroadcastsUpdateRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailBroadcastsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update an email Broadcast",
 			OperationID:      "EmailBroadcasts_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -14684,7 +14684,7 @@ func (s *Server) handleEmailLintReportsCreateRequest(args [0]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailLintReportsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Lint an email",
 			OperationID:      "EmailLintReports_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -14876,7 +14876,7 @@ func (s *Server) handleEmailSchemaGetRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailSchemaGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the email document's schema",
 			OperationID:      "EmailSchema_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -15105,7 +15105,7 @@ func (s *Server) handleEmailsSendRequest(args [0]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EmailsSendOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a transactional email",
 			OperationID:      "Emails_send",
 			Body:             request,
 			RawBody:          rawBody,
@@ -15310,7 +15310,7 @@ func (s *Server) handleEngagementTrackingGetRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EngagementTrackingGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Engagement tracking consent",
 			OperationID:      "EngagementTracking_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -15535,7 +15535,7 @@ func (s *Server) handleEngagementTrackingGrantsCreateRequest(args [0]string, arg
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EngagementTrackingGrantsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Record consent to Engagement tracking",
 			OperationID:      "EngagementTrackingGrants_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -15741,7 +15741,7 @@ func (s *Server) handleEngagementTrackingListRequest(args [0]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EngagementTrackingListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Engagement tracking consents",
 			OperationID:      "EngagementTracking_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -15970,7 +15970,7 @@ func (s *Server) handleEngagementTrackingRefusalsCreateRequest(args [0]string, a
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EngagementTrackingRefusalsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Record a refusal of Engagement tracking",
 			OperationID:      "EngagementTrackingRefusals_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -16175,7 +16175,7 @@ func (s *Server) handleEnrollmentsGetRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EnrollmentsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Enrollment",
 			OperationID:      "Enrollments_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -16380,7 +16380,7 @@ func (s *Server) handleEnrollmentsListRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EnrollmentsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List an Automation's Enrollments",
 			OperationID:      "Enrollments_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -16597,7 +16597,7 @@ func (s *Server) handleEnrollmentsTimelineRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EnrollmentsTimelineOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Enrollment's timeline",
 			OperationID:      "Enrollments_timeline",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -16791,7 +16791,7 @@ func (s *Server) handleEventActionsListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EventActionsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Event actions",
 			OperationID:      "EventActions_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -17014,7 +17014,7 @@ func (s *Server) handleEventsCreateRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    EventsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Record Events",
 			OperationID:      "Events_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -17236,7 +17236,7 @@ func (s *Server) handleFiringPreviewsCreateRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    FiringPreviewsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Preview a Rule on an Event",
 			OperationID:      "FiringPreviews_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -17446,7 +17446,7 @@ func (s *Server) handleHTTPStepPreviewsCreateRequest(args [0]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    HTTPStepPreviewsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Preview an HTTP step's body",
 			OperationID:      "HttpStepPreviews_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -17653,7 +17653,7 @@ func (s *Server) handleInitialTokensCreateRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    InitialTokensCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create the first API token",
 			OperationID:      "InitialTokens_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -17857,7 +17857,7 @@ func (s *Server) handleIntegrationKeyRotationsCreateRequest(args [1]string, args
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationKeyRotationsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Rotate an Integration's hook key",
 			OperationID:      "IntegrationKeyRotations_create",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -18082,7 +18082,7 @@ func (s *Server) handleIntegrationsCreateRequest(args [0]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create an Integration",
 			OperationID:      "Integrations_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -18290,7 +18290,7 @@ func (s *Server) handleIntegrationsDeleteRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete an Integration",
 			OperationID:      "Integrations_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -18495,7 +18495,7 @@ func (s *Server) handleIntegrationsGetRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Integration",
 			OperationID:      "Integrations_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -18700,7 +18700,7 @@ func (s *Server) handleIntegrationsListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Integrations",
 			OperationID:      "Integrations_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -18925,7 +18925,7 @@ func (s *Server) handleIntegrationsUpdateRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    IntegrationsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update an Integration",
 			OperationID:      "Integrations_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -19123,7 +19123,7 @@ func (s *Server) handleMeGetRequest(args [0]string, argsEscaped bool, w http.Res
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    MeGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the token in use",
 			OperationID:      "Me_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -19323,7 +19323,7 @@ func (s *Server) handleMessagesGetRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    MessagesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Message",
 			OperationID:      "Messages_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -19551,7 +19551,7 @@ func (s *Server) handlePreferenceLinksCreateRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    PreferenceLinksCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Preference page link",
 			OperationID:      "PreferenceLinks_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -19763,7 +19763,7 @@ func (s *Server) handlePrivacyDataExportsCreateRequest(args [0]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    PrivacyDataExportsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Export personal data by email address",
 			OperationID:      "PrivacyDataExports_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -19982,7 +19982,7 @@ func (s *Server) handlePrivacyErasuresCreateRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    PrivacyErasuresCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Erase personal data by email address",
 			OperationID:      "PrivacyErasures_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -20178,7 +20178,7 @@ func (s *Server) handleProvidersListRequest(args [0]string, argsEscaped bool, w 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    ProvidersListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Providers",
 			OperationID:      "Providers_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -20378,7 +20378,7 @@ func (s *Server) handleRuleFiringsListRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RuleFiringsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Rule's Firings",
 			OperationID:      "RuleFirings_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -20607,7 +20607,7 @@ func (s *Server) handleRulesCreateRequest(args [0]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Rule",
 			OperationID:      "Rules_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -20812,7 +20812,7 @@ func (s *Server) handleRulesDeactivateRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesDeactivateOperation,
-			OperationSummary: "",
+			OperationSummary: "Deactivate a Rule",
 			OperationID:      "Rules_deactivate",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -21021,7 +21021,7 @@ func (s *Server) handleRulesDeleteRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Rule",
 			OperationID:      "Rules_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -21226,7 +21226,7 @@ func (s *Server) handleRulesGetRequest(args [1]string, argsEscaped bool, w http.
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Rule",
 			OperationID:      "Rules_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -21431,7 +21431,7 @@ func (s *Server) handleRulesListRequest(args [0]string, argsEscaped bool, w http
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Rules",
 			OperationID:      "Rules_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -21643,7 +21643,7 @@ func (s *Server) handleRulesPublishRequest(args [1]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesPublishOperation,
-			OperationSummary: "",
+			OperationSummary: "Publish a Rule",
 			OperationID:      "Rules_publish",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -21857,7 +21857,7 @@ func (s *Server) handleRulesRevertRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesRevertOperation,
-			OperationSummary: "",
+			OperationSummary: "Revert a Rule to its live version",
 			OperationID:      "Rules_revert",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -22074,7 +22074,7 @@ func (s *Server) handleRulesReviewRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesReviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Review a Rule before it is published",
 			OperationID:      "Rules_review",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -22296,7 +22296,7 @@ func (s *Server) handleRulesUpdateRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    RulesUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Rule",
 			OperationID:      "Rules_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -22507,7 +22507,7 @@ func (s *Server) handleSMSBroadcastsArchiveRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -22720,7 +22720,7 @@ func (s *Server) handleSMSBroadcastsCancelRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsCancelOperation,
-			OperationSummary: "",
+			OperationSummary: "Cancel an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_cancel",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -22945,7 +22945,7 @@ func (s *Server) handleSMSBroadcastsCreateRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -23152,7 +23152,7 @@ func (s *Server) handleSMSBroadcastsDeleteSegmentRequest(args [1]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsDeleteSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Clear the Segment of an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_deleteSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -23361,7 +23361,7 @@ func (s *Server) handleSMSBroadcastsGetRequest(args [1]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -23567,7 +23567,7 @@ func (s *Server) handleSMSBroadcastsGetSegmentRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsGetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Segment of an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_getSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -23773,7 +23773,7 @@ func (s *Server) handleSMSBroadcastsReportRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsReportOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the report of an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_report",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -23983,7 +23983,7 @@ func (s *Server) handleSMSBroadcastsReviewRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsReviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Review an SMS Broadcast before it is sent",
 			OperationID:      "SmsBroadcasts_review",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -24221,7 +24221,7 @@ func (s *Server) handleSMSBroadcastsScheduleRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsScheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Schedule an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_schedule",
 			Body:             request,
 			RawBody:          rawBody,
@@ -24451,7 +24451,7 @@ func (s *Server) handleSMSBroadcastsSetSegmentRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsSetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Set the Segment of an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_setSegment",
 			Body:             request,
 			RawBody:          rawBody,
@@ -24679,7 +24679,7 @@ func (s *Server) handleSMSBroadcastsTestSendRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsTestSendOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a test of an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_testSend",
 			Body:             request,
 			RawBody:          rawBody,
@@ -24888,7 +24888,7 @@ func (s *Server) handleSMSBroadcastsUnarchiveRequest(args [1]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -25099,7 +25099,7 @@ func (s *Server) handleSMSBroadcastsUnscheduleRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsUnscheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Unschedule an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_unschedule",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -25326,7 +25326,7 @@ func (s *Server) handleSMSBroadcastsUpdateRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SMSBroadcastsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update an SMS Broadcast",
 			OperationID:      "SmsBroadcasts_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -25537,7 +25537,7 @@ func (s *Server) handleSegmentUsesListRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentUsesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List where a Segment is used",
 			OperationID:      "SegmentUses_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -25743,7 +25743,7 @@ func (s *Server) handleSegmentVersionsGetRequest(args [2]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentVersionsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Segment's version",
 			OperationID:      "SegmentVersions_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -25953,7 +25953,7 @@ func (s *Server) handleSegmentVersionsListRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentVersionsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Segment's versions",
 			OperationID:      "SegmentVersions_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -26167,7 +26167,7 @@ func (s *Server) handleSegmentsArchiveRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive a Segment",
 			OperationID:      "Segments_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -26392,7 +26392,7 @@ func (s *Server) handleSegmentsCreateRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Segment",
 			OperationID:      "Segments_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -26597,7 +26597,7 @@ func (s *Server) handleSegmentsGetRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Segment",
 			OperationID:      "Segments_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -26802,7 +26802,7 @@ func (s *Server) handleSegmentsListRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Segments",
 			OperationID:      "Segments_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -27022,7 +27022,7 @@ func (s *Server) handleSegmentsPreviewRequest(args [0]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsPreviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Count the Contacts a Condition matches",
 			OperationID:      "Segments_preview",
 			Body:             request,
 			RawBody:          rawBody,
@@ -27222,7 +27222,7 @@ func (s *Server) handleSegmentsUnarchiveRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore a Segment",
 			OperationID:      "Segments_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -27448,7 +27448,7 @@ func (s *Server) handleSegmentsUpdateRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SegmentsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Segment",
 			OperationID:      "Segments_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -27657,7 +27657,7 @@ func (s *Server) handleSendingDomainRatesListRequest(args [0]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainRatesListOperation,
-			OperationSummary: "",
+			OperationSummary: "Read complaint and bounce rates by Sending domain",
 			OperationID:      "SendingDomainRates_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -27878,7 +27878,7 @@ func (s *Server) handleSendingDomainsCreateRequest(args [0]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Sending domain",
 			OperationID:      "SendingDomains_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -28085,7 +28085,7 @@ func (s *Server) handleSendingDomainsDeleteRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Sending domain",
 			OperationID:      "SendingDomains_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -28290,7 +28290,7 @@ func (s *Server) handleSendingDomainsGetRequest(args [1]string, argsEscaped bool
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Sending domain",
 			OperationID:      "SendingDomains_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -28495,7 +28495,7 @@ func (s *Server) handleSendingDomainsListRequest(args [0]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Sending domains",
 			OperationID:      "SendingDomains_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -28722,7 +28722,7 @@ func (s *Server) handleSendingDomainsUpdateRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Sending domain",
 			OperationID:      "SendingDomains_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -28929,7 +28929,7 @@ func (s *Server) handleSendingDomainsVerifyRequest(args [1]string, argsEscaped b
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SendingDomainsVerifyOperation,
-			OperationSummary: "",
+			OperationSummary: "Verify a Sending domain",
 			OperationID:      "SendingDomains_verify",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -29139,7 +29139,7 @@ func (s *Server) handleSkippedEntriesListRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SkippedEntriesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List an Automation's skipped entries",
 			OperationID:      "SkippedEntries_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -29372,7 +29372,7 @@ func (s *Server) handleStreamImportsCreatePreviewRequest(args [2]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsCreatePreviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Preview an import's fields",
 			OperationID:      "StreamImports_createPreview",
 			Body:             request,
 			RawBody:          rawBody,
@@ -29583,7 +29583,7 @@ func (s *Server) handleStreamImportsGetRequest(args [2]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an import",
 			OperationID:      "StreamImports_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -29794,7 +29794,7 @@ func (s *Server) handleStreamImportsListSyncRunsRequest(args [2]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsListSyncRunsOperation,
-			OperationSummary: "",
+			OperationSummary: "List a stream's Sync runs",
 			OperationID:      "StreamImports_listSyncRuns",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -30012,7 +30012,7 @@ func (s *Server) handleStreamImportsPauseRequest(args [2]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsPauseOperation,
-			OperationSummary: "",
+			OperationSummary: "Pause an import",
 			OperationID:      "StreamImports_pause",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -30226,7 +30226,7 @@ func (s *Server) handleStreamImportsResumeRequest(args [2]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsResumeOperation,
-			OperationSummary: "",
+			OperationSummary: "Resume an import",
 			OperationID:      "StreamImports_resume",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -30441,7 +30441,7 @@ func (s *Server) handleStreamImportsStartRequest(args [2]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsStartOperation,
-			OperationSummary: "",
+			OperationSummary: "Start an import",
 			OperationID:      "StreamImports_start",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -30671,7 +30671,7 @@ func (s *Server) handleStreamImportsUpdateRequest(args [2]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    StreamImportsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update an import",
 			OperationID:      "StreamImports_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -30898,7 +30898,7 @@ func (s *Server) handleSuppressionsCreateRequest(args [0]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SuppressionsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Suppress a Destination",
 			OperationID:      "Suppressions_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -31103,7 +31103,7 @@ func (s *Server) handleSuppressionsGetRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SuppressionsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Suppression",
 			OperationID:      "Suppressions_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -31309,7 +31309,7 @@ func (s *Server) handleSuppressionsListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    SuppressionsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Suppressions",
 			OperationID:      "Suppressions_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -31534,7 +31534,7 @@ func (s *Server) handleTagsApplyRequest(args [1]string, argsEscaped bool, w http
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TagsApplyOperation,
-			OperationSummary: "",
+			OperationSummary: "Add a Tag to a Contact",
 			OperationID:      "Tags_apply",
 			Body:             request,
 			RawBody:          rawBody,
@@ -31744,7 +31744,7 @@ func (s *Server) handleTagsDeleteRequest(args [1]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TagsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Tag",
 			OperationID:      "Tags_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -31949,7 +31949,7 @@ func (s *Server) handleTagsListRequest(args [0]string, argsEscaped bool, w http.
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TagsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Tags",
 			OperationID:      "Tags_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -32158,7 +32158,7 @@ func (s *Server) handleTagsListForContactRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TagsListForContactOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Contact's Tags",
 			OperationID:      "Tags_listForContact",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -32372,7 +32372,7 @@ func (s *Server) handleTagsRemoveRequest(args [2]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TagsRemoveOperation,
-			OperationSummary: "",
+			OperationSummary: "Remove a Tag from a Contact",
 			OperationID:      "Tags_remove",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -32583,7 +32583,7 @@ func (s *Server) handleTelegramBroadcastsArchiveRequest(args [1]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -32796,7 +32796,7 @@ func (s *Server) handleTelegramBroadcastsCancelRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsCancelOperation,
-			OperationSummary: "",
+			OperationSummary: "Cancel a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_cancel",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -33021,7 +33021,7 @@ func (s *Server) handleTelegramBroadcastsCreateRequest(args [0]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -33228,7 +33228,7 @@ func (s *Server) handleTelegramBroadcastsDeleteSegmentRequest(args [1]string, ar
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsDeleteSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Clear the Segment of a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_deleteSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -33437,7 +33437,7 @@ func (s *Server) handleTelegramBroadcastsGetRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -33643,7 +33643,7 @@ func (s *Server) handleTelegramBroadcastsGetSegmentRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsGetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Segment of a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_getSegment",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -33849,7 +33849,7 @@ func (s *Server) handleTelegramBroadcastsReportRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsReportOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the report of a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_report",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -34059,7 +34059,7 @@ func (s *Server) handleTelegramBroadcastsReviewRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsReviewOperation,
-			OperationSummary: "",
+			OperationSummary: "Review a Telegram Broadcast before it is sent",
 			OperationID:      "TelegramBroadcasts_review",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -34297,7 +34297,7 @@ func (s *Server) handleTelegramBroadcastsScheduleRequest(args [1]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsScheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Schedule a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_schedule",
 			Body:             request,
 			RawBody:          rawBody,
@@ -34527,7 +34527,7 @@ func (s *Server) handleTelegramBroadcastsSetSegmentRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsSetSegmentOperation,
-			OperationSummary: "",
+			OperationSummary: "Set the Segment of a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_setSegment",
 			Body:             request,
 			RawBody:          rawBody,
@@ -34736,7 +34736,7 @@ func (s *Server) handleTelegramBroadcastsUnarchiveRequest(args [1]string, argsEs
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -34947,7 +34947,7 @@ func (s *Server) handleTelegramBroadcastsUnscheduleRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsUnscheduleOperation,
-			OperationSummary: "",
+			OperationSummary: "Unschedule a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_unschedule",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -35174,7 +35174,7 @@ func (s *Server) handleTelegramBroadcastsUpdateRequest(args [1]string, argsEscap
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramBroadcastsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Telegram Broadcast",
 			OperationID:      "TelegramBroadcasts_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -35400,7 +35400,7 @@ func (s *Server) handleTelegramStartLinksIssueRequest(args [1]string, argsEscape
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TelegramStartLinksIssueOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Contact's Telegram start link",
 			OperationID:      "TelegramStartLinks_issue",
 			Body:             request,
 			RawBody:          rawBody,
@@ -35625,7 +35625,7 @@ func (s *Server) handleTemplatesCreateRequest(args [0]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TemplatesCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Template",
 			OperationID:      "Templates_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -35830,7 +35830,7 @@ func (s *Server) handleTemplatesDeleteRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TemplatesDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Template",
 			OperationID:      "Templates_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -36035,7 +36035,7 @@ func (s *Server) handleTemplatesGetRequest(args [1]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TemplatesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Template",
 			OperationID:      "Templates_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -36240,7 +36240,7 @@ func (s *Server) handleTemplatesListRequest(args [0]string, argsEscaped bool, w 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TemplatesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Templates",
 			OperationID:      "Templates_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -36470,7 +36470,7 @@ func (s *Server) handleTemplatesUpdateRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TemplatesUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Template",
 			OperationID:      "Templates_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -36695,7 +36695,7 @@ func (s *Server) handleTokensCreateRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TokensCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create an API token",
 			OperationID:      "Tokens_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -36900,7 +36900,7 @@ func (s *Server) handleTokensDeleteRequest(args [1]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TokensDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Revoke an API token",
 			OperationID:      "Tokens_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -37106,7 +37106,7 @@ func (s *Server) handleTokensGetRequest(args [1]string, argsEscaped bool, w http
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TokensGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an API token",
 			OperationID:      "Tokens_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -37311,7 +37311,7 @@ func (s *Server) handleTokensListRequest(args [0]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TokensListOperation,
-			OperationSummary: "",
+			OperationSummary: "List API tokens",
 			OperationID:      "Tokens_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -37521,7 +37521,7 @@ func (s *Server) handleTopicsArchiveRequest(args [1]string, argsEscaped bool, w 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsArchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Archive a Topic",
 			OperationID:      "Topics_archive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -37746,7 +37746,7 @@ func (s *Server) handleTopicsCreateRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Topic",
 			OperationID:      "Topics_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -37951,7 +37951,7 @@ func (s *Server) handleTopicsGetRequest(args [1]string, argsEscaped bool, w http
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Topic",
 			OperationID:      "Topics_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -38156,7 +38156,7 @@ func (s *Server) handleTopicsListRequest(args [0]string, argsEscaped bool, w htt
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Topics",
 			OperationID:      "Topics_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -38369,7 +38369,7 @@ func (s *Server) handleTopicsUnarchiveRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsUnarchiveOperation,
-			OperationSummary: "",
+			OperationSummary: "Restore a Topic",
 			OperationID:      "Topics_unarchive",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -38595,7 +38595,7 @@ func (s *Server) handleTopicsUpdateRequest(args [1]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TopicsUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Topic",
 			OperationID:      "Topics_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -38824,7 +38824,7 @@ func (s *Server) handleTrackingDomainsCreateRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TrackingDomainsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Tracking domain",
 			OperationID:      "TrackingDomains_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -39029,7 +39029,7 @@ func (s *Server) handleTrackingDomainsGetRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TrackingDomainsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Tracking domain",
 			OperationID:      "TrackingDomains_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -39224,7 +39224,7 @@ func (s *Server) handleTrackingDomainsListRequest(args [0]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TrackingDomainsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Tracking domains",
 			OperationID:      "TrackingDomains_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -39427,7 +39427,7 @@ func (s *Server) handleTrackingDomainsRemoveRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TrackingDomainsRemoveOperation,
-			OperationSummary: "",
+			OperationSummary: "Remove a Tracking domain",
 			OperationID:      "TrackingDomains_remove",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -39633,7 +39633,7 @@ func (s *Server) handleTrackingDomainsVerifyRequest(args [1]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    TrackingDomainsVerifyOperation,
-			OperationSummary: "",
+			OperationSummary: "Verify a Tracking domain",
 			OperationID:      "TrackingDomains_verify",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -39867,7 +39867,7 @@ func (s *Server) handleUnsubscribeLiftsCreateRequest(args [0]string, argsEscaped
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UnsubscribeLiftsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Lift an Unsubscribe",
 			OperationID:      "UnsubscribeLifts_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -40094,7 +40094,7 @@ func (s *Server) handleUnsubscribesCreateRequest(args [0]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UnsubscribesCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Record an Unsubscribe",
 			OperationID:      "Unsubscribes_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -40299,7 +40299,7 @@ func (s *Server) handleUnsubscribesGetRequest(args [1]string, argsEscaped bool, 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UnsubscribesGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read an Unsubscribe",
 			OperationID:      "Unsubscribes_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -40505,7 +40505,7 @@ func (s *Server) handleUnsubscribesListRequest(args [0]string, argsEscaped bool,
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    UnsubscribesListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Unsubscribes",
 			OperationID:      "Unsubscribes_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -40716,7 +40716,7 @@ func (s *Server) handleVisitorsDeleteRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    VisitorsDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Erase an anonymous visitor",
 			OperationID:      "Visitors_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -40925,7 +40925,7 @@ func (s *Server) handleWebhookAttemptsGetRequest(args [1]string, argsEscaped boo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhookAttemptsGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Webhook attempt",
 			OperationID:      "WebhookAttempts_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -41130,7 +41130,7 @@ func (s *Server) handleWebhookAttemptsListRequest(args [1]string, argsEscaped bo
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhookAttemptsListOperation,
-			OperationSummary: "",
+			OperationSummary: "List a Webhook endpoint's attempts",
 			OperationID:      "WebhookAttempts_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -41368,7 +41368,7 @@ func (s *Server) handleWebhookRedeliveriesCreateRequest(args [1]string, argsEsca
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhookRedeliveriesCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a Webhook delivery again",
 			OperationID:      "WebhookRedeliveries_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -41581,7 +41581,7 @@ func (s *Server) handleWebhookSecretRotationsCreateRequest(args [1]string, argsE
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhookSecretRotationsCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Rotate a Webhook endpoint's signing secret",
 			OperationID:      "WebhookSecretRotations_create",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -41806,7 +41806,7 @@ func (s *Server) handleWebhooksCreateRequest(args [0]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksCreateOperation,
-			OperationSummary: "",
+			OperationSummary: "Create a Webhook endpoint",
 			OperationID:      "Webhooks_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -42028,7 +42028,7 @@ func (s *Server) handleWebhooksCreateTestDeliveryRequest(args [1]string, argsEsc
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksCreateTestDeliveryOperation,
-			OperationSummary: "",
+			OperationSummary: "Send a test Webhook delivery",
 			OperationID:      "Webhooks_createTestDelivery",
 			Body:             request,
 			RawBody:          rawBody,
@@ -42237,7 +42237,7 @@ func (s *Server) handleWebhooksDeleteRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksDeleteOperation,
-			OperationSummary: "",
+			OperationSummary: "Delete a Webhook endpoint",
 			OperationID:      "Webhooks_delete",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -42442,7 +42442,7 @@ func (s *Server) handleWebhooksGetRequest(args [1]string, argsEscaped bool, w ht
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read a Webhook endpoint",
 			OperationID:      "Webhooks_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -42647,7 +42647,7 @@ func (s *Server) handleWebhooksListRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksListOperation,
-			OperationSummary: "",
+			OperationSummary: "List Webhook endpoints",
 			OperationID:      "Webhooks_list",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -42872,7 +42872,7 @@ func (s *Server) handleWebhooksUpdateRequest(args [1]string, argsEscaped bool, w
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WebhooksUpdateOperation,
-			OperationSummary: "",
+			OperationSummary: "Update a Webhook endpoint",
 			OperationID:      "Webhooks_update",
 			Body:             request,
 			RawBody:          rawBody,
@@ -43075,7 +43075,7 @@ func (s *Server) handleWorkspaceControlGroupReportRequest(args [0]string, argsEs
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WorkspaceControlGroupReportOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Control group report",
 			OperationID:      "Workspace_controlGroupReport",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -43273,7 +43273,7 @@ func (s *Server) handleWorkspaceGetRequest(args [0]string, argsEscaped bool, w h
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WorkspaceGetOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the Workspace",
 			OperationID:      "Workspace_get",
 			Body:             nil,
 			RawBody:          rawBody,
@@ -43465,7 +43465,7 @@ func (s *Server) handleWorkspaceSendingRulesRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    WorkspaceSendingRulesOperation,
-			OperationSummary: "",
+			OperationSummary: "Read the sending rules",
 			OperationID:      "Workspace_sendingRules",
 			Body:             nil,
 			RawBody:          rawBody,

@@ -8,6 +8,7 @@ namespace Sphericon;
 @tag("Business event deliveries")
 interface BusinessEventDeliveries {
   /** List a Connection's Business event deliveries, newest first, a page at a time, with the exact totals of this Connection's deliveries (ADR 0342). */
+  @summary("List a Connection's Business event deliveries")
   @list
   @get
   // The list is nested under its Connection, while a delivery is read and retried at its own flat address.
@@ -21,6 +22,7 @@ interface BusinessEventDeliveries {
   ): RateLimited<BusinessEventDeliveryPage> | ApiProblem;
 
   /** Read one Business event delivery with its operations in the order received. */
+  @summary("Read a Business event delivery")
   @readsResource(BusinessEventDeliveryResource)
   @get
   @autoRoute
@@ -30,6 +32,7 @@ interface BusinessEventDeliveries {
     | ApiProblem;
 
   /** Requeue a Business event delivery that exhausted its processing retries, and answer it as it stands. A delivery that is not failed is refused with 409. */
+  @summary("Retry a Business event delivery")
   @post
   @action("retry")
   @autoRoute

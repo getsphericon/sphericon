@@ -96,7 +96,8 @@ func typesOf(schema map[string]any, schemas map[string]map[string]any) []any {
 // schemaTool is the tool that answers the schemas deferLarge took out of the list.
 func schemaTool() *mcp.Tool {
 	return &mcp.Tool{
-		Name: toolSchemaName,
+		Name:  toolSchemaName,
+		Title: "Read a tool's argument schema",
 		Description: "Read the JSON Schema of the arguments of a tool whose descriptions say it is not there. " +
 			"Call it before the first call of such a tool; the answer does not change within a conversation.",
 		InputSchema: json.RawMessage(`{"type":"object","properties":{"` + toolArgument +

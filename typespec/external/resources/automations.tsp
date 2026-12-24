@@ -103,6 +103,7 @@ interface Automations
       AutomationPage
     > {
   /** Publish an automation, conditional on `If-Match` (`428` without it, `412` when the automation has moved): the draft becomes live and the automation active, enrolling contacts; with no draft, the live version is resumed. 409 with neither, and 409 when any send step of the version going live sends through an integration that cannot send (disabled, archived, of another channel, or no default for the step's channel): a draft may name such an integration, only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required when the version has an email send step and the Workspace has no postal address (`postalAddress` of `GET /workspace`, set only in the console, ADR 0156), and 409 consent_statement_required when the version has an email send step and `consentStatementRequired` of `GET /workspace` is true (stated only in the console, ADR 0268). 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233): a step has none of its own, so it is its integration's, and the detail names the integration and the From; a step through a test inbox is never refused. Needs the automations:publish scope. */
+  @summary("Publish an Automation")
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
@@ -114,6 +115,7 @@ interface Automations
   ): ETagged<AutomationResource> | ApiProblem;
 
   /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live, or when the automation is archived. Needs the automations:write scope. */
+  @summary("Revert an Automation to its live version")
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
@@ -125,6 +127,7 @@ interface Automations
   ): ETagged<AutomationResource> | ApiProblem;
 
   /** Read what publishing the automation would approve (ADR 0132): every author of a change to its draft since it was last published, every host its messages reach and the host of every HTTP step URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
+  @summary("Review an Automation before it is published")
   @action("review")
   @get
   @autoRoute
@@ -138,6 +141,7 @@ interface Automations
    * goal_reached, exited and failed enrollments, their average duration and the revenue credited),
    * each with the period just before it, and each Split of a version (the live one by default) with
    * its paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope. */
+  @summary("Read an Automation's report")
   @action("report")
   @get
   @autoRoute
@@ -153,6 +157,7 @@ interface Automations
   ): RateLimited<AutomationReport> | ApiProblem;
 
   /** Deactivate an automation (ADR 0212): it enrolls nobody new and every active enrollment ends now, `exited`, so no waiting step of theirs sends; a message already claimed goes out. The answer carries `ended`, the enrollments it ended. Takes no body. Not send-class: it only narrows reach, so it needs automations:write. 409 when it is archived. */
+  @summary("Deactivate an Automation")
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
@@ -168,6 +173,7 @@ interface Automations
 @tag("Automations")
 namespace HttpStepPreviews {
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
+  @summary("Preview an HTTP step's body")
   @post
   @requiresScopes(#[ApiTokenScope.automationsWrite, ApiTokenScope.contactsRead])
   @effect(Effect.read)
@@ -209,6 +215,7 @@ const automationExample: AutomationResource = #{
 @tag("Automations")
 namespace AutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
+  @summary("Preview a Contact's path through an Automation")
   @post
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @effect(Effect.read)

@@ -6092,7 +6092,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = AttentionGetOperation
-							r.summary = ""
+							r.summary = "Read what needs attention"
 							r.operationID = "Attention_get"
 							r.operationGroup = ""
 							r.pathPattern = "/attention"
@@ -6129,7 +6129,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = AuditEntriesListOperation
-								r.summary = ""
+								r.summary = "List the Audit log"
 								r.operationID = "AuditEntries_list"
 								r.operationGroup = ""
 								r.pathPattern = "/audit-entries"
@@ -6153,7 +6153,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = AutomationsListOperation
-								r.summary = ""
+								r.summary = "List Automations"
 								r.operationID = "Automations_list"
 								r.operationGroup = ""
 								r.pathPattern = "/automations"
@@ -6162,7 +6162,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = AutomationsCreateOperation
-								r.summary = ""
+								r.summary = "Create an Automation"
 								r.operationID = "Automations_create"
 								r.operationGroup = ""
 								r.pathPattern = "/automations"
@@ -6195,7 +6195,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = AutomationsGetOperation
-									r.summary = ""
+									r.summary = "Read an Automation"
 									r.operationID = "Automations_get"
 									r.operationGroup = ""
 									r.pathPattern = "/automations/{automationId}"
@@ -6204,7 +6204,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = AutomationsUpdateOperation
-									r.summary = ""
+									r.summary = "Update an Automation"
 									r.operationID = "Automations_update"
 									r.operationGroup = ""
 									r.pathPattern = "/automations/{automationId}"
@@ -6241,7 +6241,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = AutomationsArchiveOperation
-											r.summary = ""
+											r.summary = "Archive an Automation"
 											r.operationID = "Automations_archive"
 											r.operationGroup = ""
 											r.pathPattern = "/automations/{automationId}/archive"
@@ -6266,7 +6266,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = AutomationsDeactivateOperation
-											r.summary = ""
+											r.summary = "Deactivate an Automation"
 											r.operationID = "Automations_deactivate"
 											r.operationGroup = ""
 											r.pathPattern = "/automations/{automationId}/deactivate"
@@ -6291,7 +6291,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = EnrollmentsListOperation
-											r.summary = ""
+											r.summary = "List an Automation's Enrollments"
 											r.operationID = "Enrollments_list"
 											r.operationGroup = ""
 											r.pathPattern = "/automations/{automationId}/enrollments"
@@ -6328,7 +6328,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = AutomationPathPreviewsPreviewOperation
-												r.summary = ""
+												r.summary = "Preview a Contact's path through an Automation"
 												r.operationID = "AutomationPathPreviews_preview"
 												r.operationGroup = ""
 												r.pathPattern = "/automations/{automationId}/path-preview"
@@ -6353,7 +6353,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = AutomationsPublishOperation
-												r.summary = ""
+												r.summary = "Publish an Automation"
 												r.operationID = "Automations_publish"
 												r.operationGroup = ""
 												r.pathPattern = "/automations/{automationId}/publish"
@@ -6392,7 +6392,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = AutomationsReportOperation
-												r.summary = ""
+												r.summary = "Read an Automation's report"
 												r.operationID = "Automations_report"
 												r.operationGroup = ""
 												r.pathPattern = "/automations/{automationId}/report"
@@ -6429,7 +6429,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "POST":
 													r.name = AutomationsRevertOperation
-													r.summary = ""
+													r.summary = "Revert an Automation to its live version"
 													r.operationID = "Automations_revert"
 													r.operationGroup = ""
 													r.pathPattern = "/automations/{automationId}/revert"
@@ -6454,7 +6454,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "GET":
 													r.name = AutomationsReviewOperation
-													r.summary = ""
+													r.summary = "Review an Automation before it is published"
 													r.operationID = "Automations_review"
 													r.operationGroup = ""
 													r.pathPattern = "/automations/{automationId}/review"
@@ -6483,7 +6483,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = SkippedEntriesListOperation
-											r.summary = ""
+											r.summary = "List an Automation's skipped entries"
 											r.operationID = "SkippedEntries_list"
 											r.operationGroup = ""
 											r.pathPattern = "/automations/{automationId}/skipped-entries"
@@ -6508,7 +6508,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = AutomationsUnarchiveOperation
-											r.summary = ""
+											r.summary = "Restore an Automation"
 											r.operationID = "Automations_unarchive"
 											r.operationGroup = ""
 											r.pathPattern = "/automations/{automationId}/unarchive"
@@ -6567,7 +6567,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = BrandKitGetOperation
-								r.summary = ""
+								r.summary = "Read the Brand kit"
 								r.operationID = "BrandKit_get"
 								r.operationGroup = ""
 								r.pathPattern = "/brand-kit"
@@ -6592,7 +6592,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = BroadcastsListOperation
-								r.summary = ""
+								r.summary = "List Broadcasts"
 								r.operationID = "Broadcasts_list"
 								r.operationGroup = ""
 								r.pathPattern = "/broadcasts"
@@ -6627,7 +6627,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = BusinessEventDeliveriesGetOperation
-							r.summary = ""
+							r.summary = "Read a Business event delivery"
 							r.operationID = "BusinessEventDeliveries_get"
 							r.operationGroup = ""
 							r.pathPattern = "/business-event-deliveries/{businessEventDeliveryId}"
@@ -6652,7 +6652,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = BusinessEventDeliveriesRetryOperation
-								r.summary = ""
+								r.summary = "Retry a Business event delivery"
 								r.operationID = "BusinessEventDeliveries_retry"
 								r.operationGroup = ""
 								r.pathPattern = "/business-event-deliveries/{businessEventDeliveryId}/retry"
@@ -6692,7 +6692,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = CapturedMessagesDeleteAllOperation
-							r.summary = ""
+							r.summary = "Delete every Captured message"
 							r.operationID = "CapturedMessages_deleteAll"
 							r.operationGroup = ""
 							r.pathPattern = "/captured-messages"
@@ -6701,7 +6701,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "GET":
 							r.name = CapturedMessagesListOperation
-							r.summary = ""
+							r.summary = "List Captured messages"
 							r.operationID = "CapturedMessages_list"
 							r.operationGroup = ""
 							r.pathPattern = "/captured-messages"
@@ -6735,7 +6735,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "DELETE":
 								r.name = CapturedMessagesDeleteOperation
-								r.summary = ""
+								r.summary = "Delete a Captured message"
 								r.operationID = "CapturedMessages_delete"
 								r.operationGroup = ""
 								r.pathPattern = "/captured-messages/{capturedMessageId}"
@@ -6744,7 +6744,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "GET":
 								r.name = CapturedMessagesGetOperation
-								r.summary = ""
+								r.summary = "Read a Captured message"
 								r.operationID = "CapturedMessages_get"
 								r.operationGroup = ""
 								r.pathPattern = "/captured-messages/{capturedMessageId}"
@@ -6782,7 +6782,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = ConfirmationsListOperation
-								r.summary = ""
+								r.summary = "List Confirmations"
 								r.operationID = "Confirmations_list"
 								r.operationGroup = ""
 								r.pathPattern = "/confirmations"
@@ -6791,7 +6791,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = ConfirmationsCreateOperation
-								r.summary = ""
+								r.summary = "Record a Confirmation"
 								r.operationID = "Confirmations_create"
 								r.operationGroup = ""
 								r.pathPattern = "/confirmations"
@@ -6825,7 +6825,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = ConfirmationsGetOperation
-									r.summary = ""
+									r.summary = "Read a Confirmation"
 									r.operationID = "Confirmations_get"
 									r.operationGroup = ""
 									r.pathPattern = "/confirmations/{confirmationId}"
@@ -6851,7 +6851,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = ConnectionsListOperation
-								r.summary = ""
+								r.summary = "List Connections"
 								r.operationID = "Connections_list"
 								r.operationGroup = ""
 								r.pathPattern = "/connections"
@@ -6860,7 +6860,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = ConnectionsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Connection"
 								r.operationID = "Connections_create"
 								r.operationGroup = ""
 								r.pathPattern = "/connections"
@@ -6893,7 +6893,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = ConnectionsDeleteOperation
-									r.summary = ""
+									r.summary = "Delete a Connection"
 									r.operationID = "Connections_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/connections/{connectionId}"
@@ -6902,7 +6902,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = ConnectionsGetOperation
-									r.summary = ""
+									r.summary = "Read a Connection"
 									r.operationID = "Connections_get"
 									r.operationGroup = ""
 									r.pathPattern = "/connections/{connectionId}"
@@ -6911,7 +6911,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = ConnectionsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Connection"
 									r.operationID = "Connections_update"
 									r.operationGroup = ""
 									r.pathPattern = "/connections/{connectionId}"
@@ -6948,7 +6948,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "DELETE":
 											r.name = ConnectionsDeleteAuthorizationOperation
-											r.summary = ""
+											r.summary = "Revoke a Connection's authorization"
 											r.operationID = "Connections_deleteAuthorization"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/authorization"
@@ -6973,7 +6973,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = BusinessEventDeliveriesListOperation
-											r.summary = ""
+											r.summary = "List a Connection's Business event deliveries"
 											r.operationID = "BusinessEventDeliveries_list"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/business-event-deliveries"
@@ -6998,7 +6998,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = ConnectionsCreateCheckOperation
-											r.summary = ""
+											r.summary = "Check a Connection"
 											r.operationID = "Connections_createCheck"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/checks"
@@ -7023,7 +7023,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = ConnectionsDependenciesOperation
-											r.summary = ""
+											r.summary = "List what uses a Connection"
 											r.operationID = "Connections_dependencies"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/dependencies"
@@ -7080,7 +7080,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "GET":
 													r.name = StreamImportsGetOperation
-													r.summary = ""
+													r.summary = "Read an import"
 													r.operationID = "StreamImports_get"
 													r.operationGroup = ""
 													r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import"
@@ -7089,7 +7089,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													return r, true
 												case "PATCH":
 													r.name = StreamImportsUpdateOperation
-													r.summary = ""
+													r.summary = "Update an import"
 													r.operationID = "StreamImports_update"
 													r.operationGroup = ""
 													r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import"
@@ -7138,7 +7138,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 															switch method {
 															case "POST":
 																r.name = StreamImportsPauseOperation
-																r.summary = ""
+																r.summary = "Pause an import"
 																r.operationID = "StreamImports_pause"
 																r.operationGroup = ""
 																r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import/pause"
@@ -7163,7 +7163,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 															switch method {
 															case "POST":
 																r.name = StreamImportsCreatePreviewOperation
-																r.summary = ""
+																r.summary = "Preview an import's fields"
 																r.operationID = "StreamImports_createPreview"
 																r.operationGroup = ""
 																r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import/previews"
@@ -7190,7 +7190,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														switch method {
 														case "POST":
 															r.name = StreamImportsResumeOperation
-															r.summary = ""
+															r.summary = "Resume an import"
 															r.operationID = "StreamImports_resume"
 															r.operationGroup = ""
 															r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import/resume"
@@ -7215,7 +7215,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 														switch method {
 														case "POST":
 															r.name = StreamImportsStartOperation
-															r.summary = ""
+															r.summary = "Start an import"
 															r.operationID = "StreamImports_start"
 															r.operationGroup = ""
 															r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/import/start"
@@ -7244,7 +7244,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "GET":
 													r.name = StreamImportsListSyncRunsOperation
-													r.summary = ""
+													r.summary = "List a stream's Sync runs"
 													r.operationID = "StreamImports_listSyncRuns"
 													r.operationGroup = ""
 													r.pathPattern = "/connections/{connectionId}/import-streams/{streamId}/sync-runs"
@@ -7273,7 +7273,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = ConnectionsPauseOperation
-											r.summary = ""
+											r.summary = "Pause a Connection"
 											r.operationID = "Connections_pause"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/pause"
@@ -7298,7 +7298,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = ConnectionsResumeOperation
-											r.summary = ""
+											r.summary = "Resume a Connection"
 											r.operationID = "Connections_resume"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/resume"
@@ -7323,7 +7323,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = ConnectionsSenderOptionsOperation
-											r.summary = ""
+											r.summary = "Read a Connection's sender options"
 											r.operationID = "Connections_senderOptions"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/sender-options"
@@ -7347,7 +7347,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = ConnectionsListTopicSubscriptionsOperation
-											r.summary = ""
+											r.summary = "List a Connection's topic subscriptions"
 											r.operationID = "Connections_listTopicSubscriptions"
 											r.operationGroup = ""
 											r.pathPattern = "/connections/{connectionId}/topic-subscriptions"
@@ -7381,7 +7381,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "PATCH":
 												r.name = ConnectionsUpdateTopicSubscriptionOperation
-												r.summary = ""
+												r.summary = "Update a Connection's topic subscription"
 												r.operationID = "Connections_updateTopicSubscription"
 												r.operationGroup = ""
 												r.pathPattern = "/connections/{connectionId}/topic-subscriptions/{topicId}"
@@ -7413,7 +7413,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = ContactsListOperation
-								r.summary = ""
+								r.summary = "List Contacts"
 								r.operationID = "Contacts_list"
 								r.operationGroup = ""
 								r.pathPattern = "/contacts"
@@ -7422,7 +7422,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = ContactsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Contact"
 								r.operationID = "Contacts_create"
 								r.operationGroup = ""
 								r.pathPattern = "/contacts"
@@ -7459,7 +7459,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = ContactsBatchUpsertOperation
-										r.summary = ""
+										r.summary = "Create or update many Contacts"
 										r.operationID = "ContactsBatch_upsert"
 										r.operationGroup = ""
 										r.pathPattern = "/contacts/batch"
@@ -7485,7 +7485,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = ContactLookupsCreateOperation
-										r.summary = ""
+										r.summary = "Find a Contact"
 										r.operationID = "ContactLookups_create"
 										r.operationGroup = ""
 										r.pathPattern = "/contacts/lookups"
@@ -7512,7 +7512,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = ContactsDeleteOperation
-									r.summary = ""
+									r.summary = "Erase a Contact"
 									r.operationID = "Contacts_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/contacts/{contactId}"
@@ -7521,7 +7521,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = ContactsGetOperation
-									r.summary = ""
+									r.summary = "Read a Contact"
 									r.operationID = "Contacts_get"
 									r.operationGroup = ""
 									r.pathPattern = "/contacts/{contactId}"
@@ -7530,7 +7530,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = ContactsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Contact"
 									r.operationID = "Contacts_update"
 									r.operationGroup = ""
 									r.pathPattern = "/contacts/{contactId}"
@@ -7579,7 +7579,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = ConfirmationRequestsCreateOperation
-												r.summary = ""
+												r.summary = "Send a Confirmation request"
 												r.operationID = "ConfirmationRequests_create"
 												r.operationGroup = ""
 												r.pathPattern = "/contacts/{contactId}/confirmation-requests"
@@ -7604,7 +7604,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = ContactConsentsGetOperation
-												r.summary = ""
+												r.summary = "Read a Contact's consent"
 												r.operationID = "ContactConsents_get"
 												r.operationGroup = ""
 												r.pathPattern = "/contacts/{contactId}/consent"
@@ -7631,7 +7631,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = ContactDataExportsCreateOperation
-											r.summary = ""
+											r.summary = "Export a Contact's data"
 											r.operationID = "ContactDataExports_create"
 											r.operationGroup = ""
 											r.pathPattern = "/contacts/{contactId}/data-exports"
@@ -7667,7 +7667,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = TagsListForContactOperation
-												r.summary = ""
+												r.summary = "List a Contact's Tags"
 												r.operationID = "Tags_listForContact"
 												r.operationGroup = ""
 												r.pathPattern = "/contacts/{contactId}/tags"
@@ -7676,7 +7676,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												return r, true
 											case "POST":
 												r.name = TagsApplyOperation
-												r.summary = ""
+												r.summary = "Add a Tag to a Contact"
 												r.operationID = "Tags_apply"
 												r.operationGroup = ""
 												r.pathPattern = "/contacts/{contactId}/tags"
@@ -7710,7 +7710,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "DELETE":
 													r.name = TagsRemoveOperation
-													r.summary = ""
+													r.summary = "Remove a Tag from a Contact"
 													r.operationID = "Tags_remove"
 													r.operationGroup = ""
 													r.pathPattern = "/contacts/{contactId}/tags/{tagId}"
@@ -7737,7 +7737,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = TelegramStartLinksIssueOperation
-												r.summary = ""
+												r.summary = "Create a Contact's Telegram start link"
 												r.operationID = "TelegramStartLinks_issue"
 												r.operationGroup = ""
 												r.pathPattern = "/contacts/{contactId}/telegram-start-links"
@@ -7771,7 +7771,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = CustomFieldsListOperation
-							r.summary = ""
+							r.summary = "List Custom fields"
 							r.operationID = "CustomFields_list"
 							r.operationGroup = ""
 							r.pathPattern = "/custom-fields"
@@ -7804,7 +7804,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = CustomFieldsGetOperation
-								r.summary = ""
+								r.summary = "Read a Custom field"
 								r.operationID = "CustomFields_get"
 								r.operationGroup = ""
 								r.pathPattern = "/custom-fields/{customFieldId}"
@@ -7813,7 +7813,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "PATCH":
 								r.name = CustomFieldsUpdateOperation
-								r.summary = ""
+								r.summary = "Update a Custom field"
 								r.operationID = "CustomFields_update"
 								r.operationGroup = ""
 								r.pathPattern = "/custom-fields/{customFieldId}"
@@ -7838,7 +7838,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = CustomFieldsUnreadCountOperation
-									r.summary = ""
+									r.summary = "Count values a new Custom field type cannot read"
 									r.operationID = "CustomFields_unreadCount"
 									r.operationGroup = ""
 									r.pathPattern = "/custom-fields/{customFieldId}/unread-count"
@@ -7869,7 +7869,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "POST":
 						r.name = DestinationLookupsCreateOperation
-						r.summary = ""
+						r.summary = "Look up a Destination"
 						r.operationID = "DestinationLookups_create"
 						r.operationGroup = ""
 						r.pathPattern = "/destination-lookups"
@@ -7929,7 +7929,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = EmailBroadcastsCreateOperation
-									r.summary = ""
+									r.summary = "Create an email Broadcast"
 									r.operationID = "EmailBroadcasts_create"
 									r.operationGroup = ""
 									r.pathPattern = "/email-broadcasts"
@@ -7962,7 +7962,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "GET":
 										r.name = EmailBroadcastsGetOperation
-										r.summary = ""
+										r.summary = "Read an email Broadcast"
 										r.operationID = "EmailBroadcasts_get"
 										r.operationGroup = ""
 										r.pathPattern = "/email-broadcasts/{broadcastId}"
@@ -7971,7 +7971,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										return r, true
 									case "PATCH":
 										r.name = EmailBroadcastsUpdateOperation
-										r.summary = ""
+										r.summary = "Update an email Broadcast"
 										r.operationID = "EmailBroadcasts_update"
 										r.operationGroup = ""
 										r.pathPattern = "/email-broadcasts/{broadcastId}"
@@ -8008,7 +8008,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = EmailBroadcastsArchiveOperation
-												r.summary = ""
+												r.summary = "Archive an email Broadcast"
 												r.operationID = "EmailBroadcasts_archive"
 												r.operationGroup = ""
 												r.pathPattern = "/email-broadcasts/{broadcastId}/archive"
@@ -8033,7 +8033,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = EmailBroadcastsCancelOperation
-												r.summary = ""
+												r.summary = "Cancel an email Broadcast"
 												r.operationID = "EmailBroadcasts_cancel"
 												r.operationGroup = ""
 												r.pathPattern = "/email-broadcasts/{broadcastId}/cancel"
@@ -8070,7 +8070,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "GET":
 													r.name = EmailBroadcastsReportOperation
-													r.summary = ""
+													r.summary = "Read the report of an email Broadcast"
 													r.operationID = "EmailBroadcasts_report"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/report"
@@ -8095,7 +8095,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "GET":
 													r.name = EmailBroadcastsReviewOperation
-													r.summary = ""
+													r.summary = "Review an email Broadcast before it is sent"
 													r.operationID = "EmailBroadcasts_review"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/review"
@@ -8134,7 +8134,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "POST":
 													r.name = EmailBroadcastsScheduleOperation
-													r.summary = ""
+													r.summary = "Schedule an email Broadcast"
 													r.operationID = "EmailBroadcasts_schedule"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/schedule"
@@ -8159,7 +8159,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "DELETE":
 													r.name = EmailBroadcastsDeleteSegmentOperation
-													r.summary = ""
+													r.summary = "Clear the Segment of an email Broadcast"
 													r.operationID = "EmailBroadcasts_deleteSegment"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/segment"
@@ -8168,7 +8168,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													return r, true
 												case "GET":
 													r.name = EmailBroadcastsGetSegmentOperation
-													r.summary = ""
+													r.summary = "Read the Segment of an email Broadcast"
 													r.operationID = "EmailBroadcasts_getSegment"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/segment"
@@ -8177,7 +8177,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 													return r, true
 												case "PUT":
 													r.name = EmailBroadcastsSetSegmentOperation
-													r.summary = ""
+													r.summary = "Set the Segment of an email Broadcast"
 													r.operationID = "EmailBroadcasts_setSegment"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/segment"
@@ -8204,7 +8204,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = EmailBroadcastsTestSendOperation
-												r.summary = ""
+												r.summary = "Send a test of an email Broadcast"
 												r.operationID = "EmailBroadcasts_testSend"
 												r.operationGroup = ""
 												r.pathPattern = "/email-broadcasts/{broadcastId}/test-send"
@@ -8241,7 +8241,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "POST":
 													r.name = EmailBroadcastsUnarchiveOperation
-													r.summary = ""
+													r.summary = "Restore an email Broadcast"
 													r.operationID = "EmailBroadcasts_unarchive"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/unarchive"
@@ -8266,7 +8266,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												switch method {
 												case "POST":
 													r.name = EmailBroadcastsUnscheduleOperation
-													r.summary = ""
+													r.summary = "Unschedule an email Broadcast"
 													r.operationID = "EmailBroadcasts_unschedule"
 													r.operationGroup = ""
 													r.pathPattern = "/email-broadcasts/{broadcastId}/unschedule"
@@ -8299,7 +8299,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = EmailLintReportsCreateOperation
-									r.summary = ""
+									r.summary = "Lint an email"
 									r.operationID = "EmailLintReports_create"
 									r.operationGroup = ""
 									r.pathPattern = "/email-lint-reports"
@@ -8325,7 +8325,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = EmailsSendOperation
-								r.summary = ""
+								r.summary = "Send a transactional email"
 								r.operationID = "Emails_send"
 								r.operationGroup = ""
 								r.pathPattern = "/emails"
@@ -8350,7 +8350,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = EmailSchemaGetOperation
-									r.summary = ""
+									r.summary = "Read the email document's schema"
 									r.operationID = "EmailSchema_get"
 									r.operationGroup = ""
 									r.pathPattern = "/emails/schema"
@@ -8402,7 +8402,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = EngagementTrackingListOperation
-									r.summary = ""
+									r.summary = "List Engagement tracking consents"
 									r.operationID = "EngagementTracking_list"
 									r.operationGroup = ""
 									r.pathPattern = "/engagement-tracking-consents"
@@ -8436,7 +8436,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "GET":
 										r.name = EngagementTrackingGetOperation
-										r.summary = ""
+										r.summary = "Read an Engagement tracking consent"
 										r.operationID = "EngagementTracking_get"
 										r.operationGroup = ""
 										r.pathPattern = "/engagement-tracking-consents/{engagementTrackingConsentId}"
@@ -8463,7 +8463,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = EngagementTrackingGrantsCreateOperation
-									r.summary = ""
+									r.summary = "Record consent to Engagement tracking"
 									r.operationID = "EngagementTrackingGrants_create"
 									r.operationGroup = ""
 									r.pathPattern = "/engagement-tracking-grants"
@@ -8488,7 +8488,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = EngagementTrackingRefusalsCreateOperation
-									r.summary = ""
+									r.summary = "Record a refusal of Engagement tracking"
 									r.operationID = "EngagementTrackingRefusals_create"
 									r.operationGroup = ""
 									r.pathPattern = "/engagement-tracking-refusals"
@@ -8523,7 +8523,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = EnrollmentsGetOperation
-								r.summary = ""
+								r.summary = "Read an Enrollment"
 								r.operationID = "Enrollments_get"
 								r.operationGroup = ""
 								r.pathPattern = "/enrollments/{enrollmentId}"
@@ -8548,7 +8548,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = EnrollmentsTimelineOperation
-									r.summary = ""
+									r.summary = "Read an Enrollment's timeline"
 									r.operationID = "Enrollments_timeline"
 									r.operationGroup = ""
 									r.pathPattern = "/enrollments/{enrollmentId}/timeline"
@@ -8576,7 +8576,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "POST":
 							r.name = EventsCreateOperation
-							r.summary = ""
+							r.summary = "Record Events"
 							r.operationID = "Events_create"
 							r.operationGroup = ""
 							r.pathPattern = "/events"
@@ -8601,7 +8601,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = EventActionsListOperation
-								r.summary = ""
+								r.summary = "List Event actions"
 								r.operationID = "EventActions_list"
 								r.operationGroup = ""
 								r.pathPattern = "/events/actions"
@@ -8630,7 +8630,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "POST":
 						r.name = HTTPStepPreviewsCreateOperation
-						r.summary = ""
+						r.summary = "Preview an HTTP step's body"
 						r.operationID = "HttpStepPreviews_create"
 						r.operationGroup = ""
 						r.pathPattern = "/http-step-previews"
@@ -8667,7 +8667,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "POST":
 							r.name = InitialTokensCreateOperation
-							r.summary = ""
+							r.summary = "Create the first API token"
 							r.operationID = "InitialTokens_create"
 							r.operationGroup = ""
 							r.pathPattern = "/initial-tokens"
@@ -8691,7 +8691,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = IntegrationsListOperation
-							r.summary = ""
+							r.summary = "List Integrations"
 							r.operationID = "Integrations_list"
 							r.operationGroup = ""
 							r.pathPattern = "/integrations"
@@ -8700,7 +8700,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "POST":
 							r.name = IntegrationsCreateOperation
-							r.summary = ""
+							r.summary = "Create an Integration"
 							r.operationID = "Integrations_create"
 							r.operationGroup = ""
 							r.pathPattern = "/integrations"
@@ -8733,7 +8733,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "DELETE":
 								r.name = IntegrationsDeleteOperation
-								r.summary = ""
+								r.summary = "Delete an Integration"
 								r.operationID = "Integrations_delete"
 								r.operationGroup = ""
 								r.pathPattern = "/integrations/{integrationId}"
@@ -8742,7 +8742,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "GET":
 								r.name = IntegrationsGetOperation
-								r.summary = ""
+								r.summary = "Read an Integration"
 								r.operationID = "Integrations_get"
 								r.operationGroup = ""
 								r.pathPattern = "/integrations/{integrationId}"
@@ -8751,7 +8751,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "PATCH":
 								r.name = IntegrationsUpdateOperation
-								r.summary = ""
+								r.summary = "Update an Integration"
 								r.operationID = "Integrations_update"
 								r.operationGroup = ""
 								r.pathPattern = "/integrations/{integrationId}"
@@ -8776,7 +8776,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = IntegrationKeyRotationsCreateOperation
-									r.summary = ""
+									r.summary = "Rotate an Integration's hook key"
 									r.operationID = "IntegrationKeyRotations_create"
 									r.operationGroup = ""
 									r.pathPattern = "/integrations/{integrationId}/key-rotations"
@@ -8806,7 +8806,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "GET":
 						r.name = MeGetOperation
-						r.summary = ""
+						r.summary = "Read the token in use"
 						r.operationID = "Me_get"
 						r.operationGroup = ""
 						r.pathPattern = "/me"
@@ -8840,7 +8840,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = MessagesGetOperation
-							r.summary = ""
+							r.summary = "Read a Message"
 							r.operationID = "Messages_get"
 							r.operationGroup = ""
 							r.pathPattern = "/messages/{messageId}"
@@ -8879,7 +8879,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "POST":
 							r.name = PreferenceLinksCreateOperation
-							r.summary = ""
+							r.summary = "Create a Preference page link"
 							r.operationID = "PreferenceLinks_create"
 							r.operationGroup = ""
 							r.pathPattern = "/preference-links"
@@ -8916,7 +8916,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = PrivacyDataExportsCreateOperation
-								r.summary = ""
+								r.summary = "Export personal data by email address"
 								r.operationID = "PrivacyDataExports_create"
 								r.operationGroup = ""
 								r.pathPattern = "/privacy-data-exports"
@@ -8941,7 +8941,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = PrivacyErasuresCreateOperation
-								r.summary = ""
+								r.summary = "Erase personal data by email address"
 								r.operationID = "PrivacyErasures_create"
 								r.operationGroup = ""
 								r.pathPattern = "/privacy-erasures"
@@ -8968,7 +8968,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = ProvidersListOperation
-							r.summary = ""
+							r.summary = "List Providers"
 							r.operationID = "Providers_list"
 							r.operationGroup = ""
 							r.pathPattern = "/providers"
@@ -8994,7 +8994,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "GET":
 						r.name = RulesListOperation
-						r.summary = ""
+						r.summary = "List Rules"
 						r.operationID = "Rules_list"
 						r.operationGroup = ""
 						r.pathPattern = "/rules"
@@ -9003,7 +9003,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						return r, true
 					case "POST":
 						r.name = RulesCreateOperation
-						r.summary = ""
+						r.summary = "Create a Rule"
 						r.operationID = "Rules_create"
 						r.operationGroup = ""
 						r.pathPattern = "/rules"
@@ -9036,7 +9036,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "DELETE":
 							r.name = RulesDeleteOperation
-							r.summary = ""
+							r.summary = "Delete a Rule"
 							r.operationID = "Rules_delete"
 							r.operationGroup = ""
 							r.pathPattern = "/rules/{ruleId}"
@@ -9045,7 +9045,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "GET":
 							r.name = RulesGetOperation
-							r.summary = ""
+							r.summary = "Read a Rule"
 							r.operationID = "Rules_get"
 							r.operationGroup = ""
 							r.pathPattern = "/rules/{ruleId}"
@@ -9054,7 +9054,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "PATCH":
 							r.name = RulesUpdateOperation
-							r.summary = ""
+							r.summary = "Update a Rule"
 							r.operationID = "Rules_update"
 							r.operationGroup = ""
 							r.pathPattern = "/rules/{ruleId}"
@@ -9091,7 +9091,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = RulesDeactivateOperation
-									r.summary = ""
+									r.summary = "Deactivate a Rule"
 									r.operationID = "Rules_deactivate"
 									r.operationGroup = ""
 									r.pathPattern = "/rules/{ruleId}/deactivate"
@@ -9128,7 +9128,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = FiringPreviewsCreateOperation
-										r.summary = ""
+										r.summary = "Preview a Rule on an Event"
 										r.operationID = "FiringPreviews_create"
 										r.operationGroup = ""
 										r.pathPattern = "/rules/{ruleId}/firing-previews"
@@ -9153,7 +9153,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "GET":
 										r.name = RuleFiringsListOperation
-										r.summary = ""
+										r.summary = "List a Rule's Firings"
 										r.operationID = "RuleFirings_list"
 										r.operationGroup = ""
 										r.pathPattern = "/rules/{ruleId}/firings"
@@ -9180,7 +9180,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = RulesPublishOperation
-									r.summary = ""
+									r.summary = "Publish a Rule"
 									r.operationID = "Rules_publish"
 									r.operationGroup = ""
 									r.pathPattern = "/rules/{ruleId}/publish"
@@ -9217,7 +9217,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = RulesRevertOperation
-										r.summary = ""
+										r.summary = "Revert a Rule to its live version"
 										r.operationID = "Rules_revert"
 										r.operationGroup = ""
 										r.pathPattern = "/rules/{ruleId}/revert"
@@ -9242,7 +9242,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "GET":
 										r.name = RulesReviewOperation
-										r.summary = ""
+										r.summary = "Review a Rule before it is published"
 										r.operationID = "Rules_review"
 										r.operationGroup = ""
 										r.pathPattern = "/rules/{ruleId}/review"
@@ -9298,7 +9298,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = SegmentsListOperation
-								r.summary = ""
+								r.summary = "List Segments"
 								r.operationID = "Segments_list"
 								r.operationGroup = ""
 								r.pathPattern = "/segments"
@@ -9307,7 +9307,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = SegmentsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Segment"
 								r.operationID = "Segments_create"
 								r.operationGroup = ""
 								r.pathPattern = "/segments"
@@ -9344,7 +9344,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = SegmentsPreviewOperation
-										r.summary = ""
+										r.summary = "Count the Contacts a Condition matches"
 										r.operationID = "Segments_preview"
 										r.operationGroup = ""
 										r.pathPattern = "/segments/preview"
@@ -9371,7 +9371,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = SegmentsGetOperation
-									r.summary = ""
+									r.summary = "Read a Segment"
 									r.operationID = "Segments_get"
 									r.operationGroup = ""
 									r.pathPattern = "/segments/{segmentId}"
@@ -9380,7 +9380,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = SegmentsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Segment"
 									r.operationID = "Segments_update"
 									r.operationGroup = ""
 									r.pathPattern = "/segments/{segmentId}"
@@ -9417,7 +9417,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = SegmentsArchiveOperation
-											r.summary = ""
+											r.summary = "Archive a Segment"
 											r.operationID = "Segments_archive"
 											r.operationGroup = ""
 											r.pathPattern = "/segments/{segmentId}/archive"
@@ -9454,7 +9454,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = SegmentsUnarchiveOperation
-												r.summary = ""
+												r.summary = "Restore a Segment"
 												r.operationID = "Segments_unarchive"
 												r.operationGroup = ""
 												r.pathPattern = "/segments/{segmentId}/unarchive"
@@ -9479,7 +9479,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = SegmentUsesListOperation
-												r.summary = ""
+												r.summary = "List where a Segment is used"
 												r.operationID = "SegmentUses_list"
 												r.operationGroup = ""
 												r.pathPattern = "/segments/{segmentId}/uses"
@@ -9505,7 +9505,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = SegmentVersionsListOperation
-											r.summary = ""
+											r.summary = "List a Segment's versions"
 											r.operationID = "SegmentVersions_list"
 											r.operationGroup = ""
 											r.pathPattern = "/segments/{segmentId}/versions"
@@ -9539,7 +9539,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = SegmentVersionsGetOperation
-												r.summary = ""
+												r.summary = "Read a Segment's version"
 												r.operationID = "SegmentVersions_get"
 												r.operationGroup = ""
 												r.pathPattern = "/segments/{segmentId}/versions/{segmentVersionNumber}"
@@ -9571,7 +9571,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = SendingDomainsListOperation
-								r.summary = ""
+								r.summary = "List Sending domains"
 								r.operationID = "SendingDomains_list"
 								r.operationGroup = ""
 								r.pathPattern = "/sending-domains"
@@ -9580,7 +9580,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = SendingDomainsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Sending domain"
 								r.operationID = "SendingDomains_create"
 								r.operationGroup = ""
 								r.pathPattern = "/sending-domains"
@@ -9617,7 +9617,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "GET":
 										r.name = SendingDomainRatesListOperation
-										r.summary = ""
+										r.summary = "Read complaint and bounce rates by Sending domain"
 										r.operationID = "SendingDomainRates_list"
 										r.operationGroup = ""
 										r.pathPattern = "/sending-domains/rates"
@@ -9644,7 +9644,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = SendingDomainsDeleteOperation
-									r.summary = ""
+									r.summary = "Delete a Sending domain"
 									r.operationID = "SendingDomains_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/sending-domains/{sendingDomainId}"
@@ -9653,7 +9653,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = SendingDomainsGetOperation
-									r.summary = ""
+									r.summary = "Read a Sending domain"
 									r.operationID = "SendingDomains_get"
 									r.operationGroup = ""
 									r.pathPattern = "/sending-domains/{sendingDomainId}"
@@ -9662,7 +9662,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = SendingDomainsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Sending domain"
 									r.operationID = "SendingDomains_update"
 									r.operationGroup = ""
 									r.pathPattern = "/sending-domains/{sendingDomainId}"
@@ -9687,7 +9687,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = SendingDomainsVerifyOperation
-										r.summary = ""
+										r.summary = "Verify a Sending domain"
 										r.operationID = "SendingDomains_verify"
 										r.operationGroup = ""
 										r.pathPattern = "/sending-domains/{sendingDomainId}/verify"
@@ -9717,7 +9717,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "POST":
 							r.name = SMSBroadcastsCreateOperation
-							r.summary = ""
+							r.summary = "Create an SMS Broadcast"
 							r.operationID = "SmsBroadcasts_create"
 							r.operationGroup = ""
 							r.pathPattern = "/sms-broadcasts"
@@ -9750,7 +9750,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = SMSBroadcastsGetOperation
-								r.summary = ""
+								r.summary = "Read an SMS Broadcast"
 								r.operationID = "SmsBroadcasts_get"
 								r.operationGroup = ""
 								r.pathPattern = "/sms-broadcasts/{broadcastId}"
@@ -9759,7 +9759,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "PATCH":
 								r.name = SMSBroadcastsUpdateOperation
-								r.summary = ""
+								r.summary = "Update an SMS Broadcast"
 								r.operationID = "SmsBroadcasts_update"
 								r.operationGroup = ""
 								r.pathPattern = "/sms-broadcasts/{broadcastId}"
@@ -9796,7 +9796,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = SMSBroadcastsArchiveOperation
-										r.summary = ""
+										r.summary = "Archive an SMS Broadcast"
 										r.operationID = "SmsBroadcasts_archive"
 										r.operationGroup = ""
 										r.pathPattern = "/sms-broadcasts/{broadcastId}/archive"
@@ -9821,7 +9821,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = SMSBroadcastsCancelOperation
-										r.summary = ""
+										r.summary = "Cancel an SMS Broadcast"
 										r.operationID = "SmsBroadcasts_cancel"
 										r.operationGroup = ""
 										r.pathPattern = "/sms-broadcasts/{broadcastId}/cancel"
@@ -9858,7 +9858,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = SMSBroadcastsReportOperation
-											r.summary = ""
+											r.summary = "Read the report of an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_report"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/report"
@@ -9883,7 +9883,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = SMSBroadcastsReviewOperation
-											r.summary = ""
+											r.summary = "Review an SMS Broadcast before it is sent"
 											r.operationID = "SmsBroadcasts_review"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/review"
@@ -9922,7 +9922,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = SMSBroadcastsScheduleOperation
-											r.summary = ""
+											r.summary = "Schedule an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_schedule"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/schedule"
@@ -9947,7 +9947,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "DELETE":
 											r.name = SMSBroadcastsDeleteSegmentOperation
-											r.summary = ""
+											r.summary = "Clear the Segment of an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_deleteSegment"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/segment"
@@ -9956,7 +9956,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											return r, true
 										case "GET":
 											r.name = SMSBroadcastsGetSegmentOperation
-											r.summary = ""
+											r.summary = "Read the Segment of an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_getSegment"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/segment"
@@ -9965,7 +9965,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											return r, true
 										case "PUT":
 											r.name = SMSBroadcastsSetSegmentOperation
-											r.summary = ""
+											r.summary = "Set the Segment of an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_setSegment"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/segment"
@@ -9992,7 +9992,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									switch method {
 									case "POST":
 										r.name = SMSBroadcastsTestSendOperation
-										r.summary = ""
+										r.summary = "Send a test of an SMS Broadcast"
 										r.operationID = "SmsBroadcasts_testSend"
 										r.operationGroup = ""
 										r.pathPattern = "/sms-broadcasts/{broadcastId}/test-send"
@@ -10029,7 +10029,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = SMSBroadcastsUnarchiveOperation
-											r.summary = ""
+											r.summary = "Restore an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_unarchive"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/unarchive"
@@ -10054,7 +10054,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = SMSBroadcastsUnscheduleOperation
-											r.summary = ""
+											r.summary = "Unschedule an SMS Broadcast"
 											r.operationID = "SmsBroadcasts_unschedule"
 											r.operationGroup = ""
 											r.pathPattern = "/sms-broadcasts/{broadcastId}/unschedule"
@@ -10086,7 +10086,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = SuppressionsListOperation
-							r.summary = ""
+							r.summary = "List Suppressions"
 							r.operationID = "Suppressions_list"
 							r.operationGroup = ""
 							r.pathPattern = "/suppressions"
@@ -10095,7 +10095,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "POST":
 							r.name = SuppressionsCreateOperation
-							r.summary = ""
+							r.summary = "Suppress a Destination"
 							r.operationID = "Suppressions_create"
 							r.operationGroup = ""
 							r.pathPattern = "/suppressions"
@@ -10129,7 +10129,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = SuppressionsGetOperation
-								r.summary = ""
+								r.summary = "Read a Suppression"
 								r.operationID = "Suppressions_get"
 								r.operationGroup = ""
 								r.pathPattern = "/suppressions/{suppressionId}"
@@ -10169,7 +10169,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = TagsListOperation
-							r.summary = ""
+							r.summary = "List Tags"
 							r.operationID = "Tags_list"
 							r.operationGroup = ""
 							r.pathPattern = "/tags"
@@ -10203,7 +10203,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "DELETE":
 								r.name = TagsDeleteOperation
-								r.summary = ""
+								r.summary = "Delete a Tag"
 								r.operationID = "Tags_delete"
 								r.operationGroup = ""
 								r.pathPattern = "/tags/{tagId}"
@@ -10241,7 +10241,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = TelegramBroadcastsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Telegram Broadcast"
 								r.operationID = "TelegramBroadcasts_create"
 								r.operationGroup = ""
 								r.pathPattern = "/telegram-broadcasts"
@@ -10274,7 +10274,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = TelegramBroadcastsGetOperation
-									r.summary = ""
+									r.summary = "Read a Telegram Broadcast"
 									r.operationID = "TelegramBroadcasts_get"
 									r.operationGroup = ""
 									r.pathPattern = "/telegram-broadcasts/{broadcastId}"
@@ -10283,7 +10283,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = TelegramBroadcastsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Telegram Broadcast"
 									r.operationID = "TelegramBroadcasts_update"
 									r.operationGroup = ""
 									r.pathPattern = "/telegram-broadcasts/{broadcastId}"
@@ -10320,7 +10320,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = TelegramBroadcastsArchiveOperation
-											r.summary = ""
+											r.summary = "Archive a Telegram Broadcast"
 											r.operationID = "TelegramBroadcasts_archive"
 											r.operationGroup = ""
 											r.pathPattern = "/telegram-broadcasts/{broadcastId}/archive"
@@ -10345,7 +10345,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = TelegramBroadcastsCancelOperation
-											r.summary = ""
+											r.summary = "Cancel a Telegram Broadcast"
 											r.operationID = "TelegramBroadcasts_cancel"
 											r.operationGroup = ""
 											r.pathPattern = "/telegram-broadcasts/{broadcastId}/cancel"
@@ -10382,7 +10382,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = TelegramBroadcastsReportOperation
-												r.summary = ""
+												r.summary = "Read the report of a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_report"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/report"
@@ -10407,7 +10407,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "GET":
 												r.name = TelegramBroadcastsReviewOperation
-												r.summary = ""
+												r.summary = "Review a Telegram Broadcast before it is sent"
 												r.operationID = "TelegramBroadcasts_review"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/review"
@@ -10446,7 +10446,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = TelegramBroadcastsScheduleOperation
-												r.summary = ""
+												r.summary = "Schedule a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_schedule"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/schedule"
@@ -10471,7 +10471,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "DELETE":
 												r.name = TelegramBroadcastsDeleteSegmentOperation
-												r.summary = ""
+												r.summary = "Clear the Segment of a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_deleteSegment"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/segment"
@@ -10480,7 +10480,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												return r, true
 											case "GET":
 												r.name = TelegramBroadcastsGetSegmentOperation
-												r.summary = ""
+												r.summary = "Read the Segment of a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_getSegment"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/segment"
@@ -10489,7 +10489,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 												return r, true
 											case "PUT":
 												r.name = TelegramBroadcastsSetSegmentOperation
-												r.summary = ""
+												r.summary = "Set the Segment of a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_setSegment"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/segment"
@@ -10528,7 +10528,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = TelegramBroadcastsUnarchiveOperation
-												r.summary = ""
+												r.summary = "Restore a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_unarchive"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/unarchive"
@@ -10553,7 +10553,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											switch method {
 											case "POST":
 												r.name = TelegramBroadcastsUnscheduleOperation
-												r.summary = ""
+												r.summary = "Unschedule a Telegram Broadcast"
 												r.operationID = "TelegramBroadcasts_unschedule"
 												r.operationGroup = ""
 												r.pathPattern = "/telegram-broadcasts/{broadcastId}/unschedule"
@@ -10585,7 +10585,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = TemplatesListOperation
-								r.summary = ""
+								r.summary = "List Templates"
 								r.operationID = "Templates_list"
 								r.operationGroup = ""
 								r.pathPattern = "/templates"
@@ -10594,7 +10594,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = TemplatesCreateOperation
-								r.summary = ""
+								r.summary = "Create a Template"
 								r.operationID = "Templates_create"
 								r.operationGroup = ""
 								r.pathPattern = "/templates"
@@ -10628,7 +10628,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = TemplatesDeleteOperation
-									r.summary = ""
+									r.summary = "Delete a Template"
 									r.operationID = "Templates_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/templates/{templateId}"
@@ -10637,7 +10637,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = TemplatesGetOperation
-									r.summary = ""
+									r.summary = "Read a Template"
 									r.operationID = "Templates_get"
 									r.operationGroup = ""
 									r.pathPattern = "/templates/{templateId}"
@@ -10646,7 +10646,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = TemplatesUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Template"
 									r.operationID = "Templates_update"
 									r.operationGroup = ""
 									r.pathPattern = "/templates/{templateId}"
@@ -10686,7 +10686,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = TokensListOperation
-								r.summary = ""
+								r.summary = "List API tokens"
 								r.operationID = "Tokens_list"
 								r.operationGroup = ""
 								r.pathPattern = "/tokens"
@@ -10695,7 +10695,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = TokensCreateOperation
-								r.summary = ""
+								r.summary = "Create an API token"
 								r.operationID = "Tokens_create"
 								r.operationGroup = ""
 								r.pathPattern = "/tokens"
@@ -10729,7 +10729,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = TokensDeleteOperation
-									r.summary = ""
+									r.summary = "Revoke an API token"
 									r.operationID = "Tokens_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/tokens/{tokenId}"
@@ -10738,7 +10738,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = TokensGetOperation
-									r.summary = ""
+									r.summary = "Read an API token"
 									r.operationID = "Tokens_get"
 									r.operationGroup = ""
 									r.pathPattern = "/tokens/{tokenId}"
@@ -10764,7 +10764,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = TopicsListOperation
-								r.summary = ""
+								r.summary = "List Topics"
 								r.operationID = "Topics_list"
 								r.operationGroup = ""
 								r.pathPattern = "/topics"
@@ -10773,7 +10773,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = TopicsCreateOperation
-								r.summary = ""
+								r.summary = "Create a Topic"
 								r.operationID = "Topics_create"
 								r.operationGroup = ""
 								r.pathPattern = "/topics"
@@ -10806,7 +10806,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = TopicsGetOperation
-									r.summary = ""
+									r.summary = "Read a Topic"
 									r.operationID = "Topics_get"
 									r.operationGroup = ""
 									r.pathPattern = "/topics/{topicId}"
@@ -10815,7 +10815,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = TopicsUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Topic"
 									r.operationID = "Topics_update"
 									r.operationGroup = ""
 									r.pathPattern = "/topics/{topicId}"
@@ -10852,7 +10852,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = TopicsArchiveOperation
-											r.summary = ""
+											r.summary = "Archive a Topic"
 											r.operationID = "Topics_archive"
 											r.operationGroup = ""
 											r.pathPattern = "/topics/{topicId}/archive"
@@ -10877,7 +10877,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = TopicsUnarchiveOperation
-											r.summary = ""
+											r.summary = "Restore a Topic"
 											r.operationID = "Topics_unarchive"
 											r.operationGroup = ""
 											r.pathPattern = "/topics/{topicId}/unarchive"
@@ -10909,7 +10909,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = TrackingDomainsListOperation
-							r.summary = ""
+							r.summary = "List Tracking domains"
 							r.operationID = "TrackingDomains_list"
 							r.operationGroup = ""
 							r.pathPattern = "/tracking-domains"
@@ -10918,7 +10918,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "POST":
 							r.name = TrackingDomainsCreateOperation
-							r.summary = ""
+							r.summary = "Create a Tracking domain"
 							r.operationID = "TrackingDomains_create"
 							r.operationGroup = ""
 							r.pathPattern = "/tracking-domains"
@@ -10951,7 +10951,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "DELETE":
 								r.name = TrackingDomainsRemoveOperation
-								r.summary = ""
+								r.summary = "Remove a Tracking domain"
 								r.operationID = "TrackingDomains_remove"
 								r.operationGroup = ""
 								r.pathPattern = "/tracking-domains/{trackingDomainId}"
@@ -10960,7 +10960,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "GET":
 								r.name = TrackingDomainsGetOperation
-								r.summary = ""
+								r.summary = "Read a Tracking domain"
 								r.operationID = "TrackingDomains_get"
 								r.operationGroup = ""
 								r.pathPattern = "/tracking-domains/{trackingDomainId}"
@@ -10985,7 +10985,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "POST":
 									r.name = TrackingDomainsVerifyOperation
-									r.summary = ""
+									r.summary = "Verify a Tracking domain"
 									r.operationID = "TrackingDomains_verify"
 									r.operationGroup = ""
 									r.pathPattern = "/tracking-domains/{trackingDomainId}/verify"
@@ -11028,7 +11028,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "POST":
 							r.name = UnsubscribeLiftsCreateOperation
-							r.summary = ""
+							r.summary = "Lift an Unsubscribe"
 							r.operationID = "UnsubscribeLifts_create"
 							r.operationGroup = ""
 							r.pathPattern = "/unsubscribe-lifts"
@@ -11052,7 +11052,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = UnsubscribesListOperation
-							r.summary = ""
+							r.summary = "List Unsubscribes"
 							r.operationID = "Unsubscribes_list"
 							r.operationGroup = ""
 							r.pathPattern = "/unsubscribes"
@@ -11061,7 +11061,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							return r, true
 						case "POST":
 							r.name = UnsubscribesCreateOperation
-							r.summary = ""
+							r.summary = "Record an Unsubscribe"
 							r.operationID = "Unsubscribes_create"
 							r.operationGroup = ""
 							r.pathPattern = "/unsubscribes"
@@ -11095,7 +11095,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = UnsubscribesGetOperation
-								r.summary = ""
+								r.summary = "Read an Unsubscribe"
 								r.operationID = "Unsubscribes_get"
 								r.operationGroup = ""
 								r.pathPattern = "/unsubscribes/{unsubscribeId}"
@@ -11133,7 +11133,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					switch method {
 					case "DELETE":
 						r.name = VisitorsDeleteOperation
-						r.summary = ""
+						r.summary = "Erase an anonymous visitor"
 						r.operationID = "Visitors_delete"
 						r.operationGroup = ""
 						r.pathPattern = "/visitors/{visitorId}"
@@ -11191,7 +11191,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = WebhookAttemptsGetOperation
-								r.summary = ""
+								r.summary = "Read a Webhook attempt"
 								r.operationID = "WebhookAttempts_get"
 								r.operationGroup = ""
 								r.pathPattern = "/webhook-attempts/{webhookAttemptId}"
@@ -11215,7 +11215,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "GET":
 								r.name = WebhooksListOperation
-								r.summary = ""
+								r.summary = "List Webhook endpoints"
 								r.operationID = "Webhooks_list"
 								r.operationGroup = ""
 								r.pathPattern = "/webhooks"
@@ -11224,7 +11224,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								return r, true
 							case "POST":
 								r.name = WebhooksCreateOperation
-								r.summary = ""
+								r.summary = "Create a Webhook endpoint"
 								r.operationID = "Webhooks_create"
 								r.operationGroup = ""
 								r.pathPattern = "/webhooks"
@@ -11257,7 +11257,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "DELETE":
 									r.name = WebhooksDeleteOperation
-									r.summary = ""
+									r.summary = "Delete a Webhook endpoint"
 									r.operationID = "Webhooks_delete"
 									r.operationGroup = ""
 									r.pathPattern = "/webhooks/{webhookId}"
@@ -11266,7 +11266,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "GET":
 									r.name = WebhooksGetOperation
-									r.summary = ""
+									r.summary = "Read a Webhook endpoint"
 									r.operationID = "Webhooks_get"
 									r.operationGroup = ""
 									r.pathPattern = "/webhooks/{webhookId}"
@@ -11275,7 +11275,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									return r, true
 								case "PATCH":
 									r.name = WebhooksUpdateOperation
-									r.summary = ""
+									r.summary = "Update a Webhook endpoint"
 									r.operationID = "Webhooks_update"
 									r.operationGroup = ""
 									r.pathPattern = "/webhooks/{webhookId}"
@@ -11312,7 +11312,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "GET":
 											r.name = WebhookAttemptsListOperation
-											r.summary = ""
+											r.summary = "List a Webhook endpoint's attempts"
 											r.operationID = "WebhookAttempts_list"
 											r.operationGroup = ""
 											r.pathPattern = "/webhooks/{webhookId}/attempts"
@@ -11337,7 +11337,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = WebhookRedeliveriesCreateOperation
-											r.summary = ""
+											r.summary = "Send a Webhook delivery again"
 											r.operationID = "WebhookRedeliveries_create"
 											r.operationGroup = ""
 											r.pathPattern = "/webhooks/{webhookId}/redeliveries"
@@ -11362,7 +11362,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = WebhookSecretRotationsCreateOperation
-											r.summary = ""
+											r.summary = "Rotate a Webhook endpoint's signing secret"
 											r.operationID = "WebhookSecretRotations_create"
 											r.operationGroup = ""
 											r.pathPattern = "/webhooks/{webhookId}/secret-rotations"
@@ -11387,7 +11387,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										switch method {
 										case "POST":
 											r.name = WebhooksCreateTestDeliveryOperation
-											r.summary = ""
+											r.summary = "Send a test Webhook delivery"
 											r.operationID = "Webhooks_createTestDelivery"
 											r.operationGroup = ""
 											r.pathPattern = "/webhooks/{webhookId}/test-deliveries"
@@ -11419,7 +11419,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						switch method {
 						case "GET":
 							r.name = WorkspaceGetOperation
-							r.summary = ""
+							r.summary = "Read the Workspace"
 							r.operationID = "Workspace_get"
 							r.operationGroup = ""
 							r.pathPattern = "/workspace"
@@ -11456,7 +11456,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = WorkspaceControlGroupReportOperation
-									r.summary = ""
+									r.summary = "Read the Control group report"
 									r.operationID = "Workspace_controlGroupReport"
 									r.operationGroup = ""
 									r.pathPattern = "/workspace/control-group-report"
@@ -11481,7 +11481,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 								switch method {
 								case "GET":
 									r.name = WorkspaceSendingRulesOperation
-									r.summary = ""
+									r.summary = "Read the sending rules"
 									r.operationID = "Workspace_sendingRules"
 									r.operationGroup = ""
 									r.pathPattern = "/workspace/sending-rules"

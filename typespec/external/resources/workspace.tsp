@@ -86,6 +86,7 @@ namespace Workspace {
    * default to know whether a Destination with no consent recorded is tracked. Read-only: no
    * operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
    * default. */
+  @summary("Read the Workspace")
   @get
   @requiresScopes(#[])
   op get(): ETagged<WorkspaceResource> | ApiProblem;
@@ -94,6 +95,7 @@ namespace Workspace {
    * waits or is skipped: a Frequency cap limits the marketing messages one Destination receives per
    * period, and a Sending window the hours a marketing text goes out in the recipient's local time.
    * Read-only: only a person changes them, in the console's Workspace settings. */
+  @summary("Read the sending rules")
   @get
   @route("/sending-rules")
   @requiresScopes(#[])
@@ -105,6 +107,7 @@ namespace Workspace {
    * its 95% confidence interval. Use it, not credited revenue, to tell what the marketing adds: a
    * credited Order may have come anyway. Empty while the Control group was never on; only a person
    * turns it on, resets it or changes its share, in the console. */
+  @summary("Read the Control group report")
   @get
   @route("/control-group-report")
   @requiresScopes(#[])

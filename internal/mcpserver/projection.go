@@ -208,6 +208,7 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 
 	op.tool = &mcp.Tool{
 		Name:        name,
+		Title:       raw.Summary,
 		Description: cmp.Or(raw.Description, raw.Summary),
 		InputSchema: input,
 		Annotations: annotations,

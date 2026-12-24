@@ -75,6 +75,7 @@ interface Rules
       RulePage
     > {
   /** Publish a Rule, conditional on `If-Match` (`428` without it, `412` when the Rule has moved): its draft becomes live, or with no draft its live version is resumed, and an inactive Rule becomes active and reacts to Events recorded from now on, never to past ones. 409 with neither draft nor live version. Needs the automations:publish scope. */
+  @summary("Publish a Rule")
   @action("publish")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsPublish])
@@ -86,6 +87,7 @@ interface Rules
   ): ETagged<RuleResource> | ApiProblem;
 
   /** Drop the draft, conditional on `If-Match`: the live version is again the latest. 409 when there is no draft or nothing is live. Needs the automations:write scope. */
+  @summary("Revert a Rule to its live version")
   @action("revert")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
@@ -97,6 +99,7 @@ interface Rules
   ): ETagged<RuleResource> | ApiProblem;
 
   /** Read what publishing the Rule would approve (ADR 0132): every author of a change to its draft since it was last published, the host of every HTTP Action URL the draft adds, and the revision that was read on. Publish does not need it read, but it is refused as Publish would refuse the draft, with the same problem and field (ADR 0203). Not send-class: over MCP no mcp:send. Needs the automations:read scope. */
+  @summary("Review a Rule before it is published")
   @action("review")
   @get
   @autoRoute
@@ -106,6 +109,7 @@ interface Rules
     | ApiProblem;
 
   /** Deactivate a Rule: it stops firing. Needs the automations:write scope. */
+  @summary("Deactivate a Rule")
   @action("deactivate")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.automationsWrite])
@@ -122,6 +126,7 @@ model RuleFiringPage is NumberedPage<RuleFiringResource>;
 @tag("Rules")
 namespace FiringPreviews {
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. Needs the automations:read scope. */
+  @summary("Preview a Rule on an Event")
   @post
   @requiresScopes(#[ApiTokenScope.automationsRead])
   @effect(Effect.read)
@@ -135,6 +140,7 @@ namespace FiringPreviews {
 @tag("Rules")
 namespace RuleFirings {
   /** List a Rule's Firings, newest first. Needs the automations:read scope. */
+  @summary("List a Rule's Firings")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.automationsRead])

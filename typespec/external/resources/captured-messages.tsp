@@ -125,6 +125,7 @@ model CapturedMessagePage is NumberedPage<CapturedMessageSummary>;
 @tag("Captured Messages")
 interface CapturedMessages {
   /** List the Captured messages, newest first, without their content (read one for it) */
+  @summary("List Captured messages")
   @list
   @listsResource(CapturedMessageResource)
   @get
@@ -136,6 +137,7 @@ interface CapturedMessages {
   ): RateLimited<CapturedMessagePage> | ApiProblem;
 
   /** Read one Captured message in full: headers, HTML, text and links */
+  @summary("Read a Captured message")
   @readsResource(CapturedMessageResource)
   @get
   @autoRoute
@@ -145,6 +147,7 @@ interface CapturedMessages {
     | ApiProblem;
 
   /** Delete one Captured message */
+  @summary("Delete a Captured message")
   @deletesResource(CapturedMessageResource)
   @delete
   @autoRoute
@@ -155,6 +158,7 @@ interface CapturedMessages {
     | ApiProblem;
 
   /** Delete every Captured message of the Workspace. Needs a person: hidden from MCP. */
+  @summary("Delete every Captured message")
   @delete
   // A `DELETE` of a whole collection has no resource operation in TypeSpec, so `@autoRoute` cannot build it.
   @route("/captured-messages")

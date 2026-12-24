@@ -295,6 +295,7 @@ namespace ContactsBatch {
    * without consent: it is not a confirmation of a subscription. The consent a customer collected
    * is recorded only through `POST /confirmations`.
    */
+  @summary("Create or update many Contacts")
   @post
   @requiresScopes(#[ApiTokenScope.contactsWrite])
   @effect(Effect.change)
@@ -303,6 +304,7 @@ namespace ContactsBatch {
     | ApiProblem;
 }
 
+@@summary(Contacts.delete, "Erase a Contact");
 @@doc(
   Contacts.delete,
   "Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and its opt-outs survive. Requires the contacts:erase scope."
@@ -342,6 +344,7 @@ namespace ContactLookups {
    * Find the contact that holds an email address, a phone number or a subject id, without reading
    * through the list. The key travels in the body. It only reads.
    */
+  @summary("Find a Contact")
   @post
   @requiresScopes(#[ApiTokenScope.contactsRead])
   @effect(Effect.read)
@@ -372,6 +375,7 @@ namespace ContactDataExports {
    * message bodies are not included. The download is `application/json`, a
    * `ContactExportDocument`.
    */
+  @summary("Export a Contact's data")
   @post
   @requiresScopes(#[ApiTokenScope.contactsExport])
   @effect(Effect.read)
@@ -391,6 +395,7 @@ namespace PrivacyDataExports {
    * `POST /contacts/{contactId}/data-exports` does. The address travels in the body, so that no
    * personal data is in a URL (ADR 0222). It answers 404 when no contact holds the address.
    */
+  @summary("Export personal data by email address")
   // The contacts:export scope needs the contacts:export Permission to be granted, and an
   // Agent connection's User holds it on every request (ADR 0061); as `email` finds a Contact by
   // address, the User also needs contacts:erase, as on /site.
@@ -412,6 +417,7 @@ namespace PrivacyErasures {
    * contact that holds it. It needs no contact: what else carries the address is removed or
    * anonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
    */
+  @summary("Erase personal data by email address")
   @post
   @requiresScopes(#[ApiTokenScope.contactsErase])
   @effect(Effect.remove)
@@ -428,6 +434,7 @@ namespace Visitors {
    * Erase an anonymous visitor and its events (GDPR Art. 17), named by the id the tracker or a
    * customer data platform gave it. It needs no contact and succeeds also when nothing is found. Requires the contacts:erase scope.
    */
+  @summary("Erase an anonymous visitor")
   @delete
   @requiresScopes(#[ApiTokenScope.contactsErase])
   @effect(Effect.remove)

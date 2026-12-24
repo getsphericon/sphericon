@@ -111,6 +111,7 @@ interface Segments
       SegmentPage
     > {
   /** Count the contacts matching an unsaved Condition, or all contacts without one. With a `channel` it also counts the recipients a Broadcast there would take now: read it back before a Broadcast is handed over for scheduling (ADR 0149). */
+  @summary("Count the Contacts a Condition matches")
   @collectionAction(SegmentResource, "preview")
   @autoRoute
   @requiresScopes(#[ApiTokenScope.segmentsRead])
@@ -156,6 +157,7 @@ model SegmentVersionPage is NumberedPage<SegmentVersionResource>;
 @tag("Segments")
 namespace SegmentVersions {
   /** List a segment's versions, newest first: each with its number, time, author and condition (ADR 0316). Needs the segments:read scope. */
+  @summary("List a Segment's versions")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.segmentsRead])
@@ -166,6 +168,7 @@ namespace SegmentVersions {
     | ApiProblem;
 
   /** Read one version of a segment by its number. A version of another workspace's segment is not found. Needs the segments:read scope. */
+  @summary("Read a Segment's version")
   @get
   // `{segmentVersionNumber}` is a version number of its Segment, not a resource id with a `@key`: the
   // one exception to `{<singular>Id}`, an ordinal that orders the children of one parent (ADR 0344).
@@ -183,6 +186,7 @@ namespace SegmentVersions {
 @tag("Segments")
 namespace SegmentUses {
   /** List where a segment is used: the scheduled and sending broadcasts, the automations whose live version pins it and the published on-site forms, each with the version it pinned (ADR 0316). Needs the segments:read scope. */
+  @summary("List where a Segment is used")
   @get
   @requiresScopes(#[ApiTokenScope.segmentsRead])
   @effect(Effect.read)

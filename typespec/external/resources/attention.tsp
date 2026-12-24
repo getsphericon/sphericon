@@ -146,6 +146,7 @@ model AttentionList {
 @tag("Attention")
 namespace Attention {
   /** Read what needs attention in the Workspace, most urgent first. */
+  @summary("Read what needs attention")
   @get
   @effect(Effect.read)
   @requiresScopes(#[ApiTokenScope.attentionRead])

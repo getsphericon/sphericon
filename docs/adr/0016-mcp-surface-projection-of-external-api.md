@@ -154,6 +154,9 @@ Decisions taken while building it, so the contract and code are not the only rec
   snake_case operation id, e.g. `whoami`, `events_record`), `hidden` (token management is never a
   tool) and `send` (send-class: listed and callable only with `mcp:send`). Unscheduling a
   broadcast is send-class; deactivating an automation is not.
+- **A tool has a title for a person.** A client shows it where it lists tools or asks to run one. It is
+  the operation's `summary` in the contract, which `check:openapi` requires, so the API reference lists
+  the operation under the same words.
 - **The list is as small as the token allows.** A client may load the whole tool list into the model's
   context, and every tool described at full length did not fit a window of 200,000 tokens. So three
   things hold:

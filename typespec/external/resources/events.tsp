@@ -118,6 +118,7 @@ namespace Events {
    * without consent: it is not a confirmation of a subscription. The consent a customer collected
    * is recorded only through `POST /confirmations`.
    */
+  @summary("Record Events")
   @post
   @requiresScopes(#[ApiTokenScope.eventsWrite])
   @effect(Effect.create)
@@ -135,6 +136,7 @@ model EventActionList is BoundedList<EventActionResource>;
 @tag("Events")
 namespace EventActions {
   /** List unique event actions */
+  @summary("List Event actions")
   @get
   @requiresScopes(#[ApiTokenScope.eventsRead])
   op list(): RateLimited<EventActionList> | ApiProblem;

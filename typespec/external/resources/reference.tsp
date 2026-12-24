@@ -118,6 +118,7 @@ model SendingDomainRatesList is BoundedList<SendingDomainRatesResource>;
 @tag("Custom fields")
 namespace CustomFields {
   /** List the workspace's custom field definitions, ascending by id, a page at a time */
+  @summary("List Custom fields")
   @list
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
@@ -129,6 +130,7 @@ namespace CustomFields {
   ): RateLimited<CustomFieldPage> | ApiProblem;
 
   /** Get a custom field by ID. The answer's `ETag` is its Revision */
+  @summary("Read a Custom field")
   @autoRoute
   @get
   @requiresScopes(#[ApiTokenScope.customFieldsRead])
@@ -137,6 +139,7 @@ namespace CustomFields {
     | ApiProblem;
 
   /** Rename a custom field or change its type, by JSON Merge Patch (RFC 7396): a field the body leaves out keeps its value and `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision. Refused with 409 while a segment, a rule or a scheduled broadcast tests the field with an operator the new type does not take (`usedBy` names them). */
+  @summary("Update a Custom field")
   @autoRoute
   @patch
   @requiresScopes(#[ApiTokenScope.customFieldsWrite])
@@ -148,6 +151,7 @@ namespace CustomFields {
   ): ETagged<CustomFieldResource> | ApiProblem;
 
   /** Count the Contacts whose stored value for the field a candidate type does not read: what a retype to it leaves out of the field's tests. Reads only. */
+  @summary("Count values a new Custom field type cannot read")
   @action("unread-count")
   @autoRoute
   @get
@@ -165,6 +169,7 @@ namespace CustomFields {
 @tag("Sending domains")
 namespace SendingDomainRates {
   /** Complaint and bounce rates per sending domain over a trailing window */
+  @summary("Read complaint and bounce rates by Sending domain")
   @get
   @requiresScopes(#[ApiTokenScope.sendingDomainsRead])
   op list(
