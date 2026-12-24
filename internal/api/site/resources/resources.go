@@ -1941,7 +1941,8 @@ func dataSourceOut(definition *v1.DataSourceDefinition) siteapi.OptSiteDataSourc
 		}
 		if mode != "" {
 			out.ReceiveEvents = siteapi.NewOptSiteEventReception(siteapi.SiteEventReception{
-				Mode: mode, SettingsSchema: receive.GetSettingsSchemaJson(), ConsentForms: toConsentForms(receive.GetConsentForms()),
+				Mode: mode, SettingsSchema: receive.GetSettingsSchemaJson(), ConsentForms: ConsentForms(receive.GetConsentForms()),
+				AccountConsentForms: receive.GetAccountConsentForms(),
 			})
 		}
 	}
@@ -3850,7 +3851,8 @@ func optCallbackSetup(c Converter, v messaging.CallbackSetup) siteapi.OptCallbac
 	return convert.OptVia[siteapi.OptCallbackSetup](lo.EmptyableToPtr(v), c.CallbackSetupToResource)
 }
 
-func toConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
+// ConsentForms are the forms of a Provider, or of an account of one.
+func ConsentForms(forms []*v1.ConsentForm) []siteapi.SiteConsentForm {
 	result := make([]siteapi.SiteConsentForm, 0, len(forms))
 	for _, form := range forms {
 		questions := make([]siteapi.SiteConsentQuestion, 0, len(form.GetQuestions()))

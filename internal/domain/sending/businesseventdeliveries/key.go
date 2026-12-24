@@ -33,12 +33,18 @@ func DeliveryKind(event *ent.BusinessEventDelivery) string {
 }
 
 // Key identifies a delivery of a Connection for its receiving address, by the service's id of it and, for an order,
-// by its facts. DeliveryKind reads what it writes.
+// by its facts. A delivery of a Notification reference holds one and is identified by the reference's id, so that a
+// reference repeated in another batch is the same delivery. DeliveryKind reads what Key writes.
 func Key(receivingKey string, delivery *v1.BusinessEvents, body []byte, hasOrder, allowOrder bool) string {
+	id := delivery.GetDeliveryId()
+	references := delivery.GetNotificationReferences()
+	if len(references) != 0 {
+		id = references[0].GetDeliveryId()
+	}
 	digest := sha256.New()
 	_, _ = digest.Write([]byte(receivingKey))
 	_, _ = digest.Write([]byte{0})
-	_, _ = digest.Write([]byte(delivery.GetDeliveryId()))
+	_, _ = digest.Write([]byte(id))
 	if hasOrder {
 		// An order delivery ID may be unsigned. Changed facts still reach financial conflict detection.
 		_, _ = digest.Write([]byte{0})
@@ -48,9 +54,9 @@ func Key(receivingKey string, delivery *v1.BusinessEvents, body []byte, hasOrder
 	switch {
 	case hasOrder:
 		key = "paid:" + key
-	case delivery.GetNotificationReference() != nil && allowOrder:
+	case len(references) != 0 && allowOrder:
 		key = orderNotificationKey + key
-	case delivery.GetNotificationReference() != nil:
+	case len(references) != 0:
 		key = notificationKey + key
 	}
 	return key

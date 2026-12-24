@@ -11,5 +11,6 @@ class ProviderCategory extends Enum {
     public const CHAT = "chat";
     public const COMMERCE = "commerce";
     public const CRM = "crm";
+    public const ADVERTISING = "advertising";
     public const EVENT_SOURCES = "eventSources";
 }

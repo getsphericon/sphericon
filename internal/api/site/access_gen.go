@@ -99,6 +99,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteConnectionsGetOperation:                                   {workspace: true},
 	siteapi.SiteConnectionsGetReceptionOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteConnectionsListBusinessEventDeliveriesOperation:           {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteConnectionsListConsentFormsOperation:                      {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteConnectionsListOperation:                                  {workspace: true},
 	siteapi.SiteConnectionsListTopicSubscriptionsOperation:                {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteConnectionsLogoOperation:                                  {workspace: true},

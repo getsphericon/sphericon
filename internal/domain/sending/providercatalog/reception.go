@@ -32,6 +32,31 @@ func ValidateReceptionSettings(definition *v1.EventReception, values map[string]
 	return validateReceptionFields(definition.GetSettingsSchemaJson(), values, fieldname.Settings)
 }
 
+// MergeReceptionSettings are the verification settings an edit saves: the submitted ones, the saved secrets left
+// blank, which no screen shows, and what another release of the adapter saved (Schema.Known).
+func MergeReceptionSettings(definition *v1.EventReception, saved, submitted map[string]string) (map[string]string, error) {
+	schema, err := parseUseSchema(definition.GetSettingsSchemaJson())
+	if err != nil || schema == nil {
+		return submitted, ValidateReceptionSettings(definition, submitted)
+	}
+	merged := map[string]string{}
+	for name, value := range saved {
+		if schema.IsSecret(name) {
+			merged[name] = value
+		}
+	}
+	for name, value := range submitted {
+		if value != "" {
+			merged[name] = value
+		}
+	}
+	if err := ValidateReceptionSettings(definition, merged); err != nil {
+		return nil, err
+	}
+	maps.Copy(merged, schema.Unknown(saved))
+	return merged, nil
+}
+
 func ValidateTopicParameters(raw string, values map[string]string) error {
 	return validateReceptionFields(raw, values, fieldname.Parameters)
 }
@@ -77,7 +102,8 @@ func validateReceptionFields(raw string, values map[string]string, parent string
 	return err
 }
 
-func TopicParameters(raw string, values map[string]string) map[string]string {
+// ShownValues are the values a screen may show: those the schema names, without its secrets.
+func ShownValues(raw string, values map[string]string) map[string]string {
 	result := make(map[string]string)
 	schema, err := parseUseSchema(raw)
 	if err != nil || schema == nil {

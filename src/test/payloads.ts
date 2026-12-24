@@ -977,13 +977,13 @@ export function holdings(over: Partial<SiteContactHoldings> = {}): SiteContactHo
 }
 
 export const FORWARDED_DATA_SOURCE = {
-  receiveEvents: { mode: 'forwarded' as const, settingsSchema: '' },
+  receiveEvents: { mode: 'forwarded' as const, accountConsentForms: false, settingsSchema: '' },
   subscriptionTopics: [],
   importStreams: [],
 }
 
 export const SHOPIFY_DATA_SOURCE = {
-  receiveEvents: { mode: 'direct', settingsSchema: '' },
+  receiveEvents: { mode: 'direct', accountConsentForms: false, settingsSchema: '' },
   subscriptionTopics: [{ id: 'orders', displayName: 'Orders', parametersSchema: '' }],
   importStreams: [
     {

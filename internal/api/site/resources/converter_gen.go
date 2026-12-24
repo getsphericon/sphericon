@@ -5952,6 +5952,8 @@ func (c *ConverterImpl) ProviderCatalogToResources(source []providercatalog.Entr
 func (c *ConverterImpl) ProviderCategoryToResource(source providercatalog.Category) site.ProviderCategory {
 	var siteapiProviderCategory site.ProviderCategory
 	switch source {
+	case providercatalog.CategoryAdvertising:
+		siteapiProviderCategory = site.ProviderCategoryAdvertising
 	case providercatalog.CategoryCRM:
 		siteapiProviderCategory = site.ProviderCategoryCrm
 	case providercatalog.CategoryChat:
@@ -6188,6 +6190,7 @@ func (c *ConverterImpl) RecentActivityToResource(source *analyticsreport.RecentA
 func (c *ConverterImpl) ReceptionToResource(source connections.Reception) site.SiteReception {
 	var siteapiSiteReception site.SiteReception
 	siteapiSiteReception.Address = site.NewNilStringFromPtr(source.Address)
+	siteapiSiteReception.Settings = c.mapStringStringToSiteapiConnectionSettings(source.Settings)
 	siteapiSiteReception.ConsentQuestions = c.mapStringStringToSiteapiConnectionSettings(source.ConsentQuestions)
 	return siteapiSiteReception
 }

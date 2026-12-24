@@ -63,7 +63,9 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 	if err != nil {
 		return inboundfacts.Answer{}, err
 	}
-	address := in.URL
+	// The adapter is given the address and, apart, the whole of what was requested: a service that checks an address
+	// sends its challenge in the query.
+	address, requested := in.URL, in.URL
 	if row.ReceptionKey != in.Key {
 		address, err = m.connections.TopicCallbackAddress(ctx, m.client.Scoped(row.WorkspaceID), row, in.Key)
 		if err != nil {
@@ -71,6 +73,10 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 		}
 		if address == "" {
 			return inboundfacts.Answer{}, inboundfacts.ErrNoHook
+		}
+		requested = address
+		if _, query, found := strings.Cut(in.URL, "?"); found {
+			requested += "?" + query
 		}
 	}
 	verification, err := m.connections.ReceptionVerification(ctx, row)
@@ -82,7 +88,7 @@ func (m *Module) ReceiveDirect(ctx context.Context, in inboundfacts.Callback) (i
 		return inboundfacts.Answer{}, inboundfacts.ErrUnavailable
 	}
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: address, Body: in.Body,
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Method: in.Method, Url: requested, Body: in.Body,
 		Oauth: oauth, Settings: verification.Settings, Headers: callbackHeaders(in.Header, verification.Headers),
 	}
 	return m.verifyBusinessEvents(ctx, row, req, in.Key)
@@ -158,26 +164,10 @@ func businessCallbackAnswer(reply *v1.CallbackChallenge) (inboundfacts.Answer, e
 }
 
 func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.BusinessEvents, receivingKey string, allowOrder bool) error {
-	operations := delivery.GetOperations()
-	reference := delivery.GetNotificationReference()
-	if len(operations) > providerexec.MaxEventSourceOperations || len(delivery.GetDeliveryId()) > 512 ||
-		(reference == nil && len(operations) == 0) || (reference != nil && len(operations) != 0) {
-		return inboundfacts.ErrUnreadable
+	arrivals, err := m.arrivals(ctx, row, delivery, receivingKey, allowOrder)
+	if err != nil {
+		return err
 	}
-	if reference != nil {
-		if err := m.checkNotificationReference(ctx, row, reference); err != nil {
-			return err
-		}
-	}
-	hasOrder := allowOrder && slices.ContainsFunc(operations, func(op *v1.EventSourceResult) bool { return op.GetOrder() != nil })
-	if strings.TrimSpace(delivery.GetDeliveryId()) == "" && !hasOrder {
-		return inboundfacts.ErrUnreadable
-	}
-	body, err := proto.MarshalOptions{Deterministic: true}.Marshal(delivery)
-	if err != nil || len(body) > inboundfacts.MaxBodyBytes {
-		return inboundfacts.ErrUnreadable
-	}
-	key := businesseventdeliveries.Key(receivingKey, delivery, body, hasOrder, allowOrder)
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		ts := l.Scope()
@@ -212,14 +202,57 @@ func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.B
 			}
 		}
 		// A paused Connection acknowledges a verified delivery and keeps it waiting. Resuming queues it.
-		return m.deliveries.KeepIn(ctx, l, businesseventdeliveries.Arrival{
-			ConnectionID: row.ID, Paused: current.Paused, Key: key, Body: body, Named: operations, Operations: businessOperations(operations, allowOrder),
-		})
+		for _, arrival := range arrivals {
+			arrival.Paused = current.Paused
+			if err := m.deliveries.KeepIn(ctx, l, arrival); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
-func (m *Module) checkNotificationReference(ctx context.Context, row *ent.Connection, reference *v1.NotificationReference) error {
-	if !providerexec.ValidNotificationReference(reference) {
+// arrivals are the deliveries a verified callback is kept as: one of its operations, or one of each Notification
+// reference it names. A callback with anything unreadable is refused whole.
+func (m *Module) arrivals(ctx context.Context, row *ent.Connection, delivery *v1.BusinessEvents, receivingKey string, allowOrder bool) ([]businesseventdeliveries.Arrival, error) {
+	operations := delivery.GetOperations()
+	references := delivery.GetNotificationReferences()
+	if len(operations) > providerexec.MaxEventSourceOperations || len(references) > providerexec.MaxNotificationReferences ||
+		len(delivery.GetDeliveryId()) > 512 || (len(references) == 0) == (len(operations) == 0) ||
+		(len(references) != 0 && delivery.GetDeliveryId() != "") {
+		return nil, inboundfacts.ErrUnreadable
+	}
+	hasOrder := allowOrder && slices.ContainsFunc(operations, func(op *v1.EventSourceResult) bool { return op.GetOrder() != nil })
+	parts := []*v1.BusinessEvents{delivery}
+	if len(references) != 0 {
+		if err := m.checkNotificationReferences(ctx, row, references); err != nil {
+			return nil, err
+		}
+		parts = make([]*v1.BusinessEvents, len(references))
+		for i, reference := range references {
+			parts[i] = &v1.BusinessEvents{NotificationReferences: []*v1.NotificationReference{reference}}
+		}
+	} else if strings.TrimSpace(delivery.GetDeliveryId()) == "" && !hasOrder {
+		return nil, inboundfacts.ErrUnreadable
+	}
+	arrivals := make([]businesseventdeliveries.Arrival, len(parts))
+	for i, part := range parts {
+		body, err := proto.MarshalOptions{Deterministic: true}.Marshal(part)
+		if err != nil || len(body) > inboundfacts.MaxBodyBytes {
+			return nil, inboundfacts.ErrUnreadable
+		}
+		arrivals[i] = businesseventdeliveries.Arrival{
+			ConnectionID: row.ID, Key: businesseventdeliveries.Key(receivingKey, part, body, hasOrder, allowOrder), Body: body,
+			Named: part.GetOperations(), Operations: businessOperations(part.GetOperations(), allowOrder),
+		}
+	}
+	return arrivals, nil
+}
+
+func (m *Module) checkNotificationReferences(ctx context.Context, row *ent.Connection, references []*v1.NotificationReference) error {
+	if slices.ContainsFunc(references, func(reference *v1.NotificationReference) bool {
+		return !providerexec.ValidNotificationReference(reference)
+	}) {
 		return inboundfacts.ErrUnreadable
 	}
 	declared, err := m.connections.ReceivesNotificationReferences(ctx, row.ProviderID)

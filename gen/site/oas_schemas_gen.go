@@ -60402,6 +60402,7 @@ const (
 	ProviderCategoryChat         ProviderCategory = "chat"
 	ProviderCategoryCommerce     ProviderCategory = "commerce"
 	ProviderCategoryCrm          ProviderCategory = "crm"
+	ProviderCategoryAdvertising  ProviderCategory = "advertising"
 	ProviderCategoryEventSources ProviderCategory = "eventSources"
 )
 
@@ -60414,6 +60415,7 @@ func (ProviderCategory) AllValues() []ProviderCategory {
 		ProviderCategoryChat,
 		ProviderCategoryCommerce,
 		ProviderCategoryCrm,
+		ProviderCategoryAdvertising,
 		ProviderCategoryEventSources,
 	}
 }
@@ -60432,6 +60434,8 @@ func (s ProviderCategory) MarshalText() ([]byte, error) {
 	case ProviderCategoryCommerce:
 		return []byte(s), nil
 	case ProviderCategoryCrm:
+		return []byte(s), nil
+	case ProviderCategoryAdvertising:
 		return []byte(s), nil
 	case ProviderCategoryEventSources:
 		return []byte(s), nil
@@ -60460,6 +60464,9 @@ func (s *ProviderCategory) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCategoryCrm:
 		*s = ProviderCategoryCrm
+		return nil
+	case ProviderCategoryAdvertising:
+		*s = ProviderCategoryAdvertising
 		return nil
 	case ProviderCategoryEventSources:
 		*s = ProviderCategoryEventSources
@@ -74765,6 +74772,34 @@ func (s *SiteConsentForm) SetQuestions(val []SiteConsentQuestion) {
 	s.Questions = val
 }
 
+// The forms of a Connection's account.
+// Ref: #/components/schemas/SiteConsentFormList
+type SiteConsentFormList struct {
+	Forms []SiteConsentForm `json:"forms"`
+	// The account has more forms than the list holds.
+	Incomplete bool `json:"incomplete"`
+}
+
+// GetForms returns the value of Forms.
+func (s *SiteConsentFormList) GetForms() []SiteConsentForm {
+	return s.Forms
+}
+
+// GetIncomplete returns the value of Incomplete.
+func (s *SiteConsentFormList) GetIncomplete() bool {
+	return s.Incomplete
+}
+
+// SetForms sets the value of Forms.
+func (s *SiteConsentFormList) SetForms(val []SiteConsentForm) {
+	s.Forms = val
+}
+
+// SetIncomplete sets the value of Incomplete.
+func (s *SiteConsentFormList) SetIncomplete(val bool) {
+	s.Incomplete = val
+}
+
 // Ref: #/components/schemas/SiteConsentQuestion
 type SiteConsentQuestion struct {
 	ID       string `json:"id"`
@@ -79230,6 +79265,8 @@ type SiteEventReception struct {
 	Mode           SiteEventReceptionMode `json:"mode"`
 	SettingsSchema string                 `json:"settingsSchema"`
 	ConsentForms   []SiteConsentForm      `json:"consentForms"`
+	// The forms belong to the account of a Connection: they are read per Connection.
+	AccountConsentForms bool `json:"accountConsentForms"`
 }
 
 // GetMode returns the value of Mode.
@@ -79247,6 +79284,11 @@ func (s *SiteEventReception) GetConsentForms() []SiteConsentForm {
 	return s.ConsentForms
 }
 
+// GetAccountConsentForms returns the value of AccountConsentForms.
+func (s *SiteEventReception) GetAccountConsentForms() bool {
+	return s.AccountConsentForms
+}
+
 // SetMode sets the value of Mode.
 func (s *SiteEventReception) SetMode(val SiteEventReceptionMode) {
 	s.Mode = val
@@ -79260,6 +79302,11 @@ func (s *SiteEventReception) SetSettingsSchema(val string) {
 // SetConsentForms sets the value of ConsentForms.
 func (s *SiteEventReception) SetConsentForms(val []SiteConsentForm) {
 	s.ConsentForms = val
+}
+
+// SetAccountConsentForms sets the value of AccountConsentForms.
+func (s *SiteEventReception) SetAccountConsentForms(val bool) {
+	s.AccountConsentForms = val
 }
 
 // How the delivery reaches the Workspace.
@@ -87853,6 +87900,8 @@ func (s *SiteRecentActivityItem) SetOccurredAt(val Timestamp) {
 // Ref: #/components/schemas/SiteReception
 type SiteReception struct {
 	Address NilString `json:"address"`
+	// The saved verification settings without the secrets, which are never shown.
+	Settings ConnectionSettings `json:"settings"`
 	// Selected consent question IDs keyed by form ID.
 	ConsentQuestions ConnectionSettings `json:"consentQuestions"`
 }
@@ -87860,6 +87909,11 @@ type SiteReception struct {
 // GetAddress returns the value of Address.
 func (s *SiteReception) GetAddress() NilString {
 	return s.Address
+}
+
+// GetSettings returns the value of Settings.
+func (s *SiteReception) GetSettings() ConnectionSettings {
+	return s.Settings
 }
 
 // GetConsentQuestions returns the value of ConsentQuestions.
@@ -87872,6 +87926,11 @@ func (s *SiteReception) SetAddress(val NilString) {
 	s.Address = val
 }
 
+// SetSettings sets the value of Settings.
+func (s *SiteReception) SetSettings(val ConnectionSettings) {
+	s.Settings = val
+}
+
 // SetConsentQuestions sets the value of ConsentQuestions.
 func (s *SiteReception) SetConsentQuestions(val ConnectionSettings) {
 	s.ConsentQuestions = val
@@ -87879,6 +87938,7 @@ func (s *SiteReception) SetConsentQuestions(val ConnectionSettings) {
 
 // Ref: #/components/schemas/SiteReceptionInput
 type SiteReceptionInput struct {
+	// The verification settings. A secret that is left out stays as saved.
 	Settings ConnectionSettings `json:"settings"`
 	// Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it.
 	ConsentQuestions ConnectionSettings `json:"consentQuestions"`

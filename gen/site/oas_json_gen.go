@@ -88592,6 +88592,8 @@ func (s *ProviderCategory) Decode(d *jx.Decoder) error {
 		*s = ProviderCategoryCommerce
 	case ProviderCategoryCrm:
 		*s = ProviderCategoryCrm
+	case ProviderCategoryAdvertising:
+		*s = ProviderCategoryAdvertising
 	case ProviderCategoryEventSources:
 		*s = ProviderCategoryEventSources
 	default:
@@ -117005,6 +117007,129 @@ func (s *SiteConsentForm) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteConsentFormList) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteConsentFormList) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("forms")
+		e.ArrStart()
+		for _, elem := range s.Forms {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("incomplete")
+		e.Bool(s.Incomplete)
+	}
+}
+
+var jsonFieldsNameOfSiteConsentFormList = [2]string{
+	0: "forms",
+	1: "incomplete",
+}
+
+// Decode decodes SiteConsentFormList from json.
+func (s *SiteConsentFormList) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteConsentFormList to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "forms":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Forms = make([]SiteConsentForm, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteConsentForm
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Forms = append(s.Forms, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"forms\"")
+			}
+		case "incomplete":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.Incomplete = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"incomplete\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteConsentFormList")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteConsentFormList) {
+					name = jsonFieldsNameOfSiteConsentFormList[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteConsentFormList) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteConsentFormList) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteConsentQuestion) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -126925,12 +127050,17 @@ func (s *SiteEventReception) encodeFields(e *jx.Encoder) {
 			e.ArrEnd()
 		}
 	}
+	{
+		e.FieldStart("accountConsentForms")
+		e.Bool(s.AccountConsentForms)
+	}
 }
 
-var jsonFieldsNameOfSiteEventReception = [3]string{
+var jsonFieldsNameOfSiteEventReception = [4]string{
 	0: "mode",
 	1: "settingsSchema",
 	2: "consentForms",
+	3: "accountConsentForms",
 }
 
 // Decode decodes SiteEventReception from json.
@@ -126981,6 +127111,18 @@ func (s *SiteEventReception) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"consentForms\"")
 			}
+		case "accountConsentForms":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Bool()
+				s.AccountConsentForms = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountConsentForms\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -126991,7 +127133,7 @@ func (s *SiteEventReception) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00001011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -146329,14 +146471,19 @@ func (s *SiteReception) encodeFields(e *jx.Encoder) {
 		s.Address.Encode(e)
 	}
 	{
+		e.FieldStart("settings")
+		s.Settings.Encode(e)
+	}
+	{
 		e.FieldStart("consentQuestions")
 		s.ConsentQuestions.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteReception = [2]string{
+var jsonFieldsNameOfSiteReception = [3]string{
 	0: "address",
-	1: "consentQuestions",
+	1: "settings",
+	2: "consentQuestions",
 }
 
 // Decode decodes SiteReception from json.
@@ -146358,8 +146505,18 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"address\"")
 			}
-		case "consentQuestions":
+		case "settings":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Settings.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"settings\"")
+			}
+		case "consentQuestions":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.ConsentQuestions.Decode(d); err != nil {
 					return err
@@ -146378,7 +146535,7 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

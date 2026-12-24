@@ -103,6 +103,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteConnectionsGetReceptionOperation:                     []string{},
 	SiteConnectionsListOperation:                             []string{},
 	SiteConnectionsListBusinessEventDeliveriesOperation:      []string{},
+	SiteConnectionsListConsentFormsOperation:                 []string{},
 	SiteConnectionsListTopicSubscriptionsOperation:           []string{},
 	SiteConnectionsLogoOperation:                             []string{},
 	SiteConnectionsPauseOperation:                            []string{},

@@ -94,6 +94,7 @@ const (
 	SiteConnectionsGetReceptionOperation                          OperationName = "SiteConnectionsGetReception"
 	SiteConnectionsListOperation                                  OperationName = "SiteConnectionsList"
 	SiteConnectionsListBusinessEventDeliveriesOperation           OperationName = "SiteConnectionsListBusinessEventDeliveries"
+	SiteConnectionsListConsentFormsOperation                      OperationName = "SiteConnectionsListConsentForms"
 	SiteConnectionsListTopicSubscriptionsOperation                OperationName = "SiteConnectionsListTopicSubscriptions"
 	SiteConnectionsLogoOperation                                  OperationName = "SiteConnectionsLogo"
 	SiteConnectionsPauseOperation                                 OperationName = "SiteConnectionsPause"

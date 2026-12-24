@@ -6756,7 +6756,7 @@ export const ProviderMaturity = zod.enum(['stable', 'beta', 'experimental', 'dep
 export type ProviderMaturity = zod.input<typeof ProviderMaturity>;
 export type ProviderMaturityOutput = zod.output<typeof ProviderMaturity>;
 
-export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', 'commerce', 'crm', 'eventSources']).describe('What a Provider serves, as the catalog groups it.');
+export const ProviderCategory = zod.enum(['messaging', 'sms', 'email', 'chat', 'commerce', 'crm', 'advertising', 'eventSources']).describe('What a Provider serves, as the catalog groups it.');
 
 export type ProviderCategory = zod.input<typeof ProviderCategory>;
 export type ProviderCategoryOutput = zod.output<typeof ProviderCategory>;
@@ -8415,6 +8415,14 @@ export const SiteConsentForm = zod.object({
 export type SiteConsentForm = zod.input<typeof SiteConsentForm>;
 export type SiteConsentFormOutput = zod.output<typeof SiteConsentForm>;
 
+export const SiteConsentFormList = zod.object({
+  "forms": zod.array(SiteConsentForm),
+  "incomplete": zod.boolean().describe('The account has more forms than the list holds.')
+}).describe('The forms of a Connection\'s account.');
+
+export type SiteConsentFormList = zod.input<typeof SiteConsentFormList>;
+export type SiteConsentFormListOutput = zod.output<typeof SiteConsentFormList>;
+
 export const SiteConsentStatement = zod.object({
   "statedAt": Timestamp.describe('When an Owner or Admin stated it'),
   "statedBy": zod.union([EmailAddress,zod.null()]).describe('The email address of the User who stated it; null once that User is deleted')
@@ -9140,7 +9148,8 @@ export type SiteCustomFieldResourceOutput = zod.output<typeof SiteCustomFieldRes
 export const SiteEventReception = zod.object({
   "mode": zod.enum(['forwarded', 'direct']).describe('How the delivery reaches the Workspace.'),
   "settingsSchema": zod.string(),
-  "consentForms": zod.array(SiteConsentForm).exactOptional()
+  "consentForms": zod.array(SiteConsentForm).exactOptional(),
+  "accountConsentForms": zod.boolean().describe('The forms belong to the account of a Connection: they are read per Connection.')
 });
 
 export type SiteEventReception = zod.input<typeof SiteEventReception>;
@@ -10814,6 +10823,7 @@ export type SiteRecentActivityOutput = zod.output<typeof SiteRecentActivity>;
 
 export const SiteReception = zod.object({
   "address": zod.union([zod.string(),zod.null()]),
+  "settings": ConnectionSettings.describe('The saved verification settings without the secrets, which are never shown.'),
   "consentQuestions": ConnectionSettings.describe('Selected consent question IDs keyed by form ID.')
 }).describe('The receiving address for this Connection, or null until verification material is saved.');
 
@@ -10821,7 +10831,7 @@ export type SiteReception = zod.input<typeof SiteReception>;
 export type SiteReceptionOutput = zod.output<typeof SiteReception>;
 
 export const SiteReceptionInput = zod.object({
-  "settings": ConnectionSettings,
+  "settings": ConnectionSettings.describe('The verification settings. A secret that is left out stays as saved.'),
   "consentQuestions": ConnectionSettings.describe('Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it.')
 });
 
@@ -14781,6 +14791,17 @@ export const SiteConnectionsCheckResponse = ConnectionCheck
 
 
 /**
+ * The forms of the Connection's account whose questions can record consent.
+ */
+export const SiteConnectionsListConsentFormsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteConnectionsListConsentFormsResponse = SiteConsentFormList
+
+
+/**
  * List affected uses and explain what currently blocks deletion.
  */
 export const SiteConnectionsDependenciesParams = zod.object({
@@ -14919,7 +14940,7 @@ export const SiteConnectionsGetReceptionResponse = SiteReception
 
 
 /**
- * Save the write-only settings needed to verify direct callbacks.
+ * Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
  */
 export const SiteConnectionsPutReceptionParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

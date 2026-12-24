@@ -9785,6 +9785,65 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/consent-forms": {
+      "get": {
+        "operationId": "SiteConnections_listConsentForms",
+        "description": "The forms of the Connection's account whose questions can record consent.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteConsentFormList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Connections"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/dependencies": {
       "get": {
         "operationId": "SiteConnections_dependencies",
@@ -10451,7 +10510,7 @@
       },
       "put": {
         "operationId": "SiteConnections_putReception",
-        "description": "Save the write-only settings needed to verify direct callbacks.",
+        "description": "Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -42148,7 +42207,16 @@
       },
       "ProviderCategory": {
         "type": "string",
-        "enum": ["messaging", "sms", "email", "chat", "commerce", "crm", "eventSources"],
+        "enum": [
+          "messaging",
+          "sms",
+          "email",
+          "chat",
+          "commerce",
+          "crm",
+          "advertising",
+          "eventSources"
+        ],
         "description": "What a Provider serves, as the catalog groups it."
       },
       "ProviderEnforcement": {
@@ -47870,6 +47938,23 @@
           }
         }
       },
+      "SiteConsentFormList": {
+        "type": "object",
+        "required": ["forms", "incomplete"],
+        "properties": {
+          "forms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteConsentForm"
+            }
+          },
+          "incomplete": {
+            "type": "boolean",
+            "description": "The account has more forms than the list holds."
+          }
+        },
+        "description": "The forms of a Connection's account."
+      },
       "SiteConsentQuestion": {
         "type": "object",
         "required": ["id", "wording", "required"],
@@ -50323,7 +50408,7 @@
       },
       "SiteEventReception": {
         "type": "object",
-        "required": ["mode", "settingsSchema"],
+        "required": ["mode", "settingsSchema", "accountConsentForms"],
         "properties": {
           "mode": {
             "type": "string",
@@ -50338,6 +50423,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteConsentForm"
             }
+          },
+          "accountConsentForms": {
+            "type": "boolean",
+            "description": "The forms belong to the account of a Connection: they are read per Connection."
           }
         }
       },
@@ -53758,7 +53847,7 @@
       },
       "SiteReception": {
         "type": "object",
-        "required": ["address", "consentQuestions"],
+        "required": ["address", "settings", "consentQuestions"],
         "properties": {
           "address": {
             "anyOf": [
@@ -53769,6 +53858,10 @@
                 "type": "null"
               }
             ]
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ConnectionSettings",
+            "description": "The saved verification settings without the secrets, which are never shown."
           },
           "consentQuestions": {
             "$ref": "#/components/schemas/ConnectionSettings",
@@ -53782,7 +53875,8 @@
         "required": ["settings", "consentQuestions"],
         "properties": {
           "settings": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/ConnectionSettings",
+            "description": "The verification settings. A secret that is left out stays as saved."
           },
           "consentQuestions": {
             "$ref": "#/components/schemas/ConnectionSettings",

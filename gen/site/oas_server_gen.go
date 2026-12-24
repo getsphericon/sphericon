@@ -695,6 +695,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
 	SiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams) (*SiteConnectionsListBusinessEventDeliveriesOK, error)
+	// SiteConnectionsListConsentForms implements SiteConnections_listConsentForms operation.
+	//
+	// The forms of the Connection's account whose questions can record consent.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/consent-forms
+	SiteConnectionsListConsentForms(ctx context.Context, params SiteConnectionsListConsentFormsParams) (*SiteConsentFormList, error)
 	// SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -726,7 +732,7 @@ type Handler interface {
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, req *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPutReception implements SiteConnections_putReception operation.
 	//
-	// Save the write-only settings needed to verify direct callbacks.
+	// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 	SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (*SiteReception, error)

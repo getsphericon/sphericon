@@ -75,7 +75,7 @@ const directProvider: SiteProviderCatalogEntry = {
   canCreateConnection: true,
   accountSchema: '',
   dataSource: {
-    receiveEvents: { mode: 'direct', settingsSchema: '' },
+    receiveEvents: { mode: 'direct', accountConsentForms: false, settingsSchema: '' },
     importStreams: [],
     subscriptionTopics: [],
   },
@@ -331,7 +331,11 @@ test('a saved connection is selected on the platform page, which Back does not l
     getSiteConnectionsCatalogMockHandler([directProvider]),
     getSiteConnectionsListMockHandler(() => listed),
     getSiteConnectionsGetMockHandler(saved),
-    getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }),
+    getSiteConnectionsGetReceptionMockHandler({
+      address: null,
+      settings: {},
+      consentQuestions: {},
+    }),
     getSiteConnectionsCreateMockHandler(() => {
       listed = [saved]
       return saved

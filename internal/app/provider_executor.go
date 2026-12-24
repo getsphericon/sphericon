@@ -32,6 +32,7 @@ type remoteOperations interface {
 	providerexec.EmailExecutor
 	providerexec.EventSourceNormalizer
 	providerexec.OptionLister
+	providerexec.ConsentFormLister
 	providerexec.ConnectionChecker
 	providerexec.OAuthExecutor
 	providerexec.ImportStreamReader

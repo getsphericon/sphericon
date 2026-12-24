@@ -8,6 +8,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -32,8 +33,13 @@ func (m *Module) ResolveNotification(ctx context.Context, s *ent.Scoped, id int6
 	if !ok || binding.accountFree || !binding.definition.GetReceiveEvents().GetNotificationReferences() {
 		return nil, ErrVerificationUnavailable
 	}
-	return resolver.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
+	reply, err := resolver.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, Reference: ref,
 	})
+	if issue := reply.GetIssue(); err == nil && issue != v1.CheckIssue_CHECK_ISSUE_UNSPECIFIED {
+		// A throttled read is put off instead of being counted as a failed one.
+		return nil, providerexecutor.Throttle(issue, ErrVerificationUnavailable)
+	}
+	return reply, err
 }

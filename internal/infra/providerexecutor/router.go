@@ -598,6 +598,14 @@ func (r *Router) ListOptions(ctx context.Context, request *integrationv1.ListOpt
 	return nil, errUnavailable
 }
 
+// ListConsentForms reads the forms of a Provider account through the selected executor.
+func (r *Router) ListConsentForms(ctx context.Context, req *integrationv1.ListConsentFormsRequest) (*integrationv1.ListConsentFormsResponse, error) {
+	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.ConsentFormLister); ok {
+		return execute(ctx, &r.guard, namedCall(req), executor.ListConsentForms, req)
+	}
+	return nil, errUnavailable
+}
+
 // CheckConnection uses the selected executor and its current routing policy.
 func checkConnection(ctx context.Context, g *guard, checker providerexec.ConnectionChecker, request *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
 	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
