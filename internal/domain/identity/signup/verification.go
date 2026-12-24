@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // Verification finishes a Sign-up from email and resets passwords from a recovery link.
@@ -33,13 +34,6 @@ type Verified struct {
 	Session sessions.Session
 }
 
-// VerifyEmailInput is the completion of a User's Sign-up: the User, and the password hash that
-// replaces the one stored at Sign-up (nil keeps it).
-type VerifyEmailInput struct {
-	UserID       int64
-	PasswordHash *string
-}
-
 // VerifyEmailLinkInput is a followed verification link: its token, the Sign-up browser cookie the
 // request carries, and the password a request from another browser must send.
 type VerifyEmailLinkInput struct {
@@ -55,19 +49,27 @@ type PasswordReset struct {
 	CompletedSignUp bool
 }
 
-// VerifyEmail completes a Sign-up (ADR 0030), in one transaction: it stamps the Verified email,
-// sets the password hash to *in.PasswordHash (nil keeps the one stored at Sign-up), bumps the
-// session epoch (ending every session issued before, as a password change does) and creates the
+// VerifyEmail completes the Sign-up a read verification link names (ADR 0030), in one
+// transaction: it stamps the Verified email, sets the password hash the link was read with, bumps
+// the session epoch (ending every session issued before, as a password change does) and creates the
 // User's first Workspace, named users.FirstWorkspaceName, with the User as owner. It records
-// `workspace.create` and `user.email_verify` in that Workspace's Audit log and returns the User. The address was just
-// proven, so it is a domain-join step (ADR 0051): a verified Join domain equal to its domain,
-// with the switch on, makes the User a `member` of that Workspace before the first Workspace is
-// created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which welcomes the
-// User. Landing is where the User goes next: the joined Workspace, else the first one.
-// users.ErrAlreadyVerified when the User is no longer Unverified (a used link).
-func (m *Verification) VerifyEmail(ctx context.Context, in VerifyEmailInput) (*Verified, error) {
+// `workspace.create` and `user.email_verify` in that Workspace's Audit log and returns the User.
+// The address was just proven, so it is a domain-join step (ADR 0051): a verified Join domain equal
+// to its domain, with the switch on, makes the User a `member` of that Workspace before the first
+// Workspace is created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which
+// welcomes the User. Landing is where the User goes next: the joined Workspace, else the first one.
+// users.ErrAlreadyVerified when the User is no longer Unverified (a used link),
+// users.ErrVerifyLinkInvalid when the stored password was replaced since the link was read.
+func (m *Verification) VerifyEmail(ctx context.Context, read users.VerificationLinkRead) (*Verified, error) {
+	return m.complete(ctx, func(tx *ent.Client) (*ent.User, error) {
+		return m.users.VerifyByLinkIn(ctx, tx, read)
+	})
+}
+
+// complete is the completion of a Sign-up whose User mark makes Verified on its transaction.
+func (m *Verification) complete(ctx context.Context, mark func(tx *ent.Client) (*ent.User, error)) (*Verified, error) {
 	verified, landing, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {
-		usr, err := m.users.MarkVerifiedIn(ctx, tx, users.MarkVerifiedInput{UserID: in.UserID, PasswordHash: in.PasswordHash, Proven: true})
+		usr, err := mark(tx)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -87,8 +89,25 @@ func (m *Verification) VerifyEmailLink(ctx context.Context, in VerifyEmailLinkIn
 	if err != nil {
 		return nil, err
 	}
-	verified, err := m.VerifyEmail(ctx, VerifyEmailInput{UserID: read.UserID, PasswordHash: &read.PasswordHash})
+	verified, err := m.VerifyEmail(ctx, read)
 	return verified, users.LinkUsed(err)
+}
+
+// UndoEmailChange follows the former mailbox's recovery link (ADR 0198), in one transaction: the
+// former address comes back without a password, every session ends, and the ways into the account
+// added since the change was confirmed go. users.ErrConfirmLinkInvalid when the link does not stand.
+func (m *Verification) UndoEmailChange(ctx context.Context, token string) error {
+	read, err := m.links.EmailRecovery(token)
+	if err != nil {
+		return err
+	}
+	return m.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		since, err := m.links.UndoEmailChangeIn(ctx, tx, read)
+		if err != nil {
+			return err
+		}
+		return m.proof.dropAddedSinceIn(ctx, tx, read.UserID, since)
+	})
 }
 
 // ResetPasswordLink sets the User's password from a reset link (ADR 0030): the password rule and
@@ -105,9 +124,15 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, token, password st
 	}
 	id, passwordHash := link.UserID, link.PasswordHash
 	if link.Unverified {
-		verified, err := m.VerifyEmail(ctx, VerifyEmailInput{UserID: id, PasswordHash: &passwordHash})
+		// The reset states no Join link, so the one an earlier Sign-up stored is dropped.
+		verified, err := m.complete(ctx, func(tx *ent.Client) (*ent.User, error) {
+			return m.users.MarkVerifiedIn(ctx, tx, users.MarkVerifiedInput{UserID: id, PasswordHash: &passwordHash, Proven: true})
+		})
 		if err == nil {
 			return &PasswordReset{User: verified.User, CompletedSignUp: true}, nil
+		}
+		if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinreason.SignupClosed {
+			return nil, ErrSignupClosed
 		}
 		if !errors.Is(err, users.ErrAlreadyVerified) {
 			return nil, err

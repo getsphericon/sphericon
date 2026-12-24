@@ -161,8 +161,10 @@ func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSign
 	case !errors.Is(err, secondfactors.ErrNotActive):
 		return nil, err
 	}
-	if err := m.admit(ctx, login, usr); err != nil {
-		return nil, err
+	if !signedIn.InvitationAccepted {
+		if err := m.admit(ctx, login, usr); err != nil {
+			return nil, err
+		}
 	}
 	m.users.RecordLogin(ctx, usr, flow.Provider)
 	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at, LoginAt: &at}, nil
@@ -259,9 +261,12 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 	if !sessions.Current(holder, session.Epoch) {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvalidState}
 	}
-	link, err := m.users.LinkIdentity(ctx, users.LinkIdentityInput{UserID: flow.LinkUserID, Provider: flow.Provider, Subject: subject})
+	link, err := m.users.LinkIdentity(ctx, users.LinkIdentityInput{UserID: flow.LinkUserID, Provider: flow.Provider, Subject: subject, SessionEpoch: session.Epoch})
 	if errors.Is(err, users.ErrIdentityInUse) {
 		return nil, &users.SigninRefusedError{Reason: signinreason.IdentityInUse}
+	}
+	if errors.Is(err, users.ErrSessionEnded) {
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvalidState}
 	}
 	if err != nil {
 		return nil, err
@@ -277,7 +282,8 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 // decision (signinjoin.DecideSignin) and applies it. Only the User of the identity, or a new User, comes
 // back; a refusal is a *users.SigninRefusedError. It admits nobody to a Workspace by the flow's
 // Invitation or Join link (admit does) and writes no login Audit entry: SignInWithProvider does
-// both, once the Second factor is accounted for.
+// both, once the Second factor is accounted for. A User it creates, who has none, is the exception:
+// they accept the Invitation as they are created (createFromProvider).
 //
 // An unknown subject whose trusted email a Verified User holds is linked to that User;
 // when that User's address was never proven (an install with verification off) the link
@@ -329,10 +335,18 @@ func (m *ProviderSignIn) admit(ctx context.Context, in users.ProviderLogin, usr 
 		}
 		return err
 	case in.Invitation != nil:
-		return m.entry.invitedAccounts.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: usr.Email})
+		err := m.entry.invitedAccounts.AcceptInvitation(ctx, in.Invitation, users.InvitationAcceptance{SessionEmail: usr.Email})
+		if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
+			return &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
+		}
+		return err
 	}
 	return nil
 }
+
+// acceptsAsCreated is whether a User created for in accepts its Invitation in the same transaction:
+// a flow with a Join link too joins by the link.
+func acceptsAsCreated(in users.ProviderLogin) bool { return in.JoinLink == nil && in.Invitation != nil }
 
 // signIn is signInWithIdentity without an Invitation.
 func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*users.ProviderSignin, error) {
@@ -355,7 +369,7 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			if err != nil {
 				return nil, err
 			}
-			return &users.ProviderSignin{User: created}, nil
+			return &users.ProviderSignin{User: created, InvitationAccepted: acceptsAsCreated(in)}, nil
 		case signinjoin.SigninPending:
 			held, err := m.users.HoldPending(ctx, in)
 			if err != nil {
@@ -397,12 +411,20 @@ func lostRace(err error) bool {
 // createFromProvider creates a Verified User for a trusted provider email, with the Linked
 // identity, its first Workspace and `user.email_verify`, in one transaction, as a
 // Sign-up does when its link is followed (ADR 0030). The User has no password: the
-// provider proved the address, so no mail is sent. Its email is proven now.
+// provider proved the address, so no mail is sent. Its email is proven now. An Invitation the
+// sign-in began from is accepted in the same transaction, so one that ended since it was read
+// creates nobody.
 func (m *ProviderSignIn) createFromProvider(ctx context.Context, in users.ProviderLogin) (*ent.User, error) {
 	created, _, err := m.enrollment.verified(ctx, func(tx *ent.Client, _ events.Publisher) (*ent.User, *Joined, error) {
 		usr, err := m.users.CreateProviderUserIn(ctx, tx, in)
+		if err == nil && acceptsAsCreated(in) {
+			err = m.entry.invitedAccounts.AcceptInvitationByProofIn(ctx, tx, in.Invitation, usr.Email)
+		}
 		return m.enrollment.provedIn(ctx, tx, usr, err)
 	})
+	if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
+		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationInvalid}
+	}
 	return created, err
 }
 

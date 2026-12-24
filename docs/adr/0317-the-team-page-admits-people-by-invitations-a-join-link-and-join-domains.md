@@ -65,7 +65,13 @@ Brevo and Linear for the bulk invite.
   revoked, replaced or expired in between admits nobody, and what is left of the sign-up is what the
   Instance's sign-up switch says of one without a link: on an open Instance the person verifies as an
   ordinary new User with a Workspace of their own, and on a closed one the verification is refused, the
-  link having been all that let them in, and the Unverified User is left for the prune of stale ones. Like an accepted Invitation, a join by link
+  link having been all that let them in, and the Unverified User is left for the prune of stale ones.
+  The link a person joins by is the one of the step that proves their address, never one an earlier,
+  unproven Sign-up stored: a repeated Sign-up replaces it with its own, none included; the
+  verification link of a Sign-up keeps that Sign-up's; a password reset carries none; and a
+  provider's take-over carries the one its sign-in began from. A reset or a take-over that drops a
+  stored link is admitted like a new User without one, so a closed Instance that would admit them no
+  other way refuses it (`signup_closed`), and they follow the Join link again. Like an accepted Invitation, a join by link
   makes no first Workspace of the person's own. It proves no address beyond what the sign-up proved,
   so it is no Domain join step (ADR 0158). A suspended Workspace or one in its deletion window admits
   nobody.

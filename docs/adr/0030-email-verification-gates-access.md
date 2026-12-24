@@ -23,7 +23,8 @@ in its first Workspace. Any other browser (the mail opened on a phone, a forward
 attacker who signed up with someone else's address) gets a page that sets a new password, and the
 password from the form is discarded; setting it starts the session too. So a password set before
 the address is proven never becomes live unless the one who proved the address is the one who set
-it. The same holds for Invitation and password reset: their link is where the password is set.
+it. The completion lands only while the stored password is still the one the link was checked
+against, compared under the User's row lock. The same holds for Invitation and password reset: their link is where the password is set.
 An Invitation to an address with a Verified User needs that User's own session (its email equal
 to the Invitation's). An Invitation to an address with an Unverified User is treated like one to
 a new address: the link proves the address, the invitee sets name and password, and the earlier

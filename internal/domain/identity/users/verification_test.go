@@ -121,3 +121,19 @@ func TestAnAcceptedInvitationKeepsNoAddress(t *testing.T) {
 		assert.NotContains(t, entry.TargetName, "@", entry.Action)
 	}
 }
+
+// An Invitation is accepted on the terms of the link that was read: one reissued since, which ends
+// that link, is not accepted.
+func TestAnInvitationReissuedSinceItWasReadIsNotAccepted(t *testing.T) {
+	env := testhelper.Setup(t)
+	acc := testhelper.Module[*users.InvitedAccounts](env)
+	read := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationInvitedOscarMemberID)
+	// test writes: the resend is what ends the link the acceptance below was read with
+	_, err := testhelper.Module[*invitations.Module](env).Resend(t.Context(), env.DB.Scoped(read.WorkspaceID), events.Actor{Kind: events.ActorSystem},
+		invitations.ResendInput{ID: read.ID, InvitedBy: fixtures.OwnerJohnID})
+	require.NoError(t, err)
+
+	err = acc.AcceptInvitation(t.Context(), read, users.InvitationAcceptance{SessionEmail: fixtures.InvitedVeraEmail})
+
+	require.ErrorIs(t, err, invitations.ErrInvitationLinkNotFound)
+}

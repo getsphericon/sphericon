@@ -1,0 +1,26 @@
+# Confirmed email changes the former mailbox can still undo (ADR 0198), for SecondFactorSam, Pat
+# and Rita: each has one change confirmed before their ways in were added and one after.
+- id: 974001 # fixture: SamEmailChangeBeforeWaysIn
+  user_id: 9
+  created_at: '2025-12-01 00:00:00'
+  updated_at: '2025-12-01 00:00:00'
+- id: 974002 # fixture: SamEmailChangeAfterWaysIn
+  user_id: 9
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 974003 # fixture: PatEmailChangeBeforeWaysIn
+  user_id: 25
+  created_at: '2025-12-01 00:00:00'
+  updated_at: '2025-12-01 00:00:00'
+- id: 974004 # fixture: PatEmailChangeAfterWaysIn
+  user_id: 25
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 974005 # fixture: RitaEmailChangeBeforeWaysIn
+  user_id: 10
+  created_at: '2025-12-01 00:00:00'
+  updated_at: '2025-12-01 00:00:00'
+- id: 974006 # fixture: RitaEmailChangeAfterWaysIn
+  user_id: 10
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

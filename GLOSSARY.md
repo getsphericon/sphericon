@@ -2194,6 +2194,8 @@ creates it, and at most one at a time; it ends 30 days after it is created, or s
 revoked or replaced, or when its creator may no longer invite: Deactivated, gone or given a Role without that right (ADR 0354). A person joins once their address is a Verified email, and the Membership's
 source is `link`; its creator gets a Notice of each join, if they ticked it when creating it. It
 admits no Deactivated member, opens a closed sign-up behind the bot check, and proves no address.
+A new person joins by the link of the Sign-up or sign-in that proved their address, never by one an
+earlier, unproven Sign-up stored.
 _Avoid_: Invite link, invitation link (the link of one Invitation), share link, team link
 
 **Sign-in provider**:

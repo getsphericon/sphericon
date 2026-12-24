@@ -2,6 +2,7 @@ package signup
 
 import (
 	"context"
+	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -11,7 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
-// FirstProof ends the credentials set up before the first proof of an address (ADR 0170).
+// FirstProof ends the credentials set up before the first proof of an address (ADR 0170), and
+// those added since an email change that is undone (ADR 0198).
 type FirstProof struct {
 	bus         *events.Bus
 	users       *users.Module
@@ -65,4 +67,25 @@ func (m *FirstProof) afterProofIn(ctx context.Context, tx *ent.Client, u *ent.Us
 		}
 	}
 	return m.factors.ClearFactorAndPasskeysIn(ctx, tx, u.ID)
+}
+
+// dropAddedSinceIn drops, on the transaction tx, the ways into the User's account added at or after
+// since, the confirmation of an email change being undone (ADR 0198): the Personal tokens and Agent
+// connections in every Workspace of the User, the Second factor, Recovery codes and Passkeys, each
+// only when it is that new. The Linked identities are the users module's to drop.
+func (m *FirstProof) dropAddedSinceIn(ctx context.Context, tx *ent.Client, userID int64, since time.Time) error {
+	unscoped, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	held, err := m.memberships.OfUserIn(ctx, unscoped, userID)
+	if err != nil {
+		return err
+	}
+	for _, ms := range held {
+		if err := m.tokens.RevokeOfUserSince(ctx, tx.Scoped(ms.WorkspaceID), userID, since); err != nil {
+			return err
+		}
+	}
+	return m.factors.ClearAddedSinceIn(ctx, tx, userID, since)
 }
