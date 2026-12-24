@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from .confirmation_requests.confirmation_requests_request_builder import ConfirmationRequestsRequestBuilder
     from .consent.consent_request_builder import ConsentRequestBuilder
     from .data_exports.data_exports_request_builder import DataExportsRequestBuilder
+    from .messages.messages_request_builder import MessagesRequestBuilder
     from .tags.tags_request_builder import TagsRequestBuilder
     from .telegram_start_links.telegram_start_links_request_builder import TelegramStartLinksRequestBuilder
 
@@ -175,6 +176,15 @@ class WithContactItemRequestBuilder(BaseRequestBuilder):
         from .data_exports.data_exports_request_builder import DataExportsRequestBuilder
 
         return DataExportsRequestBuilder(self.request_adapter, self.path_parameters)
+    
+    @property
+    def messages(self) -> MessagesRequestBuilder:
+        """
+        The messages property
+        """
+        from .messages.messages_request_builder import MessagesRequestBuilder
+
+        return MessagesRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def tags(self) -> TagsRequestBuilder:

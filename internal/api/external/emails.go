@@ -6,6 +6,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // EmailsSend is the transactional send surface (ADR 0005). The whole operation is the Outbound send
@@ -19,6 +20,15 @@ func (h *Handlers) EmailsSend(ctx context.Context, req *externalapi.SendTransact
 		return nil, err
 	}
 	return new(mapper.MessageToResource(msg)), nil
+}
+
+// MessagesListForContact lists what the Workspace sent, or decided not to send, to one Contact.
+func (h *Handlers) MessagesListForContact(ctx context.Context, params externalapi.MessagesListForContactParams) (*externalapi.ContactMessagePage, error) {
+	page, err := h.Outbound.ForContact(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ContactID), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.ContactMessagePage(page), nil
 }
 
 // MessagesGet reads a Message with the status its delivery has reached; a Message of another

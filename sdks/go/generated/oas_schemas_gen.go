@@ -24820,6 +24820,109 @@ func (s *ContactFieldOperation) UnmarshalText(data []byte) error {
 	}
 }
 
+// A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages
+// (ADR 0342).
+// Ref: #/components/schemas/ContactMessagePage
+type ContactMessagePage struct {
+	// The items of the page, in the order of the list.
+	Items []MessageResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *ContactMessagePage) GetItems() []MessageResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *ContactMessagePage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *ContactMessagePage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *ContactMessagePage) SetItems(val []MessageResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *ContactMessagePage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *ContactMessagePage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// ContactMessagePageHeaders wraps ContactMessagePage with response headers.
+type ContactMessagePageHeaders struct {
+	IdempotentReplayed OptBool
+	RateLimit          OptString
+	RateLimitPolicy    OptString
+	SphericonVersion   OptAPIVersion
+	Response           ContactMessagePage
+}
+
+// GetIdempotentReplayed returns the value of IdempotentReplayed.
+func (s *ContactMessagePageHeaders) GetIdempotentReplayed() OptBool {
+	return s.IdempotentReplayed
+}
+
+// GetRateLimit returns the value of RateLimit.
+func (s *ContactMessagePageHeaders) GetRateLimit() OptString {
+	return s.RateLimit
+}
+
+// GetRateLimitPolicy returns the value of RateLimitPolicy.
+func (s *ContactMessagePageHeaders) GetRateLimitPolicy() OptString {
+	return s.RateLimitPolicy
+}
+
+// GetSphericonVersion returns the value of SphericonVersion.
+func (s *ContactMessagePageHeaders) GetSphericonVersion() OptAPIVersion {
+	return s.SphericonVersion
+}
+
+// GetResponse returns the value of Response.
+func (s *ContactMessagePageHeaders) GetResponse() ContactMessagePage {
+	return s.Response
+}
+
+// SetIdempotentReplayed sets the value of IdempotentReplayed.
+func (s *ContactMessagePageHeaders) SetIdempotentReplayed(val OptBool) {
+	s.IdempotentReplayed = val
+}
+
+// SetRateLimit sets the value of RateLimit.
+func (s *ContactMessagePageHeaders) SetRateLimit(val OptString) {
+	s.RateLimit = val
+}
+
+// SetRateLimitPolicy sets the value of RateLimitPolicy.
+func (s *ContactMessagePageHeaders) SetRateLimitPolicy(val OptString) {
+	s.RateLimitPolicy = val
+}
+
+// SetSphericonVersion sets the value of SphericonVersion.
+func (s *ContactMessagePageHeaders) SetSphericonVersion(val OptAPIVersion) {
+	s.SphericonVersion = val
+}
+
+// SetResponse sets the value of Response.
+func (s *ContactMessagePageHeaders) SetResponse(val ContactMessagePage) {
+	s.Response = val
+}
+
+func (*ContactMessagePageHeaders) messagesListForContactRes() {}
+
 type ContactName string
 
 // One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by
@@ -44791,6 +44894,7 @@ const (
 	MessageDeliveryStateUnconfirmed MessageDeliveryState = "unconfirmed"
 	MessageDeliveryStateDelivered   MessageDeliveryState = "delivered"
 	MessageDeliveryStateBounced     MessageDeliveryState = "bounced"
+	MessageDeliveryStateUndelivered MessageDeliveryState = "undelivered"
 )
 
 // AllValues returns all MessageDeliveryState values.
@@ -44803,6 +44907,7 @@ func (MessageDeliveryState) AllValues() []MessageDeliveryState {
 		MessageDeliveryStateUnconfirmed,
 		MessageDeliveryStateDelivered,
 		MessageDeliveryStateBounced,
+		MessageDeliveryStateUndelivered,
 	}
 }
 
@@ -44822,6 +44927,8 @@ func (s MessageDeliveryState) MarshalText() ([]byte, error) {
 	case MessageDeliveryStateDelivered:
 		return []byte(s), nil
 	case MessageDeliveryStateBounced:
+		return []byte(s), nil
+	case MessageDeliveryStateUndelivered:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -44851,6 +44958,9 @@ func (s *MessageDeliveryState) UnmarshalText(data []byte) error {
 		return nil
 	case MessageDeliveryStateBounced:
 		*s = MessageDeliveryStateBounced
+		return nil
+	case MessageDeliveryStateUndelivered:
+		*s = MessageDeliveryStateUndelivered
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -45233,6 +45343,70 @@ func (s *MessageFailedWebhookEventType) UnmarshalText(data []byte) error {
 	}
 }
 
+// What asked for the message. Open: a client accepts a value it does not know.
+// Ref: #/components/schemas/MessageKind
+type MessageKind string
+
+const (
+	MessageKindBroadcast     MessageKind = "broadcast"
+	MessageKindAutomation    MessageKind = "automation"
+	MessageKindTransactional MessageKind = "transactional"
+	MessageKindConfirmation  MessageKind = "confirmation"
+	MessageKindPreference    MessageKind = "preference"
+)
+
+// AllValues returns all MessageKind values.
+func (MessageKind) AllValues() []MessageKind {
+	return []MessageKind{
+		MessageKindBroadcast,
+		MessageKindAutomation,
+		MessageKindTransactional,
+		MessageKindConfirmation,
+		MessageKindPreference,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s MessageKind) MarshalText() ([]byte, error) {
+	switch s {
+	case MessageKindBroadcast:
+		return []byte(s), nil
+	case MessageKindAutomation:
+		return []byte(s), nil
+	case MessageKindTransactional:
+		return []byte(s), nil
+	case MessageKindConfirmation:
+		return []byte(s), nil
+	case MessageKindPreference:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *MessageKind) UnmarshalText(data []byte) error {
+	switch MessageKind(data) {
+	case MessageKindBroadcast:
+		*s = MessageKindBroadcast
+		return nil
+	case MessageKindAutomation:
+		*s = MessageKindAutomation
+		return nil
+	case MessageKindTransactional:
+		*s = MessageKindTransactional
+		return nil
+	case MessageKindConfirmation:
+		*s = MessageKindConfirmation
+		return nil
+	case MessageKindPreference:
+		*s = MessageKindPreference
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Ref: #/components/schemas/MessageOutcomeReason
 type MessageOutcomeReason string
 
@@ -45554,19 +45728,32 @@ func (s *MessageOutcomeWebhookData) SetCaptured(val bool) {
 	s.Captured = val
 }
 
-// One email the Workspace sent or tried to send: the record of a transactional send, which
-// `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the
-// delivery does: `pending`, then `sent`, then `delivered` or `bounced`.
+// One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
+// delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
+// `pending`, then `sent`, then `delivered`, `bounced` or `undelivered`.
 // Ref: #/components/schemas/MessageResource
 type MessageResource struct {
 	// Unique identifier.
 	ID EntityID `json:"id"`
+	// What asked for the message.
+	Kind MessageKind `json:"kind"`
 	// The delivery channel.
 	Channel string `json:"channel"`
+	// The Contact the message is for; null when its address belongs to no Contact, and once the Contact is
+	// erased.
+	ContactID NilEntityID `json:"contactId"`
 	// Where the message is in its delivery.
 	DeliveryState MessageDeliveryState `json:"deliveryState"`
-	// The normalized destination address; null once an Erasure anonymized the message.
+	// The normalized destination address; null when the Contact had none, and once an Erasure anonymized
+	// the message.
 	Destination NilString `json:"destination"`
+	// The subject the person received, merge tags filled; null on every Channel but email, for a message
+	// that was not sent, and once the Contact is erased.
+	Subject NilString `json:"subject"`
+	// The Broadcast that sent the message; null on every other kind.
+	BroadcastID NilEntityID `json:"broadcastId"`
+	// The Automation that sent the message; null on every other kind.
+	AutomationID NilEntityID `json:"automationId"`
 	// The Template the send referenced.
 	TemplateID NilEntityID `json:"templateId"`
 	// Why a `skipped` message was skipped; null on every other delivery state.
@@ -45574,6 +45761,11 @@ type MessageResource struct {
 	// What a `failed` message failed with, in the provider's or the renderer's words; null on every other
 	// delivery state.
 	Failure NilString `json:"failure"`
+	// True when a Test inbox took the message: it was captured and reached nobody.
+	Captured bool `json:"captured"`
+	// Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn.
+	// When false, a null `openedAt` or `clickedAt` says nothing about the person.
+	Tracked bool `json:"tracked"`
 	// When the send was claimed, before the provider was called.
 	CreatedAt Timestamp `json:"createdAt"`
 	// When the provider accepted the message.
@@ -45582,6 +45774,18 @@ type MessageResource struct {
 	DeliveredAt NilTimestamp `json:"deliveredAt"`
 	// When the provider first reported the message bounced.
 	BouncedAt NilTimestamp `json:"bouncedAt"`
+	// When the provider reported the message undelivered (SMS).
+	UndeliveredAt NilTimestamp `json:"undeliveredAt"`
+	// The provider's error code of the undelivered report; null when it gave none.
+	UndeliveredCode NilString `json:"undeliveredCode"`
+	// When the provider first reported a spam complaint about the message.
+	ComplainedAt NilTimestamp `json:"complainedAt"`
+	// When the person first opened the message; an open made by software is not one.
+	OpenedAt NilTimestamp `json:"openedAt"`
+	// When the person first clicked a link of the message; a click made by software is not one.
+	ClickedAt NilTimestamp `json:"clickedAt"`
+	// When the person first opted out by a link in the message.
+	UnsubscribedAt NilTimestamp `json:"unsubscribedAt"`
 }
 
 // GetID returns the value of ID.
@@ -45589,9 +45793,19 @@ func (s *MessageResource) GetID() EntityID {
 	return s.ID
 }
 
+// GetKind returns the value of Kind.
+func (s *MessageResource) GetKind() MessageKind {
+	return s.Kind
+}
+
 // GetChannel returns the value of Channel.
 func (s *MessageResource) GetChannel() string {
 	return s.Channel
+}
+
+// GetContactID returns the value of ContactID.
+func (s *MessageResource) GetContactID() NilEntityID {
+	return s.ContactID
 }
 
 // GetDeliveryState returns the value of DeliveryState.
@@ -45602,6 +45816,21 @@ func (s *MessageResource) GetDeliveryState() MessageDeliveryState {
 // GetDestination returns the value of Destination.
 func (s *MessageResource) GetDestination() NilString {
 	return s.Destination
+}
+
+// GetSubject returns the value of Subject.
+func (s *MessageResource) GetSubject() NilString {
+	return s.Subject
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageResource) GetBroadcastID() NilEntityID {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageResource) GetAutomationID() NilEntityID {
+	return s.AutomationID
 }
 
 // GetTemplateID returns the value of TemplateID.
@@ -45617,6 +45846,16 @@ func (s *MessageResource) GetSkippedReason() NilSkippedReason {
 // GetFailure returns the value of Failure.
 func (s *MessageResource) GetFailure() NilString {
 	return s.Failure
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageResource) GetCaptured() bool {
+	return s.Captured
+}
+
+// GetTracked returns the value of Tracked.
+func (s *MessageResource) GetTracked() bool {
+	return s.Tracked
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -45639,14 +45878,54 @@ func (s *MessageResource) GetBouncedAt() NilTimestamp {
 	return s.BouncedAt
 }
 
+// GetUndeliveredAt returns the value of UndeliveredAt.
+func (s *MessageResource) GetUndeliveredAt() NilTimestamp {
+	return s.UndeliveredAt
+}
+
+// GetUndeliveredCode returns the value of UndeliveredCode.
+func (s *MessageResource) GetUndeliveredCode() NilString {
+	return s.UndeliveredCode
+}
+
+// GetComplainedAt returns the value of ComplainedAt.
+func (s *MessageResource) GetComplainedAt() NilTimestamp {
+	return s.ComplainedAt
+}
+
+// GetOpenedAt returns the value of OpenedAt.
+func (s *MessageResource) GetOpenedAt() NilTimestamp {
+	return s.OpenedAt
+}
+
+// GetClickedAt returns the value of ClickedAt.
+func (s *MessageResource) GetClickedAt() NilTimestamp {
+	return s.ClickedAt
+}
+
+// GetUnsubscribedAt returns the value of UnsubscribedAt.
+func (s *MessageResource) GetUnsubscribedAt() NilTimestamp {
+	return s.UnsubscribedAt
+}
+
 // SetID sets the value of ID.
 func (s *MessageResource) SetID(val EntityID) {
 	s.ID = val
 }
 
+// SetKind sets the value of Kind.
+func (s *MessageResource) SetKind(val MessageKind) {
+	s.Kind = val
+}
+
 // SetChannel sets the value of Channel.
 func (s *MessageResource) SetChannel(val string) {
 	s.Channel = val
+}
+
+// SetContactID sets the value of ContactID.
+func (s *MessageResource) SetContactID(val NilEntityID) {
+	s.ContactID = val
 }
 
 // SetDeliveryState sets the value of DeliveryState.
@@ -45657,6 +45936,21 @@ func (s *MessageResource) SetDeliveryState(val MessageDeliveryState) {
 // SetDestination sets the value of Destination.
 func (s *MessageResource) SetDestination(val NilString) {
 	s.Destination = val
+}
+
+// SetSubject sets the value of Subject.
+func (s *MessageResource) SetSubject(val NilString) {
+	s.Subject = val
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageResource) SetBroadcastID(val NilEntityID) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageResource) SetAutomationID(val NilEntityID) {
+	s.AutomationID = val
 }
 
 // SetTemplateID sets the value of TemplateID.
@@ -45672,6 +45966,16 @@ func (s *MessageResource) SetSkippedReason(val NilSkippedReason) {
 // SetFailure sets the value of Failure.
 func (s *MessageResource) SetFailure(val NilString) {
 	s.Failure = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageResource) SetCaptured(val bool) {
+	s.Captured = val
+}
+
+// SetTracked sets the value of Tracked.
+func (s *MessageResource) SetTracked(val bool) {
+	s.Tracked = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -45692,6 +45996,36 @@ func (s *MessageResource) SetDeliveredAt(val NilTimestamp) {
 // SetBouncedAt sets the value of BouncedAt.
 func (s *MessageResource) SetBouncedAt(val NilTimestamp) {
 	s.BouncedAt = val
+}
+
+// SetUndeliveredAt sets the value of UndeliveredAt.
+func (s *MessageResource) SetUndeliveredAt(val NilTimestamp) {
+	s.UndeliveredAt = val
+}
+
+// SetUndeliveredCode sets the value of UndeliveredCode.
+func (s *MessageResource) SetUndeliveredCode(val NilString) {
+	s.UndeliveredCode = val
+}
+
+// SetComplainedAt sets the value of ComplainedAt.
+func (s *MessageResource) SetComplainedAt(val NilTimestamp) {
+	s.ComplainedAt = val
+}
+
+// SetOpenedAt sets the value of OpenedAt.
+func (s *MessageResource) SetOpenedAt(val NilTimestamp) {
+	s.OpenedAt = val
+}
+
+// SetClickedAt sets the value of ClickedAt.
+func (s *MessageResource) SetClickedAt(val NilTimestamp) {
+	s.ClickedAt = val
+}
+
+// SetUnsubscribedAt sets the value of UnsubscribedAt.
+func (s *MessageResource) SetUnsubscribedAt(val NilTimestamp) {
+	s.UnsubscribedAt = val
 }
 
 // MessageResourceHeaders wraps MessageResource with response headers.
@@ -64646,6 +64980,7 @@ func (*ProblemDetailsStatusCodeWithHeaders) integrationsListRes()               
 func (*ProblemDetailsStatusCodeWithHeaders) integrationsUpdateRes()                 {}
 func (*ProblemDetailsStatusCodeWithHeaders) meGetRes()                              {}
 func (*ProblemDetailsStatusCodeWithHeaders) messagesGetRes()                        {}
+func (*ProblemDetailsStatusCodeWithHeaders) messagesListForContactRes()             {}
 func (*ProblemDetailsStatusCodeWithHeaders) preferenceLinksCreateRes()              {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyDataExportsCreateRes()           {}
 func (*ProblemDetailsStatusCodeWithHeaders) privacyErasuresCreateRes()              {}

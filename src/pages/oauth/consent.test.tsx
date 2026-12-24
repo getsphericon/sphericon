@@ -355,6 +355,19 @@ test("warns beside contacts:read that Contacts' personal data reaches the agent"
     .toBeInTheDocument()
 })
 
+test("warns beside messages:read, whose messages name Contacts' addresses", async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    describeHandler([], { scopes: ['messages:read'] }),
+  )
+  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
+
+  await expect.element(screen.getByText('messages:read', { exact: true })).toBeInTheDocument()
+  await expect
+    .element(screen.getByText(/puts your Contacts' personal data into the agent's context/))
+    .toBeInTheDocument()
+})
+
 test('shows no Contacts warning when the app does not ask for contacts:read', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),

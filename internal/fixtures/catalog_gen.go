@@ -5603,6 +5603,10 @@ const (
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
 	ContactAliceID = 1
+	// ContactAvaEmail is from fixtures/contacts.
+	ContactAvaEmail = "ava.devops@codebasics.dev"
+	// ContactAvaID is from fixtures/contacts.
+	ContactAvaID = 103
 	// ContactBcCap100AliceEmail is from fixtures/contacts.
 	ContactBcCap100AliceEmail = "alice@bccap100.example.com"
 	// ContactBcCap100AliceID is from fixtures/contacts.
@@ -6273,6 +6277,10 @@ const (
 	ContactGoneBobEmail = "bob@gone.example.com"
 	// ContactGoneBobID is from fixtures/contacts.
 	ContactGoneBobID = 910401
+	// ContactGothamEdgeSecondEmail is from fixtures/contacts.
+	ContactGothamEdgeSecondEmail = "edge2@gotham.example"
+	// ContactGothamEdgeSecondID is from fixtures/contacts.
+	ContactGothamEdgeSecondID = 20050
 	// ContactGothamEventSourceID is from fixtures/contacts.
 	ContactGothamEventSourceID = 20106
 	// ContactGuestOrdersAvaEmail is from fixtures/contacts.
@@ -13801,6 +13809,10 @@ const (
 	OutboundMessageGothamNotLookedUpDestination = "dan@not-looked-up.test"
 	// OutboundMessageGothamNotLookedUpID is from fixtures/outbound_messages.
 	OutboundMessageGothamNotLookedUpID = 18533
+	// OutboundMessageGothamUndeliveredDestination is from fixtures/outbound_messages.
+	OutboundMessageGothamUndeliveredDestination = "+12125550131"
+	// OutboundMessageGothamUndeliveredID is from fixtures/outbound_messages.
+	OutboundMessageGothamUndeliveredID = 31031
 	// OutboundMessageGothamYahooComplainedDestination is from fixtures/outbound_messages.
 	OutboundMessageGothamYahooComplainedDestination = "cat@hosted-by-yahoo.test"
 	// OutboundMessageGothamYahooComplainedID is from fixtures/outbound_messages.
@@ -13979,6 +13991,8 @@ const (
 	OutboundMessageSesAliceLiveDestination = "alice@example.com"
 	// OutboundMessageSesAliceLiveID is from fixtures/outbound_messages.
 	OutboundMessageSesAliceLiveID = 947610
+	// OutboundMessageSkippedBroadcastID is from fixtures/outbound_messages.
+	OutboundMessageSkippedBroadcastID = 11103
 	// OutboundMessageSkippedDestination is from fixtures/outbound_messages.
 	OutboundMessageSkippedDestination = "ethan.data@codebasics.dev"
 	// OutboundMessageSkippedID is from fixtures/outbound_messages.

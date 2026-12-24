@@ -365,6 +365,10 @@ type MessagesGetRes interface {
 	messagesGetRes()
 }
 
+type MessagesListForContactRes interface {
+	messagesListForContactRes()
+}
+
 type PreferenceLinksCreateRes interface {
 	preferenceLinksCreateRes()
 }

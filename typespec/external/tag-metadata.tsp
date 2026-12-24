@@ -68,7 +68,7 @@ const referenceTags = #[
   },
   #{
     name: "Messages",
-    description: "One sent message and its delivery state.",
+    description: "What the Workspace sent, or decided not to send, and what became of it.",
   },
   #{
     name: "Captured Messages",

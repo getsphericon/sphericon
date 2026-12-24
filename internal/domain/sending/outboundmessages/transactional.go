@@ -10,13 +10,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/operation"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/retryable"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 )
 
@@ -33,6 +34,8 @@ var (
 	ErrTransactionalTemplateMarketing = validation.RefuseField(fieldname.TemplateID, "transactional: the template is a marketing template", i18n.ErrorsTransactionalTemplateMarketing)
 	// ErrMessageNotFound: no such Message in the Workspace; a Message of another Workspace reads the same.
 	ErrMessageNotFound = validation.NotFound("messages: message not found", i18n.ErrorsMessageNotFound)
+	// ErrContactNotFound: no such Contact in the Workspace whose messages are asked for.
+	ErrContactNotFound = validation.NotFound("messages: contact not found", i18n.ErrorsContactNotFound)
 	// ErrTransactionalInvalidVariables: a per-call variable is not valid JSON; it is made With the
 	// variable and why.
 	ErrTransactionalInvalidVariables = validation.Refuse("transactional: invalid variables", i18n.ErrorsVariablesInvalid)
@@ -140,20 +143,22 @@ func (m *Module) SendTransactional(ctx context.Context, s *ent.Scoped, req Trans
 	}
 }
 
-// Message is the Transactional Outbound message id of the Workspace of s, as it stands now: its
-// status moves as the provider reports on it. A message of another Workspace, and one that no
-// Transactional send made, is ErrMessageNotFound.
+// Message is the Outbound message id of the Workspace of s, whatever asked for it, as it stands now:
+// its status moves as the provider reports on it. A message of another Workspace is ErrMessageNotFound.
 func (m *Module) Message(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
-	msg, err := s.OutboundMessage().Query().
-		Where(outboundmessage.ID(id), outboundmessage.KindEQ(messagekind.Transactional)).
-		Only(ctx)
-	if ent.IsNotFound(err) {
-		return nil, ErrMessageNotFound
+	msg, err := s.OutboundMessage().Get(ctx, id)
+	return msg, db.NotFoundAs(err, ErrMessageNotFound)
+}
+
+// ForContact returns one page of the Outbound messages of a Contact, most recent first, whatever
+// asked for them and however they ended. ErrContactNotFound when the Workspace has no such Contact.
+func (m *Module) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.OutboundMessage], error) {
+	if _, err := s.Contact().Get(ctx, contactID); err != nil {
+		return pagination.Page[*ent.OutboundMessage]{}, db.NotFoundAs(err, ErrContactNotFound)
 	}
-	if err != nil {
-		return nil, fmt.Errorf("read the message: %w", err)
-	}
-	return msg, nil
+	return pagination.List(ctx, p, s.OutboundMessage().Query().
+		Where(outboundmessage.ContactID(contactID)).
+		Order(ent.Desc(outboundmessage.FieldID)))
 }
 
 // decodeVariables turns the per-call variables into the binding map Liquid renders against.

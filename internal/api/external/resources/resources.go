@@ -86,6 +86,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -615,6 +616,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	DeliveryStateToResource(source outboundmessages.DeliveryState) externalapi.MessageDeliveryState
 	// goverter:enum:transform value
+	MessageKindToResource(source messagekind.Kind) externalapi.MessageKind
+	// goverter:enum:transform value
 	AttentionKindToResource(source needsattentionreport.Kind) externalapi.AttentionKind
 	// goverter:enum:transform value
 	AttentionSeverityToResource(source needsattentionreport.Severity) externalapi.AttentionSeverity
@@ -1140,7 +1143,13 @@ type Converter interface {
 	// goverter:map ClaimedAt CreatedAt
 	// goverter:map TemplateID TemplateID | nilEntityID
 	// goverter:map . DeliveryState | messageDeliveryState
+	// goverter:map . Tracked | github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages:IsTracked
+	// goverter:map ContactID ContactID | nilEntityID
+	// goverter:map BroadcastID BroadcastID | nilEntityID
+	// goverter:map AutomationID AutomationID | nilEntityID
+	// goverter:map Subject Subject | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	// goverter:map Failure Failure | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
+	// goverter:map UndeliveredCode UndeliveredCode | github.com/getsphericon/sphericon/gen/external:NewNilStringFromPtr
 	MessageToResource(source *ent.OutboundMessage) externalapi.MessageResource
 
 	// A Captured message names its From as the contract does, and the nullable parts as null.
@@ -1469,6 +1478,7 @@ type Converter interface {
 	// items and the totals share their names with the named NumberedPage of the resource.
 	TagPage(source pagination.Page[*ent.Tag]) *externalapi.TagPage
 	ContactTagPage(source pagination.Page[*ent.Tag]) *externalapi.ContactTagPage
+	ContactMessagePage(source pagination.Page[*ent.OutboundMessage]) *externalapi.ContactMessagePage
 	SuppressionPage(source pagination.Page[*ent.Suppression]) *externalapi.SuppressionPage
 	UnsubscribePage(source pagination.Page[*ent.Unsubscribe]) *externalapi.UnsubscribePage
 	ConfirmationPage(source pagination.Page[*ent.Confirmation]) *externalapi.ConfirmationPage

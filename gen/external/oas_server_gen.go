@@ -734,6 +734,14 @@ type Handler interface {
 	//
 	// GET /messages/{messageId}
 	MessagesGet(ctx context.Context, params MessagesGetParams) (*MessageResource, error)
+	// MessagesListForContact implements Messages_listForContact operation.
+	//
+	// List the messages of a Contact, newest first: what was sent, and what was skipped or failed and why.
+	// A message exists once a send was decided for the Contact. One missing here was never decided: the
+	// Contact was not in the Broadcast's audience, or the send still waits.
+	//
+	// GET /contacts/{contactId}/messages
+	MessagesListForContact(ctx context.Context, params MessagesListForContactParams) (*ContactMessagePage, error)
 	// PreferenceLinksCreate implements PreferenceLinks_create operation.
 	//
 	// Make a link to the Preference page of an email address, for the "Email settings" button of your own

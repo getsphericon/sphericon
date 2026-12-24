@@ -5,6 +5,7 @@ require_relative "../../models/models"
 require_relative "./confirmation_requests/confirmation_requests_request_builder"
 require_relative "./consent/consent_request_builder"
 require_relative "./data_exports/data_exports_request_builder"
+require_relative "./messages/messages_request_builder"
 require_relative "./tags/tags_request_builder"
 require_relative "./telegram_start_links/telegram_start_links_request_builder"
 
@@ -27,6 +28,11 @@ module Sphericon
           # The dataExports property
           def data_exports
             Sphericon::Generated::Contacts::Item::DataExports::DataExportsRequestBuilder.new(@path_parameters, @request_adapter)
+          end
+
+          # The messages property
+          def messages
+            Sphericon::Generated::Contacts::Item::Messages::MessagesRequestBuilder.new(@path_parameters, @request_adapter)
           end
 
           # The tags property

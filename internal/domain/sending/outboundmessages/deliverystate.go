@@ -19,6 +19,8 @@ const (
 	DeliveryDelivered DeliveryState = "delivered"
 	// DeliveryBounced: the provider reported the message bounced.
 	DeliveryBounced DeliveryState = "bounced"
+	// DeliveryUndelivered: the provider reported that the message did not reach the person (SMS).
+	DeliveryUndelivered DeliveryState = "undelivered"
 	// DeliverySkipped: not sent, for good.
 	DeliverySkipped DeliveryState = "skipped"
 	// DeliveryFailed: failed for good.
@@ -45,6 +47,8 @@ func DeliveryStateOf(m *ent.OutboundMessage) DeliveryState {
 		switch {
 		case m.BouncedAt != nil:
 			return DeliveryBounced
+		case m.UndeliveredAt != nil:
+			return DeliveryUndelivered
 		case m.DeliveredAt != nil:
 			return DeliveryDelivered
 		}

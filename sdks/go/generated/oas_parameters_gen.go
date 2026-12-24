@@ -618,6 +618,16 @@ type MessagesGetParams struct {
 	MessageID EntityID
 }
 
+// MessagesListForContactParams is parameters of Messages_listForContact operation.
+type MessagesListForContactParams struct {
+	// Unique identifier.
+	ContactID EntityID
+	// The number of the page, from 1: 1 when absent. A page past the last one is empty.
+	Page OptInt32 `json:",omitempty,omitzero"`
+	// Most items on the page: 25 when absent, at most 100; a larger size is refused.
+	PageSize OptInt32 `json:",omitempty,omitzero"`
+}
+
 // PreferenceLinksCreateParams is parameters of PreferenceLinks_create operation.
 type PreferenceLinksCreateParams struct {
 	// A client-chosen unique value, such as a UUID. A longer or an empty key is refused with `400`.

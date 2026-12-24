@@ -11,7 +11,8 @@ module Sphericon
         Failed: "failed",
         Unconfirmed: "unconfirmed",
         Delivered: "delivered",
-        Bounced: "bounced"
+        Bounced: "bounced",
+        Undelivered: "undelivered"
       }.freeze
     end
   end

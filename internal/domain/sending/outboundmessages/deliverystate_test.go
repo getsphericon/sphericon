@@ -18,7 +18,10 @@ func TestADeliveryReportMovesASentMessageAndABounceWinsOverAnEarlierDelivery(t *
 	delivered := outboundmessages.DeliveryStateOf(&ent.OutboundMessage{DeliveryState: deliverystate.Sent, DeliveredAt: &reported})
 	bounced := outboundmessages.DeliveryStateOf(&ent.OutboundMessage{DeliveryState: deliverystate.Sent, DeliveredAt: &reported, BouncedAt: &reported})
 
+	undelivered := outboundmessages.DeliveryStateOf(&ent.OutboundMessage{DeliveryState: deliverystate.Sent, UndeliveredAt: &reported})
+
 	assert.Equal(t, outboundmessages.DeliverySent, sent)
+	assert.Equal(t, outboundmessages.DeliveryUndelivered, undelivered)
 	assert.Equal(t, outboundmessages.DeliveryDelivered, delivered)
 	assert.Equal(t, outboundmessages.DeliveryBounced, bounced)
 }

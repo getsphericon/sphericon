@@ -602,6 +602,7 @@ var pageNumberReads = slices.Concat(
 	pageNumberRead("Broadcasts_list", "Broadcasts"),
 	pageNumberRead("Contacts_list", "Contacts"),
 	pageNumberRead("Tags_listForContact", "Tags of a Contact"),
+	pageNumberRead("Messages_listForContact", "messages of a Contact"),
 	pageNumberRead("CustomFields_list", "Custom fields"),
 	pageNumberRead("Suppressions_list", "Suppressions"),
 	pageNumberRead("Unsubscribes_list", "Unsubscribes"),

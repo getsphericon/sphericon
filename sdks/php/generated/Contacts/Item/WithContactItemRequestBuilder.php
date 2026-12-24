@@ -11,6 +11,7 @@ use Microsoft\Kiota\Abstractions\RequestInformation;
 use Sphericon\Generated\Contacts\Item\ConfirmationRequests\ConfirmationRequestsRequestBuilder;
 use Sphericon\Generated\Contacts\Item\Consent\ConsentRequestBuilder;
 use Sphericon\Generated\Contacts\Item\DataExports\DataExportsRequestBuilder;
+use Sphericon\Generated\Contacts\Item\Messages\MessagesRequestBuilder;
 use Sphericon\Generated\Contacts\Item\Tags\TagsRequestBuilder;
 use Sphericon\Generated\Contacts\Item\TelegramStartLinks\TelegramStartLinksRequestBuilder;
 use Sphericon\Generated\Models\ContactResource;
@@ -41,6 +42,13 @@ class WithContactItemRequestBuilder extends BaseRequestBuilder
     */
     public function dataExports(): DataExportsRequestBuilder {
         return new DataExportsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
+    /**
+     * The messages property
+    */
+    public function messages(): MessagesRequestBuilder {
+        return new MessagesRequestBuilder($this->pathParameters, $this->requestAdapter);
     }
     
     /**

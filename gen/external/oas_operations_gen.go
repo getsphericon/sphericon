@@ -97,6 +97,7 @@ const (
 	IntegrationsUpdateOperation                 OperationName = "IntegrationsUpdate"
 	MeGetOperation                              OperationName = "MeGet"
 	MessagesGetOperation                        OperationName = "MessagesGet"
+	MessagesListForContactOperation             OperationName = "MessagesListForContact"
 	PreferenceLinksCreateOperation              OperationName = "PreferenceLinksCreate"
 	PrivacyDataExportsCreateOperation           OperationName = "PrivacyDataExportsCreate"
 	PrivacyErasuresCreateOperation              OperationName = "PrivacyErasuresCreate"

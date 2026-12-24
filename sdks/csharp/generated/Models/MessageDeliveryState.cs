@@ -35,5 +35,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         Bounced,
         #pragma warning restore CS1591
+        [EnumMember(Value = "undelivered")]
+        #pragma warning disable CS1591
+        Undelivered,
+        #pragma warning restore CS1591
     }
 }

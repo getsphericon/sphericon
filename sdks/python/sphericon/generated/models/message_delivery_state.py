@@ -8,4 +8,5 @@ class MessageDeliveryState(str, Enum):
     Unconfirmed = "unconfirmed",
     Delivered = "delivered",
     Bounced = "bounced",
+    Undelivered = "undelivered",
 

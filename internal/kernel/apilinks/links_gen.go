@@ -202,6 +202,11 @@ func MessagesGet(messageId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/messages/{messageId}").Link(messageId)
 }
 
+// MessagesListForContact is the link of GET /api/contacts/{contactId}/messages (Messages_listForContact).
+func MessagesListForContact(contactId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/messages").Link(contactId)
+}
+
 // ProvidersList is the link of GET /api/providers (Providers_list).
 func ProvidersList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/providers").Link()
