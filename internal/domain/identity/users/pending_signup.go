@@ -102,6 +102,16 @@ type CompletedSignup struct {
 	Pending *ent.PendingSignup
 }
 
+// PendingSignupRefusal is what a completion of a pending sign-up that failed with err answers:
+// ErrPendingSignupGone when the address started to grant something before the person proved the
+// mailbox, who then signs in again and follows the mailed link, and err itself otherwise.
+func PendingSignupRefusal(err error) error {
+	if errors.Is(err, ErrMailboxProofDue) {
+		return ErrPendingSignupGone
+	}
+	return err
+}
+
 // CompletePendingSignupIn writes, in tx, the person's answers to the Sign-up items completing
 // the pending sign-up in.ID (ADR 0062): it takes the pending sign-up (open now by the module's
 // clock), creates the Verified User with the provider's address and name, or takes over the

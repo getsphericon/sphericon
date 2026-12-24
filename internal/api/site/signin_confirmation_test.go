@@ -61,11 +61,11 @@ func followMailedLink(t *testing.T, env *testhelper.TestEnv, b *testhelper.Redir
 
 // signInWithGitHubByMail is the whole sign-in of a person whose address needs the mailed link: the
 // callback, the link followed in the same browser and, when asked, the Sign-up items.
-func signInWithGitHubByMail(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) testhelper.Reply {
+func signInWithGitHubByMail(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity) {
 	t.Helper()
 	held := signInGitHubHolding(t, fake, b, who)
 	require.Equal(t, confirmationPage, held.Header.Get("Location"))
-	return b.AnswerPending(t, followMailedLink(t, env, b))
+	b.AnswerPending(t, followMailedLink(t, env, b))
 }
 
 // requireNothingLinked asserts that Mary's account is as the fixtures left it: no GitHub identity

@@ -4,7 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"sync/atomic"
 	"testing"
@@ -216,6 +218,51 @@ func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
 	diff, err := json.Marshal(updates[0].Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+}
+
+// numberedGrants is a store that numbers the tokens it issues and keeps the last refresh token used.
+type numberedGrants struct {
+	issued    atomic.Int32
+	refreshed atomic.Value
+}
+
+func (g *numberedGrants) reply(_ *testing.T, req *http.Request) (*http.Response, error) {
+	answer := `{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_customers"}]}}}`
+	if req.URL.Path == "/admin/oauth/access_token" {
+		if err := req.ParseForm(); err != nil {
+			return nil, err
+		}
+		if token := req.PostForm.Get("refresh_token"); token != "" {
+			g.refreshed.Store(token)
+		}
+		n := g.issued.Add(1)
+		answer = fmt.Sprintf(`{"access_token":"access-%d","refresh_token":"refresh-%d","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers"}`, n, n)
+	}
+	response := httptest.NewRecorder()
+	_, err := response.WriteString(answer)
+	return response.Result(), err
+}
+
+// A release that knows no system state replaces the authorization on the row alone (ADR 0368), so a
+// refresh kept beside it serves only the authorization it came from.
+func TestSiteARefreshedGrantServesOnlyTheAuthorizationItCameFrom(t *testing.T) {
+	store := &numberedGrants{}
+	d := newGrantDesk(t, store.reply)
+	d.connect()
+	id := testhelper.Key(d.account)
+	first, err := d.env.Unscoped.Connection.Get(t.Context(), id)
+	require.NoError(t, err)
+	d.connect()
+	d.clock.Advance(time.Hour)
+	d.requireAvailable()
+	require.Equal(t, "refresh-2", store.refreshed.Load())
+
+	// test writes: the last release puts an authorization on the row and leaves the system state.
+	err = d.env.Unscoped.Connection.UpdateOneID(id).SetAuthorizationEncrypted(first.AuthorizationEncrypted).Exec(t.Context())
+	require.NoError(t, err)
+	d.requireAvailable()
+
+	assert.Equal(t, "refresh-1", store.refreshed.Load())
 }
 
 // A refresh token may work once, so whoever needs the grant meanwhile waits for the one refresh.

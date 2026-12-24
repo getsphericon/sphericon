@@ -25,16 +25,16 @@ test('says to open the mailed link in this browser, with no token to send', asyn
 })
 
 test.each([
-  [409, 'conflict', 'Open the link where you began'],
-  [400, 'invalid_reference', 'Link not accepted'],
-] as const)('sends the token once and shows a %s refusal', async (status, code, title) => {
+  [409, { fields: {}, form: 'Another browser' }, 'Open the link where you began'],
+  [400, { fields: {}, code: 'invalid_reference' }, 'Link not accepted'],
+] as const)('sends the token once and shows a %s refusal', async (status, refusal, title) => {
   const bodies: unknown[] = []
   worker.use(
     http.post<PathParams, SiteSigninConfirmationInput>(
       getSiteAuthSignInConfirmationsCreateUrl(),
       async ({ request }) => {
         bodies.push(await request.json())
-        return siteRefusal(status, { fields: {}, code })
+        return siteRefusal(status, refusal)
       },
     ),
   )

@@ -65,10 +65,7 @@ func (m *PendingSignup) CompletePendingSignup(ctx context.Context, reference str
 		}
 		return m.enrollment.provedByProviderIn(ctx, tx, done.User, done.Pending.MailboxProven, nil)
 	})
-	if errors.Is(err, users.ErrMailboxProofDue) {
-		// The address started to grant something: the person signs in again and follows the link.
-		return nil, users.ErrPendingSignupGone
-	}
+	err = users.PendingSignupRefusal(err)
 	if refused, ok := errors.AsType[*users.SigninRefusedError](err); ok && refused.Reason == signinreason.SignupClosed {
 		return nil, ErrSignupClosed
 	}
