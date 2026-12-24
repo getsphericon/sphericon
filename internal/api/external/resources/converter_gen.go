@@ -77,6 +77,7 @@ import (
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	mailboxprovider "github.com/getsphericon/sphericon/internal/vocabulary/mailboxprovider"
+	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	provenance "github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	providers "github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	ruleaction "github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -2047,6 +2048,16 @@ func (c *ConverterImpl) ContactLookupToResource(source contacts.Found) external.
 	externalapiLookupContactResult.Contact = nilContactResource(c, source.Contact)
 	return externalapiLookupContactResult
 }
+func (c *ConverterImpl) ContactMessagePage(source pagination.Page[*ent.OutboundMessage]) *external.ContactMessagePage {
+	var externalapiContactMessagePage external.ContactMessagePage
+	externalapiContactMessagePage.Items = make([]external.MessageResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiContactMessagePage.Items[i] = c.MessageToResource(source.Items[i])
+	}
+	externalapiContactMessagePage.TotalItems = count(source.TotalItems)
+	externalapiContactMessagePage.TotalPages = count(source.TotalPages)
+	return &externalapiContactMessagePage
+}
 func (c *ConverterImpl) ContactPage(source pagination.Page[*ent.Contact]) *external.ContactPage {
 	var externalapiContactPage external.ContactPage
 	externalapiContactPage.Items = c.ContactsToResources(source.Items)
@@ -2281,6 +2292,8 @@ func (c *ConverterImpl) DeliveryStateToResource(source outboundmessages.Delivery
 		externalapiMessageDeliveryState = external.MessageDeliveryStateSkipped
 	case outboundmessages.DeliveryUnconfirmed:
 		externalapiMessageDeliveryState = external.MessageDeliveryStateUnconfirmed
+	case outboundmessages.DeliveryUndelivered:
+		externalapiMessageDeliveryState = external.MessageDeliveryStateUndelivered
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -3161,6 +3174,24 @@ func (c *ConverterImpl) MessageEngagementToResource(source conditiontree.Engagem
 	}
 	return externalapiMessageEngagement
 }
+func (c *ConverterImpl) MessageKindToResource(source messagekind.Kind) external.MessageKind {
+	var externalapiMessageKind external.MessageKind
+	switch source {
+	case messagekind.Automation:
+		externalapiMessageKind = external.MessageKindAutomation
+	case messagekind.Broadcast:
+		externalapiMessageKind = external.MessageKindBroadcast
+	case messagekind.Confirmation:
+		externalapiMessageKind = external.MessageKindConfirmation
+	case messagekind.Preference:
+		externalapiMessageKind = external.MessageKindPreference
+	case messagekind.Transactional:
+		externalapiMessageKind = external.MessageKindTransactional
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiMessageKind
+}
 func (c *ConverterImpl) MessageRevenueToResource(source orders.Revenue) external.MessageRevenue {
 	var externalapiMessageRevenue external.MessageRevenue
 	externalapiMessageRevenue.ReportingCurrency = nilCurrencyCode(source.Currency)
@@ -3183,16 +3214,29 @@ func (c *ConverterImpl) MessageToResource(source *ent.OutboundMessage) external.
 	var externalapiMessageResource external.MessageResource
 	if source != nil {
 		externalapiMessageResource.ID = EntityID((*source).ID)
+		externalapiMessageResource.Kind = c.MessageKindToResource((*source).Kind)
 		externalapiMessageResource.Channel = string((*source).Channel)
+		externalapiMessageResource.ContactID = nilEntityID((*source).ContactID)
 		externalapiMessageResource.DeliveryState = messageDeliveryState(c, source)
 		externalapiMessageResource.Destination = omitEmpty((*source).Destination)
+		externalapiMessageResource.Subject = external.NewNilStringFromPtr((*source).Subject)
+		externalapiMessageResource.BroadcastID = nilEntityID((*source).BroadcastID)
+		externalapiMessageResource.AutomationID = nilEntityID((*source).AutomationID)
 		externalapiMessageResource.TemplateID = nilEntityID((*source).TemplateID)
 		externalapiMessageResource.SkippedReason = nilSkippedReason(c, (*source).SkippedReason)
 		externalapiMessageResource.Failure = external.NewNilStringFromPtr((*source).Failure)
+		externalapiMessageResource.Captured = (*source).Captured
+		externalapiMessageResource.Tracked = outboundmessages.IsTracked(source)
 		externalapiMessageResource.CreatedAt = timestamp((*source).ClaimedAt)
 		externalapiMessageResource.SentAt = nilTimestamp((*source).SentAt)
 		externalapiMessageResource.DeliveredAt = nilTimestamp((*source).DeliveredAt)
 		externalapiMessageResource.BouncedAt = nilTimestamp((*source).BouncedAt)
+		externalapiMessageResource.UndeliveredAt = nilTimestamp((*source).UndeliveredAt)
+		externalapiMessageResource.UndeliveredCode = external.NewNilStringFromPtr((*source).UndeliveredCode)
+		externalapiMessageResource.ComplainedAt = nilTimestamp((*source).ComplainedAt)
+		externalapiMessageResource.OpenedAt = nilTimestamp((*source).OpenedAt)
+		externalapiMessageResource.ClickedAt = nilTimestamp((*source).ClickedAt)
+		externalapiMessageResource.UnsubscribedAt = nilTimestamp((*source).UnsubscribedAt)
 	}
 	return externalapiMessageResource
 }

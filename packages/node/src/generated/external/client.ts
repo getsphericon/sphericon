@@ -70,6 +70,7 @@ import type {
   ConnectionsResumeHeaders,
   ContactConsent,
   ContactExportDocument,
+  ContactMessagePage,
   ContactPage,
   ContactResource,
   ContactTagPage,
@@ -149,6 +150,7 @@ import type {
   LookupContactResult,
   LookupDestinationInput,
   MessageResource,
+  MessagesListForContactParams,
   PathPreviewInput,
   PathPreviewResult,
   PreferenceLinkResource,
@@ -3801,6 +3803,73 @@ export const contactDataExportsCreate = async (contactId: string, options?: Requ
 
   const data: contactDataExportsCreateResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as contactDataExportsCreateResponse
+}
+
+
+
+export type messagesListForContactResponse200 = {
+  data: ContactMessagePage
+  status: 200
+}
+
+export type messagesListForContactResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type messagesListForContactResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type messagesListForContactResponseSuccess = (messagesListForContactResponse200) & {
+  headers: Headers;
+};
+export type messagesListForContactResponseError = (messagesListForContactResponse429 | messagesListForContactResponseDefault) & {
+  headers: Headers;
+};
+
+export type messagesListForContactResponse = (messagesListForContactResponseSuccess | messagesListForContactResponseError)
+
+export const getMessagesListForContactUrl = (contactId: string,
+    params?: MessagesListForContactParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/contacts/${encodeURIComponent(String(contactId))}/messages?${stringifiedParams}` : `${externalConfig.baseUrl}/contacts/${encodeURIComponent(String(contactId))}/messages`
+}
+
+/**
+ * List the messages of a Contact, newest first: what was sent, and what was skipped or failed and
+ * why. A message exists once a send was decided for the Contact. One missing here was never
+ * decided: the Contact was not in the Broadcast's audience, or the send still waits.
+ * @summary List a Contact's Messages
+ */
+export const messagesListForContact = async (contactId: string,
+    params?: MessagesListForContactParams, options?: RequestInit): Promise<messagesListForContactResponse> => {
+
+  const res = await fetch(getMessagesListForContactUrl(contactId,params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: messagesListForContactResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as messagesListForContactResponse
 }
 
 

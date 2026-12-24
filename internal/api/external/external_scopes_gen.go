@@ -102,6 +102,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.IntegrationsUpdateOperation:                 {apitokens.ScopeIntegrationsWrite},
 	externalapi.MeGetOperation:                              nil,
 	externalapi.MessagesGetOperation:                        {apitokens.ScopeMessagesRead},
+	externalapi.MessagesListForContactOperation:             {apitokens.ScopeMessagesRead},
 	externalapi.PreferenceLinksCreateOperation:              {apitokens.ScopeContactsWrite},
 	externalapi.PrivacyDataExportsCreateOperation:           {apitokens.ScopeContactsExport},
 	externalapi.PrivacyErasuresCreateOperation:              {apitokens.ScopeContactsErase},

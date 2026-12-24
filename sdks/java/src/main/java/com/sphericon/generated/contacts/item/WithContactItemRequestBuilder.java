@@ -11,6 +11,7 @@ import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.contacts.item.confirmationrequests.ConfirmationRequestsRequestBuilder;
 import com.sphericon.generated.contacts.item.consent.ConsentRequestBuilder;
 import com.sphericon.generated.contacts.item.dataexports.DataExportsRequestBuilder;
+import com.sphericon.generated.contacts.item.messages.MessagesRequestBuilder;
 import com.sphericon.generated.contacts.item.tags.TagsRequestBuilder;
 import com.sphericon.generated.contacts.item.telegramstartlinks.TelegramStartLinksRequestBuilder;
 import com.sphericon.generated.models.ContactResource;
@@ -48,6 +49,14 @@ public class WithContactItemRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Nonnull
     public DataExportsRequestBuilder dataExports() {
         return new DataExportsRequestBuilder(pathParameters, requestAdapter);
+    }
+    /**
+     * The messages property
+     * @return a {@link MessagesRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public MessagesRequestBuilder messages() {
+        return new MessagesRequestBuilder(pathParameters, requestAdapter);
     }
     /**
      * The tags property

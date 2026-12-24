@@ -146,7 +146,8 @@ decision is about agents that connect to it.
 ### Reading is the grantor's choice, said plainly
 
 - **A Connection with `contacts:read` puts Contacts' personal data into the agent's context and its
-  provider's.** The consent screen says so beside that scope. No limit beyond the rate limits (ADR 0025) is set: an agent trusted to read Contacts can read them.
+  provider's**, and so does one with `messages:read`, whose messages carry addresses, subjects, opens
+  and clicks. The consent screen says so beside either scope. No limit beyond the rate limits (ADR 0025) is set: an agent trusted to read Contacts can read them.
 
 ## Consequences
 

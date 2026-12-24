@@ -3223,3 +3223,21 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+- id: 908400 # key: [1, "", 0, "", ["messages:read"]]
+  name: 'scoped messages:read'
+  prefix: sc0000908400
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908400"}}'
+  scopes: '["messages:read"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 908401 # key: [61, "", 0, "", ["messages:read"]]
+  name: 'scoped messages:read'
+  prefix: sc0000908401
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000908401"}}'
+  scopes: '["messages:read"]'
+  workspace_id: 61
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

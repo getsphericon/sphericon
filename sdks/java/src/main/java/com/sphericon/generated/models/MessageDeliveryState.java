@@ -14,7 +14,8 @@ public enum MessageDeliveryState implements ValuedEnum {
     Failed("failed"),
     Unconfirmed("unconfirmed"),
     Delivered("delivered"),
-    Bounced("bounced");
+    Bounced("bounced"),
+    Undelivered("undelivered");
     public final String value;
     MessageDeliveryState(final String value) {
         this.value = value;
@@ -32,6 +33,7 @@ public enum MessageDeliveryState implements ValuedEnum {
             case "unconfirmed": return Unconfirmed;
             case "delivered": return Delivered;
             case "bounced": return Bounced;
+            case "undelivered": return Undelivered;
             default: return null;
         }
     }

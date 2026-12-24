@@ -1,8 +1,10 @@
 package external_test
 
 import (
+	"cmp"
 	"context"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/go-faster/jx"
@@ -356,4 +358,100 @@ func TestExternalEmailsSendRefusesAMarketingTemplate(t *testing.T) {
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("templateId"))
 	assert.Empty(t, env.CustomerMail.Messages(), "nothing was sent")
+}
+
+// A Contact's messages are listed whatever asked for them and however they ended, so a message the
+// Contact never got says why. Fixtures: Ava was skipped by Acme's failed Broadcast.
+func TestExternalMessagesListForContactSaysWhyABroadcastSkippedIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+
+	page, err := c.MessagesListForContact(t.Context(), externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactAvaID)})
+	require.NoError(t, err)
+
+	skipped, found := lo.Find(page.Items, func(m externalapi.MessageResource) bool {
+		return m.ID == entityIDString(fixtures.OutboundMessageSkippedBroadcastID)
+	})
+	require.True(t, found, "the skipped message is listed")
+	assert.Equal(t, externalapi.MessageKindBroadcast, skipped.Kind)
+	assert.Equal(t, entityIDString(fixtures.ContactAvaID), skipped.ContactID.Value)
+	assert.Equal(t, entityIDString(fixtures.BroadcastFailedID), skipped.BroadcastID.Value)
+	assert.Equal(t, externalapi.MessageDeliveryStateSkipped, skipped.DeliveryState)
+	assert.Equal(t, externalapi.SkippedReasonSuppressed, skipped.SkippedReason.Value)
+	assert.True(t, skipped.SentAt.Null, "nothing was sent")
+}
+
+// The list is the Contact's own, newest first, and pages by number. Fixtures: Liam's messages in Acme,
+// a Transactional one and Broadcasts' on two Channels among them.
+func TestExternalMessagesListForContactIsNewestFirstAndPages(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+	ctx := t.Context()
+	liam := entityIDString(fixtures.ContactLiamID)
+
+	all, err := c.MessagesListForContact(ctx, externalapi.MessagesListForContactParams{ContactID: liam})
+	require.NoError(t, err)
+	second, err := c.MessagesListForContact(ctx, externalapi.MessagesListForContactParams{
+		ContactID: liam, Page: externalapi.NewOptInt32(2), PageSize: externalapi.NewOptInt32(1),
+	})
+	require.NoError(t, err)
+
+	ids := lo.Map(all.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+	assert.True(t, slices.IsSortedFunc(ids, func(a, b int64) int { return cmp.Compare(b, a) }), "newest first: %v", ids)
+	assert.Contains(t, ids, int64(fixtures.OutboundMessageWelcomeID))
+	owners := lo.Uniq(lo.Map(all.Items, func(m externalapi.MessageResource, _ int) externalapi.EntityID { return m.ContactID.Value }))
+	assert.Equal(t, []externalapi.EntityID{liam}, owners, "only the Contact's messages")
+	onSecondPage := lo.Map(second.Items, func(m externalapi.MessageResource, _ int) int64 { return testhelper.Key(m.ID) })
+	assert.Equal(t, ids[1:2], onSecondPage)
+	assert.Equal(t, all.TotalItems, second.TotalPages)
+}
+
+// An SMS the provider reported undelivered does not read as sent. Fixtures: Gotham's undelivered SMS.
+func TestExternalMessagesReadAnUndeliveredSMS(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GothamID, apitokens.ScopeMessagesRead))
+
+	read, err := c.MessagesGet(t.Context(), externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageGothamUndeliveredID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, externalapi.MessageDeliveryStateUndelivered, read.DeliveryState)
+	assert.Equal(t, "30005", read.UndeliveredCode.Value)
+	assert.False(t, read.UndeliveredAt.Null)
+}
+
+// A message whose tracking was withdrawn reads as untracked, so its missing open says nothing.
+func TestExternalMessagesReadAWithdrawnMessageAsUntracked(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+
+	read, err := c.MessagesGet(t.Context(), externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageTrackingWithdrawnID)})
+	require.NoError(t, err)
+
+	assert.False(t, read.Tracked)
+	assert.True(t, read.OpenedAt.Null)
+}
+
+// A message of a Broadcast reads by its id as a Transactional one does.
+func TestExternalMessagesGetReadsABroadcastsMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeMessagesRead)
+
+	read, err := c.MessagesGet(t.Context(), externalapi.MessagesGetParams{MessageID: entityIDString(fixtures.OutboundMessageSkippedBroadcastID)})
+	require.NoError(t, err)
+
+	assert.Equal(t, entityIDString(fixtures.BroadcastFailedID), read.BroadcastID.Value)
+}
+
+// A Contact of another Workspace has no messages to list, and the scope is the messages' own.
+func TestExternalMessagesListForContactRefusesAnotherWorkspaceAndAnotherScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := externalapi.MessagesListForContactParams{ContactID: entityIDString(fixtures.ContactAvaID)}
+
+	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeMessagesRead))
+	_, err := globex.MessagesListForContact(t.Context(), params)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+
+	contacts := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	_, err = contacts.MessagesListForContact(t.Context(), params)
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

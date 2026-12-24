@@ -20,26 +20,62 @@ enum MessageDeliveryState {
 
   /** The provider reported the message bounced */
   bounced,
+
+  /** The provider reported that the message did not reach the person (SMS), see `undeliveredCode` */
+  undelivered,
 }
 
-/**
- * One email the Workspace sent or tried to send: the record of a transactional send, which
- * `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the delivery
- * does: `pending`, then `sent`, then `delivered` or `bounced`.
- */
-@example(#{
+/** What asked for the message. Open: a client accepts a value it does not know. */
+enum MessageKind {
+  /** A Broadcast, see `broadcastId` */
+  broadcast,
+
+  /** A Step of an Automation, see `automationId` */
+  automation,
+
+  /** A call of `POST /emails` */
+  transactional,
+
+  /** The email that asks an address to confirm its subscription */
+  confirmation,
+
+  /** A fresh link to the Preference page, sent to the person who asked for it */
+  preference,
+}
+
+const ExampleMessage: MessageResource = #{
   id: "8101",
+  kind: MessageKind.broadcast,
   channel: "email",
+  contactId: "1001",
   deliveryState: MessageDeliveryState.delivered,
   destination: "ann@example.com",
-  templateId: "7001",
+  subject: "Our spring collection",
+  broadcastId: "3001",
+  automationId: null,
+  templateId: null,
   skippedReason: null,
   failure: null,
+  captured: false,
+  tracked: true,
   createdAt: "2026-03-14T09:30:00Z",
   sentAt: "2026-03-14T09:30:01Z",
   deliveredAt: "2026-03-14T09:30:04Z",
   bouncedAt: null,
-})
+  undeliveredAt: null,
+  undeliveredCode: null,
+  complainedAt: null,
+  openedAt: "2026-03-14T10:12:00Z",
+  clickedAt: null,
+  unsubscribedAt: null,
+};
+
+/**
+ * One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
+ * delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
+ * `pending`, then `sent`, then `delivered`, `bounced` or `undelivered`.
+ */
+@example(ExampleMessage)
 @resource("messages")
 @segment("messages")
 model MessageResource {
@@ -47,14 +83,30 @@ model MessageResource {
   @key("messageId")
   id: EntityId;
 
+  /** What asked for the message */
+  kind: MessageKind;
+
   /** The delivery channel */
   channel: string;
+
+  /** The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased */
+  contactId: EntityId | null;
 
   /** Where the message is in its delivery */
   deliveryState: MessageDeliveryState;
 
-  /** The normalized destination address; null once an Erasure anonymized the message */
+  /** The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message */
   destination: string | null;
+
+  /** The subject the person received, merge tags filled; null on every Channel but email, for a message that was not sent, and once the Contact is erased */
+  @untrusted
+  subject: string | null;
+
+  /** The Broadcast that sent the message; null on every other kind */
+  broadcastId: EntityId | null;
+
+  /** The Automation that sent the message; null on every other kind */
+  automationId: EntityId | null;
 
   /** The Template the send referenced */
   templateId: EntityId | null;
@@ -63,7 +115,14 @@ model MessageResource {
   skippedReason: SkippedReason | null;
 
   /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
+  @untrusted
   failure: string | null;
+
+  /** True when a Test inbox took the message: it was captured and reached nobody */
+  captured: boolean;
+
+  /** Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn. When false, a null `openedAt` or `clickedAt` says nothing about the person */
+  tracked: boolean;
 
   /** When the send was claimed, before the provider was called */
   createdAt: Timestamp;
@@ -76,9 +135,31 @@ model MessageResource {
 
   /** When the provider first reported the message bounced */
   bouncedAt: Timestamp | null;
+
+  /** When the provider reported the message undelivered (SMS) */
+  undeliveredAt: Timestamp | null;
+
+  /** The provider's error code of the undelivered report; null when it gave none */
+  undeliveredCode: string | null;
+
+  /** When the provider first reported a spam complaint about the message */
+  complainedAt: Timestamp | null;
+
+  /** When the person first opened the message; an open made by software is not one */
+  openedAt: Timestamp | null;
+
+  /** When the person first clicked a link of the message; a click made by software is not one */
+  clickedAt: Timestamp | null;
+
+  /** When the person first opted out by a link in the message */
+  unsubscribedAt: Timestamp | null;
 }
 
-/** Messages: the email the Workspace sent through `POST /emails`. Reading needs the `messages:read` scope. */
+/** A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages (ADR 0342) */
+@example(#{ items: #[ExampleMessage], totalItems: 1, totalPages: 1 })
+model ContactMessagePage is NumberedPage<MessageResource>;
+
+/** Messages: what the Workspace sent, or decided not to send, on any Channel. Reading needs the `messages:read` scope. */
 @tag("Messages")
 interface Messages {
   /** Read one Message with its current delivery state. A Message of another Workspace answers 404. */
@@ -89,5 +170,20 @@ interface Messages {
   @requiresScopes(#[ApiTokenScope.messagesRead])
   get(...ResourceParameters<MessageResource>):
     | RateLimited<MessageResource>
+    | ApiProblem;
+
+  /**
+   * List the messages of a Contact, newest first: what was sent, and what was skipped or failed and
+   * why. A message exists once a send was decided for the Contact. One missing here was never
+   * decided: the Contact was not in the Broadcast's audience, or the send still waits.
+   */
+  @summary("List a Contact's Messages")
+  @action("messages")
+  @autoRoute
+  @list
+  @get
+  @requiresScopes(#[ApiTokenScope.messagesRead])
+  listForContact(...ResourceParameters<ContactResource>, ...NumberedQuery):
+    | RateLimited<ContactMessagePage>
     | ApiProblem;
 }

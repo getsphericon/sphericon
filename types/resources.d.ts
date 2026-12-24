@@ -2951,7 +2951,7 @@ export default interface Resources {
     "oauthConsent": {
       "allow": "Allow access",
       "clientHost": "Requested by the app at {{host}}",
-      "contactsReadWarning": "contacts:read puts your Contacts' personal data into the agent's context and its AI provider's. Grant it only to an agent you trust with that data.",
+      "contactsReadWarning": "Reading Contacts or their messages puts your Contacts' personal data into the agent's context and its AI provider's. Grant it only to an agent you trust with that data.",
       "deny": "Deny",
       "errorTitle": "Authorization failed",
       "forbidden": "Your role in this workspace does not allow granting some of these permissions. Choose another workspace, or ask an owner or admin to connect the application.",

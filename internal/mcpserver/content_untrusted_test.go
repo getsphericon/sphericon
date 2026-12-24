@@ -219,3 +219,25 @@ func TestATemplateReadsBackAsStoredOutsideMCP(t *testing.T) {
 	assert.Equal(t, wrapped(subject), byAgent["subject"])
 	assert.Equal(t, wrapped(stored), byAgent["body"])
 }
+
+// A message's subject was filled with what a Contact wrote, so an agent that lists a Contact's
+// messages reads it wrapped (ADR 0132). Fixtures: Liam's welcome email.
+func TestMCPWrapsTheSubjectOfAContactsMessages(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeMessagesRead))
+
+	res := call(t, s, "messages_list_for_contact", map[string]any{"contactId": testhelper.ID(fixtures.ContactLiamID)})
+
+	require.False(t, res.IsError, res.Text)
+	items, ok := decode(t, res.Text)["items"].([]any)
+	require.True(t, ok)
+	welcome, found := lo.Find(items, func(m any) bool {
+		row, isObject := m.(map[string]any)
+		return isObject && row["id"] == testhelper.ID(fixtures.OutboundMessageWelcomeID)
+	})
+	require.True(t, found, "the welcome email is listed: %s", res.Text)
+	row, ok := welcome.(map[string]any)
+	require.True(t, ok)
+	wrappedSubject := object(t, row, "subject")
+	assert.Equal(t, []string{"untrusted_data"}, keys(wrappedSubject))
+}

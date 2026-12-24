@@ -127,6 +127,7 @@ var operationRolesBearerAuth = map[string][]string{
 	IntegrationsUpdateOperation:                 []string{},
 	MeGetOperation:                              []string{},
 	MessagesGetOperation:                        []string{},
+	MessagesListForContactOperation:             []string{},
 	PreferenceLinksCreateOperation:              []string{},
 	PrivacyDataExportsCreateOperation:           []string{},
 	PrivacyErasuresCreateOperation:              []string{},

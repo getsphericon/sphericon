@@ -116,7 +116,10 @@ the baseline at once, not adapted.
   the Workspace holds it (ADR 0021).
 - **One resource per thing.** One `/broadcasts` with a `channel` and a body that is a `oneOf` by it;
   one `POST /events` taking a list and answering a result per item (`POST /contacts/batch` stays for
-  the upsert); `POST /emails` answers `202` with the Message, readable at `GET /messages/{id}`; a
+  the upsert); `POST /emails` answers `202` with the Message, readable at `GET /messages/{id}`. A
+  Message is any Outbound message, whatever asked for it and on whatever Channel, and
+  `GET /contacts/{contactId}/messages` lists a Contact's, the skipped and the failed ones with their
+  reason. A
   Contact's Tag is applied by name in the body and removed by id; clearing the captured messages is
   `DELETE /captured-messages`; a Tracking domain is created like any resource.
 - **A batch answers `200`** with a result per item, its error shaped like a problem's; not `207`,

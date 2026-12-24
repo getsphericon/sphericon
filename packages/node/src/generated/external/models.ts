@@ -8992,6 +8992,110 @@ export interface ContactFieldChangedWebhookEvent {
 }
 
 /**
+ * What asked for the message. Open: a client accepts a value it does not know.
+ */
+export type MessageKind = typeof MessageKind[keyof typeof MessageKind];
+
+
+export const MessageKind = {
+  broadcast: 'broadcast',
+  automation: 'automation',
+  transactional: 'transactional',
+  confirmation: 'confirmation',
+  preference: 'preference',
+} as const;
+
+/**
+ * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
+ * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
+ * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
+ * came, so the message may or may not have gone out; the app never sends it again, it counts
+ * against every send limit as a sent message does, and a client may send it again with a new
+ * `Idempotency-Key`. Open: a client accepts a value it does not know.
+ */
+export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
+
+
+export const MessageDeliveryState = {
+  pending: 'pending',
+  sent: 'sent',
+  skipped: 'skipped',
+  failed: 'failed',
+  unconfirmed: 'unconfirmed',
+  delivered: 'delivered',
+  bounced: 'bounced',
+  undelivered: 'undelivered',
+} as const;
+
+/**
+ * One message the Workspace sent or decided not to send, on any Channel: what asked for it, where its
+ * delivery is, and why it was skipped or failed. Its `deliveryState` moves as the delivery does:
+ * `pending`, then `sent`, then `delivered`, `bounced` or `undelivered`.
+ */
+export interface MessageResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** What asked for the message */
+  kind: MessageKind;
+  /** The delivery channel */
+  channel: string;
+  /** The Contact the message is for; null when its address belongs to no Contact, and once the Contact is erased */
+  contactId: EntityId | null;
+  /** Where the message is in its delivery */
+  deliveryState: MessageDeliveryState;
+  /** The normalized destination address; null when the Contact had none, and once an Erasure anonymized the message */
+  destination: string | null;
+  /** The subject the person received, merge tags filled; null on every Channel but email, for a message that was not sent, and once the Contact is erased */
+  subject: string | null;
+  /** The Broadcast that sent the message; null on every other kind */
+  broadcastId: EntityId | null;
+  /** The Automation that sent the message; null on every other kind */
+  automationId: EntityId | null;
+  /** The Template the send referenced */
+  templateId: EntityId | null;
+  /** Why a `skipped` message was skipped; null on every other delivery state */
+  skippedReason: SkippedReason | null;
+  /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
+  failure: string | null;
+  /** True when a Test inbox took the message: it was captured and reached nobody */
+  captured: boolean;
+  /** Whether opens and clicks of the message are recorded. False too once its tracking was withdrawn. When false, a null `openedAt` or `clickedAt` says nothing about the person */
+  tracked: boolean;
+  /** When the send was claimed, before the provider was called */
+  createdAt: Timestamp;
+  /** When the provider accepted the message */
+  sentAt: Timestamp | null;
+  /** When the provider first reported the message delivered */
+  deliveredAt: Timestamp | null;
+  /** When the provider first reported the message bounced */
+  bouncedAt: Timestamp | null;
+  /** When the provider reported the message undelivered (SMS) */
+  undeliveredAt: Timestamp | null;
+  /** The provider's error code of the undelivered report; null when it gave none */
+  undeliveredCode: string | null;
+  /** When the provider first reported a spam complaint about the message */
+  complainedAt: Timestamp | null;
+  /** When the person first opened the message; an open made by software is not one */
+  openedAt: Timestamp | null;
+  /** When the person first clicked a link of the message; a click made by software is not one */
+  clickedAt: Timestamp | null;
+  /** When the person first opted out by a link in the message */
+  unsubscribedAt: Timestamp | null;
+}
+
+/**
+ * A page of the messages of a Contact, newest first, with the exact totals of the Contact's messages (ADR 0342)
+ */
+export interface ContactMessagePage {
+  /** The items of the page, in the order of the list */
+  items: MessageResource[];
+  /** How many items the whole list holds, whatever the page */
+  totalItems: number;
+  /** How many pages the list holds at this `pageSize`; 0 for an empty list */
+  totalPages: number;
+}
+
+/**
  * A Contact's first or last name
  * @maxLength 255
  */
@@ -12613,27 +12717,6 @@ export interface MessageDeliveredWebhookEvent {
   data: MessageDeliveryWebhookData;
 }
 
-/**
- * Where a Message is in its delivery: a send Step's states (`pending`, claimed and unanswered;
- * `sent`, accepted by the provider; `skipped`, see `skippedReason`; `failed`, see `failure`;
- * `unconfirmed`) and the provider's reports. `unconfirmed` is final: the provider's answer never
- * came, so the message may or may not have gone out; the app never sends it again, it counts
- * against every send limit as a sent message does, and a client may send it again with a new
- * `Idempotency-Key`. Open: a client accepts a value it does not know.
- */
-export type MessageDeliveryState = typeof MessageDeliveryState[keyof typeof MessageDeliveryState];
-
-
-export const MessageDeliveryState = {
-  pending: 'pending',
-  sent: 'sent',
-  skipped: 'skipped',
-  failed: 'failed',
-  unconfirmed: 'unconfirmed',
-  delivered: 'delivered',
-  bounced: 'bounced',
-} as const;
-
 export type MessageFailedHistoryEventAction = typeof MessageFailedHistoryEventAction[keyof typeof MessageFailedHistoryEventAction];
 
 
@@ -12748,36 +12831,6 @@ export interface MessageReferenceEventProperties {
   broadcastId?: number;
   automationId?: number;
   outboundMessageId?: number;
-}
-
-/**
- * One email the Workspace sent or tried to send: the record of a transactional send, which
- * `POST /emails` answers and `GET /messages/{messageId}` reads again. Its `deliveryState` moves as the delivery
- * does: `pending`, then `sent`, then `delivered` or `bounced`.
- */
-export interface MessageResource {
-  /** Unique identifier */
-  id: EntityId;
-  /** The delivery channel */
-  channel: string;
-  /** Where the message is in its delivery */
-  deliveryState: MessageDeliveryState;
-  /** The normalized destination address; null once an Erasure anonymized the message */
-  destination: string | null;
-  /** The Template the send referenced */
-  templateId: EntityId | null;
-  /** Why a `skipped` message was skipped; null on every other delivery state */
-  skippedReason: SkippedReason | null;
-  /** What a `failed` message failed with, in the provider's or the renderer's words; null on every other delivery state */
-  failure: string | null;
-  /** When the send was claimed, before the provider was called */
-  createdAt: Timestamp;
-  /** When the provider accepted the message */
-  sentAt: Timestamp | null;
-  /** When the provider first reported the message delivered */
-  deliveredAt: Timestamp | null;
-  /** When the provider first reported the message bounced */
-  bouncedAt: Timestamp | null;
 }
 
 export type MessageSentHistoryEventAction = typeof MessageSentHistoryEventAction[keyof typeof MessageSentHistoryEventAction];
@@ -17177,6 +17230,20 @@ export type ConfirmationRequestsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type MessagesListForContactParams = {
+  /**
+   * The number of the page, from 1: 1 when absent. A page past the last one is empty
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * Most items on the page: 25 when absent, at most 100; a larger size is refused
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: number;
 };
 
 export type TagsListForContactParams = {

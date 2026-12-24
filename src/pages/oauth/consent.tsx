@@ -236,8 +236,9 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
                   </Badge>
                 ))}
               </Group>
-              {/* Reading Contacts hands their personal data to the agent and its provider (ADR 0132). */}
-              {scopes.includes(GrantableScope['contacts:read']) ? (
+              {/* A Contact and a message sent to one hand personal data to the agent and its provider (ADR 0132). */}
+              {scopes.includes(GrantableScope['contacts:read']) ||
+              scopes.includes(GrantableScope['messages:read']) ? (
                 <Group gap="xs" wrap="nowrap" align="flex-start">
                   <ThemeIcon variant="light" color="yellow" size="sm">
                     <Icon icon={IconAlertTriangle} />
