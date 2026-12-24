@@ -79,6 +79,20 @@ func (_c *InstanceStateCreate) SetNillableInstanceID(v *string) *InstanceStateCr
 	return _c
 }
 
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (_c *InstanceStateCreate) SetEncryptionKeyCheck(v string) *InstanceStateCreate {
+	_c.mutation.SetEncryptionKeyCheck(v)
+	return _c
+}
+
+// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
+func (_c *InstanceStateCreate) SetNillableEncryptionKeyCheck(v *string) *InstanceStateCreate {
+	if v != nil {
+		_c.SetEncryptionKeyCheck(*v)
+	}
+	return _c
+}
+
 // SetTelemetryEnabled sets the "telemetry_enabled" field.
 func (_c *InstanceStateCreate) SetTelemetryEnabled(v bool) *InstanceStateCreate {
 	_c.mutation.SetTelemetryEnabled(v)
@@ -260,6 +274,10 @@ func (_c *InstanceStateCreate) createSpec() (*InstanceState, *sqlgraph.CreateSpe
 		_spec.SetField(instancestate.FieldInstanceID, field.TypeString, value)
 		_node.InstanceID = value
 	}
+	if value, ok := _c.mutation.EncryptionKeyCheck(); ok {
+		_spec.SetField(instancestate.FieldEncryptionKeyCheck, field.TypeString, value)
+		_node.EncryptionKeyCheck = value
+	}
 	if value, ok := _c.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)
 		_node.TelemetryEnabled = value
@@ -376,6 +394,24 @@ func (u *InstanceStateUpsert) UpdateActivityWorkspaceID() *InstanceStateUpsert {
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (u *InstanceStateUpsert) ClearActivityWorkspaceID() *InstanceStateUpsert {
 	u.SetNull(instancestate.FieldActivityWorkspaceID)
+	return u
+}
+
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (u *InstanceStateUpsert) SetEncryptionKeyCheck(v string) *InstanceStateUpsert {
+	u.Set(instancestate.FieldEncryptionKeyCheck, v)
+	return u
+}
+
+// UpdateEncryptionKeyCheck sets the "encryption_key_check" field to the value that was provided on create.
+func (u *InstanceStateUpsert) UpdateEncryptionKeyCheck() *InstanceStateUpsert {
+	u.SetExcluded(instancestate.FieldEncryptionKeyCheck)
+	return u
+}
+
+// ClearEncryptionKeyCheck clears the value of the "encryption_key_check" field.
+func (u *InstanceStateUpsert) ClearEncryptionKeyCheck() *InstanceStateUpsert {
+	u.SetNull(instancestate.FieldEncryptionKeyCheck)
 	return u
 }
 
@@ -549,6 +585,27 @@ func (u *InstanceStateUpsertOne) UpdateActivityWorkspaceID() *InstanceStateUpser
 func (u *InstanceStateUpsertOne) ClearActivityWorkspaceID() *InstanceStateUpsertOne {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.ClearActivityWorkspaceID()
+	})
+}
+
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (u *InstanceStateUpsertOne) SetEncryptionKeyCheck(v string) *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetEncryptionKeyCheck(v)
+	})
+}
+
+// UpdateEncryptionKeyCheck sets the "encryption_key_check" field to the value that was provided on create.
+func (u *InstanceStateUpsertOne) UpdateEncryptionKeyCheck() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateEncryptionKeyCheck()
+	})
+}
+
+// ClearEncryptionKeyCheck clears the value of the "encryption_key_check" field.
+func (u *InstanceStateUpsertOne) ClearEncryptionKeyCheck() *InstanceStateUpsertOne {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearEncryptionKeyCheck()
 	})
 }
 
@@ -902,6 +959,27 @@ func (u *InstanceStateUpsertBulk) UpdateActivityWorkspaceID() *InstanceStateUpse
 func (u *InstanceStateUpsertBulk) ClearActivityWorkspaceID() *InstanceStateUpsertBulk {
 	return u.Update(func(s *InstanceStateUpsert) {
 		s.ClearActivityWorkspaceID()
+	})
+}
+
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (u *InstanceStateUpsertBulk) SetEncryptionKeyCheck(v string) *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.SetEncryptionKeyCheck(v)
+	})
+}
+
+// UpdateEncryptionKeyCheck sets the "encryption_key_check" field to the value that was provided on create.
+func (u *InstanceStateUpsertBulk) UpdateEncryptionKeyCheck() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.UpdateEncryptionKeyCheck()
+	})
+}
+
+// ClearEncryptionKeyCheck clears the value of the "encryption_key_check" field.
+func (u *InstanceStateUpsertBulk) ClearEncryptionKeyCheck() *InstanceStateUpsertBulk {
+	return u.Update(func(s *InstanceStateUpsert) {
+		s.ClearEncryptionKeyCheck()
 	})
 }
 

@@ -123,7 +123,7 @@ func Run(ctx context.Context, in Input) Report {
 		func(s *Report) { checkDatabase(ctx, s, in) },
 		func(s *Report) { checkSystemMail(ctx, s, in) },
 		func(s *Report) { checkAppURL(ctx, s, in) },
-		func(s *Report) { checkSecrets(s, in) },
+		func(s *Report) { checkSecrets(ctx, s, in) },
 		func(s *Report) { checkLicense(s, in) },
 		func(s *Report) { checkDKIM(ctx, s, in) },
 		func(s *Report) { checkMailOrigin(ctx, s, in) },

@@ -3190,6 +3190,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "instance_id", Type: field.TypeString},
+		{Name: "encryption_key_check", Type: field.TypeString, Nullable: true},
 		{Name: "telemetry_enabled", Type: field.TypeBool},
 		{Name: "notice_acknowledged_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_report_sent_at", Type: field.TypeTime, Nullable: true},
@@ -3205,7 +3206,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "instance_state_workspaces_activity_workspace",
-				Columns:    []*schema.Column{InstanceStateColumns[9]},
+				Columns:    []*schema.Column{InstanceStateColumns[10]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -3214,7 +3215,7 @@ var (
 			{
 				Name:    "instancestate_activity_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{InstanceStateColumns[9]},
+				Columns: []*schema.Column{InstanceStateColumns[10]},
 			},
 		},
 	}

@@ -16,9 +16,11 @@ import (
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/app"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -182,6 +184,25 @@ func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
 		made, err := client.InstanceState.Query().Exist(t.Context())
 		return err == nil && made
 	}, 10*time.Second, 50*time.Millisecond, "the deferred start gave the Instance its state and id")
+}
+
+// A server with another key would seal new secrets beside those it cannot read, so it does not start.
+func TestStartRefusesAKeyThatIsNotTheDatabases(t *testing.T) {
+	first, _ := lifecycleApp(t)
+	require.NoError(t, first.Start(context.WithoutCancel(t.Context())))
+	closed := first.Close(closeCtx(t))
+	require.NoError(t, closed)
+	other, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	t.Setenv("SPHERICON_ENCRYPTION_KEY", other)
+	ln := listen(t)
+	a, err := app.New("test", app.WithListener(ln))
+	require.NoError(t, err)
+
+	err = a.Start(context.WithoutCancel(t.Context()))
+
+	require.ErrorIs(t, err, instancestates.ErrEncryptionKeyMismatch)
+	assert.ErrorIs(t, ln.Close(), net.ErrClosed, "the refused start left nothing listening")
 }
 
 // The App owns the listener from New on, so a New that fails closes it: the caller gets no App to

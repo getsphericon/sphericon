@@ -14,7 +14,7 @@ import (
 // InstanceState is the one row an Instance keeps about itself (ADR 0032): its random
 // Instance id, the Owner's telemetry setting, whether the Telemetry report notice was
 // acknowledged, when a report was last sent, the newest release the Release check
-// found and the key that seals public ids. It belongs to the Instance, not a Workspace (no
+// found and the value that tells whether the Encryption key is this database's. It belongs to the Instance, not a Workspace (no
 // Workspace edge, no scoped wrapper); the default Send cap is suspension's (DefaultSendCap). Row
 // id 1 is created at first start by internal/instancestates.
 type InstanceState struct {
@@ -40,6 +40,10 @@ func (InstanceState) Fields() []ent.Field {
 		field.String("instance_id").
 			Immutable().
 			DefaultFunc(rand.Text),
+		// EncryptionKeyCheck is a known text sealed under the Encryption key, written by the first
+		// start: a key that does not open it is not this database's, and the start is refused
+		// (ADR 0375). Empty until a server has started on the database.
+		field.String("encryption_key_check").Optional().Sensitive(),
 		// TelemetryEnabled is the Owner's in-app choice, on until they switch it off
 		// (ADR 0032). The environment can override it (see internal/instancestates).
 		field.Bool("telemetry_enabled").

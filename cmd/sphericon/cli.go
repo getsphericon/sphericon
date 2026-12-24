@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,6 +40,7 @@ type core interface {
 	StaffMembers() (*staffmembers.Module, error)
 	ServiceCredentials() (*servicecredentials.Module, error)
 	SecretReencryption() (app.SecretReencryption, error)
+	EncryptionKey() (*instancestates.EncryptionKey, error)
 	Workspaces() (*workspaces.Module, error)
 	Bus() (*events.Bus, error)
 }

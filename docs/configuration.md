@@ -156,7 +156,9 @@ Environment is every variable the Instance reads, with its default.
 
  - `PORT` (default: `3000`) - The port the public HTTP server listens on, on every interface.
  - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
-links. The start is refused without it. Generate it with `sphericon genkey`.
+links. The start is refused without it, and with a key other than the one the database was first
+started with. Generate it with `sphericon genkey`, back it up, and change it only with
+`sphericon encryption-key rotate`.
  - `SPHERICON_DATABASE_URL` (**required**, non-empty) - The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
 `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
 LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly

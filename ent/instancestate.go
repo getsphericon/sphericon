@@ -26,6 +26,8 @@ type InstanceState struct {
 	ActivityWorkspaceID *int64 `json:"activity_workspace_id,omitempty"`
 	// InstanceID holds the value of the "instance_id" field.
 	InstanceID string `json:"instance_id,omitempty"`
+	// EncryptionKeyCheck holds the value of the "encryption_key_check" field.
+	EncryptionKeyCheck string `json:"-"`
 	// TelemetryEnabled holds the value of the "telemetry_enabled" field.
 	TelemetryEnabled bool `json:"telemetry_enabled,omitempty"`
 	// NoticeAcknowledgedAt holds the value of the "notice_acknowledged_at" field.
@@ -71,7 +73,7 @@ func (*InstanceState) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case instancestate.FieldID, instancestate.FieldActivityWorkspaceID:
 			values[i] = new(sql.NullInt64)
-		case instancestate.FieldInstanceID, instancestate.FieldLatestRelease:
+		case instancestate.FieldInstanceID, instancestate.FieldEncryptionKeyCheck, instancestate.FieldLatestRelease:
 			values[i] = new(sql.NullString)
 		case instancestate.FieldCreatedAt, instancestate.FieldUpdatedAt, instancestate.FieldNoticeAcknowledgedAt, instancestate.FieldLastReportSentAt, instancestate.FieldLatestReleaseCheckedAt:
 			values[i] = new(sql.NullTime)
@@ -120,6 +122,12 @@ func (_m *InstanceState) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field instance_id", values[i])
 			} else if value.Valid {
 				_m.InstanceID = value.String
+			}
+		case instancestate.FieldEncryptionKeyCheck:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field encryption_key_check", values[i])
+			} else if value.Valid {
+				_m.EncryptionKeyCheck = value.String
 			}
 		case instancestate.FieldTelemetryEnabled:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -209,6 +217,8 @@ func (_m *InstanceState) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("instance_id=")
 	builder.WriteString(_m.InstanceID)
+	builder.WriteString(", ")
+	builder.WriteString("encryption_key_check=<sensitive>")
 	builder.WriteString(", ")
 	builder.WriteString("telemetry_enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TelemetryEnabled))

@@ -22,6 +22,8 @@ const (
 	FieldActivityWorkspaceID = "activity_workspace_id"
 	// FieldInstanceID holds the string denoting the instance_id field in the database.
 	FieldInstanceID = "instance_id"
+	// FieldEncryptionKeyCheck holds the string denoting the encryption_key_check field in the database.
+	FieldEncryptionKeyCheck = "encryption_key_check"
 	// FieldTelemetryEnabled holds the string denoting the telemetry_enabled field in the database.
 	FieldTelemetryEnabled = "telemetry_enabled"
 	// FieldNoticeAcknowledgedAt holds the string denoting the notice_acknowledged_at field in the database.
@@ -52,6 +54,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldActivityWorkspaceID,
 	FieldInstanceID,
+	FieldEncryptionKeyCheck,
 	FieldTelemetryEnabled,
 	FieldNoticeAcknowledgedAt,
 	FieldLastReportSentAt,
@@ -106,6 +109,11 @@ func ByActivityWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByInstanceID orders the results by the instance_id field.
 func ByInstanceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldInstanceID, opts...).ToFunc()
+}
+
+// ByEncryptionKeyCheck orders the results by the encryption_key_check field.
+func ByEncryptionKeyCheck(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEncryptionKeyCheck, opts...).ToFunc()
 }
 
 // ByTelemetryEnabled orders the results by the telemetry_enabled field.

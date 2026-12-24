@@ -33,13 +33,14 @@ func genkeyCommand() *cli.Command {
 	}
 }
 
-// encryptionKeyCommand is `sphericon encryption-key rotate|reencrypt|retire`, the Self-hoster's
+// encryptionKeyCommand is `sphericon encryption-key rotate|reencrypt|retire|adopt`, the Self-hoster's
 // way through a key rotation: `rotate` adds a primary key to the keyset in
 // SPHERICON_ENCRYPTION_KEY and prints the new keyset; once every replica runs it, `reencrypt`
 // seals every stored secret under that key; `retire` then prints the keyset without the old keys.
+// `adopt` is the way out when the key is lost (ADR 0375).
 // `rotate` and `retire` print the keyset and nothing else on stdout: a script captures it.
 func encryptionKeyCommand(env string) *cli.Command {
-	return group("encryption-key", "rotate SPHERICON_ENCRYPTION_KEY",
+	return group("encryption-key", "rotate SPHERICON_ENCRYPTION_KEY, or start over when it is lost",
 		&cli.Command{
 			Name:   "rotate",
 			Usage:  "add a new primary key to the keyset and print the new keyset",
@@ -60,6 +61,18 @@ func encryptionKeyCommand(env string) *cli.Command {
 				}
 				counts, err := reencrypt(ctx)
 				return commandline.WriteReencryptionReport(out(cmd), counts, err)
+			}),
+		},
+		&cli.Command{
+			Name:  "adopt",
+			Usage: "run this database with a new key because its own is lost; the secrets stored under the lost key stay unreadable",
+			Action: withCore(env, func(ctx context.Context, cmd *cli.Command, c core) error {
+				key, err := c.EncryptionKey()
+				if err != nil {
+					return err
+				}
+				adopted, err := key.Adopt(ctx)
+				return commandline.ReportKeyAdoption(out(cmd), adopted, err)
 			}),
 		},
 	)

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	appdb "github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -152,10 +153,11 @@ func checkOrigin(ctx context.Context, r *Report, in Input, name, variable string
 	r.add(name+" reachable", Pass, u.String()+"/healthz answers 200", "")
 }
 
-// checkSecrets covers the encryption keyset and the JWT secret.
-func checkSecrets(r *Report, in Input) {
+// checkSecrets covers the encryption keyset, whether it is this database's (ADR 0375), and the JWT
+// secret.
+func checkSecrets(ctx context.Context, r *Report, in Input) {
 	cfg := in.Config
-	switch _, err := secrets.NewCipher(cfg.EncryptionKey); {
+	switch cipher, err := secrets.NewCipher(cfg.EncryptionKey); {
 	case strings.TrimSpace(cfg.EncryptionKey) == "":
 		r.add("encryption key", Fail, "SPHERICON_ENCRYPTION_KEY is not set",
 			"Run `sphericon genkey`, set the output as SPHERICON_ENCRYPTION_KEY and back it up: without it stored credentials cannot be read.")
@@ -163,7 +165,7 @@ func checkSecrets(r *Report, in Input) {
 		r.add("encryption key", Fail, "SPHERICON_ENCRYPTION_KEY is not a valid keyset: "+err.Error(),
 			"Restore the key you generated with `sphericon genkey`; do not edit it by hand.")
 	default:
-		r.add("encryption key", Pass, "the encryption keyset is present and valid", "")
+		checkKeyOfDatabase(ctx, r, in, cipher)
 	}
 
 	if err := validateJWTSecret(cfg.JWTSecret); err != nil {
@@ -176,6 +178,26 @@ func checkSecrets(r *Report, in Input) {
 		return
 	}
 	r.add("jwt secret", Pass, "SPHERICON_JWT_SECRET is present and strong enough", "")
+}
+
+// checkKeyOfDatabase covers a valid keyset against the database. Without a readable one it judges the
+// keyset alone: the database check names what is wrong with the connection or the schema.
+func checkKeyOfDatabase(ctx context.Context, r *Report, in Input, cipher *secrets.Cipher) {
+	const name = "encryption key"
+	if in.Ent == nil {
+		r.add(name, Pass, "the encryption keyset is present and valid; not compared with the database, which is unreachable", "")
+		return
+	}
+	err := instancestates.NewEncryptionKey(in.Ent, cipher).Verify(ctx)
+	switch {
+	case errors.Is(err, instancestates.ErrEncryptionKeyMismatch):
+		r.add(name, Fail, "SPHERICON_ENCRYPTION_KEY is not the key of this database, and the server refuses to start with it",
+			"Set the key this Instance ran with before. If it is lost for good, run `sphericon encryption-key adopt` and enter every stored secret again.")
+	case err != nil:
+		r.add(name, Warn, "the encryption keyset is valid, but was not compared with the database: "+err.Error(), "Fix the database check above first.")
+	default:
+		r.add(name, Pass, "the encryption keyset is valid and fits the database", "")
+	}
 }
 
 // checkLicense reports the License key's state the way the server judges it (ADR 0035).

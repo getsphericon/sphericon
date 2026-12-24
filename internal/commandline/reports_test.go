@@ -40,6 +40,21 @@ func TestReportResetOfAFailedResetFails(t *testing.T) {
 	require.ErrorIs(t, err, failed)
 	assert.Empty(t, out.String())
 }
+
+func TestKeyAdoptionSaysWhatHasToBeEnteredAgain(t *testing.T) {
+	var adopted, unchanged, stopped bytes.Buffer
+
+	require.NoError(t, commandline.ReportKeyAdoption(&adopted, true, nil))
+	require.NoError(t, commandline.ReportKeyAdoption(&unchanged, false, nil))
+	failed := errors.New("the database is down")
+	err := commandline.ReportKeyAdoption(&stopped, false, failed)
+
+	assert.Contains(t, adopted.String(), "stays unreadable")
+	assert.Contains(t, unchanged.String(), "nothing changed")
+	require.ErrorIs(t, err, failed)
+	assert.Empty(t, stopped.String())
+}
+
 func TestRotateKeepsTheOldKeyForDecryptionAndSaysToReencrypt(t *testing.T) {
 	old, err := secrets.GenerateKeysetBase64()
 	require.NoError(t, err)
