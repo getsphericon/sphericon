@@ -3,7 +3,6 @@ package site_test
 import (
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -18,14 +17,19 @@ func TestSiteEventsListNamesTheEmailAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		PageSize:    siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	ok := res
-
-	byID := lo.KeyBy(ok.Items, func(e siteapi.SiteEventResource) siteapi.EntityID { return e.ID })
+	// The Workspace's log is longer than a page, so each Event is read by its action.
+	byID := map[siteapi.EntityID]siteapi.SiteEventResource{}
+	for _, action := range []string{"email.opened", "email.complained", "email.bounced"} {
+		page, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
+			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
+			PageSize:    siteapi.NewOptInt32(100),
+			Action:      siteapi.NewOptString(action),
+		})
+		require.NoError(t, err)
+		for _, e := range page.Items {
+			byID[e.ID] = e
+		}
+	}
 	opened, found := byID[testhelper.EID[siteapi.EntityID](fixtures.EventOpenedKeptSubjectID)]
 	require.True(t, found, "the opened Event is on the page")
 	subject, has := opened.EmailSubject.Get()

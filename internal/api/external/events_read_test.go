@@ -28,8 +28,8 @@ func TestExternalEventsListFiltersAndLeavesOutMachineEngagementByDefault(t *test
 	purchases, err := c.EventsList(ctx, externalapi.EventsListParams{Action: externalapi.NewOptString("purchase")})
 	require.NoError(t, err)
 	assert.Equal(t, []externalapi.EntityID{
-		entityIDString(fixtures.EventPurchaseLiamID), entityIDString(fixtures.EventPurchaseSophiaID),
-		entityIDString(fixtures.EventPurchaseMatthewID), entityIDString(fixtures.EventPurchaseBobID),
+		entityIDString(fixtures.EventPurchaseMatthewID), entityIDString(fixtures.EventPurchaseSophiaID),
+		entityIDString(fixtures.EventPurchaseLiamID), entityIDString(fixtures.EventPurchaseBobID),
 	}, eventIDs(purchases))
 
 	bobs, err := c.EventsList(ctx, externalapi.EventsListParams{
