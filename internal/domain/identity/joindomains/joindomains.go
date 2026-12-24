@@ -221,7 +221,7 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) 
 // another value) reverts the domain to unverified at once, under the system actor, and
 // publishes identityevents.JoinDomainLost in the same transaction; it reports whether it did. Only the
 // verification it read is reverted: one made since (the domain handed over and verified again)
-// stays. A resolver failure is returned and changes nothing, so the job retries. A domain that is
+// stays. A resolver failure is returned, so the job retries, and only stamps the check time. A domain that is
 // not verified (it changed since the job was queued) is left alone. Memberships are never touched.
 // The domain is read through the scope of the Workspace the job names, so another Workspace's id is
 // not found.
@@ -237,7 +237,9 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, er
 	}
 	published, err := m.published(ctx, row)
 	if err != nil {
-		return false, err
+		// The attempt moves the domain to the back of Due's order, so domains whose DNS does not
+		// answer cannot hold back the re-check of the others.
+		return false, m.checked(ctx, s, row, err)
 	}
 	if published {
 		return false, events.Unaudited(s).JoinDomain().UpdateOneID(id).SetLastCheckedAt(m.now()).Exec(ctx)
@@ -287,7 +289,7 @@ func (m *Module) HolderIn(ctx context.Context, u *ent.Unscoped, domain string) (
 	return row, err
 }
 
-// checked stamps the check time on a pending row (not a configuration change, so it stays
+// checked stamps the check time on a row whose state the check leaves as it was (not a configuration change, so it stays
 // out of the Audit log) and returns outcome, or the stamping error.
 func (m *Module) checked(ctx context.Context, s *ent.Scoped, row *ent.JoinDomain, outcome error) error {
 	err := events.Unaudited(s).JoinDomain().UpdateOneID(row.ID).SetLastCheckedAt(m.now()).Exec(ctx)

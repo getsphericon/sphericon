@@ -2,6 +2,7 @@ package joindomains_test
 
 import (
 	"context"
+	"errors"
 	"net"
 	"testing"
 	"time"
@@ -296,6 +297,24 @@ func TestVerifyOfADomainVerifiedHereLooksNothingUp(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, before.VerifiedAt, got.VerifiedAt)
 	assert.Equal(t, before.LastCheckedAt, got.LastCheckedAt)
+}
+
+// A Recheck the resolver fails keeps the verification and stamps the attempt, so the domains due
+// after it are re-checked first.
+func TestRecheckTheResolverFailsStampsTheAttempt(t *testing.T) {
+	env := testhelper.Setup(t)
+	now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	fail := func(context.Context, string) ([]string, error) { return nil, errors.New("servfail") }
+	m := joindomains.New(env.Unscoped, env.Bus, fail, func() time.Time { return now })
+
+	lost, err := m.Recheck(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.JoinDomainAcmeHeldID)
+
+	require.ErrorContains(t, err, "servfail")
+	assert.False(t, lost)
+	after, err := env.Unscoped.JoinDomain.Get(t.Context(), fixtures.JoinDomainAcmeHeldID)
+	require.NoError(t, err)
+	assert.True(t, joindomains.Verified(after))
+	assert.True(t, now.Equal(*after.LastCheckedAt))
 }
 
 // A Recheck of a domain no longer verified moves nothing and tells no one.
