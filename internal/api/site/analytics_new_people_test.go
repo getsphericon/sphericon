@@ -38,7 +38,7 @@ func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
 		})
 		require.NoError(t, err, email)
 		report := res
-		dates := lo.Map(report.Timeseries, func(p siteapi.SiteNewPeoplePoint, _ int) string { return p.Date })
+		dates := lo.Map(report.Timeseries, func(p siteapi.SiteNewPeoplePoint, _ int) string { return p.From })
 		assert.Equal(t, days, dates, email)
 	}
 }

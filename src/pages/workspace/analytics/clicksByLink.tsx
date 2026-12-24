@@ -9,7 +9,7 @@ import { AnchorLink } from '../../../components/RouterLink.tsx'
 import type { SiteAnalyticsLinkOwner } from '../../../generated/site-orval/models.ts'
 import { getSiteAnalyticsClicksByLinkSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route as clicksByLinkRoute } from '../../../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as automationReportRoute } from '../../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
@@ -73,9 +73,9 @@ function ClicksByLinkReport() {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
   const { workspaceId } = clicksByLinkRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
 
-  const options = getSiteAnalyticsClicksByLinkSuspenseQueryOptions(workspaceId, { range })
+  const options = getSiteAnalyticsClicksByLinkSuspenseQueryOptions(workspaceId, period)
   const report = useSuspenseQuery(options).data
   return (
     <Stack flex={1}>

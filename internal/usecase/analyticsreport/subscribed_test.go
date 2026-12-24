@@ -12,16 +12,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
 )
 
-func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.SubscribedPeople {
+func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.SubscribedPeople {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	report, err := m.SubscribedPeople(t.Context(), env.DB.Scoped(ws), w)
+	report, err := m.SubscribedPeople(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -35,7 +36,7 @@ func subscribedOn(report *analyticsreport.SubscribedPeople, ch channels.Channel)
 
 // subscribedByDay is the points of a Channel's flow by their date.
 func subscribedByDay(part analyticsreport.ChannelSubscribers) map[string]analyticsreport.SubscribedPoint {
-	return lo.KeyBy(part.Series, func(p analyticsreport.SubscribedPoint) string { return p.Date })
+	return lo.KeyBy(part.Series, func(p analyticsreport.SubscribedPoint) string { return p.From })
 }
 
 // currentOf is each Channel's current number.
@@ -46,7 +47,7 @@ func currentOf(report *analyticsreport.SubscribedPeople) map[channels.Channel]in
 // The report has a part per Channel, in the order email, Telegram, SMS.
 func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+	report := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	got := lo.Map(report.Channels, func(c analyticsreport.ChannelSubscribers, _ int) channels.Channel { return c.Channel })
 
@@ -66,16 +67,16 @@ func TestSubscribedPeopleHasAPartPerChannel(t *testing.T) {
 // the one record of a person subscribing, so counting creations too would count them twice.
 func TestEmailsSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+	report := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	want := []analyticsreport.SubscribedPoint{
-		{Date: "2026-03-04"},
-		{Date: "2026-03-05"},
-		{Date: "2026-03-06", Subscribed: 1, Net: 1},
-		{Date: "2026-03-07", Subscribed: 1, Net: 1},
-		{Date: "2026-03-08", Subscribed: 2, Unsubscribed: 1, Net: 1},
-		{Date: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
-		{Date: "2026-03-10"},
+		{From: "2026-03-04", To: "2026-03-04"},
+		{From: "2026-03-05", To: "2026-03-05"},
+		{From: "2026-03-06", To: "2026-03-06", Subscribed: 1, Net: 1},
+		{From: "2026-03-07", To: "2026-03-07", Subscribed: 1, Net: 1},
+		{From: "2026-03-08", To: "2026-03-08", Subscribed: 2, Unsubscribed: 1, Net: 1},
+		{From: "2026-03-09", To: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
+		{From: "2026-03-10", To: "2026-03-10"},
 	}
 	assert.Equal(t, want, subscribedOn(report, channels.Email).Series)
 }
@@ -85,25 +86,25 @@ func TestEmailsSubscribedAndUnsubscribedAreCountedPerReportDay(t *testing.T) {
 // March (23:30 EST), and on 9 March a return by /start (telegram.resubscribed) and a stop.
 func TestEachChannelsFlowCountsItsOwnEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+	report := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	sms := []analyticsreport.SubscribedPoint{
-		{Date: "2026-03-04"},
-		{Date: "2026-03-05"},
-		{Date: "2026-03-06", Subscribed: 1, Net: 1},
-		{Date: "2026-03-07"},
-		{Date: "2026-03-08", Unsubscribed: 1, Net: -1},
-		{Date: "2026-03-09"},
-		{Date: "2026-03-10"},
+		{From: "2026-03-04", To: "2026-03-04"},
+		{From: "2026-03-05", To: "2026-03-05"},
+		{From: "2026-03-06", To: "2026-03-06", Subscribed: 1, Net: 1},
+		{From: "2026-03-07", To: "2026-03-07"},
+		{From: "2026-03-08", To: "2026-03-08", Unsubscribed: 1, Net: -1},
+		{From: "2026-03-09", To: "2026-03-09"},
+		{From: "2026-03-10", To: "2026-03-10"},
 	}
 	telegram := []analyticsreport.SubscribedPoint{
-		{Date: "2026-03-04"},
-		{Date: "2026-03-05"},
-		{Date: "2026-03-06"},
-		{Date: "2026-03-07", Subscribed: 1, Net: 1},
-		{Date: "2026-03-08"},
-		{Date: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
-		{Date: "2026-03-10"},
+		{From: "2026-03-04", To: "2026-03-04"},
+		{From: "2026-03-05", To: "2026-03-05"},
+		{From: "2026-03-06", To: "2026-03-06"},
+		{From: "2026-03-07", To: "2026-03-07", Subscribed: 1, Net: 1},
+		{From: "2026-03-08", To: "2026-03-08"},
+		{From: "2026-03-09", To: "2026-03-09", Subscribed: 1, Unsubscribed: 1, Net: 0},
+		{From: "2026-03-10", To: "2026-03-10"},
 	}
 	assert.Equal(t, sms, subscribedOn(report, channels.SMS).Series)
 	assert.Equal(t, telegram, subscribedOn(report, channels.Telegram).Series)
@@ -112,13 +113,13 @@ func TestEachChannelsFlowCountsItsOwnEvents(t *testing.T) {
 func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
-	inNewYork := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
+	inNewYork := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), now)
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the subscriptions to other days
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
-	inUTC := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now)
+	inUTC := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), now)
 	email, emailInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Email)), subscribedByDay(subscribedOn(inUTC, channels.Email))
 	telegram, telegramInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Telegram)), subscribedByDay(subscribedOn(inUTC, channels.Telegram))
 
@@ -132,10 +133,10 @@ func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 
 func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := subscribedAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
+	report := subscribedAt(t, env, fixtures.GothamID, reportday.Last(30), time.Date(2026, 6, 1, 12, 0, 0, 0, time.UTC))
 
 	zeros := lo.Map(testhelper.TrailingDays(time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC), 30), func(day string, _ int) analyticsreport.SubscribedPoint {
-		return analyticsreport.SubscribedPoint{Date: day}
+		return analyticsreport.SubscribedPoint{From: day, To: day}
 	})
 	assert.Equal(t, zeros, subscribedOn(report, channels.Email).Series)
 	assert.Equal(t, zeros, subscribedOn(report, channels.Telegram).Series)
@@ -151,7 +152,7 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(
 func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), analyticsreport.Window7Days)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, map[channels.Channel]int{channels.Email: 3, channels.Telegram: 0, channels.SMS: 1}, currentOf(report))
@@ -164,7 +165,7 @@ func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testin
 func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.LacunaID), analyticsreport.Window7Days)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.LacunaID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, map[channels.Channel]int{channels.Email: 0, channels.Telegram: 5, channels.SMS: 4}, currentOf(report))
@@ -175,7 +176,7 @@ func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T)
 func TestTheCurrentNumberLeavesOutTheBindingsOfADisabledBot(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.BenchedID), analyticsreport.Window7Days)
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.BenchedID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, 1, currentOf(report)[channels.Telegram])
@@ -191,7 +192,7 @@ func TestACarriedUnsubscribeIsNotCountedAsAnUnsubscribe(t *testing.T) {
 	s := env.DB.Scoped(fixtures.StarkID)
 	id := int64(fixtures.ContactFollowedEmailID)
 	unsubscribedIn := func() int {
-		part := subscribedOn(subscribedAt(t, env, fixtures.StarkID, analyticsreport.Window7Days, now.Add(time.Hour)), channels.Email)
+		part := subscribedOn(subscribedAt(t, env, fixtures.StarkID, reportday.Last(7), now.Add(time.Hour)), channels.Email)
 		return lo.SumBy(part.Series, func(p analyticsreport.SubscribedPoint) int { return p.Unsubscribed })
 	}
 	before := unsubscribedIn()

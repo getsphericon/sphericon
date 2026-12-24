@@ -9,7 +9,7 @@ using System;
 namespace Sphericon.Generated.Models
 {
     /// <summary>
-    /// One Report day of an automation&apos;s results
+    /// One step of an automation&apos;s results: a Report day, or in a period longer than 92 days a week fromMonday, of which the first and the last may be cut by the period
     /// </summary>
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class AutomationResultsPoint : IAdditionalDataHolder, IBackedModel, IParsable
@@ -28,22 +28,6 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("completed"); }
             set { BackingStore?.Set("completed", value); }
         }
-        /// <summary>The Report day, `YYYY-MM-DD` in the Workspace time zone</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public string? Date
-        {
-            get { return BackingStore?.Get<string?>("date"); }
-            set { BackingStore?.Set("date", value); }
-        }
-#nullable restore
-#else
-        public string Date
-        {
-            get { return BackingStore?.Get<string>("date"); }
-            set { BackingStore?.Set("date", value); }
-        }
-#endif
         /// <summary>Enrollments that began: their triggering Event occurred in it</summary>
         public int? Entered
         {
@@ -62,12 +46,44 @@ namespace Sphericon.Generated.Models
             get { return BackingStore?.Get<int?>("failed"); }
             set { BackingStore?.Set("failed", value); }
         }
+        /// <summary>The first Report day, `YYYY-MM-DD`</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? From
+        {
+            get { return BackingStore?.Get<string?>("from"); }
+            set { BackingStore?.Set("from", value); }
+        }
+#nullable restore
+#else
+        public string From
+        {
+            get { return BackingStore?.Get<string>("from"); }
+            set { BackingStore?.Set("from", value); }
+        }
+#endif
         /// <summary>Enrollments that ended in it because their goal event was recorded</summary>
         public int? GoalReached
         {
             get { return BackingStore?.Get<int?>("goalReached"); }
             set { BackingStore?.Set("goalReached", value); }
         }
+        /// <summary>The last Report day, included</summary>
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
+#nullable enable
+        public string? To
+        {
+            get { return BackingStore?.Get<string?>("to"); }
+            set { BackingStore?.Set("to", value); }
+        }
+#nullable restore
+#else
+        public string To
+        {
+            get { return BackingStore?.Get<string>("to"); }
+            set { BackingStore?.Set("to", value); }
+        }
+#endif
         /// <summary>
         /// Instantiates a new <see cref="global::Sphericon.Generated.Models.AutomationResultsPoint"/> and sets the default values.
         /// </summary>
@@ -95,11 +111,12 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "completed", n => { Completed = n.GetIntValue(); } },
-                { "date", n => { Date = n.GetStringValue(); } },
                 { "entered", n => { Entered = n.GetIntValue(); } },
                 { "exited", n => { Exited = n.GetIntValue(); } },
                 { "failed", n => { Failed = n.GetIntValue(); } },
+                { "from", n => { From = n.GetStringValue(); } },
                 { "goalReached", n => { GoalReached = n.GetIntValue(); } },
+                { "to", n => { To = n.GetStringValue(); } },
             };
         }
         /// <summary>
@@ -110,11 +127,12 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("completed", Completed);
-            writer.WriteStringValue("date", Date);
             writer.WriteIntValue("entered", Entered);
             writer.WriteIntValue("exited", Exited);
             writer.WriteIntValue("failed", Failed);
+            writer.WriteStringValue("from", From);
             writer.WriteIntValue("goalReached", GoalReached);
+            writer.WriteStringValue("to", To);
             writer.WriteAdditionalData(AdditionalData);
         }
     }

@@ -34,8 +34,8 @@ func TestSiteAnalyticsTelegramMapsTheModule(t *testing.T) {
 	}, report.Current)
 	assert.Equal(t, "2026-04-03", report.Previous.From)
 	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsTelegramPoint) (string, siteapi.SiteAnalyticsTelegramPoint) {
-		return p.Date, p
+		return p.From, p
 	})
-	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{Date: "2026-04-12", Sent: 1}, byDay["2026-04-12"])
-	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{Date: "2026-04-13", Sent: 1}, byDay["2026-04-13"])
+	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{From: "2026-04-12", To: "2026-04-12", Sent: 1}, byDay["2026-04-12"])
+	assert.Equal(t, siteapi.SiteAnalyticsTelegramPoint{From: "2026-04-13", To: "2026-04-13", Sent: 1}, byDay["2026-04-13"])
 }

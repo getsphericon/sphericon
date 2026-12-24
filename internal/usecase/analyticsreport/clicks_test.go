@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -18,10 +19,10 @@ const (
 	docs    = "https://eventide.test/docs"
 )
 
-func clicksByLink(t *testing.T, w analyticsreport.Window) []analyticsreport.LinkClicks {
+func clicksByLink(t *testing.T, p reportday.Period) []analyticsreport.LinkClicks {
 	t.Helper()
 	env := testhelper.Setup(t)
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.EventideID), w)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.EventideID), p)
 	require.NoError(t, err)
 	return links
 }
@@ -40,7 +41,7 @@ var eventideOwners = []analyticsreport.OwnerClicks{
 // Fixtures (events.yml, Eventide): the Broadcast carries pricing twice (two days ago) and docs once
 // (twenty days ago), the Automation carries pricing once, and one machine click on pricing.
 func TestClicksByLinkSplitsEachLinkByTheBroadcastOrAutomationThatCarriedIt(t *testing.T) {
-	links := clicksByLink(t, analyticsreport.Window30Days)
+	links := clicksByLink(t, reportday.Last(30))
 
 	urls := linkURLs(links)
 	require.Equal(t, []string{pricing, docs}, urls)
@@ -54,7 +55,7 @@ func TestClicksByLinkSplitsEachLinkByTheBroadcastOrAutomationThatCarriedIt(t *te
 func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.InEventideArchivedID), analyticsreport.Window30Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.InEventideArchivedID), reportday.Last(30))
 	require.NoError(t, err)
 
 	require.Equal(t, []string{pricing, docs}, linkURLs(links))
@@ -65,7 +66,7 @@ func TestClicksByLinkNameAnArchivedBroadcastAndAutomation(t *testing.T) {
 }
 
 func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
-	links := clicksByLink(t, analyticsreport.Window7Days)
+	links := clicksByLink(t, reportday.Last(7))
 
 	urls := linkURLs(links)
 	require.Equal(t, []string{pricing}, urls)
@@ -73,7 +74,7 @@ func TestClicksByLinkCountsOnlyTheWindow(t *testing.T) {
 
 func TestClicksByLinkIsEmptyForAWorkspaceWithoutClicks(t *testing.T) {
 	env := testhelper.Setup(t)
-	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.MailroomID), analyticsreport.Window90Days)
+	links, err := newReport(env, env.FixturesNow).ClicksByLink(t.Context(), env.DB.Scoped(fixtures.MailroomID), reportday.Last(90))
 	require.NoError(t, err)
 	assert.Empty(t, links)
 }

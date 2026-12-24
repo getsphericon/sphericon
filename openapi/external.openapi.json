@@ -38777,14 +38777,14 @@
             "items": {
               "$ref": "#/components/schemas/AutomationResultsPoint"
             },
-            "description": "The current period by Report day, oldest first, a day with nothing at zero"
+            "description": "The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero"
           }
         },
         "description": "An automation's results over a period of Report days, read from its enrollments, with the\nperiod just before it to compare with"
       },
       "AutomationResultsPoint": {
         "type": "object",
-        "required": ["entered", "completed", "goalReached", "exited", "failed", "date"],
+        "required": ["entered", "completed", "goalReached", "exited", "failed", "from", "to"],
         "properties": {
           "entered": {
             "type": "integer",
@@ -38811,12 +38811,16 @@
             "format": "int32",
             "description": "Enrollments that ended in it on a step that failed"
           },
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
           }
         },
-        "description": "One Report day of an automation's results"
+        "description": "One step of an automation's results: a Report day, or in a period longer than 92 days a week from\nMonday, of which the first and the last may be cut by the period"
       },
       "AutomationSetFieldFigures": {
         "type": "object",

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { getSiteAnalyticsTelegramReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { Route as telegramRoute } from '../../../../routes/workspaces/$workspaceId/analytics/telegram.tsx'
 import { PeriodStatCard } from '../PeriodStatCard.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
@@ -13,7 +13,7 @@ import { ReportSeriesChart } from '../ReportSeriesChart.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 
 // TelegramReportPage is the Telegram report (ADR 0211): what the Workspace's Telegram messages did
-// over the window, with the period before it under every figure. Telegram reports no delivery and
+// over the period, with the one before it under every figure. Telegram reports no delivery and
 // no open, so the page shows neither and says so in one line.
 export function TelegramReportPage() {
   const { t } = useTranslation()
@@ -34,9 +34,9 @@ export function TelegramReportPage() {
 function TelegramReport() {
   const { t } = useTranslation()
   const { workspaceId } = telegramRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
   const report = useSuspenseQuery(
-    getSiteAnalyticsTelegramReportSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsTelegramReportSuspenseQueryOptions(workspaceId, period),
   ).data
   const { current, previous } = report
 

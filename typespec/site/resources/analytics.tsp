@@ -6,7 +6,7 @@ using TypeSpec.Http;
 
 namespace Sphericon;
 
-/** Selectable window for the analytics overview */
+/** A period of Report days that ends today, whichever day that is */
 enum SiteAnalyticsRange {
   `7d`,
   `30d`,
@@ -20,6 +20,25 @@ model SiteReportPeriod {
 
   /** The period's last Report day, included */
   to: string;
+}
+
+/** The step of a report's series a point is of (ADR 0377): a Report day, or in a period longer than
+ * 92 days a week from Monday, of which the first and the last may be cut by the period */
+model SiteReportStep {
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+}
+
+/** The dates of a report's period, spread into its operation beside `range` */
+model SiteReportDates {
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  @query from?: plainDate;
+
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  @query to?: plainDate;
 }
 
 /**
@@ -110,19 +129,18 @@ model SiteAnalyticsChannelFigures {
   revenuePerRecipient: RevenuePerRecipient;
 }
 
-/** One Report day of a Channel's row, zero-filled across the range */
+/** One step of a Channel's row, zero-filled across the range */
 model SiteAnalyticsChannelPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** Messages of the Channel sent that day, through every surface */
+  /** Messages of the Channel sent in it, through every surface */
   sent: int32;
 
-  /** Tracked messages of the Channel sent that day that were clicked */
+  /** Tracked messages of the Channel sent in it that were clicked */
   clicked: int32;
 }
 
-/** One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day */
+/** One Channel's row of the overview: its figures of the range and of the period just before it, and the range by step */
 model SiteAnalyticsOverviewChannel {
   /** The Channel */
   channel: SiteAnalyticsChannel;
@@ -133,7 +151,7 @@ model SiteAnalyticsOverviewChannel {
   /** As many Report days just before it */
   previous: SiteAnalyticsChannelFigures;
 
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsChannelPoint[];
 }
 
@@ -182,51 +200,49 @@ model SiteAnalyticsOverview {
 }
 
 /**
- * One Report day of the New people report: the Contacts created that day by the door they
+ * One step of the New people report: the Contacts created in it by the door they
  * came through, zero-filled across the range.
  */
 model SiteNewPeoplePoint {
-  /** Report day, YYYY-MM-DD in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** Contacts created by hand that day */
+  /** Contacts created by hand in it */
   manual: int32;
 
-  /** Contacts created through the API that day */
+  /** Contacts created through the API in it */
   api: int32;
 
-  /** Contacts created by the tracker that day */
+  /** Contacts created by the tracker in it */
   tracker: int32;
 
-  /** Contacts a customer data platform created through an Event source that day */
+  /** Contacts a customer data platform created through an Event source in it */
   eventSource: int32;
 
-  /** Contacts created by a connected Data source that day */
+  /** Contacts created by a connected Data source in it */
   dataSource: int32;
 
-  /** Contacts created by a CSV import that day */
+  /** Contacts created by a CSV import in it */
   `import`: int32;
 }
 
-/** New people: Contacts created in the selected range, per Report day and by Contact source */
+/** New people: Contacts created in the selected range, per step and by Contact source */
 model SiteNewPeopleReport {
   /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */
   total: int32;
 
-  /** One point per Report day in the range, oldest first */
+  /** One point per step in the range, oldest first */
   timeseries: SiteNewPeoplePoint[];
 }
 
-/** One Report day of a Channel's Subscribed people, zero-filled across the range */
+/** One step of a Channel's Subscribed people, zero-filled across the range */
 model SiteAnalyticsSubscribedPoint {
-  /** Report day, YYYY-MM-DD in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** People who subscribed to the Channel that day: `email.confirmed` on email,
+  /** People who subscribed to the Channel in it: `email.confirmed` on email,
    * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram */
   subscribed: int32;
 
-  /** People who unsubscribed from the Channel that day (`<channel>.unsubscribed`) */
+  /** People who unsubscribed from the Channel in it (`<channel>.unsubscribed`) */
   unsubscribed: int32;
 
   /** Subscribed minus unsubscribed; negative when more people left than joined */
@@ -243,7 +259,7 @@ model SiteAnalyticsChannelSubscribers {
    * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once. */
   current: int32;
 
-  /** Daily flow, oldest first, one point per Report day in the range */
+  /** The flow, oldest first, one point per step in the range */
   series: SiteAnalyticsSubscribedPoint[];
 }
 
@@ -335,18 +351,17 @@ model SiteAnalyticsEvents {
   actions: SiteAnalyticsEventAction[];
 }
 
-/** One Report day of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
- * counted in the Reporting currency that fell on that day in the Workspace time zone. A day
+/** One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
+ * counted in the Reporting currency that fell on its days in the Workspace time zone. A step
  * with none is there with zeros. */
 model SiteRevenuePoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** The net change of revenue that day, in the minor unit of the Reporting currency (cents
+  /** The net change of revenue in it, in the minor unit of the Reporting currency (cents
    * for USD, whole yen for JPY); a refund makes it negative */
   amount: int64;
 
-  /** Orders completed that day */
+  /** Orders completed in it */
   orders: int32;
 }
 
@@ -425,7 +440,7 @@ model SiteAnalyticsRevenue {
   /** As many Report days just before it */
   previous: SiteAnalyticsRevenuePeriod;
 
-  /** One point per Report day of the current period, oldest first, zero-filled */
+  /** One point per step of the current period, oldest first, zero-filled */
   series: SiteRevenuePoint[];
 }
 
@@ -443,6 +458,8 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsOverview | SiteErrorResponse;
 
   /** Revenue of the Workspace's Orders over the range, in its Reporting currency (ADR 0064).
@@ -455,9 +472,11 @@ namespace SiteAnalytics {
 
     /** Window to sum over (defaults to 30d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`30d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsRevenue | SiteErrorResponse;
 
-  /** New people report: Contacts created per Report day, split by Contact source */
+  /** New people report: Contacts created per step, split by Contact source */
   @get
   @route("/new-people")
   @requiresPermissions(#[])
@@ -466,9 +485,11 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteNewPeopleReport | SiteErrorResponse;
 
-  /** Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now */
+  /** Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are subscribed now */
   @get
   @route("/subscribed-people")
   @requiresPermissions(#[])
@@ -477,6 +498,8 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsSubscribedPeople | SiteErrorResponse;
 
   /** Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link */
@@ -488,6 +511,8 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsClicksByLink | SiteErrorResponse;
 
   /** Events in the range, grouped by action */
@@ -499,6 +524,8 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsEvents | SiteErrorResponse;
 }
 

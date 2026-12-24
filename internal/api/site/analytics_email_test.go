@@ -38,8 +38,8 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 		ClickToOpenRate: siteapi.OpenRate{Value: 1, Confidence: low},
 	}, report.Current)
 	assert.Equal(t, "2026-03-01", report.Previous.From)
-	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.Date, p })
-	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{Date: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
+	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint) (string, siteapi.SiteAnalyticsEmailPoint) { return p.From, p })
+	assert.Equal(t, siteapi.SiteAnalyticsEmailPoint{From: "2026-03-09", To: "2026-03-09", Sent: 1, Opened: siteapi.OpenCount{Confidence: low}}, byDay["2026-03-09"])
 	keys := testhelper.JSONKeys(t, report)
 	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }

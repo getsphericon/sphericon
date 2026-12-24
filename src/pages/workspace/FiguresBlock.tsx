@@ -6,18 +6,18 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import type { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import {
   getSiteAnalyticsNewPeopleSuspenseQueryOptions,
   getSiteAnalyticsOverviewSuspenseQueryOptions,
 } from '../../generated/site-orval/site-analytics/site-analytics.ts'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { ChannelTable } from './ChannelTable.tsx'
 import { ContactsCard } from './ContactsCard.tsx'
 import { SECTION_GAP } from './sectionGap.ts'
 
 interface FiguresProps {
   workspaceId: string
-  range: SiteAnalyticsRange
+  period: ReportPeriod
   // periodControl picks the period; it is shown above the blocks, and not at all when there is no
   // block, so a new Workspace sees no control over nothing.
   periodControl: ReactNode
@@ -28,13 +28,13 @@ interface FiguresProps {
 // that sent in the period or the one before), the audience from the first Contact. A new Workspace
 // sees neither, rather than a wall of zeros. Every figure of the period has the previous period
 // under it, with the change since; the number of the Contacts is a snapshot and has none.
-function Figures({ workspaceId, range, periodControl }: FiguresProps) {
+function Figures({ workspaceId, period, periodControl }: FiguresProps) {
   const { t } = useTranslation()
   // The Contacts card's new people start with the overview, not after it: nothing loaded before the
   // overview says whether the Workspace has Contacts, so a Workspace with none costs one cheap read.
-  usePrefetchQuery(getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }))
+  usePrefetchQuery(getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, period))
   const overview = useSuspenseQuery(
-    getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, period),
   ).data
   const { contacts, channels } = overview
   const hasChannels = channels.length > 0
@@ -50,10 +50,10 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
         {hasChannels && (
           <Stack component="section" gap="sm">
             <PageHeader order={2} title={t(($) => $.overview.channels.title)} />
-            <ChannelTable overview={overview} workspaceId={workspaceId} range={range} />
+            <ChannelTable overview={overview} workspaceId={workspaceId} period={period} />
           </Stack>
         )}
-        <ContactsCard workspaceId={workspaceId} range={range} overview={overview} />
+        <ContactsCard workspaceId={workspaceId} period={period} overview={overview} />
       </Stack>
     </Stack>
   )
@@ -62,15 +62,15 @@ function Figures({ workspaceId, range, periodControl }: FiguresProps) {
 // FiguresBlock is the overview's Channels and audience for the page's period. A new period keeps
 // the figures shown until its own are in (the page defers it), and clears a failed one, so its
 // alert does not stay on screen.
-export function FiguresBlock({ workspaceId, range, periodControl }: FiguresProps) {
+export function FiguresBlock({ workspaceId, period, periodControl }: FiguresProps) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
-      resetKeys={[range]}
+      resetKeys={[period]}
       fallback={<BlockSkeleton />}
       errorTitle={t(($) => $.overview.figuresLoadError)}
     >
-      <Figures workspaceId={workspaceId} range={range} periodControl={periodControl} />
+      <Figures workspaceId={workspaceId} period={period} periodControl={periodControl} />
     </QueryBoundary>
   )
 }

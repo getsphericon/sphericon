@@ -5129,6 +5129,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5201,6 +5207,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5273,6 +5285,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5345,6 +5363,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5417,6 +5441,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5469,7 +5499,7 @@
     "/workspaces/{workspaceId}/analytics/new-people": {
       "get": {
         "operationId": "SiteAnalytics_newPeople",
-        "description": "New people report: Contacts created per Report day, split by Contact source",
+        "description": "New people report: Contacts created per step, split by Contact source",
         "parameters": [
           {
             "name": "workspaceId",
@@ -5489,6 +5519,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5561,6 +5597,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5703,6 +5745,12 @@
               "default": "30d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5775,6 +5823,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5827,7 +5881,7 @@
     "/workspaces/{workspaceId}/analytics/subscribed-people": {
       "get": {
         "operationId": "SiteAnalytics_subscribedPeople",
-        "description": "Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now",
+        "description": "Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are subscribed now",
         "parameters": [
           {
             "name": "workspaceId",
@@ -5847,6 +5901,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -5919,6 +5979,12 @@
               "default": "7d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           }
         ],
         "responses": {
@@ -7320,15 +7386,21 @@
             "$ref": "#/components/parameters/SiteAutomationResourceKey.automationId"
           },
           {
-            "name": "period",
+            "name": "range",
             "in": "query",
             "required": false,
             "description": "The period the results are read over (defaults to 30d)",
             "schema": {
-              "$ref": "#/components/schemas/AutomationReportPeriod",
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
               "default": "30d"
             },
             "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
           },
           {
             "name": "version",
@@ -25840,6 +25912,28 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteReportDates.from": {
+        "name": "from",
+        "in": "query",
+        "required": false,
+        "description": "The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.",
+        "schema": {
+          "type": "string",
+          "format": "date"
+        },
+        "explode": false
+      },
+      "SiteReportDates.to": {
+        "name": "to",
+        "in": "query",
+        "required": false,
+        "description": "The last Report day, included, at most 366 days from `from`. Not after today, and today without it.",
+        "schema": {
+          "type": "string",
+          "format": "date"
+        },
+        "explode": false
+      },
       "SiteRuleResourceKey.ruleId": {
         "name": "ruleId",
         "in": "path",
@@ -28230,7 +28324,6 @@
               }
             ],
             "results": {
-              "period": "30d",
               "current": {
                 "entered": 40,
                 "completed": 30,
@@ -28311,11 +28404,6 @@
           }
         ]
       },
-      "AutomationReportPeriod": {
-        "type": "string",
-        "enum": ["7d", "14d", "30d", "90d"],
-        "description": "The length of the period an automation's results are read over, in Report days (ADR 0057), today included"
-      },
       "AutomationResultCounts": {
         "type": "object",
         "required": ["entered", "completed", "goalReached", "exited", "failed"],
@@ -28350,15 +28438,11 @@
       },
       "AutomationResults": {
         "type": "object",
-        "required": ["period", "current", "previous", "series"],
+        "required": ["current", "previous", "series"],
         "properties": {
-          "period": {
-            "$ref": "#/components/schemas/AutomationReportPeriod",
-            "description": "The period the results are read over"
-          },
           "current": {
             "$ref": "#/components/schemas/AutomationPeriodResults",
-            "description": "The period ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/AutomationPeriodResults",
@@ -28369,14 +28453,14 @@
             "items": {
               "$ref": "#/components/schemas/AutomationResultsPoint"
             },
-            "description": "The current period by Report day, oldest first, a day with nothing at zero"
+            "description": "The current period by step, oldest first, a step with nothing at zero"
           }
         },
         "description": "An automation's results over a period of Report days, read from its enrollments, with the\nperiod just before it to compare with"
       },
       "AutomationResultsPoint": {
         "type": "object",
-        "required": ["entered", "completed", "goalReached", "exited", "failed", "date"],
+        "required": ["entered", "completed", "goalReached", "exited", "failed", "from", "to"],
         "properties": {
           "entered": {
             "type": "integer",
@@ -28403,12 +28487,16 @@
             "format": "int32",
             "description": "Enrollments that ended in it on a step that failed"
           },
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           }
         },
-        "description": "One Report day of an automation's results"
+        "description": "One step of an automation's results"
       },
       "AutomationSetFieldFigures": {
         "type": "object",
@@ -45125,24 +45213,28 @@
       },
       "SiteAnalyticsChannelPoint": {
         "type": "object",
-        "required": ["date", "sent", "clicked"],
+        "required": ["from", "to", "sent", "clicked"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "sent": {
             "type": "integer",
             "format": "int32",
-            "description": "Messages of the Channel sent that day, through every surface"
+            "description": "Messages of the Channel sent in it, through every surface"
           },
           "clicked": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracked messages of the Channel sent that day that were clicked"
+            "description": "Tracked messages of the Channel sent in it that were clicked"
           }
         },
-        "description": "One Report day of a Channel's row, zero-filled across the range"
+        "description": "One step of a Channel's row, zero-filled across the range"
       },
       "SiteAnalyticsChannelSubscribers": {
         "type": "object",
@@ -45162,7 +45254,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsSubscribedPoint"
             },
-            "description": "Daily flow, oldest first, one point per Report day in the range"
+            "description": "The flow, oldest first, one point per step in the range"
           }
         },
         "description": "The Subscribed people of one Channel (ADR 0211)"
@@ -45339,28 +45431,32 @@
       },
       "SiteAnalyticsEmailPoint": {
         "type": "object",
-        "required": ["date", "sent", "opened", "clicked"],
+        "required": ["from", "to", "sent", "opened", "clicked"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "sent": {
             "type": "integer",
             "format": "int32",
-            "description": "Emails sent that day, through every surface"
+            "description": "Emails sent in it, through every surface"
           },
           "opened": {
             "$ref": "#/components/schemas/OpenCount",
-            "description": "Tracked emails sent that day that were opened"
+            "description": "Tracked emails sent in it that were opened"
           },
           "clicked": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracked emails sent that day that were clicked"
+            "description": "Tracked emails sent in it that were clicked"
           }
         },
-        "description": "One Report day of the emails sent on it, zero-filled across the range"
+        "description": "One step of the emails sent in it, zero-filled across the range"
       },
       "SiteAnalyticsEmailReport": {
         "type": "object",
@@ -45379,10 +45475,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsEmailPoint"
             },
-            "description": "One point per Report day of the range, oldest first"
+            "description": "One point per step of the range, oldest first"
           }
         },
-        "description": "The email report: the range ending today, the period just before it, and the range by Report day"
+        "description": "The email report: the period asked for, the period just before it, and the range by step"
       },
       "SiteAnalyticsEventAction": {
         "type": "object",
@@ -45556,10 +45652,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsChannelPoint"
             },
-            "description": "One point per Report day of the range, oldest first"
+            "description": "One point per step of the range, oldest first"
           }
         },
-        "description": "One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day"
+        "description": "One Channel's row of the overview: its figures of the range and of the period just before it, and the range by step"
       },
       "SiteAnalyticsOverviewTotals": {
         "type": "object",
@@ -45599,7 +45695,7 @@
       "SiteAnalyticsRange": {
         "type": "string",
         "enum": ["7d", "30d", "90d"],
-        "description": "Selectable window for the analytics overview"
+        "description": "A period of Report days that ends today, whichever day that is"
       },
       "SiteAnalyticsRevenue": {
         "type": "object",
@@ -45640,7 +45736,7 @@
             "items": {
               "$ref": "#/components/schemas/SiteRevenuePoint"
             },
-            "description": "One point per Report day of the current period, oldest first, zero-filled"
+            "description": "One point per step of the current period, oldest first, zero-filled"
           }
         },
         "description": "The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero."
@@ -45783,29 +45879,33 @@
       },
       "SiteAnalyticsSmsPoint": {
         "type": "object",
-        "required": ["date", "sent", "clicked", "undelivered"],
+        "required": ["from", "to", "sent", "clicked", "undelivered"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "sent": {
             "type": "integer",
             "format": "int32",
-            "description": "Texts sent that day, through every surface"
+            "description": "Texts sent in it, through every surface"
           },
           "clicked": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracked texts sent that day that were clicked"
+            "description": "Tracked texts sent in it that were clicked"
           },
           "undelivered": {
             "type": "integer",
             "format": "int32",
-            "description": "Texts sent that day the provider reported undelivered"
+            "description": "Texts sent in it the provider reported undelivered"
           }
         },
-        "description": "One Report day of the texts sent on it, zero-filled across the range"
+        "description": "One step of the texts sent in it, zero-filled across the range"
       },
       "SiteAnalyticsSmsReport": {
         "type": "object",
@@ -45824,10 +45924,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsSmsPoint"
             },
-            "description": "One point per Report day of the range, oldest first"
+            "description": "One point per step of the range, oldest first"
           }
         },
-        "description": "The SMS report: the range ending today, the period just before it, and the range by Report day"
+        "description": "The SMS report: the period asked for, the period just before it, and the range by step"
       },
       "SiteAnalyticsSubscribedPeople": {
         "type": "object",
@@ -45845,21 +45945,25 @@
       },
       "SiteAnalyticsSubscribedPoint": {
         "type": "object",
-        "required": ["date", "subscribed", "unsubscribed", "net"],
+        "required": ["from", "to", "subscribed", "unsubscribed", "net"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "Report day, YYYY-MM-DD in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "subscribed": {
             "type": "integer",
             "format": "int32",
-            "description": "People who subscribed to the Channel that day: `email.confirmed` on email,\n`sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram"
+            "description": "People who subscribed to the Channel in it: `email.confirmed` on email,\n`sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram"
           },
           "unsubscribed": {
             "type": "integer",
             "format": "int32",
-            "description": "People who unsubscribed from the Channel that day (`<channel>.unsubscribed`)"
+            "description": "People who unsubscribed from the Channel in it (`<channel>.unsubscribed`)"
           },
           "net": {
             "type": "integer",
@@ -45867,7 +45971,7 @@
             "description": "Subscribed minus unsubscribed; negative when more people left than joined"
           }
         },
-        "description": "One Report day of a Channel's Subscribed people, zero-filled across the range"
+        "description": "One step of a Channel's Subscribed people, zero-filled across the range"
       },
       "SiteAnalyticsSurfaces": {
         "type": "object",
@@ -45945,24 +46049,28 @@
       },
       "SiteAnalyticsTelegramPoint": {
         "type": "object",
-        "required": ["date", "sent", "clicked"],
+        "required": ["from", "to", "sent", "clicked"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "sent": {
             "type": "integer",
             "format": "int32",
-            "description": "Telegram messages sent that day, through every surface"
+            "description": "Telegram messages sent in it, through every surface"
           },
           "clicked": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracked Telegram messages sent that day that were clicked"
+            "description": "Tracked Telegram messages sent in it that were clicked"
           }
         },
-        "description": "One Report day of the Telegram messages sent on it, zero-filled across the range"
+        "description": "One step of the Telegram messages sent in it, zero-filled across the range"
       },
       "SiteAnalyticsTelegramReport": {
         "type": "object",
@@ -45981,10 +46089,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteAnalyticsTelegramPoint"
             },
-            "description": "One point per Report day of the range, oldest first"
+            "description": "One point per step of the range, oldest first"
           }
         },
-        "description": "The Telegram report: the range ending today, the period just before it, and the range by Report day"
+        "description": "The Telegram report: the period asked for, the period just before it, and the range by step"
       },
       "SiteAnalyticsTotalFigures": {
         "type": "object",
@@ -51838,44 +51946,57 @@
       },
       "SiteNewPeoplePoint": {
         "type": "object",
-        "required": ["date", "manual", "api", "tracker", "eventSource", "dataSource", "import"],
+        "required": [
+          "from",
+          "to",
+          "manual",
+          "api",
+          "tracker",
+          "eventSource",
+          "dataSource",
+          "import"
+        ],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "Report day, YYYY-MM-DD in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "manual": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts created by hand that day"
+            "description": "Contacts created by hand in it"
           },
           "api": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts created through the API that day"
+            "description": "Contacts created through the API in it"
           },
           "tracker": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts created by the tracker that day"
+            "description": "Contacts created by the tracker in it"
           },
           "eventSource": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts a customer data platform created through an Event source that day"
+            "description": "Contacts a customer data platform created through an Event source in it"
           },
           "dataSource": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts created by a connected Data source that day"
+            "description": "Contacts created by a connected Data source in it"
           },
           "import": {
             "type": "integer",
             "format": "int32",
-            "description": "Contacts created by a CSV import that day"
+            "description": "Contacts created by a CSV import in it"
           }
         },
-        "description": "One Report day of the New people report: the Contacts created that day by the door they\ncame through, zero-filled across the range."
+        "description": "One step of the New people report: the Contacts created in it by the door they\ncame through, zero-filled across the range."
       },
       "SiteNewPeopleReport": {
         "type": "object",
@@ -51891,10 +52012,10 @@
             "items": {
               "$ref": "#/components/schemas/SiteNewPeoplePoint"
             },
-            "description": "One point per Report day in the range, oldest first"
+            "description": "One point per step in the range, oldest first"
           }
         },
-        "description": "New people: Contacts created in the selected range, per Report day and by Contact source"
+        "description": "New people: Contacts created in the selected range, per step and by Contact source"
       },
       "SiteOAuthAuthorizationRequest": {
         "type": "object",
@@ -54049,6 +54170,21 @@
         },
         "description": "The Report days a period of a report runs over, spread into each period model"
       },
+      "SiteReportStep": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
+          }
+        },
+        "description": "The step of a report's series a point is of (ADR 0377): a Report day, or in a period longer than\n92 days a week from Monday, of which the first and the last may be cut by the period"
+      },
       "SiteRequireSecondFactorInput": {
         "type": "object",
         "properties": {
@@ -54099,24 +54235,28 @@
       },
       "SiteRevenuePoint": {
         "type": "object",
-        "required": ["date", "amount", "orders"],
+        "required": ["from", "to", "amount", "orders"],
         "properties": {
-          "date": {
+          "from": {
             "type": "string",
-            "description": "The Report day, `YYYY-MM-DD` in the Workspace time zone"
+            "description": "The step's first Report day, `YYYY-MM-DD` in the Workspace time zone"
+          },
+          "to": {
+            "type": "string",
+            "description": "The step's last Report day, included: `from` itself when the step is a day"
           },
           "amount": {
             "type": "integer",
             "format": "int64",
-            "description": "The net change of revenue that day, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative"
+            "description": "The net change of revenue in it, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative"
           },
           "orders": {
             "type": "integer",
             "format": "int32",
-            "description": "Orders completed that day"
+            "description": "Orders completed in it"
           }
         },
-        "description": "One Report day of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders\ncounted in the Reporting currency that fell on that day in the Workspace time zone. A day\nwith none is there with zeros."
+        "description": "One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders\ncounted in the Reporting currency that fell on its days in the Workspace time zone. A step\nwith none is there with zeros."
       },
       "SiteRevenueSettingsResource": {
         "type": "object",

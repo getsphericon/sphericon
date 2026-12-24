@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { StatCard } from '../../../components/StatCard.tsx'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
 import type { ComparedFigure } from './periodChange.ts'
 import { usePeriodComparison } from './periodChange.ts'
 
@@ -14,8 +14,8 @@ export function PeriodStatCard({
   children,
   ...figure
 }: ComparedFigure & { label: string; children?: ReactNode }) {
-  const range = useAnalyticsRange()
-  const { comparisonOf } = usePeriodComparison(range)
+  const period = useAnalyticsPeriod()
+  const { comparisonOf } = usePeriodComparison(period)
   return (
     <StatCard
       label={label}

@@ -25,20 +25,20 @@ type TelegramPeriod struct {
 	Unsubscribed, Received int
 }
 
-// TelegramPoint is one Report day of the Telegram messages sent on it: every one (Sent) and the
+// TelegramPoint is one step (reportday.Series) of the Telegram messages sent on it: every one (Sent) and the
 // cohort's clicked, so each figure of the series sums to its card.
 type TelegramPoint struct {
-	Date          string
+	From, To      string
 	Sent, Clicked int
 }
 
 // Telegram computes the Telegram report for the Workspace behind s over the window. Its rows are
 // the shared ones alone: Telegram has no figure of its own over its messages.
-func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, w Window) (*TelegramReport, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) Telegram(ctx context.Context, s *ent.Scoped, p reportday.Period) (*TelegramReport, error) {
+	return readOver(ctx, m, s, p, telegramIn)
+}
+
+func telegramIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*TelegramReport, error) {
 	counts, err := actionCounts(ctx, s, days, systemevent.TelegramUnsubscribed, systemevent.TelegramReceived)
 	if err != nil {
 		return nil, err
@@ -62,7 +62,7 @@ func telegramPeriod(w reportday.Window, rows []ChannelRow, counts map[string]int
 	}
 }
 
-func telegramPoint(day string, rows []ChannelRow) TelegramPoint {
+func telegramPoint(step reportday.Window, rows []ChannelRow) TelegramPoint {
 	shared := sendsOf(rows)
-	return TelegramPoint{Date: day, Sent: shared.sent, Clicked: shared.cohort.Clicked}
+	return TelegramPoint{From: step.First(), To: step.Last(), Sent: shared.sent, Clicked: shared.cohort.Clicked}
 }

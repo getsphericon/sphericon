@@ -5,7 +5,7 @@ require "microsoft_kiota_abstractions"
 module Sphericon
   module Generated
     module Models
-      # One Report day of an automation's results
+      # One step of an automation's results: a Report day, or in a period longer than 92 days a week fromMonday, of which the first and the last may be cut by the period
       class AutomationResultsPoint
         include MicrosoftKiotaAbstractions::Parsable
         include MicrosoftKiotaAbstractions::BackedModel
@@ -30,15 +30,6 @@ module Sphericon
 
         def completed=(value)
           @backing_store.set("completed", value)
-        end
-
-        # The Report day, `YYYY-MM-DD` in the Workspace time zone
-        def date
-          @backing_store.get("date")
-        end
-
-        def date=(value)
-          @backing_store.set("date", value)
         end
 
         # Enrollments that began: their triggering Event occurred in it
@@ -68,6 +59,15 @@ module Sphericon
           @backing_store.set("failed", value)
         end
 
+        # The first Report day, `YYYY-MM-DD`
+        def from
+          @backing_store.get("from")
+        end
+
+        def from=(value)
+          @backing_store.set("from", value)
+        end
+
         # Enrollments that ended in it because their goal event was recorded
         def goal_reached
           @backing_store.get("goalReached")
@@ -75,6 +75,15 @@ module Sphericon
 
         def goal_reached=(value)
           @backing_store.set("goalReached", value)
+        end
+
+        # The last Report day, included
+        def to
+          @backing_store.get("to")
+        end
+
+        def to=(value)
+          @backing_store.set("to", value)
         end
 
         # Instantiates a new AutomationResultsPoint and sets the default values.
@@ -98,11 +107,12 @@ module Sphericon
         def get_field_deserializers
           {
             "completed" => ->(n) { @backing_store.set("completed", n.get_number_value) },
-            "date" => ->(n) { @backing_store.set("date", n.get_string_value) },
             "entered" => ->(n) { @backing_store.set("entered", n.get_number_value) },
             "exited" => ->(n) { @backing_store.set("exited", n.get_number_value) },
             "failed" => ->(n) { @backing_store.set("failed", n.get_number_value) },
-            "goalReached" => ->(n) { @backing_store.set("goalReached", n.get_number_value) }
+            "from" => ->(n) { @backing_store.set("from", n.get_string_value) },
+            "goalReached" => ->(n) { @backing_store.set("goalReached", n.get_number_value) },
+            "to" => ->(n) { @backing_store.set("to", n.get_string_value) }
           }
         end
 
@@ -113,11 +123,12 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_number_value("completed", @backing_store.get("completed"))
-          writer.write_string_value("date", @backing_store.get("date"))
           writer.write_number_value("entered", @backing_store.get("entered"))
           writer.write_number_value("exited", @backing_store.get("exited"))
           writer.write_number_value("failed", @backing_store.get("failed"))
+          writer.write_string_value("from", @backing_store.get("from"))
           writer.write_number_value("goalReached", @backing_store.get("goalReached"))
+          writer.write_string_value("to", @backing_store.get("to"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))
         end
       end

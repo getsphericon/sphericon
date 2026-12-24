@@ -36,10 +36,10 @@ type EmailPeriod struct {
 	Bounced, Complained       int
 }
 
-// EmailPoint is one Report day of the emails sent on it: every one (Sent) and the cohort's opened
+// EmailPoint is one step (reportday.Series) of the emails sent on it: every one (Sent) and the cohort's opened
 // and clicked, so each figure of the series sums to its card.
 type EmailPoint struct {
-	Date                  string
+	From, To              string
 	Sent, Opened, Clicked int
 }
 
@@ -51,11 +51,11 @@ type emailRow struct {
 }
 
 // Email computes the email report for the Workspace behind s over the window.
-func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailReport, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, p reportday.Period) (*EmailReport, error) {
+	return readOver(ctx, m, s, p, emailIn)
+}
+
+func emailIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*EmailReport, error) {
 	hygiene, err := listHygieneIn(ctx, s, days)
 	if err != nil {
 		return nil, err
@@ -137,9 +137,9 @@ func emailPeriod(w reportday.Window, rows []emailRow, hygiene listHygiene, machi
 	return p
 }
 
-func emailPoint(day string, rows []emailRow) EmailPoint {
+func emailPoint(step reportday.Window, rows []emailRow) EmailPoint {
 	shared := sendsOf(rows)
-	p := EmailPoint{Date: day, Sent: shared.sent, Clicked: shared.cohort.Clicked}
+	p := EmailPoint{From: step.First(), To: step.Last(), Sent: shared.sent, Clicked: shared.cohort.Clicked}
 	for _, r := range rows {
 		p.Opened += r.Opened
 	}

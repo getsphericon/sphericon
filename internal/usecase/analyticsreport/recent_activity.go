@@ -36,7 +36,7 @@ type RecentActivity struct {
 var ErrReportDay = validation.Refuse("analytics: invalid report day", i18n.ErrorsReportDayInvalid)
 
 func (m *UseCase) RecentActivity(ctx context.Context, s *ent.Scoped, day string) (*RecentActivity, error) {
-	window, err := m.days(ctx, s, 1)
+	window, err := m.days(ctx, s, reportday.Last(1))
 	if err != nil {
 		return nil, err
 	}

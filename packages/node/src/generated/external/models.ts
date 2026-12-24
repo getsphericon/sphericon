@@ -6056,7 +6056,8 @@ export interface LinkClicks {
 }
 
 /**
- * One Report day of an automation's results
+ * One step of an automation's results: a Report day, or in a period longer than 92 days a week from
+ * Monday, of which the first and the last may be cut by the period
  */
 export interface AutomationResultsPoint {
   /** Enrollments that began: their triggering Event occurred in it */
@@ -6072,8 +6073,10 @@ export interface AutomationResultsPoint {
   exited: number;
   /** Enrollments that ended in it on a step that failed */
   failed: number;
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
 }
 
 /**
@@ -6085,7 +6088,7 @@ export interface AutomationResults {
   current: AutomationPeriodResults;
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
-  /** The current period by Report day, oldest first, a day with nothing at zero */
+  /** The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero */
   series: AutomationResultsPoint[];
 }
 

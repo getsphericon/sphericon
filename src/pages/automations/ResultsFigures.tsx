@@ -15,6 +15,7 @@ import type {
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as skippedEntriesRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/skipped-entries.tsx'
 import { pointsChange, shareChange } from '../../utils/change.ts'
+import { daysBetween } from '../../utils/datetime.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { shareOf } from '../../utils/shareOf.ts'
 
@@ -321,8 +322,8 @@ export function ResultsTable(props: ResultsProps) {
   return (
     <FigureTable
       groups={groups}
-      previousLabel={t(($) => $.automations.results.previous, {
-        period: t(($) => $.automations.results.periods[props.report.results.period]),
+      previousLabel={t(($) => $.overview.previous, {
+        count: daysBetween(current.from, current.to),
       })}
     />
   )

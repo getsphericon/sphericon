@@ -16,8 +16,26 @@ const mount = withSearch(base, { range: '30d' })
 const report = {
   total: 8,
   timeseries: [
-    { date: '2026-03-07', manual: 3, api: 2, tracker: 2, eventSource: 1, dataSource: 3, import: 1 },
-    { date: '2026-03-08', manual: 0, api: 0, tracker: 0, eventSource: 0, dataSource: 0, import: 0 },
+    {
+      from: '2026-03-07',
+      to: '2026-03-07',
+      manual: 3,
+      api: 2,
+      tracker: 2,
+      eventSource: 1,
+      dataSource: 3,
+      import: 1,
+    },
+    {
+      from: '2026-03-08',
+      to: '2026-03-08',
+      manual: 0,
+      api: 0,
+      tracker: 0,
+      eventSource: 0,
+      dataSource: 0,
+      import: 0,
+    },
   ],
 }
 
@@ -28,7 +46,7 @@ test('shows how many people joined in the window and the legend of the sources',
 
   await expect.element(screen.getByText('8', { exact: true })).toBeInTheDocument()
   await expectAccessible()
-  await expect.element(screen.getByRole('figure', { name: 'New people by day' })).toBeVisible()
+  await expect.element(screen.getByRole('figure', { name: 'New people over time' })).toBeVisible()
   await expect.element(screen.getByText('Manual')).toBeInTheDocument()
   await expect.element(screen.getByText('Tracker')).toBeInTheDocument()
   await expect.element(screen.getByText('Event source')).toBeInTheDocument()
@@ -42,7 +60,8 @@ test('a window whose only new people were imported shows the chart, not the empt
       total: 0,
       timeseries: [
         {
-          date: '2026-03-07',
+          from: '2026-03-07',
+          to: '2026-03-07',
           manual: 0,
           api: 0,
           tracker: 0,

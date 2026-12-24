@@ -3041,28 +3041,23 @@ export const LinkClicks = zod.object({
 export type LinkClicks = zod.input<typeof LinkClicks>;
 export type LinkClicksOutput = zod.output<typeof LinkClicks>;
 
-export const AutomationReportPeriod = zod.enum(['7d', '14d', '30d', '90d']).describe('The length of the period an automation\'s results are read over, in Report days (ADR 0057), today included');
-
-export type AutomationReportPeriod = zod.input<typeof AutomationReportPeriod>;
-export type AutomationReportPeriodOutput = zod.output<typeof AutomationReportPeriod>;
-
 export const AutomationResultsPoint = zod.object({
   "entered": zod.int().describe('Enrollments that began: their triggering Event occurred in it'),
   "completed": zod.int().describe('Enrollments that walked every step and ended in it'),
   "goalReached": zod.int().describe('Enrollments that ended in it because their goal event was recorded'),
   "exited": zod.int().describe('Enrollments that left early in it, for example after a matching exit event. A\nskipped send (no address, an opt-out from the Channel, a suppression) moves on instead.'),
   "failed": zod.int().describe('Enrollments that ended in it on a step that failed'),
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone')
-}).describe('One Report day of an automation\'s results');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day')
+}).describe('One step of an automation\'s results');
 
 export type AutomationResultsPoint = zod.input<typeof AutomationResultsPoint>;
 export type AutomationResultsPointOutput = zod.output<typeof AutomationResultsPoint>;
 
 export const AutomationResults = zod.object({
-  "period": AutomationReportPeriod.describe('The period the results are read over'),
-  "current": AutomationPeriodResults.describe('The period ending today'),
+  "current": AutomationPeriodResults.describe('The period asked for'),
   "previous": AutomationPeriodResults.describe('As many Report days just before it'),
-  "series": zod.array(AutomationResultsPoint).describe('The current period by Report day, oldest first, a day with nothing at zero')
+  "series": zod.array(AutomationResultsPoint).describe('The current period by step, oldest first, a step with nothing at zero')
 }).describe('An automation\'s results over a period of Report days, read from its enrollments, with the\nperiod just before it to compare with');
 
 export type AutomationResults = zod.input<typeof AutomationResults>;
@@ -7506,20 +7501,22 @@ export type SiteAnalyticsChannelFigures = zod.input<typeof SiteAnalyticsChannelF
 export type SiteAnalyticsChannelFiguresOutput = zod.output<typeof SiteAnalyticsChannelFigures>;
 
 export const SiteAnalyticsChannelPoint = zod.object({
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "sent": zod.int().describe('Messages of the Channel sent that day, through every surface'),
-  "clicked": zod.int().describe('Tracked messages of the Channel sent that day that were clicked')
-}).describe('One Report day of a Channel\'s row, zero-filled across the range');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('Messages of the Channel sent in it, through every surface'),
+  "clicked": zod.int().describe('Tracked messages of the Channel sent in it that were clicked')
+}).describe('One step of a Channel\'s row, zero-filled across the range');
 
 export type SiteAnalyticsChannelPoint = zod.input<typeof SiteAnalyticsChannelPoint>;
 export type SiteAnalyticsChannelPointOutput = zod.output<typeof SiteAnalyticsChannelPoint>;
 
 export const SiteAnalyticsSubscribedPoint = zod.object({
-  "date": zod.string().describe('Report day, YYYY-MM-DD in the Workspace time zone'),
-  "subscribed": zod.int().describe('People who subscribed to the Channel that day: `email.confirmed` on email,\n`sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram'),
-  "unsubscribed": zod.int().describe('People who unsubscribed from the Channel that day (`<channel>.unsubscribed`)'),
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "subscribed": zod.int().describe('People who subscribed to the Channel in it: `email.confirmed` on email,\n`sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram'),
+  "unsubscribed": zod.int().describe('People who unsubscribed from the Channel in it (`<channel>.unsubscribed`)'),
   "net": zod.int().describe('Subscribed minus unsubscribed; negative when more people left than joined')
-}).describe('One Report day of a Channel\'s Subscribed people, zero-filled across the range');
+}).describe('One step of a Channel\'s Subscribed people, zero-filled across the range');
 
 export type SiteAnalyticsSubscribedPoint = zod.input<typeof SiteAnalyticsSubscribedPoint>;
 export type SiteAnalyticsSubscribedPointOutput = zod.output<typeof SiteAnalyticsSubscribedPoint>;
@@ -7527,7 +7524,7 @@ export type SiteAnalyticsSubscribedPointOutput = zod.output<typeof SiteAnalytics
 export const SiteAnalyticsChannelSubscribers = zod.object({
   "channel": SiteAnalyticsChannel.describe('The Channel'),
   "current": zod.int().describe('The Contacts a marketing Broadcast on the Channel would reach now, read from current state\nand never reconstructed from the flow: they have the Channel\'s address, consent and no stop or\nSuppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once.'),
-  "series": zod.array(SiteAnalyticsSubscribedPoint).describe('Daily flow, oldest first, one point per Report day in the range')
+  "series": zod.array(SiteAnalyticsSubscribedPoint).describe('The flow, oldest first, one point per step in the range')
 }).describe('The Subscribed people of one Channel (ADR 0211)');
 
 export type SiteAnalyticsChannelSubscribers = zod.input<typeof SiteAnalyticsChannelSubscribers>;
@@ -7628,11 +7625,12 @@ export type SiteAnalyticsEmailPeriod = zod.input<typeof SiteAnalyticsEmailPeriod
 export type SiteAnalyticsEmailPeriodOutput = zod.output<typeof SiteAnalyticsEmailPeriod>;
 
 export const SiteAnalyticsEmailPoint = zod.object({
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "sent": zod.int().describe('Emails sent that day, through every surface'),
-  "opened": OpenCount.describe('Tracked emails sent that day that were opened'),
-  "clicked": zod.int().describe('Tracked emails sent that day that were clicked')
-}).describe('One Report day of the emails sent on it, zero-filled across the range');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('Emails sent in it, through every surface'),
+  "opened": OpenCount.describe('Tracked emails sent in it that were opened'),
+  "clicked": zod.int().describe('Tracked emails sent in it that were clicked')
+}).describe('One step of the emails sent in it, zero-filled across the range');
 
 export type SiteAnalyticsEmailPoint = zod.input<typeof SiteAnalyticsEmailPoint>;
 export type SiteAnalyticsEmailPointOutput = zod.output<typeof SiteAnalyticsEmailPoint>;
@@ -7640,8 +7638,8 @@ export type SiteAnalyticsEmailPointOutput = zod.output<typeof SiteAnalyticsEmail
 export const SiteAnalyticsEmailReport = zod.object({
   "current": SiteAnalyticsEmailPeriod.describe('The range ending today'),
   "previous": SiteAnalyticsEmailPeriod.describe('As many Report days just before it'),
-  "timeseries": zod.array(SiteAnalyticsEmailPoint).describe('One point per Report day of the range, oldest first')
-}).describe('The email report: the range ending today, the period just before it, and the range by Report day');
+  "timeseries": zod.array(SiteAnalyticsEmailPoint).describe('One point per step of the range, oldest first')
+}).describe('The email report: the period asked for, the period just before it, and the range by step');
 
 export type SiteAnalyticsEmailReport = zod.input<typeof SiteAnalyticsEmailReport>;
 export type SiteAnalyticsEmailReportOutput = zod.output<typeof SiteAnalyticsEmailReport>;
@@ -7693,8 +7691,8 @@ export const SiteAnalyticsOverviewChannel = zod.object({
   "channel": SiteAnalyticsChannel.describe('The Channel'),
   "current": SiteAnalyticsChannelFigures.describe('The range ending today'),
   "previous": SiteAnalyticsChannelFigures.describe('As many Report days just before it'),
-  "timeseries": zod.array(SiteAnalyticsChannelPoint).describe('One point per Report day of the range, oldest first')
-}).describe('One Channel\'s row of the overview: its figures of the range and of the period just before it, and the range by Report day');
+  "timeseries": zod.array(SiteAnalyticsChannelPoint).describe('One point per step of the range, oldest first')
+}).describe('One Channel\'s row of the overview: its figures of the range and of the period just before it, and the range by step');
 
 export type SiteAnalyticsOverviewChannel = zod.input<typeof SiteAnalyticsOverviewChannel>;
 export type SiteAnalyticsOverviewChannelOutput = zod.output<typeof SiteAnalyticsOverviewChannel>;
@@ -7729,7 +7727,7 @@ export const SiteAnalyticsOverview = zod.object({
 export type SiteAnalyticsOverview = zod.input<typeof SiteAnalyticsOverview>;
 export type SiteAnalyticsOverviewOutput = zod.output<typeof SiteAnalyticsOverview>;
 
-export const SiteAnalyticsRange = zod.enum(['7d', '30d', '90d']).describe('Selectable window for the analytics overview');
+export const SiteAnalyticsRange = zod.enum(['7d', '30d', '90d']).describe('A period of Report days that ends today, whichever day that is');
 
 export type SiteAnalyticsRange = zod.input<typeof SiteAnalyticsRange>;
 export type SiteAnalyticsRangeOutput = zod.output<typeof SiteAnalyticsRange>;
@@ -7757,10 +7755,11 @@ export type SiteAnalyticsRevenuePeriod = zod.input<typeof SiteAnalyticsRevenuePe
 export type SiteAnalyticsRevenuePeriodOutput = zod.output<typeof SiteAnalyticsRevenuePeriod>;
 
 export const SiteRevenuePoint = zod.object({
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "amount": zod.int().describe('The net change of revenue that day, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative'),
-  "orders": zod.int().describe('Orders completed that day')
-}).describe('One Report day of the Workspace\'s revenue (ADR 0064): the sum of the Movements of the Orders\ncounted in the Reporting currency that fell on that day in the Workspace time zone. A day\nwith none is there with zeros.');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "amount": zod.int().describe('The net change of revenue in it, in the minor unit of the Reporting currency (cents\nfor USD, whole yen for JPY); a refund makes it negative'),
+  "orders": zod.int().describe('Orders completed in it')
+}).describe('One step of the Workspace\'s revenue (ADR 0064): the sum of the Movements of the Orders\ncounted in the Reporting currency that fell on its days in the Workspace time zone. A step\nwith none is there with zeros.');
 
 export type SiteRevenuePoint = zod.input<typeof SiteRevenuePoint>;
 export type SiteRevenuePointOutput = zod.output<typeof SiteRevenuePoint>;
@@ -7770,7 +7769,7 @@ export const SiteAnalyticsRevenue = zod.object({
   "firstOrderAt": zod.union([Timestamp,zod.null()]).describe('When the Workspace\'s first Order was completed, in any currency and whatever the range; null\nwhile it has sent none. A Reporting currency chosen before any Order leaves it null.'),
   "current": SiteAnalyticsRevenuePeriod.describe('The range ending today'),
   "previous": SiteAnalyticsRevenuePeriod.describe('As many Report days just before it'),
-  "series": zod.array(SiteRevenuePoint).describe('One point per Report day of the current period, oldest first, zero-filled')
+  "series": zod.array(SiteRevenuePoint).describe('One point per step of the current period, oldest first, zero-filled')
 }).describe('The revenue of the orders the Workspace sent to Sphericon (ADR 0064), not of its shop: the\nsum of Order Movements over the range and over the period just before it, both in the Reporting\ncurrency. Until the first Order sets that currency, or an Owner or Admin chooses it,\n`reportingCurrency` is null and every figure is zero.');
 
 export type SiteAnalyticsRevenue = zod.input<typeof SiteAnalyticsRevenue>;
@@ -7803,11 +7802,12 @@ export type SiteAnalyticsSmsPeriod = zod.input<typeof SiteAnalyticsSmsPeriod>;
 export type SiteAnalyticsSmsPeriodOutput = zod.output<typeof SiteAnalyticsSmsPeriod>;
 
 export const SiteAnalyticsSmsPoint = zod.object({
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "sent": zod.int().describe('Texts sent that day, through every surface'),
-  "clicked": zod.int().describe('Tracked texts sent that day that were clicked'),
-  "undelivered": zod.int().describe('Texts sent that day the provider reported undelivered')
-}).describe('One Report day of the texts sent on it, zero-filled across the range');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('Texts sent in it, through every surface'),
+  "clicked": zod.int().describe('Tracked texts sent in it that were clicked'),
+  "undelivered": zod.int().describe('Texts sent in it the provider reported undelivered')
+}).describe('One step of the texts sent in it, zero-filled across the range');
 
 export type SiteAnalyticsSmsPoint = zod.input<typeof SiteAnalyticsSmsPoint>;
 export type SiteAnalyticsSmsPointOutput = zod.output<typeof SiteAnalyticsSmsPoint>;
@@ -7815,8 +7815,8 @@ export type SiteAnalyticsSmsPointOutput = zod.output<typeof SiteAnalyticsSmsPoin
 export const SiteAnalyticsSmsReport = zod.object({
   "current": SiteAnalyticsSmsPeriod.describe('The range ending today'),
   "previous": SiteAnalyticsSmsPeriod.describe('As many Report days just before it'),
-  "timeseries": zod.array(SiteAnalyticsSmsPoint).describe('One point per Report day of the range, oldest first')
-}).describe('The SMS report: the range ending today, the period just before it, and the range by Report day');
+  "timeseries": zod.array(SiteAnalyticsSmsPoint).describe('One point per step of the range, oldest first')
+}).describe('The SMS report: the period asked for, the period just before it, and the range by step');
 
 export type SiteAnalyticsSmsReport = zod.input<typeof SiteAnalyticsSmsReport>;
 export type SiteAnalyticsSmsReportOutput = zod.output<typeof SiteAnalyticsSmsReport>;
@@ -7843,10 +7843,11 @@ export type SiteAnalyticsTelegramPeriod = zod.input<typeof SiteAnalyticsTelegram
 export type SiteAnalyticsTelegramPeriodOutput = zod.output<typeof SiteAnalyticsTelegramPeriod>;
 
 export const SiteAnalyticsTelegramPoint = zod.object({
-  "date": zod.string().describe('The Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "sent": zod.int().describe('Telegram messages sent that day, through every surface'),
-  "clicked": zod.int().describe('Tracked Telegram messages sent that day that were clicked')
-}).describe('One Report day of the Telegram messages sent on it, zero-filled across the range');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "sent": zod.int().describe('Telegram messages sent in it, through every surface'),
+  "clicked": zod.int().describe('Tracked Telegram messages sent in it that were clicked')
+}).describe('One step of the Telegram messages sent in it, zero-filled across the range');
 
 export type SiteAnalyticsTelegramPoint = zod.input<typeof SiteAnalyticsTelegramPoint>;
 export type SiteAnalyticsTelegramPointOutput = zod.output<typeof SiteAnalyticsTelegramPoint>;
@@ -7854,8 +7855,8 @@ export type SiteAnalyticsTelegramPointOutput = zod.output<typeof SiteAnalyticsTe
 export const SiteAnalyticsTelegramReport = zod.object({
   "current": SiteAnalyticsTelegramPeriod.describe('The range ending today'),
   "previous": SiteAnalyticsTelegramPeriod.describe('As many Report days just before it'),
-  "timeseries": zod.array(SiteAnalyticsTelegramPoint).describe('One point per Report day of the range, oldest first')
-}).describe('The Telegram report: the range ending today, the period just before it, and the range by Report day');
+  "timeseries": zod.array(SiteAnalyticsTelegramPoint).describe('One point per step of the range, oldest first')
+}).describe('The Telegram report: the period asked for, the period just before it, and the range by step');
 
 export type SiteAnalyticsTelegramReport = zod.input<typeof SiteAnalyticsTelegramReport>;
 export type SiteAnalyticsTelegramReportOutput = zod.output<typeof SiteAnalyticsTelegramReport>;
@@ -10019,22 +10020,23 @@ export type SiteMembershipResource = zod.input<typeof SiteMembershipResource>;
 export type SiteMembershipResourceOutput = zod.output<typeof SiteMembershipResource>;
 
 export const SiteNewPeoplePoint = zod.object({
-  "date": zod.string().describe('Report day, YYYY-MM-DD in the Workspace time zone'),
-  "manual": zod.int().describe('Contacts created by hand that day'),
-  "api": zod.int().describe('Contacts created through the API that day'),
-  "tracker": zod.int().describe('Contacts created by the tracker that day'),
-  "eventSource": zod.int().describe('Contacts a customer data platform created through an Event source that day'),
-  "dataSource": zod.int().describe('Contacts created by a connected Data source that day'),
-  "import": zod.int().describe('Contacts created by a CSV import that day')
-}).describe('One Report day of the New people report: the Contacts created that day by the door they\ncame through, zero-filled across the range.');
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day'),
+  "manual": zod.int().describe('Contacts created by hand in it'),
+  "api": zod.int().describe('Contacts created through the API in it'),
+  "tracker": zod.int().describe('Contacts created by the tracker in it'),
+  "eventSource": zod.int().describe('Contacts a customer data platform created through an Event source in it'),
+  "dataSource": zod.int().describe('Contacts created by a connected Data source in it'),
+  "import": zod.int().describe('Contacts created by a CSV import in it')
+}).describe('One step of the New people report: the Contacts created in it by the door they\ncame through, zero-filled across the range.');
 
 export type SiteNewPeoplePoint = zod.input<typeof SiteNewPeoplePoint>;
 export type SiteNewPeoplePointOutput = zod.output<typeof SiteNewPeoplePoint>;
 
 export const SiteNewPeopleReport = zod.object({
   "total": zod.int().describe('Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources'),
-  "timeseries": zod.array(SiteNewPeoplePoint).describe('One point per Report day in the range, oldest first')
-}).describe('New people: Contacts created in the selected range, per Report day and by Contact source');
+  "timeseries": zod.array(SiteNewPeoplePoint).describe('One point per step in the range, oldest first')
+}).describe('New people: Contacts created in the selected range, per step and by Contact source');
 
 export type SiteNewPeopleReport = zod.input<typeof SiteNewPeopleReport>;
 export type SiteNewPeopleReportOutput = zod.output<typeof SiteNewPeopleReport>;
@@ -10920,6 +10922,14 @@ export const SiteReportPeriod = zod.object({
 
 export type SiteReportPeriod = zod.input<typeof SiteReportPeriod>;
 export type SiteReportPeriodOutput = zod.output<typeof SiteReportPeriod>;
+
+export const SiteReportStep = zod.object({
+  "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day')
+}).describe('The step of a report\'s series a point is of (ADR 0377): a Report day, or in a period longer than\n92 days a week from Monday, of which the first and the last may be cut by the period');
+
+export type SiteReportStep = zod.input<typeof SiteReportStep>;
+export type SiteReportStepOutput = zod.output<typeof SiteReportStep>;
 
 export const SiteRequireSecondFactorInput = zod.object({
   "secondFactorRequiredAt": zod.unknown().exactOptional().describe('The resource\'s `secondFactorRequiredAt` as read: taken and ignored'),
@@ -13767,7 +13777,9 @@ export const SiteAnalyticsClicksByLinkParams = zod.object({
 export const siteAnalyticsClicksByLinkQueryRangeDefault = '7d';
 
 export const SiteAnalyticsClicksByLinkQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsClicksByLinkQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsClicksByLinkQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsClicksByLinkResponse = SiteAnalyticsClicksByLink
@@ -13783,7 +13795,9 @@ export const SiteAnalyticsEmailReportParams = zod.object({
 export const siteAnalyticsEmailReportQueryRangeDefault = '7d';
 
 export const SiteAnalyticsEmailReportQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsEmailReportQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsEmailReportQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsEmailReportResponse = SiteAnalyticsEmailReport
@@ -13799,7 +13813,9 @@ export const SiteAnalyticsDeliverabilityParams = zod.object({
 export const siteAnalyticsDeliverabilityQueryRangeDefault = '7d';
 
 export const SiteAnalyticsDeliverabilityQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsDeliverabilityQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsDeliverabilityQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsDeliverabilityResponse = SiteAnalyticsDeliverabilityReport
@@ -13815,7 +13831,9 @@ export const SiteAnalyticsOpensByHourParams = zod.object({
 export const siteAnalyticsOpensByHourQueryRangeDefault = '7d';
 
 export const SiteAnalyticsOpensByHourQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsOpensByHourQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsOpensByHourQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsOpensByHourResponse = SiteAnalyticsOpensByHour
@@ -13831,14 +13849,16 @@ export const SiteAnalyticsEventsParams = zod.object({
 export const siteAnalyticsEventsQueryRangeDefault = '7d';
 
 export const SiteAnalyticsEventsQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsEventsQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsEventsQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsEventsResponse = SiteAnalyticsEvents
 
 
 /**
- * New people report: Contacts created per Report day, split by Contact source
+ * New people report: Contacts created per step, split by Contact source
  */
 export const SiteAnalyticsNewPeopleParams = zod.object({
   "workspaceId": EntityId
@@ -13847,7 +13867,9 @@ export const SiteAnalyticsNewPeopleParams = zod.object({
 export const siteAnalyticsNewPeopleQueryRangeDefault = '7d';
 
 export const SiteAnalyticsNewPeopleQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsNewPeopleQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsNewPeopleQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsNewPeopleResponse = SiteNewPeopleReport
@@ -13863,7 +13885,9 @@ export const SiteAnalyticsOverviewParams = zod.object({
 export const siteAnalyticsOverviewQueryRangeDefault = '7d';
 
 export const SiteAnalyticsOverviewQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsOverviewQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsOverviewQueryRangeDefault).describe('Window to aggregate over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsOverviewResponse = SiteAnalyticsOverview
@@ -13894,7 +13918,9 @@ export const SiteAnalyticsRevenueParams = zod.object({
 export const siteAnalyticsRevenueQueryRangeDefault = '30d';
 
 export const SiteAnalyticsRevenueQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsRevenueQueryRangeDefault).describe('Window to sum over (defaults to 30d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsRevenueQueryRangeDefault).describe('Window to sum over (defaults to 30d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsRevenueResponse = SiteAnalyticsRevenue
@@ -13910,14 +13936,16 @@ export const SiteAnalyticsSmsReportParams = zod.object({
 export const siteAnalyticsSmsReportQueryRangeDefault = '7d';
 
 export const SiteAnalyticsSmsReportQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsSmsReportQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsSmsReportQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsSmsReportResponse = SiteAnalyticsSmsReport
 
 
 /**
- * Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many are subscribed now
+ * Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are subscribed now
  */
 export const SiteAnalyticsSubscribedPeopleParams = zod.object({
   "workspaceId": EntityId
@@ -13926,7 +13954,9 @@ export const SiteAnalyticsSubscribedPeopleParams = zod.object({
 export const siteAnalyticsSubscribedPeopleQueryRangeDefault = '7d';
 
 export const SiteAnalyticsSubscribedPeopleQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsSubscribedPeopleQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsSubscribedPeopleQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsSubscribedPeopleResponse = SiteAnalyticsSubscribedPeople
@@ -13942,7 +13972,9 @@ export const SiteAnalyticsTelegramReportParams = zod.object({
 export const siteAnalyticsTelegramReportQueryRangeDefault = '7d';
 
 export const SiteAnalyticsTelegramReportQueryParams = zod.object({
-  "range": SiteAnalyticsRange.default(siteAnalyticsTelegramReportQueryRangeDefault).describe('Window to report over (defaults to 7d)')
+  "range": SiteAnalyticsRange.default(siteAnalyticsTelegramReportQueryRangeDefault).describe('Window to report over (defaults to 7d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.')
 })
 
 export const SiteAnalyticsTelegramReportResponse = SiteAnalyticsTelegramReport
@@ -14277,10 +14309,12 @@ export const SiteAutomationReportsGetParams = zod.object({
   "automationId": EntityId.describe('Unique identifier')
 })
 
-export const siteAutomationReportsGetQueryPeriodDefault = '30d';
+export const siteAutomationReportsGetQueryRangeDefault = '30d';
 
 export const SiteAutomationReportsGetQueryParams = zod.object({
-  "period": AutomationReportPeriod.default(siteAutomationReportsGetQueryPeriodDefault).describe('The period the results are read over (defaults to 30d)'),
+  "range": SiteAnalyticsRange.default(siteAutomationReportsGetQueryRangeDefault).describe('The period the results are read over (defaults to 30d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.'),
   "version": zod.int().exactOptional().describe('The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version')
 })
 

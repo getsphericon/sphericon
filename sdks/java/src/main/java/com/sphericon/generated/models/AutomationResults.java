@@ -87,7 +87,7 @@ public class AutomationResults implements AdditionalDataHolder, BackedModel, Par
         return this.backingStore.get("previous");
     }
     /**
-     * Gets the series property value. The current period by Report day, oldest first, a day with nothing at zero
+     * Gets the series property value. The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero
      * @return a {@link java.util.List<AutomationResultsPoint>}
      */
     @jakarta.annotation.Nullable
@@ -135,7 +135,7 @@ public class AutomationResults implements AdditionalDataHolder, BackedModel, Par
         this.backingStore.set("previous", value);
     }
     /**
-     * Sets the series property value. The current period by Report day, oldest first, a day with nothing at zero
+     * Sets the series property value. The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero
      * @param value Value to set for the series property.
      */
     public void setSeries(@jakarta.annotation.Nullable final java.util.List<AutomationResultsPoint> value) {

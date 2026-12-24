@@ -1483,12 +1483,10 @@ model AutomationSkippedCounts {
   sendLocked: int32;
 }
 
-/** One Report day of an automation's results */
+/** One step of an automation's results */
 model AutomationResultsPoint {
   ...AutomationResultCounts;
-
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 }
 
 /** The counts shared by every Channel an Automation has sent on. */

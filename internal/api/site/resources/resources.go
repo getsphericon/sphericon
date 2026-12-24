@@ -637,8 +637,6 @@ type Converter interface {
 	AutomationPeriodResultsToResource(source automations.PeriodResults) siteapi.AutomationPeriodResults
 	// goverter:autoMap ResultCounts
 	AutomationResultsPointToResource(source automations.ResultsPoint) siteapi.AutomationResultsPoint
-	// The series has a point per Report day, so its length is the period's.
-	// goverter:map Series Period | automationResultsPeriod
 	AutomationResultsToResource(source automations.Results) siteapi.AutomationResults
 
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
@@ -3881,11 +3879,4 @@ func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
 	case importstream.Idle:
 	}
 	return siteapi.StreamImportStateIdle
-}
-
-// automationResultsPeriod is the period of a console's report, by the points of its daily series.
-func automationResultsPeriod(series []automations.ResultsPoint) siteapi.AutomationReportPeriod {
-	return lo.FindOrElse(siteapi.AutomationReportPeriod("").AllValues(), siteapi.AutomationReportPeriod30d, func(p siteapi.AutomationReportPeriod) bool {
-		return automationReportPeriodDays(p) == len(series)
-	})
 }

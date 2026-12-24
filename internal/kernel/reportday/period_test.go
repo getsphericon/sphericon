@@ -119,3 +119,25 @@ func TestTheRunsOfAnIntervalAreThePeriodWithoutGaps(t *testing.T) {
 		}
 	})
 }
+
+func TestASeriesIsByDayUpTo92DaysAndByWeekBeyond(t *testing.T) {
+	endsOf := func(w reportday.Window, _ int) [2]string { return ends(w) }
+
+	days := windowOf(t, reportday.Between(date(2026, 8, 31), date(2026, 11, 30))).Steps()
+	weeks := windowOf(t, reportday.Between(date(2026, 8, 30), date(2026, 11, 30))).Steps()
+
+	assert.Equal(t, [][2]string{{"2026-08-31", "2026-08-31"}, {"2026-09-01", "2026-09-01"}}, lo.Map(days[:2], endsOf))
+	assert.Equal(t, [2]string{"2026-11-30", "2026-11-30"}, ends(days[len(days)-1]))
+	assert.Equal(t, [][2]string{{"2026-08-30", "2026-08-30"}, {"2026-08-31", "2026-09-06"}}, lo.Map(weeks[:2], endsOf))
+	assert.Equal(t, [2]string{"2026-11-30", "2026-11-30"}, ends(weeks[len(weeks)-1]))
+}
+
+func TestAPointOfASeriesSumsTheDaysOfItsStep(t *testing.T) {
+	weeks, err := windowOf(t, reportday.Between(date(2026, 10, 30), date(2026, 11, 10))).By(reportday.IntervalWeek)
+	require.NoError(t, err)
+	byDay := map[string]int{"2026-10-30": 1, "2026-11-01": 2, "2026-11-10": 4, "2026-11-11": 8}
+
+	sums := reportday.Series(weeks, byDay, func(a, b int) int { return a + b }, func(_ reportday.Window, n int) int { return n })
+
+	assert.Equal(t, []int{3, 0, 4}, sums)
+}

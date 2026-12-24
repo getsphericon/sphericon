@@ -9,19 +9,20 @@ import { StatCard } from '../../../components/StatCard.tsx'
 import type { SiteAnalyticsChannelSubscribers } from '../../../generated/site-orval/models.ts'
 import { getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsChannelNames } from '../../../hooks/useAnalyticsChannelNames.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { useReportSteps } from '../../../hooks/useReportSteps.ts'
 import { Route as subscribedPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
 import { ReportEmptyState } from './ReportEmptyState.tsx'
 
-// signed is a net with its sign spelled out, so a day that lost people reads at a glance.
+// signed is a net with its sign spelled out, so a step that lost people reads at a glance.
 function signed(net: number) {
   return net > 0 ? `+${net}` : `${net}`
 }
 
 // SubscribedPeoplePage is the Subscribed people report: a section per Channel, its current number
-// beside its daily flow, and no number of the people reachable on any Channel (ADR 0211).
+// beside its flow, and no number of the people reachable on any Channel (ADR 0211).
 export function SubscribedPeoplePage() {
   const { t } = useTranslation()
   return (
@@ -36,11 +37,11 @@ export function SubscribedPeoplePage() {
 
 function SubscribedPeopleReport() {
   const { workspaceId } = subscribedPeopleRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
   const channelNames = useAnalyticsChannelNames()
 
   const report = useSuspenseQuery(
-    getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsSubscribedPeopleSuspenseQueryOptions(workspaceId, period),
   ).data
 
   return (
@@ -56,7 +57,7 @@ function SubscribedPeopleReport() {
   )
 }
 
-// ChannelSubscribersSection is one Channel's Subscribed people: its current number beside its daily
+// ChannelSubscribersSection is one Channel's Subscribed people: its current number beside its
 // flow. It names no Channel of its own: the report hands it the part and the Channel's name.
 function ChannelSubscribersSection({
   name,
@@ -66,8 +67,9 @@ function ChannelSubscribersSection({
   part: SiteAnalyticsChannelSubscribers
 }) {
   const { t } = useTranslation()
-  const { formatDay, formatNumber } = useFormat()
-  const changedDays = part.series.filter((p) => p.subscribed > 0 || p.unsubscribed > 0)
+  const { formatNumber } = useFormat()
+  const { axis, nameOf } = useReportSteps()
+  const changed = part.series.filter((p) => p.subscribed > 0 || p.unsubscribed > 0)
 
   return (
     <Stack gap="md" component="section" aria-label={name}>
@@ -78,7 +80,7 @@ function ChannelSubscribersSection({
 
       <Stack gap="xs">
         <Title order={3}>{t(($) => $.analytics.subscribedPeople.flow)}</Title>
-        {changedDays.length === 0 ? (
+        {changed.length === 0 ? (
           <ReportEmptyState title={t(($) => $.analytics.subscribedPeople.empty)} />
         ) : (
           <>
@@ -86,8 +88,7 @@ function ChannelSubscribersSection({
               <BarChart
                 h={260}
                 data={part.series}
-                dataKey="date"
-                xAxisProps={{ tickFormatter: formatDay }}
+                {...axis}
                 valueFormatter={formatNumber}
                 withLegend
                 series={[
@@ -107,16 +108,16 @@ function ChannelSubscribersSection({
             <Table>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>{t(($) => $.analytics.subscribedPeople.day)}</Table.Th>
+                  <Table.Th>{t(($) => $.analytics.subscribedPeople.date)}</Table.Th>
                   <Table.Th>{t(($) => $.analytics.subscribedPeople.subscribed)}</Table.Th>
                   <Table.Th>{t(($) => $.analytics.subscribedPeople.unsubscribed)}</Table.Th>
                   <Table.Th>{t(($) => $.analytics.subscribedPeople.net)}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
-                {changedDays.toReversed().map((p) => (
-                  <Table.Tr key={p.date}>
-                    <Table.Td>{p.date}</Table.Td>
+                {changed.toReversed().map((p) => (
+                  <Table.Tr key={p.from}>
+                    <Table.Td>{nameOf(p)}</Table.Td>
                     <Table.Td>{formatNumber(p.subscribed)}</Table.Td>
                     <Table.Td>{formatNumber(p.unsubscribed)}</Table.Td>
                     <Table.Td>

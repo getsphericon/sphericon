@@ -12,7 +12,7 @@ import { SubscribedPeoplePage } from './subscribedPeople.tsx'
 const base = routeMount(subscribedPeopleRoute, { workspaceId: '101' })
 const mount = withSearch(base, { range: '7d' })
 
-const quiet = [{ date: '2026-03-08', subscribed: 0, unsubscribed: 0, net: 0 }]
+const quiet = [{ from: '2026-03-08', to: '2026-03-08', subscribed: 0, unsubscribed: 0, net: 0 }]
 
 const report = {
   channels: [
@@ -20,14 +20,14 @@ const report = {
       channel: 'email' as const,
       current: 1234,
       series: [
-        { date: '2026-03-08', subscribed: 5, unsubscribed: 2, net: 3 },
-        { date: '2026-03-09', subscribed: 0, unsubscribed: 4, net: -4 },
+        { from: '2026-03-08', to: '2026-03-08', subscribed: 5, unsubscribed: 2, net: 3 },
+        { from: '2026-03-09', to: '2026-03-09', subscribed: 0, unsubscribed: 4, net: -4 },
       ],
     },
     {
       channel: 'telegram' as const,
       current: 56,
-      series: [{ date: '2026-03-09', subscribed: 7, unsubscribed: 0, net: 7 }],
+      series: [{ from: '2026-03-09', to: '2026-03-09', subscribed: 7, unsubscribed: 0, net: 7 }],
     },
     { channel: 'sms' as const, current: 89, series: quiet },
   ],
@@ -43,10 +43,10 @@ test('renders a section per Channel, each with its current number and its flow',
   await expect.element(email.getByText('1,234')).toBeInTheDocument()
   await expectAccessible()
   await expect
-    .element(email.getByRole('figure', { name: 'Email subscriptions by day' }))
+    .element(email.getByRole('figure', { name: 'Email subscriptions over time' }))
     .toBeVisible()
   await expect
-    .element(telegram.getByRole('figure', { name: 'Telegram subscriptions by day' }))
+    .element(telegram.getByRole('figure', { name: 'Telegram subscriptions over time' }))
     .toBeVisible()
   await expect.element(email.getByText('+3')).toBeInTheDocument()
   await expect.element(email.getByText('-4')).toBeInTheDocument()

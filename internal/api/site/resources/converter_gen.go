@@ -1118,12 +1118,12 @@ func (c *ConverterImpl) AutomationResultsPointToResource(source automations.Resu
 	siteapiAutomationResultsPoint.GoalReached = count(source.ResultCounts.GoalReached)
 	siteapiAutomationResultsPoint.Exited = count(source.ResultCounts.Exited)
 	siteapiAutomationResultsPoint.Failed = count(source.ResultCounts.Failed)
-	siteapiAutomationResultsPoint.Date = source.Date
+	siteapiAutomationResultsPoint.From = source.From
+	siteapiAutomationResultsPoint.To = source.To
 	return siteapiAutomationResultsPoint
 }
 func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) site.AutomationResults {
 	var siteapiAutomationResults site.AutomationResults
-	siteapiAutomationResults.Period = automationResultsPeriod(source.Series)
 	siteapiAutomationResults.Current = c.AutomationPeriodResultsToResource(source.Current)
 	siteapiAutomationResults.Previous = c.AutomationPeriodResultsToResource(source.Previous)
 	siteapiAutomationResults.Series = make([]site.AutomationResultsPoint, len(source.Series))
@@ -6247,7 +6247,7 @@ func (c *ConverterImpl) RevenueToResource(source *orders.WorkspaceRevenue) site.
 		siteapiSiteAnalyticsRevenue.Previous = c.RevenuePeriodToResource((*source).Previous)
 		siteapiSiteAnalyticsRevenue.Series = make([]site.SiteRevenuePoint, len((*source).Series))
 		for i := 0; i < len((*source).Series); i++ {
-			siteapiSiteAnalyticsRevenue.Series[i] = c.ordersRevenueDayToSiteapiSiteRevenuePoint((*source).Series[i])
+			siteapiSiteAnalyticsRevenue.Series[i] = c.ordersRevenuePointToSiteapiSiteRevenuePoint((*source).Series[i])
 		}
 	}
 	return siteapiSiteAnalyticsRevenue
@@ -9050,7 +9050,8 @@ func (c *ConverterImpl) analyticsreportChannelFiguresToSiteapiSiteAnalyticsChann
 }
 func (c *ConverterImpl) analyticsreportChannelPointToSiteapiSiteAnalyticsChannelPoint(source analyticsreport.ChannelPoint) site.SiteAnalyticsChannelPoint {
 	var siteapiSiteAnalyticsChannelPoint site.SiteAnalyticsChannelPoint
-	siteapiSiteAnalyticsChannelPoint.Date = source.Date
+	siteapiSiteAnalyticsChannelPoint.From = source.From
+	siteapiSiteAnalyticsChannelPoint.To = source.To
 	siteapiSiteAnalyticsChannelPoint.Sent = count(source.Sent)
 	siteapiSiteAnalyticsChannelPoint.Clicked = count(source.Clicked)
 	return siteapiSiteAnalyticsChannelPoint
@@ -9082,7 +9083,8 @@ func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactT
 }
 func (c *ConverterImpl) analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint(source analyticsreport.EmailPoint) site.SiteAnalyticsEmailPoint {
 	var siteapiSiteAnalyticsEmailPoint site.SiteAnalyticsEmailPoint
-	siteapiSiteAnalyticsEmailPoint.Date = source.Date
+	siteapiSiteAnalyticsEmailPoint.From = source.From
+	siteapiSiteAnalyticsEmailPoint.To = source.To
 	siteapiSiteAnalyticsEmailPoint.Sent = count(source.Sent)
 	siteapiSiteAnalyticsEmailPoint.Opened = openCount(source.Opened)
 	siteapiSiteAnalyticsEmailPoint.Clicked = count(source.Clicked)
@@ -9115,7 +9117,8 @@ func (c *ConverterImpl) analyticsreportLinkClicksToSiteapiSiteAnalyticsLink(sour
 }
 func (c *ConverterImpl) analyticsreportNewPeoplePointToSiteapiSiteNewPeoplePoint(source analyticsreport.NewPeoplePoint) site.SiteNewPeoplePoint {
 	var siteapiSiteNewPeoplePoint site.SiteNewPeoplePoint
-	siteapiSiteNewPeoplePoint.Date = source.Date
+	siteapiSiteNewPeoplePoint.From = source.From
+	siteapiSiteNewPeoplePoint.To = source.To
 	siteapiSiteNewPeoplePoint.Manual = count(source.Manual)
 	siteapiSiteNewPeoplePoint.API = count(source.API)
 	siteapiSiteNewPeoplePoint.Tracker = count(source.Tracker)
@@ -9134,7 +9137,8 @@ func (c *ConverterImpl) analyticsreportRecentActivityItemToSiteapiSiteRecentActi
 }
 func (c *ConverterImpl) analyticsreportSMSPointToSiteapiSiteAnalyticsSMSPoint(source analyticsreport.SMSPoint) site.SiteAnalyticsSMSPoint {
 	var siteapiSiteAnalyticsSMSPoint site.SiteAnalyticsSMSPoint
-	siteapiSiteAnalyticsSMSPoint.Date = source.Date
+	siteapiSiteAnalyticsSMSPoint.From = source.From
+	siteapiSiteAnalyticsSMSPoint.To = source.To
 	siteapiSiteAnalyticsSMSPoint.Sent = count(source.Sent)
 	siteapiSiteAnalyticsSMSPoint.Clicked = count(source.Clicked)
 	siteapiSiteAnalyticsSMSPoint.Undelivered = count(source.Undelivered)
@@ -9142,7 +9146,8 @@ func (c *ConverterImpl) analyticsreportSMSPointToSiteapiSiteAnalyticsSMSPoint(so
 }
 func (c *ConverterImpl) analyticsreportSubscribedPointToSiteapiSiteAnalyticsSubscribedPoint(source analyticsreport.SubscribedPoint) site.SiteAnalyticsSubscribedPoint {
 	var siteapiSiteAnalyticsSubscribedPoint site.SiteAnalyticsSubscribedPoint
-	siteapiSiteAnalyticsSubscribedPoint.Date = source.Date
+	siteapiSiteAnalyticsSubscribedPoint.From = source.From
+	siteapiSiteAnalyticsSubscribedPoint.To = source.To
 	siteapiSiteAnalyticsSubscribedPoint.Subscribed = count(source.Subscribed)
 	siteapiSiteAnalyticsSubscribedPoint.Unsubscribed = count(source.Unsubscribed)
 	siteapiSiteAnalyticsSubscribedPoint.Net = count(source.Net)
@@ -9157,7 +9162,8 @@ func (c *ConverterImpl) analyticsreportSurfacesToSiteapiSiteAnalyticsSurfaces(so
 }
 func (c *ConverterImpl) analyticsreportTelegramPointToSiteapiSiteAnalyticsTelegramPoint(source analyticsreport.TelegramPoint) site.SiteAnalyticsTelegramPoint {
 	var siteapiSiteAnalyticsTelegramPoint site.SiteAnalyticsTelegramPoint
-	siteapiSiteAnalyticsTelegramPoint.Date = source.Date
+	siteapiSiteAnalyticsTelegramPoint.From = source.From
+	siteapiSiteAnalyticsTelegramPoint.To = source.To
 	siteapiSiteAnalyticsTelegramPoint.Sent = count(source.Sent)
 	siteapiSiteAnalyticsTelegramPoint.Clicked = count(source.Clicked)
 	return siteapiSiteAnalyticsTelegramPoint
@@ -9435,9 +9441,10 @@ func (c *ConverterImpl) ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency(source
 	siteapiSiteOrdersInCurrency.Orders = count(source.Orders)
 	return siteapiSiteOrdersInCurrency
 }
-func (c *ConverterImpl) ordersRevenueDayToSiteapiSiteRevenuePoint(source orders.RevenueDay) site.SiteRevenuePoint {
+func (c *ConverterImpl) ordersRevenuePointToSiteapiSiteRevenuePoint(source orders.RevenuePoint) site.SiteRevenuePoint {
 	var siteapiSiteRevenuePoint site.SiteRevenuePoint
-	siteapiSiteRevenuePoint.Date = source.Date
+	siteapiSiteRevenuePoint.From = source.From
+	siteapiSiteRevenuePoint.To = source.To
 	siteapiSiteRevenuePoint.Amount = source.Amount
 	siteapiSiteRevenuePoint.Orders = count(source.Orders)
 	return siteapiSiteRevenuePoint

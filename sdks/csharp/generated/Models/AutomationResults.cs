@@ -54,7 +54,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("previous", value); }
         }
 #endif
-        /// <summary>The current period by Report day, oldest first, a day with nothing at zero</summary>
+        /// <summary>The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public List<global::Sphericon.Generated.Models.AutomationResultsPoint>? Series

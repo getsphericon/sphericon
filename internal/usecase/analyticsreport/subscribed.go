@@ -37,19 +37,23 @@ type ChannelSubscribers struct {
 	Series  []SubscribedPoint
 }
 
-// SubscribedPoint is one Report day of a Channel: people who subscribed, people who unsubscribed
+// SubscribedPoint is one step of a Channel (reportday.Series), From its first Report day To its last: people who subscribed, people who unsubscribed
 // and their difference, each counted from the Channel's own Events (subscriptionActions).
 type SubscribedPoint struct {
-	Date                          string
+	From, To                      string
 	Subscribed, Unsubscribed, Net int
 }
 
+func (p SubscribedPoint) plus(o SubscribedPoint) SubscribedPoint {
+	return SubscribedPoint{Subscribed: p.Subscribed + o.Subscribed, Unsubscribed: p.Unsubscribed + o.Unsubscribed, Net: p.Net + o.Net}
+}
+
 // SubscribedPeople computes the report for the Workspace behind s over the window.
-func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window) (*SubscribedPeople, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, p reportday.Period) (*SubscribedPeople, error) {
+	return readOver(ctx, m, s, p, subscribedPeopleIn)
+}
+
+func subscribedPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SubscribedPeople, error) {
 	all := channels.All()
 	out := &SubscribedPeople{Channels: make([]ChannelSubscribers, 0, len(all))}
 	for _, ch := range all {
@@ -65,8 +69,8 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 		if err != nil {
 			return nil, err
 		}
-		series := reportday.Fill(days, byDay, func(day string, p SubscribedPoint) SubscribedPoint {
-			p.Date = day
+		series := reportday.Series(days.Steps(), byDay, SubscribedPoint.plus, func(step reportday.Window, p SubscribedPoint) SubscribedPoint {
+			p.From, p.To = step.First(), step.Last()
 			return p
 		})
 		out.Channels = append(out.Channels, ChannelSubscribers{Channel: ch, Current: current, Series: series})

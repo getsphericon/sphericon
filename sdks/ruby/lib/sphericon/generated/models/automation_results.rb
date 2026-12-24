@@ -41,7 +41,7 @@ module Sphericon
           @backing_store.set("previous", value)
         end
 
-        # The current period by Report day, oldest first, a day with nothing at zero
+        # The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero
         def series
           @backing_store.get("series")
         end

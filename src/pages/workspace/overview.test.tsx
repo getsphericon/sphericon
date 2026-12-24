@@ -46,6 +46,7 @@ import {
   testId,
   workspace,
 } from '../../test/payloads.ts'
+import { pickRange } from '../../test/pickPeriod.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
@@ -111,8 +112,8 @@ const nothing: SiteAnalyticsChannelFigures = {
   },
 }
 const days: SiteAnalyticsChannelPoint[] = [
-  { date: '2026-10-30', sent: 0, clicked: 0 },
-  { date: '2026-10-31', sent: 0, clicked: 0 },
+  { from: '2026-10-30', to: '2026-10-30', sent: 0, clicked: 0 },
+  { from: '2026-10-31', to: '2026-10-31', sent: 0, clicked: 0 },
 ]
 // row is a Channel's row with the given figures of the range and of the period before.
 const row = (
@@ -620,7 +621,8 @@ test('the Contacts card shows the new Contacts by source and links to the report
       total: 5,
       timeseries: [
         {
-          date: '2026-10-30',
+          from: '2026-10-30',
+          to: '2026-10-30',
           manual: 0,
           api: 1,
           tracker: 0,
@@ -629,7 +631,8 @@ test('the Contacts card shows the new Contacts by source and links to the report
           import: 2,
         },
         {
-          date: '2026-10-31',
+          from: '2026-10-31',
+          to: '2026-10-31',
           manual: 0,
           api: 2,
           tracker: 0,
@@ -672,7 +675,7 @@ test('revenue shows the total, the credited share and the orders against the pre
   await expect.element(screen.getByText('Previous 30 days: $617.28 (+100%)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 50% (-25 pp)')).toBeInTheDocument()
   await expect.element(screen.getByText('Previous 30 days: 0', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByRole('figure', { name: 'Revenue by day' })).toBeVisible()
+  await expect.element(screen.getByRole('figure', { name: 'Revenue over time' })).toBeVisible()
 })
 
 // earned is a Revenue per recipient in USD of the given revenue over the given tracked messages.
@@ -806,7 +809,7 @@ test('a new period keeps the figures on screen until its own are in', async () =
   const { screen, router } = await renderWithRouter(<OverviewPage />, base)
   await expect.element(screen.getByRole('row', { name: /^Email/ })).toBeInTheDocument()
 
-  await screen.getByText('Last 90 days').click()
+  await pickRange('Last 90 days')
 
   // The page does not fall back to the skeleton, which would shrink it and lose the scroll.
   await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
@@ -867,14 +870,14 @@ test('the default period is the absent param: opened bare, the URL stays bare, a
       return HttpResponse.json(revenue)
     }),
   )
-  const { screen, router } = await renderWithRouter(<OverviewPage />, base)
+  const { router } = await renderWithRouter(<OverviewPage />, base)
 
   await expect.poll(() => ranges).toEqual([SiteAnalyticsRange['30d']])
   expect(router.state.location.searchStr).toBe('')
 
-  await screen.getByText('Last 90 days').click()
+  await pickRange('Last 90 days')
   await expect.poll(() => router.state.location.searchStr).toBe('?range=90d')
-  await screen.getByText('Last 30 days').click()
+  await pickRange('Last 30 days')
 
   await expect.poll(() => router.state.location.searchStr).toBe('')
 })

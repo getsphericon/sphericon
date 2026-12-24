@@ -8,7 +8,7 @@ import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigu
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
 import { getSiteAnalyticsEmailReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as emailReportRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as opensByHourRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
@@ -17,8 +17,8 @@ import { ReportBoundary } from '../ReportBoundary.tsx'
 import { ReportEmptyState } from '../ReportEmptyState.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 
-// EmailReportPage is the email report (ADR 0211): what the Workspace's emails did over the window,
-// with the period before it under every figure. Opens by hour and Deliverability are its pages.
+// EmailReportPage is the email report (ADR 0211): what the Workspace's emails did over the period,
+// with the one before it under every figure. Opens by hour and Deliverability are its pages.
 export function EmailReportPage() {
   const { t } = useTranslation()
   return (
@@ -38,24 +38,19 @@ export function EmailReportPage() {
 function EmailReport() {
   const { t } = useTranslation()
   const { workspaceId } = emailReportRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
   const report = useSuspenseQuery(
-    getSiteAnalyticsEmailReportSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsEmailReportSuspenseQueryOptions(workspaceId, period),
   ).data
   const { current, previous } = report
 
   return (
     <Stack gap="xl">
       <Group gap="md">
-        <AnchorLink to={opensByHourRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
+        <AnchorLink to={opensByHourRoute.to} params={{ workspaceId }} search={period} size="sm">
           {t(($) => $.analytics.nav.opensByHour)}
         </AnchorLink>
-        <AnchorLink
-          to={deliverabilityRoute.to}
-          params={{ workspaceId }}
-          search={{ range }}
-          size="sm"
-        >
+        <AnchorLink to={deliverabilityRoute.to} params={{ workspaceId }} search={period} size="sm">
           {t(($) => $.analytics.nav.deliverability)}
         </AnchorLink>
       </Group>

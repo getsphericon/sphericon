@@ -10,13 +10,14 @@ import { Icon } from '../../../components/Icon.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { useReportSteps } from '../../../hooks/useReportSteps.ts'
 import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { useNewPeopleSeries } from './newPeopleSeries.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
-// NewPeoplePage is the New people report: the Contacts created per Report day, by Contact source.
+// NewPeoplePage is the New people report: the Contacts created over the period, by Contact source.
 export function NewPeoplePage() {
   const { t } = useTranslation()
   return (
@@ -31,13 +32,14 @@ export function NewPeoplePage() {
 
 function NewPeopleReport() {
   const { t } = useTranslation()
-  const { formatDay, formatNumber } = useFormat()
+  const { formatNumber } = useFormat()
+  const { axis } = useReportSteps()
   const { workspaceId } = newPeopleRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
   const series = useNewPeopleSeries()
 
   const report = useSuspenseQuery(
-    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, period),
   ).data
 
   return (
@@ -59,8 +61,7 @@ function NewPeopleReport() {
           <BarChart
             h={300}
             data={report.timeseries}
-            dataKey="date"
-            xAxisProps={{ tickFormatter: formatDay }}
+            {...axis}
             valueFormatter={formatNumber}
             type="stacked"
             withLegend

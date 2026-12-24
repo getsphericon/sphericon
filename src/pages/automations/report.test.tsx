@@ -48,6 +48,7 @@ import {
   eventTrigger,
   liveAutomation,
 } from '../../test/payloads.ts'
+import { pickRange } from '../../test/pickPeriod.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -615,7 +616,6 @@ test('Revert drops the draft', async () => {
 // The 30 days to 17 March against the 30 days before: what the report answers when the page names
 // no period, the contract's default.
 const MONTH: AutomationResults = {
-  period: '30d',
   current: {
     entered: 4,
     completed: 1,
@@ -681,7 +681,6 @@ const MONTH: AutomationResults = {
 
 // The 7 days to 17 March against the 7 days before.
 const WEEK: AutomationResults = {
-  period: '7d',
   current: { ...MONTH.current, entered: 9, from: '2026-03-11', to: '2026-03-17' },
   previous: { ...MONTH.previous, entered: 6, from: '2026-03-04', to: '2026-03-10' },
   series: [],
@@ -689,7 +688,7 @@ const WEEK: AutomationResults = {
 
 // The results the report answers for the period a request names (none: the default).
 const RESULTS_BY_PERIOD = new Map<string | null, AutomationResults>([
-  [null, MONTH],
+  ['30d', MONTH],
   ['7d', WEEK],
 ])
 
@@ -769,7 +768,7 @@ test('the period picked shows the results of that period', async () => {
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteAutomationReportsGetUrl(':workspaceId', ':automationId'),
       ({ request }) => {
-        const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('period'))
+        const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('range'))
         return HttpResponse.json({
           ...NO_AUTOMATION_REPORT,
           results: results ?? NO_AUTOMATION_RESULTS,
@@ -783,7 +782,7 @@ test('the period picked shows the results of that period', async () => {
     .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33% increase' }))
     .toBeVisible()
 
-  await screen.getByText('7 days', { exact: true }).click()
+  await pickRange('Last 7 days')
 
   await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50% increase' })).toBeVisible()
   await expect.element(screen.getByText('Previous 7 days', { exact: true })).toBeVisible()

@@ -7,13 +7,12 @@ import { ChartFigure } from '../../components/ChartFigure.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
-import type {
-  SiteAnalyticsRange,
-  SiteAnalyticsRevenuePeriod,
-} from '../../generated/site-orval/models.ts'
+import type { SiteAnalyticsRevenuePeriod } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useReportSteps } from '../../hooks/useReportSteps.ts'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/index.tsx'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { usePeriodComparison } from './analytics/periodChange.ts'
 
 // creditedShare is the part of a period's revenue credited to messages, or null when the period had
@@ -26,14 +25,15 @@ const creditedShare = (period: SiteAnalyticsRevenuePeriod) =>
 // any Order does not make it appear. Orders in another currency are named, as they count in no sum.
 // Each figure has the previous period under it, with the change since. The credited part split by
 // Channel is a column of the Channels' table (ChannelTable).
-function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
+function RevenueCard({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
   const { t } = useTranslation()
   const { formatMoney, formatPercent } = useFormat()
-  const { comparisonOf } = usePeriodComparison(range)
+  const { axis } = useReportSteps()
+  const { comparisonOf } = usePeriodComparison(period)
   // formatShare is a credited share as a percentage, or a dash for a period with no revenue.
   const formatShare = (share: number | null) => (share === null ? '-' : formatPercent(share))
   const revenue = useSuspenseQuery(
-    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, period),
   ).data
   const currency = revenue.reportingCurrency
   if (revenue.firstOrderAt === null || currency === null) {
@@ -85,7 +85,7 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
           <BarChart
             h={160}
             data={revenue.series}
-            dataKey="date"
+            {...axis}
             valueFormatter={(amount) => formatMoney(amount, currency)}
             series={[
               { name: 'amount', label: t(($) => $.overview.revenue.total), color: 'teal.6' },
@@ -119,19 +119,19 @@ function RevenueCard({ workspaceId, range }: { workspaceId: string; range: SiteA
 // there at all.
 export function RevenueBlock({
   workspaceId,
-  range,
+  period,
 }: {
   workspaceId: string
-  range: SiteAnalyticsRange
+  period: ReportPeriod
 }) {
   const { t } = useTranslation()
   return (
     <QueryBoundary
-      resetKeys={[range]}
+      resetKeys={[period]}
       fallback={null}
       errorTitle={t(($) => $.overview.revenue.loadError)}
     >
-      <RevenueCard workspaceId={workspaceId} range={range} />
+      <RevenueCard workspaceId={workspaceId} period={period} />
     </QueryBoundary>
   )
 }

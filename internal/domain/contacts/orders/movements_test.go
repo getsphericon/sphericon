@@ -99,8 +99,9 @@ func (s *soukShop) week() *orders.WorkspaceRevenue {
 // over is Souk's revenue over its last n Report days.
 func (s *soukShop) over(n int) *orders.WorkspaceRevenue {
 	s.t.Helper()
+	days := reportday.Trailing(s.noon, time.UTC, n)
 	got, err := testhelper.Module[*orders.Revenues](s.env).WorkspaceRevenueOver(s.t.Context(),
-		s.env.DB.Scoped(s.ws), reportday.Trailing(s.noon, time.UTC, n))
+		s.env.DB.Scoped(s.ws), days, days.Steps())
 	require.NoError(s.t, err)
 	return got
 }
@@ -112,7 +113,7 @@ func (s *soukShop) byDay() (total int64, days map[string]int64) {
 	days = map[string]int64{}
 	for _, d := range got.Series {
 		if d.Amount != 0 {
-			days[d.Date] = d.Amount
+			days[d.From] = d.Amount
 		}
 	}
 	return got.Current.Total, days

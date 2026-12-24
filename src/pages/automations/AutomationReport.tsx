@@ -12,6 +12,7 @@ import { MachineOpensLine } from '../../components/openFigure/MachineOpensLine.t
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
 import { CountLines, OutcomeLines } from '../../components/OutcomeCounts.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { ReportPeriodInput } from '../../components/ReportPeriodInput.tsx'
 import {
   RevenuePerRecipientCard,
   RevenuePerRecipientFigure,
@@ -20,25 +21,25 @@ import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { StatCard } from '../../components/StatCard.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import { UnsubscribesLink } from '../../components/UnsubscribesLink.tsx'
-import { AutomationReportPeriod as zAutomationReportPeriod } from '../../generated/site-orval/forms.ts'
 import type {
   AutomationChannelFigures,
   AutomationReport,
-  AutomationReportPeriod,
   AutomationStep,
   DeferralCauseCount,
   OpenCount,
 } from '../../generated/site-orval/models.ts'
+import { SiteAnalyticsRange } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationReportsGetSuspenseQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { daysBetween } from '../../utils/datetime.ts'
 import { formatMessageRevenue } from '../../utils/messageRevenue.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { effectSteps, skippedReasons } from './effectFigures.ts'
 import { ResultsCards, ResultsTable } from './ResultsFigures.tsx'
 import { SplitComparisons } from './SplitComparisons.tsx'
 import { useReportedStepLabel } from './stepLabel.ts'
 
-const PERIODS = zAutomationReportPeriod.options
 const stepFiguresViews = ['step', 'version'] as const
 type StepFiguresView = (typeof stepFiguresViews)[number]
 
@@ -411,9 +412,7 @@ function Engagement({
  * key figures of the period picked and every one of them in a table, then tabs for its send Steps,
  * the engagement of its messages over its whole history, its clicked links, its Enrollments and
  * its live version (`enrollments` and `liveVersion`, which the page builds). Steps are named by the
- * live version's (`liveSteps`). The report on screen stays while the one of another period loads;
- * until one is picked, the request names none and the contract's default is the one the answer
- * reports.
+ * live version's (`liveSteps`). The report on screen stays while the one of another period loads.
  */
 export function AutomationReport({
   workspaceId,
@@ -433,7 +432,7 @@ export function AutomationReport({
   liveVersion: ReactNode
 }) {
   const { t } = useTranslation()
-  const [picked, setPicked] = useState<AutomationReportPeriod>()
+  const [period, setPeriod] = useState<ReportPeriod>({ range: SiteAnalyticsRange['30d'] })
   return (
     <QueryBoundary
       fallback={<BlockSkeleton />}
@@ -445,9 +444,9 @@ export function AutomationReport({
         liveSteps={liveSteps}
         hasGoal={hasGoal}
         liveNumber={liveNumber}
-        picked={picked}
+        period={period}
         // A transition, so the report of the period on screen stays while the next one loads.
-        onPick={(period) => startTransition(() => setPicked(period))}
+        onPick={(next) => startTransition(() => setPeriod(next))}
         enrollments={enrollments}
         liveVersion={liveVersion}
       />
@@ -461,7 +460,7 @@ function ReportView({
   liveSteps,
   hasGoal,
   liveNumber,
-  picked,
+  period,
   onPick,
   enrollments,
   liveVersion,
@@ -471,18 +470,14 @@ function ReportView({
   liveSteps: AutomationStep[]
   hasGoal: boolean
   liveNumber: number | undefined
-  picked: AutomationReportPeriod | undefined
-  onPick: (period: AutomationReportPeriod | undefined) => void
+  period: ReportPeriod
+  onPick: (next: ReportPeriod) => void
   enrollments: ReactNode
   liveVersion: ReactNode
 }) {
   const { t } = useTranslation()
   const { formatDate } = useFormat()
-  const options = getSiteAutomationReportsGetSuspenseQueryOptions(
-    workspaceId,
-    automationId,
-    picked === undefined ? undefined : { period: picked },
-  )
+  const options = getSiteAutomationReportsGetSuspenseQueryOptions(workspaceId, automationId, period)
   const reportQuery = useSuspenseQuery(options)
   const report = reportQuery.data
   const { current } = report.results
@@ -494,20 +489,12 @@ function ReportView({
           {t(($) => $.automations.report.range, {
             from: formatDate(current.from),
             to: formatDate(current.to),
-            period: t(($) => $.automations.results.periods[report.results.period]),
+            count: daysBetween(current.from, current.to),
           })}
         </Text>
         <Group gap="xs" wrap="nowrap">
           {/* The size of the header's controls, so the two rows line up. */}
-          <SegmentedControl
-            size="sm"
-            value={picked ?? report.results.period}
-            onChange={(value) => onPick(PERIODS.find((p) => p === value))}
-            data={PERIODS.map((p) => ({
-              value: p,
-              label: t(($) => $.automations.results.periods[p]),
-            }))}
-          />
+          <ReportPeriodInput workspaceId={workspaceId} size="sm" value={period} onChange={onPick} />
           <TableRefresh queryKey={options.queryKey} />
         </Group>
       </Group>

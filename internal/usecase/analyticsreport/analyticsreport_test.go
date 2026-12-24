@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -37,7 +38,7 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newReport(env, func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) })
 
-	report, err := m.Revenue(t.Context(), env.DB.Scoped(fixtures.GothamID), analyticsreport.Window7Days)
+	report, err := m.Revenue(t.Context(), env.DB.Scoped(fixtures.GothamID), reportday.Last(7))
 	require.NoError(t, err)
 
 	assert.Equal(t, orders.RevenuePeriod{
@@ -56,7 +57,7 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 		},
 		OtherCurrencyOrders: []orders.CurrencyOrders{},
 	}, report.Previous)
-	dates := lo.Map(report.Series, func(day orders.RevenueDay, _ int) string { return day.Date })
+	dates := lo.Map(report.Series, func(day orders.RevenuePoint, _ int) string { return day.From })
 	wantDays := testhelper.TrailingDays(time.Date(2026, 3, 14, 0, 0, 0, 0, time.UTC), 7)
 	assert.Equal(t, wantDays, dates, "the series is the current period's")
 }

@@ -154,6 +154,11 @@ export function daysBefore(day: string, count: number): string {
   return dayjs.utc(day).subtract(count, 'day').format('YYYY-MM-DD')
 }
 
+// How many calendar days there are from one to the other, both included.
+export function daysBetween(from: string, to: string): number {
+  return dayjs.utc(to).diff(dayjs.utc(from), 'day') + 1
+}
+
 // How many minutes are left until the instant, negative once it has passed.
 export function minutesUntil(value: DateInput): number {
   return dayjs(value).diff(dayjs(), 'minute', true)

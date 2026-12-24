@@ -8442,7 +8442,8 @@ type AutomationResults struct {
 	Current AutomationPeriodResults `json:"current"`
 	// As many Report days just before it.
 	Previous AutomationPeriodResults `json:"previous"`
-	// The current period by Report day, oldest first, a day with nothing at zero.
+	// The current period by Report day, or by week when it is longer than 92 days, oldest first, a step
+	// with nothing at zero.
 	Series []AutomationResultsPoint `json:"series"`
 }
 
@@ -8476,7 +8477,8 @@ func (s *AutomationResults) SetSeries(val []AutomationResultsPoint) {
 	s.Series = val
 }
 
-// One Report day of an automation's results.
+// One step of an automation's results: a Report day, or in a period longer than 92 days a week from
+// Monday, of which the first and the last may be cut by the period.
 // Ref: #/components/schemas/AutomationResultsPoint
 type AutomationResultsPoint struct {
 	// Enrollments that began: their triggering Event occurred in it.
@@ -8490,8 +8492,10 @@ type AutomationResultsPoint struct {
 	Exited int32 `json:"exited"`
 	// Enrollments that ended in it on a step that failed.
 	Failed int32 `json:"failed"`
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
 }
 
 // GetEntered returns the value of Entered.
@@ -8519,9 +8523,14 @@ func (s *AutomationResultsPoint) GetFailed() int32 {
 	return s.Failed
 }
 
-// GetDate returns the value of Date.
-func (s *AutomationResultsPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *AutomationResultsPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AutomationResultsPoint) GetTo() string {
+	return s.To
 }
 
 // SetEntered sets the value of Entered.
@@ -8549,9 +8558,14 @@ func (s *AutomationResultsPoint) SetFailed(val int32) {
 	s.Failed = val
 }
 
-// SetDate sets the value of Date.
-func (s *AutomationResultsPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *AutomationResultsPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AutomationResultsPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SMS delivery and engagement for this Automation.

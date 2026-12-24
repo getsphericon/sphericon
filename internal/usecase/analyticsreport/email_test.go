@@ -12,13 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
-func emailAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.EmailReport {
+func emailAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.EmailReport {
 	t.Helper()
-	report, err := newReport(env, func() time.Time { return now }).Email(t.Context(), env.DB.Scoped(ws), w)
+	report, err := newReport(env, func() time.Time { return now }).Email(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -37,7 +38,7 @@ func withoutDays(p analyticsreport.EmailPeriod) analyticsreport.EmailPeriod {
 func TestTheEmailReportCountsOnlyTheWorkspacesEmails(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, env.FixturesNow())
+	report := emailAt(t, env, fixtures.EmporiumID, reportday.Last(7), env.FixturesNow())
 
 	assert.Equal(t, analyticsreport.EmailPeriod{
 		Sent:            7,
@@ -54,7 +55,7 @@ func TestTheEmailReportCountsOnlyTheWorkspacesEmails(t *testing.T) {
 func TestTheEmailReportCountsBouncedAndComplainedEmails(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.MailroomID, analyticsreport.Window7Days, env.FixturesNow())
+	report := emailAt(t, env, fixtures.MailroomID, reportday.Last(7), env.FixturesNow())
 
 	assert.Equal(t, 1, report.Current.Bounced)
 	assert.Equal(t, 1, report.Current.Complained)
@@ -67,7 +68,7 @@ func TestTheEmailReportCountsBouncedAndComplainedEmails(t *testing.T) {
 func TestTheEmailRatesCountTrackedEmailsAndTheUntrackedOnesBeside(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.UmbrellaID, analyticsreport.Window7Days, env.FixturesNow())
+	report := emailAt(t, env, fixtures.UmbrellaID, reportday.Last(7), env.FixturesNow())
 
 	assert.Equal(t, analyticsreport.EmailPeriod{
 		Sent:            3,
@@ -86,7 +87,7 @@ func TestTheEmailRatesCountTrackedEmailsAndTheUntrackedOnesBeside(t *testing.T) 
 func TestAConfirmationEmailCountsOnlyInTheEmailReportsBouncedAndComplained(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.LumonID, analyticsreport.Window7Days, env.FixturesNow())
+	report := emailAt(t, env, fixtures.LumonID, reportday.Last(7), env.FixturesNow())
 
 	assert.Equal(t, analyticsreport.EmailPeriod{Bounced: 1, Complained: 1}, withoutDays(report.Current))
 }
@@ -97,7 +98,7 @@ func TestAConfirmationEmailCountsOnlyInTheEmailReportsBouncedAndComplained(t *te
 func TestTheEmailReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
+	report := emailAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, analyticsreport.EmailPeriod{
 		From: "2026-03-08", To: "2026-03-14",
@@ -122,16 +123,16 @@ func TestTheEmailReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 func TestTheEmailSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
+	report := emailAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, []analyticsreport.EmailPoint{
-		{Date: "2026-03-04"},
-		{Date: "2026-03-05"},
-		{Date: "2026-03-06"},
-		{Date: "2026-03-07", Sent: 1},
-		{Date: "2026-03-08", Sent: 2, Opened: 1, Clicked: 1},
-		{Date: "2026-03-09", Sent: 1},
-		{Date: "2026-03-10"},
+		{From: "2026-03-04", To: "2026-03-04"},
+		{From: "2026-03-05", To: "2026-03-05"},
+		{From: "2026-03-06", To: "2026-03-06"},
+		{From: "2026-03-07", To: "2026-03-07", Sent: 1},
+		{From: "2026-03-08", To: "2026-03-08", Sent: 2, Opened: 1, Clicked: 1},
+		{From: "2026-03-09", To: "2026-03-09", Sent: 1},
+		{From: "2026-03-10", To: "2026-03-10"},
 	}, report.Series)
 }
 
@@ -141,23 +142,23 @@ func TestTheEmailSeriesReconcilesWithItsCards(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	report := emailAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
+	report := emailAt(t, env, fixtures.EmporiumID, reportday.Last(7), now)
 
 	sum := analyticsreport.EmailPoint{
 		Sent:    lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Sent }),
 		Opened:  lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Opened }),
 		Clicked: lo.SumBy(report.Series, func(p analyticsreport.EmailPoint) int { return p.Clicked }),
 	}
-	dates := lo.Map(report.Series, func(p analyticsreport.EmailPoint, _ int) string { return p.Date })
+	dates := lo.Map(report.Series, func(p analyticsreport.EmailPoint, _ int) string { return p.From })
 	assert.Equal(t, analyticsreport.EmailPoint{Sent: 7, Opened: 1, Clicked: 1}, sum)
 	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
 
 // emailIn is the Workspace's email report over env on the clock the fixtures count from.
-func emailIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.EmailReport {
+func emailIn(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period) *analyticsreport.EmailReport {
 	t.Helper()
-	return emailAt(t, env, ws, w, env.FixturesNow())
+	return emailAt(t, env, ws, p, env.FixturesNow())
 }
 
 // Fixtures (outbound_messages.yml), Mailroom: of the Broadcast emails sent three days ago, B1 is
@@ -166,12 +167,12 @@ func emailIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.
 // days ago two (opened, untouched). Two Transactional emails of two days ago are in no cohort.
 func TestTheEmailCohortIsTheTrackedEmailsOfTheWindow(t *testing.T) {
 	cases := []struct {
-		window                   analyticsreport.Window
+		window                   reportday.Period
 		tracked, opened, clicked int
 	}{
-		{analyticsreport.Window7Days, 6, 2, 1},
-		{analyticsreport.Window30Days, 9, 4, 2},
-		{analyticsreport.Window90Days, 11, 5, 2},
+		{reportday.Last(7), 6, 2, 1},
+		{reportday.Last(30), 9, 4, 2},
+		{reportday.Last(90), 11, 5, 2},
 	}
 	env := testhelper.Setup(t)
 	for _, c := range cases {
@@ -191,7 +192,7 @@ func TestTheEmailCohortIsTheTrackedEmailsOfTheWindow(t *testing.T) {
 func TestTheEmailReportSplitsEveryEmailSentBySurface(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := emailIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days)
+	report := emailIn(t, env, fixtures.MailroomID, reportday.Last(7))
 
 	assert.Equal(t, analyticsreport.Surfaces{Broadcast: 5, Automation: 1, Transactional: 2}, report.Current.Surfaces)
 }
@@ -212,7 +213,7 @@ func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 		}
 	}
 
-	after := emailIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days)
+	after := emailIn(t, env, fixtures.MailroomID, reportday.Last(7))
 
 	// The week's cohort is 6 emails, 2 opened and 1 clicked (the fixtures above
 	// TestTheEmailCohortIsTheTrackedEmailsOfTheWindow): the Automation's open and click are added,
@@ -230,8 +231,8 @@ func TestAnAutomationEmailIsInTheCohortAndATransactionalOneIsNot(t *testing.T) {
 // marketing email in the window was never opened.
 func TestAnEmailCohortWithNothingSentOrOpenedHasZeroRates(t *testing.T) {
 	env := testhelper.Setup(t)
-	empty := emailIn(t, env, fixtures.TallyID, analyticsreport.Window7Days).Current
-	unopened := emailIn(t, env, fixtures.QuietID, analyticsreport.Window7Days).Current
+	empty := emailIn(t, env, fixtures.TallyID, reportday.Last(7)).Current
+	unopened := emailIn(t, env, fixtures.QuietID, reportday.Last(7)).Current
 
 	assert.Zero(t, empty.Cohort.Tracked)
 	assert.Zero(t, empty.OpenRate)

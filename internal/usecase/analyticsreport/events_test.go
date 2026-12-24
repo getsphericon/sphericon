@@ -8,14 +8,15 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func eventActions(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) []analyticsreport.EventAction {
+func eventActions(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period) []analyticsreport.EventAction {
 	t.Helper()
-	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), env.DB.Scoped(ws), w)
+	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return rows
 }
@@ -35,7 +36,7 @@ func actionNames(rows []analyticsreport.EventAction) []string {
 // visitor, so the anonymous one counts as an occurrence and not as a Contact.
 func TestEventsReportCountsOccurrencesAndDistinctContactsPerAction(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, reportday.Last(7))
 
 	view := actionRow(t, rows, "report_view")
 	assert.Equal(t, 4, view.Count)
@@ -44,7 +45,7 @@ func TestEventsReportCountsOccurrencesAndDistinctContactsPerAction(t *testing.T)
 
 func TestEventsReportLastOccurrenceIsTheNewestOccurredAt(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, reportday.Last(7))
 
 	newest := env.Unscoped.Event.GetX(t.Context(), fixtures.EventEventideReportViewNewestID)
 	view := actionRow(t, rows, "report_view")
@@ -53,9 +54,9 @@ func TestEventsReportLastOccurrenceIsTheNewestOccurredAt(t *testing.T) {
 
 func TestEventsReportFollowsWhenItHappenedNotWhenItWasRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
-	week := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days))
-	month := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window30Days))
-	quarter := actionNames(eventActions(t, env, fixtures.EventideID, analyticsreport.Window90Days))
+	week := actionNames(eventActions(t, env, fixtures.EventideID, reportday.Last(7)))
+	month := actionNames(eventActions(t, env, fixtures.EventideID, reportday.Last(30)))
+	quarter := actionNames(eventActions(t, env, fixtures.EventideID, reportday.Last(90)))
 
 	assert.NotContains(t, week, "report_backfill")
 	assert.Contains(t, month, "report_backfill")
@@ -65,7 +66,7 @@ func TestEventsReportFollowsWhenItHappenedNotWhenItWasRecorded(t *testing.T) {
 
 func TestEventsReportListsReservedActionsAndLeavesMachineOpensOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window7Days)
+	rows := eventActions(t, env, fixtures.EventideID, reportday.Last(7))
 
 	opened := actionRow(t, rows, systemevent.EmailOpened)
 	// Three human opens of one Contact; Emma's machine open is left out.
@@ -77,7 +78,7 @@ func TestEventsReportListsReservedActionsAndLeavesMachineOpensOut(t *testing.T) 
 
 func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.EventideID, analyticsreport.Window90Days)
+	rows := eventActions(t, env, fixtures.EventideID, reportday.Last(90))
 
 	counts := lo.Map(rows, func(r analyticsreport.EventAction, _ int) int { return r.Count })
 	assert.IsNonIncreasing(t, counts)
@@ -88,7 +89,7 @@ func TestEventsReportIsOrderedByCountThenAction(t *testing.T) {
 
 func TestEventsReportStaysInItsWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	rows := eventActions(t, env, fixtures.AcmeID, analyticsreport.Window90Days)
+	rows := eventActions(t, env, fixtures.AcmeID, reportday.Last(90))
 
 	assert.NotContains(t, actionNames(rows), "globex_only")
 }

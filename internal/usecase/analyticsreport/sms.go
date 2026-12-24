@@ -44,10 +44,10 @@ type UndeliveredCode struct {
 	Messages int
 }
 
-// SMSPoint is one Report day of the texts sent on it: every one (Sent), the cohort's clicked and
+// SMSPoint is one step (reportday.Series) of the texts sent on it: every one (Sent), the cohort's clicked and
 // the undelivered, so each figure of the series sums to its card.
 type SMSPoint struct {
-	Date                       string
+	From, To                   string
 	Sent, Clicked, Undelivered int
 }
 
@@ -60,11 +60,11 @@ type smsRow struct {
 }
 
 // SMS computes the SMS report for the Workspace behind s over the window.
-func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, p reportday.Period) (*SMSReport, error) {
+	return readOver(ctx, m, s, p, smsIn)
+}
+
+func smsIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SMSReport, error) {
 	codes, err := undeliveredCodes(ctx, s, days)
 	if err != nil {
 		return nil, err
@@ -108,9 +108,9 @@ func smsPeriod(w reportday.Window, rows []smsRow, codes []UndeliveredCode, count
 	}
 }
 
-func smsPoint(day string, rows []smsRow) SMSPoint {
+func smsPoint(step reportday.Window, rows []smsRow) SMSPoint {
 	shared := sendsOf(rows)
-	p := SMSPoint{Date: day, Sent: shared.sent, Clicked: shared.cohort.Clicked}
+	p := SMSPoint{From: step.First(), To: step.Last(), Sent: shared.sent, Clicked: shared.cohort.Clicked}
 	for _, r := range rows {
 		p.Undelivered += r.Undelivered
 	}

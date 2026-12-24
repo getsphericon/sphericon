@@ -58,7 +58,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	env.RunQueuedSteps(t, stepper)
 	after := automationReport(t, c, params)
 
-	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
+	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 14), dates)
 	assert.Equal(t, before.Results.Current.Completed+1, after.Results.Current.Completed)
 	assert.Equal(t, before.Results.Previous, after.Results.Previous)
@@ -79,7 +79,7 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	})
 	require.True(t, ok, "missing email report figures")
 	assert.Equal(t, externalapi.FigureConfidenceLow, email.OneOf.AutomationEmailFigures.Opens.Confidence)
-	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
+	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
 

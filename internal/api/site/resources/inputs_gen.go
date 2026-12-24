@@ -48,7 +48,6 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
-	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -92,20 +91,6 @@ func (c *InputsImpl) AccountOptionLookup(source site.AccountOptionsLookup) conne
 	connectionsSenderOptionsInput.Search = stringIn(source.Search)
 	connectionsSenderOptionsInput.PageToken = stringIn(source.PageToken)
 	return connectionsSenderOptionsInput
-}
-func (c *InputsImpl) AnalyticsWindow(source site.SiteAnalyticsRange) analyticsreport.Window {
-	var analyticsreportWindow analyticsreport.Window
-	switch source {
-	case site.SiteAnalyticsRange30d:
-		analyticsreportWindow = analyticsreport.Window30Days
-	case site.SiteAnalyticsRange7d:
-		analyticsreportWindow = analyticsreport.Window7Days
-	case site.SiteAnalyticsRange90d:
-		analyticsreportWindow = analyticsreport.Window90Days
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return analyticsreportWindow
 }
 func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationstep.ApplyTag {
 	var automationstepApplyTag automationstep.ApplyTag
@@ -180,7 +165,7 @@ func (c *InputsImpl) AutomationPath(source site.AutomationPathInput) (automation
 }
 func (c *InputsImpl) AutomationReportInput(source site.SiteAutomationReportsGetParams) automations.ReportInput {
 	var automationsReportInput automations.ReportInput
-	automationsReportInput.Period = automationReportPeriodIn(source.Period)
+	automationsReportInput.Period = automationReportPeriodIn(source)
 	automationsReportInput.Version = reportVersionIn(source.Version)
 	return automationsReportInput
 }

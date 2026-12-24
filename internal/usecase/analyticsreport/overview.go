@@ -70,10 +70,10 @@ type ChannelFigures struct {
 	RevenuePerRecipient    orders.PerRecipient
 }
 
-// ChannelPoint is one Report day of a Channel's row: every message sent on it and the cohort's
+// ChannelPoint is one step (reportday.Series) of a Channel's row: every message sent on it and the cohort's
 // clicked, so each sums to its row's figure.
 type ChannelPoint struct {
-	Date          string
+	From, To      string
 	Sent, Clicked int
 }
 
@@ -89,11 +89,11 @@ type TotalFigures struct {
 }
 
 // Overview computes the dashboard for the Workspace behind s over the window.
-func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, w Window) (*Overview, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, p reportday.Period) (*Overview, error) {
+	return readOver(ctx, m, s, p, m.overviewIn)
+}
+
+func (m *UseCase) overviewIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Overview, error) {
 	total, err := s.Contact().Query().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -172,7 +172,7 @@ func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday
 			Channel:  ch,
 			Current:  figuresOf(now, left.Current[unsubscribes[i]], earnedNow),
 			Previous: figuresOf(then, left.Previous[unsubscribes[i]], earnedThen),
-			Series:   dailySeries(days, split.Current, channelPoint),
+			Series:   seriesOf(days, split.Current, channelPoint),
 		})
 	}
 	return rows, nil
@@ -218,9 +218,9 @@ func figuresOf(shared sends, unsubscribed int, earned orders.PerRecipient) Chann
 	}
 }
 
-func channelPoint(day string, rows []ChannelRow) ChannelPoint {
+func channelPoint(step reportday.Window, rows []ChannelRow) ChannelPoint {
 	shared := sendsOf(rows)
-	return ChannelPoint{Date: day, Sent: shared.sent, Clicked: shared.cohort.Clicked}
+	return ChannelPoint{From: step.First(), To: step.Last(), Sent: shared.sent, Clicked: shared.cohort.Clicked}
 }
 
 // totalsOf sums the rows' counts, so the totals row adds up to the rows the table shows.

@@ -96,12 +96,36 @@ func (w Window) By(interval Interval) ([]Window, error) {
 	if interval == IntervalDay && len(w.Dates) > maxDailyDays {
 		return nil, ErrIntervalTooFine.Args(map[string]any{"Max": maxDailyDays})
 	}
+	return w.cut(interval), nil
+}
+
+// Steps are the runs a console's series has a point for: each day of a period of at most 92 days, and
+// each week of a longer one (ADR 0377).
+func (w Window) Steps() []Window {
+	if len(w.Dates) > maxDailyDays {
+		return w.cut(IntervalWeek)
+	}
+	return w.cut(IntervalDay)
+}
+
+// Sum adds up the values of the Report days of w in byDay, the zero value when none has one.
+func Sum[V any](w Window, byDay map[string]V, add func(a, b V) V) V {
+	return lo.Reduce(w.Dates, func(total V, day string, _ int) V { return add(total, byDay[day]) }, *new(V))
+}
+
+// Series lists one point per step, oldest first: point builds each from the Sum of its days, so a
+// series has every step of its window and sums to its figures.
+func Series[V, P any](steps []Window, byDay map[string]V, add func(a, b V) V, point func(step Window, v V) P) []P {
+	return lo.Map(steps, func(step Window, _ int) P { return point(step, Sum(step, byDay, add)) })
+}
+
+func (w Window) cut(interval Interval) []Window {
 	y, m, d := w.Since.In(w.Loc).Date()
 	first := time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 	runs := lo.PartitionBy(lo.Range(len(w.Dates)), func(i int) time.Time {
 		return interval.start(first.AddDate(0, 0, i))
 	})
-	return lo.Map(runs, func(run []int, _ int) Window { return span(w.Loc, y, m, d+run[0], len(run)) }), nil
+	return lo.Map(runs, func(run []int, _ int) Window { return span(w.Loc, y, m, d+run[0], len(run)) })
 }
 
 // start is the first day of the run the calendar date day is in.

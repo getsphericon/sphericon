@@ -10,14 +10,15 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
-func opensByHourAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.OpensByHour {
+func opensByHourAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.OpensByHour {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	r, err := m.OpensByHour(t.Context(), env.DB.Scoped(ws), w)
+	r, err := m.OpensByHour(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return r
 }
@@ -43,7 +44,7 @@ func hourGrid() [][2]int {
 // (Tuesday 22:30 and 22:50 EDT), a machine open at 15:00Z and a human open on 2026-01-10.
 func TestOpensLandInTheHourOfTheWorkspaceZoneAndMachineOpensAreLeftOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	r := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, time.Date(2026, 7, 20, 12, 0, 0, 0, time.UTC))
+	r := opensByHourAt(t, env, fixtures.GothamID, reportday.Last(30), time.Date(2026, 7, 20, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, 2, opens(r, 2, 22), "Tuesday 22:00 in New York")
 	assert.Equal(t, 2, r.Total, "the machine open and the open before the window are not counted")
@@ -55,13 +56,13 @@ func TestOpensLandInTheHourOfTheWorkspaceZoneAndMachineOpensAreLeftOut(t *testin
 func TestAZoneChangeMovesTheSameOpensToAnotherHourAndDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Date(2026, 7, 20, 12, 0, 0, 0, time.UTC)
-	inNewYork := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, now)
+	inNewYork := opensByHourAt(t, env, fixtures.GothamID, reportday.Last(30), now)
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the opens to another hour and day
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
-	inUTC := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window30Days, now)
+	inUTC := opensByHourAt(t, env, fixtures.GothamID, reportday.Last(30), now)
 
 	assert.Equal(t, 2, opens(inNewYork, 2, 22), "Tuesday 22:00 in New York")
 	assert.Equal(t, 2, opens(inUTC, 3, 2), "Wednesday 02:00 in UTC")
@@ -70,7 +71,7 @@ func TestAZoneChangeMovesTheSameOpensToAnotherHourAndDay(t *testing.T) {
 
 func TestAWindowWithoutOpensHasNoTotal(t *testing.T) {
 	env := testhelper.Setup(t)
-	r := opensByHourAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC))
+	r := opensByHourAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 9, 1, 12, 0, 0, 0, time.UTC))
 
 	assert.Zero(t, r.Total)
 }

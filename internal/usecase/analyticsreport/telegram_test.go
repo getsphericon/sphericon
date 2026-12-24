@@ -9,13 +9,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
-func telegramAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.TelegramReport {
+func telegramAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.TelegramReport {
 	t.Helper()
-	report, err := newReport(env, func() time.Time { return now }).Telegram(t.Context(), env.DB.Scoped(ws), w)
+	report, err := newReport(env, func() time.Time { return now }).Telegram(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -28,7 +29,7 @@ func telegramAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsrepo
 func TestTheTelegramReportCountsOnlyTheWorkspacesTelegramMessages(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := telegramAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, env.FixturesNow())
+	report := telegramAt(t, env, fixtures.EmporiumID, reportday.Last(7), env.FixturesNow())
 
 	got := report.Current
 	got.From, got.To = "", ""
@@ -46,7 +47,7 @@ func TestTheTelegramReportCountsOnlyTheWorkspacesTelegramMessages(t *testing.T) 
 func TestTheTelegramReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := telegramAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, env.FixturesNow())
+	report := telegramAt(t, env, fixtures.EmporiumID, reportday.Last(7), env.FixturesNow())
 
 	got := report.Previous
 	got.From, got.To = "", ""
@@ -64,14 +65,14 @@ func TestTheTelegramSeriesReconcilesWithItsCards(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	report := telegramAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
+	report := telegramAt(t, env, fixtures.EmporiumID, reportday.Last(7), now)
 
 	sum := analyticsreport.TelegramPoint{
 		Sent:    lo.SumBy(report.Series, func(p analyticsreport.TelegramPoint) int { return p.Sent }),
 		Clicked: lo.SumBy(report.Series, func(p analyticsreport.TelegramPoint) int { return p.Clicked }),
 	}
 	assert.Equal(t, analyticsreport.TelegramPoint{Sent: 5, Clicked: 1}, sum)
-	dates := lo.Map(report.Series, func(p analyticsreport.TelegramPoint, _ int) string { return p.Date })
+	dates := lo.Map(report.Series, func(p analyticsreport.TelegramPoint, _ int) string { return p.From })
 	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
@@ -82,16 +83,16 @@ func TestTheTelegramSeriesReconcilesWithItsCards(t *testing.T) {
 func TestTheTelegramSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := telegramAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
+	report := telegramAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, []analyticsreport.TelegramPoint{
-		{Date: "2026-04-10"},
-		{Date: "2026-04-11"},
-		{Date: "2026-04-12", Sent: 1},
-		{Date: "2026-04-13", Sent: 1},
-		{Date: "2026-04-14"},
-		{Date: "2026-04-15"},
-		{Date: "2026-04-16"},
+		{From: "2026-04-10", To: "2026-04-10"},
+		{From: "2026-04-11", To: "2026-04-11"},
+		{From: "2026-04-12", To: "2026-04-12", Sent: 1},
+		{From: "2026-04-13", To: "2026-04-13", Sent: 1},
+		{From: "2026-04-14", To: "2026-04-14"},
+		{From: "2026-04-15", To: "2026-04-15"},
+		{From: "2026-04-16", To: "2026-04-16"},
 	}, report.Series)
 	assert.Equal(t, "2026-04-10", report.Current.From)
 	assert.Equal(t, "2026-04-16", report.Current.To)

@@ -171,9 +171,9 @@ export default interface Resources {
         "subscribedPeople": "Subscribed people"
       },
       "newPeople": {
-        "daily": "New people by day",
+        "daily": "New people over time",
         "empty": "No new people in this window",
-        "note": "Contacts created per day in your workspace time zone, by how each one first came to exist. The total leaves out imported contacts: they are not new sign-ups.",
+        "note": "Contacts created in the period, by how each one first came to exist. Days are in your workspace time zone. The total leaves out imported contacts: they are not new sign-ups.",
         "total": "New people"
       },
       "opensByHour": {
@@ -182,6 +182,7 @@ export default interface Resources {
         "note": "Human opens by hour of day in the workspace time zone. Opens by mail software that fetches images for the reader are left out.",
         "total": "Human opens"
       },
+      "period": "Period",
       "range": {
         "30d": "Last 30 days",
         "7d": "Last 7 days",
@@ -193,7 +194,7 @@ export default interface Resources {
         "bySurface": "Sent by surface",
         "clickRate": "Click rate",
         "clicked": "Clicked",
-        "daily": "{{channel}} messages by day",
+        "daily": "{{channel}} messages over time",
         "received": "Received",
         "sent": "Sent",
         "title": "{{channel}} report",
@@ -226,11 +227,11 @@ export default interface Resources {
         "tracker": "Tracker"
       },
       "subscribedPeople": {
-        "chart": "{{channel}} subscriptions by day",
+        "chart": "{{channel}} subscriptions over time",
         "current": "Subscribed now",
-        "day": "Day",
+        "date": "Date",
         "empty": "Nobody subscribed or unsubscribed in this window",
-        "flow": "Subscriptions per day",
+        "flow": "Subscriptions over time",
         "net": "Net",
         "subscribed": "Subscribed",
         "unsubscribed": "Unsubscribed"
@@ -866,7 +867,7 @@ export default interface Resources {
         "noSends": "No step has sent a message yet",
         "ofEnded": "{{part, number}} of {{whole, number}} ended",
         "orders": "{{count, number}} order" | "{{count, number}} orders",
-        "range": "{{from}} – {{to}}, against the {{period}} before",
+        "range": "{{from}}, against the day before" | "{{from}} – {{to}}, against the {{count, number}} days before",
         "refused": "Refused at entry",
         "refusedCount": "{{count, number}} refused" | "{{count, number}} refused",
         "seeRefused": "See the refused entries",
@@ -910,13 +911,6 @@ export default interface Resources {
         "loadError": "Failed to load the results",
         "orders": "Orders in the period",
         "perRecipient": "Revenue per recipient by messages sent in the period",
-        "periods": {
-          "14d": "14 days",
-          "30d": "30 days",
-          "7d": "7 days",
-          "90d": "90 days"
-        },
-        "previous": "Previous {{period}}",
         "revenue": "Revenue in the period",
         "skippedActiveEnrollment": "Skipped: an enrollment was active",
         "skippedCooldown": "Skipped: within the cooldown",
@@ -3180,11 +3174,7 @@ export default interface Resources {
       "channels": {
         "channel": "Channel",
         "note": "A click rate and a revenue per recipient are their Channel's own: the total has neither, as an average over several Channels moves with their mix",
-        "previous": {
-          "30d": "Under each figure: the previous 30 days and the change since",
-          "7d": "Under each figure: the previous 7 days and the change since",
-          "90d": "Under each figure: the previous 90 days and the change since"
-        },
+        "previous": "Under each figure: the previous day and the change since" | "Under each figure: the previous {{count, number}} days and the change since",
         "revenue": "Revenue",
         "revenueNote": "Revenue is what the period's payments credited through the Channel; revenue per recipient is what the messages sent in the period earned, whenever it was paid, over those of them that were tracked",
         "title": "Channels",
@@ -3199,15 +3189,11 @@ export default interface Resources {
       },
       "figuresLoadError": "Failed to load the figures of the period",
       "pointChange": "{{change}} pp",
-      "previous": {
-        "30d": "Previous 30 days",
-        "7d": "Previous 7 days",
-        "90d": "Previous 90 days"
-      },
+      "previous": "Previous day" | "Previous {{count, number}} days",
       "revenue": {
         "changeCurrency": "Change the reporting currency",
         "credited": "Credited to messages",
-        "daily": "Revenue by day",
+        "daily": "Revenue over time",
         "loadError": "Failed to load revenue",
         "note": "This is the revenue of the orders sent to Sphericon, not of your shop",
         "orders": "Orders",
