@@ -42478,6 +42478,7 @@
                   "sandbox": false,
                   "quotaCheckedAt": null,
                   "quotaUnavailableSince": null,
+                  "quotaNotReported": false,
                   "refusedAt": null,
                   "settingsFault": null,
                   "settingsStoppedAt": null,
@@ -42630,6 +42631,7 @@
               "sandbox": false,
               "quotaCheckedAt": null,
               "quotaUnavailableSince": null,
+              "quotaNotReported": false,
               "refusedAt": null,
               "settingsFault": null,
               "settingsStoppedAt": null,
@@ -42675,6 +42677,7 @@
           "sandbox",
           "quotaCheckedAt",
           "quotaUnavailableSince",
+          "quotaNotReported",
           "refusedAt",
           "settingsFault",
           "settingsStoppedAt",
@@ -42742,6 +42745,10 @@
               }
             ],
             "description": "When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop."
+          },
+          "quotaNotReported": {
+            "type": "boolean",
+            "description": "Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies."
           },
           "refusedAt": {
             "anyOf": [
@@ -60498,7 +60505,7 @@
             "items": {
               "$ref": "#/components/schemas/MailFromRecord"
             },
-            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally"
+            "description": "Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none"
           },
           "permissionNeeded": {
             "anyOf": [

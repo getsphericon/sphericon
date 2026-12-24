@@ -34,7 +34,7 @@ class SendingDomainEnvelope(AdditionalDataHolder, BackedModel, Parsable):
     permission_needed: Optional[SendingDomainEnvelope_permissionNeeded] = None
     # The id of its account's Provider
     provider: Optional[str] = None
-    # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check or when the envelope is unknown or managed externally
+    # Records for the custom or recommended MAIL FROM subdomain, MX first; empty before a check, when the envelope is unknown or managed externally, or when the Provider recommends none
     records: Optional[list[MailFromRecord]] = None
     # Where the envelope is set
     state: Optional[SendingDomainEnvelopeState] = None

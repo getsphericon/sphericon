@@ -42,6 +42,9 @@ certain; an aligned envelope meets both.
     domain, SES's status and the two records, each checked against DNS. Credentials that cannot read
     the identity leave the envelope "unknown", as the check that an SES configuration set exists is
     skipped when they cannot ask.
+  - **A report with no records** (an SES-compatible service, whose records are not Amazon's): the app
+    recommends and checks none. With no custom domain the page says one is not available or not known;
+    with one it shows the domain and the Provider's status.
   - **SMTP**: the app does not know which provider relays, so it shows that the envelope and its SPF
     are set at that provider, and no record.
   - **The Test inbox** sends nowhere and shows nothing.

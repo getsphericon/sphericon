@@ -17,22 +17,40 @@ import (
 type FakeSES struct {
 	mu          sync.Mutex
 	quota       messaging.Quota
+	quotaUntold bool
 	err         error
 	setMissing  bool
 	setErr      error
 	mailFrom    map[string]messaging.MailFrom
 	mailFromErr error
+	noRecords   bool
 }
 
 // SetQuota makes the next GetSendQuota calls report quota (and succeed).
 func (f *FakeSES) SetQuota(quota messaging.Quota) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.quota, f.err = quota, nil
+	f.quota, f.quotaUntold, f.err = quota, false, nil
+}
+
+// SetQuotaUntold makes the next GetSendQuota calls succeed with no quota, as an SES-compatible
+// service without the account call answers.
+func (f *FakeSES) SetQuotaUntold() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.quotaUntold, f.err = true, nil
+}
+
+// SetNoMailFromRecords makes the next GetEmailIdentity calls recommend no records, as for an
+// SES-compatible service, whose records are not Amazon's.
+func (f *FakeSES) SetNoMailFromRecords() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.noRecords = true
 }
 
 // SetQuotaErr makes the next GetSendQuota calls fail with err (nil clears it): a
-// missing ses:GetSendQuota permission, or an SES-compatible service without the call.
+// missing ses:GetSendQuota permission, or a timeout.
 func (f *FakeSES) SetQuotaErr(err error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -86,9 +104,10 @@ func (f *FakeSES) Check(req *integrationv1.CheckConnectionRequest) (*integration
 			return nil, f.mailFromErr
 		}
 		m := f.mailFrom[req.GetEmailDomain()]
-		out.MailFrom = &integrationv1.MailFromCheck{
-			Domain: m.Domain, MxTarget: "feedback-smtp.eu-west-1.amazonses.com", MxPreference: 10,
-			SpfInclude: "amazonses.com", RecommendedTxt: "v=spf1 include:amazonses.com ~all",
+		out.MailFrom = &integrationv1.MailFromCheck{Domain: m.Domain}
+		if !f.noRecords {
+			out.MailFrom.MxTarget, out.MailFrom.MxPreference = "feedback-smtp.eu-west-1.amazonses.com", 10
+			out.MailFrom.SpfInclude, out.MailFrom.RecommendedTxt = "amazonses.com", "v=spf1 include:amazonses.com ~all"
 		}
 		if m.Domain != "" {
 			out.MailFrom.Status = map[providers.MailFromStatus]integrationv1.MailFromStatus{
@@ -114,6 +133,9 @@ func (f *FakeSES) Check(req *integrationv1.CheckConnectionRequest) (*integration
 	default:
 		if f.err != nil {
 			return nil, f.err
+		}
+		if f.quotaUntold {
+			return out, nil
 		}
 		out.SendQuota = &integrationv1.SendQuota{Sandbox: f.quota.Sandbox}
 		if f.quota.PerSecond != nil {

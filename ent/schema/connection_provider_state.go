@@ -82,8 +82,7 @@ func (ConnectionProviderState) Fields() []ent.Field {
 			Annotations(Attribute(reasonLatest)).
 			Optional().
 			Nillable(),
-		// When the lookup first failed (no ses:GetSendQuota permission, an SES-compatible
-		// service) in the failing run it is still in; the UI warns while it is set and a
+		// When the lookup first failed (no ses:GetSendQuota permission, a timeout) in the failing run it is still in; the UI warns while it is set and a
 		// later success clears it. A further failure keeps the first moment.
 		field.Time("provider_quota_failed_at").
 			Annotations(Attribute(reasonFoundRun)).

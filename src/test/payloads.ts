@@ -1041,6 +1041,7 @@ export function standing(extra: Partial<ConnectionStanding> = {}): ConnectionSta
     sandbox: false,
     quotaCheckedAt: null,
     quotaUnavailableSince: null,
+    quotaNotReported: false,
     refusedAt: null,
     settingsFault: null,
     settingsStoppedAt: null,

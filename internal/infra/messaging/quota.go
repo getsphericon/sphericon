@@ -8,8 +8,9 @@ import (
 )
 
 // Quota is what a provider reports about the customer's account: its sending limits (ADR
-// 0023) and its standing (ADR 0067). A nil limit is a window the provider does not bound;
-// the zero value of the rest is an account with nothing to flag.
+// 0023) and its standing (ADR 0067). A nil limit is a window the provider does not bound or does
+// not tell; the zero value of the rest is an account with nothing to flag. The zero Quota is an
+// answer, not an error: a Provider that tells none of it.
 type Quota struct {
 	PerSecond *int
 	PerDay    *int

@@ -50,6 +50,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("quotaCheckedAt", value); }
         }
 #endif
+        /// <summary>Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.</summary>
+        public bool? QuotaNotReported
+        {
+            get { return BackingStore?.Get<bool?>("quotaNotReported"); }
+            set { BackingStore?.Set("quotaNotReported", value); }
+        }
         /// <summary>When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -187,6 +193,7 @@ namespace Sphericon.Generated.Models
                 { "enforcement", n => { Enforcement = n.GetEnumValue<global::Sphericon.Generated.Models.ProviderEnforcement>(); } },
                 { "hold", n => { Hold = n.GetEnumValue<global::Sphericon.Generated.Models.HoldReason>(); } },
                 { "quotaCheckedAt", n => { QuotaCheckedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
+                { "quotaNotReported", n => { QuotaNotReported = n.GetBoolValue(); } },
                 { "quotaUnavailableSince", n => { QuotaUnavailableSince = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "refusedAt", n => { RefusedAt = n.GetObjectValue<global::Sphericon.Generated.Models.Timestamp>(global::Sphericon.Generated.Models.Timestamp.CreateFromDiscriminatorValue); } },
                 { "reportedMaxPerDay", n => { ReportedMaxPerDay = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay>(global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay.CreateFromDiscriminatorValue); } },
@@ -207,6 +214,7 @@ namespace Sphericon.Generated.Models
             writer.WriteEnumValue<global::Sphericon.Generated.Models.ProviderEnforcement>("enforcement", Enforcement);
             writer.WriteEnumValue<global::Sphericon.Generated.Models.HoldReason>("hold", Hold);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("quotaCheckedAt", QuotaCheckedAt);
+            writer.WriteBoolValue("quotaNotReported", QuotaNotReported);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("quotaUnavailableSince", QuotaUnavailableSince);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.Timestamp>("refusedAt", RefusedAt);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionStanding.ConnectionStanding_reportedMaxPerDay>("reportedMaxPerDay", ReportedMaxPerDay);

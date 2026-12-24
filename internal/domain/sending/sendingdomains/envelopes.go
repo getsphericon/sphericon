@@ -209,7 +209,7 @@ func (m *Module) ReadEnvelope(ctx context.Context, s *ent.Scoped, domainID, inte
 				"sending_domain_id", dom.ID, "workspace_id", dom.WorkspaceID, "integration_id", integ.Row.ID, "err", err)
 		}
 		state, mailFrom = sendingenvelope.Unknown, messaging.MailFrom{}
-	case !validMailFromRecords(mailFrom):
+	case mailFrom.HasRecords() && !validMailFromRecords(mailFrom):
 		state = sendingenvelope.Unknown
 	case mailFrom.Domain != "":
 		owner, ok := domainname.Normalize(mailFrom.Domain)
@@ -221,7 +221,8 @@ func (m *Module) ReadEnvelope(ctx context.Context, s *ent.Scoped, domainID, inte
 		state = sendingenvelope.Custom
 	}
 	var records envelopeDNS
-	if state != sendingenvelope.Unknown {
+	// With no records recommended there is nothing to look up in DNS.
+	if state != sendingenvelope.Unknown && mailFrom.HasRecords() {
 		host := mailFrom.Domain
 		if host == "" {
 			host, err = recommendedHost(ctx, s, dom.Domain)

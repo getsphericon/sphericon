@@ -120,13 +120,17 @@ function EnvelopeDetail({ envelope }: { envelope: SendingDomainEnvelope }) {
     const recommendation = envelope.records[0]
     return (
       <Stack gap={4}>
-        <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeProviderDefault)}</Text>
-        {recommendation && (
-          <Text variant="description" size="sm">
-            {t(($) => $.settings.sendingDomains.envelopeRecommended, {
-              domain: recommendation.host,
-            })}
-          </Text>
+        {recommendation ? (
+          <>
+            <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeProviderDefault)}</Text>
+            <Text variant="description" size="sm">
+              {t(($) => $.settings.sendingDomains.envelopeRecommended, {
+                domain: recommendation.host,
+              })}
+            </Text>
+          </>
+        ) : (
+          <Text size="sm">{t(($) => $.settings.sendingDomains.envelopeNoCustom)}</Text>
         )}
       </Stack>
     )

@@ -33,6 +33,9 @@ Region, never per sender.
   quota it reports, when that was read and when a read failed, and a refusal of its credentials. One read
   per Connection writes it, beside the Connection's row (ADR 0168), and a save of new credentials clears
   it. The time of the last Delivery notice stays the Integration's: it is about the route.
+- **A read that succeeds with no quota is an answer, not a failure**: the Provider does not tell its quota
+  (an SES-compatible service without the call). It ends an earlier failure, warns of nothing and clears
+  what was reported before, so the Provider limit is the user's, or none.
 - **A stopped or refusing account holds every Integration through it.** The Connection shows why, in the
   Connections list and as one Needs attention item; each of its Integrations shows that its Connection
   holds it and links there, with no item of its own.

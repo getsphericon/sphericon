@@ -151,6 +151,9 @@ model ConnectionStanding {
   /** When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop. */
   quotaUnavailableSince: Timestamp | null;
 
+  /** Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies. */
+  quotaNotReported: boolean;
+
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
 
@@ -543,6 +546,7 @@ const exampleConnection: ConnectionResource = #{
     sandbox: false,
     quotaCheckedAt: null,
     quotaUnavailableSince: null,
+    quotaNotReported: false,
     refusedAt: null,
     settingsFault: null,
     settingsStoppedAt: null,

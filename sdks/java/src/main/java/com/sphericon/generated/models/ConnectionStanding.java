@@ -74,10 +74,11 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(11);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(12);
         deserializerMap.put("enforcement", (n) -> { this.setEnforcement(n.getEnumValue(ProviderEnforcement::forValue)); });
         deserializerMap.put("hold", (n) -> { this.setHold(n.getEnumValue(HoldReason::forValue)); });
         deserializerMap.put("quotaCheckedAt", (n) -> { this.setQuotaCheckedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
+        deserializerMap.put("quotaNotReported", (n) -> { this.setQuotaNotReported(n.getBooleanValue()); });
         deserializerMap.put("quotaUnavailableSince", (n) -> { this.setQuotaUnavailableSince(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("refusedAt", (n) -> { this.setRefusedAt(n.getObjectValue(Timestamp::createFromDiscriminatorValue)); });
         deserializerMap.put("reportedMaxPerDay", (n) -> { this.setReportedMaxPerDay(n.getObjectValue(ConnectionStandingReportedMaxPerDay::createFromDiscriminatorValue)); });
@@ -103,6 +104,14 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
     @jakarta.annotation.Nullable
     public Timestamp getQuotaCheckedAt() {
         return this.backingStore.get("quotaCheckedAt");
+    }
+    /**
+     * Gets the quotaNotReported property value. Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+     * @return a {@link Boolean}
+     */
+    @jakarta.annotation.Nullable
+    public Boolean getQuotaNotReported() {
+        return this.backingStore.get("quotaNotReported");
     }
     /**
      * Gets the quotaUnavailableSince property value. When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
@@ -177,6 +186,7 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
         writer.writeEnumValue("enforcement", this.getEnforcement());
         writer.writeEnumValue("hold", this.getHold());
         writer.writeObjectValue("quotaCheckedAt", this.getQuotaCheckedAt());
+        writer.writeBooleanValue("quotaNotReported", this.getQuotaNotReported());
         writer.writeObjectValue("quotaUnavailableSince", this.getQuotaUnavailableSince());
         writer.writeObjectValue("refusedAt", this.getRefusedAt());
         writer.writeObjectValue("reportedMaxPerDay", this.getReportedMaxPerDay());
@@ -222,6 +232,13 @@ public class ConnectionStanding implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setQuotaCheckedAt(@jakarta.annotation.Nullable final Timestamp value) {
         this.backingStore.set("quotaCheckedAt", value);
+    }
+    /**
+     * Sets the quotaNotReported property value. Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+     * @param value Value to set for the quotaNotReported property.
+     */
+    public void setQuotaNotReported(@jakarta.annotation.Nullable final Boolean value) {
+        this.backingStore.set("quotaNotReported", value);
     }
     /**
      * Sets the quotaUnavailableSince property value. When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.

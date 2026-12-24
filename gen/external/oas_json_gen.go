@@ -32934,6 +32934,10 @@ func (s *ConnectionStanding) encodeFields(e *jx.Encoder) {
 		s.QuotaUnavailableSince.Encode(e)
 	}
 	{
+		e.FieldStart("quotaNotReported")
+		e.Bool(s.QuotaNotReported)
+	}
+	{
 		e.FieldStart("refusedAt")
 		s.RefusedAt.Encode(e)
 	}
@@ -32959,18 +32963,19 @@ func (s *ConnectionStanding) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionStanding = [11]string{
+var jsonFieldsNameOfConnectionStanding = [12]string{
 	0:  "reportedMaxPerSecond",
 	1:  "reportedMaxPerDay",
 	2:  "enforcement",
 	3:  "sandbox",
 	4:  "quotaCheckedAt",
 	5:  "quotaUnavailableSince",
-	6:  "refusedAt",
-	7:  "settingsFault",
-	8:  "settingsStoppedAt",
-	9:  "hold",
-	10: "warnings",
+	6:  "quotaNotReported",
+	7:  "refusedAt",
+	8:  "settingsFault",
+	9:  "settingsStoppedAt",
+	10: "hold",
+	11: "warnings",
 }
 
 // Decode decodes ConnectionStanding from json.
@@ -33044,8 +33049,20 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"quotaUnavailableSince\"")
 			}
-		case "refusedAt":
+		case "quotaNotReported":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Bool()
+				s.QuotaNotReported = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"quotaNotReported\"")
+			}
+		case "refusedAt":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.RefusedAt.Decode(d); err != nil {
 					return err
@@ -33055,7 +33072,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"refusedAt\"")
 			}
 		case "settingsFault":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.SettingsFault.Decode(d); err != nil {
 					return err
@@ -33065,7 +33082,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"settingsFault\"")
 			}
 		case "settingsStoppedAt":
-			requiredBitSet[1] |= 1 << 0
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				if err := s.SettingsStoppedAt.Decode(d); err != nil {
 					return err
@@ -33075,7 +33092,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"settingsStoppedAt\"")
 			}
 		case "hold":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.Hold.Decode(d); err != nil {
 					return err
@@ -33085,7 +33102,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"hold\"")
 			}
 		case "warnings":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				s.Warnings = make([]ConnectionStandingWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -33113,7 +33130,7 @@ func (s *ConnectionStanding) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
