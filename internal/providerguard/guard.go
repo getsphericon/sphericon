@@ -25,7 +25,7 @@ import (
 const docsRegistry = "internal/kernel/docslinks/links.json"
 
 var sourceRoots = []string{"cmd", "config", "deploy", "ee", "ent/schema", "internal", "locales", "src", "typespec"}
-var deploymentFiles = []string{"Dockerfile", "Dockerfile.release", "compose.yaml", "compose.env.example"}
+var deploymentFiles = []string{"Dockerfile", "Dockerfile.release", "compose.yaml"}
 var testDirs = []string{"internal/fixtures", "internal/testhelper", "src/test"}
 var generatedOrTest = regexp.MustCompile(`(_test\.go|_gen\.go|\.gen\.ts|\.test\.tsx?|\.stories\.tsx|\.d\.ts)$`)
 var providerWord = regexp.MustCompile(`(?i)\b(?:provider\w*|adapter\w*)\b`)

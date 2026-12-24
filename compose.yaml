@@ -1,18 +1,28 @@
-# sphericon with its own Postgres: `cp compose.env.example .env`, fill it in, `docker compose up -d`.
-# Upgrade: bump SPHERICON_VERSION in .env, `docker compose pull`, `docker compose up -d`.
+# sphericon with its own Postgres: `docker compose up -d`, then http://localhost:3000. Nothing has to
+# be set. The first start makes the keys: back them up with `docker compose exec sphericon sphericon keys`.
+#
+# On a server, with a domain that points at it, two lines in a `.env` beside this file add HTTPS:
+#
+#   SPHERICON_APP_URL=https://mail.example.com
+#   COMPOSE_PROFILES=https
+#
+# Every other setting goes to `.env` too, so this file stays as it was downloaded. Each release has
+# its own, with its version inside. Upgrade: replace this file by the new release's, `docker compose up -d`.
 # `migrate` runs on every `up` and exits 0; the app starts only after it succeeded (ADR 0033).
 name: sphericon
 
 x-sphericon: &sphericon
-  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-latest}
+  image: ghcr.io/getsphericon/sphericon:${SPHERICON_VERSION:-0.20.2} # x-release-please-version
+  # The app's settings (docs/configuration.md). `environment` below wins over it.
+  env_file:
+    - path: .env
+      required: false
   environment:
-    SPHERICON_DATABASE_URL: postgres://sphericon:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/sphericon?sslmode=disable
-    SPHERICON_JWT_SECRET: ${SPHERICON_JWT_SECRET:?set SPHERICON_JWT_SECRET in .env}
-    SPHERICON_ENCRYPTION_KEY: ${SPHERICON_ENCRYPTION_KEY:?set SPHERICON_ENCRYPTION_KEY in .env}
-    SPHERICON_APP_URL: ${SPHERICON_APP_URL:?set SPHERICON_APP_URL in .env}
-    # The pictures Members upload, on the `uploads` volume. Its temporary files are written beside
-    # the files, on the volume: a rename from the container's /tmp would cross devices.
-    SPHERICON_BLOB_URL: file:///var/lib/sphericon/uploads?no_tmp_dir=true
+    SPHERICON_DATABASE_URL: &database-url postgres://sphericon:${POSTGRES_PASSWORD:-sphericon}@postgres:5432/sphericon?sslmode=disable
+    # The encryption key and the JWT secret, made by the first start on the `keys` volume, and the
+    # pictures Members upload, on the `uploads` volume. A key or a SPHERICON_BLOB_URL that is set in
+    # `.env` wins (ADR 0378).
+    SPHERICON_DATA_DIR: /var/lib/sphericon
 
 services:
   postgres:
@@ -20,7 +30,9 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: sphericon
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      # No port is published, so only this file's containers reach the database. Postgres takes the
+      # password when the volume is created; a later change of it needs `ALTER USER`.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sphericon}
       POSTGRES_DB: sphericon
     volumes:
       - postgres-data:/var/lib/postgresql
@@ -44,35 +56,60 @@ services:
     # Docker kills the app 10s after the stop signal by default; a shutdown takes up to 30s
     # (app.StopTimeout and the telemetry flush), the time a running job needs to be handed back.
     stop_grace_period: 40s
-    # Loopback only, for a reverse proxy with HTTPS on this host. A client that reaches the port from
+    # Loopback only, for this machine or a reverse proxy of its own. A client that reaches the port from
     # a private address could name its own address in X-Forwarded-For (SPHERICON_TRUSTED_PROXY_CIDRS).
     # A proxy in another container needs no published port: attach it to this file's network
     # (sphericon_default) and point it at sphericon:3000. For a proxy on another host, publish on the
     # interface it connects to, let nothing else reach that port, and set
-    # SPHERICON_TRUSTED_PROXY_CIDRS in `environment` above to the proxy's address.
+    # SPHERICON_TRUSTED_PROXY_CIDRS in `.env` to the proxy's address.
     ports:
       - '127.0.0.1:3000:3000'
     volumes:
       - uploads:/var/lib/sphericon/uploads
+      - keys:/var/lib/sphericon/keys
     depends_on:
       postgres:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
 
+  # HTTPS for the address in SPHERICON_APP_URL, with a certificate Caddy gets and renews by itself. Off
+  # unless its profile is on (COMPOSE_PROFILES=https); leave it off behind a proxy of your own.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    command:
+      [
+        'caddy',
+        'reverse-proxy',
+        '--from',
+        '${SPHERICON_APP_URL:-https://localhost}',
+        '--to',
+        'sphericon:3000',
+      ]
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      sphericon:
+        condition: service_healthy
+
   # The Analytics store (ADR 0347, Enterprise: needs the `analytics_store` license feature), off
-  # unless its profile is on: `docker compose --profile analytics-store up -d`. Then give the app
-  # SPHERICON_ANALYTICS_STORE_URL=http://analytics-store:8090 and the same
-  # SPHERICON_ANALYTICS_STORE_TOKEN, and SPHERICON_LICENSE_KEY to both. It loads the Workspaces'
-  # Events by itself and needs no backup: a lost volume is loaded again from Postgres.
-  # The token and the key are not required with `:?` here: Compose would ask every installation for
-  # them, the profile on or off. The store itself refuses to start without them.
+  # unless its profile is on. In `.env`: COMPOSE_PROFILES=analytics-store (`https,analytics-store` with
+  # HTTPS), SPHERICON_ANALYTICS_STORE_URL=http://analytics-store:8090, a random
+  # SPHERICON_ANALYTICS_STORE_TOKEN and SPHERICON_LICENSE_KEY. It loads the Workspaces' Events by
+  # itself and needs no backup: a lost volume is loaded again from Postgres. It refuses to start
+  # without the token and the key; with `:?` here Compose would ask every installation for them.
   analytics-store:
-    image: ghcr.io/getsphericon/sphericon-analytics-store:${SPHERICON_VERSION:-latest}
+    image: ghcr.io/getsphericon/sphericon-analytics-store:${SPHERICON_VERSION:-0.20.2} # x-release-please-version
     profiles: [analytics-store]
     restart: unless-stopped
     environment:
-      SPHERICON_DATABASE_URL: postgres://sphericon:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/sphericon?sslmode=disable
+      SPHERICON_DATABASE_URL: *database-url
       SPHERICON_LICENSE_KEY: ${SPHERICON_LICENSE_KEY:-}
       SPHERICON_ANALYTICS_STORE_TOKEN: ${SPHERICON_ANALYTICS_STORE_TOKEN:-}
       SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT: ${SPHERICON_ANALYTICS_STORE_MEMORY_LIMIT:-2GB}
@@ -90,4 +127,6 @@ services:
 volumes:
   postgres-data:
   uploads:
+  keys:
+  caddy-data:
   analytics-store:
