@@ -2125,8 +2125,8 @@ _Avoid_: Quit, unjoin, self-removal (what an Owner or Admin does to another memb
 **Deactivation**:
 What an Owner or Admin does to remove another member from a Workspace (ADR 0318): the Membership
 stays, marked deactivated, and the member loses access at once, with their Personal tokens and
-Agent connections in the Workspace, and with the pending Invitations and the Join link they made
-(ADR 0354). The only Owner is never deactivated, and only a Role holding
+Agent connections in the Workspace, with the pending Invitations and the Join link they made, and
+with a pending Invitation to them (ADR 0354). The only Owner is never deactivated, and only a Role holding
 `owners:manage` deactivates an Owner.
 _Avoid_: Removal, kick, ban, suspension (that is a Workspace's)
 

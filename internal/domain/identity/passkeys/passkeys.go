@@ -256,10 +256,9 @@ func (p *Module) Remove(ctx context.Context, u *ent.User, in RemoveInput) (Remov
 		if err != nil {
 			return err
 		}
-		// A password change, a reset or a sign-out everywhere since the proof ended the session it
-		// was given on, which this removal must not renew.
-		if held.SessionEpoch != u.SessionEpoch || held.PasswordHash != u.PasswordHash {
-			return users.ErrIdentityProofRequired
+		// The removal renews the session it is asked on, so not one that ended since the proof.
+		if err := users.RequireStillProven(held, u); err != nil {
+			return err
 		}
 		row, err := tx.Passkey.Query().Where(passkey.ID(id), passkey.UserID(userID)).Only(ctx)
 		if err != nil {

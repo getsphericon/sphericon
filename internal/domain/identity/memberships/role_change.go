@@ -184,14 +184,18 @@ func RefuseOnlyOwnerLeaving(err error) error {
 // `membership.delete` Audit entry, named by the User row. It locks the Workspace's Owner
 // rows first, like every Owner change, and refuses the only Owner with ErrRemoveLastOwner.
 // A User with no Membership in the Workspace is an ent NotFound error. User deletion
-// (ADR 0050) calls it once per Workspace in its own transaction.
-func (ms *Module) LeaveIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+// (ADR 0050) calls it once per Workspace in its own transaction. It returns the Membership deleted,
+// with its User.
+func (ms *Module) LeaveIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
 	self, err := ms.LockSelfIn(ctx, ts, userID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	// The caller is the member themself: their own Role is the caller's Role.
-	return ms.removeLocked(ctx, ts, self.Actor, self.Membership.Role, self.Membership, self.Owners)
+	if err := ms.removeLocked(ctx, ts, self.Actor, self.Membership.Role, self.Membership, self.Owners); err != nil {
+		return nil, err
+	}
+	return self.Membership, nil
 }
 
 // Self is a User's own Membership read under the lock of its Workspace's Owner rows: the

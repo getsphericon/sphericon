@@ -194,7 +194,7 @@ func (uc *UseCase) deleteIn(ctx context.Context, tx *ent.Client, proven *ent.Use
 		if slices.Contains(owned.SoleOwned, m.WorkspaceID) {
 			err = uc.leave.LeaveDoomedWorkspaceIn(ctx, ts, userID)
 		} else {
-			err = uc.memberships.LeaveIn(ctx, ts, userID)
+			_, err = uc.memberships.LeaveIn(ctx, ts, userID)
 		}
 		if err != nil {
 			return err

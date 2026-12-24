@@ -25,6 +25,10 @@ access, but not when their Role was lowered, and kept admitting people for up to
   at a Deactivation, at Leaving, at User deletion, and at a change to a Role without the Permission. They
   end in the same transaction, audited as `invitation.revoke` and `join_link.revoke` with the system as
   the actor. Getting the right back does not bring them back; another manager invites the address again.
+- **A pending Invitation to the member ends with them.** At the same Deactivation, Leaving, deletion for
+  good or change of Role, a pending Invitation to the member's own address ends too, audited the same way.
+  They joined another way and hold its link, and the Role it gives was decided before the change that
+  took a Role away. User deletion leaves it: it takes no Role away, and the address may sign up again.
 - **Whoever resends an Invitation becomes its author**, since they are shown its new link, as inviting the
   address again already did.
 - **A Deactivated member's token is refused by the Membership too**, not only because the Deactivation
