@@ -45,13 +45,13 @@ func TestACommentIsReadOnce(t *testing.T) {
 // A text shaped like a placeholder is the author's own: it stands for no merge tag, written as is
 // or with character references.
 func TestATextShapedLikeAPlaceholderStaysAsWritten(t *testing.T) {
-	got := tokens(`{{ a }}<a href="zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan&#48;qlzz zzlq0qlzz">`)
+	got := tokens(`{{ a }}<a href="zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz or zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan&#48;qlzz zzlq0qlzz">`)
 
 	assert.Equal(t, []liquidhtml.Token{
 		text(`{{ a }}`),
 		{Kind: liquidhtml.StartTag, Name: "a", Attrs: []liquidhtml.Attr{{
 			Name:  "href",
-			Value: "zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz zzlq0qlzz",
+			Value: "zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz or zzlqaaaaaaaaaaaaaaaaaaaaaaaaaan0qlzz zzlq0qlzz",
 		}}},
 	}, got)
 }
