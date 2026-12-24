@@ -20,9 +20,9 @@ type ctxKey struct{}
 
 // Resolver finds a request's client address behind the Instance's reverse proxies (ADR 0175).
 // X-Forwarded-For is read only when the connection comes from a trusted proxy, and then its
-// rightmost address outside the trusted ranges is the client's: a client that reaches the binary
-// directly cannot name another address, and any number of trusted proxies in front of it are
-// skipped rather than taken for the client.
+// rightmost address outside the trusted ranges is the client's: a client outside those ranges that
+// reaches the binary directly cannot name another address, and any number of trusted proxies in front
+// of it are skipped rather than taken for the client.
 type Resolver struct {
 	trusted []netip.Prefix
 	xff     realclientip.RightmostTrustedRangeStrategy
