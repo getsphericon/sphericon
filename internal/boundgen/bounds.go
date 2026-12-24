@@ -40,6 +40,8 @@ const (
 	emailAddress         = "EmailAddress"
 	email                = "email"
 	sendingWindowOwner   = "SendingWindow"
+	signupSurveyOther    = "SignupSurveyOther"
+	signupSurveyInput    = "SiteSignupSurveyInput"
 	secondFactorCode     = "code"
 )
 
@@ -215,13 +217,13 @@ var Bounds = []Bound{
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
 	},
 	{
-		Name: "SignupSurveyOther", Doc: "is the short text of a Sign-up survey answer: an `other` choice's, or who recommended the product.",
-		Spec: site, Schema: "SiteSignupSurveyInput", Property: "roleOther", Owners: []string{"SignupSurveyResponse"},
+		Name: signupSurveyOther, Doc: "is the short text of a Sign-up survey answer: an `other` choice's, or who recommended the product.",
+		Spec: site, Schema: signupSurveyInput, Property: "roleOther", Owners: []string{"SignupSurveyResponse"},
 	},
-	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "companySizeOther"},
-	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "mainGoalOther"},
-	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "heardFromOther"},
-	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "recommendedBy"},
+	{Name: signupSurveyOther, Spec: site, Schema: signupSurveyInput, Property: "companySizeOther"},
+	{Name: signupSurveyOther, Spec: site, Schema: signupSurveyInput, Property: "mainGoalOther"},
+	{Name: signupSurveyOther, Spec: site, Schema: signupSurveyInput, Property: "heardFromOther"},
+	{Name: signupSurveyOther, Spec: site, Schema: signupSurveyInput, Property: "recommendedBy"},
 	{
 		Name: "CollectEvents", Doc: "are the Events one request of the tracker sends: its whole queue at most.",
 		Spec: collect, Schema: "CollectEventsInput", Property: "events", Owners: []string{trackerOwner},
