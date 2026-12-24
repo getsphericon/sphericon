@@ -1381,123 +1381,123 @@ url = "https://github.com/mokevnin/heavy/releases/download/v0.1.2/heavy-x86_64-a
 url_api = "https://api.github.com/repos/mokevnin/heavy/releases/assets/679429461"
 
 [[tools."github:mokevnin/schemalens"]]
-version = "0.1.7"
+version = "0.1.8"
 backend = "github:mokevnin/schemalens"
-specifiers = ["0.1.7"]
+specifiers = ["0.1.8"]
 
 [tools."github:mokevnin/schemalens".options]
 additional_asset_patterns = "schemalens-adapter-ent_*_linux_arm64.tar.gz"
 asset_pattern = "schemalens_*_linux_arm64.tar.gz"
 
 [tools."github:mokevnin/schemalens"."platforms.linux-arm64"]
-checksum = "sha256:9c93102da8d3ab54e0e5d71021db73b48e14736132f2d59070f7868b29dd14c2"
+checksum = "sha256:3ac8814b20baf245e46935449d780ef8e999e2e71274ebf5353a8b630c77d815"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378542"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534962"
 
 [[tools."github:mokevnin/schemalens"."platforms.linux-arm64".additional_artifacts]]
-checksum = "sha256:09449a394f6e90f1d9c5139769e814324565ca80df63f5856877b638dd339b6a"
+checksum = "sha256:c56d406751326c5ee3b57791728ce6a722407284c3c70d5ba53d218423cc4076"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378583"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535169"
 
 [tools."github:mokevnin/schemalens"."platforms.linux-arm64-musl"]
-checksum = "sha256:9c93102da8d3ab54e0e5d71021db73b48e14736132f2d59070f7868b29dd14c2"
+checksum = "sha256:3ac8814b20baf245e46935449d780ef8e999e2e71274ebf5353a8b630c77d815"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378542"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534962"
 
 [[tools."github:mokevnin/schemalens"."platforms.linux-arm64-musl".additional_artifacts]]
-checksum = "sha256:09449a394f6e90f1d9c5139769e814324565ca80df63f5856877b638dd339b6a"
+checksum = "sha256:c56d406751326c5ee3b57791728ce6a722407284c3c70d5ba53d218423cc4076"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_linux_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378583"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535169"
 
 [[tools."github:mokevnin/schemalens"]]
-version = "0.1.7"
+version = "0.1.8"
 backend = "github:mokevnin/schemalens"
-specifiers = ["0.1.7"]
+specifiers = ["0.1.8"]
 
 [tools."github:mokevnin/schemalens".options]
 additional_asset_patterns = "schemalens-adapter-ent_*_linux_amd64.tar.gz"
 asset_pattern = "schemalens_*_linux_amd64.tar.gz"
 
 [tools."github:mokevnin/schemalens"."platforms.linux-x64"]
-checksum = "sha256:9a8fb6526ea73c93451ba94e3d9f3f12a75473048a53cb5d7b01cd3ee8df48dc"
+checksum = "sha256:9d41959a722710cfbbb2c733c349ed2581a0fc328896d43eeb407e6f0384de41"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378560"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534954"
 
 [[tools."github:mokevnin/schemalens"."platforms.linux-x64".additional_artifacts]]
-checksum = "sha256:2124a5428fc6727033116654d92f5c810c1c6659a9e738112e67cab390d82d0e"
+checksum = "sha256:7714b15fd7d94c6a233e1b029984c890cccbe3b28917a157929adbd102f0985d"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378587"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535112"
 
 [tools."github:mokevnin/schemalens"."platforms.linux-x64-musl"]
-checksum = "sha256:9a8fb6526ea73c93451ba94e3d9f3f12a75473048a53cb5d7b01cd3ee8df48dc"
+checksum = "sha256:9d41959a722710cfbbb2c733c349ed2581a0fc328896d43eeb407e6f0384de41"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378560"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534954"
 
 [[tools."github:mokevnin/schemalens"."platforms.linux-x64-musl".additional_artifacts]]
-checksum = "sha256:2124a5428fc6727033116654d92f5c810c1c6659a9e738112e67cab390d82d0e"
+checksum = "sha256:7714b15fd7d94c6a233e1b029984c890cccbe3b28917a157929adbd102f0985d"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378587"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535112"
 
 [[tools."github:mokevnin/schemalens"]]
-version = "0.1.7"
+version = "0.1.8"
 backend = "github:mokevnin/schemalens"
-specifiers = ["0.1.7"]
+specifiers = ["0.1.8"]
 
 [tools."github:mokevnin/schemalens".options]
 additional_asset_patterns = "schemalens-adapter-ent_*_darwin_arm64.tar.gz"
 asset_pattern = "schemalens_*_darwin_arm64.tar.gz"
 
 [tools."github:mokevnin/schemalens"."platforms.macos-arm64"]
-checksum = "sha256:a7c7ef9a4e1f6b86858c1c34e978ceba7003fb7d7aeab866588cc84d897e383e"
+checksum = "sha256:25c5b839706b86ed23acae2aa980693ae59f76cf0b66f9388406f32176e07e16"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378540"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534956"
 
 [[tools."github:mokevnin/schemalens"."platforms.macos-arm64".additional_artifacts]]
-checksum = "sha256:3c579454c3efa00adcb2d20bd6b149e32974e3ab14fee7b3da596fdb3fd1ab52"
+checksum = "sha256:d53f0848599e692c202f00ec47fbae62bbd273fb85b1de8ea40bb06f4b5a3d6a"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378559"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535235"
 
 [[tools."github:mokevnin/schemalens"]]
-version = "0.1.7"
+version = "0.1.8"
 backend = "github:mokevnin/schemalens"
-specifiers = ["0.1.7"]
+specifiers = ["0.1.8"]
 
 [tools."github:mokevnin/schemalens".options]
 additional_asset_patterns = "schemalens-adapter-ent_*_darwin_amd64.tar.gz"
 asset_pattern = "schemalens_*_darwin_amd64.tar.gz"
 
 [tools."github:mokevnin/schemalens"."platforms.macos-x64"]
-checksum = "sha256:884e924fb3d8dc8dea760b1664acd0beb2a50fc26768bc0e052b79bed5e0160f"
+checksum = "sha256:7602057c47456939397dcf69d21f993f5d242d8dd61c9526db45fb4b0943d6c4"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378538"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934534953"
 
 [[tools."github:mokevnin/schemalens"."platforms.macos-x64".additional_artifacts]]
-checksum = "sha256:98192180fd9a11a738218ebe3bd02f85fe8cfa45e7529fac0816ef5a8b896d55"
+checksum = "sha256:acdf362b9531d6cbcd74849704b607adff512b513925d670594abd6103070bd7"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens-adapter-ent_0.1.7_darwin_amd64.tar.gz"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378585"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_darwin_amd64.tar.gz"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535187"
 
 [[tools."github:mokevnin/schemalens"]]
-version = "0.1.7"
+version = "0.1.8"
 backend = "github:mokevnin/schemalens"
-specifiers = ["0.1.7"]
+specifiers = ["0.1.8"]
 
 [tools."github:mokevnin/schemalens"."platforms.windows-x64"]
-checksum = "sha256:c197854a7276a14285f8aed7a4038f7b60447178783902937f51aae468bc230c"
+checksum = "sha256:4eb11fcbafcd007374237a2c6de9b3e0c95972e289a7d722920e113c09de9934"
 checksum_source = "mise-versions"
-url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.7/schemalens_0.1.7_windows_amd64.zip"
-url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/749378566"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_windows_amd64.zip"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535101"
 
 [[tools."github:sbdchd/squawk"]]
 version = "2.75.0"

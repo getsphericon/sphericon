@@ -34,7 +34,9 @@ Go backend + React/Vite frontend in a single repo. The data model is workspace-s
 **The project is greenfield.** There are no production users and no legacy contracts to
 preserve: no backward compatibility, no compat shims, deprecation paths or fallbacks.
 Rewrite whatever the cleanest design needs: the TypeSpec contract, ent schema, tests and
-every caller (regenerate afterwards), rather than layering the new design over the old.
+every caller (regenerate afterwards), rather than layering the new design over the old. The one
+exception is the database schema: a column or a table is removed in two releases, so that the last
+release still runs on the new schema (ADR 0368, `ent/schema/AGENTS.md`).
 
 **Default behavior first.** Take the default behavior and the documented patterns of the framework
 and the libraries (React, TanStack Router and Query, Mantine, Go's standard library) over a custom
@@ -106,8 +108,8 @@ CI run.
   changed Go packages and their importers, `check:copies`; `check:fe` and the tests are left to CI.
   Or the task that fits the files changed, not `mise run check`: `check:fe` for `src/`,
   `mise run check:be -- <packages>` for the Go packages changed, `check:ast`, `check:copies`,
-  `check:generated`, `check:arch`, `check:i18n`, `check:schema` when their inputs changed (the task
-  list is in `mise/tasks.toml`).
+  `check:generated`, `check:arch`, `check:i18n`, `check:schema` and `check:schema:last-release` when
+  their inputs changed (the task list is in `mise/tasks.toml`).
 - Say in the report what was run and that the full suite is left to CI. A red CI check is fixed on
   the branch; it is not a reason to run the whole suite locally first.
 

@@ -6,6 +6,10 @@ build: done
 # Until 1.0 a migration keeps no data of earlier releases
 
 > Amends [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] until 1.0.
+>
+> **Amended by [[0368-a-removal-takes-two-releases]]:** a column or a table is dropped by the release after
+> the one that stops using it, never renamed, and a new NOT NULL column has a default. What this ADR says of
+> the data, and of job kinds and payload fields, stays.
 
 ADR 0033 protects the data a self-hosted Instance holds across an Upgrade: a destructive change
 waits for the next Major after a release that adds its replacement, a destructive migration first

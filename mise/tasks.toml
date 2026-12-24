@@ -1109,6 +1109,37 @@ description = "schemalens: the ent schema and the migrated database agree, and t
 depends = ["db:migrate"]
 run = "schemalens check --dsn \"$SPHERICON_DATABASE_URL\" --adapter ent"
 
+["check:schema:last-release"]
+description = "ADR 0368: the last release still runs on the schema of this branch. schemalens compares the ent schema of that release's tag with the migrated database: a table or a column it uses is there, and no new NOT NULL column without a default is unknown to it"
+depends = ["db:migrate"]
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+# The last release this branch contains. On a release pull request, and until its tag is pushed, the
+# manifest names a release with no tag yet: the one before it is still the last.
+version=$(jq -r '."."' .release-please-manifest.json)
+if ! git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+  # A CI checkout has no tags. Without the network the local tags have to do.
+  tags=$(git ls-remote --tags --refs origin 'v*' 2>/dev/null | sed 's|.*refs/tags/v||') || tags=$(git tag -l 'v*' | sed 's/^v//')
+  tags=$(grep -E '^[0-9]+(\.[0-9]+){2}$' <<<"$tags" | sort -V)
+  grep -qxF "$version" <<<"$tags" ||
+    version=$(sort -V <<<"$tags"$'\n'"$version" | grep -xF -B1 "$version" | grep -vxF "$version" || true)
+  [ -n "$version" ] || { echo "check:schema:last-release: no release tag found" >&2; exit 1; }
+  git rev-parse -q --verify "refs/tags/v$version" >/dev/null ||
+    git fetch -q --depth 1 origin "refs/tags/v$version:refs/tags/v$version"
+fi
+release=$(mktemp -d)
+trap 'rm -rf "$release"' EXIT
+git archive "v$version" | tar -x -C "$release"
+echo "the ent schema of v$version against the migrations of this branch"
+cd "$release"
+schemalens check --dsn "$SPHERICON_DATABASE_URL" --adapter ent --format text \
+  --rule missing-table --rule missing-column --rule unmapped-required-column || {
+  echo "v$version would break on this schema: a removal takes two releases, see ent/schema/AGENTS.md" >&2
+  exit 1
+}
+'''
+
 ["check:vulns"]
 description = "No known-vulnerable dependency or stdlib function linked into the sphericon binary (network: the vulnerability database). Not part of check: a new advisory fails it with no change on our side, so the nightly workflow runs it"
 # The binary is what ships, and its symbols are what the linker kept. A source scan of ./... builds
