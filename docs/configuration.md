@@ -3,7 +3,8 @@ title: "Configuration reference"
 ---
 
 Every environment variable Sphericon reads, with its default. The process environment is the only
-source: the binary reads no `.env` file. Set the variables where the process starts: a Kubernetes
+source: the binary reads no `.env` file. Only the two keys it can make itself also come from files
+(`SPHERICON_KEYS_DIR`). Set the variables where the process starts: a Kubernetes
 `env`/`envFrom` (a Secret through `secretKeyRef` or `secretRef`), a compose `environment`/`env_file`,
 a systemd `Environment`/`EnvironmentFile`. A value that does not parse as its type, and a missing
 required variable, stop the start.
@@ -156,13 +157,19 @@ Environment is every variable the Instance reads, with its default.
 
  - `PORT` (default: `3000`) - The port the public HTTP server listens on, on every interface.
  - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
-links. The start is refused without it, and with a key other than the one the database was first
-started with. Generate it with `sphericon genkey`, back it up, and change it only with
+links. The start is refused without it, unless `SPHERICON_KEYS_DIR` holds one, and with a key
+other than the one the database was first started with. Generate it with `sphericon genkey`, back it up, and change it only with
 `sphericon encryption-key rotate`.
  - `SPHERICON_DATABASE_URL` (**required**, non-empty) - The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
 `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
 LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
 or a pool in session mode, never transaction mode.
+ - `SPHERICON_KEYS_DIR` - The directory of the keys the Instance makes itself, such as `/var/lib/sphericon/keys` on a
+persistent volume. The first start on a new database writes there the encryption key and the JWT
+secret that `SPHERICON_ENCRYPTION_KEY` and `SPHERICON_JWT_SECRET` leave empty, and every later
+start reads them; a variable that is set wins over its file. On a database a server has already
+started on, no key is made and the start is refused. Back the keys up with `sphericon keys`. It
+serves one replica. Empty makes no keys, and both variables are then required.
  - `SPHERICON_APP_URL` (default: `http://localhost:3000`) - The public origin of the Instance, `https://` in production: sessions and mailed links are built
 on it, and every other public origin defaults to it. An `https://` origin makes the session cookie
 Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
@@ -225,8 +232,8 @@ call is refused. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
 (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 surfaces answer any origin without credentials either way.
- - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it. Generate one with
-`openssl rand -hex 32`.
+ - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it, unless
+`SPHERICON_KEYS_DIR` holds one. Generate one with `openssl rand -hex 32`.
  - `SPHERICON_JWT_SECRET_SECONDARY` - The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
 before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the

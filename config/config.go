@@ -1,10 +1,11 @@
 // Package config reads the Instance's configuration from the process environment into Config.
 //
-// The environment is the only source: the binary reads no `.env` file and no `_FILE` sibling, and
-// the defaults do not depend on SPHERICON_ENV. A developer's checkout gets its variables from mise,
-// a deployment from its orchestrator. caarlos0/env parses the variables by the `env` tags of
-// Config, and envdoc writes the configuration reference (docs/configuration.md) from the same tags
-// and the fields' doc comments, which are written for the operator who sets the variable.
+// The environment is the only source: the binary reads no `.env` file and no `_FILE` sibling. The
+// one exception is the two keys the Instance can make itself (keys.go, ADR 0376). The defaults do
+// not depend on SPHERICON_ENV. A developer's checkout gets its variables from mise, a deployment
+// from its orchestrator. caarlos0/env parses the variables by the `env` tags of Config, and envdoc
+// writes the configuration reference (docs/configuration.md) from the same tags and the fields' doc
+// comments, which are written for the operator who sets the variable.
 package config
 
 import (
@@ -61,12 +62,15 @@ type Config struct {
 type Environment struct {
 	Listener
 	Keyset
+	Database
 
-	// The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
-	// `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
-	// LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
-	// or a pool in session mode, never transaction mode.
-	DatabaseURL string `env:"SPHERICON_DATABASE_URL,required,notEmpty"`
+	// The directory of the keys the Instance makes itself, such as `/var/lib/sphericon/keys` on a
+	// persistent volume. The first start on a new database writes there the encryption key and the JWT
+	// secret that `SPHERICON_ENCRYPTION_KEY` and `SPHERICON_JWT_SECRET` leave empty, and every later
+	// start reads them; a variable that is set wins over its file. On a database a server has already
+	// started on, no key is made and the start is refused. Back the keys up with `sphericon keys`. It
+	// serves one replica. Empty makes no keys, and both variables are then required.
+	KeysDir string `env:"SPHERICON_KEYS_DIR"`
 	// The public origin of the Instance, `https://` in production: sessions and mailed links are built
 	// on it, and every other public origin defaults to it. An `https://` origin makes the session cookie
 	// Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
@@ -141,8 +145,8 @@ type Environment struct {
 	// (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 	// surfaces answer any origin without credentials either way.
 	CORSOrigins []string `env:"SPHERICON_CORS_ORIGINS" envSeparator:","`
-	// Signs sessions and open and click tracking links. The start is refused without it. Generate one with
-	// `openssl rand -hex 32`.
+	// Signs sessions and open and click tracking links. The start is refused without it, unless
+	// `SPHERICON_KEYS_DIR` holds one. Generate one with `openssl rand -hex 32`.
 	JWTSecret string `env:"SPHERICON_JWT_SECRET,required,notEmpty"`
 	// The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
 	// before the rotation. Empty outside a rotation.
@@ -372,10 +376,20 @@ type Listener struct {
 // they need no database.
 type Keyset struct {
 	// The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
-	// links. The start is refused without it, and with a key other than the one the database was first
-	// started with. Generate it with `sphericon genkey`, back it up, and change it only with
+	// links. The start is refused without it, unless `SPHERICON_KEYS_DIR` holds one, and with a key
+	// other than the one the database was first started with. Generate it with `sphericon genkey`, back it up, and change it only with
 	// `sphericon encryption-key rotate`.
 	EncryptionKey string `env:"SPHERICON_ENCRYPTION_KEY,required,notEmpty"`
+}
+
+// Database is the address of the database, which `sphericon migrate` and the making of the keys read
+// on its own (DatabaseURL): both run before there is a key.
+type Database struct {
+	// The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
+	// `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
+	// LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
+	// or a pool in session mode, never transaction mode.
+	DatabaseURL string `env:"SPHERICON_DATABASE_URL,required,notEmpty"`
 }
 
 // BodyLimits are the request body caps in bytes. /collect is the public tracking
@@ -466,14 +480,17 @@ type DBPool struct {
 // environment variable (ADR 0032).
 const TelemetryReceiverURL = "https://telemetry.getsphericon.com"
 
-// Load reads the configuration from the process environment. envName is the environment the
+// Load reads the configuration from the process environment, with the keys in the files of
+// SPHERICON_KEYS_DIR that stand in for theirs (keys.go). envName is the environment the
 // process runs as (SPHERICON_ENV, read by the caller); it only sets IsDev.
 func Load(envName string) (*Config, error) {
-	cfg := &Config{
-		IsDev: envName == EnvDevelopment || envName == EnvTest,
+	parsed, err := parse[Environment]()
+	if err != nil {
+		return nil, err
 	}
-	if err := env.Parse(cfg); err != nil {
-		return nil, fmt.Errorf("read the environment: %w", err)
+	cfg := &Config{
+		Environment: parsed,
+		IsDev:       envName == EnvDevelopment || envName == EnvTest,
 	}
 	if err := cfg.Turnstile.validate(); err != nil {
 		return nil, err
@@ -495,14 +512,21 @@ func Port() (string, error) {
 	return l.Port, nil
 }
 
-// EncryptionKey is SPHERICON_ENCRYPTION_KEY as the process sees it, without loading the rest of
-// the config: the key commands need no database.
-func EncryptionKey() (string, error) {
-	k, err := env.ParseAs[Keyset]()
+// DatabaseURL is SPHERICON_DATABASE_URL as the process sees it, without loading the rest of the
+// config, which needs the keys.
+func DatabaseURL() (string, error) {
+	d, err := env.ParseAs[Database]()
 	if err != nil {
 		return "", fmt.Errorf("read the environment: %w", err)
 	}
-	return k.EncryptionKey, nil
+	return d.DatabaseURL, nil
+}
+
+// EncryptionKey is the Encryption key as the process has it, without loading the rest of the
+// config: the key commands need no database.
+func EncryptionKey() (string, error) {
+	k, err := parse[Keyset]()
+	return k.EncryptionKey, err
 }
 
 // Variables are the names of every environment variable Load reads.
@@ -587,14 +611,19 @@ const (
 // doctor` redacts. A new secret variable is named to match it.
 var secretVariable = regexp.MustCompile(`SECRET|TOKEN|_PASS$|_KEY$|_KEY_ID$|^SPHERICON_(DATABASE_URL|SYSTEM_EMAIL_CREDENTIALS|SYSTEM_EMAIL_SETTINGS)$`)
 
-// SecretValues lists every secret value of the process environment, including OAuth client secrets and the password inside
+// SecretValues lists every secret value of the process environment and of the key files, including OAuth client secrets and the password inside
 // SPHERICON_DATABASE_URL, raw and as the URL spells it. `sphericon doctor` redacts them from
 // everything it prints.
 func SecretValues() []string {
+	vars, err := environment()
+	if err != nil {
+		// A key file that cannot be read gave the process no value, so there is nothing of it to hide.
+		vars = env.ToMap(os.Environ())
+	}
 	var values []string
 	for _, name := range Variables() {
 		if secretVariable.MatchString(name) {
-			v := os.Getenv(name)
+			v := vars[name]
 			values = append(append(values, v), secretsWithin(name, v)...)
 		}
 	}

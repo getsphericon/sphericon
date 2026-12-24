@@ -29,6 +29,10 @@ const telemetryFlushTimeout = 10 * time.Second
 // Serve is `sphericon` without a subcommand: it runs the server of env until ctx ends or the
 // server stops by itself. An error means the server could not start.
 func Serve(ctx context.Context, env string) error {
+	made, err := makeKeys(ctx)
+	if err != nil {
+		return fmt.Errorf("make the keys: %w", err)
+	}
 	cfg, err := config.Load(env)
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
@@ -38,6 +42,10 @@ func Serve(ctx context.Context, env string) error {
 	logging.Setup(cfg)
 	build := buildinfo.Current()
 	slog.InfoContext(ctx, "starting sphericon", "version", build.Version, "commit", build.Commit)
+	if len(made) > 0 {
+		slog.WarnContext(ctx, "made the keys of this Instance: back them up with `sphericon keys`, the stored credentials cannot be read without them",
+			"directory", cfg.KeysDir, "keys", made)
+	}
 
 	// Install the global OTel providers (traces + metrics). The ogen servers and
 	// job/event instrumentation pick these up from the globals. The shutdown is

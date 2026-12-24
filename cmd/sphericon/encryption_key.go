@@ -33,6 +33,26 @@ func genkeyCommand() *cli.Command {
 	}
 }
 
+// keysCommand is `sphericon keys`: the Encryption key and the JWT secret as lines of an `.env` file,
+// from the environment or from SPHERICON_KEYS_DIR. It is the way to back up the keys the Instance
+// made itself: the image has no shell to read their files with.
+func keysCommand() *cli.Command {
+	return &cli.Command{
+		Name:  "keys",
+		Usage: "print the keys of this Instance as lines of an .env file, to back them up",
+		Action: func(_ context.Context, cmd *cli.Command) error {
+			keys, err := config.Keys()
+			if err != nil {
+				return err
+			}
+			for _, k := range keys {
+				_, _ = fmt.Fprintf(out(cmd), "%s=%s\n", k.Variable, k.Value)
+			}
+			return nil
+		},
+	}
+}
+
 // encryptionKeyCommand is `sphericon encryption-key rotate|reencrypt|retire|adopt`, the Self-hoster's
 // way through a key rotation: `rotate` adds a primary key to the keyset in
 // SPHERICON_ENCRYPTION_KEY and prints the new keyset; once every replica runs it, `reencrypt`

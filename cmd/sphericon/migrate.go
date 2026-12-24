@@ -14,7 +14,7 @@ import (
 // migrateCommand is `sphericon migrate`: it applies the pending migrations with no time limit
 // and exits (handy for an init container, release job or manual run), or with --status only
 // prints what would run.
-func migrateCommand(env string) *cli.Command {
+func migrateCommand() *cli.Command {
 	return &cli.Command{
 		Name:  "migrate",
 		Usage: "apply pending migrations and exit",
@@ -27,17 +27,17 @@ func migrateCommand(env string) *cli.Command {
 			if asJSON && !status {
 				return cli.Exit("--json needs --status (usage: migrate [--status [--json]])", 1)
 			}
-			cfg, err := config.Load(env)
+			url, err := config.DatabaseURL()
 			if err != nil {
 				return err
 			}
 			if status && asJSON {
-				return app.WriteSchemaBoundaries(ctx, cfg.DatabaseURL, out(cmd))
+				return app.WriteSchemaBoundaries(ctx, url, out(cmd))
 			}
 			if status {
-				return appdb.WriteStatus(ctx, cfg.DatabaseURL, out(cmd))
+				return appdb.WriteStatus(ctx, url, out(cmd))
 			}
-			applied, err := appdb.ApplyMigrations(ctx, cfg.DatabaseURL)
+			applied, err := appdb.ApplyMigrations(ctx, url)
 			if err != nil {
 				return err
 			}
