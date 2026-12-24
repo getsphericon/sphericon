@@ -164,6 +164,7 @@ import type {
   PreferenceLinksCreateHeaders,
   PreviewSegmentInput,
   PreviewSegmentResult,
+  PrivacyErasureInput,
   PrivacyErasuresCreateHeaders,
   PrivacyRequestInput,
   ProblemDetails,
@@ -6926,12 +6927,12 @@ export const getPrivacyErasuresCreateUrl = () => {
 }
 
 /**
- * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
- * contact that holds it. It needs no contact: what else carries the address is removed or
- * anonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
- * @summary Erase personal data by email address
+ * Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
+ * contact that holds it. It needs no contact: what else carries the address or number is removed or
+ * anonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+ * @summary Erase personal data by email address or phone number
  */
-export const privacyErasuresCreate = async (privacyRequestInput: PrivacyRequestInput,
+export const privacyErasuresCreate = async (privacyErasureInput: PrivacyErasureInput,
     headers?: PrivacyErasuresCreateHeaders, options?: RequestInit): Promise<privacyErasuresCreateResponse> => {
 
   const res = await fetch(getPrivacyErasuresCreateUrl(),
@@ -6939,7 +6940,7 @@ export const privacyErasuresCreate = async (privacyRequestInput: PrivacyRequestI
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
-    body: JSON.stringify(privacyRequestInput)
+    body: JSON.stringify(privacyErasureInput)
   }
 )
 

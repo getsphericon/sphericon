@@ -83,18 +83,21 @@ var (
 	ErrContactNotFound = validation.NotFound("erasure: contact not found", i18n.ErrorsContactNotFound)
 	// ErrIdentifier means a request named neither or both of an address and a visitor id, or an
 	// empty visitor id.
-	ErrIdentifier = validation.Refuse("erasure: exactly one of email or visitorId is required", i18n.ErrorsErasureIdentifier)
+	ErrIdentifier = validation.Refuse("erasure: exactly one of address or visitorId is required", i18n.ErrorsErasureIdentifier)
 )
 
-// Identifier names the data subject to erase: exactly one of a Contact's id, an email address,
-// a visitor id and a User's id, an absent one nil or zero. An address with no Contact identifies the address itself,
+// Identifier names the data subject to erase: exactly one of a Contact's id, an address (an email
+// address or a phone number with its country code), a visitor id and a User's id, an absent one nil
+// or zero. An address with no Contact identifies the address itself,
 // so what else carries it is removed or anonymized; a visitor id names the Contact the visitor is bound
 // to or, for an anonymous Visitor with no Contact, the Visitor and its Events. A User's id names
 // the Internal Contact the Instance keeps for that User in the Workspace (ADR 0231): only the
 // Instance's own User deletion names it, by EraseInternal.
 type Identifier struct {
 	ContactID int64
-	Email     *string
+	// Address is read as the lookup reads it: one with an `@` is an email address, any other a
+	// phone number.
+	Address   *string
 	VisitorID *string
 	// VisitorNamespace is whose id VisitorID is: the tracker's when empty, else the platform of the
 	// Event source of the Workspace whose Visitor it is (ADR 0236). The same text in two namespaces is
@@ -104,10 +107,11 @@ type Identifier struct {
 }
 
 // subject is the checked Identifier Erase resolves: one of its fields is set, an address in its
-// canonical form.
+// canonical form, the phone number's E.164.
 type subject struct {
 	ContactID        int64
 	Email            emailaddress.Address
+	Phone            string
 	VisitorID        string
 	VisitorNamespace visitornamespace.Namespace
 	UserID           int64
@@ -115,19 +119,19 @@ type subject struct {
 
 // checked is the subject an Identifier names: exactly one of its fields is given (ErrIdentifier
 // otherwise, and for an empty visitor id, which names nothing), and an address is refused
-// (ErrInvalidEmail) unless it is a single plain address.
+// (ErrInvalidAddress) unless it is a single plain email address or a phone number with its country
+// code.
 func (i Identifier) checked() (subject, error) {
-	given := lo.Count([]bool{i.ContactID != 0, i.Email != nil, i.VisitorID != nil, i.UserID != 0}, true)
+	given := lo.Count([]bool{i.ContactID != 0, i.Address != nil, i.VisitorID != nil, i.UserID != 0}, true)
 	if given != 1 || (i.VisitorID != nil && *i.VisitorID == "") {
 		return subject{}, ErrIdentifier
 	}
 	out := subject{ContactID: i.ContactID, VisitorID: lo.FromPtr(i.VisitorID), VisitorNamespace: cmp.Or(i.VisitorNamespace, visitornamespace.Tracker), UserID: i.UserID}
-	if i.Email != nil {
-		email, err := normalizeEmail(*i.Email)
-		if err != nil {
+	if i.Address != nil {
+		var err error
+		if out.Email, out.Phone, err = readAddress(*i.Address); err != nil {
 			return subject{}, err
 		}
-		out.Email = email
 	}
 	return out, nil
 }
@@ -137,6 +141,8 @@ func (i subject) kind() contactevents.IdentifierKind {
 	switch {
 	case i.Email != "":
 		return contactevents.IdentifiedByEmail
+	case i.Phone != "":
+		return contactevents.IdentifiedByPhone
 	case i.VisitorID != "":
 		return contactevents.IdentifiedByVisitorID
 	case i.UserID != 0:
@@ -162,7 +168,8 @@ type Target struct {
 	Visitors []events.VisitorRef
 	// Email is the subject's address in its Email case; empty when it has none.
 	Email string
-	// Phone is the Contact's phone number; empty when it has none or there is no Contact.
+	// Phone is the subject's phone number, in E.164: the Contact's, or the number named when no
+	// Contact holds it; empty when the subject has none.
 	Phone string
 	// TelegramUsers are the Telegram users Bound to the Contact. They are read once, when the
 	// Contact is resolved and locked: every step that names them runs before the Visitors step
@@ -170,7 +177,7 @@ type Target struct {
 	TelegramUsers []string
 	// SubjectID is the customer's own id for the person (the Contact's subject_id, or
 	// its sphericon id when it has none); only the contact.erased delivery carries it.
-	// Empty for an address alone: the address is never echoed into the message.
+	// Empty for an address or a number alone: the address is never echoed into the message.
 	SubjectID string
 	// InDeliveries is what a kept Business event delivery may name the subject by (ADR 0337).
 	InDeliveries businesseventdeliveriesunchecked.Subject
@@ -384,10 +391,10 @@ func (u *UseCase) steps() []step {
 		u.withdrawRefused,
 		// The tracking grants of the subject's addresses; their refusals stay (ADR 0120).
 		u.eraseTracking,
-		// The Outbound message module deletes the short links of the Contact's messages, before
-		// anonymizeDelivery clears the contact_id they are found by.
+		// The Outbound message module deletes the short links of the Contact's messages and of the
+		// texts to the number, before anonymizeDelivery clears what they are found by.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
-			return u.outbound.EraseShortLinks(ctx, s, t.ContactID)
+			return u.outbound.EraseShortLinks(ctx, s, t.ContactID, t.Phone)
 		},
 		// What repeats an Event that carries the subject's address or number, before the Events that
 		// say which other Contacts had them before lose them.
@@ -502,10 +509,10 @@ func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject)
 }
 
 // inDeliveries is what a kept delivery may name the subject by: the names of its Contact c, or the address
-// itself when no Contact holds it. An Internal Contact has no subject_id of a service.
+// or number itself when no Contact holds it. An Internal Contact has no subject_id of a service.
 func inDeliveries(c *ent.Contact, id subject) businesseventdeliveriesunchecked.Subject {
 	if c == nil {
-		return businesseventdeliveriesunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String()}}
+		return businesseventdeliveriesunchecked.Subject{Person: deliveryperson.Person{Email: id.Email.String(), Phone: id.Phone}}
 	}
 	out := businesseventdeliveriesunchecked.Subject{
 		ContactID: c.ID, Person: deliveryperson.Person{Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone)},
@@ -542,6 +549,8 @@ func (u *UseCase) namedContact(ctx context.Context, s *ent.Scoped, id subject) (
 	switch {
 	case id.Email != "":
 		c, err = s.Contact().Query().Where(contact.Email(id.Email)).Only(ctx)
+	case id.Phone != "":
+		c, err = s.Contact().Query().Where(contact.Phone(id.Phone)).Only(ctx)
 	case id.VisitorID != "":
 		var (
 			ref   events.VisitorRef
@@ -586,11 +595,11 @@ func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.Visi
 	return ref, err == nil, err
 }
 
-// contactless is the Target of an email or visitor id that has no Contact: the address, or the
-// Visitor, itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
+// contactless is the Target of an address or visitor id that has no Contact: the address, the number
+// or the Visitor itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
 // A visitor id of a platform the Workspace has no Event source of names no Visitor, so its Target is empty.
 func contactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
-	t := &Target{Email: id.Email.String(), IdentifierKind: id.kind(), InDeliveries: inDeliveries(nil, id)}
+	t := &Target{Email: id.Email.String(), Phone: id.Phone, IdentifierKind: id.kind(), InDeliveries: inDeliveries(nil, id)}
 	if id.VisitorID == "" {
 		return t, nil
 	}

@@ -1709,12 +1709,13 @@ type Invoker interface {
 	SitePrivacyDataExportsCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyDataExportsCreateParams, options ...RequestOption) (SitePrivacyDataExportsCreateRes, error)
 	// SitePrivacyErasuresCreate invokes SitePrivacyErasures_create operation.
 	//
-	// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-	// personal data is removed, delivery records to the address are anonymized and opt-outs survive. It
-	// needs no contact and succeeds also when nothing holds the address. Owner or admin only.
+	// Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
+	// deleting a contact: personal data is removed, delivery records to the address are anonymized and
+	// opt-outs survive, those of a number by its hash. It needs no contact and succeeds also when nothing
+	// holds the address. Owner or admin only.
 	//
 	// POST /workspaces/{workspaceId}/privacy-erasures
-	SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error
+	SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyErasureInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error
 	// SitePrivacyLookupsCreate invokes SitePrivacyLookups_create operation.
 	//
 	// Look up what the Workspace holds for one email address or phone number (a Privacy request): counts,
@@ -42178,17 +42179,18 @@ func (c *Client) sendSitePrivacyDataExportsCreate(ctx context.Context, request *
 
 // SitePrivacyErasuresCreate invokes SitePrivacyErasures_create operation.
 //
-// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-// personal data is removed, delivery records to the address are anonymized and opt-outs survive. It
-// needs no contact and succeeds also when nothing holds the address. Owner or admin only.
+// Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
+// deleting a contact: personal data is removed, delivery records to the address are anonymized and
+// opt-outs survive, those of a number by its hash. It needs no contact and succeeds also when nothing
+// holds the address. Owner or admin only.
 //
 // POST /workspaces/{workspaceId}/privacy-erasures
-func (c *Client) SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error {
+func (c *Client) SitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyErasureInput, params SitePrivacyErasuresCreateParams, options ...RequestOption) error {
 	_, err := c.sendSitePrivacyErasuresCreate(ctx, request, params, options...)
 	return err
 }
 
-func (c *Client) sendSitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams, requestOptions ...RequestOption) (res *SitePrivacyErasuresCreateNoContent, err error) {
+func (c *Client) sendSitePrivacyErasuresCreate(ctx context.Context, request *SitePrivacyErasureInput, params SitePrivacyErasuresCreateParams, requestOptions ...RequestOption) (res *SitePrivacyErasuresCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SitePrivacyErasures_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

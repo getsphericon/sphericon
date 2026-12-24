@@ -8,7 +8,7 @@ use Microsoft\Kiota\Abstractions\BaseRequestBuilder;
 use Microsoft\Kiota\Abstractions\HttpMethod;
 use Microsoft\Kiota\Abstractions\RequestAdapter;
 use Microsoft\Kiota\Abstractions\RequestInformation;
-use Sphericon\Generated\Models\PrivacyRequestInput;
+use Sphericon\Generated\Models\PrivacyErasureInput;
 use Sphericon\Generated\Models\ProblemDetails;
 
 /**
@@ -31,13 +31,13 @@ class PrivacyErasuresRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-     * @param PrivacyRequestInput $body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+     * Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+     * @param PrivacyErasureInput $body The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
      * @param PrivacyErasuresRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<void|null>
      * @throws Exception
     */
-    public function post(PrivacyRequestInput $body, ?PrivacyErasuresRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
+    public function post(PrivacyErasureInput $body, ?PrivacyErasuresRequestBuilderPostRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPostRequestInformation($body, $requestConfiguration);
         $errorMappings = [
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
@@ -47,12 +47,12 @@ class PrivacyErasuresRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-     * @param PrivacyRequestInput $body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+     * Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+     * @param PrivacyErasureInput $body The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
      * @param PrivacyErasuresRequestBuilderPostRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */
-    public function toPostRequestInformation(PrivacyRequestInput $body, ?PrivacyErasuresRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
+    public function toPostRequestInformation(PrivacyErasureInput $body, ?PrivacyErasuresRequestBuilderPostRequestConfiguration $requestConfiguration = null): RequestInformation {
         $requestInfo = new RequestInformation();
         $requestInfo->urlTemplate = $this->urlTemplate;
         $requestInfo->pathParameters = $this->pathParameters;

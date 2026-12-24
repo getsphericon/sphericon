@@ -63,3 +63,15 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: an Event sent for the number no Contact holds.
+- id: 3374001 # fixture: TrackingAttemptUnheldText
+  subject_id: customer-43
+  request_id: fixture-unheld-text-delivery
+  source: server
+  call: event
+  action: Order Completed
+  outcome: accepted
+  phone: '+14155553399'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

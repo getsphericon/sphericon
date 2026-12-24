@@ -16,8 +16,8 @@ module Sphericon
           super(path_parameters, request_adapter, "{+baseurl}/privacy-erasures")
         end
 
-        # Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-        # @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+        # Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        # @param body The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a Fiber of void
         def post(body, request_configuration = nil)
@@ -30,8 +30,8 @@ module Sphericon
           @request_adapter.send_no_response_content_async(request_info, error_mapping)
         end
 
-        # Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-        # @param body The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+        # Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        # @param body The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
         # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
         # @return a request_information
         def to_post_request_information(body, request_configuration = nil)

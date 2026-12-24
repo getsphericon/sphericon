@@ -1102,13 +1102,13 @@ func (UnimplementedHandler) PrivacyDataExportsCreate(ctx context.Context, req *P
 
 // PrivacyErasuresCreate implements PrivacyErasures_create operation.
 //
-// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
-// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
-// the contacts:erase scope.
+// Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as
+// deleting the contact that holds it. It needs no contact: what else carries the address or number is
+// removed or anonymized, and it succeeds also when nothing holds it. The address travels in the body
+// (ADR 0222). Requires the contacts:erase scope.
 //
 // POST /privacy-erasures
-func (UnimplementedHandler) PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) error {
+func (UnimplementedHandler) PrivacyErasuresCreate(ctx context.Context, req *PrivacyErasureInput, params PrivacyErasuresCreateParams) error {
 	return ht.ErrNotImplemented
 }
 

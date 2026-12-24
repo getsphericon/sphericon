@@ -151,7 +151,7 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 
 	// test writes: erase the new Contact and its individual Form submit.
-	require.NoError(t, owner.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: workspace}))
+	require.NoError(t, owner.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyErasureInput{Address: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: workspace}))
 	assert.Equal(t, before, read())
 
 	require.Equal(t, http.StatusNoContent, observe(fixtures.SqConfirmerCollectKey, "popup-viewer-c", "popup-view-c", "shown", "capture", "mobile"))

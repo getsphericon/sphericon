@@ -20906,10 +20906,10 @@ func (s *Server) handlePrivacyDataExportsCreateRequest(args [0]string, argsEscap
 
 // handlePrivacyErasuresCreateRequest handles PrivacyErasures_create operation.
 //
-// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
-// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
-// the contacts:erase scope.
+// Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as
+// deleting the contact that holds it. It needs no contact: what else carries the address or number is
+// removed or anonymized, and it succeeds also when nothing holds it. The address travels in the body
+// (ADR 0222). Requires the contacts:erase scope.
 //
 // POST /privacy-erasures
 func (s *Server) handlePrivacyErasuresCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -21067,7 +21067,7 @@ func (s *Server) handlePrivacyErasuresCreateRequest(args [0]string, argsEscaped 
 		mreq := middleware.Request{
 			Context:          ctx,
 			OperationName:    PrivacyErasuresCreateOperation,
-			OperationSummary: "Erase personal data by email address",
+			OperationSummary: "Erase personal data by email address or phone number",
 			OperationID:      "PrivacyErasures_create",
 			Body:             request,
 			RawBody:          rawBody,
@@ -21082,7 +21082,7 @@ func (s *Server) handlePrivacyErasuresCreateRequest(args [0]string, argsEscaped 
 		}
 
 		type (
-			Request  = *PrivacyRequestInput
+			Request  = *PrivacyErasureInput
 			Params   = PrivacyErasuresCreateParams
 			Response = *PrivacyErasuresCreateNoContent
 		)

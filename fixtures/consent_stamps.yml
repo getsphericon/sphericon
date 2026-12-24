@@ -194,3 +194,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: the number no Contact holds stopped once; a stamp of a number is kept by its hash.
+- id: 3374001
+  channel: sms
+  destination: 2bdc8eab8a47a1a6fedabee3b817ea182b4ca97fba1324a2c6e8b936b1450d27
+  sending_source: everything
+  opt_out_occurred_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

@@ -19,7 +19,7 @@ func TestExternalContactsEraseByEmailErasesTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := initechClient(t, env, "contacts:erase").PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
+	err := initechClient(t, env, "contacts:erase").PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactErasableEmail}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 
 	gone, err := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).Exist(ctx)
@@ -33,13 +33,13 @@ func TestExternalPrivacyErasureNeedsTheScopeAndNoKnownAddress(t *testing.T) {
 	ctx := t.Context()
 	c := initechClient(t, env, "contacts:erase")
 
-	err := c.PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress("nobody@initech.test")}, externalapi.PrivacyErasuresCreateParams{})
+	err := c.PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: "nobody@initech.test"}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 
-	err = initechClient(t, env, "contacts:write").PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
+	err = initechClient(t, env, "contacts:write").PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactErasableEmail}, externalapi.PrivacyErasuresCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(fixtures.ContactErasableEmail)}, externalapi.PrivacyErasuresCreateParams{})
+	err = env.ExternalScoped(t, apitokens.ScopeContactsErase).PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactErasableEmail}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactErasableID)).ExistX(ctx), "another Workspace's Contact stays")
 }

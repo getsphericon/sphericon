@@ -883,13 +883,13 @@ type Invoker interface {
 	PrivacyDataExportsCreate(ctx context.Context, request *PrivacyRequestInput, options ...RequestOption) (PrivacyDataExportsCreateRes, error)
 	// PrivacyErasuresCreate invokes PrivacyErasures_create operation.
 	//
-	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-	// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
-	// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
-	// the contacts:erase scope.
+	// Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as
+	// deleting the contact that holds it. It needs no contact: what else carries the address or number is
+	// removed or anonymized, and it succeeds also when nothing holds it. The address travels in the body
+	// (ADR 0222). Requires the contacts:erase scope.
 	//
 	// POST /privacy-erasures
-	PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, options ...RequestOption) error
+	PrivacyErasuresCreate(ctx context.Context, request *PrivacyErasureInput, params PrivacyErasuresCreateParams, options ...RequestOption) error
 	// ProvidersList invokes Providers_list operation.
 	//
 	// Discover the effective Provider implementations on this Instance, every one in one response: a
@@ -18639,18 +18639,18 @@ func (c *Client) sendPrivacyDataExportsCreate(ctx context.Context, request *Priv
 
 // PrivacyErasuresCreate invokes PrivacyErasures_create operation.
 //
-// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
-// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
-// the contacts:erase scope.
+// Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as
+// deleting the contact that holds it. It needs no contact: what else carries the address or number is
+// removed or anonymized, and it succeeds also when nothing holds it. The address travels in the body
+// (ADR 0222). Requires the contacts:erase scope.
 //
 // POST /privacy-erasures
-func (c *Client) PrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, options ...RequestOption) error {
+func (c *Client) PrivacyErasuresCreate(ctx context.Context, request *PrivacyErasureInput, params PrivacyErasuresCreateParams, options ...RequestOption) error {
 	_, err := c.sendPrivacyErasuresCreate(ctx, request, params, options...)
 	return err
 }
 
-func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *PrivacyRequestInput, params PrivacyErasuresCreateParams, requestOptions ...RequestOption) (res *PrivacyErasuresCreateNoContent, err error) {
+func (c *Client) sendPrivacyErasuresCreate(ctx context.Context, request *PrivacyErasureInput, params PrivacyErasuresCreateParams, requestOptions ...RequestOption) (res *PrivacyErasuresCreateNoContent, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("PrivacyErasures_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),

@@ -5716,7 +5716,7 @@ func (s *Server) decodeSitePrivacyDataExportsCreateRequest(r *http.Request) (
 }
 
 func (s *Server) decodeSitePrivacyErasuresCreateRequest(r *http.Request) (
-	req *SitePrivacyRequestInput,
+	req *SitePrivacyErasureInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -5763,7 +5763,7 @@ func (s *Server) decodeSitePrivacyErasuresCreateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request SitePrivacyRequestInput
+		var request SitePrivacyErasureInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

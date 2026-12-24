@@ -30578,6 +30578,7 @@ const (
 	ErasureIdentifierKindVisitorID ErasureIdentifierKind = "visitor_id"
 	ErasureIdentifierKindContactID ErasureIdentifierKind = "contact_id"
 	ErasureIdentifierKindUserID    ErasureIdentifierKind = "user_id"
+	ErasureIdentifierKindPhone     ErasureIdentifierKind = "phone"
 )
 
 // AllValues returns all ErasureIdentifierKind values.
@@ -30587,6 +30588,7 @@ func (ErasureIdentifierKind) AllValues() []ErasureIdentifierKind {
 		ErasureIdentifierKindVisitorID,
 		ErasureIdentifierKindContactID,
 		ErasureIdentifierKindUserID,
+		ErasureIdentifierKindPhone,
 	}
 }
 
@@ -30600,6 +30602,8 @@ func (s ErasureIdentifierKind) MarshalText() ([]byte, error) {
 	case ErasureIdentifierKindContactID:
 		return []byte(s), nil
 	case ErasureIdentifierKindUserID:
+		return []byte(s), nil
+	case ErasureIdentifierKindPhone:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -30620,6 +30624,9 @@ func (s *ErasureIdentifierKind) UnmarshalText(data []byte) error {
 		return nil
 	case ErasureIdentifierKindUserID:
 		*s = ErasureIdentifierKindUserID
+		return nil
+	case ErasureIdentifierKindPhone:
+		*s = ErasureIdentifierKindPhone
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -75099,18 +75106,16 @@ func (*SiteContactDataExportsCreateOKHeaders) siteContactDataExportsCreateRes() 
 // What a Workspace holds for one email address or phone number (a Privacy request lookup): counts, and
 // the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
 // zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash, the
-// form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
-// Suppressions and tracking refusals are read, since Export and Erasure find a person by email
-// address.
+// form an Erasure keeps it in, and is never in the answer.
 // Ref: #/components/schemas/SiteContactHoldings
 type SiteContactHoldings struct {
 	// How the address typed was read.
 	AddressKind SiteHoldingsAddressKind `json:"addressKind"`
-	// Whether a Contact holds the address; always false on a phone number.
+	// Whether a Contact holds the address or number.
 	ContactHeld bool `json:"contactHeld"`
-	// Events of the Contact holding the address, or carrying the address; 0 on a phone number.
+	// Events of the Contact holding the address or number, or carrying it.
 	Events int32 `json:"events"`
-	// Delivery records (outbound messages) to the address; 0 on a phone number.
+	// Delivery records (outbound messages) to the address or number.
 	DeliveryRecords int32 `json:"deliveryRecords"`
 	// Unsubscribes on the address or number.
 	Unsubscribes int32 `json:"unsubscribes"`
@@ -75119,8 +75124,8 @@ type SiteContactHoldings struct {
 	// Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone
 	// number.
 	CapturedMessages int32 `json:"capturedMessages"`
-	// Business event deliveries that wait or have failed and name the address, a count, never their
-	// content; 0 on a phone number.
+	// Business event deliveries that wait or have failed and name the address or number, a count, never
+	// their content.
 	UnsettledDeliveries int32 `json:"unsettledDeliveries"`
 	// The opt-outs that stand for the address or number, oldest first.
 	StandingOptOuts []SiteHeldOptOut `json:"standingOptOuts"`
@@ -87309,6 +87314,25 @@ func (s *SitePrivacyDataExportsCreateOKHeaders) SetResponse(val SitePrivacyDataE
 }
 
 func (*SitePrivacyDataExportsCreateOKHeaders) sitePrivacyDataExportsCreateRes() {}
+
+// The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330).
+// Ref: #/components/schemas/SitePrivacyErasureInput
+type SitePrivacyErasureInput struct {
+	// The email address or the phone number, as typed. The schema checks no format: the server reads a
+	// value with an `@` as an email address, trimmed and lowercased, and any other as a phone number with
+	// its country code, and refuses it (400) unless it is a single plain address or a valid number.
+	Address string `json:"address"`
+}
+
+// GetAddress returns the value of Address.
+func (s *SitePrivacyErasureInput) GetAddress() string {
+	return s.Address
+}
+
+// SetAddress sets the value of Address.
+func (s *SitePrivacyErasureInput) SetAddress(val string) {
+	s.Address = val
+}
 
 // SitePrivacyErasuresCreateNoContent is response for SitePrivacyErasuresCreate operation.
 type SitePrivacyErasuresCreateNoContent struct{}

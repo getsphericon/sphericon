@@ -2456,7 +2456,7 @@ func (s *Server) decodePrivacyDataExportsCreateRequest(r *http.Request) (
 }
 
 func (s *Server) decodePrivacyErasuresCreateRequest(r *http.Request) (
-	req *PrivacyRequestInput,
+	req *PrivacyErasureInput,
 	rawBody []byte,
 	close func() error,
 	rerr error,
@@ -2503,7 +2503,7 @@ func (s *Server) decodePrivacyErasuresCreateRequest(r *http.Request) (
 		rawBody = append(rawBody, buf...)
 		d := jx.DecodeBytes(buf)
 
-		var request PrivacyRequestInput
+		var request PrivacyErasureInput
 		if err := func() error {
 			if err := request.Decode(d); err != nil {
 				return err

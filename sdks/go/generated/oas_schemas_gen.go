@@ -38957,6 +38957,7 @@ const (
 	ErasureIdentifierKindVisitorID ErasureIdentifierKind = "visitor_id"
 	ErasureIdentifierKindContactID ErasureIdentifierKind = "contact_id"
 	ErasureIdentifierKindUserID    ErasureIdentifierKind = "user_id"
+	ErasureIdentifierKindPhone     ErasureIdentifierKind = "phone"
 )
 
 // AllValues returns all ErasureIdentifierKind values.
@@ -38966,6 +38967,7 @@ func (ErasureIdentifierKind) AllValues() []ErasureIdentifierKind {
 		ErasureIdentifierKindVisitorID,
 		ErasureIdentifierKindContactID,
 		ErasureIdentifierKindUserID,
+		ErasureIdentifierKindPhone,
 	}
 }
 
@@ -38979,6 +38981,8 @@ func (s ErasureIdentifierKind) MarshalText() ([]byte, error) {
 	case ErasureIdentifierKindContactID:
 		return []byte(s), nil
 	case ErasureIdentifierKindUserID:
+		return []byte(s), nil
+	case ErasureIdentifierKindPhone:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -38999,6 +39003,9 @@ func (s *ErasureIdentifierKind) UnmarshalText(data []byte) error {
 		return nil
 	case ErasureIdentifierKindUserID:
 		*s = ErasureIdentifierKindUserID
+		return nil
+	case ErasureIdentifierKindPhone:
+		*s = ErasureIdentifierKindPhone
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -66369,6 +66376,26 @@ func (s *PreviewWaitOutcomes) init() PreviewWaitOutcomes {
 		*s = m
 	}
 	return m
+}
+
+// The person a Privacy request erases. The address travels in the body: no address is ever put in a
+// URL (ADR 0222, ADR 0330).
+// Ref: #/components/schemas/PrivacyErasureInput
+type PrivacyErasureInput struct {
+	// The email address or the phone number, as typed: a value with an `@` is read as an email address,
+	// any other as a phone number with its country code (`+1 415 555 0100`). One that is neither is
+	// refused (400).
+	Address string `json:"address"`
+}
+
+// GetAddress returns the value of Address.
+func (s *PrivacyErasureInput) GetAddress() string {
+	return s.Address
+}
+
+// SetAddress sets the value of Address.
+func (s *PrivacyErasureInput) SetAddress(val string) {
+	s.Address = val
 }
 
 // PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.

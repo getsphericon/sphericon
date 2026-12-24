@@ -53459,6 +53459,26 @@ func (s *PrivacyDataExportsCreateOKHeaders) SetResponse(val PrivacyDataExportsCr
 
 func (*PrivacyDataExportsCreateOKHeaders) privacyDataExportsCreateRes() {}
 
+// The person a Privacy request erases. The address travels in the body: no address is ever put in a
+// URL (ADR 0222, ADR 0330).
+// Ref: #/components/schemas/PrivacyErasureInput
+type PrivacyErasureInput struct {
+	// The email address or the phone number, as typed: a value with an `@` is read as an email address,
+	// any other as a phone number with its country code (`+1 415 555 0100`). One that is neither is
+	// refused (400).
+	Address string `json:"address"`
+}
+
+// GetAddress returns the value of Address.
+func (s *PrivacyErasureInput) GetAddress() string {
+	return s.Address
+}
+
+// SetAddress sets the value of Address.
+func (s *PrivacyErasureInput) SetAddress(val string) {
+	s.Address = val
+}
+
 // PrivacyErasuresCreateNoContent is response for PrivacyErasuresCreate operation.
 type PrivacyErasuresCreateNoContent struct{}
 

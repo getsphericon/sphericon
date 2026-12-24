@@ -7057,6 +7057,7 @@ export const ErasureIdentifierKind = {
   visitor_id: 'visitor_id',
   contact_id: 'contact_id',
   user_id: 'user_id',
+  phone: 'phone',
 } as const;
 
 /**
@@ -14161,17 +14162,16 @@ export interface SiteHeldTrackingRefusal {
  * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
  * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
  * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
- * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
- * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
+ * the form an Erasure keeps it in, and is never in the answer.
  */
 export interface SiteContactHoldings {
   /** How the address typed was read */
   addressKind: SiteHoldingsAddressKind;
-  /** Whether a Contact holds the address; always false on a phone number */
+  /** Whether a Contact holds the address or number */
   contactHeld: boolean;
-  /** Events of the Contact holding the address, or carrying the address; 0 on a phone number */
+  /** Events of the Contact holding the address or number, or carrying it */
   events: number;
-  /** Delivery records (outbound messages) to the address; 0 on a phone number */
+  /** Delivery records (outbound messages) to the address or number */
   deliveryRecords: number;
   /** Unsubscribes on the address or number */
   unsubscribes: number;
@@ -14179,7 +14179,7 @@ export interface SiteContactHoldings {
   suppressions: number;
   /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
   capturedMessages: number;
-  /** Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number */
+  /** Business event deliveries that wait or have failed and name the address or number, a count, never their content */
   unsettledDeliveries: number;
   /** The opt-outs that stand for the address or number, oldest first */
   standingOptOuts: SiteHeldOptOut[];
@@ -17470,6 +17470,21 @@ export interface SitePreviewTelegramInput {
 export interface SitePreviewTelegramResult {
   /** The text with its merge tags, filters and conditions rendered for the sample Contact, each value escaped for Telegram's HTML; its links as written */
   text: string;
+}
+
+/**
+ * The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330).
+ */
+export interface SitePrivacyErasureInput {
+  /**
+     * The email address or the phone number, as typed. The schema checks no format: the server
+     * reads a value with an `@` as an email address, trimmed and lowercased, and any other as a
+     * phone number with its country code, and refuses it (400) unless it is a single plain address
+     * or a valid number.
+     * @minLength 1
+     * @maxLength 320
+     */
+  address: string;
 }
 
 /**

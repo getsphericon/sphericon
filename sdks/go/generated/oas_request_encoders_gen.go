@@ -445,7 +445,7 @@ func encodePrivacyDataExportsCreateRequest(
 }
 
 func encodePrivacyErasuresCreateRequest(
-	req *PrivacyRequestInput,
+	req *PrivacyErasureInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -803,13 +803,13 @@ type Handler interface {
 	PrivacyDataExportsCreate(ctx context.Context, req *PrivacyRequestInput) (PrivacyDataExportsCreateRes, error)
 	// PrivacyErasuresCreate implements PrivacyErasures_create operation.
 	//
-	// Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the contact
-	// that holds it. It needs no contact: what else carries the address is removed or anonymized, and it
-	// succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires
-	// the contacts:erase scope.
+	// Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as
+	// deleting the contact that holds it. It needs no contact: what else carries the address or number is
+	// removed or anonymized, and it succeeds also when nothing holds it. The address travels in the body
+	// (ADR 0222). Requires the contacts:erase scope.
 	//
 	// POST /privacy-erasures
-	PrivacyErasuresCreate(ctx context.Context, req *PrivacyRequestInput, params PrivacyErasuresCreateParams) error
+	PrivacyErasuresCreate(ctx context.Context, req *PrivacyErasureInput, params PrivacyErasuresCreateParams) error
 	// ProvidersList implements Providers_list operation.
 	//
 	// Discover the effective Provider implementations on this Instance, every one in one response: a

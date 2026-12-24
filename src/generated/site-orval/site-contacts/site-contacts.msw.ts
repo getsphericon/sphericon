@@ -39,6 +39,7 @@ import type {
   SiteContactResource,
   SiteContactsList200,
   SiteCreateContactInput,
+  SitePrivacyErasureInput,
   SitePrivacyLookupInput,
   SitePrivacyRequestInput,
   SiteUpdateContactInput
@@ -187,8 +188,8 @@ export const getSitePrivacyDataExportsCreateMockHandler = (overrideResponse?: Co
   }, options)
 }
 
-export const getSitePrivacyErasuresCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyRequestInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string }, SitePrivacyRequestInput>('*/site/workspaces/:workspaceId/privacy-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyRequestInput>>[0]) => {
+export const getSitePrivacyErasuresCreateMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyErasureInput>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string }, SitePrivacyErasureInput>('*/site/workspaces/:workspaceId/privacy-erasures', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SitePrivacyErasureInput>>[0]) => {
   if (typeof overrideResponse === 'function') {await overrideResponse(info); }
 
     return new HttpResponse(null,

@@ -49,17 +49,31 @@ func New(messages *outboundmessages.Module, now func() time.Time) *Module {
 // transaction (s comes from it); contactID is 0 for a subject without a Contact.
 
 // EraseShortLinks deletes the short links of the Contact's Outbound messages, Telegram's and
-// SMS's (ADR 0083): a link names its message, and following it would record a click of the person.
-// The messages themselves stay as anonymous rows (AnonymizeContact), which clears the contact_id
-// the links are found by, so this runs before it. A Test send's links name no message and carry
-// only sample data: they are not the person's.
-func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID int64) error {
-	if contactID == 0 {
+// SMS's (ADR 0083), and of the SMS messages to the subject's number, which may name no Contact or
+// another who had the number before: a link names its message, and following it would record a click
+// of the person. phone is the subject's number, "" when it has none. The messages themselves stay as
+// anonymous rows (AnonymizeContact, AnonymizeDestinations), which clear the contact_id and the
+// number the links are found by, so this runs before them. A Test send's links name no message and
+// carry only sample data: they are not the person's.
+func (m *Module) EraseShortLinks(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
+	var of []predicate.OutboundMessage
+	if contactID != 0 {
+		of = append(of, outboundmessage.ContactID(contactID))
+	}
+	if phone != "" {
+		of = append(of, textsTo(phone))
+	}
+	if len(of) == 0 {
 		return nil
 	}
 	_, err := s.TrackedLink().Delete().Where(
-		trackedlink.HasOutboundMessageWith(outboundmessage.ContactID(contactID))).Exec(ctx)
+		trackedlink.HasOutboundMessageWith(outboundmessage.Or(of...))).Exec(ctx)
 	return err
+}
+
+// textsTo matches the SMS Outbound messages to the number.
+func textsTo(phone string) predicate.OutboundMessage {
+	return outboundmessage.And(outboundmessage.ChannelEQ(channels.SMS), outboundmessage.Destination(phone))
 }
 
 // AnonymizeContact turns the Contact's delivery records into anonymous rows: they keep their
@@ -101,15 +115,17 @@ func anonymize(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessa
 // provider's log. A delivery report that arrives later finds no message and records nothing. It runs
 // before the rows lose the Contact and the number they are found by.
 func forgetTexts(ctx context.Context, s *ent.Scoped, contactID int64, phone string) error {
-	if contactID == 0 {
+	var texts []predicate.OutboundMessage
+	if contactID != 0 {
+		texts = append(texts, outboundmessage.And(outboundmessage.ChannelEQ(channels.SMS), outboundmessage.ContactID(contactID)))
+	}
+	if phone != "" {
+		texts = append(texts, textsTo(phone))
+	}
+	if len(texts) == 0 {
 		return nil
 	}
-	texts := []predicate.OutboundMessage{outboundmessage.ContactID(contactID)}
-	if phone != "" {
-		texts = append(texts, outboundmessage.Destination(phone))
-	}
-	which := outboundmessage.And(outboundmessage.ChannelEQ(channels.SMS), outboundmessage.Or(texts...))
-	_, err := s.OutboundMessage().Update().Where(which).ClearProviderMessageID().Save(ctx)
+	_, err := s.OutboundMessage().Update().Where(outboundmessage.Or(texts...)).ClearProviderMessageID().Save(ctx)
 	return err
 }
 

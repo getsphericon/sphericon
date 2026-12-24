@@ -1211,6 +1211,7 @@ module Sphericon
       autoload :PreviewSegmentInput, ::File.expand_path("preview_segment_input", __dir__)
       autoload :PreviewSegmentResult, ::File.expand_path("preview_segment_result", __dir__)
       autoload :PreviewWaitOutcomes, ::File.expand_path("preview_wait_outcomes", __dir__)
+      autoload :PrivacyErasureInput, ::File.expand_path("privacy_erasure_input", __dir__)
       autoload :PrivacyRequestInput, ::File.expand_path("privacy_request_input", __dir__)
       autoload :ProblemDebug, ::File.expand_path("problem_debug", __dir__)
       autoload :ProblemDetails, ::File.expand_path("problem_details", __dir__)

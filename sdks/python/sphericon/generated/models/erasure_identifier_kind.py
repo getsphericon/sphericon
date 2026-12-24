@@ -5,4 +5,5 @@ class ErasureIdentifierKind(str, Enum):
     Visitor_id = "visitor_id",
     Contact_id = "contact_id",
     User_id = "user_id",
+    Phone = "phone",
 

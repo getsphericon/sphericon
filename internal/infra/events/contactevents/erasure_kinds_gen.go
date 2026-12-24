@@ -12,6 +12,7 @@ const (
 	IdentifiedByVisitorID IdentifierKind = "visitor_id"
 	IdentifiedByContactID IdentifierKind = "contact_id"
 	IdentifiedByUserID    IdentifierKind = "user_id"
+	IdentifiedByPhone     IdentifierKind = "phone"
 )
 
 // RequesterKind is who asked for an Erasure: a User (Site) or an API token (External, MCP).

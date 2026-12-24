@@ -896,3 +896,12 @@
   workspace_id: 904200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Unheld: the STOP of the number no Contact holds.
+- id: 3374000
+  channel: sms
+  destination: '+14155553399'
+  sending_source: everything
+  via: keyword
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

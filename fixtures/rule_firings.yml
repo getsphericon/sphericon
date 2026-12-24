@@ -366,3 +366,15 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+- id: 3374001 # fixture: RuleFiringUnheldMonaText
+  rule_id: 3374000
+  version_id: 3374000
+  contact_id: 3374000
+  action: message.clicked
+  source_id: 'fixture:rule-firing-3374001'
+  properties: '{"channel":"sms","destination":"+14155553399"}'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

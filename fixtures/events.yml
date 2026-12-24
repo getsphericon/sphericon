@@ -9320,3 +9320,43 @@
   workspace_id: 944100
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
+# Unheld: the Events that carry the number no Contact holds: of nobody, and Mona's of the time she had it.
+- id: 3374040 # fixture: EventUnheldTextSent
+  phone: '+14155553399'
+  action: message.sent
+  properties: '{"channel":"sms","destination":"+14155553399","surface":"transactional"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374041 # fixture: EventUnheldTextReceived
+  phone: '+14155553399'
+  action: sms.received
+  properties: '{"text":"call me on +14155553399"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374042 # fixture: EventUnheldTextCustom
+  phone: '+14155553399'
+  action: plan_upgraded
+  properties: '{"plan":"gold"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374043 # fixture: EventUnheldMonaTextSent
+  contact_id: 3374000
+  email: mona@unheld.test
+  phone: '+14155553399'
+  action: message.clicked
+  url: 'https://unheld.test/preferences?phone=%2B14155553399'
+  properties: '{"channel":"sms","destination":"+14155553399","url":"https://unheld.test/preferences?phone=%2B14155553399","surface":"transactional"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 3374044 # fixture: EventUnheldMonaTextCustom
+  contact_id: 3374000
+  phone: '+14155553399'
+  action: plan_upgraded
+  properties: '{"plan":"silver","callback":"+14155553399"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'

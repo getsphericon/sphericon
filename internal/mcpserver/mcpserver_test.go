@@ -752,7 +752,7 @@ func TestMCPContactDeleteNeedsTheEraseScope(t *testing.T) {
 	id := testhelper.ID(fixtures.ContactAliceID)
 	res := call(t, s, "contacts_delete", map[string]any{"contactId": id})
 	assert.True(t, res.IsError, "contacts:write is not contacts:erase")
-	res = call(t, s, "privacy_erasures_create", map[string]any{"email": fixtures.ContactAliceEmail})
+	res = call(t, s, "privacy_erasures_create", map[string]any{"address": fixtures.ContactAliceEmail})
 	assert.True(t, res.IsError)
 
 	res = call(t, s, "contacts_get", map[string]any{"contactId": id})

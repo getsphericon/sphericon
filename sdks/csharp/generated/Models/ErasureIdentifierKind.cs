@@ -23,5 +23,9 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         User_id,
         #pragma warning restore CS1591
+        [EnumMember(Value = "phone")]
+        #pragma warning disable CS1591
+        Phone,
+        #pragma warning restore CS1591
     }
 }

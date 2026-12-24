@@ -2294,12 +2294,13 @@ func (UnimplementedHandler) SitePrivacyDataExportsCreate(ctx context.Context, re
 
 // SitePrivacyErasuresCreate implements SitePrivacyErasures_create operation.
 //
-// Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as deleting a contact:
-// personal data is removed, delivery records to the address are anonymized and opt-outs survive. It
-// needs no contact and succeeds also when nothing holds the address. Owner or admin only.
+// Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
+// deleting a contact: personal data is removed, delivery records to the address are anonymized and
+// opt-outs survive, those of a number by its hash. It needs no contact and succeeds also when nothing
+// holds the address. Owner or admin only.
 //
 // POST /workspaces/{workspaceId}/privacy-erasures
-func (UnimplementedHandler) SitePrivacyErasuresCreate(ctx context.Context, req *SitePrivacyRequestInput, params SitePrivacyErasuresCreateParams) error {
+func (UnimplementedHandler) SitePrivacyErasuresCreate(ctx context.Context, req *SitePrivacyErasureInput, params SitePrivacyErasuresCreateParams) error {
 	return ht.ErrNotImplemented
 }
 
