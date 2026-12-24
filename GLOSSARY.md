@@ -2388,7 +2388,7 @@ _Avoid_: Alert check, health check
 
 **Sign-up survey**:
 An optional set of four one-question screens (role, company size, main goal, how the User heard of the
-product) that a User who has just signed up, by password or through a Sign-in provider, answers once
+product, with who recommended it when that was a recommendation) that a User who has just signed up, by password or through a Sign-in provider, answers once
 after the first sign-in and before the dashboard. An Instance turns it on explicitly and a Staff
 member reads the answers, one **Sign-up survey response** per User; they stay in the Instance's
 database and are never part of the Telemetry report. A User who accepts an Invitation, the first

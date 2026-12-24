@@ -33,6 +33,9 @@ model StaffSignupSurveyResponseResource {
   /** Where the User heard about the product, when `heardFrom` is `other` */
   heardFromOtherText: string | null;
 
+  /** Who recommended the product, when `heardFrom` is `recommendation` and the User said */
+  recommendedBy: string | null;
+
   /** When the User answered */
   answeredAt: Timestamp;
 }
@@ -61,30 +64,33 @@ model StaffSignupSourceCount {
   count: int32;
 }
 
-/** An `other` text and how many Users wrote it */
-model StaffSignupOtherTextCount {
+/** A text of the User's own and how many Users wrote it */
+model StaffSignupTextCount {
   text: string;
   count: int32;
 }
 
 /** The Sign-up survey answers of every User who answered, counted per question. A choice nobody
- * made is absent from its list; a question's `other` texts are listed with their counts, most
- * frequent first. */
+ * made is absent from its list; a question's `other` texts, and the `recommendedBy` texts, are
+ * listed with their counts, most frequent first. */
 model StaffSignupSurveyCounts {
   /** How many Users answered the survey */
   responses: int32;
 
   role: StaffSignupRoleCount[];
-  roleOtherTexts: StaffSignupOtherTextCount[];
+  roleOtherTexts: StaffSignupTextCount[];
   companySize: StaffSignupCompanySizeCount[];
-  companySizeOtherTexts: StaffSignupOtherTextCount[];
+  companySizeOtherTexts: StaffSignupTextCount[];
   mainGoal: StaffSignupGoalCount[];
-  mainGoalOtherTexts: StaffSignupOtherTextCount[];
+  mainGoalOtherTexts: StaffSignupTextCount[];
 
   /** Only the Users who answered the optional question are counted */
   heardFrom: StaffSignupSourceCount[];
 
-  heardFromOtherTexts: StaffSignupOtherTextCount[];
+  heardFromOtherTexts: StaffSignupTextCount[];
+
+  /** Who recommended the product, most frequent first */
+  recommendedByTexts: StaffSignupTextCount[];
 }
 
 @tag("StaffMember Sign-up survey")

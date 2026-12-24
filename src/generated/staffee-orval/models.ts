@@ -867,14 +867,6 @@ export interface StaffSignupGoalCount {
 }
 
 /**
- * An `other` text and how many Users wrote it
- */
-export interface StaffSignupOtherTextCount {
-  text: string;
-  count: number;
-}
-
-/**
  * How many Users chose a role
  */
 export interface StaffSignupRoleCount {
@@ -891,22 +883,32 @@ export interface StaffSignupSourceCount {
 }
 
 /**
+ * A text of the User's own and how many Users wrote it
+ */
+export interface StaffSignupTextCount {
+  text: string;
+  count: number;
+}
+
+/**
  * The Sign-up survey answers of every User who answered, counted per question. A choice nobody
- * made is absent from its list; a question's `other` texts are listed with their counts, most
- * frequent first.
+ * made is absent from its list; a question's `other` texts, and the `recommendedBy` texts, are
+ * listed with their counts, most frequent first.
  */
 export interface StaffSignupSurveyCounts {
   /** How many Users answered the survey */
   responses: number;
   role: StaffSignupRoleCount[];
-  roleOtherTexts: StaffSignupOtherTextCount[];
+  roleOtherTexts: StaffSignupTextCount[];
   companySize: StaffSignupCompanySizeCount[];
-  companySizeOtherTexts: StaffSignupOtherTextCount[];
+  companySizeOtherTexts: StaffSignupTextCount[];
   mainGoal: StaffSignupGoalCount[];
-  mainGoalOtherTexts: StaffSignupOtherTextCount[];
+  mainGoalOtherTexts: StaffSignupTextCount[];
   /** Only the Users who answered the optional question are counted */
   heardFrom: StaffSignupSourceCount[];
-  heardFromOtherTexts: StaffSignupOtherTextCount[];
+  heardFromOtherTexts: StaffSignupTextCount[];
+  /** Who recommended the product, most frequent first */
+  recommendedByTexts: StaffSignupTextCount[];
 }
 
 /**
@@ -931,6 +933,8 @@ export interface StaffSignupSurveyResponseResource {
   heardFrom: SignupSource | null;
   /** Where the User heard about the product, when `heardFrom` is `other` */
   heardFromOtherText: string | null;
+  /** Who recommended the product, when `heardFrom` is `recommendation` and the User said */
+  recommendedBy: string | null;
   /** When the User answered */
   answeredAt: Timestamp;
 }

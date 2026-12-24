@@ -7,7 +7,8 @@ namespace Sphericon;
 /** The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
  * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
  * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
- * trimmed, and a blank one is none (ADR 0206). */
+ * trimmed, and a blank one is none (ADR 0206). `recommendedBy` is kept the same way with
+ * `heardFrom` `recommendation`, and is never required. */
 model SiteSignupSurveyInput {
   /** What the User does */
   role: SignupRole;
@@ -36,6 +37,11 @@ model SiteSignupSurveyInput {
   /** How the User first heard about the product, when `heardFrom` is `other` */
   @maxLength(100)
   heardFromOther?: string;
+
+  /** Who recommended the product (a person, a company or a site), when `heardFrom` is
+   * `recommendation`; optional */
+  @maxLength(100)
+  recommendedBy?: string;
 }
 
 // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it. The routes of its operations extend it.
@@ -46,7 +52,7 @@ namespace SiteSignUpSurveyAnswers {
    * are stored and the User stops owing the survey in one transaction (204). 409 when the User
    * does not owe the survey: it was answered already, or the User was never asked (the
    * Instance has it off, or the User joined by an Invitation). 400 for a missing required
-   * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
+   * answer, a value outside the lists or an `…Other` text or `recommendedBy` over its length. Nothing is stored for
    * a refused request. */
   @post
   op create(@body body: SiteSignupSurveyInput):

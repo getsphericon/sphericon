@@ -11521,6 +11521,8 @@ export const siteSignupSurveyInputMainGoalOtherMax = 100;
 
 export const siteSignupSurveyInputHeardFromOtherMax = 100;
 
+export const siteSignupSurveyInputRecommendedByMax = 100;
+
 
 
 export const SiteSignupSurveyInput = zod.object({
@@ -11531,8 +11533,9 @@ export const SiteSignupSurveyInput = zod.object({
   "mainGoal": SignupGoal.describe('What the User wants to do first with the product'),
   "mainGoalOther": zod.string().max(siteSignupSurveyInputMainGoalOtherMax).exactOptional().describe('The main goal, when `mainGoal` is `other`'),
   "heardFrom": zod.union([SignupSource,zod.null()]).exactOptional().describe('How the User first heard about the product, `null` when the question was skipped'),
-  "heardFromOther": zod.string().max(siteSignupSurveyInputHeardFromOtherMax).exactOptional().describe('How the User first heard about the product, when `heardFrom` is `other`')
-}).describe('The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question\'s `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).');
+  "heardFromOther": zod.string().max(siteSignupSurveyInputHeardFromOtherMax).exactOptional().describe('How the User first heard about the product, when `heardFrom` is `other`'),
+  "recommendedBy": zod.string().max(siteSignupSurveyInputRecommendedByMax).exactOptional().describe('Who recommended the product (a person, a company or a site), when `heardFrom` is\n`recommendation`; optional')
+}).describe('The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question\'s `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206). `recommendedBy` is kept the same way with\n`heardFrom` `recommendation`, and is never required.');
 
 export type SiteSignupSurveyInput = zod.input<typeof SiteSignupSurveyInput>;
 export type SiteSignupSurveyInputOutput = zod.output<typeof SiteSignupSurveyInput>;
@@ -13288,7 +13291,7 @@ export const SiteUserSessionsDeleteResponse = zod.void()
  * are stored and the User stops owing the survey in one transaction (204). 409 when the User
  * does not owe the survey: it was answered already, or the User was never asked (the
  * Instance has it off, or the User joined by an Invitation). 400 for a missing required
- * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
+ * answer, a value outside the lists or an `…Other` text or `recommendedBy` over its length. Nothing is stored for
  * a refused request.
  */
 export const SiteSignUpSurveyAnswersCreateBody = SiteSignupSurveyInput

@@ -350,3 +350,66 @@ func TestABlankOtherTextIsNone(t *testing.T) {
 	assert.Equal(t, signupsurvey.OtherRole, row.Role)
 	assert.Nil(t, row.RoleOtherText)
 }
+
+func TestWhoRecommendedIsStoredTrimmedWithTheRecommendation(t *testing.T) {
+	cases := map[string]struct {
+		typed  string
+		stored *string
+	}{
+		"a text":       {typed: "  Grace Hopper ", stored: new("Grace Hopper")},
+		"a blank text": {typed: "   ", stored: nil},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			env := surveyOn(t)
+			newcomer := signUpForSurvey(t, env)
+			in := validAnswers()
+			in.HeardFrom = siteapi.NewOptNilSignupSource(siteapi.SignupSourceRecommendation)
+			in.RecommendedBy = siteapi.NewOptString(c.typed)
+
+			err := submitSurvey(t, newcomer, in)
+			require.NoError(t, err)
+
+			row := responseOf(t, env, surveyEmail)
+			assert.Equal(t, signupsurvey.Recommendation, *row.HeardFrom)
+			assert.Equal(t, c.stored, row.RecommendedBy)
+		})
+	}
+}
+
+func TestWhoRecommendedIsNotStoredWithoutTheRecommendation(t *testing.T) {
+	cases := map[string]siteapi.OptNilSignupSource{
+		"another choice":       siteapi.NewOptNilSignupSource(siteapi.SignupSourceSearch),
+		"the question skipped": {},
+	}
+	for name, heardFrom := range cases {
+		t.Run(name, func(t *testing.T) {
+			env := surveyOn(t)
+			newcomer := signUpForSurvey(t, env)
+			in := validAnswers()
+			in.HeardFrom = heardFrom
+			in.RecommendedBy = siteapi.NewOptString("Grace Hopper")
+
+			err := submitSurvey(t, newcomer, in)
+			require.NoError(t, err)
+
+			row := responseOf(t, env, surveyEmail)
+			assert.Nil(t, row.RecommendedBy)
+		})
+	}
+}
+
+func TestAnOverLongRecommenderIsRefusedOnItsField(t *testing.T) {
+	env := surveyOn(t)
+	newcomer := signUpForSurvey(t, env)
+	in := validAnswers()
+	in.HeardFrom = siteapi.NewOptNilSignupSource(siteapi.SignupSourceRecommendation)
+	in.RecommendedBy = siteapi.NewOptString(strings.Repeat("x", 101))
+
+	err := submitSurvey(t, newcomer, in)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields, "recommendedBy")
+	answered := hasResponse(t, env, surveyEmail)
+	assert.False(t, answered)
+}

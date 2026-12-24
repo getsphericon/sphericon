@@ -41,6 +41,8 @@ type SignupSurveyResponse struct {
 	HeardFrom *signupsurvey.HeardFrom `json:"heard_from,omitempty"`
 	// HeardFromOtherText holds the value of the "heard_from_other_text" field.
 	HeardFromOtherText *string `json:"heard_from_other_text,omitempty"`
+	// RecommendedBy holds the value of the "recommended_by" field.
+	RecommendedBy *string `json:"recommended_by,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the SignupSurveyResponseQuery when eager-loading is set.
 	Edges        SignupSurveyResponseEdges `json:"edges"`
@@ -74,7 +76,7 @@ func (*SignupSurveyResponse) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case signupsurveyresponse.FieldID, signupsurveyresponse.FieldUserID:
 			values[i] = new(sql.NullInt64)
-		case signupsurveyresponse.FieldRole, signupsurveyresponse.FieldRoleOtherText, signupsurveyresponse.FieldCompanySize, signupsurveyresponse.FieldCompanySizeOtherText, signupsurveyresponse.FieldMainGoal, signupsurveyresponse.FieldMainGoalOtherText, signupsurveyresponse.FieldHeardFrom, signupsurveyresponse.FieldHeardFromOtherText:
+		case signupsurveyresponse.FieldRole, signupsurveyresponse.FieldRoleOtherText, signupsurveyresponse.FieldCompanySize, signupsurveyresponse.FieldCompanySizeOtherText, signupsurveyresponse.FieldMainGoal, signupsurveyresponse.FieldMainGoalOtherText, signupsurveyresponse.FieldHeardFrom, signupsurveyresponse.FieldHeardFromOtherText, signupsurveyresponse.FieldRecommendedBy:
 			values[i] = new(sql.NullString)
 		case signupsurveyresponse.FieldCreatedAt, signupsurveyresponse.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -170,6 +172,13 @@ func (_m *SignupSurveyResponse) assignValues(columns []string, values []any) err
 				_m.HeardFromOtherText = new(string)
 				*_m.HeardFromOtherText = value.String
 			}
+		case signupsurveyresponse.FieldRecommendedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field recommended_by", values[i])
+			} else if value.Valid {
+				_m.RecommendedBy = new(string)
+				*_m.RecommendedBy = value.String
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -251,6 +260,11 @@ func (_m *SignupSurveyResponse) String() string {
 	builder.WriteString(", ")
 	if v := _m.HeardFromOtherText; v != nil {
 		builder.WriteString("heard_from_other_text=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.RecommendedBy; v != nil {
+		builder.WriteString("recommended_by=")
 		builder.WriteString(*v)
 	}
 	builder.WriteByte(')')

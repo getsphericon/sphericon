@@ -5291,6 +5291,8 @@
     "other": "Other",
     "otherLabel": "Tell us more",
     "progress": "Question {{current, number}} of {{total, number}}",
+    "recommendedByHint": "Optional. A person, a company or a site",
+    "recommendedByLabel": "Recommended by",
     "role": {
       "developer": "Engineering",
       "founder": "Founder or business owner",

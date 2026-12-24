@@ -2176,6 +2176,7 @@ func (c *InputsImpl) SignupSurvey(source *site.SiteSignupSurveyInput) signupsurv
 		signupsurveyresponsesAnswers.MainGoalOther = stringPtrIn((*source).MainGoalOther)
 		signupsurveyresponsesAnswers.HeardFrom = signupSourcePtrIn(c, (*source).HeardFrom)
 		signupsurveyresponsesAnswers.HeardFromOther = stringPtrIn((*source).HeardFromOther)
+		signupsurveyresponsesAnswers.RecommendedBy = stringPtrIn((*source).RecommendedBy)
 	}
 	return signupsurveyresponsesAnswers
 }

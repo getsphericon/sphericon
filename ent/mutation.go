@@ -36416,6 +36416,23 @@ func (m *SignupSurveyResponseMutation) OldHeardFromOtherText(ctx context.Context
 	return oldValue.HeardFromOtherText, nil
 }
 
+// OldRecommendedBy returns the old "recommended_by" field's value of the SignupSurveyResponse entity.
+// If the SignupSurveyResponse object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SignupSurveyResponseMutation) OldRecommendedBy(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRecommendedBy is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRecommendedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecommendedBy: %w", err)
+	}
+	return oldValue.RecommendedBy, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -36443,6 +36460,8 @@ func (m *SignupSurveyResponseMutation) OldField(ctx context.Context, name string
 		return m.OldHeardFrom(ctx)
 	case signupsurveyresponse.FieldHeardFromOtherText:
 		return m.OldHeardFromOtherText(ctx)
+	case signupsurveyresponse.FieldRecommendedBy:
+		return m.OldRecommendedBy(ctx)
 	}
 	return nil, fmt.Errorf("unknown SignupSurveyResponse field %s", name)
 }

@@ -133,13 +133,14 @@ test('the last question is optional and nothing is sent before it', async () => 
 })
 
 // The form sends every answer it holds (ADR 0206): a skipped question as null, each text as typed,
-// which the server keeps only with its `other` choice.
+// which the server keeps only with its choice. Who recommended is blank with any other source.
 const UNANSWERED = {
   roleOther: '',
   companySizeOther: '',
   mainGoalOther: '',
   heardFrom: null,
   heardFromOther: '',
+  recommendedBy: '',
 }
 
 test.each([
@@ -177,6 +178,55 @@ test('sends the optional answer with its other text', async () => {
         mainGoal: 'tracking',
         heardFrom: 'other',
         heardFromOther: '  A podcast ',
+      },
+    ])
+})
+
+test('a recommendation asks who made it, and sends the answer', async () => {
+  const bodies = captureSubmissions()
+  const { screen } = await renderSurvey()
+  await answerRequired(screen)
+
+  await screen.getByRole('radio', { name: 'Word of mouth' }).click()
+  await screen.getByLabelText('Recommended by').fill('Grace Hopper')
+  await screen.getByRole('radio', { name: 'Word of mouth' }).click()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Finish' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...UNANSWERED,
+        role: 'founder',
+        companySize: '1',
+        mainGoal: 'tracking',
+        heardFrom: 'recommendation',
+        recommendedBy: 'Grace Hopper',
+      },
+    ])
+})
+
+test('who recommended is neither shown nor sent with another choice', async () => {
+  const bodies = captureSubmissions()
+  const { screen } = await renderSurvey()
+  await answerRequired(screen)
+
+  await screen.getByRole('radio', { name: 'Word of mouth' }).click()
+  await screen.getByLabelText('Recommended by').fill('Grace Hopper')
+  await screen.getByRole('radio', { name: 'Search engine' }).click()
+  await expect.element(screen.getByLabelText('Recommended by')).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Finish' }).click()
+
+  await expect
+    .poll(() => bodies)
+    .toEqual([
+      {
+        ...UNANSWERED,
+        role: 'founder',
+        companySize: '1',
+        mainGoal: 'tracking',
+        heardFrom: 'search',
       },
     ])
 })

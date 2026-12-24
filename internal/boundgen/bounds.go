@@ -215,12 +215,13 @@ var Bounds = []Bound{
 		Spec: site, Schema: "PreviewText", Owners: []string{"internal/kernel/emailrender"},
 	},
 	{
-		Name: "SignupSurveyOther", Doc: "is the text of a Sign-up survey answer's `other` choice.",
+		Name: "SignupSurveyOther", Doc: "is the short text of a Sign-up survey answer: an `other` choice's, or who recommended the product.",
 		Spec: site, Schema: "SiteSignupSurveyInput", Property: "roleOther", Owners: []string{"SignupSurveyResponse"},
 	},
 	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "companySizeOther"},
 	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "mainGoalOther"},
 	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "heardFromOther"},
+	{Name: "SignupSurveyOther", Spec: site, Schema: "SiteSignupSurveyInput", Property: "recommendedBy"},
 	{
 		Name: "CollectEvents", Doc: "are the Events one request of the tracker sends: its whole queue at most.",
 		Spec: collect, Schema: "CollectEventsInput", Property: "events", Owners: []string{trackerOwner},

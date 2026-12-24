@@ -2371,20 +2371,6 @@
         },
         "description": "How many Users chose a main goal"
       },
-      "StaffSignupOtherTextCount": {
-        "type": "object",
-        "required": ["text", "count"],
-        "properties": {
-          "text": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int32"
-          }
-        },
-        "description": "An `other` text and how many Users wrote it"
-      },
       "StaffSignupRoleCount": {
         "type": "object",
         "required": ["choice", "count"],
@@ -2424,7 +2410,8 @@
           "mainGoal",
           "mainGoalOtherTexts",
           "heardFrom",
-          "heardFromOtherTexts"
+          "heardFromOtherTexts",
+          "recommendedByTexts"
         ],
         "properties": {
           "responses": {
@@ -2441,7 +2428,7 @@
           "roleOtherTexts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StaffSignupOtherTextCount"
+              "$ref": "#/components/schemas/StaffSignupTextCount"
             }
           },
           "companySize": {
@@ -2453,7 +2440,7 @@
           "companySizeOtherTexts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StaffSignupOtherTextCount"
+              "$ref": "#/components/schemas/StaffSignupTextCount"
             }
           },
           "mainGoal": {
@@ -2465,7 +2452,7 @@
           "mainGoalOtherTexts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StaffSignupOtherTextCount"
+              "$ref": "#/components/schemas/StaffSignupTextCount"
             }
           },
           "heardFrom": {
@@ -2478,11 +2465,18 @@
           "heardFromOtherTexts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/StaffSignupOtherTextCount"
+              "$ref": "#/components/schemas/StaffSignupTextCount"
             }
+          },
+          "recommendedByTexts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StaffSignupTextCount"
+            },
+            "description": "Who recommended the product, most frequent first"
           }
         },
-        "description": "The Sign-up survey answers of every User who answered, counted per question. A choice nobody\nmade is absent from its list; a question's `other` texts are listed with their counts, most\nfrequent first."
+        "description": "The Sign-up survey answers of every User who answered, counted per question. A choice nobody\nmade is absent from its list; a question's `other` texts, and the `recommendedBy` texts, are\nlisted with their counts, most frequent first."
       },
       "StaffSignupSurveyResponseResource": {
         "type": "object",
@@ -2496,6 +2490,7 @@
           "mainGoalOtherText",
           "heardFrom",
           "heardFromOtherText",
+          "recommendedBy",
           "answeredAt"
         ],
         "properties": {
@@ -2570,12 +2565,37 @@
             ],
             "description": "Where the User heard about the product, when `heardFrom` is `other`"
           },
+          "recommendedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who recommended the product, when `heardFrom` is `recommendation` and the User said"
+          },
           "answeredAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the User answered"
           }
         },
         "description": "One User's answers to the Sign-up survey. A User who has not answered has none."
+      },
+      "StaffSignupTextCount": {
+        "type": "object",
+        "required": ["text", "count"],
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "A text of the User's own and how many Users wrote it"
       },
       "StaffSuspendInput": {
         "type": "object",

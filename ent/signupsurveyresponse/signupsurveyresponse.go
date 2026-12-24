@@ -38,6 +38,8 @@ const (
 	FieldHeardFrom = "heard_from"
 	// FieldHeardFromOtherText holds the string denoting the heard_from_other_text field in the database.
 	FieldHeardFromOtherText = "heard_from_other_text"
+	// FieldRecommendedBy holds the string denoting the recommended_by field in the database.
+	FieldRecommendedBy = "recommended_by"
 	// EdgeUser holds the string denoting the user edge name in mutations.
 	EdgeUser = "user"
 	// Table holds the table name of the signupsurveyresponse in the database.
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldMainGoalOtherText,
 	FieldHeardFrom,
 	FieldHeardFromOtherText,
+	FieldRecommendedBy,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -92,6 +95,8 @@ var (
 	MainGoalOtherTextValidator func(string) error
 	// HeardFromOtherTextValidator is a validator for the "heard_from_other_text" field. It is called by the builders before save.
 	HeardFromOtherTextValidator func(string) error
+	// RecommendedByValidator is a validator for the "recommended_by" field. It is called by the builders before save.
+	RecommendedByValidator func(string) error
 )
 
 // RoleValidator is a validator for the "role" field enum values. It is called by the builders before save.
@@ -195,6 +200,11 @@ func ByHeardFrom(opts ...sql.OrderTermOption) OrderOption {
 // ByHeardFromOtherText orders the results by the heard_from_other_text field.
 func ByHeardFromOtherText(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldHeardFromOtherText, opts...).ToFunc()
+}
+
+// ByRecommendedBy orders the results by the recommended_by field.
+func ByRecommendedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRecommendedBy, opts...).ToFunc()
 }
 
 // ByUserField orders the results by user field.

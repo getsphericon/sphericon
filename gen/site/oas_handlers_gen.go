@@ -59072,7 +59072,7 @@ func (s *Server) handleSiteSetupChecklistGetRequest(args [1]string, argsEscaped 
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 // survey: it was answered already, or the User was never asked (the Instance has it off, or the User
 // joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
-// `…Other` text over its length. Nothing is stored for a refused request.
+// `…Other` text or `recommendedBy` over its length. Nothing is stored for a refused request.
 //
 // POST /me/sign-up-survey-answers
 func (s *Server) handleSiteSignUpSurveyAnswersCreateRequest(args [0]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

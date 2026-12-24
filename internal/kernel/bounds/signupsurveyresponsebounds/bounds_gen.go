@@ -3,8 +3,8 @@
 // Package signupsurveyresponsebounds is the bounds of the contract that its owner checks (ADR 0264).
 package signupsurveyresponsebounds
 
-// SignupSurveyOther is the text of a Sign-up survey answer's `other` choice.
-// From site SiteSignupSurveyInput.roleOther, site SiteSignupSurveyInput.companySizeOther, site SiteSignupSurveyInput.mainGoalOther, site SiteSignupSurveyInput.heardFromOther.
+// SignupSurveyOther is the short text of a Sign-up survey answer: an `other` choice's, or who recommended the product.
+// From site SiteSignupSurveyInput.roleOther, site SiteSignupSurveyInput.companySizeOther, site SiteSignupSurveyInput.mainGoalOther, site SiteSignupSurveyInput.heardFromOther, site SiteSignupSurveyInput.recommendedBy.
 const (
 	SignupSurveyOtherMaxLength = 100
 )

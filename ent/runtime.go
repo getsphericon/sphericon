@@ -2798,6 +2798,10 @@ func init() {
 	signupsurveyresponseDescHeardFromOtherText := signupsurveyresponseFields[8].Descriptor()
 	// signupsurveyresponse.HeardFromOtherTextValidator is a validator for the "heard_from_other_text" field. It is called by the builders before save.
 	signupsurveyresponse.HeardFromOtherTextValidator = signupsurveyresponseDescHeardFromOtherText.Validators[0].(func(string) error)
+	// signupsurveyresponseDescRecommendedBy is the schema descriptor for recommended_by field.
+	signupsurveyresponseDescRecommendedBy := signupsurveyresponseFields[9].Descriptor()
+	// signupsurveyresponse.RecommendedByValidator is a validator for the "recommended_by" field. It is called by the builders before save.
+	signupsurveyresponse.RecommendedByValidator = signupsurveyresponseDescRecommendedBy.Validators[0].(func(string) error)
 	staffinvitationMixin := schema.StaffInvitation{}.Mixin()
 	staffinvitationMixinFields0 := staffinvitationMixin[0].Fields()
 	_ = staffinvitationMixinFields0

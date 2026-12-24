@@ -1354,7 +1354,7 @@ export const useSiteUserSessionsDelete = <TError = globalThis.Error & { info?: S
  * are stored and the User stops owing the survey in one transaction (204). 409 when the User
  * does not owe the survey: it was answered already, or the User was never asked (the
  * Instance has it off, or the User joined by an Invitation). 400 for a missing required
- * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
+ * answer, a value outside the lists or an `…Other` text or `recommendedBy` over its length. Nothing is stored for
  * a refused request.
  */
 export const siteSignUpSurveyAnswersCreate = async (siteSignupSurveyInput: SiteSignupSurveyInput, options?: RequestInit): Promise<void> => {
@@ -1428,7 +1428,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
  * are stored and the User stops owing the survey in one transaction (204). 409 when the User
  * does not owe the survey: it was answered already, or the User was never asked (the
  * Instance has it off, or the User joined by an Invitation). 400 for a missing required
- * answer, a value outside the lists or an `…Other` text over its length. Nothing is stored for
+ * answer, a value outside the lists or an `…Other` text or `recommendedBy` over its length. Nothing is stored for
  * a refused request.
  */
 export const useSiteSignUpSurveyAnswersCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },

@@ -336,6 +336,7 @@ const (
 	Range                                         = "range"
 	Reason                                        = "reason"
 	ReasonCode                                    = "reasonCode"
+	RecommendedBy                                 = "recommendedBy"
 	Recurrence                                    = "recurrence"
 	RedirectURI                                   = "redirectUri"
 	Reference                                     = "reference"

@@ -9,8 +9,8 @@ import type {
   SiteSignupSurveyInput,
 } from '../../generated/site-orval/models.ts'
 
-// A question is a field of the input that is not an `…Other` text.
-export type Question = Exclude<keyof SiteSignupSurveyInput, `${string}Other`>
+// A question is a field of the input that is not the text of one of its choices.
+export type Question = Exclude<keyof SiteSignupSurveyInput, `${string}Other` | 'recommendedBy'>
 
 // The `other` choice every question offers, which asks for a text of its own.
 export const OTHER: SignupRole & SignupCompanySize & SignupGoal & SignupSource = 'other'
@@ -51,4 +51,5 @@ export const blankSurvey: SurveyValues = {
   mainGoalOther: '',
   heardFrom: null,
   heardFromOther: '',
+  recommendedBy: '',
 }

@@ -33,7 +33,11 @@ a new User's first sign-in, and keeps the answers on the Instance for a Staff me
   no scoped wrapper. User deletion (ADR 0050) needs no extra step: the cascade removes the row.
 - **Fixed questions, enums in the contract.** Role, company size and main goal are required; where
   the User heard of the product is optional. Each is single choice and ends with "Other" and a short
-  text. The main goal asks what the User wants to do first: send campaigns, build automations, track
+  text. A recommendation takes a second short text, optional: who recommended the product (a
+  person, a company or a site). It is the most useful half of that answer, and the survey is asked
+  only once, so it cannot be asked later. The text has its own column, is held to the `other`
+  texts' limit and server rule (ADR 0206), and Staff read it and its counts apart from them. The
+  main goal asks what the User wants to do first: send campaigns, build automations, track
   website activity, manage contacts and segments, or explore. Earlier answers about moving from
   another tool are kept as "Other" responses. The options are TypeSpec enums, so generated types
   and zod stay the one source. English only.
@@ -44,7 +48,7 @@ a new User's first sign-in, and keeps the answers on the Instance for a Staff me
   due to the survey page, with no Skip. The server does not block other `/site` operations: this is
   a UX gate, not a security boundary.
 - **Read by Staff only.** Two read operations on `/staff`: counts per question, with "Other" texts
-  and their counts, and one User's answers. No export, no webhook, no service endpoint.
+  and recommenders and their counts, and one User's answers. No export, no webhook, no service endpoint.
 - **Nothing leaves the Instance.** The answers are never part of the Telemetry report (ADR 0032),
   never sent to an analytics service, and do not change the Setup checklist, mail or Segments.
 

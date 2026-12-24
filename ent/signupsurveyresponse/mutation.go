@@ -27,6 +27,7 @@ type Mutation struct {
 	main_goal_other_text    *string
 	heard_from              *signupsurvey.HeardFrom
 	heard_from_other_text   *string
+	recommended_by          *string
 	clearedFields           map[string]struct{}
 	user                    *int64
 	cleareduser             bool
@@ -321,6 +322,38 @@ func (m *Mutation) ResetHeardFromOtherText() {
 	delete(m.clearedFields, FieldHeardFromOtherText)
 }
 
+// SetRecommendedBy sets the "recommended_by" field.
+func (m *Mutation) SetRecommendedBy(s string) {
+	m.recommended_by = &s
+}
+
+// RecommendedBy returns the value of the "recommended_by" field in the mutation.
+func (m *Mutation) RecommendedBy() (r string, exists bool) {
+	v := m.recommended_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRecommendedBy clears the value of the "recommended_by" field.
+func (m *Mutation) ClearRecommendedBy() {
+	m.recommended_by = nil
+	m.clearedFields[FieldRecommendedBy] = struct{}{}
+}
+
+// RecommendedByCleared returns if the "recommended_by" field was cleared in this mutation.
+func (m *Mutation) RecommendedByCleared() bool {
+	_, ok := m.clearedFields[FieldRecommendedBy]
+	return ok
+}
+
+// ResetRecommendedBy resets all changes to the "recommended_by" field.
+func (m *Mutation) ResetRecommendedBy() {
+	m.recommended_by = nil
+	delete(m.clearedFields, FieldRecommendedBy)
+}
+
 // ClearUser clears the "user" edge to the User entity.
 func (m *Mutation) ClearUser() {
 	m.cleareduser = true
@@ -382,7 +415,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 12)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -416,6 +449,9 @@ func (m *Mutation) Fields() []string {
 	if m.heard_from_other_text != nil {
 		fields = append(fields, FieldHeardFromOtherText)
 	}
+	if m.recommended_by != nil {
+		fields = append(fields, FieldRecommendedBy)
+	}
 	return fields
 }
 
@@ -446,6 +482,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.HeardFrom()
 	case FieldHeardFromOtherText:
 		return m.HeardFromOtherText()
+	case FieldRecommendedBy:
+		return m.RecommendedBy()
 	}
 	return nil, false
 }
@@ -539,6 +577,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetHeardFromOtherText(v)
 		return nil
+	case FieldRecommendedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecommendedBy(v)
+		return nil
 	}
 	return fmt.Errorf("unknown SignupSurveyResponse field %s", name)
 }
@@ -587,6 +632,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldHeardFromOtherText) {
 		fields = append(fields, FieldHeardFromOtherText)
 	}
+	if m.FieldCleared(FieldRecommendedBy) {
+		fields = append(fields, FieldRecommendedBy)
+	}
 	return fields
 }
 
@@ -615,6 +663,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldHeardFromOtherText:
 		m.ClearHeardFromOtherText()
+		return nil
+	case FieldRecommendedBy:
+		m.ClearRecommendedBy()
 		return nil
 	}
 	return fmt.Errorf("unknown SignupSurveyResponse nullable field %s", name)
@@ -656,6 +707,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldHeardFromOtherText:
 		m.ResetHeardFromOtherText()
+		return nil
+	case FieldRecommendedBy:
+		m.ResetRecommendedBy()
 		return nil
 	}
 	return fmt.Errorf("unknown SignupSurveyResponse field %s", name)

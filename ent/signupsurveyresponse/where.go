@@ -91,6 +91,11 @@ func HeardFromOtherText(v string) predicate.SignupSurveyResponse {
 	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldHeardFromOtherText, v))
 }
 
+// RecommendedBy applies equality check predicate on the "recommended_by" field. It's identical to RecommendedByEQ.
+func RecommendedBy(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldRecommendedBy, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.SignupSurveyResponse {
 	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldCreatedAt, v))
@@ -619,6 +624,81 @@ func HeardFromOtherTextEqualFold(v string) predicate.SignupSurveyResponse {
 // HeardFromOtherTextContainsFold applies the ContainsFold predicate on the "heard_from_other_text" field.
 func HeardFromOtherTextContainsFold(v string) predicate.SignupSurveyResponse {
 	return predicate.SignupSurveyResponse(sql.FieldContainsFold(FieldHeardFromOtherText, v))
+}
+
+// RecommendedByEQ applies the EQ predicate on the "recommended_by" field.
+func RecommendedByEQ(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldEQ(FieldRecommendedBy, v))
+}
+
+// RecommendedByNEQ applies the NEQ predicate on the "recommended_by" field.
+func RecommendedByNEQ(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldNEQ(FieldRecommendedBy, v))
+}
+
+// RecommendedByIn applies the In predicate on the "recommended_by" field.
+func RecommendedByIn(vs ...string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldIn(FieldRecommendedBy, vs...))
+}
+
+// RecommendedByNotIn applies the NotIn predicate on the "recommended_by" field.
+func RecommendedByNotIn(vs ...string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldNotIn(FieldRecommendedBy, vs...))
+}
+
+// RecommendedByGT applies the GT predicate on the "recommended_by" field.
+func RecommendedByGT(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldGT(FieldRecommendedBy, v))
+}
+
+// RecommendedByGTE applies the GTE predicate on the "recommended_by" field.
+func RecommendedByGTE(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldGTE(FieldRecommendedBy, v))
+}
+
+// RecommendedByLT applies the LT predicate on the "recommended_by" field.
+func RecommendedByLT(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldLT(FieldRecommendedBy, v))
+}
+
+// RecommendedByLTE applies the LTE predicate on the "recommended_by" field.
+func RecommendedByLTE(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldLTE(FieldRecommendedBy, v))
+}
+
+// RecommendedByContains applies the Contains predicate on the "recommended_by" field.
+func RecommendedByContains(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldContains(FieldRecommendedBy, v))
+}
+
+// RecommendedByHasPrefix applies the HasPrefix predicate on the "recommended_by" field.
+func RecommendedByHasPrefix(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldHasPrefix(FieldRecommendedBy, v))
+}
+
+// RecommendedByHasSuffix applies the HasSuffix predicate on the "recommended_by" field.
+func RecommendedByHasSuffix(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldHasSuffix(FieldRecommendedBy, v))
+}
+
+// RecommendedByIsNil applies the IsNil predicate on the "recommended_by" field.
+func RecommendedByIsNil() predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldIsNull(FieldRecommendedBy))
+}
+
+// RecommendedByNotNil applies the NotNil predicate on the "recommended_by" field.
+func RecommendedByNotNil() predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldNotNull(FieldRecommendedBy))
+}
+
+// RecommendedByEqualFold applies the EqualFold predicate on the "recommended_by" field.
+func RecommendedByEqualFold(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldEqualFold(FieldRecommendedBy, v))
+}
+
+// RecommendedByContainsFold applies the ContainsFold predicate on the "recommended_by" field.
+func RecommendedByContainsFold(v string) predicate.SignupSurveyResponse {
+	return predicate.SignupSurveyResponse(sql.FieldContainsFold(FieldRecommendedBy, v))
 }
 
 // HasUser applies the HasEdge predicate on the "user" edge.
