@@ -117,5 +117,5 @@ func (h jobLogs) WithGroup(name string) slog.Handler { return jobLogs{h.Handler.
 // Setup installs the configured logger as the process-wide slog default, so
 // river and every slog.Default() call site emit through it.
 func Setup(cfg *config.Config) {
-	slog.SetDefault(New(cfg, os.Stderr))
+	slog.SetDefault(New(cfg, os.Stdout))
 }
