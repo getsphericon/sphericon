@@ -499,10 +499,8 @@ test("names the User's zone beside the span of the due moments and the sent time
         'Due from 05/06/2030 1:45:00 AM Asia/Kathmandu to 05/07/2030 3:45:00 AM Asia/Kathmandu',
       ),
     )
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Sent 05/07/2030 5:45:00 AM Asia/Kathmandu'))
-    .toBeInTheDocument()
+    .toBeVisible()
+  await expect.element(screen.getByText('Sent 05/07/2030 5:45:00 AM Asia/Kathmandu')).toBeVisible()
 })
 
 test("says a scheduled local time is the Recipient's own, and shows no span before it is frozen", async () => {

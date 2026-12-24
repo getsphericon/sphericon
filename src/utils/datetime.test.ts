@@ -1,9 +1,22 @@
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { daysBefore, formatLocalTime, minutesUntil } from './datetime.ts'
+import { daysBefore, formatLocalTime, formatZonedDateTime, minutesUntil } from './datetime.ts'
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllEnvs()
+})
+
+test.each([
+  {
+    zone: 'the zone given',
+    timeZone: 'Asia/Kathmandu',
+    text: '08.03.2026 05:45:00 Asia/Kathmandu',
+  },
+  { zone: "the browser's zone", timeZone: undefined, text: '08.03.2026 09:00:00 Asia/Tokyo' },
+])('a zoned date and time names $zone', ({ timeZone, text }) => {
+  vi.stubEnv('TZ', 'Asia/Tokyo')
+  expect(formatZonedDateTime('2026-03-08T00:00:00Z', 'de-DE', timeZone)).toBe(text)
 })
 
 test('days before a day cross month and year ends', () => {

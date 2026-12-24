@@ -419,21 +419,20 @@ ends over a span: the confirmation shows both, in the User's zone, as the server
 is ADR 0068: the User's, or the browser's while they chose none.
 
 - **Relative** ("5 minutes ago", `RelativeTime`) where the person reads how long ago something
-  happened or how soon it will: a feed, a delivery, a run, when a resource in a list was last
+  happened or how soon it will: a feed, the runs of a sync, when a resource in a list was last
   updated. It is Cloudscape's recommendation for most cases, so a new list takes it. Its tooltip
   gives the exact time.
-- **Exact** (`formatDateTime`) where the person needs the date and time themselves: to quote it,
-  compare it with another record or a provider's log, or plan around it (the Audit log, consent
-  history, an Enrollment's steps).
-- **An exact time that a person acts on names its zone** (`formatZonedDateTime`): the tooltip of a
-  relative time, a moment still to come, and one a send is judged by, such as a Broadcast's due span
-  and sent time on its report, what an Enrollment is waiting until and when a rotated Webhook secret
-  stops working. The zone is its IANA name after the time ("Europe/Paris"), as in the Broadcast
-  editor and a User's mail. A departure from Cloudscape, which puts the UTC offset on every
-  timestamp: ADR 0068 names zones by their IANA name, and the other times are read in one's own
-  zone, where a zone on each would be noise.
-- An exact time in a table's column names no zone: a departure from Cloudscape for the same reason,
-  as every row would repeat it.
+- **Exact** (`formatDateTime`) where the person needs the date and time themselves: to quote it or
+  to compare it with another record or a provider's log (the Audit log, consent history, a
+  Webhook's attempts).
+- **An exact time that a person acts on names its zone** (`formatZonedDateTime`), as its IANA name
+  after the time ("Europe/Paris"), as in the Broadcast editor and a User's mail. A new screen does
+  so for a moment still to come and for one a send is judged by. This is followed by the tooltip of
+  a relative time, the due span and sent time on a Broadcast's report, what an Enrollment is waiting
+  until and when a rotated Webhook secret stops working.
+- A departure from Cloudscape, which puts the UTC offset on every timestamp: ADR 0068 names a zone
+  by its IANA name, and other times are read in one's own zone, where a zone on each would be noise.
+  So an exact time in a table's column names none: every row would repeat it.
 
 ## Lists and tables
 

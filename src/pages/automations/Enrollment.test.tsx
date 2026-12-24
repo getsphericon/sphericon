@@ -19,7 +19,7 @@ const MOUNT = routeMount(enrollmentRoute, {
   enrollmentId: testId(6),
 })
 
-// Both waits are moments still to come, so each names the zone it is written in
+// What an Enrollment waits until, a wait's or a retried send's, names the zone it is written in
 // (docs/standards/ui.md, "Timestamps").
 test("names the User's zone beside what the Enrollment is waiting until", async () => {
   worker.use(
