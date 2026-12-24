@@ -24,8 +24,8 @@ import { SiteLoginInput as zSiteLoginInput } from '../../generated/site-orval/fo
 import type { SiteLoginInput, SiteLoginResult } from '../../generated/site-orval/models.ts'
 import {
   siteAuthSessionPasskeyChallengeCreate,
-  siteAuthSessionPasskeyCreate,
   useSiteAuthSessionCreate,
+  useSiteAuthSessionPasskeyCreate,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { Route as forgotPasswordRoute } from '../../routes/forgot-password.tsx'
 import { Route as indexRoute } from '../../routes/index.tsx'
@@ -41,21 +41,19 @@ import { SigninRefusal } from './SigninRefusal.tsx'
 type PasskeyAttempt = { from: 'button' } | { from: 'autofill'; signal: AbortSignal }
 
 // The browser's side of a Passkey login (ADR 0052): the server's request options go to the
-// authenticator, which offers the Passkeys it holds for this host, and its answer goes back. No
+// authenticator, which offers the Passkeys it holds for this host and answers with the chosen one. No
 // email is typed: the server finds the User by the credential. From autofill the browser offers
 // them in the email field and waits for the person to choose; an offer withdrawn while its options
 // were on their way never reaches the browser, as there is no ceremony yet for the page to cancel.
-async function loginWithPasskey(attempt: PasskeyAttempt) {
+async function askForPasskey(attempt: PasskeyAttempt) {
   const begun = await siteAuthSessionPasskeyChallengeCreate()
   if (attempt.from === 'autofill') {
     attempt.signal.throwIfAborted()
   }
-  const credential = await startAuthentication({
+  return startAuthentication({
     optionsJSON: begun.options,
     useBrowserAutofill: attempt.from === 'autofill',
   })
-  const finished = await siteAuthSessionPasskeyCreate({ credential: { ...credential } })
-  return finished
 }
 
 export function LoginPage() {
@@ -127,14 +125,18 @@ export function LoginPage() {
   })
 
   // The Passkey button, and the conditional UI that runs without a click: the browser offers the
-  // person's Passkeys in the email field and the login finishes when one is chosen. Only the button
-  // reports a failure; the conditional ceremony is silent. It belongs to the password view: it ends
-  // when the page asks for the code or the person leaves, and starts again after Start over.
-  const passkeyMutation = useMutation({
-    mutationFn: loginWithPasskey,
-    onSuccess: signedIn,
+  // person's Passkeys in the email field and the login finishes when one is chosen. A ceremony that
+  // fails is reported only after the button: nobody asked for the conditional one. Once a Passkey is
+  // chosen, the server's refusal is reported wherever it was chosen. The conditional ceremony belongs
+  // to the password view: it ends when the page asks for the code or the person leaves, and starts
+  // again after Start over.
+  const passkeyMutation = useSiteAuthSessionPasskeyCreate({ mutation: { onSuccess: signedIn } })
+  const { mutate: finishPasskeyLogin } = passkeyMutation
+  const ceremonyMutation = useMutation({
+    mutationFn: askForPasskey,
+    onSuccess: (credential) => finishPasskeyLogin({ data: { credential: { ...credential } } }),
   })
-  const { mutate: passkeyLogin } = passkeyMutation
+  const { mutate: passkeyLogin } = ceremonyMutation
   useEffect(() => {
     const offer = new AbortController()
     const start = async () => {
@@ -152,17 +154,18 @@ export function LoginPage() {
 
   // One method at a time: a password login and the Passkey button wait for each other. The
   // conditional ceremony is pending for as long as the password view is open, so it blocks nothing.
+  const fromButton = ceremonyMutation.variables?.from === 'button'
   const passkeyButtonPending =
-    passkeyMutation.isPending && passkeyMutation.variables.from === 'button'
+    fromButton && (ceremonyMutation.isPending || passkeyMutation.isPending)
 
-  const passkeyError =
-    passkeyMutation.variables?.from === 'button' && !isDeclined(passkeyMutation.error)
-      ? passkeyMutation.error
-      : null
+  const ceremonyError =
+    fromButton && !isDeclined(ceremonyMutation.error) ? ceremonyMutation.error : null
+  const passkeyError = passkeyMutation.error ?? ceremonyError
 
   // The form's submit and the login each name the other: a function declaration is hoisted.
   async function signIn(value: SiteLoginInput) {
     if (passkeyError) {
+      ceremonyMutation.reset()
       passkeyMutation.reset()
     }
     await loginMutation.mutateAsync({ data: value })
@@ -170,6 +173,7 @@ export function LoginPage() {
 
   const choosePasskey = () => {
     loginMutation.reset()
+    passkeyMutation.reset()
     passkeyLogin({ from: 'button' })
   }
 
@@ -198,7 +202,7 @@ export function LoginPage() {
           <form.AppField name="password">
             {(field) => <field.PasswordField label={t(($) => $.login.passwordLabel)} required />}
           </form.AppField>
-          <SigninRefusal form={form} error={loginMutation.error ?? passkeyError} />
+          <SigninRefusal form={form} error={passkeyError ?? loginMutation.error} />
 
           <Group justify="space-between" align="center">
             {/* Apart enough that each link keeps the 24px target WCAG 2.2 asks of it. */}
