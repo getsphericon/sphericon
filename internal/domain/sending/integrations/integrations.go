@@ -568,7 +568,15 @@ func (m *Module) sealEditedConfig(ctx context.Context, scope *ent.Scoped, row *e
 	if cfg == nil {
 		return nil, nil
 	}
-	_, plaintext, err := m.marshal(ctx, scope, *cfg)
+	edited := *cfg
+	if cfg.Generic != nil {
+		generic, err := m.keepSecrets(ctx, row, *cfg.Generic)
+		if err != nil {
+			return nil, err
+		}
+		edited.Generic = &generic
+	}
+	_, plaintext, err := m.marshal(ctx, scope, edited)
 	if err != nil {
 		return nil, err
 	}

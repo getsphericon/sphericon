@@ -28,7 +28,7 @@ class IntegrationConfigInput(AdditionalDataHolder, BackedModel, Parsable):
     kind: Optional[IntegrationConfigInput_kind] = None
     # The Provider's id, as the provider catalog names it.
     provider_id: Optional[str] = None
-    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+    # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
     values: Optional[SenderValues] = None
     
     @staticmethod

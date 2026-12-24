@@ -5002,7 +5002,7 @@ export const GenericConfigInput = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.')
+  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
 }).describe('A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
 
 export type GenericConfigInput = zod.input<typeof GenericConfigInput>;
@@ -5475,7 +5475,7 @@ export const EditableGenericSenderSettings = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.')
+  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
 });
 
 export type EditableGenericSenderSettings = zod.input<typeof EditableGenericSenderSettings>;
@@ -5953,7 +5953,7 @@ export const FirstSenderGenericConfig = zod.object({
   "kind": zod.enum(['generic']),
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.')
+  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
 }).describe('The template for omitting properties.');
 
 export type FirstSenderGenericConfig = zod.input<typeof FirstSenderGenericConfig>;
@@ -6062,7 +6062,7 @@ export const GenericAttachmentSettings = zod.object({
   "kind": zod.enum(['generic']),
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.')
+  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
 });
 
 export type GenericAttachmentSettings = zod.input<typeof GenericAttachmentSettings>;
@@ -6073,7 +6073,7 @@ export const GenericConfig = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.'),
+  "values": SenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
 }).describe('A sender of any Provider as returned.');
@@ -8810,7 +8810,7 @@ export const SiteGenericConfigInput = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.')
+  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.')
 }).describe('A sender of any Provider as the console writes it: the Channel, the Connection (absent for a Built-in provider) and string values checked against the Provider\'s use schema for the Channel\'s Capability (ADR 0319).');
 
 export type SiteGenericConfigInput = zod.input<typeof SiteGenericConfigInput>;
@@ -9748,7 +9748,7 @@ export const SiteGenericConfig = zod.object({
   "providerId": zod.string().describe('The Provider\'s id, as the provider catalog names it.'),
   "connectionId": EntityId.exactOptional().describe('The Connection the sender sends through; omitted for a Built-in provider.'),
   "channel": IntegrationChannel.describe('The Channel the sender sends on.'),
-  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`.'),
+  "values": SiteSenderValues.describe('The sender\'s fields, each a string, as the use schema for the Channel\'s Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.'),
   "address": zod.string().describe('The address the sender is shown by: the value of the use schema\'s field annotated `x-identity`.'),
   "callbackSetup": CallbackSetup.exactOptional().describe('How an SMS sender\'s callbacks reach the Integration\'s hook; absent for a sender of another Channel.')
 }).describe('A sender of any Provider as the console reads it.');

@@ -8479,7 +8479,7 @@ export interface GenericConfigInput {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SenderValues;
 }
 
@@ -9210,7 +9210,7 @@ export interface EditableGenericSenderSettings {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SiteSenderValues;
 }
 
@@ -10027,7 +10027,7 @@ export interface FirstSenderGenericConfig {
   providerId: string;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SiteSenderValues;
 }
 
@@ -10160,7 +10160,7 @@ export interface GenericAttachmentSettings {
   providerId: string;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SiteSenderValues;
 }
 
@@ -10182,7 +10182,7 @@ export interface GenericConfig {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -14526,7 +14526,7 @@ export interface SiteGenericConfigInput {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SiteSenderValues;
 }
 
@@ -15991,7 +15991,7 @@ export interface SiteGenericConfig {
   connectionId?: EntityId;
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. */
+  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
   values: SiteSenderValues;
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;

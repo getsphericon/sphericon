@@ -59,7 +59,7 @@ module Sphericon
           @backing_store.set("providerId", value)
         end
 
-        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`.
+        # The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
         def values
           @backing_store.get("values")
         end

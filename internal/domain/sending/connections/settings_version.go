@@ -35,7 +35,7 @@ type PresentSettingsInput struct {
 }
 
 // PresentSettings is what the form of a sender of the account shows: its values in the version the
-// manifest writes, of the fields it names. A read never fails for it, so values the adapter cannot
+// manifest writes, of the fields it names that are not secrets. A read never fails for it, so values the adapter cannot
 // translate show as saved, but for those of another version than the account's, which the form is to
 // replace.
 func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) map[string]string {
@@ -64,7 +64,7 @@ func (m *Module) PresentSettings(ctx context.Context, in PresentSettingsInput) m
 	if schema == nil {
 		return values
 	}
-	return schema.Known(values)
+	return schema.Visible(values)
 }
 
 // judgedFields are what a judgment reads of a Connection, beside its provider state.

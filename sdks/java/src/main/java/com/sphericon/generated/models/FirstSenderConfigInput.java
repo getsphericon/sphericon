@@ -96,7 +96,7 @@ public class FirstSenderConfigInput implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("providerId");
     }
     /**
-     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
+     * Gets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
      * @return a {@link SenderValues}
      */
     @jakarta.annotation.Nullable
@@ -152,7 +152,7 @@ public class FirstSenderConfigInput implements AdditionalDataHolder, BackedModel
         this.backingStore.set("providerId", value);
     }
     /**
-     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.
+     * Sets the values property value. The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.
      * @param value Value to set for the values property.
      */
     public void setValues(@jakarta.annotation.Nullable final SenderValues value) {

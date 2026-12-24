@@ -94,7 +94,9 @@ other way: a ready-made library draws a dynamic schema.
   `ConnectedSmsConfigInput` and `ConnectedSmsConfig`; the form holds it as it is (ADR 0206).
 - **An editing form keeps stored secrets**: they start blank and not required. RJSF leaves an
   emptied field out of its data, so the console filters nothing of its own and a blank secret is not
-  sent; that the server then keeps the stored one is #3136's. A render that throws is caught by an error boundary and shown as the setup failing. The
+  sent, and the server keeps the stored one. No read shows a stored secret: a sender's values, as an
+  account's settings, leave out what its schema marks `writeOnly`, and a manifest whose identity field
+  is `writeOnly` is refused, since the identity is shown wherever the sender is. A render that throws is caught by an error boundary and shown as the setup failing. The
   console no longer decides whether a schema is supported: it draws the form for a Provider whose
   setup status is a setup flow. A Provider with `unsupportedProvider` stays in the picker marked
   as one that cannot be set up, with the reason, and its page says so and shows no form.

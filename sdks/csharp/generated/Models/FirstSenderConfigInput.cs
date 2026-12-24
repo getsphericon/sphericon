@@ -50,7 +50,7 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("providerId", value); }
         }
 #endif
-        /// <summary>The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`.</summary>
+        /// <summary>The sender&apos;s fields, each a string, as the use schema for the Channel&apos;s Capability describes them. A refused value is reported at `config.values.&lt;property&gt;`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.SenderValues? Values

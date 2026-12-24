@@ -52829,7 +52829,15 @@
 							},
 							{
 								"kind": "text",
-								"text": "."
+								"text": ". A read leaves out the secrets ("
+							},
+							{
+								"kind": "code",
+								"text": "`writeOnly`"
+							},
+							{
+								"kind": "text",
+								"text": " in the schema); an edit that leaves one blank keeps the saved one."
 							}
 						]
 					},
@@ -53251,7 +53259,15 @@
 							},
 							{
 								"kind": "text",
-								"text": "."
+								"text": ". A read leaves out the secrets ("
+							},
+							{
+								"kind": "code",
+								"text": "`writeOnly`"
+							},
+							{
+								"kind": "text",
+								"text": " in the schema); an edit that leaves one blank keeps the saved one."
 							}
 						]
 					},
@@ -53383,7 +53399,15 @@
 							},
 							{
 								"kind": "text",
-								"text": "."
+								"text": ". A read leaves out the secrets ("
+							},
+							{
+								"kind": "code",
+								"text": "`writeOnly`"
+							},
+							{
+								"kind": "text",
+								"text": " in the schema); an edit that leaves one blank keeps the saved one."
 							}
 						]
 					},
