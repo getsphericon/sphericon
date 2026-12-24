@@ -10,8 +10,8 @@ import com.microsoft.kiota.RequestOption;
 import com.microsoft.kiota.serialization.Parsable;
 import com.microsoft.kiota.serialization.ParsableFactory;
 import com.sphericon.generated.models.AutomationReport;
-import com.sphericon.generated.models.AutomationReportPeriod;
 import com.sphericon.generated.models.ProblemDetails;
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +27,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final HashMap<String, Object> pathParameters, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", pathParameters);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?from,to,version}", pathParameters);
     }
     /**
      * Instantiates a new {@link ReportRequestBuilder} and sets the default values.
@@ -35,7 +35,7 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
      * @param requestAdapter The request adapter to use to execute the requests.
      */
     public ReportRequestBuilder(@jakarta.annotation.Nonnull final String rawUrl, @jakarta.annotation.Nonnull final RequestAdapter requestAdapter) {
-        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", rawUrl);
+        super(requestAdapter, "{+baseurl}/automations/{automationId}/report{?from,to,version}", rawUrl);
     }
     /**
      * Read the report: the engagement of the automation&apos;s emails over its whole history, the ordersand revenue credited to it and its Revenue per recipient, and its results over a period of Report days in the Workspace time zone (entered, completed,goal_reached, exited and failed enrollments, their average duration and the revenue credited),each with the period just before it, and each Split of a version (the live one by default) withits paths compared with the first on the goal rate (ADR 0192). Needs the automations:read scope.
@@ -98,10 +98,15 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
     @jakarta.annotation.Generated("com.microsoft.kiota")
     public class GetQueryParameters implements QueryParameters {
         /**
-         * The period the results are read over (defaults to 30d)
+         * The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
          */
         @jakarta.annotation.Nullable
-        public AutomationReportPeriod period;
+        public LocalDate from;
+        /**
+         * The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it.
+         */
+        @jakarta.annotation.Nullable
+        public LocalDate to;
         /**
          * The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
          */
@@ -114,7 +119,8 @@ public class ReportRequestBuilder extends BaseRequestBuilder {
         @jakarta.annotation.Nonnull
         public Map<String, Object> toQueryParameters() {
             final Map<String, Object> allQueryParams = new HashMap();
-            allQueryParams.put("period", period);
+            allQueryParams.put("from", from);
+            allQueryParams.put("to", to);
             allQueryParams.put("version", version);
             return allQueryParams;
         }

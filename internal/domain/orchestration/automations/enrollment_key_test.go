@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
@@ -340,7 +341,7 @@ func TestTheReportCountsTheKeyedSkips(t *testing.T) {
 	order(t, env, c.ID, orderPlaced, moment(50), keyed("eleventh"))
 	order(t, env, c.ID, orderPlaced, moment(40), nil)
 
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: reportday.Last(7)})
 
 	require.NoError(t, err)
 	current := report.Results.Current

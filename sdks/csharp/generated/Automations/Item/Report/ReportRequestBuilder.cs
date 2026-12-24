@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Automations.Item.Report
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ReportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", pathParameters)
+        public ReportRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/report{?from,to,version}", pathParameters)
         {
         }
         /// <summary>
@@ -30,7 +30,7 @@ namespace Sphericon.Generated.Automations.Item.Report
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public ReportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/report{?period,version}", rawUrl)
+        public ReportRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/automations/{automationId}/report{?from,to,version}", rawUrl)
         {
         }
         /// <summary>
@@ -92,20 +92,12 @@ namespace Sphericon.Generated.Automations.Item.Report
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class ReportRequestBuilderGetQueryParameters 
         {
-            /// <summary>The period the results are read over (defaults to 30d)</summary>
-            [Obsolete("This property is deprecated, use PeriodAsAutomationReportPeriod instead")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-            [QueryParameter("period")]
-            public string? Period { get; set; }
-#nullable restore
-#else
-            [QueryParameter("period")]
-            public string Period { get; set; }
-#endif
-            /// <summary>The period the results are read over (defaults to 30d)</summary>
-            [QueryParameter("period")]
-            public global::Sphericon.Generated.Models.AutomationReportPeriod? PeriodAsAutomationReportPeriod { get; set; }
+            /// <summary>The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`.</summary>
+            [QueryParameter("from")]
+            public Date? From { get; set; }
+            /// <summary>The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it.</summary>
+            [QueryParameter("to")]
+            public Date? To { get; set; }
             /// <summary>The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version</summary>
             [QueryParameter("version")]
             public int? Version { get; set; }

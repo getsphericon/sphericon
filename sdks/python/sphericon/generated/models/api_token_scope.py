@@ -1,6 +1,7 @@
 from enum import Enum
 
 class ApiTokenScope(str, Enum):
+    AnalyticsRead = "analytics:read",
     AttentionRead = "attention:read",
     ContactsRead = "contacts:read",
     ContactsWrite = "contacts:write",

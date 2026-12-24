@@ -17,17 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
-// ReportPeriod is the length of the period an Automation's results are read over, in Report days
-// (ADR 0057), today included.
-type ReportPeriod int
-
-const (
-	ReportPeriod7Days  ReportPeriod = 7
-	ReportPeriod14Days ReportPeriod = 14
-	ReportPeriod30Days ReportPeriod = 30
-	ReportPeriod90Days ReportPeriod = 90
-)
-
 // Results is what an Automation's Enrollments did over a period of Report days and over the
 // period just before it (#753), read from the Enrollments themselves. Each figure counts what
 // happened in the period: an Enrollment is entered on the Report day it began (began_at, when
@@ -35,8 +24,6 @@ const (
 // (ended_at). So a period is not short of the outcomes its newest Enrollments have not reached
 // yet, and two periods compare like for like.
 type Results struct {
-	// Period is the length of the current period, and of the previous one.
-	Period            ReportPeriod
 	Current, Previous PeriodResults
 	// Series is the current period by Report day, oldest first, a day with nothing at zero.
 	Series []ResultsPoint
@@ -135,8 +122,8 @@ func (c *ResultCounts) plus(o ResultCounts) {
 	c.Failed += o.Failed
 }
 
-// resultsOf reads the Results of the Automation id over cur, the current period of p (periodOf).
-func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p ReportPeriod, cur reportday.Window) (Results, error) {
+// resultsOf reads the Results of the Automation id over cur, the current period.
+func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, cur reportday.Window) (Results, error) {
 	prev := cur.Previous()
 	byDay, err := countsByDay(ctx, s, id, cur.WithPrevious())
 	if err != nil {
@@ -153,16 +140,16 @@ func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, p Repo
 	series := reportday.Fill(cur, byDay, func(day string, c ResultCounts) ResultsPoint {
 		return ResultsPoint{Date: day, ResultCounts: c}
 	})
-	return Results{Period: p, Current: current, Previous: previous, Series: series}, nil
+	return Results{Current: current, Previous: previous, Series: series}, nil
 }
 
-// periodOf is the current period of p: its Report days ending today, in the Workspace time zone.
-func (m *Reports) periodOf(ctx context.Context, s *ent.Scoped, p ReportPeriod) (reportday.Window, error) {
+// periodOf is the Report days of p in the Workspace time zone.
+func (m *Reports) periodOf(ctx context.Context, s *ent.Scoped, p reportday.Period) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	return reportday.TrailingIn(m.now(), ws.Timezone, int(p))
+	return p.WindowIn(m.now(), ws.Timezone)
 }
 
 // begunIn are the predicates of the Automation's Enrollments that began in the window.

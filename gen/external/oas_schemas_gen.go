@@ -167,6 +167,7 @@ func (s *APITokenPage) SetTotalPages(val int32) {
 type APITokenScope string
 
 const (
+	APITokenScopeAnalyticsRead         APITokenScope = "analytics:read"
 	APITokenScopeAttentionRead         APITokenScope = "attention:read"
 	APITokenScopeContactsRead          APITokenScope = "contacts:read"
 	APITokenScopeContactsWrite         APITokenScope = "contacts:write"
@@ -216,6 +217,7 @@ const (
 // AllValues returns all APITokenScope values.
 func (APITokenScope) AllValues() []APITokenScope {
 	return []APITokenScope{
+		APITokenScopeAnalyticsRead,
 		APITokenScopeAttentionRead,
 		APITokenScopeContactsRead,
 		APITokenScopeContactsWrite,
@@ -266,6 +268,8 @@ func (APITokenScope) AllValues() []APITokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s APITokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case APITokenScopeAnalyticsRead:
+		return []byte(s), nil
 	case APITokenScopeAttentionRead:
 		return []byte(s), nil
 	case APITokenScopeContactsRead:
@@ -362,6 +366,9 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *APITokenScope) UnmarshalText(data []byte) error {
 	switch APITokenScope(data) {
+	case APITokenScopeAnalyticsRead:
+		*s = APITokenScopeAnalyticsRead
+		return nil
 	case APITokenScopeAttentionRead:
 		*s = APITokenScopeAttentionRead
 		return nil
@@ -719,6 +726,1334 @@ func (s *AbuseWarning) SetCount(val int32) {
 // SetTotal sets the value of Total.
 func (s *AbuseWarning) SetTotal(val int32) {
 	s.Total = val
+}
+
+// One Channel's results, with the figures that Channel has.
+// Ref: #/components/schemas/AnalyticsChannel
+type AnalyticsChannel struct {
+	OneOf AnalyticsChannelSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *AnalyticsChannel) GetOneOf() AnalyticsChannelSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *AnalyticsChannel) SetOneOf(val AnalyticsChannelSum) {
+	s.OneOf = val
+}
+
+// AnalyticsChannelSum represents sum type.
+type AnalyticsChannelSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                 AnalyticsChannelSumType
+	AnalyticsEmailRow    AnalyticsEmailRow
+	AnalyticsSMSRow      AnalyticsSMSRow
+	AnalyticsTelegramRow AnalyticsTelegramRow
+}
+
+// AnalyticsChannelSumType is oneOf type of AnalyticsChannelSum.
+type AnalyticsChannelSumType string
+
+// Possible values for AnalyticsChannelSumType.
+const (
+	AnalyticsEmailRowAnalyticsChannelSum    AnalyticsChannelSumType = "email"
+	AnalyticsSMSRowAnalyticsChannelSum      AnalyticsChannelSumType = "sms"
+	AnalyticsTelegramRowAnalyticsChannelSum AnalyticsChannelSumType = "telegram"
+)
+
+// IsAnalyticsEmailRow reports whether AnalyticsChannelSum is AnalyticsEmailRow.
+func (s AnalyticsChannelSum) IsAnalyticsEmailRow() bool {
+	return s.Type == AnalyticsEmailRowAnalyticsChannelSum
+}
+
+// IsAnalyticsSMSRow reports whether AnalyticsChannelSum is AnalyticsSMSRow.
+func (s AnalyticsChannelSum) IsAnalyticsSMSRow() bool {
+	return s.Type == AnalyticsSMSRowAnalyticsChannelSum
+}
+
+// IsAnalyticsTelegramRow reports whether AnalyticsChannelSum is AnalyticsTelegramRow.
+func (s AnalyticsChannelSum) IsAnalyticsTelegramRow() bool {
+	return s.Type == AnalyticsTelegramRowAnalyticsChannelSum
+}
+
+// SetAnalyticsEmailRow sets AnalyticsChannelSum to AnalyticsEmailRow.
+func (s *AnalyticsChannelSum) SetAnalyticsEmailRow(v AnalyticsEmailRow) {
+	s.Type = AnalyticsEmailRowAnalyticsChannelSum
+	s.AnalyticsEmailRow = v
+}
+
+// GetAnalyticsEmailRow returns AnalyticsEmailRow and true boolean if AnalyticsChannelSum is AnalyticsEmailRow.
+func (s AnalyticsChannelSum) GetAnalyticsEmailRow() (v AnalyticsEmailRow, ok bool) {
+	if !s.IsAnalyticsEmailRow() {
+		return v, false
+	}
+	return s.AnalyticsEmailRow, true
+}
+
+// NewAnalyticsEmailRowAnalyticsChannelSum returns new AnalyticsChannelSum from AnalyticsEmailRow.
+func NewAnalyticsEmailRowAnalyticsChannelSum(v AnalyticsEmailRow) AnalyticsChannelSum {
+	var s AnalyticsChannelSum
+	s.SetAnalyticsEmailRow(v)
+	return s
+}
+
+// SetAnalyticsSMSRow sets AnalyticsChannelSum to AnalyticsSMSRow.
+func (s *AnalyticsChannelSum) SetAnalyticsSMSRow(v AnalyticsSMSRow) {
+	s.Type = AnalyticsSMSRowAnalyticsChannelSum
+	s.AnalyticsSMSRow = v
+}
+
+// GetAnalyticsSMSRow returns AnalyticsSMSRow and true boolean if AnalyticsChannelSum is AnalyticsSMSRow.
+func (s AnalyticsChannelSum) GetAnalyticsSMSRow() (v AnalyticsSMSRow, ok bool) {
+	if !s.IsAnalyticsSMSRow() {
+		return v, false
+	}
+	return s.AnalyticsSMSRow, true
+}
+
+// NewAnalyticsSMSRowAnalyticsChannelSum returns new AnalyticsChannelSum from AnalyticsSMSRow.
+func NewAnalyticsSMSRowAnalyticsChannelSum(v AnalyticsSMSRow) AnalyticsChannelSum {
+	var s AnalyticsChannelSum
+	s.SetAnalyticsSMSRow(v)
+	return s
+}
+
+// SetAnalyticsTelegramRow sets AnalyticsChannelSum to AnalyticsTelegramRow.
+func (s *AnalyticsChannelSum) SetAnalyticsTelegramRow(v AnalyticsTelegramRow) {
+	s.Type = AnalyticsTelegramRowAnalyticsChannelSum
+	s.AnalyticsTelegramRow = v
+}
+
+// GetAnalyticsTelegramRow returns AnalyticsTelegramRow and true boolean if AnalyticsChannelSum is AnalyticsTelegramRow.
+func (s AnalyticsChannelSum) GetAnalyticsTelegramRow() (v AnalyticsTelegramRow, ok bool) {
+	if !s.IsAnalyticsTelegramRow() {
+		return v, false
+	}
+	return s.AnalyticsTelegramRow, true
+}
+
+// NewAnalyticsTelegramRowAnalyticsChannelSum returns new AnalyticsChannelSum from AnalyticsTelegramRow.
+func NewAnalyticsTelegramRowAnalyticsChannelSum(v AnalyticsTelegramRow) AnalyticsChannelSum {
+	var s AnalyticsChannelSum
+	s.SetAnalyticsTelegramRow(v)
+	return s
+}
+
+// The messages a rate is counted over: the Broadcast and Automation messages with Engagement tracking.
+// Ref: #/components/schemas/AnalyticsClickCohort
+type AnalyticsClickCohort struct {
+	// Tracked messages: the denominator of the click rate and, on email, of the open rate.
+	Tracked int32 `json:"tracked"`
+	// Tracked messages a person clicked, each once.
+	Clicked int32 `json:"clicked"`
+	// Broadcast and Automation messages with no tracking, in no rate.
+	Untracked int32 `json:"untracked"`
+	// Clicked ÷ tracked (0–1).
+	ClickRate float32 `json:"clickRate"`
+}
+
+// GetTracked returns the value of Tracked.
+func (s *AnalyticsClickCohort) GetTracked() int32 {
+	return s.Tracked
+}
+
+// GetClicked returns the value of Clicked.
+func (s *AnalyticsClickCohort) GetClicked() int32 {
+	return s.Clicked
+}
+
+// GetUntracked returns the value of Untracked.
+func (s *AnalyticsClickCohort) GetUntracked() int32 {
+	return s.Untracked
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *AnalyticsClickCohort) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// SetTracked sets the value of Tracked.
+func (s *AnalyticsClickCohort) SetTracked(val int32) {
+	s.Tracked = val
+}
+
+// SetClicked sets the value of Clicked.
+func (s *AnalyticsClickCohort) SetClicked(val int32) {
+	s.Clicked = val
+}
+
+// SetUntracked sets the value of Untracked.
+func (s *AnalyticsClickCohort) SetUntracked(val int32) {
+	s.Untracked = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *AnalyticsClickCohort) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// The Contacts of the Workspace.
+// Ref: #/components/schemas/AnalyticsContacts
+type AnalyticsContacts struct {
+	// All Contacts now.
+	Total int32 `json:"total"`
+	// Contacts created in the period.
+	Created int32 `json:"created"`
+	// Contacts created in the period before.
+	PreviousCreated int32 `json:"previousCreated"`
+}
+
+// GetTotal returns the value of Total.
+func (s *AnalyticsContacts) GetTotal() int32 {
+	return s.Total
+}
+
+// GetCreated returns the value of Created.
+func (s *AnalyticsContacts) GetCreated() int32 {
+	return s.Created
+}
+
+// GetPreviousCreated returns the value of PreviousCreated.
+func (s *AnalyticsContacts) GetPreviousCreated() int32 {
+	return s.PreviousCreated
+}
+
+// SetTotal sets the value of Total.
+func (s *AnalyticsContacts) SetTotal(val int32) {
+	s.Total = val
+}
+
+// SetCreated sets the value of Created.
+func (s *AnalyticsContacts) SetCreated(val int32) {
+	s.Created = val
+}
+
+// SetPreviousCreated sets the value of PreviousCreated.
+func (s *AnalyticsContacts) SetPreviousCreated(val int32) {
+	s.PreviousCreated = val
+}
+
+// A run of Report days, calendar days in the Workspace time zone (ADR 0057).
+// Ref: #/components/schemas/AnalyticsDays
+type AnalyticsDays struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsDays) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsDays) GetTo() string {
+	return s.To
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsDays) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsDays) SetTo(val string) {
+	s.To = val
+}
+
+// Email over some Report days; every figure of its own is of the emails sent on them.
+// Ref: #/components/schemas/AnalyticsEmailFigures
+type AnalyticsEmailFigures struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Messages sent.
+	Sent int32 `json:"sent"`
+	// `sent` by what asked for it.
+	Surfaces AnalyticsSurfaces `json:"surfaces"`
+	// Messages handed to the provider whose answer never came: in no other figure, never sent again.
+	Unconfirmed int32                `json:"unconfirmed"`
+	Cohort      AnalyticsClickCohort `json:"cohort"`
+	// Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A
+	// Contact added without a confirmation and a return to email are not counted here, and are in
+	// `reachable`.
+	Subscribed int32 `json:"subscribed"`
+	// Times a person unsubscribed on the Channel.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// Tracked emails a person opened, each once.
+	Opened OpenCount `json:"opened"`
+	// Tracked emails a machine opened, in no rate.
+	MachineOpened OpenCount `json:"machineOpened"`
+	// Opened ÷ tracked (0–1).
+	OpenRate OpenRate `json:"openRate"`
+	// Clicked ÷ opened (0–1).
+	ClickToOpenRate OpenRate `json:"clickToOpenRate"`
+	// Emails that bounced, confirmation emails included.
+	Bounced int32 `json:"bounced"`
+	// Emails a person marked as spam, confirmation emails included.
+	Complained int32 `json:"complained"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsEmailFigures) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsEmailFigures) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *AnalyticsEmailFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *AnalyticsEmailFigures) GetSurfaces() AnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AnalyticsEmailFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetCohort returns the value of Cohort.
+func (s *AnalyticsEmailFigures) GetCohort() AnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetSubscribed returns the value of Subscribed.
+func (s *AnalyticsEmailFigures) GetSubscribed() int32 {
+	return s.Subscribed
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AnalyticsEmailFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetOpened returns the value of Opened.
+func (s *AnalyticsEmailFigures) GetOpened() OpenCount {
+	return s.Opened
+}
+
+// GetMachineOpened returns the value of MachineOpened.
+func (s *AnalyticsEmailFigures) GetMachineOpened() OpenCount {
+	return s.MachineOpened
+}
+
+// GetOpenRate returns the value of OpenRate.
+func (s *AnalyticsEmailFigures) GetOpenRate() OpenRate {
+	return s.OpenRate
+}
+
+// GetClickToOpenRate returns the value of ClickToOpenRate.
+func (s *AnalyticsEmailFigures) GetClickToOpenRate() OpenRate {
+	return s.ClickToOpenRate
+}
+
+// GetBounced returns the value of Bounced.
+func (s *AnalyticsEmailFigures) GetBounced() int32 {
+	return s.Bounced
+}
+
+// GetComplained returns the value of Complained.
+func (s *AnalyticsEmailFigures) GetComplained() int32 {
+	return s.Complained
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsEmailFigures) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsEmailFigures) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AnalyticsEmailFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *AnalyticsEmailFigures) SetSurfaces(val AnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AnalyticsEmailFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *AnalyticsEmailFigures) SetCohort(val AnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetSubscribed sets the value of Subscribed.
+func (s *AnalyticsEmailFigures) SetSubscribed(val int32) {
+	s.Subscribed = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AnalyticsEmailFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetOpened sets the value of Opened.
+func (s *AnalyticsEmailFigures) SetOpened(val OpenCount) {
+	s.Opened = val
+}
+
+// SetMachineOpened sets the value of MachineOpened.
+func (s *AnalyticsEmailFigures) SetMachineOpened(val OpenCount) {
+	s.MachineOpened = val
+}
+
+// SetOpenRate sets the value of OpenRate.
+func (s *AnalyticsEmailFigures) SetOpenRate(val OpenRate) {
+	s.OpenRate = val
+}
+
+// SetClickToOpenRate sets the value of ClickToOpenRate.
+func (s *AnalyticsEmailFigures) SetClickToOpenRate(val OpenRate) {
+	s.ClickToOpenRate = val
+}
+
+// SetBounced sets the value of Bounced.
+func (s *AnalyticsEmailFigures) SetBounced(val int32) {
+	s.Bounced = val
+}
+
+// SetComplained sets the value of Complained.
+func (s *AnalyticsEmailFigures) SetComplained(val int32) {
+	s.Complained = val
+}
+
+// Ref: #/components/schemas/AnalyticsEmailRow
+type AnalyticsEmailRow struct {
+	Channel AnalyticsEmailRowChannel `json:"channel"`
+	// Contacts a marketing Broadcast on the Channel would reach now.
+	Reachable int32 `json:"reachable"`
+	// What the messages sent in the period earned, whenever the Orders were paid. It is not a part of
+	// `attributedRevenue`, which is by the day of the Order.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// The same of the messages sent in the period before.
+	PreviousRevenuePerRecipient RevenuePerRecipient   `json:"previousRevenuePerRecipient"`
+	Current                     AnalyticsEmailFigures `json:"current"`
+	Previous                    AnalyticsEmailFigures `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsEmailFigures `json:"series"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AnalyticsEmailRow) GetChannel() AnalyticsEmailRowChannel {
+	return s.Channel
+}
+
+// GetReachable returns the value of Reachable.
+func (s *AnalyticsEmailRow) GetReachable() int32 {
+	return s.Reachable
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AnalyticsEmailRow) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetPreviousRevenuePerRecipient returns the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsEmailRow) GetPreviousRevenuePerRecipient() RevenuePerRecipient {
+	return s.PreviousRevenuePerRecipient
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsEmailRow) GetCurrent() AnalyticsEmailFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsEmailRow) GetPrevious() AnalyticsEmailFigures {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsEmailRow) GetSeries() []AnalyticsEmailFigures {
+	return s.Series
+}
+
+// SetChannel sets the value of Channel.
+func (s *AnalyticsEmailRow) SetChannel(val AnalyticsEmailRowChannel) {
+	s.Channel = val
+}
+
+// SetReachable sets the value of Reachable.
+func (s *AnalyticsEmailRow) SetReachable(val int32) {
+	s.Reachable = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AnalyticsEmailRow) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetPreviousRevenuePerRecipient sets the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsEmailRow) SetPreviousRevenuePerRecipient(val RevenuePerRecipient) {
+	s.PreviousRevenuePerRecipient = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsEmailRow) SetCurrent(val AnalyticsEmailFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsEmailRow) SetPrevious(val AnalyticsEmailFigures) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsEmailRow) SetSeries(val []AnalyticsEmailFigures) {
+	s.Series = val
+}
+
+type AnalyticsEmailRowChannel string
+
+const (
+	AnalyticsEmailRowChannelEmail AnalyticsEmailRowChannel = "email"
+)
+
+// AllValues returns all AnalyticsEmailRowChannel values.
+func (AnalyticsEmailRowChannel) AllValues() []AnalyticsEmailRowChannel {
+	return []AnalyticsEmailRowChannel{
+		AnalyticsEmailRowChannelEmail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsEmailRowChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsEmailRowChannelEmail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsEmailRowChannel) UnmarshalText(data []byte) error {
+	switch AnalyticsEmailRowChannel(data) {
+	case AnalyticsEmailRowChannelEmail:
+		*s = AnalyticsEmailRowChannelEmail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The step of a report's series: a Report day, a week from Monday, or a calendar month.
+// Ref: #/components/schemas/AnalyticsInterval
+type AnalyticsInterval string
+
+const (
+	AnalyticsIntervalDay   AnalyticsInterval = "day"
+	AnalyticsIntervalWeek  AnalyticsInterval = "week"
+	AnalyticsIntervalMonth AnalyticsInterval = "month"
+)
+
+// AllValues returns all AnalyticsInterval values.
+func (AnalyticsInterval) AllValues() []AnalyticsInterval {
+	return []AnalyticsInterval{
+		AnalyticsIntervalDay,
+		AnalyticsIntervalWeek,
+		AnalyticsIntervalMonth,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsIntervalDay:
+		return []byte(s), nil
+	case AnalyticsIntervalWeek:
+		return []byte(s), nil
+	case AnalyticsIntervalMonth:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsInterval) UnmarshalText(data []byte) error {
+	switch AnalyticsInterval(data) {
+	case AnalyticsIntervalDay:
+		*s = AnalyticsIntervalDay
+		return nil
+	case AnalyticsIntervalWeek:
+		*s = AnalyticsIntervalWeek
+		return nil
+	case AnalyticsIntervalMonth:
+		*s = AnalyticsIntervalMonth
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The results of the whole Workspace over a period and over the one before it (ADR 0370).
+// Ref: #/components/schemas/AnalyticsOverviewResource
+type AnalyticsOverviewResource struct {
+	// The moment the figures are of. A period that ends today holds a day that is not over.
+	AsOf Timestamp `json:"asOf"`
+	// The period asked for.
+	Period AnalyticsDays `json:"period"`
+	// As many Report days just before it: each `previous`.
+	PreviousPeriod AnalyticsDays     `json:"previousPeriod"`
+	Contacts       AnalyticsContacts `json:"contacts"`
+	Revenue        AnalyticsRevenue  `json:"revenue"`
+	// A row for each Channel the Workspace can send on, or sent on in either period.
+	Channels []AnalyticsChannel `json:"channels"`
+}
+
+// GetAsOf returns the value of AsOf.
+func (s *AnalyticsOverviewResource) GetAsOf() Timestamp {
+	return s.AsOf
+}
+
+// GetPeriod returns the value of Period.
+func (s *AnalyticsOverviewResource) GetPeriod() AnalyticsDays {
+	return s.Period
+}
+
+// GetPreviousPeriod returns the value of PreviousPeriod.
+func (s *AnalyticsOverviewResource) GetPreviousPeriod() AnalyticsDays {
+	return s.PreviousPeriod
+}
+
+// GetContacts returns the value of Contacts.
+func (s *AnalyticsOverviewResource) GetContacts() AnalyticsContacts {
+	return s.Contacts
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *AnalyticsOverviewResource) GetRevenue() AnalyticsRevenue {
+	return s.Revenue
+}
+
+// GetChannels returns the value of Channels.
+func (s *AnalyticsOverviewResource) GetChannels() []AnalyticsChannel {
+	return s.Channels
+}
+
+// SetAsOf sets the value of AsOf.
+func (s *AnalyticsOverviewResource) SetAsOf(val Timestamp) {
+	s.AsOf = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *AnalyticsOverviewResource) SetPeriod(val AnalyticsDays) {
+	s.Period = val
+}
+
+// SetPreviousPeriod sets the value of PreviousPeriod.
+func (s *AnalyticsOverviewResource) SetPreviousPeriod(val AnalyticsDays) {
+	s.PreviousPeriod = val
+}
+
+// SetContacts sets the value of Contacts.
+func (s *AnalyticsOverviewResource) SetContacts(val AnalyticsContacts) {
+	s.Contacts = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *AnalyticsOverviewResource) SetRevenue(val AnalyticsRevenue) {
+	s.Revenue = val
+}
+
+// SetChannels sets the value of Channels.
+func (s *AnalyticsOverviewResource) SetChannels(val []AnalyticsChannel) {
+	s.Channels = val
+}
+
+// Revenue of the whole Workspace.
+// Ref: #/components/schemas/AnalyticsRevenue
+type AnalyticsRevenue struct {
+	// The Reporting currency, null until the first order or an owner or admin sets it; every figure is
+	// zero until then.
+	ReportingCurrency NilCurrencyCode         `json:"reportingCurrency"`
+	Current           AnalyticsRevenueFigures `json:"current"`
+	Previous          AnalyticsRevenueFigures `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsRevenueFigures `json:"series"`
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *AnalyticsRevenue) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsRevenue) GetCurrent() AnalyticsRevenueFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsRevenue) GetPrevious() AnalyticsRevenueFigures {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsRevenue) GetSeries() []AnalyticsRevenueFigures {
+	return s.Series
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *AnalyticsRevenue) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsRevenue) SetCurrent(val AnalyticsRevenueFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsRevenue) SetPrevious(val AnalyticsRevenueFigures) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsRevenue) SetSeries(val []AnalyticsRevenueFigures) {
+	s.Series = val
+}
+
+// The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the
+// Reporting currency (cents for USD). Each sale, refund and cancellation counts on the day it
+// happened. Orders in another currency are in no figure.
+// Ref: #/components/schemas/AnalyticsRevenueFigures
+type AnalyticsRevenueFigures struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Net revenue of every Order, whether or not a message led to it.
+	Revenue int64 `json:"revenue"`
+	// The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message.
+	AttributedRevenue int64 `json:"attributedRevenue"`
+	// Orders completed.
+	Orders int32 `json:"orders"`
+	// The part of `orders` credited to a Broadcast or an Automation.
+	AttributedOrders int32 `json:"attributedOrders"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsRevenueFigures) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsRevenueFigures) GetTo() string {
+	return s.To
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *AnalyticsRevenueFigures) GetRevenue() int64 {
+	return s.Revenue
+}
+
+// GetAttributedRevenue returns the value of AttributedRevenue.
+func (s *AnalyticsRevenueFigures) GetAttributedRevenue() int64 {
+	return s.AttributedRevenue
+}
+
+// GetOrders returns the value of Orders.
+func (s *AnalyticsRevenueFigures) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetAttributedOrders returns the value of AttributedOrders.
+func (s *AnalyticsRevenueFigures) GetAttributedOrders() int32 {
+	return s.AttributedOrders
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsRevenueFigures) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsRevenueFigures) SetTo(val string) {
+	s.To = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *AnalyticsRevenueFigures) SetRevenue(val int64) {
+	s.Revenue = val
+}
+
+// SetAttributedRevenue sets the value of AttributedRevenue.
+func (s *AnalyticsRevenueFigures) SetAttributedRevenue(val int64) {
+	s.AttributedRevenue = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *AnalyticsRevenueFigures) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetAttributedOrders sets the value of AttributedOrders.
+func (s *AnalyticsRevenueFigures) SetAttributedOrders(val int32) {
+	s.AttributedOrders = val
+}
+
+// SMS over some Report days.
+// Ref: #/components/schemas/AnalyticsSmsFigures
+type AnalyticsSMSFigures struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Messages sent.
+	Sent int32 `json:"sent"`
+	// `sent` by what asked for it.
+	Surfaces AnalyticsSurfaces `json:"surfaces"`
+	// Messages handed to the provider whose answer never came: in no other figure, never sent again.
+	Unconfirmed int32                `json:"unconfirmed"`
+	Cohort      AnalyticsClickCohort `json:"cohort"`
+	// Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A
+	// Contact added without a confirmation and a return to email are not counted here, and are in
+	// `reachable`.
+	Subscribed int32 `json:"subscribed"`
+	// Times a person unsubscribed on the Channel.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// Of the texts sent, those the provider reported delivered.
+	Delivered int32 `json:"delivered"`
+	// Of the texts sent, those the provider reported undelivered.
+	Undelivered int32 `json:"undelivered"`
+	// Undelivered ÷ sent (0–1).
+	UndeliveredRate float32 `json:"undeliveredRate"`
+	// Texts received from people on those days.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsSMSFigures) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsSMSFigures) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *AnalyticsSMSFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *AnalyticsSMSFigures) GetSurfaces() AnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AnalyticsSMSFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetCohort returns the value of Cohort.
+func (s *AnalyticsSMSFigures) GetCohort() AnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetSubscribed returns the value of Subscribed.
+func (s *AnalyticsSMSFigures) GetSubscribed() int32 {
+	return s.Subscribed
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AnalyticsSMSFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetDelivered returns the value of Delivered.
+func (s *AnalyticsSMSFigures) GetDelivered() int32 {
+	return s.Delivered
+}
+
+// GetUndelivered returns the value of Undelivered.
+func (s *AnalyticsSMSFigures) GetUndelivered() int32 {
+	return s.Undelivered
+}
+
+// GetUndeliveredRate returns the value of UndeliveredRate.
+func (s *AnalyticsSMSFigures) GetUndeliveredRate() float32 {
+	return s.UndeliveredRate
+}
+
+// GetReceived returns the value of Received.
+func (s *AnalyticsSMSFigures) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsSMSFigures) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsSMSFigures) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AnalyticsSMSFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *AnalyticsSMSFigures) SetSurfaces(val AnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AnalyticsSMSFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *AnalyticsSMSFigures) SetCohort(val AnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetSubscribed sets the value of Subscribed.
+func (s *AnalyticsSMSFigures) SetSubscribed(val int32) {
+	s.Subscribed = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AnalyticsSMSFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetDelivered sets the value of Delivered.
+func (s *AnalyticsSMSFigures) SetDelivered(val int32) {
+	s.Delivered = val
+}
+
+// SetUndelivered sets the value of Undelivered.
+func (s *AnalyticsSMSFigures) SetUndelivered(val int32) {
+	s.Undelivered = val
+}
+
+// SetUndeliveredRate sets the value of UndeliveredRate.
+func (s *AnalyticsSMSFigures) SetUndeliveredRate(val float32) {
+	s.UndeliveredRate = val
+}
+
+// SetReceived sets the value of Received.
+func (s *AnalyticsSMSFigures) SetReceived(val int32) {
+	s.Received = val
+}
+
+// Ref: #/components/schemas/AnalyticsSmsRow
+type AnalyticsSMSRow struct {
+	Channel AnalyticsSMSRowChannel `json:"channel"`
+	// Contacts a marketing Broadcast on the Channel would reach now.
+	Reachable int32 `json:"reachable"`
+	// What the messages sent in the period earned, whenever the Orders were paid. It is not a part of
+	// `attributedRevenue`, which is by the day of the Order.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// The same of the messages sent in the period before.
+	PreviousRevenuePerRecipient RevenuePerRecipient `json:"previousRevenuePerRecipient"`
+	Current                     AnalyticsSMSFigures `json:"current"`
+	Previous                    AnalyticsSMSFigures `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsSMSFigures `json:"series"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AnalyticsSMSRow) GetChannel() AnalyticsSMSRowChannel {
+	return s.Channel
+}
+
+// GetReachable returns the value of Reachable.
+func (s *AnalyticsSMSRow) GetReachable() int32 {
+	return s.Reachable
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AnalyticsSMSRow) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetPreviousRevenuePerRecipient returns the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsSMSRow) GetPreviousRevenuePerRecipient() RevenuePerRecipient {
+	return s.PreviousRevenuePerRecipient
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsSMSRow) GetCurrent() AnalyticsSMSFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsSMSRow) GetPrevious() AnalyticsSMSFigures {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsSMSRow) GetSeries() []AnalyticsSMSFigures {
+	return s.Series
+}
+
+// SetChannel sets the value of Channel.
+func (s *AnalyticsSMSRow) SetChannel(val AnalyticsSMSRowChannel) {
+	s.Channel = val
+}
+
+// SetReachable sets the value of Reachable.
+func (s *AnalyticsSMSRow) SetReachable(val int32) {
+	s.Reachable = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AnalyticsSMSRow) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetPreviousRevenuePerRecipient sets the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsSMSRow) SetPreviousRevenuePerRecipient(val RevenuePerRecipient) {
+	s.PreviousRevenuePerRecipient = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsSMSRow) SetCurrent(val AnalyticsSMSFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsSMSRow) SetPrevious(val AnalyticsSMSFigures) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsSMSRow) SetSeries(val []AnalyticsSMSFigures) {
+	s.Series = val
+}
+
+type AnalyticsSMSRowChannel string
+
+const (
+	AnalyticsSMSRowChannelSMS AnalyticsSMSRowChannel = "sms"
+)
+
+// AllValues returns all AnalyticsSMSRowChannel values.
+func (AnalyticsSMSRowChannel) AllValues() []AnalyticsSMSRowChannel {
+	return []AnalyticsSMSRowChannel{
+		AnalyticsSMSRowChannelSMS,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsSMSRowChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsSMSRowChannelSMS:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsSMSRowChannel) UnmarshalText(data []byte) error {
+	switch AnalyticsSMSRowChannel(data) {
+	case AnalyticsSMSRowChannelSMS:
+		*s = AnalyticsSMSRowChannelSMS
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a Channel sent, by what asked for it.
+// Ref: #/components/schemas/AnalyticsSurfaces
+type AnalyticsSurfaces struct {
+	Broadcast     int32 `json:"broadcast"`
+	Automation    int32 `json:"automation"`
+	Transactional int32 `json:"transactional"`
+}
+
+// GetBroadcast returns the value of Broadcast.
+func (s *AnalyticsSurfaces) GetBroadcast() int32 {
+	return s.Broadcast
+}
+
+// GetAutomation returns the value of Automation.
+func (s *AnalyticsSurfaces) GetAutomation() int32 {
+	return s.Automation
+}
+
+// GetTransactional returns the value of Transactional.
+func (s *AnalyticsSurfaces) GetTransactional() int32 {
+	return s.Transactional
+}
+
+// SetBroadcast sets the value of Broadcast.
+func (s *AnalyticsSurfaces) SetBroadcast(val int32) {
+	s.Broadcast = val
+}
+
+// SetAutomation sets the value of Automation.
+func (s *AnalyticsSurfaces) SetAutomation(val int32) {
+	s.Automation = val
+}
+
+// SetTransactional sets the value of Transactional.
+func (s *AnalyticsSurfaces) SetTransactional(val int32) {
+	s.Transactional = val
+}
+
+// Telegram over some Report days. Telegram reports no delivery and no opens.
+// Ref: #/components/schemas/AnalyticsTelegramFigures
+type AnalyticsTelegramFigures struct {
+	// The first Report day, `YYYY-MM-DD`.
+	From string `json:"from"`
+	// The last Report day, included.
+	To string `json:"to"`
+	// Messages sent.
+	Sent int32 `json:"sent"`
+	// `sent` by what asked for it.
+	Surfaces AnalyticsSurfaces `json:"surfaces"`
+	// Messages handed to the provider whose answer never came: in no other figure, never sent again.
+	Unconfirmed int32                `json:"unconfirmed"`
+	Cohort      AnalyticsClickCohort `json:"cohort"`
+	// Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A
+	// Contact added without a confirmation and a return to email are not counted here, and are in
+	// `reachable`.
+	Subscribed int32 `json:"subscribed"`
+	// Times a person unsubscribed on the Channel.
+	Unsubscribed int32 `json:"unsubscribed"`
+	// Messages received from people on those days.
+	Received int32 `json:"received"`
+}
+
+// GetFrom returns the value of From.
+func (s *AnalyticsTelegramFigures) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AnalyticsTelegramFigures) GetTo() string {
+	return s.To
+}
+
+// GetSent returns the value of Sent.
+func (s *AnalyticsTelegramFigures) GetSent() int32 {
+	return s.Sent
+}
+
+// GetSurfaces returns the value of Surfaces.
+func (s *AnalyticsTelegramFigures) GetSurfaces() AnalyticsSurfaces {
+	return s.Surfaces
+}
+
+// GetUnconfirmed returns the value of Unconfirmed.
+func (s *AnalyticsTelegramFigures) GetUnconfirmed() int32 {
+	return s.Unconfirmed
+}
+
+// GetCohort returns the value of Cohort.
+func (s *AnalyticsTelegramFigures) GetCohort() AnalyticsClickCohort {
+	return s.Cohort
+}
+
+// GetSubscribed returns the value of Subscribed.
+func (s *AnalyticsTelegramFigures) GetSubscribed() int32 {
+	return s.Subscribed
+}
+
+// GetUnsubscribed returns the value of Unsubscribed.
+func (s *AnalyticsTelegramFigures) GetUnsubscribed() int32 {
+	return s.Unsubscribed
+}
+
+// GetReceived returns the value of Received.
+func (s *AnalyticsTelegramFigures) GetReceived() int32 {
+	return s.Received
+}
+
+// SetFrom sets the value of From.
+func (s *AnalyticsTelegramFigures) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AnalyticsTelegramFigures) SetTo(val string) {
+	s.To = val
+}
+
+// SetSent sets the value of Sent.
+func (s *AnalyticsTelegramFigures) SetSent(val int32) {
+	s.Sent = val
+}
+
+// SetSurfaces sets the value of Surfaces.
+func (s *AnalyticsTelegramFigures) SetSurfaces(val AnalyticsSurfaces) {
+	s.Surfaces = val
+}
+
+// SetUnconfirmed sets the value of Unconfirmed.
+func (s *AnalyticsTelegramFigures) SetUnconfirmed(val int32) {
+	s.Unconfirmed = val
+}
+
+// SetCohort sets the value of Cohort.
+func (s *AnalyticsTelegramFigures) SetCohort(val AnalyticsClickCohort) {
+	s.Cohort = val
+}
+
+// SetSubscribed sets the value of Subscribed.
+func (s *AnalyticsTelegramFigures) SetSubscribed(val int32) {
+	s.Subscribed = val
+}
+
+// SetUnsubscribed sets the value of Unsubscribed.
+func (s *AnalyticsTelegramFigures) SetUnsubscribed(val int32) {
+	s.Unsubscribed = val
+}
+
+// SetReceived sets the value of Received.
+func (s *AnalyticsTelegramFigures) SetReceived(val int32) {
+	s.Received = val
+}
+
+// Ref: #/components/schemas/AnalyticsTelegramRow
+type AnalyticsTelegramRow struct {
+	Channel AnalyticsTelegramRowChannel `json:"channel"`
+	// Contacts a marketing Broadcast on the Channel would reach now.
+	Reachable int32 `json:"reachable"`
+	// What the messages sent in the period earned, whenever the Orders were paid. It is not a part of
+	// `attributedRevenue`, which is by the day of the Order.
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+	// The same of the messages sent in the period before.
+	PreviousRevenuePerRecipient RevenuePerRecipient      `json:"previousRevenuePerRecipient"`
+	Current                     AnalyticsTelegramFigures `json:"current"`
+	Previous                    AnalyticsTelegramFigures `json:"previous"`
+	// The period by `interval`, oldest first; absent without `interval`.
+	Series []AnalyticsTelegramFigures `json:"series"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *AnalyticsTelegramRow) GetChannel() AnalyticsTelegramRowChannel {
+	return s.Channel
+}
+
+// GetReachable returns the value of Reachable.
+func (s *AnalyticsTelegramRow) GetReachable() int32 {
+	return s.Reachable
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *AnalyticsTelegramRow) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// GetPreviousRevenuePerRecipient returns the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsTelegramRow) GetPreviousRevenuePerRecipient() RevenuePerRecipient {
+	return s.PreviousRevenuePerRecipient
+}
+
+// GetCurrent returns the value of Current.
+func (s *AnalyticsTelegramRow) GetCurrent() AnalyticsTelegramFigures {
+	return s.Current
+}
+
+// GetPrevious returns the value of Previous.
+func (s *AnalyticsTelegramRow) GetPrevious() AnalyticsTelegramFigures {
+	return s.Previous
+}
+
+// GetSeries returns the value of Series.
+func (s *AnalyticsTelegramRow) GetSeries() []AnalyticsTelegramFigures {
+	return s.Series
+}
+
+// SetChannel sets the value of Channel.
+func (s *AnalyticsTelegramRow) SetChannel(val AnalyticsTelegramRowChannel) {
+	s.Channel = val
+}
+
+// SetReachable sets the value of Reachable.
+func (s *AnalyticsTelegramRow) SetReachable(val int32) {
+	s.Reachable = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *AnalyticsTelegramRow) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
+}
+
+// SetPreviousRevenuePerRecipient sets the value of PreviousRevenuePerRecipient.
+func (s *AnalyticsTelegramRow) SetPreviousRevenuePerRecipient(val RevenuePerRecipient) {
+	s.PreviousRevenuePerRecipient = val
+}
+
+// SetCurrent sets the value of Current.
+func (s *AnalyticsTelegramRow) SetCurrent(val AnalyticsTelegramFigures) {
+	s.Current = val
+}
+
+// SetPrevious sets the value of Previous.
+func (s *AnalyticsTelegramRow) SetPrevious(val AnalyticsTelegramFigures) {
+	s.Previous = val
+}
+
+// SetSeries sets the value of Series.
+func (s *AnalyticsTelegramRow) SetSeries(val []AnalyticsTelegramFigures) {
+	s.Series = val
+}
+
+type AnalyticsTelegramRowChannel string
+
+const (
+	AnalyticsTelegramRowChannelTelegram AnalyticsTelegramRowChannel = "telegram"
+)
+
+// AllValues returns all AnalyticsTelegramRowChannel values.
+func (AnalyticsTelegramRowChannel) AllValues() []AnalyticsTelegramRowChannel {
+	return []AnalyticsTelegramRowChannel{
+		AnalyticsTelegramRowChannelTelegram,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AnalyticsTelegramRowChannel) MarshalText() ([]byte, error) {
+	switch s {
+	case AnalyticsTelegramRowChannelTelegram:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AnalyticsTelegramRowChannel) UnmarshalText(data []byte) error {
+	switch AnalyticsTelegramRowChannel(data) {
+	case AnalyticsTelegramRowChannelTelegram:
+		*s = AnalyticsTelegramRowChannelTelegram
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // An Action that applies a Tag to the Contact.
@@ -6901,64 +8236,6 @@ func (s *AutomationReport) SetSplits(val []AutomationSplitFigures) {
 	s.Splits = val
 }
 
-// The length of the period an automation's results are read over, in Report days (ADR 0057), today
-// included.
-// Ref: #/components/schemas/AutomationReportPeriod
-type AutomationReportPeriod string
-
-const (
-	AutomationReportPeriod7d  AutomationReportPeriod = "7d"
-	AutomationReportPeriod14d AutomationReportPeriod = "14d"
-	AutomationReportPeriod30d AutomationReportPeriod = "30d"
-	AutomationReportPeriod90d AutomationReportPeriod = "90d"
-)
-
-// AllValues returns all AutomationReportPeriod values.
-func (AutomationReportPeriod) AllValues() []AutomationReportPeriod {
-	return []AutomationReportPeriod{
-		AutomationReportPeriod7d,
-		AutomationReportPeriod14d,
-		AutomationReportPeriod30d,
-		AutomationReportPeriod90d,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutomationReportPeriod) MarshalText() ([]byte, error) {
-	switch s {
-	case AutomationReportPeriod7d:
-		return []byte(s), nil
-	case AutomationReportPeriod14d:
-		return []byte(s), nil
-	case AutomationReportPeriod30d:
-		return []byte(s), nil
-	case AutomationReportPeriod90d:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationReportPeriod) UnmarshalText(data []byte) error {
-	switch AutomationReportPeriod(data) {
-	case AutomationReportPeriod7d:
-		*s = AutomationReportPeriod7d
-		return nil
-	case AutomationReportPeriod14d:
-		*s = AutomationReportPeriod14d
-		return nil
-	case AutomationReportPeriod30d:
-		*s = AutomationReportPeriod30d
-		return nil
-	case AutomationReportPeriod90d:
-		*s = AutomationReportPeriod90d
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the live
 // version, and only publishing (a send-class operation) changes what it does. Created automations are
 // always inactive, with the definition as their draft.
@@ -7154,19 +8431,12 @@ func (s *AutomationResourceHeaders) SetResponse(val AutomationResource) {
 // just before it to compare with.
 // Ref: #/components/schemas/AutomationResults
 type AutomationResults struct {
-	// The period the results are read over.
-	Period AutomationReportPeriod `json:"period"`
-	// The period ending today.
+	// The period asked for.
 	Current AutomationPeriodResults `json:"current"`
 	// As many Report days just before it.
 	Previous AutomationPeriodResults `json:"previous"`
 	// The current period by Report day, oldest first, a day with nothing at zero.
 	Series []AutomationResultsPoint `json:"series"`
-}
-
-// GetPeriod returns the value of Period.
-func (s *AutomationResults) GetPeriod() AutomationReportPeriod {
-	return s.Period
 }
 
 // GetCurrent returns the value of Current.
@@ -7182,11 +8452,6 @@ func (s *AutomationResults) GetPrevious() AutomationPeriodResults {
 // GetSeries returns the value of Series.
 func (s *AutomationResults) GetSeries() []AutomationResultsPoint {
 	return s.Series
-}
-
-// SetPeriod sets the value of Period.
-func (s *AutomationResults) SetPeriod(val AutomationReportPeriod) {
-	s.Period = val
 }
 
 // SetCurrent sets the value of Current.
@@ -40692,6 +41957,71 @@ func (s *OperationalWebhookSelectionKind) UnmarshalText(data []byte) error {
 	}
 }
 
+// NewOptAnalyticsInterval returns new OptAnalyticsInterval with value set to v.
+func NewOptAnalyticsInterval(v AnalyticsInterval) OptAnalyticsInterval {
+	return OptAnalyticsInterval{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAnalyticsInterval is optional AnalyticsInterval.
+type OptAnalyticsInterval struct {
+	Value AnalyticsInterval
+	Set   bool
+}
+
+// IsSet returns true if OptAnalyticsInterval was set.
+func (o OptAnalyticsInterval) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAnalyticsInterval) Reset() {
+	var v AnalyticsInterval
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAnalyticsInterval) SetTo(v AnalyticsInterval) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAnalyticsInterval) Get() (v AnalyticsInterval, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAnalyticsInterval) Or(d AnalyticsInterval) AnalyticsInterval {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAnalyticsIntervalFromPtr returns new OptAnalyticsInterval with value set to *v.
+//
+// A nil v is not set.
+func NewOptAnalyticsIntervalFromPtr(v *AnalyticsInterval) OptAnalyticsInterval {
+	if v == nil {
+		return OptAnalyticsInterval{}
+	}
+	return NewOptAnalyticsInterval(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAnalyticsInterval) Ptr() *AnalyticsInterval {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptAttentionContentRefusals returns new OptAttentionContentRefusals with value set to v.
 func NewOptAttentionContentRefusals(v AttentionContentRefusals) OptAttentionContentRefusals {
 	return OptAttentionContentRefusals{
@@ -41335,71 +42665,6 @@ func NewOptAutomationPathInputFromPtr(v *AutomationPathInput) OptAutomationPathI
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptAutomationPathInput) Ptr() *AutomationPathInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptAutomationReportPeriod returns new OptAutomationReportPeriod with value set to v.
-func NewOptAutomationReportPeriod(v AutomationReportPeriod) OptAutomationReportPeriod {
-	return OptAutomationReportPeriod{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutomationReportPeriod is optional AutomationReportPeriod.
-type OptAutomationReportPeriod struct {
-	Value AutomationReportPeriod
-	Set   bool
-}
-
-// IsSet returns true if OptAutomationReportPeriod was set.
-func (o OptAutomationReportPeriod) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutomationReportPeriod) Reset() {
-	var v AutomationReportPeriod
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutomationReportPeriod) SetTo(v AutomationReportPeriod) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutomationReportPeriod) Get() (v AutomationReportPeriod, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutomationReportPeriod) Or(d AutomationReportPeriod) AutomationReportPeriod {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAutomationReportPeriodFromPtr returns new OptAutomationReportPeriod with value set to *v.
-//
-// A nil v is not set.
-func NewOptAutomationReportPeriodFromPtr(v *AutomationReportPeriod) OptAutomationReportPeriod {
-	if v == nil {
-		return OptAutomationReportPeriod{}
-	}
-	return NewOptAutomationReportPeriod(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptAutomationReportPeriod) Ptr() *AutomationReportPeriod {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -42310,6 +43575,71 @@ func NewOptCustomerImportModeFromPtr(v *CustomerImportMode) OptCustomerImportMod
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptCustomerImportMode) Ptr() *CustomerImportMode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptDate returns new OptDate with value set to v.
+func NewOptDate(v time.Time) OptDate {
+	return OptDate{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDate is optional time.Time.
+type OptDate struct {
+	Value time.Time
+	Set   bool
+}
+
+// IsSet returns true if OptDate was set.
+func (o OptDate) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDate) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDate) SetTo(v time.Time) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDate) Get() (v time.Time, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDate) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDateFromPtr returns new OptDate with value set to *v.
+//
+// A nil v is not set.
+func NewOptDateFromPtr(v *time.Time) OptDate {
+	if v == nil {
+		return OptDate{}
+	}
+	return NewOptDate(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptDate) Ptr() *time.Time {
 	v, ok := o.Get()
 	if !ok {
 		return nil

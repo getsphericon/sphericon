@@ -182,7 +182,7 @@ type VersionStepFigures struct {
 // ReportInput is what a report is read for: the period of its Results and the version number whose
 // Splits it reads, nil for the live one.
 type ReportInput struct {
-	Period  ReportPeriod
+	Period  reportday.Period
 	Version *int
 }
 
@@ -226,7 +226,7 @@ func (m *Reports) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in Repo
 	if err != nil {
 		return Report{}, err
 	}
-	results, err := m.resultsOf(ctx, s, id, in.Period, period)
+	results, err := m.resultsOf(ctx, s, id, period)
 	if err != nil {
 		return Report{}, err
 	}

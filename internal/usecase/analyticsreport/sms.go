@@ -73,11 +73,7 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport,
 	if err != nil {
 		return nil, err
 	}
-	own := []ownCount{
-		{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
-		{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
-	}
-	rows, err := channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, days.WithPrevious(), own...)
+	rows, err := smsCounts(ctx, s, days.WithPrevious())
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +82,14 @@ func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, w Window) (*SMSReport,
 			return smsPeriod(w, rows, codes.at(at), counts.at(at))
 		}, smsPoint)
 	return &SMSReport{Current: current, Previous: previous, Series: series}, nil
+}
+
+// smsCounts is SMS's rows of w: the shared counts and the delivery stamps.
+func smsCounts(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]smsRow, error) {
+	return channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, w,
+		ownCount{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
+		ownCount{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
+	)
 }
 
 // smsPeriod is the period w from its rows, with the reasons and the Events read beside them.

@@ -52,7 +52,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/topicreading"
@@ -131,8 +130,7 @@ type Deps struct {
 	SupportEmail string
 	Locale       string
 	// Origins are the public origins a Workspace's pages point at besides the app's own.
-	Origins   Origins
-	Analytics *analyticsreport.UseCase
+	Origins Origins
 	// EventLog lists the Event log, each Event with what its row names.
 	EventLog *eventlog.UseCase
 	// TopicReading lists Topics with their Automations and Broadcasts (ADR 0276).

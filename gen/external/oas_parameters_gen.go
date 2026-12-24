@@ -16,6 +16,191 @@ import (
 	"github.com/ogen-go/ogen/validate"
 )
 
+// AnalyticsOverviewGetParams is parameters of AnalyticsOverview_get operation.
+type AnalyticsOverviewGetParams struct {
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
+	// Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and
+	// the last may be cut by the period.
+	Interval OptAnalyticsInterval `json:",omitempty,omitzero"`
+}
+
+func unpackAnalyticsOverviewGetParams(packed middleware.Parameters) (params AnalyticsOverviewGetParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "interval",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Interval = v.(OptAnalyticsInterval)
+		}
+	}
+	return params
+}
+
+func decodeAnalyticsOverviewGetParams(args [0]string, argsEscaped bool, r *http.Request) (params AnalyticsOverviewGetParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: interval.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "interval",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotIntervalVal AnalyticsInterval
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotIntervalVal = AnalyticsInterval(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Interval.SetTo(paramsDotIntervalVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Interval.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "interval",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // AuditEntriesListParams is parameters of AuditEntries_list operation.
 type AuditEntriesListParams struct {
 	// Only entries at or after this time.
@@ -1713,8 +1898,12 @@ func decodeAutomationsPublishParams(args [1]string, argsEscaped bool, r *http.Re
 type AutomationsReportParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The period the results are read over (defaults to 30d).
-	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
+	// The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that
+	// end on `to`.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day of the results, included, at most 366 days from `from`. Not after today, and
+	// today without it.
+	To OptDate `json:",omitempty,omitzero"`
 	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
 	// no such published version.
 	Version OptInt32 `json:",omitempty,omitzero"`
@@ -1730,11 +1919,20 @@ func unpackAutomationsReportParams(packed middleware.Parameters) (params Automat
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "period",
+			Name: "from",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Period = v.(OptAutomationReportPeriod)
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	{
@@ -1811,63 +2009,84 @@ func decodeAutomationsReportParams(args [1]string, argsEscaped bool, r *http.Req
 			Err:  err,
 		}
 	}
-	// Set default value for query: period.
-	{
-		val := AutomationReportPeriod("30d")
-		params.Period.SetTo(val)
-	}
-	// Decode query: period.
+	// Decode query: from.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "period",
+			Name:    "from",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotPeriodVal AutomationReportPeriod
+				var paramsDotFromVal time.Time
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
 						return err
 					}
 
-					c, err := conv.ToString(val)
+					c, err := conv.ToDate(val)
 					if err != nil {
 						return err
 					}
 
-					paramsDotPeriodVal = AutomationReportPeriod(c)
+					paramsDotFromVal = c
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Period.SetTo(paramsDotPeriodVal)
+				params.From.SetTo(paramsDotFromVal)
 				return nil
 			}); err != nil {
-				return err
-			}
-			if err := func() error {
-				if value, ok := params.Period.Get(); ok {
-					if err := func() error {
-						if err := value.Validate(); err != nil {
-							return err
-						}
-						return nil
-					}(); err != nil {
-						return err
-					}
-				}
-				return nil
-			}(); err != nil {
 				return err
 			}
 		}
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "period",
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
 			In:   "query",
 			Err:  err,
 		}

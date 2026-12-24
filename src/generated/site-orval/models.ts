@@ -95,6 +95,7 @@ export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 
 
 export const ApiTokenScope = {
+  'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
   'contacts:write': 'contacts:write',
@@ -10200,6 +10201,7 @@ export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 
 
 export const GrantableScope = {
+  'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
   'contacts:write': 'contacts:write',
@@ -11059,6 +11061,7 @@ export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 
 export const PersonalScope = {
+  'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
   'contacts:write': 'contacts:write',

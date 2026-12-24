@@ -30,6 +30,8 @@ func (s *APITokenScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch APITokenScope(v) {
+	case APITokenScopeAnalyticsRead:
+		*s = APITokenScopeAnalyticsRead
 	case APITokenScopeAttentionRead:
 		*s = APITokenScopeAttentionRead
 	case APITokenScopeContactsRead:
@@ -58971,6 +58973,8 @@ func (s *GrantableScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch GrantableScope(v) {
+	case GrantableScopeAnalyticsRead:
+		*s = GrantableScopeAnalyticsRead
 	case GrantableScopeAttentionRead:
 		*s = GrantableScopeAttentionRead
 	case GrantableScopeContactsRead:
@@ -86364,6 +86368,8 @@ func (s *PersonalScope) Decode(d *jx.Decoder) error {
 	}
 	// Try to use constant string.
 	switch PersonalScope(v) {
+	case PersonalScopeAnalyticsRead:
+		*s = PersonalScopeAnalyticsRead
 	case PersonalScopeAttentionRead:
 		*s = PersonalScopeAttentionRead
 	case PersonalScopeContactsRead:

@@ -52,6 +52,7 @@ import (
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	ratio "github.com/getsphericon/sphericon/internal/kernel/ratio"
 	statistics "github.com/getsphericon/sphericon/internal/kernel/statistics"
+	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
@@ -183,6 +184,152 @@ func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external
 	externalapiPostalAddress.Region = optNonEmpty(source.Region)
 	externalapiPostalAddress.PostalCode = optNonEmpty(source.PostalCode)
 	return externalapiPostalAddress
+}
+func (c *ConverterImpl) AnalyticsContactsToResource(source analyticsreport.Results) external.AnalyticsContacts {
+	var externalapiAnalyticsContacts external.AnalyticsContacts
+	externalapiAnalyticsContacts.Total = count(source.Contacts.Total)
+	externalapiAnalyticsContacts.Created = count(source.Current.NewContacts)
+	externalapiAnalyticsContacts.PreviousCreated = count(source.Previous.NewContacts)
+	return externalapiAnalyticsContacts
+}
+func (c *ConverterImpl) AnalyticsDaysToResource(source analyticsreport.Period) external.AnalyticsDays {
+	var externalapiAnalyticsDays external.AnalyticsDays
+	externalapiAnalyticsDays.From = source.From
+	externalapiAnalyticsDays.To = source.To
+	return externalapiAnalyticsDays
+}
+func (c *ConverterImpl) AnalyticsEmailFiguresToResource(source analyticsreport.EmailFigures) external.AnalyticsEmailFigures {
+	var externalapiAnalyticsEmailFigures external.AnalyticsEmailFigures
+	externalapiAnalyticsEmailFigures.From = source.EmailPeriod.ChannelPeriod.From
+	externalapiAnalyticsEmailFigures.To = source.EmailPeriod.ChannelPeriod.To
+	externalapiAnalyticsEmailFigures.Sent = count(source.EmailPeriod.ChannelPeriod.Sent)
+	externalapiAnalyticsEmailFigures.Surfaces = c.analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source.EmailPeriod.ChannelPeriod.Surfaces)
+	externalapiAnalyticsEmailFigures.Unconfirmed = count(source.EmailPeriod.ChannelPeriod.Unconfirmed)
+	externalapiAnalyticsEmailFigures.Cohort = c.analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source.EmailPeriod.ChannelPeriod.Cohort)
+	externalapiAnalyticsEmailFigures.Subscribed = count(source.Flow.Subscribed)
+	externalapiAnalyticsEmailFigures.Unsubscribed = count(source.Flow.Unsubscribed)
+	externalapiAnalyticsEmailFigures.Opened = openCount(source.EmailPeriod.Opened)
+	externalapiAnalyticsEmailFigures.MachineOpened = openCount(source.EmailPeriod.MachineOpened)
+	externalapiAnalyticsEmailFigures.OpenRate = openRate(source.EmailPeriod.OpenRate)
+	externalapiAnalyticsEmailFigures.ClickToOpenRate = openRate(source.EmailPeriod.ClickToOpenRate)
+	externalapiAnalyticsEmailFigures.Bounced = count(source.EmailPeriod.Bounced)
+	externalapiAnalyticsEmailFigures.Complained = count(source.EmailPeriod.Complained)
+	return externalapiAnalyticsEmailFigures
+}
+func (c *ConverterImpl) AnalyticsEmailRowToResource(source analyticsreport.ChannelResults) external.AnalyticsEmailRow {
+	var externalapiAnalyticsEmailRow external.AnalyticsEmailRow
+	externalapiAnalyticsEmailRow.Channel = analyticsEmailChannel(source.Channel)
+	externalapiAnalyticsEmailRow.Reachable = count(source.Reachable)
+	externalapiAnalyticsEmailRow.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
+	externalapiAnalyticsEmailRow.PreviousRevenuePerRecipient = c.RevenuePerRecipientToResource(source.PreviousRevenuePerRecipient)
+	externalapiAnalyticsEmailRow.Current = c.AnalyticsEmailFiguresToResource(source.Email.Current)
+	externalapiAnalyticsEmailRow.Previous = c.AnalyticsEmailFiguresToResource(source.Email.Previous)
+	if source.Email.Series != nil {
+		externalapiAnalyticsEmailRow.Series = make([]external.AnalyticsEmailFigures, len(source.Email.Series))
+		for i := 0; i < len(source.Email.Series); i++ {
+			externalapiAnalyticsEmailRow.Series[i] = c.AnalyticsEmailFiguresToResource(source.Email.Series[i])
+		}
+	}
+	return externalapiAnalyticsEmailRow
+}
+func (c *ConverterImpl) AnalyticsOverviewToResource(source *analyticsreport.Results) external.AnalyticsOverviewResource {
+	var externalapiAnalyticsOverviewResource external.AnalyticsOverviewResource
+	if source != nil {
+		externalapiAnalyticsOverviewResource.AsOf = timestamp((*source).AsOf)
+		externalapiAnalyticsOverviewResource.Period = c.AnalyticsDaysToResource((*source).Current)
+		externalapiAnalyticsOverviewResource.PreviousPeriod = c.AnalyticsDaysToResource((*source).Previous)
+		externalapiAnalyticsOverviewResource.Contacts = c.AnalyticsContactsToResource((*source))
+		externalapiAnalyticsOverviewResource.Revenue = c.AnalyticsRevenueToResource((*source).Revenue)
+		externalapiAnalyticsOverviewResource.Channels = make([]external.AnalyticsChannel, len((*source).Channels))
+		for i := 0; i < len((*source).Channels); i++ {
+			externalapiAnalyticsOverviewResource.Channels[i] = analyticsChannel(c, (*source).Channels[i])
+		}
+	}
+	return externalapiAnalyticsOverviewResource
+}
+func (c *ConverterImpl) AnalyticsRevenueFiguresToResource(source analyticsreport.RevenueFigures) external.AnalyticsRevenueFigures {
+	var externalapiAnalyticsRevenueFigures external.AnalyticsRevenueFigures
+	externalapiAnalyticsRevenueFigures.From = source.From
+	externalapiAnalyticsRevenueFigures.To = source.To
+	externalapiAnalyticsRevenueFigures.Revenue = source.Total
+	externalapiAnalyticsRevenueFigures.AttributedRevenue = source.Credited
+	externalapiAnalyticsRevenueFigures.Orders = count(source.Orders)
+	externalapiAnalyticsRevenueFigures.AttributedOrders = count(source.CreditedOrders)
+	return externalapiAnalyticsRevenueFigures
+}
+func (c *ConverterImpl) AnalyticsRevenueToResource(source analyticsreport.RevenueResults) external.AnalyticsRevenue {
+	var externalapiAnalyticsRevenue external.AnalyticsRevenue
+	externalapiAnalyticsRevenue.ReportingCurrency = nilCurrencyCode(source.Currency)
+	externalapiAnalyticsRevenue.Current = c.AnalyticsRevenueFiguresToResource(source.Compared.Current)
+	externalapiAnalyticsRevenue.Previous = c.AnalyticsRevenueFiguresToResource(source.Compared.Previous)
+	if source.Compared.Series != nil {
+		externalapiAnalyticsRevenue.Series = make([]external.AnalyticsRevenueFigures, len(source.Compared.Series))
+		for i := 0; i < len(source.Compared.Series); i++ {
+			externalapiAnalyticsRevenue.Series[i] = c.AnalyticsRevenueFiguresToResource(source.Compared.Series[i])
+		}
+	}
+	return externalapiAnalyticsRevenue
+}
+func (c *ConverterImpl) AnalyticsSMSFiguresToResource(source analyticsreport.SMSFigures) external.AnalyticsSMSFigures {
+	var externalapiAnalyticsSMSFigures external.AnalyticsSMSFigures
+	externalapiAnalyticsSMSFigures.From = source.SMSPeriod.ChannelPeriod.From
+	externalapiAnalyticsSMSFigures.To = source.SMSPeriod.ChannelPeriod.To
+	externalapiAnalyticsSMSFigures.Sent = count(source.SMSPeriod.ChannelPeriod.Sent)
+	externalapiAnalyticsSMSFigures.Surfaces = c.analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source.SMSPeriod.ChannelPeriod.Surfaces)
+	externalapiAnalyticsSMSFigures.Unconfirmed = count(source.SMSPeriod.ChannelPeriod.Unconfirmed)
+	externalapiAnalyticsSMSFigures.Cohort = c.analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source.SMSPeriod.ChannelPeriod.Cohort)
+	externalapiAnalyticsSMSFigures.Subscribed = count(source.Flow.Subscribed)
+	externalapiAnalyticsSMSFigures.Unsubscribed = count(source.Flow.Unsubscribed)
+	externalapiAnalyticsSMSFigures.Delivered = count(source.SMSPeriod.Delivered)
+	externalapiAnalyticsSMSFigures.Undelivered = count(source.SMSPeriod.Undelivered)
+	externalapiAnalyticsSMSFigures.UndeliveredRate = source.SMSPeriod.UndeliveredRate
+	externalapiAnalyticsSMSFigures.Received = count(source.SMSPeriod.Received)
+	return externalapiAnalyticsSMSFigures
+}
+func (c *ConverterImpl) AnalyticsSMSRowToResource(source analyticsreport.ChannelResults) external.AnalyticsSMSRow {
+	var externalapiAnalyticsSMSRow external.AnalyticsSMSRow
+	externalapiAnalyticsSMSRow.Channel = analyticsSMSChannel(source.Channel)
+	externalapiAnalyticsSMSRow.Reachable = count(source.Reachable)
+	externalapiAnalyticsSMSRow.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
+	externalapiAnalyticsSMSRow.PreviousRevenuePerRecipient = c.RevenuePerRecipientToResource(source.PreviousRevenuePerRecipient)
+	externalapiAnalyticsSMSRow.Current = c.AnalyticsSMSFiguresToResource(source.SMS.Current)
+	externalapiAnalyticsSMSRow.Previous = c.AnalyticsSMSFiguresToResource(source.SMS.Previous)
+	if source.SMS.Series != nil {
+		externalapiAnalyticsSMSRow.Series = make([]external.AnalyticsSMSFigures, len(source.SMS.Series))
+		for i := 0; i < len(source.SMS.Series); i++ {
+			externalapiAnalyticsSMSRow.Series[i] = c.AnalyticsSMSFiguresToResource(source.SMS.Series[i])
+		}
+	}
+	return externalapiAnalyticsSMSRow
+}
+func (c *ConverterImpl) AnalyticsTelegramFiguresToResource(source analyticsreport.TelegramFigures) external.AnalyticsTelegramFigures {
+	var externalapiAnalyticsTelegramFigures external.AnalyticsTelegramFigures
+	externalapiAnalyticsTelegramFigures.From = source.TelegramPeriod.ChannelPeriod.From
+	externalapiAnalyticsTelegramFigures.To = source.TelegramPeriod.ChannelPeriod.To
+	externalapiAnalyticsTelegramFigures.Sent = count(source.TelegramPeriod.ChannelPeriod.Sent)
+	externalapiAnalyticsTelegramFigures.Surfaces = c.analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source.TelegramPeriod.ChannelPeriod.Surfaces)
+	externalapiAnalyticsTelegramFigures.Unconfirmed = count(source.TelegramPeriod.ChannelPeriod.Unconfirmed)
+	externalapiAnalyticsTelegramFigures.Cohort = c.analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source.TelegramPeriod.ChannelPeriod.Cohort)
+	externalapiAnalyticsTelegramFigures.Subscribed = count(source.Flow.Subscribed)
+	externalapiAnalyticsTelegramFigures.Unsubscribed = count(source.Flow.Unsubscribed)
+	externalapiAnalyticsTelegramFigures.Received = count(source.TelegramPeriod.Received)
+	return externalapiAnalyticsTelegramFigures
+}
+func (c *ConverterImpl) AnalyticsTelegramRowToResource(source analyticsreport.ChannelResults) external.AnalyticsTelegramRow {
+	var externalapiAnalyticsTelegramRow external.AnalyticsTelegramRow
+	externalapiAnalyticsTelegramRow.Channel = analyticsTelegramChannel(source.Channel)
+	externalapiAnalyticsTelegramRow.Reachable = count(source.Reachable)
+	externalapiAnalyticsTelegramRow.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
+	externalapiAnalyticsTelegramRow.PreviousRevenuePerRecipient = c.RevenuePerRecipientToResource(source.PreviousRevenuePerRecipient)
+	externalapiAnalyticsTelegramRow.Current = c.AnalyticsTelegramFiguresToResource(source.Telegram.Current)
+	externalapiAnalyticsTelegramRow.Previous = c.AnalyticsTelegramFiguresToResource(source.Telegram.Previous)
+	if source.Telegram.Series != nil {
+		externalapiAnalyticsTelegramRow.Series = make([]external.AnalyticsTelegramFigures, len(source.Telegram.Series))
+		for i := 0; i < len(source.Telegram.Series); i++ {
+			externalapiAnalyticsTelegramRow.Series[i] = c.AnalyticsTelegramFiguresToResource(source.Telegram.Series[i])
+		}
+	}
+	return externalapiAnalyticsTelegramRow
 }
 func (c *ConverterImpl) ApplyTagStepToResource(source automations.TagView) external.ApplyTagStep {
 	var externalapiApplyTagStep external.ApplyTagStep
@@ -686,22 +833,6 @@ func (c *ConverterImpl) AutomationPeriodResultsToResource(source automations.Per
 	externalapiAutomationPeriodResults.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return externalapiAutomationPeriodResults
 }
-func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.ReportPeriod) external.AutomationReportPeriod {
-	var externalapiAutomationReportPeriod external.AutomationReportPeriod
-	switch source {
-	case automations.ReportPeriod14Days:
-		externalapiAutomationReportPeriod = external.AutomationReportPeriod14d
-	case automations.ReportPeriod30Days:
-		externalapiAutomationReportPeriod = external.AutomationReportPeriod30d
-	case automations.ReportPeriod7Days:
-		externalapiAutomationReportPeriod = external.AutomationReportPeriod7d
-	case automations.ReportPeriod90Days:
-		externalapiAutomationReportPeriod = external.AutomationReportPeriod90d
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiAutomationReportPeriod
-}
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) external.AutomationReport {
 	var externalapiAutomationReport external.AutomationReport
 	externalapiAutomationReport.Channels = make([]external.AutomationChannelFigures, len(source.Channels))
@@ -765,7 +896,6 @@ func (c *ConverterImpl) AutomationResultsPointToResource(source automations.Resu
 }
 func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) external.AutomationResults {
 	var externalapiAutomationResults external.AutomationResults
-	externalapiAutomationResults.Period = c.AutomationReportPeriodToResource(source.Period)
 	externalapiAutomationResults.Current = c.AutomationPeriodResultsToResource(source.Current)
 	externalapiAutomationResults.Previous = c.AutomationPeriodResultsToResource(source.Previous)
 	externalapiAutomationResults.Series = make([]external.AutomationResultsPoint, len(source.Series))
@@ -5743,6 +5873,21 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 		externalapiWorkspaceResource.Revision = revision(*pInt642)
 	}
 	return externalapiWorkspaceResource
+}
+func (c *ConverterImpl) analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source analyticsreport.ClickCohort) external.AnalyticsClickCohort {
+	var externalapiAnalyticsClickCohort external.AnalyticsClickCohort
+	externalapiAnalyticsClickCohort.Tracked = count(source.Tracked)
+	externalapiAnalyticsClickCohort.Clicked = count(source.Clicked)
+	externalapiAnalyticsClickCohort.Untracked = count(source.Untracked)
+	externalapiAnalyticsClickCohort.ClickRate = source.ClickRate
+	return externalapiAnalyticsClickCohort
+}
+func (c *ConverterImpl) analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source analyticsreport.Surfaces) external.AnalyticsSurfaces {
+	var externalapiAnalyticsSurfaces external.AnalyticsSurfaces
+	externalapiAnalyticsSurfaces.Broadcast = count(source.Broadcast)
+	externalapiAnalyticsSurfaces.Automation = count(source.Automation)
+	externalapiAnalyticsSurfaces.Transactional = count(source.Transactional)
+	return externalapiAnalyticsSurfaces
 }
 func (c *ConverterImpl) automationsAbsentFigureToExternalapiAbsentFigure(source automations.AbsentFigure) external.AbsentFigure {
 	var externalapiAbsentFigure external.AbsentFigure

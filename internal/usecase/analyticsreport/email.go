@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
@@ -63,8 +64,7 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 	if err != nil {
 		return nil, err
 	}
-	own := []ownCount{{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}}
-	rows, err := channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, days.WithPrevious(), own...)
+	rows, err := emailCounts(ctx, s, days.WithPrevious())
 	if err != nil {
 		return nil, err
 	}
@@ -75,6 +75,12 @@ func (m *UseCase) Email(ctx context.Context, s *ent.Scoped, w Window) (*EmailRep
 	return &EmailReport{Current: current, Previous: previous, Series: series}, nil
 }
 
+// emailCounts is email's rows of w: the shared counts and the cohort's opens.
+func emailCounts(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]emailRow, error) {
+	opened := ownCount{alias: "opened", matching: outboundmessage.OpenedAtNotNil(), ofCohort: true}
+	return channelCounts[emailRow](ctx, s, []channels.Channel{channels.Email}, w, opened)
+}
+
 // listHygiene is the bounce and complaint stamps among every email sent in w, through a surface or
 // not: a confirmation email (ADR 0013), which channelCounts leaves out, bounces and draws
 // complaints like any other.
@@ -83,9 +89,18 @@ type listHygiene struct {
 	Complained int `sql:"complained"`
 }
 
-// listHygieneIn reads the stamps of each period of days in one read over both.
+func (h listHygiene) plus(o listHygiene) listHygiene {
+	return listHygiene{Bounced: h.Bounced + o.Bounced, Complained: h.Complained + o.Complained}
+}
+
+// listHygieneIn is the stamps of each period of days, from one read over both.
 func listHygieneIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[listHygiene], error) {
-	w := days.WithPrevious()
+	byDay, err := listHygieneByDay(ctx, s, days.WithPrevious())
+	return pairOf(days, byDay, listHygiene.plus), err
+}
+
+// listHygieneByDay reads the stamps by the Report day their email was sent.
+func listHygieneByDay(ctx context.Context, s *ent.Scoped, w reportday.Window) (map[string]listHygiene, error) {
 	type dayRow struct {
 		Day        string `sql:"day"`
 		Bounced    int    `sql:"bounced"`
@@ -101,18 +116,9 @@ func listHygieneIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (p
 				GroupBy("day")
 		}).
 		Scan(ctx, &rows)
-	if err != nil {
-		return pair[listHygiene]{}, err
-	}
-	split := splitByDay(days, rows, func(r dayRow) string { return r.Day })
-	sum := func(rows []dayRow) (out listHygiene) {
-		for _, r := range rows {
-			out.Bounced += r.Bounced
-			out.Complained += r.Complained
-		}
-		return out
-	}
-	return pair[listHygiene]{Current: sum(split.Current), Previous: sum(split.Previous)}, nil
+	return lo.SliceToMap(rows, func(r dayRow) (string, listHygiene) {
+		return r.Day, listHygiene{Bounced: r.Bounced, Complained: r.Complained}
+	}), err
 }
 
 // emailPeriod is the period w from its rows, with its list hygiene and its machine opens read

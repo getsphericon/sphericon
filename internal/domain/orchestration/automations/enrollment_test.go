@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -218,7 +219,7 @@ func TestReportDoesNotCountOldHTTPAsDraftEnroll(t *testing.T) {
 	draft := a.DraftVersion()
 	require.NotNil(t, draft)
 	assert.Equal(t, step.ID, draft.Steps.Steps[0].ID)
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, id, automations.ReportInput{Period: reportday.Last(7)})
 	require.NoError(t, err)
 	assert.Empty(t, report.EnrollSteps)
 }

@@ -7,6 +7,7 @@ using Microsoft.Kiota.Serialization.Form;
 using Microsoft.Kiota.Serialization.Json;
 using Microsoft.Kiota.Serialization.Multipart;
 using Microsoft.Kiota.Serialization.Text;
+using Sphericon.Generated.Analytics;
 using Sphericon.Generated.Attention;
 using Sphericon.Generated.AuditEntries;
 using Sphericon.Generated.Automations;
@@ -65,6 +66,11 @@ namespace Sphericon.Generated
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     public partial class ApiClient : BaseRequestBuilder
     {
+        /// <summary>The analytics property</summary>
+        public global::Sphericon.Generated.Analytics.AnalyticsRequestBuilder Analytics
+        {
+            get => new global::Sphericon.Generated.Analytics.AnalyticsRequestBuilder(PathParameters, RequestAdapter);
+        }
         /// <summary>The attention property</summary>
         public global::Sphericon.Generated.Attention.AttentionRequestBuilder Attention
         {

@@ -5,6 +5,7 @@ module Sphericon
     module Models
       # Every API token scope: the one vocabulary of the external API
       ApiTokenScope = {
+        AnalyticsRead: "analytics:read",
         AttentionRead: "attention:read",
         ContactsRead: "contacts:read",
         ContactsWrite: "contacts:write",

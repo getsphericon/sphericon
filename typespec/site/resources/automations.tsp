@@ -4,6 +4,37 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
+/** The length of the period an automation's results are read over, in Report days (ADR 0057), today included */
+enum AutomationReportPeriod {
+  `7d`,
+  `14d`,
+  `30d`,
+  `90d`,
+}
+
+/** An automation's results over a period of Report days, read from its enrollments, with the
+ * period just before it to compare with */
+model AutomationResults {
+  /** The period the results are read over */
+  period: AutomationReportPeriod;
+
+  /** The period ending today */
+  current: AutomationPeriodResults;
+
+  /** As many Report days just before it */
+  previous: AutomationPeriodResults;
+
+  /** The current period by Report day, oldest first, a day with nothing at zero */
+  series: AutomationResultsPoint[];
+}
+
+const automationResultsExample = #{
+  period: AutomationReportPeriod.`30d`,
+  current: automationPeriodResultsExample,
+  previous: automationPeriodResultsExample,
+  series: #[],
+};
+
 /** The action offered for the saved definition, or why no action is offered. */
 enum SitePublicationDecision {
   publish,

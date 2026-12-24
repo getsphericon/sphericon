@@ -80,6 +80,356 @@ export interface AbuseWarning {
   total: number;
 }
 
+export type AnalyticsEmailRowChannel = typeof AnalyticsEmailRowChannel[keyof typeof AnalyticsEmailRowChannel];
+
+
+export const AnalyticsEmailRowChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * An ISO 4217 alphabetic currency code in capitals, such as `EUR`. Which codes exist is decided
+ * by the server, which refuses an unknown one with a reason.
+ * @pattern ^[A-Z]{3}$
+ */
+export type CurrencyCode = string;
+
+export type Timestamp = string;
+
+/**
+ * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
+ * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
+ * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
+ * whose tracking the Workspace's default withdrew stays in the attributed revenue
+ * (`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no
+ * withdrawn message holds a credit, and is never above it. It is revenue per tracked message, not
+ * per Contact: a Contact who received two messages counts twice.
+ */
+export interface RevenuePerRecipient {
+  /** The Reporting currency, null until the first order or an owner or admin sets it */
+  reportingCurrency: CurrencyCode | null;
+  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
+  amount: number;
+  /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
+  trackedMessages: number;
+  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
+  value: number | null;
+  /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
+  creditClosesAt: Timestamp | null;
+}
+
+/**
+ * What a Channel sent, by what asked for it
+ */
+export interface AnalyticsSurfaces {
+  broadcast: number;
+  automation: number;
+  transactional: number;
+}
+
+/**
+ * The messages a rate is counted over: the Broadcast and Automation messages with Engagement tracking
+ */
+export interface AnalyticsClickCohort {
+  /** Tracked messages: the denominator of the click rate and, on email, of the open rate */
+  tracked: number;
+  /** Tracked messages a person clicked, each once */
+  clicked: number;
+  /** Broadcast and Automation messages with no tracking, in no rate */
+  untracked: number;
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: number;
+}
+
+/**
+ * How reliably a reported figure describes a recipient's engagement
+ */
+export type FigureConfidence = typeof FigureConfidence[keyof typeof FigureConfidence];
+
+
+export const FigureConfidence = {
+  low: 'low',
+} as const;
+
+/**
+ * An open count and the confidence in its signal
+ */
+export interface OpenCount {
+  value: number;
+  confidence: FigureConfidence;
+}
+
+/**
+ * An open rate and the confidence in its signal
+ */
+export interface OpenRate {
+  value: number;
+  confidence: FigureConfidence;
+}
+
+/**
+ * Email over some Report days; every figure of its own is of the emails sent on them
+ */
+export interface AnalyticsEmailFigures {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+  /** Messages sent */
+  sent: number;
+  /** `sent` by what asked for it */
+  surfaces: AnalyticsSurfaces;
+  /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+  unconfirmed: number;
+  cohort: AnalyticsClickCohort;
+  /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+  subscribed: number;
+  /** Times a person unsubscribed on the Channel */
+  unsubscribed: number;
+  /** Tracked emails a person opened, each once */
+  opened: OpenCount;
+  /** Tracked emails a machine opened, in no rate */
+  machineOpened: OpenCount;
+  /** Opened ÷ tracked (0–1) */
+  openRate: OpenRate;
+  /** Clicked ÷ opened (0–1) */
+  clickToOpenRate: OpenRate;
+  /** Emails that bounced, confirmation emails included */
+  bounced: number;
+  /** Emails a person marked as spam, confirmation emails included */
+  complained: number;
+}
+
+export interface AnalyticsEmailRow {
+  channel: AnalyticsEmailRowChannel;
+  /** Contacts a marketing Broadcast on the Channel would reach now */
+  reachable: number;
+  /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** The same of the messages sent in the period before */
+  previousRevenuePerRecipient: RevenuePerRecipient;
+  current: AnalyticsEmailFigures;
+  previous: AnalyticsEmailFigures;
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsEmailFigures[];
+}
+
+export type AnalyticsSmsRowChannel = typeof AnalyticsSmsRowChannel[keyof typeof AnalyticsSmsRowChannel];
+
+
+export const AnalyticsSmsRowChannel = {
+  sms: 'sms',
+} as const;
+
+/**
+ * SMS over some Report days
+ */
+export interface AnalyticsSmsFigures {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+  /** Messages sent */
+  sent: number;
+  /** `sent` by what asked for it */
+  surfaces: AnalyticsSurfaces;
+  /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+  unconfirmed: number;
+  cohort: AnalyticsClickCohort;
+  /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+  subscribed: number;
+  /** Times a person unsubscribed on the Channel */
+  unsubscribed: number;
+  /** Of the texts sent, those the provider reported delivered */
+  delivered: number;
+  /** Of the texts sent, those the provider reported undelivered */
+  undelivered: number;
+  /** Undelivered ÷ sent (0–1) */
+  undeliveredRate: number;
+  /** Texts received from people on those days */
+  received: number;
+}
+
+export interface AnalyticsSmsRow {
+  channel: AnalyticsSmsRowChannel;
+  /** Contacts a marketing Broadcast on the Channel would reach now */
+  reachable: number;
+  /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** The same of the messages sent in the period before */
+  previousRevenuePerRecipient: RevenuePerRecipient;
+  current: AnalyticsSmsFigures;
+  previous: AnalyticsSmsFigures;
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsSmsFigures[];
+}
+
+export type AnalyticsTelegramRowChannel = typeof AnalyticsTelegramRowChannel[keyof typeof AnalyticsTelegramRowChannel];
+
+
+export const AnalyticsTelegramRowChannel = {
+  telegram: 'telegram',
+} as const;
+
+/**
+ * Telegram over some Report days. Telegram reports no delivery and no opens.
+ */
+export interface AnalyticsTelegramFigures {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+  /** Messages sent */
+  sent: number;
+  /** `sent` by what asked for it */
+  surfaces: AnalyticsSurfaces;
+  /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+  unconfirmed: number;
+  cohort: AnalyticsClickCohort;
+  /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+  subscribed: number;
+  /** Times a person unsubscribed on the Channel */
+  unsubscribed: number;
+  /** Messages received from people on those days */
+  received: number;
+}
+
+export interface AnalyticsTelegramRow {
+  channel: AnalyticsTelegramRowChannel;
+  /** Contacts a marketing Broadcast on the Channel would reach now */
+  reachable: number;
+  /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** The same of the messages sent in the period before */
+  previousRevenuePerRecipient: RevenuePerRecipient;
+  current: AnalyticsTelegramFigures;
+  previous: AnalyticsTelegramFigures;
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsTelegramFigures[];
+}
+
+/**
+ * One Channel's results, with the figures that Channel has
+ */
+export type AnalyticsChannel = AnalyticsEmailRow | AnalyticsSmsRow | AnalyticsTelegramRow;
+
+/**
+ * What every Channel has over some Report days. `sent`, `surfaces`, `unconfirmed` and `cohort` are of
+ * the messages sent on those days, whenever they were clicked, so a recent period's rates still grow;
+ * `subscribed` and `unsubscribed` are of the day they happened.
+ */
+export interface AnalyticsChannelFigures {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+  /** Messages sent */
+  sent: number;
+  /** `sent` by what asked for it */
+  surfaces: AnalyticsSurfaces;
+  /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+  unconfirmed: number;
+  cohort: AnalyticsClickCohort;
+  /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+  subscribed: number;
+  /** Times a person unsubscribed on the Channel */
+  unsubscribed: number;
+}
+
+/**
+ * What a Channel's row holds beside its figures
+ */
+export interface AnalyticsChannelRow {
+  /** Contacts a marketing Broadcast on the Channel would reach now */
+  reachable: number;
+  /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+  revenuePerRecipient: RevenuePerRecipient;
+  /** The same of the messages sent in the period before */
+  previousRevenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
+ * The Contacts of the Workspace
+ */
+export interface AnalyticsContacts {
+  /** All Contacts now */
+  total: number;
+  /** Contacts created in the period */
+  created: number;
+  /** Contacts created in the period before */
+  previousCreated: number;
+}
+
+/**
+ * A run of Report days, calendar days in the Workspace time zone (ADR 0057)
+ */
+export interface AnalyticsDays {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+}
+
+/**
+ * The step of a report's series: a Report day, a week from Monday, or a calendar month
+ */
+export type AnalyticsInterval = typeof AnalyticsInterval[keyof typeof AnalyticsInterval];
+
+
+export const AnalyticsInterval = {
+  day: 'day',
+  week: 'week',
+  month: 'month',
+} as const;
+
+/**
+ * The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the
+ * Reporting currency (cents for USD). Each sale, refund and cancellation counts on the day it
+ * happened. Orders in another currency are in no figure.
+ */
+export interface AnalyticsRevenueFigures {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+  /** The last Report day, included */
+  to: string;
+  /** Net revenue of every Order, whether or not a message led to it */
+  revenue: number;
+  /** The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message */
+  attributedRevenue: number;
+  /** Orders completed */
+  orders: number;
+  /** The part of `orders` credited to a Broadcast or an Automation */
+  attributedOrders: number;
+}
+
+/**
+ * Revenue of the whole Workspace
+ */
+export interface AnalyticsRevenue {
+  /** The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then */
+  reportingCurrency: CurrencyCode | null;
+  current: AnalyticsRevenueFigures;
+  previous: AnalyticsRevenueFigures;
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsRevenueFigures[];
+}
+
+/**
+ * The results of the whole Workspace over a period and over the one before it (ADR 0370)
+ */
+export interface AnalyticsOverviewResource {
+  /** The moment the figures are of. A period that ends today holds a day that is not over. */
+  asOf: Timestamp;
+  /** The period asked for */
+  period: AnalyticsDays;
+  /** As many Report days just before it: each `previous` */
+  previousPeriod: AnalyticsDays;
+  contacts: AnalyticsContacts;
+  revenue: AnalyticsRevenue;
+  /** A row for each Channel the Workspace can send on, or sent on in either period */
+  channels: AnalyticsChannel[];
+}
+
 /**
  * The headers every success response of /api declares, whoever writes them: the rate limit and the
  * version the answer was made at. The surfaces other than /api declare neither (ADR 0222).
@@ -99,6 +449,7 @@ export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 
 
 export const ApiTokenScope = {
+  'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
   'contacts:write': 'contacts:write',
@@ -153,8 +504,6 @@ export const ApiTokenScope = {
  * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
  */
 export type PinnedApiVersion = string;
-
-export type Timestamp = string;
 
 export interface ApiTokenInfo {
   id: EntityId;
@@ -1315,24 +1664,6 @@ export type AutomationEmailFiguresChannel = typeof AutomationEmailFiguresChannel
 export const AutomationEmailFiguresChannel = {
   email: 'email',
 } as const;
-
-/**
- * How reliably a reported figure describes a recipient's engagement
- */
-export type FigureConfidence = typeof FigureConfidence[keyof typeof FigureConfidence];
-
-
-export const FigureConfidence = {
-  low: 'low',
-} as const;
-
-/**
- * An open count and the confidence in its signal
- */
-export interface OpenCount {
-  value: number;
-  confidence: FigureConfidence;
-}
 
 /**
  * Email delivery and engagement for this Automation.
@@ -3587,13 +3918,6 @@ export const OrderRevenueTestMeasure = {
 } as const;
 
 /**
- * An ISO 4217 alphabetic currency code in capitals, such as `EUR`. Which codes exist is decided
- * by the server, which refuses an unknown one with a reason.
- * @pattern ^[A-Z]{3}$
- */
-export type CurrencyCode = string;
-
-/**
  * A test of the net revenue of a Contact's Orders in one currency: at least or at most `amount`,
  * over all time or within the last `withinDays` days of their placement. It sums the net revenue of
  * the Orders in `currency` only, which an Order's refunds and cancellation already lower, a refund
@@ -5669,28 +5993,6 @@ export interface MessageRevenue {
 }
 
 /**
- * Revenue per recipient (ADR 0191): the attributed revenue of a set of messages over its tracked
- * messages, in the Reporting currency. A message sent untracked, or whose tracking was withdrawn
- * since, counts on neither side, and an Order in another currency in no sum. A credit of a message
- * whose tracking the Workspace's default withdrew stays in the attributed revenue
- * (`MessageRevenue`) but not in `amount`, so `amount` equals the attributed revenue only while no
- * withdrawn message holds a credit, and is never above it. It is revenue per tracked message, not
- * per Contact: a Contact who received two messages counts twice.
- */
-export interface RevenuePerRecipient {
-  /** The Reporting currency, null until the first order or an owner or admin sets it */
-  reportingCurrency: CurrencyCode | null;
-  /** Net revenue of the Orders credited to clicks of the tracked messages, refunds included, in the minor unit of the Reporting currency */
-  amount: number;
-  /** The messages that went out tracked and whose tracking was not withdrawn since, the denominator */
-  trackedMessages: number;
-  /** `amount` over `trackedMessages`, in the minor unit of the Reporting currency, unrounded; null with no Reporting currency or no tracked message */
-  value: number | null;
-  /** When the Attribution window of the last tracked message closes, with the window in force now: until then an Order can still be credited and the figure still accrues. Null when no message is tracked. */
-  creditClosesAt: Timestamp | null;
-}
-
-/**
  * One period of an automation's results. Each count is what happened in the period: an
  * enrollment counts as entered on the Report day it began and under its outcome on the Report day
  * it ended, whenever it began, so an enrollment still running counts as entered only.
@@ -5753,19 +6055,6 @@ export interface LinkClicks {
 }
 
 /**
- * The length of the period an automation's results are read over, in Report days (ADR 0057), today included
- */
-export type AutomationReportPeriod = typeof AutomationReportPeriod[keyof typeof AutomationReportPeriod];
-
-
-export const AutomationReportPeriod = {
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-} as const;
-
-/**
  * One Report day of an automation's results
  */
 export interface AutomationResultsPoint {
@@ -5791,9 +6080,7 @@ export interface AutomationResultsPoint {
  * period just before it to compare with
  */
 export interface AutomationResults {
-  /** The period the results are read over */
-  period: AutomationReportPeriod;
-  /** The period ending today */
+  /** The period asked for */
   current: AutomationPeriodResults;
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
@@ -6810,14 +7097,6 @@ export interface BroadcastPage {
   totalItems: number;
   /** How many pages the list holds at this `pageSize`; 0 for an empty list */
   totalPages: number;
-}
-
-/**
- * An open rate and the confidence in its signal
- */
-export interface OpenRate {
-  value: number;
-  confidence: FigureConfidence;
 }
 
 /**
@@ -12183,6 +12462,7 @@ export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 
 
 export const GrantableScope = {
+  'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
   'contacts:write': 'contacts:write',
@@ -16854,6 +17134,15 @@ export type IfMatchParameter = string;
  */
 export type TemplatesListFilterParameter = TemplatePurpose[];
 
+export type AnalyticsOverviewGetParams = {
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
+  from?: string;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: string;
+  /** Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period. */
+  interval?: AnalyticsInterval;
+};
+
 export type AuditEntriesListParams = {
   /** Only entries at or after this time */
   from?: AuditFilterFromParameter;
@@ -16976,8 +17265,10 @@ export type AutomationsPublishHeaders = {
 };
 
 export type AutomationsReportParams = {
-  /** The period the results are read over (defaults to 30d) */
-  period?: AutomationReportPeriod;
+  /** The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
+  from?: string;
+  /** The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: string;
   /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
   version?: number;
 };

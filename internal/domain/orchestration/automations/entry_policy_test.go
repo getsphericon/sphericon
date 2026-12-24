@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -190,7 +191,7 @@ func TestTheReportCountsEveryEnrollmentOfAContactAndTheCooldown(t *testing.T) {
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-within-the-cooldown", moment(270))
 	handSourcedEvent(t, env, c.ID, repeatTrigger, "evt-second", moment(200))
 
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), automationID, automations.ReportInput{Period: reportday.Last(7)})
 
 	require.NoError(t, err)
 	current := report.Results.Current

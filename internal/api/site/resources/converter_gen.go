@@ -1063,22 +1063,6 @@ func (c *ConverterImpl) AutomationPeriodResultsToResource(source automations.Per
 	siteapiAutomationPeriodResults.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.RevenuePerRecipient)
 	return siteapiAutomationPeriodResults
 }
-func (c *ConverterImpl) AutomationReportPeriodToResource(source automations.ReportPeriod) site.AutomationReportPeriod {
-	var siteapiAutomationReportPeriod site.AutomationReportPeriod
-	switch source {
-	case automations.ReportPeriod14Days:
-		siteapiAutomationReportPeriod = site.AutomationReportPeriod14d
-	case automations.ReportPeriod30Days:
-		siteapiAutomationReportPeriod = site.AutomationReportPeriod30d
-	case automations.ReportPeriod7Days:
-		siteapiAutomationReportPeriod = site.AutomationReportPeriod7d
-	case automations.ReportPeriod90Days:
-		siteapiAutomationReportPeriod = site.AutomationReportPeriod90d
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiAutomationReportPeriod
-}
 func (c *ConverterImpl) AutomationReportToResource(source automations.Report) site.AutomationReport {
 	var siteapiAutomationReport site.AutomationReport
 	siteapiAutomationReport.Channels = make([]site.AutomationChannelFigures, len(source.Channels))
@@ -1139,7 +1123,7 @@ func (c *ConverterImpl) AutomationResultsPointToResource(source automations.Resu
 }
 func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) site.AutomationResults {
 	var siteapiAutomationResults site.AutomationResults
-	siteapiAutomationResults.Period = c.AutomationReportPeriodToResource(source.Period)
+	siteapiAutomationResults.Period = automationResultsPeriod(source.Series)
 	siteapiAutomationResults.Current = c.AutomationPeriodResultsToResource(source.Current)
 	siteapiAutomationResults.Previous = c.AutomationPeriodResultsToResource(source.Previous)
 	siteapiAutomationResults.Series = make([]site.AutomationResultsPoint, len(source.Series))
@@ -5498,6 +5482,8 @@ func (c *ConverterImpl) PermissionsToResources(source []memberships.Permission) 
 func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope) site.PersonalScope {
 	var siteapiPersonalScope site.PersonalScope
 	switch source {
+	case tokenscope.PersonalScopeAnalyticsRead:
+		siteapiPersonalScope = site.PersonalScopeAnalyticsRead
 	case tokenscope.PersonalScopeAttentionRead:
 		siteapiPersonalScope = site.PersonalScopeAttentionRead
 	case tokenscope.PersonalScopeAutomationsPublish:

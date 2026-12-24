@@ -107,7 +107,7 @@ func (h *Handlers) AutomationsDeactivate(ctx context.Context, params externalapi
 }
 
 // AutomationsReport reads the engagement of the Automation's emails and its results over the
-// period the request names; the contract's default fills it in when the request names none.
+// period the request names.
 func (h *Handlers) AutomationsReport(ctx context.Context, params externalapi.AutomationsReportParams) (*externalapi.AutomationReport, error) {
 	report, err := h.AutomationReports.ReportOf(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AutomationID), inputs.AutomationReportInput(params))
 	if err != nil {

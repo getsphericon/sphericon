@@ -1684,7 +1684,7 @@ var usecasePackage = do.Package(
 		return analyticsreport.New(analyticsreport.Modules{
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
-			Revenues: do.MustInvoke[*orders.Revenues](i),
+			Revenues: do.MustInvoke[*orders.Revenues](i), Bus: do.MustInvoke[*events.Bus](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 )
@@ -1907,6 +1907,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		CapturedMessages:      do.MustInvoke[*capturedmessages.Module](i),
 		Automations:           do.MustInvoke[*automations.Module](i),
 		AutomationReports:     do.MustInvoke[*automations.Reports](i),
+		Analytics:             do.MustInvoke[*analyticsreport.UseCase](i),
 		Rules:                 do.MustInvoke[*rules.Module](i),
 		Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
 		BroadcastViews:        do.MustInvoke[*broadcasts.Views](i),
@@ -1990,7 +1991,6 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		PendingSignup:        do.MustInvoke[*signup.PendingSignup](i),
 		UserDeletion:         do.MustInvoke[*userdeletion.UseCase](i),
 		Passkeys:             do.MustInvoke[*passkeys.Module](i),
-		Analytics:            do.MustInvoke[*analyticsreport.UseCase](i),
 		EventLog:             do.MustInvoke[*eventlog.UseCase](i),
 		TopicReading:         do.MustInvoke[*topicreading.UseCase](i),
 		Workspaces:           do.MustInvoke[*workspaces.Module](i),

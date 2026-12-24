@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
@@ -505,7 +506,7 @@ func TestTheReportCountsTheOccurrencesOfADateTriggerByOutcome(t *testing.T) {
 	c.tickAt(id, at(2026, time.September, 10, 10, 5))
 
 	c.tickAt(id, at(2027, time.September, 10, 16, 0))
-	report, err := testhelper.Module[*automations.Reports](c.env).ReportOf(t.Context(), c.dated, id, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](c.env).ReportOf(t.Context(), c.dated, id, automations.ReportInput{Period: reportday.Last(7)})
 	require.NoError(t, err)
 
 	assert.Equal(t, 1, report.Results.Current.Entered)

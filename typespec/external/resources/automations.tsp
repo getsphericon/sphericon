@@ -4,6 +4,25 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
+/** An automation's results over a period of Report days, read from its enrollments, with the
+ * period just before it to compare with */
+model AutomationResults {
+  /** The period asked for */
+  current: AutomationPeriodResults;
+
+  /** As many Report days just before it */
+  previous: AutomationPeriodResults;
+
+  /** The current period by Report day, oldest first, a day with nothing at zero */
+  series: AutomationResultsPoint[];
+}
+
+const automationResultsExample = #{
+  current: automationPeriodResultsExample,
+  previous: automationPeriodResultsExample,
+  series: #[],
+};
+
 /** An Automation: an event-triggered, ordered sequence of steps. Edits write a draft beside the
  * live version, and only publishing (a send-class operation) changes what it does. Created
  * automations are always inactive, with the definition as their draft. */
@@ -149,8 +168,11 @@ interface Automations
   report(
     ...ResourceParameters<AutomationResource>,
 
-    /** The period the results are read over (defaults to 30d) */
-    @query period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
+    /** The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
+    @query from?: plainDate,
+
+    /** The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it. */
+    @query to?: plainDate,
 
     /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
     @query version?: int32,

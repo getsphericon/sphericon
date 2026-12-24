@@ -89,6 +89,7 @@ import "./resources/brand-kit.tsp";
 import "./resources/webhooks.tsp";
 import "./resources/auth.tsp";
 import "./resources/workspace.tsp";
+import "./resources/analytics.tsp";
 import "./resources/attention.tsp";
 import "./resources/audit.tsp";
 import "./resources/webhook-events.tsp";

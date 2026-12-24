@@ -4,7 +4,7 @@ namespace Sphericon\Generated\Automations\Item\Report;
 
 use Microsoft\Kiota\Abstractions\BaseRequestConfiguration;
 use Microsoft\Kiota\Abstractions\RequestOption;
-use Sphericon\Generated\Models\AutomationReportPeriod;
+use Microsoft\Kiota\Abstractions\Types\Date;
 
 /**
  * Configuration for the request such as headers, query parameters, and middleware options.
@@ -29,12 +29,13 @@ class ReportRequestBuilderGetRequestConfiguration extends BaseRequestConfigurati
 
     /**
      * Instantiates a new ReportRequestBuilderGetQueryParameters.
-     * @param AutomationReportPeriod|null $period The period the results are read over (defaults to 30d)
+     * @param Date|null $from The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+     * @param Date|null $to The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it.
      * @param int|null $version The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version
      * @return ReportRequestBuilderGetQueryParameters
     */
-    public static function createQueryParameters(?AutomationReportPeriod $period = null, ?int $version = null): ReportRequestBuilderGetQueryParameters {
-        return new ReportRequestBuilderGetQueryParameters($period, $version);
+    public static function createQueryParameters(?Date $from = null, ?Date $to = null, ?int $version = null): ReportRequestBuilderGetQueryParameters {
+        return new ReportRequestBuilderGetQueryParameters($from, $to, $version);
     }
 
 }

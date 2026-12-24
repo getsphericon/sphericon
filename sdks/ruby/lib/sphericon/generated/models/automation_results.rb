@@ -23,22 +23,13 @@ module Sphericon
         # Stores model information.
         attr_accessor :backing_store
 
-        # The period ending today
+        # The period asked for
         def current
           @backing_store.get("current")
         end
 
         def current=(value)
           @backing_store.set("current", value)
-        end
-
-        # The period the results are read over
-        def period
-          @backing_store.get("period")
-        end
-
-        def period=(value)
-          @backing_store.set("period", value)
         end
 
         # As many Report days just before it
@@ -80,7 +71,6 @@ module Sphericon
         def get_field_deserializers
           {
             "current" => ->(n) { @backing_store.set("current", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPeriodResults.create_from_discriminator_value(pn) })) },
-            "period" => ->(n) { @backing_store.set("period", n.get_enum_value(Sphericon::Generated::Models::AutomationReportPeriod)) },
             "previous" => ->(n) { @backing_store.set("previous", n.get_object_value(->(pn) { Sphericon::Generated::Models::AutomationPeriodResults.create_from_discriminator_value(pn) })) },
             "series" => ->(n) { @backing_store.set("series", n.get_collection_of_object_values(->(pn) { Sphericon::Generated::Models::AutomationResultsPoint.create_from_discriminator_value(pn) })) }
           }
@@ -93,7 +83,6 @@ module Sphericon
           raise StandardError, "writer cannot be null" if writer.nil?
 
           writer.write_object_value("current", @backing_store.get("current"))
-          writer.write_enum_value("period", @backing_store.get("period"))
           writer.write_object_value("previous", @backing_store.get("previous"))
           writer.write_collection_of_object_values("series", @backing_store.get("series"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

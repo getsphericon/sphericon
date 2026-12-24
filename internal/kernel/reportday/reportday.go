@@ -74,8 +74,8 @@ func Fill[V, P any](w Window, byDay map[string]V, point func(day string, v V) P)
 func span(loc *time.Location, y int, m time.Month, first, days int) Window {
 	w := Window{
 		Loc:   loc,
-		Since: time.Date(y, m, first, 0, 0, 0, 0, loc),
-		Until: time.Date(y, m, first+days, 0, 0, 0, 0, loc),
+		Since: dayStart(loc, y, m, first),
+		Until: dayStart(loc, y, m, first+days),
 	}
 	// The labels walk calendar dates in UTC, where every day has 24 hours: adding a day to a
 	// local instant would skip or repeat a date across a daylight-saving change.
@@ -85,6 +85,24 @@ func span(loc *time.Location, y int, m time.Month, first, days int) Window {
 		civil = civil.AddDate(0, 0, 1)
 	}
 	return w
+}
+
+// dayStart is the first instant of a calendar date in loc. It is midnight, but where clocks change at
+// midnight: a day whose midnight they skip begins at the change, and time.Date answers an hour of the
+// day before; a day with two midnights begins at the first, and time.Date may answer the second.
+func dayStart(loc *time.Location, y int, m time.Month, d int) time.Time {
+	day := time.Date(y, m, d, 0, 0, 0, 0, time.UTC).Format(Format)
+	at := time.Date(y, m, d, 0, 0, 0, 0, loc)
+	if at.Format(Format) < day {
+		_, change := at.ZoneBounds()
+		return change
+	}
+	if before := at.Add(-time.Nanosecond); before.Format(Format) == day {
+		_, was := before.Zone()
+		_, is := at.Zone()
+		return at.Add(-time.Duration(was-is) * time.Second)
+	}
+	return at
 }
 
 // Label is the Report-day label (YYYY-MM-DD) of a timestamp column in loc, for a query that counts

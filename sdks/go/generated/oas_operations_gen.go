@@ -6,6 +6,7 @@ package generated
 type OperationName = string
 
 const (
+	AnalyticsOverviewGetOperation                     OperationName = "AnalyticsOverviewGet"
 	AttentionGetOperation                             OperationName = "AttentionGet"
 	AuditEntriesListOperation                         OperationName = "AuditEntriesList"
 	AutomationPathPreviewsPreviewOperation            OperationName = "AutomationPathPreviewsPreview"

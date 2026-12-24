@@ -29,6 +29,7 @@ extern dec grantedWith(
  * so a connector can never mint further credentials. */
 @grantable
 enum GrantableScope {
+  analyticsRead: "analytics:read",
   attentionRead: "attention:read",
   contactsRead: "contacts:read",
   contactsWrite: "contacts:write",

@@ -134,8 +134,7 @@ func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, e
 // with zeros; one that stopped sending, or whose Integrations are gone, keeps its row while what it
 // sent is in either period, so the previous totals count its sends.
 func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]OverviewChannel, error) {
-	var live []channels.Channel
-	err := s.Integration().Query().Where(integrations.Live()).Select(integration.FieldChannel).Scan(ctx, &live)
+	live, err := liveChannels(ctx, s)
 	if err != nil {
 		return nil, err
 	}
@@ -177,6 +176,13 @@ func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday
 		})
 	}
 	return rows, nil
+}
+
+// liveChannels is the Channels the Workspace has a live Integration of, each once per Integration.
+func liveChannels(ctx context.Context, s *ent.Scoped) ([]channels.Channel, error) {
+	var live []channels.Channel
+	err := s.Integration().Query().Where(integrations.Live()).Select(integration.FieldChannel).Scan(ctx, &live)
+	return live, err
 }
 
 // cohortPerRecipient is the Revenue per recipient of the Channel ch's send cohort of the window w

@@ -111,6 +111,10 @@
       "description": "The Workspace the token acts in: its settings, its sending rules and its Control group report."
     },
     {
+      "name": "Analytics",
+      "description": "How the whole Workspace did over a period: Contacts, revenue and the results of each Channel, with the period before it to compare with."
+    },
+    {
       "name": "Attention",
       "description": "What in the Workspace needs a person to act now, the most urgent first."
     },
@@ -128,6 +132,173 @@
     }
   ],
   "paths": {
+    "/analytics/overview": {
+      "get": {
+        "operationId": "AnalyticsOverview_get",
+        "summary": "Read the analytics overview",
+        "description": "Read how the Workspace did over a period and over as many days just before it: Contacts,\nrevenue, and for each Channel what was sent, opened, clicked, lost and earned. Without dates it\nis the last 30 days, today included. Never add up or average a rate of two Channels, and tell\n`revenue`, all the sales, from `attributedRevenue`, the ones messages led to. To compare calendar\nmonths, ask once for all of them with `interval=month`. Needs the analytics:read scope.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "explode": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last Report day, included, at most 366 days from `from`. Not after today, and today without it.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "explode": false
+          },
+          {
+            "name": "interval",
+            "in": "query",
+            "required": false,
+            "description": "Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period.",
+            "schema": {
+              "$ref": "#/components/schemas/AnalyticsInterval"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsOverviewResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Analytics"],
+        "x-required-scopes": ["analytics:read"]
+      }
+    },
     "/attention": {
       "get": {
         "operationId": "Attention_get",
@@ -2002,13 +2173,24 @@
             "$ref": "#/components/parameters/AutomationResourceKey"
           },
           {
-            "name": "period",
+            "name": "from",
             "in": "query",
             "required": false,
-            "description": "The period the results are read over (defaults to 30d)",
+            "description": "The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that end on `to`.",
             "schema": {
-              "$ref": "#/components/schemas/AutomationReportPeriod",
-              "default": "30d"
+              "type": "string",
+              "format": "date"
+            },
+            "explode": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "The last Report day of the results, included, at most 366 days from `from`. Not after today, and today without it.",
+            "schema": {
+              "type": "string",
+              "format": "date"
             },
             "explode": false
           },
@@ -34037,6 +34219,668 @@
         },
         "description": "A Sending domain over a limit of the deliverability warning (ADR 0273): at least 10 hard\nbounces that are at least 5% of what it sent, or a Complaint rate of 0.1% where it is defined,\nover the last 7 days. Computed live, never stored."
       },
+      "AnalyticsChannel": {
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/AnalyticsEmailRow"
+          },
+          {
+            "$ref": "#/components/schemas/AnalyticsSmsRow"
+          },
+          {
+            "$ref": "#/components/schemas/AnalyticsTelegramRow"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "channel",
+          "mapping": {
+            "email": "#/components/schemas/AnalyticsEmailRow",
+            "sms": "#/components/schemas/AnalyticsSmsRow",
+            "telegram": "#/components/schemas/AnalyticsTelegramRow"
+          }
+        },
+        "description": "One Channel's results, with the figures that Channel has"
+      },
+      "AnalyticsChannelFigures": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "unconfirmed",
+          "cohort",
+          "subscribed",
+          "unsubscribed"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/AnalyticsSurfaces",
+            "description": "`sent` by what asked for it"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came: in no other figure, never sent again"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/AnalyticsClickCohort"
+          },
+          "subscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person unsubscribed on the Channel"
+          }
+        },
+        "description": "What every Channel has over some Report days. `sent`, `surfaces`, `unconfirmed` and `cohort` are of\nthe messages sent on those days, whenever they were clicked, so a recent period's rates still grow;\n`subscribed` and `unsubscribed` are of the day they happened."
+      },
+      "AnalyticsChannelRow": {
+        "type": "object",
+        "required": ["reachable", "revenuePerRecipient", "previousRevenuePerRecipient"],
+        "properties": {
+          "reachable": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a marketing Broadcast on the Channel would reach now"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order."
+          },
+          "previousRevenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The same of the messages sent in the period before"
+          }
+        },
+        "description": "What a Channel's row holds beside its figures"
+      },
+      "AnalyticsClickCohort": {
+        "type": "object",
+        "required": ["tracked", "clicked", "untracked", "clickRate"],
+        "properties": {
+          "tracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages: the denominator of the click rate and, on email, of the open rate"
+          },
+          "clicked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Tracked messages a person clicked, each once"
+          },
+          "untracked": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Broadcast and Automation messages with no tracking, in no rate"
+          },
+          "clickRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Clicked ÷ tracked (0–1)"
+          }
+        },
+        "description": "The messages a rate is counted over: the Broadcast and Automation messages with Engagement tracking"
+      },
+      "AnalyticsContacts": {
+        "type": "object",
+        "required": ["total", "created", "previousCreated"],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32",
+            "description": "All Contacts now"
+          },
+          "created": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts created in the period"
+          },
+          "previousCreated": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts created in the period before"
+          }
+        },
+        "description": "The Contacts of the Workspace"
+      },
+      "AnalyticsDays": {
+        "type": "object",
+        "required": ["from", "to"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          }
+        },
+        "description": "A run of Report days, calendar days in the Workspace time zone (ADR 0057)"
+      },
+      "AnalyticsEmailFigures": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "unconfirmed",
+          "cohort",
+          "subscribed",
+          "unsubscribed",
+          "opened",
+          "machineOpened",
+          "openRate",
+          "clickToOpenRate",
+          "bounced",
+          "complained"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/AnalyticsSurfaces",
+            "description": "`sent` by what asked for it"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came: in no other figure, never sent again"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/AnalyticsClickCohort"
+          },
+          "subscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person unsubscribed on the Channel"
+          },
+          "opened": {
+            "$ref": "#/components/schemas/OpenCount",
+            "description": "Tracked emails a person opened, each once"
+          },
+          "machineOpened": {
+            "$ref": "#/components/schemas/OpenCount",
+            "description": "Tracked emails a machine opened, in no rate"
+          },
+          "openRate": {
+            "$ref": "#/components/schemas/OpenRate",
+            "description": "Opened ÷ tracked (0–1)"
+          },
+          "clickToOpenRate": {
+            "$ref": "#/components/schemas/OpenRate",
+            "description": "Clicked ÷ opened (0–1)"
+          },
+          "bounced": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Emails that bounced, confirmation emails included"
+          },
+          "complained": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Emails a person marked as spam, confirmation emails included"
+          }
+        },
+        "description": "Email over some Report days; every figure of its own is of the emails sent on them"
+      },
+      "AnalyticsEmailRow": {
+        "type": "object",
+        "required": [
+          "channel",
+          "reachable",
+          "revenuePerRecipient",
+          "previousRevenuePerRecipient",
+          "current",
+          "previous"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "reachable": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a marketing Broadcast on the Channel would reach now"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order."
+          },
+          "previousRevenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The same of the messages sent in the period before"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsEmailFigures"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsEmailFigures"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsEmailFigures"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          }
+        }
+      },
+      "AnalyticsInterval": {
+        "type": "string",
+        "enum": ["day", "week", "month"],
+        "description": "The step of a report's series: a Report day, a week from Monday, or a calendar month"
+      },
+      "AnalyticsOverviewResource": {
+        "type": "object",
+        "required": ["asOf", "period", "previousPeriod", "contacts", "revenue", "channels"],
+        "properties": {
+          "asOf": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "The moment the figures are of. A period that ends today holds a day that is not over."
+          },
+          "period": {
+            "$ref": "#/components/schemas/AnalyticsDays",
+            "description": "The period asked for"
+          },
+          "previousPeriod": {
+            "$ref": "#/components/schemas/AnalyticsDays",
+            "description": "As many Report days just before it: each `previous`"
+          },
+          "contacts": {
+            "$ref": "#/components/schemas/AnalyticsContacts"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/AnalyticsRevenue"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsChannel"
+            },
+            "description": "A row for each Channel the Workspace can send on, or sent on in either period"
+          }
+        },
+        "description": "The results of the whole Workspace over a period and over the one before it (ADR 0370)",
+        "examples": [
+          {
+            "asOf": "2026-12-01T09:30:00Z",
+            "period": {
+              "from": "2026-11-01",
+              "to": "2026-11-30"
+            },
+            "previousPeriod": {
+              "from": "2026-10-02",
+              "to": "2026-10-31"
+            },
+            "contacts": {
+              "total": 12840,
+              "created": 610,
+              "previousCreated": 540
+            },
+            "revenue": {
+              "reportingCurrency": "USD",
+              "current": {
+                "from": "2026-11-01",
+                "to": "2026-11-30",
+                "revenue": 4820000,
+                "attributedRevenue": 1310000,
+                "orders": 964,
+                "attributedOrders": 262
+              },
+              "previous": {
+                "from": "2026-10-02",
+                "to": "2026-10-31",
+                "revenue": 4100000,
+                "attributedRevenue": 980000,
+                "orders": 820,
+                "attributedOrders": 196
+              }
+            },
+            "channels": []
+          }
+        ]
+      },
+      "AnalyticsRevenue": {
+        "type": "object",
+        "required": ["reportingCurrency", "current", "previous"],
+        "properties": {
+          "reportingCurrency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsRevenueFigures"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsRevenueFigures"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsRevenueFigures"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          }
+        },
+        "description": "Revenue of the whole Workspace"
+      },
+      "AnalyticsRevenueFigures": {
+        "type": "object",
+        "required": ["from", "to", "revenue", "attributedRevenue", "orders", "attributedOrders"],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "revenue": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Net revenue of every Order, whether or not a message led to it"
+          },
+          "attributedRevenue": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message"
+          },
+          "orders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Orders completed"
+          },
+          "attributedOrders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The part of `orders` credited to a Broadcast or an Automation"
+          }
+        },
+        "description": "The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the\nReporting currency (cents for USD). Each sale, refund and cancellation counts on the day it\nhappened. Orders in another currency are in no figure."
+      },
+      "AnalyticsSmsFigures": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "unconfirmed",
+          "cohort",
+          "subscribed",
+          "unsubscribed",
+          "delivered",
+          "undelivered",
+          "undeliveredRate",
+          "received"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/AnalyticsSurfaces",
+            "description": "`sent` by what asked for it"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came: in no other figure, never sent again"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/AnalyticsClickCohort"
+          },
+          "subscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person unsubscribed on the Channel"
+          },
+          "delivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of the texts sent, those the provider reported delivered"
+          },
+          "undelivered": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Of the texts sent, those the provider reported undelivered"
+          },
+          "undeliveredRate": {
+            "type": "number",
+            "format": "float",
+            "description": "Undelivered ÷ sent (0–1)"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Texts received from people on those days"
+          }
+        },
+        "description": "SMS over some Report days"
+      },
+      "AnalyticsSmsRow": {
+        "type": "object",
+        "required": [
+          "channel",
+          "reachable",
+          "revenuePerRecipient",
+          "previousRevenuePerRecipient",
+          "current",
+          "previous"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["sms"]
+          },
+          "reachable": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a marketing Broadcast on the Channel would reach now"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order."
+          },
+          "previousRevenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The same of the messages sent in the period before"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsSmsFigures"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsSmsFigures"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsSmsFigures"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          }
+        }
+      },
+      "AnalyticsSurfaces": {
+        "type": "object",
+        "required": ["broadcast", "automation", "transactional"],
+        "properties": {
+          "broadcast": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automation": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "transactional": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "What a Channel sent, by what asked for it"
+      },
+      "AnalyticsTelegramFigures": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "sent",
+          "surfaces",
+          "unconfirmed",
+          "cohort",
+          "subscribed",
+          "unsubscribed",
+          "received"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "The first Report day, `YYYY-MM-DD`"
+          },
+          "to": {
+            "type": "string",
+            "description": "The last Report day, included"
+          },
+          "sent": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages sent"
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/AnalyticsSurfaces",
+            "description": "`sent` by what asked for it"
+          },
+          "unconfirmed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages handed to the provider whose answer never came: in no other figure, never sent again"
+          },
+          "cohort": {
+            "$ref": "#/components/schemas/AnalyticsClickCohort"
+          },
+          "subscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`."
+          },
+          "unsubscribed": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Times a person unsubscribed on the Channel"
+          },
+          "received": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Messages received from people on those days"
+          }
+        },
+        "description": "Telegram over some Report days. Telegram reports no delivery and no opens."
+      },
+      "AnalyticsTelegramRow": {
+        "type": "object",
+        "required": [
+          "channel",
+          "reachable",
+          "revenuePerRecipient",
+          "previousRevenuePerRecipient",
+          "current",
+          "previous"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["telegram"]
+          },
+          "reachable": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts a marketing Broadcast on the Channel would reach now"
+          },
+          "revenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order."
+          },
+          "previousRevenuePerRecipient": {
+            "$ref": "#/components/schemas/RevenuePerRecipient",
+            "description": "The same of the messages sent in the period before"
+          },
+          "current": {
+            "$ref": "#/components/schemas/AnalyticsTelegramFigures"
+          },
+          "previous": {
+            "$ref": "#/components/schemas/AnalyticsTelegramFigures"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnalyticsTelegramFigures"
+            },
+            "description": "The period by `interval`, oldest first; absent without `interval`"
+          }
+        }
+      },
       "ApiResponseHeaders": {
         "type": "object",
         "description": "The headers every success response of /api declares, whoever writes them: the rate limit and the\nversion the answer was made at. The surfaces other than /api declare neither (ADR 0222)."
@@ -34168,6 +35012,7 @@
       "ApiTokenScope": {
         "type": "string",
         "enum": [
+          "analytics:read",
           "attention:read",
           "contacts:read",
           "contacts:write",
@@ -37135,7 +37980,6 @@
               }
             ],
             "results": {
-              "period": "30d",
               "current": {
                 "entered": 40,
                 "completed": 30,
@@ -37215,11 +38059,6 @@
             "splits": []
           }
         ]
-      },
-      "AutomationReportPeriod": {
-        "type": "string",
-        "enum": ["7d", "14d", "30d", "90d"],
-        "description": "The length of the period an automation's results are read over, in Report days (ADR 0057), today included"
       },
       "AutomationResource": {
         "type": "object",
@@ -37402,15 +38241,11 @@
       },
       "AutomationResults": {
         "type": "object",
-        "required": ["period", "current", "previous", "series"],
+        "required": ["current", "previous", "series"],
         "properties": {
-          "period": {
-            "$ref": "#/components/schemas/AutomationReportPeriod",
-            "description": "The period the results are read over"
-          },
           "current": {
             "$ref": "#/components/schemas/AutomationPeriodResults",
-            "description": "The period ending today"
+            "description": "The period asked for"
           },
           "previous": {
             "$ref": "#/components/schemas/AutomationPeriodResults",
@@ -51503,6 +52338,7 @@
       "GrantableScope": {
         "type": "string",
         "enum": [
+          "analytics:read",
           "attention:read",
           "contacts:read",
           "contacts:write",
@@ -51533,6 +52369,9 @@
         ],
         "description": "Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI's read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.",
         "x-grant-permissions": [
+          {
+            "scope": "analytics:read"
+          },
           {
             "scope": "attention:read"
           },

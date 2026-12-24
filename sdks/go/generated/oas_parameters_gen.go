@@ -2,6 +2,17 @@
 
 package generated
 
+// AnalyticsOverviewGetParams is parameters of AnalyticsOverview_get operation.
+type AnalyticsOverviewGetParams struct {
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
+	// Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and
+	// the last may be cut by the period.
+	Interval OptAnalyticsInterval `json:",omitempty,omitzero"`
+}
+
 // AuditEntriesListParams is parameters of AuditEntries_list operation.
 type AuditEntriesListParams struct {
 	// Only entries at or after this time.
@@ -89,8 +100,12 @@ type AutomationsPublishParams struct {
 type AutomationsReportParams struct {
 	// Unique identifier.
 	AutomationID EntityID
-	// The period the results are read over (defaults to 30d).
-	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
+	// The first Report day of the results, a date in the Workspace time zone. Without it, the 30 days that
+	// end on `to`.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day of the results, included, at most 366 days from `from`. Not after today, and
+	// today without it.
+	To OptDate `json:",omitempty,omitzero"`
 	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
 	// no such published version.
 	Version OptInt32 `json:",omitempty,omitzero"`
