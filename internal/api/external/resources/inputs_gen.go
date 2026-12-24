@@ -317,6 +317,20 @@ func (c *InputsImpl) ConsentEvidence(source external.ImportedConsentEvidence) co
 	confirmationsEvidence.OccurredAt = timestampIn(source.OccurredAt)
 	return confirmationsEvidence
 }
+func (c *InputsImpl) ContactAliasKeyIn(source external.ContactAliasKey) contacts.AliasKey {
+	var contactsAliasKey contacts.AliasKey
+	switch source {
+	case external.ContactAliasKeyEmail:
+		contactsAliasKey = contacts.AliasKeyEmail
+	case external.ContactAliasKeyPhone:
+		contactsAliasKey = contacts.AliasKeyPhone
+	case external.ContactAliasKeySubjectID:
+		contactsAliasKey = contacts.AliasKeySubjectID
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return contactsAliasKey
+}
 func (c *InputsImpl) ContactAttributes(source external.CreateContactInput) contacts.Attributes {
 	var contactsAttributes contacts.Attributes
 	contactsAttributes.SubjectID = nilStringPtrIn(source.SubjectID)
