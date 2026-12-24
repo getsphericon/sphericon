@@ -7,7 +7,7 @@ identify them.
 It comes in two forms:
 
 - **`t.js`**, the script your instance serves. Paste the snippet from the workspace's
-  **Settings → Tracking**; nothing to install.
+  **Settings → Data sources → Website**; nothing to install.
 - **A module** you import into your own front end, built with a bundler (Vite, webpack, Next.js and
   the like).
 
@@ -27,8 +27,9 @@ tokens, link identity tokens and the `/collect` API in full.
 
 ## The script
 
-The snippet on **Settings → Tracking** already carries your collect key and the host to send to. It
-starts a command queue on `window._spq`, so commands work before `t.js` has loaded:
+The snippet on **Settings → Data sources → Website** already carries your collect key and the
+host to send to. It starts a command queue on `window._spq`, so commands work before `t.js` has
+loaded:
 
 ```js
 window._spq = window._spq || []
@@ -43,7 +44,7 @@ _spq.push(['identify', { email: 'ada@example.com', subjectId: 'user_42' }])
 _spq.push(['reset'])
 ```
 
-The Tracking page supplies one snippet with the Workspace's collect key and tracking endpoint.
+The **Website** page supplies one snippet with the Workspace's collect key and tracking endpoint.
 The script loads from the Instance's Form host (`SPHERICON_FORM_URL`, or `SPHERICON_APP_URL`
 when unset). Tracking requests go to the Workspace's serving Tracking domain, or to the Instance's
 tracking origin (`SPHERICON_TRACKER_URL`, or `SPHERICON_APP_URL` when unset).

@@ -480,7 +480,7 @@
 						"summary": [
 							{
 								"kind": "text",
-								"text": "The Workspace's collect key, from **Settings → Tracking**. It is public: it sits in the page."
+								"text": "The Workspace's collect key, from **Settings → Data sources → Website**. It is public: it sits in the page."
 							}
 						]
 					},
