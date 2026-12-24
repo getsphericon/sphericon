@@ -15,7 +15,7 @@ import (
 // fixture Order series: Alice's order A).
 func TestMCPEnrollmentsMarkTheKeyValueUntrusted(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 
 	enrollment := call(t, s, "enrollments_get", map[string]any{
 		"enrollmentId": testhelper.ID(fixtures.AutomationRunOrderSeriesAID),

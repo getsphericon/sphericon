@@ -23,7 +23,7 @@ module Sphericon
             super(path_parameters, request_adapter, "{+baseurl}/enrollments/{enrollmentId}")
           end
 
-          # Get one Enrollment. Needs the enrollments:read scope.
+          # Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of enrollment_resource
           def get(request_configuration = nil)
@@ -34,7 +34,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::EnrollmentResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Get one Enrollment. Needs the enrollments:read scope.
+          # Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information
           def to_get_request_information(request_configuration = nil)

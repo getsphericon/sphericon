@@ -17,7 +17,7 @@ import (
 func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 	trigger := externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 		Kind: externalapi.EventTriggerInputKindEvent, Selection: testhelper.ExternalTrigger("order.completed").OneOf.EventTriggerInput.Selection, EnrollmentKey: externalapi.NewOptString("order_id"),
 	})}

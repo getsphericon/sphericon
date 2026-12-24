@@ -87,7 +87,7 @@ func TestExternalListsPageByNumberWithNoRowSkippedOrRepeated(t *testing.T) {
 			fixtures.SxCursorAutomationAID, fixtures.SxCursorAutomationBID, fixtures.SxCursorAutomationCID)
 	})
 	t.Run("Enrollments", func(t *testing.T) {
-		c := sxCursor(t, env, apitokens.ScopeEnrollmentsRead)
+		c := sxCursor(t, env, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 		assertPagedByNumber(t, func(page, pageSize int32) (*externalapi.EnrollmentPage, error) {
 			return c.EnrollmentsList(t.Context(), externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.SxCursorAutomationAID), Page: externalapi.NewOptInt32(page), PageSize: externalapi.NewOptInt32(pageSize)})
 		}, func(it externalapi.EnrollmentResource) externalapi.EntityID { return it.ID },
@@ -275,7 +275,7 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/page", "the problem names the page")
 
-	automations := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
+	automations := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
 	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)
 	ruleID := entityIDString(fixtures.RuleBabelHookID)
 	tooBig, zero := externalapi.NewOptInt32(101), externalapi.NewOptInt32(0)
@@ -428,7 +428,7 @@ func TestExternalSetupListsRefuseAPageOutOfBounds(t *testing.T) {
 // the same order for the same page, with the same totals (ADR 0342): both read the module's one list.
 func TestExternalOrchestrationListsAreInTheOrderOfTheConsole(t *testing.T) {
 	env := testhelper.Setup(t)
-	api := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
+	api := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead, apitokens.ScopeBroadcastsRead)
 	console := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
 	automationID := entityIDString(fixtures.AutomationWelcomeSeriesID)

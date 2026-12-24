@@ -181,12 +181,20 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 			// test writes: a token without the scope is refused before anything is written
 			return c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: entityIDString(1)})
 		}},
-		{"EnrollmentsList", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+		{"EnrollmentsList", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(1)})
 			return err
 		}},
-		{"EnrollmentsGet", []apitokens.Scope{apitokens.ScopeAutomationsRead}, func(ctx context.Context, c *externalapi.Client) error {
+		{"EnrollmentsGet", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
 			_, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsTimeline", []apitokens.Scope{apitokens.ScopeEnrollmentsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: entityIDString(1)})
+			return err
+		}},
+		{"EnrollmentsTimeline by a reader of Automations", []apitokens.Scope{apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: entityIDString(1)})
 			return err
 		}},
 		{"CapturedMessagesList", []apitokens.Scope{apitokens.ScopeCapturedMessagesWrite}, func(ctx context.Context, c *externalapi.Client) error {

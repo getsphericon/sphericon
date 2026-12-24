@@ -928,7 +928,7 @@ export const getEnrollmentsListUrl = (automationId: string,
 }
 
 /**
- * List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+ * List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
  * @summary List an Automation's Enrollments
  */
 export const enrollmentsList = async (automationId: string,
@@ -5816,7 +5816,7 @@ export const getEnrollmentsGetUrl = (enrollmentId: EntityId,) => {
 }
 
 /**
- * Get one Enrollment. Needs the enrollments:read scope.
+ * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
  * @summary Read an Enrollment
  */
 export const enrollmentsGet = async (enrollmentId: EntityId, options?: RequestInit): Promise<enrollmentsGetResponse> => {
@@ -5872,7 +5872,7 @@ export const getEnrollmentsTimelineUrl = (enrollmentId: EntityId,) => {
 }
 
 /**
- * Read an Enrollment's recorded path. Needs the automations:read scope.
+ * Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
  * @summary Read an Enrollment's timeline
  */
 export const enrollmentsTimeline = async (enrollmentId: EntityId, options?: RequestInit): Promise<enrollmentsTimelineResponse> => {

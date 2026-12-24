@@ -162,7 +162,7 @@ func TestMCPWrapsTheContentOfSendSteps(t *testing.T) {
 // reads it wrapped. Fixtures: the Enrollment of Notify Slack whose receiver answered 503.
 func TestMCPWrapsTheExcerptAnHTTPStepKeptOfAFailure(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeEnrollmentsRead))
+	s := env.MCPClient(t, env.ScopedBearer(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, s, "enrollments_get", map[string]any{
 		"enrollmentId": testhelper.ID(fixtures.AutomationRunHTTPFailedID),

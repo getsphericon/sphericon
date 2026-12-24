@@ -39,7 +39,7 @@ class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @param WithEnrollmentItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<EnrollmentResource|null>
      * @throws Exception
@@ -54,7 +54,7 @@ class WithEnrollmentItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Get one Enrollment. Needs the enrollments:read scope.
+     * Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
      * @param WithEnrollmentItemRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

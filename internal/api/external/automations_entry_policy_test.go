@@ -45,7 +45,7 @@ func TestExternalEntryPolicyAndCooldownRoundTrip(t *testing.T) {
 func TestExternalEnrollmentsShowTheirOrdinal(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 
 	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationRepeatPurchaseID)})
 	require.NoError(t, err)

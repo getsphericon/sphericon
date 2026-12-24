@@ -154,12 +154,12 @@ func TestExternalDraftPreviewAndEnrollmentTakeTheSameBranchAndSplit(t *testing.T
 	require.NoError(t, stepper.OnEvent(ctx, ws, occurrence))
 	env.RunQueuedSteps(t, stepper)
 
-	enrollments := env.ExternalScoped(t, apitokens.ScopeEnrollmentsRead)
+	enrollments := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
 	runs, err := enrollments.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: id})
 	require.NoError(t, err)
 	run, found := lo.Find(runs.Items, func(run externalapi.EnrollmentResource) bool { return run.ContactID == entityIDString(contact) })
 	require.True(t, found)
-	record, err := reader.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: run.ID})
+	record, err := enrollments.EnrollmentsTimeline(ctx, externalapi.EnrollmentsTimelineParams{EnrollmentID: run.ID})
 	require.NoError(t, err)
 	timeline := record.Timeline
 	actualKinds := lo.Map(timeline, func(step externalapi.EnrollmentTimelineStep, _ int) externalapi.AutomationStepKind { return step.Kind })

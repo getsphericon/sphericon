@@ -19,7 +19,7 @@ func TestMCPEnrollmentsMarkTheKeptResponseUntrusted(t *testing.T) {
 	// Eli's Enrollment in AutomationEnrollingCouponInjected stands on the wait after its HTTP step, which
 	// kept the hook's answer {"note": injection} (fixtures).
 	runID := int64(fixtures.AutomationRunEnrollingCouponInjectedID)
-	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeEnrollmentsRead))
+	session := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
 
 	res := call(t, session, "enrollments_get", map[string]any{"enrollmentId": testhelper.ID(runID)})
 

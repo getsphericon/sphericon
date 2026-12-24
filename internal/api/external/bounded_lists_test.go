@@ -16,9 +16,9 @@ import (
 
 // sxCursor is an /api client of the SxCursor Workspace, whose fixture rows the paging tests page over,
 // bearing its token with the one scope.
-func sxCursor(t *testing.T, env *testhelper.TestEnv, scope apitokens.Scope) *externalapi.Client {
+func sxCursor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope) *externalapi.Client {
 	t.Helper()
-	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SxCursorID, scope))
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SxCursorID, scopes...))
 }
 
 // A bounded set (an aggregate with a row per Sending domain) answers every item

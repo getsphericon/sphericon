@@ -34,7 +34,7 @@ namespace Sphericon.Generated.Enrollments.Item.Timeline
         {
         }
         /// <summary>
-        /// Read an Enrollment&apos;s recorded path. Needs the automations:read scope.
+        /// Read an Enrollment&apos;s recorded path. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EnrollmentTimeline"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -59,7 +59,7 @@ namespace Sphericon.Generated.Enrollments.Item.Timeline
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EnrollmentTimeline>(requestInfo, global::Sphericon.Generated.Models.EnrollmentTimeline.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Read an Enrollment&apos;s recorded path. Needs the automations:read scope.
+        /// Read an Enrollment&apos;s recorded path. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

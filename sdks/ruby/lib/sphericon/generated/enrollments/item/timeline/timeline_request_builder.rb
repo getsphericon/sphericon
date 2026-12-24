@@ -18,7 +18,7 @@ module Sphericon
               super(path_parameters, request_adapter, "{+baseurl}/enrollments/{enrollmentId}/timeline")
             end
 
-            # Read an Enrollment's recorded path. Needs the automations:read scope.
+            # Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a Fiber of enrollment_timeline
             def get(request_configuration = nil)
@@ -29,7 +29,7 @@ module Sphericon
               @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::EnrollmentTimeline.create_from_discriminator_value(pn) }, error_mapping)
             end
 
-            # Read an Enrollment's recorded path. Needs the automations:read scope.
+            # Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
             # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
             # @return a request_information
             def to_get_request_information(request_configuration = nil)

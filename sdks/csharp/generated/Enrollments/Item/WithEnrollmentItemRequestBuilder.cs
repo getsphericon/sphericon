@@ -40,7 +40,7 @@ namespace Sphericon.Generated.Enrollments.Item
         {
         }
         /// <summary>
-        /// Get one Enrollment. Needs the enrollments:read scope.
+        /// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="global::Sphericon.Generated.Models.EnrollmentResource"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -65,7 +65,7 @@ namespace Sphericon.Generated.Enrollments.Item
             return await RequestAdapter.SendAsync<global::Sphericon.Generated.Models.EnrollmentResource>(requestInfo, global::Sphericon.Generated.Models.EnrollmentResource.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get one Enrollment. Needs the enrollments:read scope.
+        /// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>

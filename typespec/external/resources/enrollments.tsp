@@ -10,13 +10,13 @@ model EnrollmentPage is NumberedPage<EnrollmentResource>;
 
 @tag("Enrollments")
 namespace Enrollments {
-  /** List an Automation's Enrollments, newest first. Needs the enrollments:read scope. */
+  /** List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes. */
   @summary("List an Automation's Enrollments")
   @list
   @get
   @action("enrollments")
   @autoRoute
-  @requiresScopes(#[ApiTokenScope.enrollmentsRead])
+  @requiresScopes(#[ApiTokenScope.enrollmentsRead, ApiTokenScope.contactsRead])
   op list(
     ...ResourceParameters<AutomationResource>,
     ...NumberedQuery,
@@ -25,23 +25,23 @@ namespace Enrollments {
     @query progressState?: EnrollmentProgressState,
   ): RateLimited<EnrollmentPage> | ApiProblem;
 
-  /** Get one Enrollment. Needs the enrollments:read scope. */
+  /** Get one Enrollment. Needs the enrollments:read and contacts:read scopes. */
   @summary("Read an Enrollment")
   @get
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}")
-  @requiresScopes(#[ApiTokenScope.enrollmentsRead])
+  @requiresScopes(#[ApiTokenScope.enrollmentsRead, ApiTokenScope.contactsRead])
   op get(
     /** The id of the Enrollment to read */
     @path enrollmentId: EntityId,
   ): RateLimited<EnrollmentResource> | ApiProblem;
 
-  /** Read an Enrollment's recorded path. Needs the automations:read scope. */
+  /** Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes. */
   @summary("Read an Enrollment's timeline")
   @get
   // The resource model is shared with another surface, whose key `@key` cannot rename for this one alone, so the path is hand-written.
   @route("/enrollments/{enrollmentId}/timeline")
-  @requiresScopes(#[ApiTokenScope.automationsRead])
+  @requiresScopes(#[ApiTokenScope.enrollmentsRead, ApiTokenScope.contactsRead])
   op timeline(
     /** The id of the Enrollment whose timeline to read */
     @path enrollmentId: EntityId,

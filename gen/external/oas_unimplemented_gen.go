@@ -869,7 +869,7 @@ func (UnimplementedHandler) EngagementTrackingRefusalsCreate(ctx context.Context
 
 // EnrollmentsGet implements Enrollments_get operation.
 //
-// Get one Enrollment. Needs the enrollments:read scope.
+// Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}
 func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params EnrollmentsGetParams) (r *EnrollmentResource, _ error) {
@@ -878,7 +878,7 @@ func (UnimplementedHandler) EnrollmentsGet(ctx context.Context, params Enrollmen
 
 // EnrollmentsList implements Enrollments_list operation.
 //
-// List an Automation's Enrollments, newest first. Needs the enrollments:read scope.
+// List an Automation's Enrollments, newest first. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /automations/{automationId}/enrollments
 func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params EnrollmentsListParams) (r *EnrollmentPage, _ error) {
@@ -887,7 +887,7 @@ func (UnimplementedHandler) EnrollmentsList(ctx context.Context, params Enrollme
 
 // EnrollmentsTimeline implements Enrollments_timeline operation.
 //
-// Read an Enrollment's recorded path. Needs the automations:read scope.
+// Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
 //
 // GET /enrollments/{enrollmentId}/timeline
 func (UnimplementedHandler) EnrollmentsTimeline(ctx context.Context, params EnrollmentsTimelineParams) (r *EnrollmentTimeline, _ error) {

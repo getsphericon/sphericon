@@ -31,7 +31,7 @@ class TimelineRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read an Enrollment's recorded path. Needs the automations:read scope.
+     * Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
      * @param TimelineRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<EnrollmentTimeline|null>
      * @throws Exception
@@ -46,7 +46,7 @@ class TimelineRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Read an Enrollment's recorded path. Needs the automations:read scope.
+     * Read an Enrollment's recorded path. Needs the enrollments:read and contacts:read scopes.
      * @param TimelineRequestBuilderGetRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation
     */

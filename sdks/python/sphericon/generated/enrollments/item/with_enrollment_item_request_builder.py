@@ -33,7 +33,7 @@ class WithEnrollmentItemRequestBuilder(BaseRequestBuilder):
     
     async def get(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> Optional[EnrollmentResource]:
         """
-        Get one Enrollment. Needs the enrollments:read scope.
+        Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: Optional[EnrollmentResource]
         """
@@ -54,7 +54,7 @@ class WithEnrollmentItemRequestBuilder(BaseRequestBuilder):
     
     def to_get_request_information(self,request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Get one Enrollment. Needs the enrollments:read scope.
+        Get one Enrollment. Needs the enrollments:read and contacts:read scopes.
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """
