@@ -45,6 +45,7 @@ import type {
   SiteConnectionOAuthRedirect,
   SiteConnectionsListBusinessEventDeliveries200,
   SiteConnectionsListBusinessEventDeliveriesParams,
+  SiteConsentFormList,
   SiteCreateConnectionInput,
   SiteError,
   SiteProviderCatalogEntry,
@@ -1821,6 +1822,226 @@ export function useSiteConnectionsCheckSuspense<TData = Awaited<ReturnType<typeo
 
 
 
+export const getSiteConnectionsListConsentFormsUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/site/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
+}
+
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteConnectionsListConsentForms = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteConsentFormList> => {
+
+  const res = await fetch(getSiteConnectionsListConsentFormsUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteConsentFormList, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteConsentFormList = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteConnectionsListConsentFormsQueryKey = (workspaceId: string,
+    connectionId: string,) => {
+    const queryKey = [
+    `/site/workspaces/${workspaceId}/connections/${connectionId}/consent-forms`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteConnectionsListConsentFormsQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListConsentFormsQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>> = ({ signal }) => siteConnectionsListConsentForms(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+}
+
+export type SiteConnectionsListConsentFormsQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>>
+export type SiteConnectionsListConsentFormsQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentForms<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteConnectionsListConsentForms>>,
+          TError,
+          Awaited<ReturnType<typeof siteConnectionsListConsentForms>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentForms<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteConnectionsListConsentForms>>,
+          TError,
+          Awaited<ReturnType<typeof siteConnectionsListConsentForms>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentForms<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentForms<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> } {
+
+  const queryOptions = getSiteConnectionsListConsentFormsQueryOptions(workspaceId,connectionId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteConnectionsListConsentFormsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteConnectionsListConsentFormsQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>> = ({ signal }) => siteConnectionsListConsentForms(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteConnectionsListConsentFormsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>>
+export type SiteConnectionsListConsentFormsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentFormsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentFormsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentFormsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> }
+/**
+ * The forms of the Connection's account whose questions can record consent.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteConnectionsListConsentFormsSuspense<TData = Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> } {
+
+  const queryOptions = getSiteConnectionsListConsentFormsSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteConnectionsListConsentForms>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 export const getSiteConnectionsDependenciesUrl = (workspaceId: string,
     connectionId: string,) => {
 
@@ -3375,7 +3596,7 @@ export const getSiteConnectionsPutReceptionUrl = (workspaceId: string,
 }
 
 /**
- * Save the write-only settings needed to verify direct callbacks.
+ * Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -3452,7 +3673,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
    */
 workspaceId: string;connectionId: string;data: SiteReceptionInput}
 
-    /** Save the write-only settings needed to verify direct callbacks. */
+    /** Save the write-only settings needed to verify direct callbacks. A field left out stays as saved. */
 export const useSiteConnectionsPutReception = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteConnectionsPutReception>>, TError,SiteConnectionsPutReceptionMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

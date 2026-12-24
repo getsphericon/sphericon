@@ -3229,7 +3229,7 @@ export default interface Resources {
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
       "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
       "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
-      "dataSources": "A data source brings customer data in, such as your website, a store or a CRM",
+      "dataSources": "A data source brings customer data in, such as your website, a store, a CRM or your lead ads",
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
@@ -4497,12 +4497,16 @@ export default interface Resources {
       },
       "reception": {
         "address": "Receiving address",
+        "consentFormsError": "Could not load the forms",
+        "consentFormsIncomplete": "The account has more forms than are listed here.",
         "consentQuestion": "Marketing consent question for {{form}}",
         "edit": "Edit callback verification settings",
+        "noConsentForms": "No form has a consent question",
         "requiredQuestionWarning": "This question is required. Its answers cannot record consent.",
         "saveError": "Could not save callback verification settings",
         "saved": "Callback verification settings saved",
-        "title": "Direct callbacks"
+        "title": "Direct callbacks",
+        "unlistedQuestion": "Saved question, not in the list now"
       },
       "revenue": {
         "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",

@@ -143,6 +143,8 @@ func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in
 func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, traits map[string]any) (int64, error) {
 	in, err := m.contacts.WithReachableEmail(ctx, ts, contacts.UpsertInput{
 		SubjectID: keys.SubjectID, Email: keys.Email, Phone: keys.Phone, Traits: traits, Claimed: true,
+		// A person types a national number without a country code: it does not cost them the rest.
+		LeavesOutBadPhone: true,
 	})
 	if err != nil {
 		return 0, err

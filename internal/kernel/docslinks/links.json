@@ -13,6 +13,7 @@
   "home": "/",
   "integration-hubspot": "/docs/integrations/hubspot",
   "integration-mailgun": "/docs/integrations/mailgun",
+  "integration-meta-lead-ads": "/docs/integrations/meta-lead-ads",
   "integration-pipedrive": "/docs/integrations/pipedrive",
   "integration-plivo": "/docs/integrations/plivo",
   "integration-postmark": "/docs/integrations/postmark",

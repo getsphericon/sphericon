@@ -572,6 +572,8 @@ const (
 	CategoryChat      Category = "chat"
 	CategoryCommerce  Category = "commerce"
 	CategoryCRM       Category = "crm"
+	// CategoryAdvertising groups the services of ads, whose lead forms report who answered them.
+	CategoryAdvertising Category = "advertising"
 	// CategoryEventSources groups the adapters that are Event sources, which no manifest category names.
 	CategoryEventSources Category = "eventSources"
 )
@@ -593,12 +595,13 @@ var maturityNames = map[integrationv1.Maturity]Maturity{
 }
 
 var categoryNames = map[integrationv1.Category]Category{
-	integrationv1.Category_CATEGORY_MESSAGING: CategoryMessaging,
-	integrationv1.Category_CATEGORY_SMS:       CategorySMS,
-	integrationv1.Category_CATEGORY_EMAIL:     CategoryEmail,
-	integrationv1.Category_CATEGORY_CHAT:      CategoryChat,
-	integrationv1.Category_CATEGORY_COMMERCE:  CategoryCommerce,
-	integrationv1.Category_CATEGORY_CRM:       CategoryCRM,
+	integrationv1.Category_CATEGORY_MESSAGING:   CategoryMessaging,
+	integrationv1.Category_CATEGORY_SMS:         CategorySMS,
+	integrationv1.Category_CATEGORY_EMAIL:       CategoryEmail,
+	integrationv1.Category_CATEGORY_CHAT:        CategoryChat,
+	integrationv1.Category_CATEGORY_COMMERCE:    CategoryCommerce,
+	integrationv1.Category_CATEGORY_CRM:         CategoryCRM,
+	integrationv1.Category_CATEGORY_ADVERTISING: CategoryAdvertising,
 }
 
 // Capability is a capability of an installed adapter, as the catalog names it.

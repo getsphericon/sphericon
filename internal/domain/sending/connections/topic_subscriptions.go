@@ -106,7 +106,7 @@ func topicSubscriptionView(definition *v1.SubscriptionTopic, row *ent.Connection
 		view.State, view.Active, view.DesiredActive = string(row.SubscriptionState), row.Active, row.DesiredActive
 		view.Issue, view.CanRemove = CheckIssue(row.Issue), canRemove
 	}
-	view.Parameters = providercatalog.TopicParameters(definition.GetParametersSchemaJson(), parameters)
+	view.Parameters = providercatalog.ShownValues(definition.GetParametersSchemaJson(), parameters)
 	return view
 }
 

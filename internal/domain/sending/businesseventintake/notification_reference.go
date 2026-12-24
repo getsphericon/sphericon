@@ -27,7 +27,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 	if err != nil || event == nil {
 		return false, err
 	}
-	delivery, pending := notificationDelivery(event.NormalizedDelivery)
+	reference, pending := notificationReference(event.NormalizedDelivery)
 	if !pending {
 		// Another worker may have resolved it. processOperation checks the current bytes under the lock.
 		return true, nil
@@ -37,7 +37,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 		return false, err
 	}
 	// Read with the Connection's own credentials, which may be refreshed while obtaining access.
-	reply, err := m.connections.ResolveNotification(ctx, s, event.ConnectionID, delivery.GetNotificationReference())
+	reply, err := m.connections.ResolveNotification(ctx, s, event.ConnectionID, reference)
 	if err != nil {
 		return false, err
 	}
@@ -62,7 +62,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 		if err != nil {
 			return false, err
 		}
-		body, err = proto.Marshal(&v1.BusinessEvents{DeliveryId: delivery.GetDeliveryId(), Operations: items})
+		body, err = proto.Marshal(&v1.BusinessEvents{DeliveryId: reference.GetDeliveryId(), Operations: items})
 		if err != nil || len(body) > inboundfacts.MaxBodyBytes {
 			return false, errUnresolvedNotification
 		}
@@ -111,10 +111,11 @@ func notificationOperations(items []*v1.EventSourceResult, key string) ([]busine
 	return operations, nil
 }
 
-func notificationDelivery(body []byte) (*v1.BusinessEvents, bool) {
+// notificationReference is the reference a kept delivery still waits to read, one per delivery.
+func notificationReference(body []byte) (*v1.NotificationReference, bool) {
 	var delivery v1.BusinessEvents
-	if err := proto.Unmarshal(body, &delivery); err != nil {
+	if err := proto.Unmarshal(body, &delivery); err != nil || len(delivery.GetNotificationReferences()) == 0 {
 		return nil, false
 	}
-	return &delivery, delivery.GetNotificationReference() != nil
+	return delivery.GetNotificationReferences()[0], true
 }

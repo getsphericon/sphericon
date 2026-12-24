@@ -964,6 +964,15 @@ func (UnimplementedHandler) SiteConnectionsListBusinessEventDeliveries(ctx conte
 	return r, ht.ErrNotImplemented
 }
 
+// SiteConnectionsListConsentForms implements SiteConnections_listConsentForms operation.
+//
+// The forms of the Connection's account whose questions can record consent.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/consent-forms
+func (UnimplementedHandler) SiteConnectionsListConsentForms(ctx context.Context, params SiteConnectionsListConsentFormsParams) (r *SiteConsentFormList, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteConnectionsListTopicSubscriptions implements SiteConnections_listTopicSubscriptions operation.
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -1010,7 +1019,7 @@ func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Cont
 
 // SiteConnectionsPutReception implements SiteConnections_putReception operation.
 //
-// Save the write-only settings needed to verify direct callbacks.
+// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 func (UnimplementedHandler) SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (r *SiteReception, _ error) {

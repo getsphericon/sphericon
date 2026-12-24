@@ -6,6 +6,7 @@ import type {
   ConnectionDetails,
   SiteStartConnectionOAuthInput,
   SiteProviderCatalogEntry,
+  SiteReception,
   SiteTopicSubscription,
   StreamImport,
 } from '../../../generated/site-orval/models.ts'
@@ -15,6 +16,7 @@ import {
   getSiteConnectionsGetMockHandler,
   getSiteConnectionsGetReceptionMockHandler,
   getSiteConnectionsPutReceptionMockHandler,
+  getSiteConnectionsListConsentFormsMockHandler,
   getSiteConnectionsListTopicSubscriptionsMockHandler,
   getSiteConnectionsPutTopicSubscriptionMockHandler,
   getSiteConnectionsListBusinessEventDeliveriesMockHandler,
@@ -26,6 +28,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsCheckUrl,
+  getSiteConnectionsListConsentFormsUrl,
   getSiteConnectionsPutTopicSubscriptionUrl,
   getSiteConnectionsPauseUrl,
   getSiteConnectionsCreateOAuthAttemptUrl,
@@ -111,7 +114,13 @@ beforeEach(() => {
       totalPages: 0,
     }),
   )
-  worker.use(getSiteConnectionsGetReceptionMockHandler({ address: null, consentQuestions: {} }))
+  worker.use(
+    getSiteConnectionsGetReceptionMockHandler({
+      address: null,
+      settings: {},
+      consentQuestions: {},
+    }),
+  )
 })
 
 test('a paused store says how many deliveries wait for its resume', async () => {
@@ -573,6 +582,7 @@ test('configures and copies the receiving address for a manual callback source',
     dataSource: {
       receiveEvents: {
         mode: 'direct',
+        accountConsentForms: false,
         consentForms: [
           {
             id: 'ticket-form',
@@ -599,8 +609,9 @@ test('configures and copies the receiving address for a manual callback source',
     providerId: provider.providerId,
   }
   const address = 'https://app.example.com/hooks/connections/manual-callback-address'
-  let reception: { address: string | null; consentQuestions: Record<string, string> } = {
+  let reception: SiteReception = {
     address: null,
+    settings: {},
     consentQuestions: {},
   }
   worker.use(
@@ -614,7 +625,7 @@ test('configures and copies the receiving address for a manual callback source',
         settings: { token: 'verification-test-value' },
         consentQuestions: { 'ticket-form': 'required' },
       })
-      reception = { address, consentQuestions: { 'ticket-form': 'required' } }
+      reception = { address, settings: {}, consentQuestions: { 'ticket-form': 'required' } }
       return reception
     }),
     getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
@@ -642,6 +653,134 @@ test('configures and copies the receiving address for a manual callback source',
   await expect.element(screen.getByRole('button', { name: 'Subscribe' })).not.toBeInTheDocument()
 })
 
+function leadFormsProvider(): SiteProviderCatalogEntry {
+  return {
+    ...SHOPIFY_SETUP_PROVIDER,
+    providerId: 'example-lead-forms',
+    displayName: 'Example lead forms',
+    setup: 'accountSchema',
+    accountSchema: '',
+    canAuthorizeAccount: false,
+    capabilities: [],
+    dataSource: {
+      receiveEvents: {
+        mode: 'direct',
+        accountConsentForms: true,
+        settingsSchema: JSON.stringify({
+          type: 'object',
+          additionalProperties: false,
+          properties: {
+            appId: { type: 'string', title: 'App ID' },
+            token: { type: 'string', title: 'Verification token', writeOnly: true },
+          },
+          required: ['appId', 'token'],
+        }),
+      },
+      subscriptionTopics: [],
+      importStreams: [],
+    },
+  }
+}
+
+// openLeadForms opens the verification settings of a saved Connection whose forms are the account's.
+async function openLeadForms(reception: Partial<SiteReception> = {}) {
+  const provider = leadFormsProvider()
+  const { oauthMetadata: _oauthMetadata, ...base } = store
+  const connection: ConnectionDetails = {
+    ...base,
+    canChangeAuthorization: false,
+    providerId: provider.providerId,
+  }
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([provider]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([connection]),
+    getSiteConnectionsGetMockHandler(connection),
+    getSiteConnectionsGetReceptionMockHandler({
+      address: 'https://app.example.com/hooks/connections/lead-forms',
+      settings: { appId: '42' },
+      consentQuestions: {},
+      ...reception,
+    }),
+    getSiteConnectionsListBusinessEventDeliveriesMockHandler(page([])),
+  )
+  const { screen } = await openStore(provider.providerId)
+  await screen.getByRole('button', { name: 'Edit callback verification settings' }).click()
+  return screen
+}
+
+test('picks the consent question of an account form without typing the secret again', async () => {
+  let saved: unknown
+  worker.use(
+    getSiteConnectionsListConsentFormsMockHandler({
+      forms: [
+        {
+          id: 'spring',
+          displayName: 'Spring webinar',
+          questions: [{ id: 'news', wording: 'Send me product news', required: false }],
+        },
+      ],
+      incomplete: true,
+    }),
+    getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
+      saved = await request.json()
+      return { address: null, settings: {}, consentQuestions: { spring: 'news' } }
+    }),
+  )
+
+  const screen = await openLeadForms()
+  await expect
+    .element(screen.getByText('The account has more forms than are listed here.'))
+    .toBeVisible()
+  await screen
+    .getByRole('combobox', { name: 'Marketing consent question for Spring webinar' })
+    .click()
+  await screen.getByRole('option', { name: 'Send me product news' }).click()
+  await expectAccessible()
+  await screen
+    .getByRole('dialog', { name: 'Direct callbacks' })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
+  await expect
+    .poll(() => saved)
+    .toEqual({ settings: { appId: '42' }, consentQuestions: { spring: 'news' } })
+})
+
+test('shows a saved question that is no longer listed and takes it back', async () => {
+  let saved: unknown
+  worker.use(
+    getSiteConnectionsListConsentFormsMockHandler({ forms: [], incomplete: false }),
+    getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
+      saved = await request.json()
+      return { address: null, settings: {}, consentQuestions: {} }
+    }),
+  )
+
+  const screen = await openLeadForms({ consentQuestions: { archived: 'news' } })
+  await expect
+    .element(screen.getByRole('combobox', { name: 'Marketing consent question for archived' }))
+    .toHaveValue('Saved question, not in the list now')
+  await screen.getByRole('button', { name: 'Clear', includeHidden: true }).click()
+  await expect.element(screen.getByText('No form has a consent question')).toBeVisible()
+  await screen
+    .getByRole('dialog', { name: 'Direct callbacks' })
+    .getByRole('button', { name: 'Save', exact: true })
+    .click()
+  await expect.poll(() => saved).toEqual({ settings: { appId: '42' }, consentQuestions: {} })
+})
+
+test('keeps the verification settings when the account forms cannot be read', async () => {
+  worker.use(
+    http.get(getSiteConnectionsListConsentFormsUrl(':workspaceId', ':connectionId'), () =>
+      siteRefusal(503),
+    ),
+  )
+
+  const screen = await openLeadForms()
+  await expect.element(screen.getByText('Could not load the forms')).toBeVisible()
+  await expect.element(screen.getByLabelText(/Verification token/)).toBeVisible()
+})
+
 test('renders subscription settings and recovers from a failed topic change', async () => {
   const parametersSchema = JSON.stringify({
     type: 'object',
@@ -656,7 +795,7 @@ test('renders subscription settings and recovers from a failed topic change', as
     setup: 'accountSchema',
     capabilities: [],
     dataSource: {
-      receiveEvents: { mode: 'direct', settingsSchema: '' },
+      receiveEvents: { mode: 'direct', accountConsentForms: false, settingsSchema: '' },
       subscriptionTopics: [{ id: 'ticket-closed', displayName: 'Ticket closed', parametersSchema }],
       importStreams: [
         {

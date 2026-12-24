@@ -56667,7 +56667,16 @@
       },
       "ProviderCategory": {
         "type": "string",
-        "enum": ["messaging", "sms", "email", "chat", "commerce", "crm", "eventSources"],
+        "enum": [
+          "messaging",
+          "sms",
+          "email",
+          "chat",
+          "commerce",
+          "crm",
+          "advertising",
+          "eventSources"
+        ],
         "description": "What a Provider serves, as the catalog groups it."
       },
       "ProviderEnforcement": {

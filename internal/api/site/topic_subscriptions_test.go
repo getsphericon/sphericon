@@ -2,11 +2,13 @@ package site_test
 
 import (
 	"bytes"
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -166,6 +168,63 @@ func TestSiteANewReceptionSecretReachesTheActiveSubscriptions(t *testing.T) {
 	provider.LoseNextSubscriptionResponse()
 	configure("third-secret")
 	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, state())
+}
+
+// challengingDesk checks the address while the topic is being registered, and refuses the registration of an
+// address that does not answer.
+type challengingDesk struct {
+	*integrationstest.ManagedSupportDesk
+
+	answers func(address, secret string) bool
+}
+
+func (d challengingDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+	if !d.answers(req.GetUrl(), req.GetVerificationSettings()["secret"]) {
+		return &v1.TopicSubscriptionResponse{Issue: v1.CheckIssue_CHECK_ISSUE_SETUP_REQUIRED}, nil
+	}
+	return d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
+}
+
+// The desk signs the query of its challenge, so only an adapter that is given it can answer.
+func TestSiteATopicAddressAnswersAChallenge(t *testing.T) {
+	var env *testhelper.TestEnv
+	var address string
+	challenge := func(target, secret string) string {
+		input := integrationstest.SupportDeskChallenge(secret, "echo-42")
+		request := httptest.NewRequestWithContext(t.Context(), input.GetMethod(), target+"?challenge=echo-42", nil)
+		for _, header := range input.GetHeaders() {
+			for _, value := range header.GetValues() {
+				request.Header.Add(header.GetName(), string(value))
+			}
+		}
+		return env.Serve(request).Body.String()
+	}
+	registry := providerexec.NewRegistry()
+	require.NoError(t, registry.Register(challengingDesk{
+		ManagedSupportDesk: &integrationstest.ManagedSupportDesk{},
+		answers: func(target, secret string) bool {
+			address = target
+			return challenge(target, secret) == "echo-42"
+		},
+	}))
+	env = testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	row, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
+		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
+		Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+	_, err = owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": "desk-secret"}, ConsentQuestions: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
+	require.NoError(t, err)
+
+	// test writes: register the topic, whose address the service checks meanwhile.
+	registered, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: row.ID, TopicID: "ticket-resolved"})
+	require.NoError(t, err)
+	require.Equal(t, siteapi.TopicSubscriptionStateActive, registered.State)
+	assert.Equal(t, "echo-42", challenge(address, "desk-secret"))
 }
 
 func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {

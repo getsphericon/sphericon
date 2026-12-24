@@ -7,5 +7,6 @@ class ProviderCategory(str, Enum):
     Chat = "chat",
     Commerce = "commerce",
     Crm = "crm",
+    Advertising = "advertising",
     EventSources = "eventSources",
 

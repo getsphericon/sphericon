@@ -193,7 +193,8 @@ type UpsertInput struct {
 	VouchedKeys bool
 
 	// LeavesOutBadPhone writes the rest of an assertion whose phone cannot be read when another alias
-	// key names the Contact: the tracker's Identify, whose phone is what a visitor typed (ADR 0356).
+	// key names the Contact: the tracker's Identify (ADR 0356) and a Business event's claim, whose phone
+	// is what a person typed.
 	// The Result's Phone is then nil. A phone that is the only key is refused as it is elsewhere.
 	LeavesOutBadPhone bool
 }

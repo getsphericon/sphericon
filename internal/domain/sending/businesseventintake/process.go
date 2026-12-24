@@ -76,7 +76,7 @@ func (m *Module) processOperation(ctx context.Context, s *ent.Scoped, eventID in
 		if proto.Unmarshal(event.NormalizedDelivery, &delivery) != nil || len(delivery.GetOperations()) != len(event.Operations) {
 			return m.deliveries.SettleIn(ctx, ts, event, businesseventprocessing.Invalid)
 		}
-		if delivery.GetNotificationReference() != nil {
+		if len(delivery.GetNotificationReferences()) != 0 {
 			return errUnresolvedNotification
 		}
 		position = businesseventprocessing.Next(event.Operations)

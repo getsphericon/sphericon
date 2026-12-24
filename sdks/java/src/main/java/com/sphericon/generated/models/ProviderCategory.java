@@ -14,6 +14,7 @@ public enum ProviderCategory implements ValuedEnum {
     Chat("chat"),
     Commerce("commerce"),
     Crm("crm"),
+    Advertising("advertising"),
     EventSources("eventSources");
     public final String value;
     ProviderCategory(final String value) {
@@ -31,6 +32,7 @@ public enum ProviderCategory implements ValuedEnum {
             case "chat": return Chat;
             case "commerce": return Commerce;
             case "crm": return Crm;
+            case "advertising": return Advertising;
             case "eventSources": return EventSources;
             default: return null;
         }

@@ -775,6 +775,12 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries
 	SiteConnectionsListBusinessEventDeliveries(ctx context.Context, params SiteConnectionsListBusinessEventDeliveriesParams, options ...RequestOption) (*SiteConnectionsListBusinessEventDeliveriesOK, error)
+	// SiteConnectionsListConsentForms invokes SiteConnections_listConsentForms operation.
+	//
+	// The forms of the Connection's account whose questions can record consent.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/consent-forms
+	SiteConnectionsListConsentForms(ctx context.Context, params SiteConnectionsListConsentFormsParams, options ...RequestOption) (*SiteConsentFormList, error)
 	// SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -806,7 +812,7 @@ type Invoker interface {
 	SiteConnectionsPreviewSenderOptions(ctx context.Context, request *PreviewSenderOptionsInput, params SiteConnectionsPreviewSenderOptionsParams, options ...RequestOption) (*ConnectionOptionsPage, error)
 	// SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 	//
-	// Save the write-only settings needed to verify direct callbacks.
+	// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
 	//
 	// PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 	SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error)
@@ -18321,6 +18327,189 @@ func (c *Client) sendSiteConnectionsListBusinessEventDeliveries(ctx context.Cont
 	return result, nil
 }
 
+// SiteConnectionsListConsentForms invokes SiteConnections_listConsentForms operation.
+//
+// The forms of the Connection's account whose questions can record consent.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/consent-forms
+func (c *Client) SiteConnectionsListConsentForms(ctx context.Context, params SiteConnectionsListConsentFormsParams, options ...RequestOption) (*SiteConsentFormList, error) {
+	res, err := c.sendSiteConnectionsListConsentForms(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteConnectionsListConsentForms(ctx context.Context, params SiteConnectionsListConsentFormsParams, requestOptions ...RequestOption) (res *SiteConsentFormList, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteConnections_listConsentForms"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/connections/{connectionId}/consent-forms"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteConnectionsListConsentFormsOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [5]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/connections/"
+	{
+		// Encode "connectionId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "connectionId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.ConnectionID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[3] = encoded
+	}
+	pathParts[4] = "/consent-forms"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteConnectionsListConsentFormsOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteConnectionsListConsentFormsResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteConnectionsListTopicSubscriptions invokes SiteConnections_listTopicSubscriptions operation.
 //
 // GET /workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions
@@ -19212,7 +19401,7 @@ func (c *Client) sendSiteConnectionsPreviewSenderOptions(ctx context.Context, re
 
 // SiteConnectionsPutReception invokes SiteConnections_putReception operation.
 //
-// Save the write-only settings needed to verify direct callbacks.
+// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 func (c *Client) SiteConnectionsPutReception(ctx context.Context, request *SiteReceptionInput, params SiteConnectionsPutReceptionParams, options ...RequestOption) (*SiteReception, error) {

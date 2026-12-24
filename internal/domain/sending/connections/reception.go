@@ -18,7 +18,9 @@ import (
 
 // Reception is safe setup metadata. The verification material is write-only.
 type Reception struct {
-	Address          *string
+	Address *string
+	// Settings are the saved verification settings without the secrets.
+	Settings         map[string]string
 	ConsentQuestions map[string]string
 }
 
@@ -40,12 +42,16 @@ func (m *Module) savedReception(row *ent.Connection) (receptionSettings, error) 
 }
 
 func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, ingest origin.Origin) (Reception, error) {
-	row, err := readConnection(ctx, s, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted})
+	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted})
 	if err != nil {
 		return Reception{}, err
 	}
 	settings, err := m.savedReception(row)
-	return receptionAddress(row.ReceptionKey, ingest, settings.ConsentQuestions), err
+	if err != nil || len(settings.Verification) == 0 {
+		return receptionOf(row.ReceptionKey, ingest, nil, settings), err
+	}
+	definition, err := m.catalog.DirectReception(ctx, row.ProviderID)
+	return receptionOf(row.ReceptionKey, ingest, definition, settings), err
 }
 
 type ConfigureReceptionInput struct {
@@ -55,8 +61,8 @@ type ConfigureReceptionInput struct {
 }
 
 func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64, in ConfigureReceptionInput) (Reception, error) {
-	settings, consentQuestions := in.Settings, in.ConsentQuestions
-	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID})
+	consentQuestions := in.ConsentQuestions
+	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldReceptionVerificationEncrypted})
 	if err != nil {
 		return Reception{}, err
 	}
@@ -68,19 +74,13 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return Reception{}, err
 	}
-	if err := providercatalog.ValidateReceptionSettings(definition, settings); err != nil {
-		return Reception{}, err
-	}
-	if err := providercatalog.ValidateConsentQuestions(definition, consentQuestions); err != nil {
+	if err := m.checkConsentQuestions(ctx, s, row, definition, consentQuestions); err != nil {
 		return Reception{}, err
 	}
 	if consentQuestions == nil {
 		consentQuestions = map[string]string{}
 	}
-	sealed, err := secrets.SealJSON(m.cipher, receptionSettings{Verification: settings, ConsentQuestions: consentQuestions})
-	if err != nil {
-		return Reception{}, err
-	}
+	accepted := receptionSettings{ConsentQuestions: consentQuestions}
 	var key string
 	var renewed []*ent.ConnectionTopicSubscription
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
@@ -100,7 +100,15 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		if err != nil {
 			return err
 		}
-		if !maps.Equal(saved.Verification, settings) {
+		accepted.Verification, err = providercatalog.MergeReceptionSettings(definition, saved.Verification, in.Settings)
+		if err != nil {
+			return err
+		}
+		sealed, err := secrets.SealJSON(m.cipher, accepted)
+		if err != nil {
+			return err
+		}
+		if !maps.Equal(saved.Verification, accepted.Verification) {
 			renewed, err = m.renewSubscriptions(ctx, ts, id, topics)
 			if err != nil {
 				return err
@@ -112,7 +120,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 		return recordConnectionActivity(ctx, ts, pub, id, events.ActionConnectionConfigure, nil)
 	})
 	if err != nil || len(renewed) == 0 {
-		return receptionAddress(key, in.Origin, consentQuestions), err
+		return receptionOf(key, in.Origin, definition, accepted), err
 	}
 	account, err := m.GetAccountBinding(ctx, s, id, false)
 	if err != nil {
@@ -123,7 +131,45 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 			return Reception{}, err
 		}
 	}
-	return receptionAddress(key, in.Origin, consentQuestions), nil
+	return receptionOf(key, in.Origin, definition, accepted), nil
+}
+
+// checkConsentQuestions accepts the picked questions the service's forms have. Forms of the account are read from
+// the service, outside every transaction, and only for a pick that changes: a saved one stands though its form has
+// since been archived, and an unavailable service does not keep the rest from being saved.
+func (m *Module) checkConsentQuestions(ctx context.Context, s *ent.Scoped, row *ent.Connection, definition *v1.EventReception, picks map[string]string) error {
+	if !definition.GetAccountConsentForms() {
+		return providercatalog.ValidateConsentQuestions(definition, picks)
+	}
+	saved, err := m.savedReception(row)
+	if err != nil {
+		return err
+	}
+	changed := maps.Clone(picks)
+	maps.DeleteFunc(changed, func(form, question string) bool { return saved.ConsentQuestions[form] == question })
+	if len(changed) == 0 {
+		return nil
+	}
+	list, err := m.ConsentForms(ctx, s, row.ID)
+	if err != nil {
+		return err
+	}
+	return list.Validate(changed)
+}
+
+// ConsentForms reads the forms of the Connection's account whose questions can record consent.
+func (m *Module) ConsentForms(ctx context.Context, s *ent.Scoped, id int64) (providercatalog.ConsentFormList, error) {
+	binding, err := m.GetAccountBinding(ctx, s, id, false)
+	if err != nil {
+		return providercatalog.ConsentFormList{}, err
+	}
+	if err := providercatalog.RequireAccountConsentForms(binding.definition, binding.accountFree); err != nil {
+		return providercatalog.ConsentFormList{}, err
+	}
+	return m.catalog.ConsentForms(ctx, &v1.ListConsentFormsRequest{
+		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
+		Credentials: binding.Credentials, Oauth: binding.OAuth,
+	})
 }
 
 type Verification struct {
@@ -179,6 +225,11 @@ func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection,
 	if err != nil {
 		return ConsentSelection{}, err
 	}
+	if reception.GetAccountConsentForms() {
+		// The manifest names no form of an account: the answer read with the lead says what was asked.
+		form := &v1.ConsentForm{Id: submission.GetFormId(), DisplayName: submission.GetFormName()}
+		return ConsentSelection{Form: form, Answer: selected}, nil
+	}
 	form, question := providercatalog.ConsentQuestion(reception, submission.GetFormId(), questionID)
 	if question == nil || question.GetRequired() {
 		return ConsentSelection{}, nil
@@ -186,8 +237,11 @@ func (m *Module) SelectedConsentAnswer(ctx context.Context, row *ent.Connection,
 	return ConsentSelection{Form: form, Answer: selected}, nil
 }
 
-func receptionAddress(key string, base origin.Origin, consentQuestions map[string]string) Reception {
-	result := Reception{ConsentQuestions: consentQuestions}
+func receptionOf(key string, base origin.Origin, definition *v1.EventReception, saved receptionSettings) Reception {
+	result := Reception{
+		Settings:         providercatalog.ShownValues(definition.GetSettingsSchemaJson(), saved.Verification),
+		ConsentQuestions: saved.ConsentQuestions,
+	}
 	if key != "" {
 		result.Address = new(hookAddress(key, base))
 	}

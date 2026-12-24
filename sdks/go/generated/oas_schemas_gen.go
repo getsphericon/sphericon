@@ -65192,6 +65192,7 @@ const (
 	ProviderCategoryChat         ProviderCategory = "chat"
 	ProviderCategoryCommerce     ProviderCategory = "commerce"
 	ProviderCategoryCrm          ProviderCategory = "crm"
+	ProviderCategoryAdvertising  ProviderCategory = "advertising"
 	ProviderCategoryEventSources ProviderCategory = "eventSources"
 )
 
@@ -65204,6 +65205,7 @@ func (ProviderCategory) AllValues() []ProviderCategory {
 		ProviderCategoryChat,
 		ProviderCategoryCommerce,
 		ProviderCategoryCrm,
+		ProviderCategoryAdvertising,
 		ProviderCategoryEventSources,
 	}
 }
@@ -65222,6 +65224,8 @@ func (s ProviderCategory) MarshalText() ([]byte, error) {
 	case ProviderCategoryCommerce:
 		return []byte(s), nil
 	case ProviderCategoryCrm:
+		return []byte(s), nil
+	case ProviderCategoryAdvertising:
 		return []byte(s), nil
 	case ProviderCategoryEventSources:
 		return []byte(s), nil
@@ -65250,6 +65254,9 @@ func (s *ProviderCategory) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCategoryCrm:
 		*s = ProviderCategoryCrm
+		return nil
+	case ProviderCategoryAdvertising:
+		*s = ProviderCategoryAdvertising
 		return nil
 	case ProviderCategoryEventSources:
 		*s = ProviderCategoryEventSources

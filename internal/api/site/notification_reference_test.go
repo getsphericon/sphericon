@@ -161,17 +161,33 @@ func notificationReferenceJourney(t *testing.T, env *testhelper.TestEnv, clock *
 	}}, ignored.Operations)
 }
 
-// A store order whose account read finds no free worker for its Provider waits for one, and spends
-// none of the attempts that would give the delivery up.
-func TestNotificationReferenceOverTheShareWaits(t *testing.T) {
+// A reference whose account read finds no free worker for its Provider, or that the service throttles, waits and
+// spends none of the attempts that would give the delivery up.
+func TestAHeldBackNotificationReferenceWaits(t *testing.T) {
+	t.Run("over the share", func(t *testing.T) {
+		heldBackReference(t, func(env *testhelper.TestEnv, _ *atomic.Bool) func() {
+			return env.OccupyProvider(t, integrationstest.SupportDeskProviderID, jobs.ProcessBusinessEventDeliveryArgs{})
+		})
+	})
+	t.Run("throttled", func(t *testing.T) {
+		heldBackReference(t, func(_ *testhelper.TestEnv, throttled *atomic.Bool) func() {
+			throttled.Store(true)
+			return func() { throttled.Store(false) }
+		})
+	})
+}
+
+func heldBackReference(t *testing.T, hold func(*testhelper.TestEnv, *atomic.Bool) func()) {
+	t.Helper()
+	var throttled atomic.Bool
 	occurred := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
 	desk := integrationstest.ReferenceSupportDesk{
 		PersonEmail: fixtures.ContactExportSubjectEmail, OccurredAt: occurred, ReadAt: occurred.Add(time.Hour),
-		ReadUnavailable: func() bool { return false },
+		ReadUnavailable: func() bool { return false }, ReadThrottled: throttled.Load,
 	}
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
 	owner, connection, deliver := notifiedDesk(t, env)
-	free := env.OccupyProvider(t, integrationstest.SupportDeskProviderID, jobs.ProcessBusinessEventDeliveryArgs{})
+	free := hold(env, &throttled)
 	deliver("current")
 
 	// More tries than a delivery has attempts.
@@ -191,4 +207,50 @@ func TestNotificationReferenceOverTheShareWaits(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
 	applied := outcomes()
 	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied}, applied)
+}
+
+// One callback can name several occurrences: each is kept, read and settled by itself, and stays itself in
+// whichever callback it is repeated.
+func TestNotificationReferencesOfOneCallbackAreKeptApart(t *testing.T) {
+	occurred := time.Now().UTC().Truncate(time.Second).Add(-time.Minute)
+	desk := integrationstest.ReferenceSupportDesk{
+		PersonEmail: fixtures.ContactExportSubjectEmail, OccurredAt: occurred, ReadAt: occurred.Add(time.Hour),
+		ReadUnavailable: func() bool { return false },
+	}
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(desk))
+	owner, connection, _ := notifiedDesk(t, env)
+	reception, err := owner.SiteConnectionsGetReception(t.Context(), siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: acme(), ConnectionID: connection})
+	require.NoError(t, err)
+	send := func(first [2]string, more ...[2]string) int {
+		t.Helper()
+		input := integrationstest.SupportDeskReferences("desk-fixture-secret", first, more...)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, reception.Address.Value, bytes.NewReader(input.GetBody()))
+		for _, header := range input.GetHeaders() {
+			for _, value := range header.GetValues() {
+				req.Header.Add(header.GetName(), string(value))
+			}
+		}
+		// test writes: send the signed references through the public endpoint.
+		return env.Serve(req).Code
+	}
+	history := func() []siteapi.BusinessEventDeliveryOutcome {
+		t.Helper()
+		page, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: acme(), ConnectionID: connection})
+		require.NoError(t, err)
+		return deliveryOutcomes(page)
+	}
+
+	require.Equal(t, http.StatusNoContent, send([2]string{"delivery-stored", "stored"}, [2]string{"delivery-missing", "missing"}, [2]string{"delivery-current", "current"}, [2]string{"delivery-stored", "stored"}))
+	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+	settled := []siteapi.BusinessEventDeliveryOutcome{
+		siteapi.BusinessEventDeliveryOutcomeApplied, siteapi.BusinessEventDeliveryOutcomeIgnored, siteapi.BusinessEventDeliveryOutcomeApplied,
+	}
+	assert.Equal(t, settled, history())
+
+	require.Equal(t, http.StatusNoContent, send([2]string{"delivery-missing", "current"}))
+	assert.Equal(t, settled, history())
+
+	// One reference without its delivery id refuses the whole callback.
+	assert.Equal(t, http.StatusBadGateway, send([2]string{"delivery-new", "stored"}, [2]string{"", "stored"}))
+	assert.Equal(t, settled, history())
 }

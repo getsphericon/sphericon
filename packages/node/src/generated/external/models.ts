@@ -13506,6 +13506,7 @@ export const ProviderCategory = {
   chat: 'chat',
   commerce: 'commerce',
   crm: 'crm',
+  advertising: 'advertising',
   eventSources: 'eventSources',
 } as const;
 

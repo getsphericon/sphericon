@@ -234,12 +234,23 @@ model SiteEventReception {
 
   settingsSchema: string;
   consentForms?: SiteConsentForm[];
+
+  /** The forms belong to the account of a Connection: they are read per Connection. */
+  accountConsentForms: boolean;
 }
 
 model SiteConsentForm {
   id: string;
   displayName: string;
   questions: SiteConsentQuestion[];
+}
+
+/** The forms of a Connection's account. */
+model SiteConsentFormList {
+  forms: SiteConsentForm[];
+
+  /** The account has more forms than the list holds. */
+  incomplete: boolean;
 }
 
 model SiteConsentQuestion {
@@ -626,11 +637,15 @@ namespace SiteDataSources {
 model SiteReception {
   address: string | null;
 
+  /** The saved verification settings without the secrets, which are never shown. */
+  settings: ConnectionSettings;
+
   /** Selected consent question IDs keyed by form ID. */
   consentQuestions: ConnectionSettings;
 }
 
 model SiteReceptionInput {
+  /** The verification settings. A secret that is left out stays as saved. */
   settings: ConnectionSettings;
 
   /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
@@ -646,7 +661,19 @@ namespace SiteConnections {
     | SiteReception
     | SiteErrorResponse;
 
-  /** Save the write-only settings needed to verify direct callbacks. */
+  /** The forms of the Connection's account whose questions can record consent. */
+  @segment("consent-forms")
+  @get
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op listConsentForms(...ResourceParameters<ConnectionResource>):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteConsentFormList;
+      }
+    | SiteErrorResponse;
+
+  /** Save the write-only settings needed to verify direct callbacks. A field left out stays as saved. */
   @segment("reception")
   @put
   @autoRoute

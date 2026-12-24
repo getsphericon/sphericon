@@ -11,6 +11,7 @@ module Sphericon
         Chat: "chat",
         Commerce: "commerce",
         Crm: "crm",
+        Advertising: "advertising",
         EventSources: "eventSources"
       }.freeze
     end

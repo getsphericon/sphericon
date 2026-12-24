@@ -141,6 +141,7 @@ function ConnectionReception({
       connectionId={store.id}
       settingsSchema={reception.settingsSchema}
       consentForms={reception.consentForms ?? []}
+      accountConsentForms={reception.accountConsentForms}
       showHistory={Boolean(definition?.subscriptionTopics.length)}
       canConfigure={!store.managed || store.canChangeAuthorization}
     />

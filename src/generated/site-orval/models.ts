@@ -11244,6 +11244,7 @@ export const ProviderCategory = {
   chat: 'chat',
   commerce: 'commerce',
   crm: 'crm',
+  advertising: 'advertising',
   eventSources: 'eventSources',
 } as const;
 
@@ -13935,6 +13936,15 @@ export interface SiteConsentForm {
 }
 
 /**
+ * The forms of a Connection's account.
+ */
+export interface SiteConsentFormList {
+  forms: SiteConsentForm[];
+  /** The account has more forms than the list holds. */
+  incomplete: boolean;
+}
+
+/**
  * A Consent statement (ADR 0268): when it was stated and by whom
  */
 export interface SiteConsentStatement {
@@ -14962,6 +14972,8 @@ export interface SiteEventReception {
   mode: SiteEventReceptionMode;
   settingsSchema: string;
   consentForms?: SiteConsentForm[];
+  /** The forms belong to the account of a Connection: they are read per Connection. */
+  accountConsentForms: boolean;
 }
 
 export interface SiteSubscriptionTopic {
@@ -17541,11 +17553,14 @@ export interface SiteRecentActivity {
  */
 export interface SiteReception {
   address: string | null;
+  /** The saved verification settings without the secrets, which are never shown. */
+  settings: ConnectionSettings;
   /** Selected consent question IDs keyed by form ID. */
   consentQuestions: ConnectionSettings;
 }
 
 export interface SiteReceptionInput {
+  /** The verification settings. A secret that is left out stays as saved. */
   settings: ConnectionSettings;
   /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
   consentQuestions: ConnectionSettings;

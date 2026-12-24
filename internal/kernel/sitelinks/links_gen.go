@@ -212,6 +212,11 @@ func ConnectionsListBusinessEventDeliveries(workspaceId, connectionId string) ap
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/business-event-deliveries").Link(workspaceId, connectionId)
 }
 
+// ConnectionsListConsentForms is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/consent-forms (SiteConnections_listConsentForms).
+func ConnectionsListConsentForms(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/consent-forms").Link(workspaceId, connectionId)
+}
+
 // ConnectionsListTopicSubscriptions is the link of GET /site/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions (SiteConnections_listTopicSubscriptions).
 func ConnectionsListTopicSubscriptions(workspaceId, connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/topic-subscriptions").Link(workspaceId, connectionId)
