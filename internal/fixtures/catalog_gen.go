@@ -7537,6 +7537,14 @@ const (
 	ContactSqConfirmerBouncedEmail = "bounced@sqconfirmer.test"
 	// ContactSqConfirmerBouncedID is from fixtures/contacts.
 	ContactSqConfirmerBouncedID = 974033
+	// ContactSqConfirmerCappedEmail is from fixtures/contacts.
+	ContactSqConfirmerCappedEmail = "capped@sqconfirmer.test"
+	// ContactSqConfirmerCappedID is from fixtures/contacts.
+	ContactSqConfirmerCappedID = 974036
+	// ContactSqConfirmerCappedLeftEmail is from fixtures/contacts.
+	ContactSqConfirmerCappedLeftEmail = "capped.left@sqconfirmer.test"
+	// ContactSqConfirmerCappedLeftID is from fixtures/contacts.
+	ContactSqConfirmerCappedLeftID = 974037
 	// ContactSqConfirmerConfirmedEmail is from fixtures/contacts.
 	ContactSqConfirmerConfirmedEmail = "confirmed@sqconfirmer.test"
 	// ContactSqConfirmerConfirmedID is from fixtures/contacts.

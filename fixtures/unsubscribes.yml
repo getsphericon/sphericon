@@ -608,6 +608,14 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 974031
+  channel: email
+  destination: capped.left@sqconfirmer.test
+  sending_source: everything
+  contact_id: 974037
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Erased: ContactErasedStamped's opt-out of the Broadcasts, after its address confirmed (consent_stamp_erasure_test.go).
 - id: 991000 # fixture: UnsubscribeErasedStampedBroadcasts
   channel: email

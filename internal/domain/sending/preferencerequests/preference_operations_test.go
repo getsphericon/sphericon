@@ -51,6 +51,21 @@ func TestPreferenceRequestFromLinkChecksProofAndDeliverability(t *testing.T) {
 	assert.Equal(t, []string{fixtures.ContactSqConfirmerLeftEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
 
+func TestPreferenceRequestFromLinkPassesTheSpentInstanceCap(t *testing.T) {
+	env := testhelper.Setup(t)
+	scope := env.DB.Scoped(fixtures.SqConfirmerID)
+	requests := testhelper.Module[*preferencerequests.Module](env)
+	link := preferencerequests.LinkInput{Target: linktarget.Unsubscribe{
+		WorkspaceID: fixtures.SqConfirmerID, Channel: channels.Email, Destination: fixtures.ContactSqConfirmerCappedEmail,
+	}}
+
+	// test writes: this request queues the only fresh link the test expects to send.
+	require.NoError(t, requests.AskFromLink(t.Context(), scope, link, destinationproof.Proof{}))
+
+	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+	assert.Equal(t, []string{fixtures.ContactSqConfirmerCappedEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+}
+
 func TestPreferenceRequestFromLinkWithNoSenderSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

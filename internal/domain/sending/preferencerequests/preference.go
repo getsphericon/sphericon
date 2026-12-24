@@ -25,7 +25,12 @@ func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, p
 	if err != nil {
 		return err
 	}
-	return m.Ask(ctx, s, fresh)
+	email := m.budget.TakeLinkConfirmation
+	if in.Link.Narrowing() {
+		// The external API made this link: the API's requests keep both caps (ADR 0315).
+		email = m.budget.TakeConfirmation
+	}
+	return m.ask(ctx, s, fresh, email)
 }
 
 // FreshLinkTarget is where a fresh link for the Destination of a Preference page link goes: on

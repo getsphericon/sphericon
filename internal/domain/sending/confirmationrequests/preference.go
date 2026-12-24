@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -15,9 +16,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
+// PreferenceInput is a checked Preference page link, its normalized target and any proof it gives.
+type PreferenceInput struct {
+	Link   messagetoken.UnsubLink
+	Target linktarget.Unsubscribe
+	Proof  destinationproof.Proof
+}
+
 // AskFromPreference asks for confirmation for an email Destination that opted out of everything.
-// The response is the same when the Destination cannot be reached.
-func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
+// The response is the same when the Destination cannot be reached. A link the external API made
+// keeps both caps, as the API's requests do (ADR 0315).
+func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, in PreferenceInput) error {
+	target, proof := in.Target, in.Proof
 	switch target.Channel {
 	case channels.Email:
 	case channels.SMS, channels.Telegram:
@@ -39,9 +49,13 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target li
 	if err != nil || holder == 0 {
 		return err
 	}
-	_, err = m.AskByPerson(ctx, s, linktarget.Confirmation{
+	take := m.budget.TakeLinkConfirmation
+	if in.Link.Narrowing() {
+		take = m.budget.TakeConfirmation
+	}
+	_, err = m.askByPerson(ctx, s, linktarget.Confirmation{
 		WorkspaceID: target.WorkspaceID, Destination: target.Destination, ContactID: holder,
-	})
+	}, take)
 	if errors.Is(err, workspaces.ErrConfirmationEmailRequired) {
 		return nil
 	}
