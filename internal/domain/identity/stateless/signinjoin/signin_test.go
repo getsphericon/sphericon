@@ -36,7 +36,7 @@ func TestDecideSigninAnUntrustedEmailCreatesAndLinksNothing(t *testing.T) {
 }
 
 func TestDecideSigninATrustedEmailOfAVerifiedUserLinks(t *testing.T) {
-	facts := signinjoin.SigninFacts{EmailHolder: &signinjoin.EmailHolder{Verified: true, Proven: true}}
+	facts := signinjoin.SigninFacts{MailboxProven: true, EmailHolder: &signinjoin.EmailHolder{Verified: true, Proven: true}}
 
 	got := signinjoin.DecideSignin(facts)
 
@@ -44,7 +44,7 @@ func TestDecideSigninATrustedEmailOfAVerifiedUserLinks(t *testing.T) {
 }
 
 func TestDecideSigninATrustedEmailOfAnUnprovenVerifiedUserStillLinksAndIsTheLinkersToClear(t *testing.T) {
-	facts := signinjoin.SigninFacts{EmailHolder: &signinjoin.EmailHolder{Verified: true, Proven: false}}
+	facts := signinjoin.SigninFacts{MailboxProven: true, EmailHolder: &signinjoin.EmailHolder{Verified: true, Proven: false}}
 
 	got := signinjoin.DecideSignin(facts)
 
@@ -66,10 +66,25 @@ func TestDecideSigninAnAddressNobodyHoldsCreatesWhileSignupIsOpen(t *testing.T) 
 	assert.Equal(t, signinjoin.SigninDecision{Outcome: signinjoin.SigninCreate}, got)
 }
 
+// ADR 0048: a provider that does not run the mailbox links nothing to the holder of the address and
+// enters no Join domain by it until a mailed link is followed, whatever else is true.
+func TestDecideSigninAnUnprovenMailboxIsConfirmedByMailExactlyWhereTheAddressGrantsSomething(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		facts := drawFacts(t)
+		facts.KnownIdentity = false
+		facts.TrustFailure = ""
+
+		got := signinjoin.DecideSignin(facts)
+
+		grants := (facts.EmailHolder != nil && facts.EmailHolder.Verified) || facts.JoinDomainAdmits
+		require.Equal(t, !facts.MailboxProven && grants, got.Outcome == signinjoin.SigninConfirm)
+	})
+}
+
 // ADR 0237: a closed sign-up still creates the User of an address on a verified Join domain whose
 // Workspace has Domain join on.
 func TestDecideSigninAnAddressNobodyHoldsCreatesOnAClosedInstanceWhenAJoinDomainAdmitsIt(t *testing.T) {
-	got := signinjoin.DecideSignin(signinjoin.SigninFacts{JoinDomainAdmits: true})
+	got := signinjoin.DecideSignin(signinjoin.SigninFacts{MailboxProven: true, JoinDomainAdmits: true})
 
 	assert.Equal(t, signinjoin.SigninDecision{Outcome: signinjoin.SigninCreate}, got)
 }
@@ -83,7 +98,7 @@ func TestDecideSigninAnAddressNobodyHoldsIsRefusedOnAClosedInstance(t *testing.T
 
 // A closed sign-up holds pending, as an open one does, only what a Join domain admits.
 func TestDecideSigninAClosedInstanceHoldsPendingOnlyAJoinDomainAddress(t *testing.T) {
-	admitted := signinjoin.DecideSignin(signinjoin.SigninFacts{SignupItemsInEffect: true, JoinDomainAdmits: true})
+	admitted := signinjoin.DecideSignin(signinjoin.SigninFacts{MailboxProven: true, SignupItemsInEffect: true, JoinDomainAdmits: true})
 	other := signinjoin.DecideSignin(signinjoin.SigninFacts{SignupItemsInEffect: true})
 
 	assert.Equal(t, signinjoin.SigninPending, admitted.Outcome)
@@ -95,6 +110,7 @@ func TestDecideSigninTheSwitchAndTheJoinDomainNeverChangeWhatAnExistingUserGets(
 	rapid.Check(t, func(t *rapid.T) {
 		facts := drawFacts(t)
 		facts.EmailHolder = rapid.SampledFrom([]*signinjoin.EmailHolder{{}, {Verified: true}, {Verified: true, Proven: true}}).Draw(t, "existing holder")
+		facts.MailboxProven = true
 		facts.SignupOpen, facts.JoinDomainAdmits = true, false
 		open := signinjoin.DecideSignin(facts)
 		facts.SignupOpen = false
@@ -141,7 +157,8 @@ func TestDecideSigninATrustedEmailOfAnUnknownSubjectCreatesOnlyWhenNobodyHoldsIt
 
 		got := signinjoin.DecideSignin(facts)
 
-		require.Equal(t, facts.EmailHolder == nil && !facts.SignupItemsInEffect, got.Outcome == signinjoin.SigninCreate)
+		confirms := !facts.MailboxProven && facts.JoinDomainAdmits
+		require.Equal(t, facts.EmailHolder == nil && !facts.SignupItemsInEffect && !confirms, got.Outcome == signinjoin.SigninCreate)
 	})
 }
 
@@ -195,6 +212,7 @@ func drawFacts(t *rapid.T) signinjoin.SigninFacts {
 		KnownIdentity: rapid.Bool().Draw(t, "known"),
 		TrustFailure:  rapid.SampledFrom([]signinreason.Reason{"", signinreason.EmailUnverified, signinreason.EmailNotTrusted}).Draw(t, "trust"),
 
+		MailboxProven:       rapid.Bool().Draw(t, "proven"),
 		SignupItemsInEffect: rapid.Bool().Draw(t, "items"),
 		SignupOpen:          rapid.Bool().Draw(t, "open"),
 		JoinDomainAdmits:    rapid.Bool().Draw(t, "join"),

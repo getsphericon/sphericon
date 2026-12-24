@@ -4660,6 +4660,7 @@ var (
 		{Name: "subject", Type: field.TypeString},
 		{Name: "email", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString, Default: ""},
+		{Name: "mailbox_proven", Type: field.TypeBool, Default: false},
 		{Name: "expires_at", Type: field.TypeTime},
 		{Name: "invitation_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "join_link_id", Type: field.TypeInt64, Nullable: true},
@@ -4672,13 +4673,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "pending_signups_invitations_pending_signups",
-				Columns:    []*schema.Column{PendingSignupsColumns[8]},
+				Columns:    []*schema.Column{PendingSignupsColumns[9]},
 				RefColumns: []*schema.Column{InvitationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "pending_signups_join_links_pending_signups",
-				Columns:    []*schema.Column{PendingSignupsColumns[9]},
+				Columns:    []*schema.Column{PendingSignupsColumns[10]},
 				RefColumns: []*schema.Column{JoinLinksColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
@@ -4692,17 +4693,17 @@ var (
 			{
 				Name:    "pendingsignup_invitation_id",
 				Unique:  false,
-				Columns: []*schema.Column{PendingSignupsColumns[8]},
+				Columns: []*schema.Column{PendingSignupsColumns[9]},
 			},
 			{
 				Name:    "pendingsignup_join_link_id",
 				Unique:  false,
-				Columns: []*schema.Column{PendingSignupsColumns[9]},
+				Columns: []*schema.Column{PendingSignupsColumns[10]},
 			},
 			{
 				Name:    "pendingsignup_expires_at",
 				Unique:  false,
-				Columns: []*schema.Column{PendingSignupsColumns[7]},
+				Columns: []*schema.Column{PendingSignupsColumns[8]},
 			},
 		},
 	}

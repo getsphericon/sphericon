@@ -35,38 +35,44 @@ var ErrPendingSignupGone = validation.InvalidReference("users: the pending sign-
 // is replaced, so only the latest flow's reference works; of two holds of the account that race,
 // both answer with the one that was written.
 func (a *Module) HoldPending(ctx context.Context, in ProviderLogin) (*ent.PendingSignup, error) {
-	now := a.now()
 	var held *ent.PendingSignup
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
-		if _, err := tx.PendingSignup.Delete().
-			Where(pendingsignup.Provider(in.Provider), pendingsignup.Subject(in.Subject)).
-			Exec(ctx); err != nil {
-			return err
-		}
-		create := tx.PendingSignup.Create().
-			SetProvider(in.Provider).
-			SetSubject(in.Subject).
-			SetEmail(in.Email).
-			SetName(strings.TrimSpace(in.Name)).
-			SetExpiresAt(now.Add(PendingSignupTTL)).
-			SetCreatedAt(now)
-		if in.Invitation != nil {
-			create = create.SetInvitationID(in.Invitation.ID)
-		}
-		if in.JoinLink != nil {
-			create = create.SetJoinLinkID(in.JoinLink.ID)
-		}
-		err := create.OnConflictColumns(pendingsignup.FieldProvider, pendingsignup.FieldSubject).DoNothing().Exec(ctx)
-		_, err = db.Inserted(err)
-		if err != nil {
-			return err
-		}
-		held, err = tx.PendingSignup.Query().
-			Where(pendingsignup.Provider(in.Provider), pendingsignup.Subject(in.Subject)).
-			Only(ctx)
+		var err error
+		held, err = a.holdPendingIn(ctx, tx, in, PendingSignupTTL)
 		return err
 	})
 	return held, err
+}
+
+// holdPendingIn is HoldPending on the transaction tx, open for ttl.
+func (a *Module) holdPendingIn(ctx context.Context, tx *ent.Client, in ProviderLogin, ttl time.Duration) (*ent.PendingSignup, error) {
+	now := a.now()
+	if _, err := tx.PendingSignup.Delete().
+		Where(pendingsignup.Provider(in.Provider), pendingsignup.Subject(in.Subject)).
+		Exec(ctx); err != nil {
+		return nil, err
+	}
+	create := tx.PendingSignup.Create().
+		SetProvider(in.Provider).
+		SetSubject(in.Subject).
+		SetEmail(in.Email).
+		SetName(strings.TrimSpace(in.Name)).
+		SetMailboxProven(in.MailboxProven).
+		SetExpiresAt(now.Add(ttl)).
+		SetCreatedAt(now)
+	if in.Invitation != nil {
+		create = create.SetInvitationID(in.Invitation.ID)
+	}
+	if in.JoinLink != nil {
+		create = create.SetJoinLinkID(in.JoinLink.ID)
+	}
+	err := create.OnConflictColumns(pendingsignup.FieldProvider, pendingsignup.FieldSubject).DoNothing().Exec(ctx)
+	if _, err = db.Inserted(err); err != nil {
+		return nil, err
+	}
+	return tx.PendingSignup.Query().
+		Where(pendingsignup.Provider(in.Provider), pendingsignup.Subject(in.Subject)).
+		Only(ctx)
 }
 
 // openAt is the one definition of a pending sign-up still open at now: it has not expired.
@@ -118,39 +124,16 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 	if err := tx.PendingSignup.DeleteOneID(p.ID).Exec(ctx); err != nil {
 		return CompletedSignup{}, err
 	}
-	var inv *ent.Invitation
-	if p.InvitationID != nil {
-		u, err := a.users.bus.UnscopedIn(tx)
-		if err != nil {
-			return CompletedSignup{}, err
-		}
-		inv, err = u.Invitation.Query().
-			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
-			Only(ctx)
-		if err != nil {
-			return CompletedSignup{}, db.NotFoundAs(err, ErrPendingSignupGone)
-		}
-	}
-	var link *ent.JoinLink
-	if p.JoinLinkID != nil {
-		// A link revoked, replaced or ended while the person answered admits nobody.
-		unscoped, err := a.users.bus.UnscopedIn(tx)
-		if err != nil {
-			return CompletedSignup{}, err
-		}
-		link, err = a.users.Joining.links.StandingByID(ctx, unscoped, *p.JoinLinkID)
-		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
-			return CompletedSignup{}, ErrPendingSignupGone
-		}
-		if err != nil {
-			return CompletedSignup{}, err
-		}
+	inv, link, err := a.users.admissionsOf(ctx, tx, p, now)
+	if err != nil {
+		return CompletedSignup{}, err
 	}
 	u, err := a.users.completeProviderSignup(ctx, tx, ProviderLogin{
 		Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
-		SurveyDue:  surveyDue,
-		Invitation: inv,
-		JoinLink:   link,
+		MailboxProven: p.MailboxProven,
+		SurveyDue:     surveyDue,
+		Invitation:    inv,
+		JoinLink:      link,
 	}, now)
 	if errors.Is(err, ErrEmailTaken) || errors.Is(err, ErrIdentityInUse) {
 		// Another sign-up took the address or the provider account first.
@@ -170,6 +153,81 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 		}
 	}
 	return CompletedSignup{User: u, Pending: p}, nil
+}
+
+// admissionsOf is the Invitation and the Join link the flow of the pending sign-up p began from,
+// as they stand in tx at now, nil for none; ErrPendingSignupGone when either admits nobody any
+// more.
+func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.PendingSignup, now time.Time) (*ent.Invitation, *ent.JoinLink, error) {
+	if p.InvitationID == nil && p.JoinLinkID == nil {
+		return nil, nil, nil
+	}
+	unscoped, err := a.bus.UnscopedIn(tx)
+	if err != nil {
+		return nil, nil, err
+	}
+	var inv *ent.Invitation
+	if p.InvitationID != nil {
+		inv, err = unscoped.Invitation.Query().
+			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
+			Only(ctx)
+		if err != nil {
+			return nil, nil, db.NotFoundAs(err, ErrPendingSignupGone)
+		}
+	}
+	var link *ent.JoinLink
+	if p.JoinLinkID != nil {
+		// A link revoked, replaced or ended while the person answered admits nobody.
+		link, err = a.Joining.links.StandingByID(ctx, unscoped, *p.JoinLinkID)
+		if errors.Is(err, joinlinks.ErrJoinLinkNotFound) {
+			return nil, nil, ErrPendingSignupGone
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+	}
+	return inv, link, nil
+}
+
+// SigninConfirmationTTL is how long the link that confirms a provider sign-in works.
+const SigninConfirmationTTL = time.Hour
+
+// ClaimedSignin is a sign-in whose mailed link was followed: the provider's answer as it was held,
+// with the mailbox proven now and the admissions as they stand, and when the provider answered.
+type ClaimedSignin struct {
+	Login      ProviderLogin
+	AnsweredAt time.Time
+}
+
+// ClaimSigninConfirmation takes the pending sign-in id for the person who followed its link, so it
+// works once: it deletes the row, still open by the module's clock, and reads its Invitation and
+// Join link again. ErrPendingSignupGone when the row is gone or one of them admits nobody any more.
+// The caller takes the sign-in decision anew on the facts it then reads.
+func (a *Module) ClaimSigninConfirmation(ctx context.Context, id int64) (ClaimedSignin, error) {
+	now := a.now()
+	var claimed ClaimedSignin
+	err := a.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
+		p, err := tx.PendingSignup.Query().
+			Where(pendingsignup.ID(id), openAt(now)).
+			ForUpdate().
+			Only(ctx)
+		if err != nil {
+			return db.NotFoundAs(err, ErrPendingSignupGone)
+		}
+		inv, link, err := a.admissionsOf(ctx, tx, p, now)
+		if err != nil {
+			return err
+		}
+		claimed = ClaimedSignin{
+			Login: ProviderLogin{
+				Provider: p.Provider, Subject: p.Subject, Email: p.Email, Name: p.Name,
+				MailboxProven: true, Invitation: inv, JoinLink: link,
+			},
+			AnsweredAt: p.CreatedAt,
+		}
+		return tx.PendingSignup.DeleteOneID(p.ID).Exec(ctx)
+	})
+	return claimed, err
 }
 
 // completeProviderSignup is the sign-in decision of a pending sign-up, taken again in tx on what

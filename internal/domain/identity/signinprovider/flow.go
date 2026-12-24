@@ -29,6 +29,9 @@ type Flow struct {
 	Invitation string `json:"i,omitempty"`
 	// JoinLink is the raw token of the Join link the flow began from, "" for none (ADR 0317).
 	JoinLink string `json:"j,omitempty"`
+	// PendingID is the pending sign-in that waits for its mailed link, in the value of the cookie
+	// that binds the link to this browser; 0 in a flow cookie.
+	PendingID int64 `json:"w,omitempty"`
 }
 
 // ErrFlow is a flow cookie that cannot be used: missing, forged, expired, or another
@@ -75,16 +78,38 @@ func (c *FlowCodec) Seal(f Flow, ttl time.Duration) (string, error) {
 // Open verifies a cookie's value and returns its flow. It is ErrFlow for anything but a
 // live flow sealed here for the provider.
 func (c *FlowCodec) Open(raw, provider string) (Flow, error) {
-	var claims flowClaims
-	_, err := jwt.ParseWithClaims(raw, &claims, func(*jwt.Token) (any, error) { return c.key, nil },
-		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired(), jwt.WithTimeFunc(c.now))
+	claims, err := c.parse(raw)
 	if err != nil || claims.Provider != provider || claims.State == "" {
 		return Flow{}, ErrFlow
 	}
 	return claims.Flow, nil
 }
 
+// parse verifies the signature and the lifetime of a sealed value.
+func (c *FlowCodec) parse(raw string) (flowClaims, error) {
+	var claims flowClaims
+	_, err := jwt.ParseWithClaims(raw, &claims, func(*jwt.Token) (any, error) { return c.key, nil },
+		jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired(), jwt.WithTimeFunc(c.now))
+	return claims, err
+}
+
 // StateMatches compares the state the provider echoed with the flow's, in constant time.
 func (f Flow) StateMatches(echoed string) bool {
 	return echoed != "" && subtle.ConstantTimeCompare([]byte(f.State), []byte(echoed)) == 1
+}
+
+// SealConfirmation is the value of the cookie that lets this browser, and no other, finish the
+// pending sign-in id of the flow f: what f began from, with none of its protocol secrets, so the
+// value never passes for a flow cookie.
+func (c *FlowCodec) SealConfirmation(f Flow, id int64, ttl time.Duration) (string, error) {
+	return c.Seal(Flow{Provider: f.Provider, ReturnTo: f.ReturnTo, Invitation: f.Invitation, JoinLink: f.JoinLink, PendingID: id}, ttl)
+}
+
+// OpenConfirmation reads the value SealConfirmation made; ErrFlow for anything else.
+func (c *FlowCodec) OpenConfirmation(raw string) (Flow, error) {
+	claims, err := c.parse(raw)
+	if err != nil || claims.PendingID == 0 {
+		return Flow{}, ErrFlow
+	}
+	return claims.Flow, nil
 }

@@ -88,6 +88,11 @@ type Entry struct {
 	// Trust says whether the provider's proof of the email is accepted: "" for yes, else
 	// the signinreason.Reason it is refused.
 	Trust func(Profile) signinreason.Reason
+	// ProvesMailbox: an email Trust accepts is one the person holds now, because the provider
+	// runs the mailbox. A provider that only records that the address was confirmed once is not,
+	// and what the address grants waits for a link mailed to it (ADR 0048). The zero value asks
+	// for the link.
+	ProvesMailbox bool
 }
 
 // catalog is every provider this build knows. Adding a provider is one entry here (and the
@@ -175,6 +180,14 @@ func (p *Providers) SealFlow(f Flow) (string, error) { return p.flows.Seal(f, Fl
 // OpenFlow reads the flow cookie of a callback for the provider; ErrFlow when it cannot be used.
 func (p *Providers) OpenFlow(raw, provider string) (Flow, error) { return p.flows.Open(raw, provider) }
 
+// SealConfirmation and OpenConfirmation are FlowCodec's, for the Instance's providers.
+func (p *Providers) SealConfirmation(f Flow, id int64, ttl time.Duration) (string, error) {
+	return p.flows.SealConfirmation(f, id, ttl)
+}
+
+// OpenConfirmation reads the confirmation cookie; ErrFlow when it cannot be used.
+func (p *Providers) OpenConfirmation(raw string) (Flow, error) { return p.flows.OpenConfirmation(raw) }
+
 // RedirectURL is the redirect URI a provider is told to send the browser back to: the
 // callback operation under the public app URL. It is what an operator registers with the
 // provider.
@@ -261,6 +274,13 @@ func (p *Providers) Trust(name string, profile Profile) signinreason.Reason {
 		return signinreason.ProviderUnavailable
 	}
 	return l.entry.Trust(profile)
+}
+
+// ProvesMailbox reports whether an email the provider name's trust rule accepts is one the person
+// holds now (Entry.ProvesMailbox). An unknown provider proves none.
+func (p *Providers) ProvesMailbox(name string) bool {
+	l := p.find(name)
+	return l != nil && l.entry.ProvesMailbox
 }
 
 // DisplayName is what a person calls the provider: the catalog's name for it, or the registry

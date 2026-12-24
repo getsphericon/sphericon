@@ -18,6 +18,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -28,14 +30,17 @@ type ProviderSignIn struct {
 	proof      *FirstProof
 	factors    *secondfactors.Module
 	entry      *ProviderEntry
+	requests   *users.Requests
+	links      *users.Links
 	now        func() time.Time
 }
 
 // NewProviderSignIn builds the provider callback.
 func NewProviderSignIn(accounts *users.Module, enrollment *Enrollment, proof *FirstProof,
-	factors *secondfactors.Module, entry *ProviderEntry, now func() time.Time,
+	factors *secondfactors.Module, entry *ProviderEntry, requests *users.Requests, links *users.Links, now func() time.Time,
 ) *ProviderSignIn {
-	return &ProviderSignIn{users: accounts, enrollment: enrollment, proof: proof, factors: factors, entry: entry, now: now}
+	return &ProviderSignIn{users: accounts, enrollment: enrollment, proof: proof, factors: factors, entry: entry,
+		requests: requests, links: links, now: now}
 }
 
 // ProviderEntry authenticates the provider and resolves how a browser entered the sign-in.
@@ -81,6 +86,9 @@ const (
 	// IdentityLinked: a link flow added the provider's subject to the User it names as a Linked
 	// identity (or found it there); that User's session is reissued.
 	IdentityLinked
+	// ConfirmationDue: nothing was done until the link mailed to the address is followed in this
+	// browser (ADR 0048).
+	ConfirmationDue
 )
 
 // ProviderSignInResult is what happened, with what the driver needs to answer it.
@@ -88,7 +96,8 @@ type ProviderSignInResult struct {
 	Outcome ProviderSignInOutcome
 	// User is the User signed in, due a Second factor or linked; nil for a Pending sign-up.
 	User *ent.User
-	// Pending is the Pending sign-up of PendingSignupKept.
+	// Pending is the Pending sign-up of PendingSignupKept, and of ConfirmationDue the one that waits
+	// for the link; there it is nil when no link was mailed (the address's mail budget is spent).
 	Pending *ent.PendingSignup
 	// ChallengeBinding is what the login challenge of SecondFactorDue is keyed to
 	// (secondfactors.Module.ChallengeBinding).
@@ -142,10 +151,19 @@ func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSign
 	if err != nil {
 		return nil, err
 	}
+	return m.land(ctx, login, at)
+}
+
+// land applies the sign-in of login, answered by the provider at at, and ends it: the decision, the
+// Second factor, the flow's Invitation or Join link and the `user.login` entry.
+func (m *ProviderSignIn) land(ctx context.Context, login users.ProviderLogin, at time.Time) (*ProviderSignInResult, error) {
 	login.SurveyDue = m.enrollment.surveyDue()
 	signedIn, err := m.signInWithIdentity(ctx, login)
 	if err != nil {
 		return nil, err
+	}
+	if signedIn.ConfirmationDue {
+		return &ProviderSignInResult{Outcome: ConfirmationDue, Pending: signedIn.Pending, At: at}, nil
 	}
 	if signedIn.Pending != nil {
 		return &ProviderSignInResult{Outcome: PendingSignupKept, Pending: signedIn.Pending, At: at}, nil
@@ -166,8 +184,49 @@ func (m *ProviderSignIn) SignInWithProvider(ctx context.Context, in ProviderSign
 			return nil, err
 		}
 	}
-	m.users.RecordLogin(ctx, usr, flow.Provider)
+	m.users.RecordLogin(ctx, usr, login.Provider)
 	return &ProviderSignInResult{Outcome: SignedIn, User: usr, At: at, LoginAt: &at}, nil
+}
+
+// ErrConfirmationElsewhere is a confirmation link followed in another browser than the one the
+// sign-in began in: nothing changes and the link stays good.
+var ErrConfirmationElsewhere = validation.Conflict("signup: the sign-in began in another browser", i18n.ErrorsSigninConfirmationElsewhere)
+
+// ConfirmInput is the link of a mail followed: its token, and the flow of the confirmation cookie
+// the browser presented, the zero Flow when it presented none that opens.
+type ConfirmInput struct {
+	Token   string
+	Browser signinprovider.Flow
+}
+
+// ConfirmSignIn finishes the provider sign-in whose mailed link was followed (ADR 0048). Only the
+// browser the sign-in began in does: without that, whoever began it would have the address's holder
+// link a stranger's provider account by opening the mail. The link works once. Everything is decided
+// anew on what holds now, with the mailbox proven: the holder, the Join domain, the sign-up switch,
+// the Invitation or Join link, the Second factor and the Sign-up items, as in SignInWithProvider.
+//
+// users.ErrPendingSignupGone for a link that is forged, expired or spent, ErrConfirmationElsewhere
+// for another browser, and a *users.SigninRefusedError for a sign-in refused now.
+func (m *ProviderSignIn) ConfirmSignIn(ctx context.Context, in ConfirmInput) (*ProviderSignInResult, error) {
+	pending, err := m.links.SigninConfirmation(ctx, in.Token)
+	if err != nil {
+		return nil, err
+	}
+	if in.Browser.PendingID != pending.ID {
+		return nil, ErrConfirmationElsewhere
+	}
+	if !m.entry.providers.Has(pending.Provider) {
+		return nil, &users.SigninRefusedError{Reason: signinreason.ProviderUnavailable}
+	}
+	claimed, err := m.users.ClaimSigninConfirmation(ctx, pending.ID)
+	if err != nil {
+		return nil, err
+	}
+	login := claimed.Login
+	if login.SignupItemsInEffect, err = m.entry.signupItems.Asked(ctx); err != nil {
+		return nil, err
+	}
+	return m.land(ctx, login, claimed.AnsweredAt)
 }
 
 // complete verifies the provider's answer before either a sign-in or a link.
@@ -210,7 +269,8 @@ func (m *ProviderEntry) login(ctx context.Context, flow signinprovider.Flow, pro
 	}
 	return users.ProviderLogin{
 		Provider: flow.Provider, Subject: profile.Subject, Email: profile.Email, Name: profile.Name,
-		TrustFailure: m.providers.Trust(flow.Provider, profile), Invitation: invite, JoinLink: link, SignupItemsInEffect: asked,
+		TrustFailure:  m.providers.Trust(flow.Provider, profile),
+		MailboxProven: m.providers.ProvesMailbox(flow.Provider), Invitation: invite, JoinLink: link, SignupItemsInEffect: asked,
 	}, nil
 }
 
@@ -285,6 +345,9 @@ func (m *ProviderSignIn) linkIdentity(ctx context.Context, flow signinprovider.F
 // both, once the Second factor is accounted for. A User it creates, who has none, is the exception:
 // they accept the Invitation as they are created (createFromProvider).
 //
+// Where the provider does not prove the mailbox and the address grants something (a Verified
+// holder, a Join domain), none of this happens until the mailed link is followed.
+//
 // An unknown subject whose trusted email a Verified User holds is linked to that User;
 // when that User's address was never proven (an install with verification off) the link
 // also clears the password and ends its sessions, so whoever proves the address is the
@@ -307,7 +370,7 @@ func (m *ProviderSignIn) signInWithIdentity(ctx context.Context, in users.Provid
 		return nil, err
 	}
 	// A Linked identity of an account with another address: nothing was created.
-	if signedIn.Pending == nil && signedIn.User.Email != invited {
+	if signedIn.User != nil && signedIn.User.Email != invited {
 		return nil, &users.SigninRefusedError{Reason: signinreason.InvitationEmailMismatch}
 	}
 	return signedIn, nil
@@ -361,8 +424,8 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			return &users.ProviderSignin{User: known}, nil
 		case signinjoin.SigninCreate:
 			created, err := m.createFromProvider(ctx, in)
-			if lostRace(err) && attempt == 0 {
-				// Two sign-ins of one person raced: read the facts again, where the winner's
+			if (lostRace(err) || errors.Is(err, users.ErrMailboxProofDue)) && attempt == 0 {
+				// A Join domain that started admitting the address, or two sign-ins of one person raced: read the facts again, where the winner's
 				// User and identity are now visible.
 				continue
 			}
@@ -370,6 +433,12 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 				return nil, err
 			}
 			return &users.ProviderSignin{User: created, InvitationAccepted: acceptsAsCreated(in)}, nil
+		case signinjoin.SigninConfirm:
+			held, err := m.requests.SigninConfirmation(ctx, in)
+			if err != nil {
+				return nil, err
+			}
+			return &users.ProviderSignin{Pending: held, ConfirmationDue: true}, nil
 		case signinjoin.SigninPending:
 			held, err := m.users.HoldPending(ctx, in)
 			if err != nil {
@@ -387,7 +456,7 @@ func (m *ProviderSignIn) signIn(ctx context.Context, in users.ProviderLogin) (*u
 			return &users.ProviderSignin{User: linked}, nil
 		case signinjoin.SigninTakeOver:
 			taken, err := m.takeOver(ctx, holder.ID, in)
-			if (errors.Is(err, users.ErrAlreadyVerified) || lostRace(err)) && attempt == 0 {
+			if (errors.Is(err, users.ErrAlreadyVerified) || errors.Is(err, users.ErrMailboxProofDue) || lostRace(err)) && attempt == 0 {
 				// The person who signed up verified the address first (it is a Verified User now), or
 				// the sign-in raced itself: read the facts again.
 				continue

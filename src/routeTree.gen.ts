@@ -34,6 +34,7 @@ import { Route as JoinTokenRouteImport } from './routes/join/$token.tsx'
 import { Route as LegalKeyRouteImport } from './routes/legal.$key.tsx'
 import { Route as OauthConsentRouteImport } from './routes/oauth/consent.tsx'
 import { Route as OauthProviderRouteImport } from './routes/oauth/provider.tsx'
+import { Route as SignInConfirmRouteImport } from './routes/sign-in_/confirm.tsx'
 import { Route as SignInSecondFactorRouteImport } from './routes/sign-in_/second-factor.tsx'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up/index.tsx'
 import { Route as SignUpCheckEmailRouteImport } from './routes/sign-up/check-email.tsx'
@@ -323,6 +324,13 @@ const OauthProviderRoute = OauthProviderRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() =>
   import('./routes/oauth/provider.lazy.tsx').then((d) => d.Route),
+)
+const SignInConfirmRoute = SignInConfirmRouteImport.update({
+  id: '/sign-in_/confirm',
+  path: '/sign-in/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/sign-in_/confirm.lazy.tsx').then((d) => d.Route),
 )
 const SignInSecondFactorRoute = SignInSecondFactorRouteImport.update({
   id: '/sign-in_/second-factor',
@@ -1544,6 +1552,7 @@ export interface FileRoutesByFullPath {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/sign-in/confirm': typeof SignInConfirmRoute
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
@@ -1688,6 +1697,7 @@ export interface FileRoutesByTo {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/sign-in/confirm': typeof SignInConfirmRoute
   '/sign-in/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
@@ -1832,6 +1842,7 @@ export interface FileRoutesById {
   '/legal/$key': typeof LegalKeyRoute
   '/oauth/consent': typeof OauthConsentRoute
   '/oauth/provider': typeof OauthProviderRoute
+  '/sign-in_/confirm': typeof SignInConfirmRoute
   '/sign-in_/second-factor': typeof SignInSecondFactorRoute
   '/sign-up/check-email': typeof SignUpCheckEmailRoute
   '/sign-up/pending': typeof SignUpPendingRoute
@@ -1982,6 +1993,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/sign-in/confirm'
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
@@ -2126,6 +2138,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/sign-in/confirm'
     | '/sign-in/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
@@ -2269,6 +2282,7 @@ export interface FileRouteTypes {
     | '/legal/$key'
     | '/oauth/consent'
     | '/oauth/provider'
+    | '/sign-in_/confirm'
     | '/sign-in_/second-factor'
     | '/sign-up/check-email'
     | '/sign-up/pending'
@@ -2415,6 +2429,7 @@ export interface RootRouteChildren {
   LegalKeyRoute: typeof LegalKeyRoute
   OauthConsentRoute: typeof OauthConsentRoute
   OauthProviderRoute: typeof OauthProviderRoute
+  SignInConfirmRoute: typeof SignInConfirmRoute
   SignInSecondFactorRoute: typeof SignInSecondFactorRoute
   SignUpSurveyRoute: typeof SignUpSurveyRoute
   WorkspacesNewRoute: typeof WorkspacesNewRoute
@@ -2595,6 +2610,13 @@ declare module '@tanstack/react-router' {
       path: '/oauth/provider'
       fullPath: '/oauth/provider'
       preLoaderRoute: typeof OauthProviderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in_/confirm': {
+      id: '/sign-in_/confirm'
+      path: '/sign-in/confirm'
+      fullPath: '/sign-in/confirm'
+      preLoaderRoute: typeof SignInConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in_/second-factor': {
@@ -4132,6 +4154,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalKeyRoute: LegalKeyRoute,
   OauthConsentRoute: OauthConsentRoute,
   OauthProviderRoute: OauthProviderRoute,
+  SignInConfirmRoute: SignInConfirmRoute,
   SignInSecondFactorRoute: SignInSecondFactorRoute,
   SignUpSurveyRoute: SignUpSurveyRoute,
   WorkspacesNewRoute: WorkspacesNewRoute,

@@ -341,6 +341,18 @@ type Invoker interface {
 	//
 	// POST /session/second-factor
 	SiteAuthSessionSecondFactorCreate(ctx context.Context, request *SiteLoginSecondFactorInput, options ...RequestOption) (*SiteLoginResultHeaders, error)
+	// SiteAuthSignInConfirmationsCreate invokes SiteAuth_signInConfirmationsCreate operation.
+	//
+	// Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the sign-in
+	// began in does, by the cookie its callback set: in another one it answers 409, changes nothing and
+	// leaves the link good. The link works once and expires after an hour; a spent, expired or forged one
+	// answers 400. The sign-in is decided anew on what holds now and ends as a callback does: `location`
+	// is the page to go on to (the home page or the flow's `return_to` with the session cookie; the second
+	// step for a User with a Second factor; the pending sign-up while the Instance asks Sign-up items;
+	// `/sign-in?error=<code>` or the flow's Invitation or Join link page when the sign-in is refused now).
+	//
+	// POST /sign-in-confirmations
+	SiteAuthSignInConfirmationsCreate(ctx context.Context, request *SiteSigninConfirmationInput, params SiteAuthSignInConfirmationsCreateParams, options ...RequestOption) (*SiteSigninConfirmationResultHeaders, error)
 	// SiteAuthSignInProviderAuthorizationGet invokes SiteAuth_signInProviderAuthorizationGet operation.
 	//
 	// Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
@@ -359,13 +371,16 @@ type Invoker interface {
 	// trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
 	// Sign-up items in effect it creates no User yet and the redirect is to
 	// `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
-	// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
-	// with a Second factor gets no session and no cookie: the redirect is to
-	// `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
-	// which a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
-	// flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied
-	// consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any other
-	// refusal.
+	// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). Where
+	// the provider does not run the mailbox (GitHub) and the email is a Verified User's or on a Join
+	// domain with Domain join on, nothing is created, linked or joined: the redirect is to
+	// `/sign-in/confirm`, a link is mailed to the address and the response sets the cookie that lets this
+	// browser follow it (`/sign-in-confirmations`). A User with a Second factor gets no session and no
+	// cookie: the redirect is to `/sign-in/second-factor?challenge=<token>`, the challenge of
+	// `/session/second-factor` (ADR 0020), which a TOTP or Recovery code finishes under the Login throttle
+	// (plus `redirect`: the page of the flow's Invitation or Join link, else its `return_to`). Every
+	// parameter is optional so that a denied consent (`error` only) or a stray visit reaches the handler
+	// and gets the same redirect as any other refusal.
 	//
 	// GET /sign-in-providers/{provider}/callback
 	SiteAuthSignInProviderCallback(ctx context.Context, params SiteAuthSignInProviderCallbackParams, options ...RequestOption) (*SiteAuthSignInProviderCallbackFound, error)
@@ -8713,6 +8728,140 @@ func (c *Client) sendSiteAuthSessionSecondFactorCreate(ctx context.Context, requ
 	return result, nil
 }
 
+// SiteAuthSignInConfirmationsCreate invokes SiteAuth_signInConfirmationsCreate operation.
+//
+// Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the sign-in
+// began in does, by the cookie its callback set: in another one it answers 409, changes nothing and
+// leaves the link good. The link works once and expires after an hour; a spent, expired or forged one
+// answers 400. The sign-in is decided anew on what holds now and ends as a callback does: `location`
+// is the page to go on to (the home page or the flow's `return_to` with the session cookie; the second
+// step for a User with a Second factor; the pending sign-up while the Instance asks Sign-up items;
+// `/sign-in?error=<code>` or the flow's Invitation or Join link page when the sign-in is refused now).
+//
+// POST /sign-in-confirmations
+func (c *Client) SiteAuthSignInConfirmationsCreate(ctx context.Context, request *SiteSigninConfirmationInput, params SiteAuthSignInConfirmationsCreateParams, options ...RequestOption) (*SiteSigninConfirmationResultHeaders, error) {
+	res, err := c.sendSiteAuthSignInConfirmationsCreate(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteAuthSignInConfirmationsCreate(ctx context.Context, request *SiteSigninConfirmationInput, params SiteAuthSignInConfirmationsCreateParams, requestOptions ...RequestOption) (res *SiteSigninConfirmationResultHeaders, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteAuth_signInConfirmationsCreate"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/sign-in-confirmations"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteAuthSignInConfirmationsCreateOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/sign-in-confirmations"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteAuthSignInConfirmationsCreateRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeCookieParams"
+	cookie := uri.NewCookieEncoder(r)
+	{
+		// Encode "SIGNIN_CONFIRM" parameter.
+		cfg := uri.CookieParameterEncodingConfig{
+			Name:    "SIGNIN_CONFIRM",
+			Explode: false,
+		}
+
+		if err := cookie.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.SIGNINCONFIRM.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode cookie")
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteAuthSignInConfirmationsCreateResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteAuthSignInProviderAuthorizationGet invokes SiteAuth_signInProviderAuthorizationGet operation.
 //
 // Start a sign-in with a Sign-in provider: draws the flow's `state`, PKCE verifier and `nonce`, keeps
@@ -8905,13 +9054,16 @@ func (c *Client) sendSiteAuthSignInProviderAuthorizationGet(ctx context.Context,
 // trusted email creates a Verified User with its first Workspace and no mail; while the Instance has
 // Sign-up items in effect it creates no User yet and the redirect is to
 // `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a `return_to`), the screen
-// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). A User
-// with a Second factor gets no session and no cookie: the redirect is to
-// `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020),
-// which a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
-// flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied
-// consent (`error` only) or a stray visit reaches the handler and gets the same redirect as any other
-// refusal.
+// that asks the items and completes the sign-up through `/pending-sign-up/accept` (ADR 0062). Where
+// the provider does not run the mailbox (GitHub) and the email is a Verified User's or on a Join
+// domain with Domain join on, nothing is created, linked or joined: the redirect is to
+// `/sign-in/confirm`, a link is mailed to the address and the response sets the cookie that lets this
+// browser follow it (`/sign-in-confirmations`). A User with a Second factor gets no session and no
+// cookie: the redirect is to `/sign-in/second-factor?challenge=<token>`, the challenge of
+// `/session/second-factor` (ADR 0020), which a TOTP or Recovery code finishes under the Login throttle
+// (plus `redirect`: the page of the flow's Invitation or Join link, else its `return_to`). Every
+// parameter is optional so that a denied consent (`error` only) or a stray visit reaches the handler
+// and gets the same redirect as any other refusal.
 //
 // GET /sign-in-providers/{provider}/callback
 func (c *Client) SiteAuthSignInProviderCallback(ctx context.Context, params SiteAuthSignInProviderCallbackParams, options ...RequestOption) (*SiteAuthSignInProviderCallbackFound, error) {

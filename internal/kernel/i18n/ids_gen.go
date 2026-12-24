@@ -110,6 +110,9 @@ var (
 	EmailSecondFactorResetSubject                         = ID{key: "email.second_factor_reset.subject"}
 	EmailSendingDomainUnverifiedBody                      = ID{key: "email.sending_domain_unverified.body"}
 	EmailSendingDomainUnverifiedSubject                   = ID{key: "email.sending_domain_unverified.subject"}
+	EmailSigninConfirmationIntro                          = ID{key: "email.signin_confirmation.intro"}
+	EmailSigninConfirmationNotYou                         = ID{key: "email.signin_confirmation.not_you"}
+	EmailSigninConfirmationSubject                        = ID{key: "email.signin_confirmation.subject"}
 	EmailStaffInvitationBody                              = ID{key: "email.staff_invitation.body"}
 	EmailStaffInvitationSubject                           = ID{key: "email.staff_invitation.subject"}
 	EmailTrackingDomainRegressedBody                      = ID{key: "email.tracking_domain_regressed.body"}
@@ -534,6 +537,7 @@ var (
 	ErrorsServiceCredentialInvalid                        = ID{key: "errors.service_credential_invalid"}
 	ErrorsServiceCredentialNotFound                       = ID{key: "errors.service_credential_not_found"}
 	ErrorsServiceCredentialScope                          = ID{key: "errors.service_credential_scope"}
+	ErrorsSigninConfirmationElsewhere                     = ID{key: "errors.signin_confirmation_elsewhere"}
 	ErrorsSigninPendingGone                               = ID{key: "errors.signin_pending_gone"}
 	ErrorsSigninProviderUnknown                           = ID{key: "errors.signin_provider_unknown"}
 	ErrorsSignupClosed                                    = ID{key: "errors.signup_closed"}

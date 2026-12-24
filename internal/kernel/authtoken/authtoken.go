@@ -64,6 +64,10 @@ const (
 	// Sign-up items (ADR 0062). Its id is the pending sign-up's, not a User's, and it is keyed to
 	// the provider's subject: once the pending sign-up is gone the reference names nothing.
 	PurposePendingSignup Purpose = "pending_signup"
+	// PurposeSigninConfirmation is the mailed link that confirms a Sign-in provider's sign-in
+	// (ADR 0048). Its id is the pending sign-up's and it is keyed to the provider's subject and the
+	// address it was mailed to: once the pending sign-up is gone the link names nothing.
+	PurposeSigninConfirmation Purpose = "signin_confirmation"
 	// PurposeSignUpBrowser is the value of the Sign-up browser's cookie (ADR 0030, ADR 0358): a
 	// Proof of the password hash stored for an Unverified User, never a token.
 	PurposeSignUpBrowser Purpose = "sign_up_browser"

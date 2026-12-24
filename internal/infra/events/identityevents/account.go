@@ -33,6 +33,9 @@ const (
 	// NameUserIdentityLinked: a Sign-in provider was linked to the account, at a sign-in or by the
 	// User (ADR 0048, ADR 0176).
 	NameUserIdentityLinked = "user.identity_linked"
+	// NameUserSigninConfirmationRequested: a Sign-in provider's sign-in waits for the link mailed to
+	// the address (ADR 0048).
+	NameUserSigninConfirmationRequested = "user.signin_confirmation_requested"
 	// NameUserDeleted: a User was deleted (ADR 0050).
 	NameUserDeleted = "user.deleted"
 	// NameUserPasskeyAdded and NameUserPasskeyRemoved: a Passkey of the User was added or removed
@@ -107,6 +110,15 @@ type IdentityLinked struct {
 
 func (*IdentityLinked) EventName() string { return NameUserIdentityLinked }
 func (*IdentityLinked) EventVersion() int { return 1 }
+
+// SigninConfirmationRequested is the pending sign-in PendingSignupID waiting for its mailed link.
+// The address and the link are read and minted when it is mailed, so the event carries neither.
+type SigninConfirmationRequested struct {
+	PendingSignupID int64 `json:"pendingSignupId"`
+}
+
+func (*SigninConfirmationRequested) EventName() string { return NameUserSigninConfirmationRequested }
+func (*SigninConfirmationRequested) EventVersion() int { return 1 }
 
 // UserDeleted is the deletion of the User who held the address Email.
 type UserDeleted struct {

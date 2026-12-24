@@ -4078,6 +4078,88 @@
         "x-rate-limit": "login"
       }
     },
+    "/sign-in-confirmations": {
+      "post": {
+        "operationId": "SiteAuth_signInConfirmationsCreate",
+        "description": "Finish a provider sign-in by the link mailed to its address (ADR 0048). Only the browser the\nsign-in began in does, by the cookie its callback set: in another one it answers 409, changes\nnothing and leaves the link good. The link works once and expires after an hour; a spent,\nexpired or forged one answers 400. The sign-in is decided anew on what holds now and ends as a\ncallback does: `location` is the page to go on to (the home page or the flow's `return_to` with\nthe session cookie; the second step for a User with a Second factor; the pending sign-up while\nthe Instance asks Sign-up items; `/sign-in?error=<code>` or the flow's Invitation or Join link\npage when the sign-in is refused now).",
+        "parameters": [
+          {
+            "name": "SIGNIN_CONFIRM",
+            "in": "cookie",
+            "required": false,
+            "description": "The cookie the callback set in the browser the sign-in began in",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Set-Cookie": {
+                "required": false,
+                "description": "The session cookie, when the link signed the person in",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSigninConfirmationResult"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Auth"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSigninConfirmationInput"
+              }
+            }
+          }
+        },
+        "security": [{}]
+      }
+    },
     "/sign-in-providers": {
       "get": {
         "operationId": "SiteAuth_signInProvidersList",
@@ -4233,7 +4315,7 @@
     "/sign-in-providers/{provider}/callback": {
       "get": {
         "operationId": "SiteAuth_signInProviderCallback",
-        "description": "Where the provider sends the browser back (the redirect URI derived from the app URL).\nAlways answers 302: to `return_to` (or `/`) with the session cookie when the sign-in\nsucceeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known\nidentity signs in; a new, trusted email creates a Verified User with its first Workspace\nand no mail; while the Instance has Sign-up items in effect it creates no User yet and the\nredirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a\n`return_to`), the screen that asks the items and completes the sign-up through\n`/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is\nto `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which\na TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the\nflow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a\nstray visit reaches the handler and gets the same redirect as any other refusal.",
+        "description": "Where the provider sends the browser back (the redirect URI derived from the app URL).\nAlways answers 302: to `return_to` (or `/`) with the session cookie when the sign-in\nsucceeds, and to `/sign-in?error=<code>` (see SiteSigninError) when it does not. A known\nidentity signs in; a new, trusted email creates a Verified User with its first Workspace\nand no mail; while the Instance has Sign-up items in effect it creates no User yet and the\nredirect is to `/sign-up/pending?token=<reference>` (plus `redirect` when the flow had a\n`return_to`), the screen that asks the items and completes the sign-up through\n`/pending-sign-up/accept` (ADR 0062). Where the provider does not run the mailbox (GitHub) and\nthe email is a Verified User's or on a Join domain with Domain join on, nothing is created,\nlinked or joined: the redirect is to `/sign-in/confirm`, a link is mailed to the address and\nthe response sets the cookie that lets this browser follow it\n(`/sign-in-confirmations`). A User with a Second factor gets no session and no cookie: the redirect is\nto `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which\na TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the\nflow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a\nstray visit reaches the handler and gets the same redirect as any other refusal.",
         "parameters": [
           {
             "name": "provider",
@@ -56055,6 +56137,29 @@
         },
         "description": "Sign up with a name, an email and a password. The User stays Unverified until the\naddress is proven (ADR 0030); the password is trusted only when the verification link\nis opened in the Sign-up browser.",
         "additionalProperties": false
+      },
+      "SiteSigninConfirmationInput": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The signed token of the link"
+          }
+        },
+        "description": "The link mailed to confirm a provider sign-in, followed (ADR 0048)",
+        "additionalProperties": false
+      },
+      "SiteSigninConfirmationResult": {
+        "type": "object",
+        "required": ["location"],
+        "properties": {
+          "location": {
+            "type": "string",
+            "description": "The relative in-app path to go on to: where a callback would have redirected"
+          }
+        },
+        "description": "Where the browser goes once it followed the link of a provider sign-in"
       },
       "SiteSigninError": {
         "type": "string",

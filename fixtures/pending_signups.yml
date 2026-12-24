@@ -5,6 +5,7 @@
   subject: google-subject-of-a-gone-visitor
   email: gone.visitor@gmail.com
   name: Gone Visitor
+  mailbox_proven: true
   expires_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
@@ -13,6 +14,7 @@
   subject: google-subject-of-a-deciding-visitor
   email: deciding.visitor@gmail.com
   name: Deciding Visitor
+  mailbox_proven: true
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'

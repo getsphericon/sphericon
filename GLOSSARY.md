@@ -2225,7 +2225,9 @@ What a Sign-in provider proved about a person who has no account yet (the subjec
 a name, the Invitation the flow began from), kept for ten minutes while the Instance asks its Sign-up
 items. No User exists until the person answers them: their answers create the User, its Linked
 identity, its first Workspace and the Consent records together; declining deletes it, and a job
-deletes one left unanswered. A known Linked identity never has one.
+deletes one left unanswered. A known Linked identity never has one. A provider that does not run the
+mailbox (GitHub) keeps one too, for an hour, while a link mailed to the address is awaited, where the
+address is a Verified User's or on a Join domain (ADR 0048).
 _Avoid_: Draft account, half-registered user
 
 **Taken address**:

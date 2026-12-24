@@ -17,6 +17,7 @@ func Register(r *events.Registry) {
 	r.Register(NameUserEmailConfirmed, func() events.DomainEvent { return &UserEmailConfirmed{} })
 	r.Register(NameUserEmailChanged, func() events.DomainEvent { return &EmailChanged{} })
 	r.Register(NameUserPasswordChanged, func() events.DomainEvent { return &PasswordChanged{} })
+	r.Register(NameUserSigninConfirmationRequested, func() events.DomainEvent { return &SigninConfirmationRequested{} })
 	r.Register(NameUserIdentityLinked, func() events.DomainEvent { return &IdentityLinked{} })
 	r.Register(NameUserDeleted, func() events.DomainEvent { return &UserDeleted{} })
 	r.Register(NameUserPasskeyAdded, func() events.DomainEvent { return &PasskeyChange{} })

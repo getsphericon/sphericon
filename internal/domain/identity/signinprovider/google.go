@@ -27,6 +27,8 @@ func google() Entry {
 		},
 		Profile: oidcProfile,
 		Trust:   googleTrust,
+		// The trust rule accepts only an address Google runs: Gmail, or a domain it hosts.
+		ProvesMailbox: true,
 	}
 }
 

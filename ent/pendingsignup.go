@@ -36,6 +36,8 @@ type PendingSignup struct {
 	InvitationID *int64 `json:"invitation_id,omitempty"`
 	// JoinLinkID holds the value of the "join_link_id" field.
 	JoinLinkID *int64 `json:"join_link_id,omitempty"`
+	// MailboxProven holds the value of the "mailbox_proven" field.
+	MailboxProven bool `json:"mailbox_proven,omitempty"`
 	// ExpiresAt holds the value of the "expires_at" field.
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -82,6 +84,8 @@ func (*PendingSignup) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case pendingsignup.FieldMailboxProven:
+			values[i] = new(sql.NullBool)
 		case pendingsignup.FieldID, pendingsignup.FieldInvitationID, pendingsignup.FieldJoinLinkID:
 			values[i] = new(sql.NullInt64)
 		case pendingsignup.FieldProvider, pendingsignup.FieldSubject, pendingsignup.FieldEmail, pendingsignup.FieldName:
@@ -158,6 +162,12 @@ func (_m *PendingSignup) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.JoinLinkID = new(int64)
 				*_m.JoinLinkID = value.Int64
+			}
+		case pendingsignup.FieldMailboxProven:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field mailbox_proven", values[i])
+			} else if value.Valid {
+				_m.MailboxProven = value.Bool
 			}
 		case pendingsignup.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -237,6 +247,9 @@ func (_m *PendingSignup) String() string {
 		builder.WriteString("join_link_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("mailbox_proven=")
+	builder.WriteString(fmt.Sprintf("%v", _m.MailboxProven))
 	builder.WriteString(", ")
 	builder.WriteString("expires_at=")
 	builder.WriteString(_m.ExpiresAt.Format(time.ANSIC))

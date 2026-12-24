@@ -35,6 +35,8 @@ import type {
   SiteResendVerificationInput,
   SiteResetPasswordInput,
   SiteSignUpInput,
+  SiteSigninConfirmationInput,
+  SiteSigninConfirmationResult,
   SiteSigninNotMeInput,
   SiteSigninPendingDeclineInput,
   SiteSigninPendingSubmitInput,
@@ -57,6 +59,8 @@ export const getSiteAuthSessionPasskeyCreateResponseMock = (overrideResponse: Pa
 export const getSiteAuthSessionPasskeyChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyLoginBegun, object>> = {}): SitePasskeyLoginBegun => ({options: {challenge: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {timeout: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {rpId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {allowCredentials: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['public-key'] as const), id: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {transports: faker.helpers.arrayElements(['ble','hybrid','internal','nfc','usb'] as const)} : {})}))} : {}), ...(faker.datatype.boolean() ? {userVerification: faker.helpers.arrayElement(['required','preferred','discouraged'] as const)} : {})}, ...overrideResponse})
 
 export const getSiteAuthSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<SiteLoginResult, object>> = {}): SiteLoginResult => ({outcome: faker.helpers.arrayElement(Object.values(SiteLoginOutcome)), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+
+export const getSiteAuthSignInConfirmationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteSigninConfirmationResult, object>> = {}): SiteSigninConfirmationResult => ({location: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 export const getSiteAuthSignInProvidersListResponseMock = (overrideResponse: Partial<Extract<SiteSigninProviders, object>> = {}): SiteSigninProviders => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})})), signUpOpen: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {turnstileSiteKey: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
@@ -217,6 +221,18 @@ export const getSiteAuthSessionSecondFactorCreateMockHandler = (overrideResponse
   }, options)
 }
 
+export const getSiteAuthSignInConfirmationsCreateMockHandler = (overrideResponse?: SiteSigninConfirmationResult | ((info: Parameters<HttpResponseResolver<PathParams, SiteSigninConfirmationInput>>[0]) => Promise<SiteSigninConfirmationResult> | SiteSigninConfirmationResult), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, SiteSigninConfirmationInput>('*/site/sign-in-confirmations', async (info: Parameters<HttpResponseResolver<PathParams, SiteSigninConfirmationInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAuthSignInConfirmationsCreateResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
 export const getSiteAuthSignInProvidersListMockHandler = (overrideResponse?: SiteSigninProviders | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSigninProviders> | SiteSigninProviders), options?: RequestHandlerOptions) => {
   return http.get('*/site/sign-in-providers', async (info: Parameters<HttpResponseResolver>[0]) => {
 
@@ -287,6 +303,7 @@ export const getSiteAuthMock = () => [
   getSiteAuthSessionPasskeyCreateMockHandler(),
   getSiteAuthSessionPasskeyChallengeCreateMockHandler(),
   getSiteAuthSessionSecondFactorCreateMockHandler(),
+  getSiteAuthSignInConfirmationsCreateMockHandler(),
   getSiteAuthSignInProvidersListMockHandler(),
   getSiteAuthSignInProviderAuthorizationGetMockHandler(),
   getSiteAuthSignInProviderCallbackMockHandler(),

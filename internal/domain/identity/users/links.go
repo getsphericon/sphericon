@@ -505,14 +505,19 @@ func (l *Links) PendingSignupReference(p *ent.PendingSignup) (string, error) {
 // ErrPendingSignupGone for a reference that is forged, expired or names nothing open; other
 // errors are the store's.
 func (l *Links) PendingSignup(ctx context.Context, reference string) (*ent.PendingSignup, error) {
+	return l.pendingOf(ctx, reference, authtoken.PurposePendingSignup, func(p *ent.PendingSignup) string { return p.Subject })
+}
+
+// pendingOf is the open pending sign-up a signed token of purpose names, bound by binding.
+func (l *Links) pendingOf(ctx context.Context, token string, purpose authtoken.Purpose, binding func(*ent.PendingSignup) string) (*ent.PendingSignup, error) {
 	var pending *ent.PendingSignup
-	_, _, err := l.tokens.Parse(reference, authtoken.PurposePendingSignup, func(id int64) (string, error) {
+	_, _, err := l.tokens.Parse(token, purpose, func(id int64) (string, error) {
 		p, err := l.users.pendingSignup(ctx, id, l.users.now())
 		if err != nil {
 			return "", err
 		}
 		pending = p
-		return p.Subject, nil
+		return binding(p), nil
 	})
 	if bindingErr, ok := errors.AsType[*authtoken.BindingError](err); ok && !errors.Is(bindingErr, ErrPendingSignupGone) {
 		return nil, bindingErr.Err
@@ -521,6 +526,42 @@ func (l *Links) PendingSignup(ctx context.Context, reference string) (*ent.Pendi
 		return nil, ErrPendingSignupGone
 	}
 	return pending, nil
+}
+
+// SigninConfirmationMail is the link to mail for the pending sign-in id and the address it goes
+// to.
+type SigninConfirmationMail struct {
+	Token    string
+	Email    emailaddress.Address
+	Provider string
+}
+
+// signinConfirmationBinding ties a confirmation link to the sign-in it was mailed for.
+func signinConfirmationBinding(p *ent.PendingSignup) string {
+	return p.Subject + " " + p.Email.String()
+}
+
+// SigninConfirmationMail mints the link of the pending sign-in id, nil when it is gone. The link
+// and the address both come from the row, so a link only ever reaches the mailbox it confirms.
+func (l *Links) SigninConfirmationMail(ctx context.Context, id int64) (*SigninConfirmationMail, error) {
+	p, err := l.users.pendingSignup(ctx, id, l.users.now())
+	if errors.Is(err, ErrPendingSignupGone) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	token, err := l.tokens.Mint(authtoken.PurposeSigninConfirmation, p.ID, signinConfirmationBinding(p), SigninConfirmationTTL, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &SigninConfirmationMail{Token: token, Email: p.Email, Provider: p.Provider}, nil
+}
+
+// SigninConfirmation is the pending sign-in a mailed confirmation link names while it is open, or
+// ErrPendingSignupGone for a link that is forged, expired or spent. Reading it consumes nothing.
+func (l *Links) SigninConfirmation(ctx context.Context, token string) (*ent.PendingSignup, error) {
+	return l.pendingOf(ctx, token, authtoken.PurposeSigninConfirmation, signinConfirmationBinding)
 }
 
 // DeclinePendingSignup deletes the pending sign-up a signed reference names: the person declined

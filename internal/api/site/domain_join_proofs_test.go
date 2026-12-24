@@ -45,7 +45,7 @@ func TestAProviderSigninThatCreatesAUserJoinsTheWorkspaceOfTheAddressDomain(t *t
 	env, fake := githubEnv(t)
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireDomainJoined(t, env, colleague.Email)
 }
@@ -65,7 +65,7 @@ func TestAProviderSigninThatCreatesAUserOnASelfHostedInstanceJoinsTheWorkspaceOf
 	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireDomainJoined(t, env, colleague.Email)
 }
@@ -79,7 +79,7 @@ func TestAProviderLinkOfAnAddressNeverProvenJoinsTheUser(t *testing.T) {
 	require.NoError(t, err)
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireDomainJoined(t, env, colleague.Email)
 }
@@ -89,7 +89,7 @@ func TestAProviderLinkOfAnAlreadyProvenAddressJoinsNobody(t *testing.T) {
 	signUpAndVerify(t, env, "Colleague", colleague.Email, joinerPassword)
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireNotInAcme(t, env, colleague.Email)
 }
@@ -99,7 +99,7 @@ func TestAProviderTakeOverOfAPendingSignUpJoinsTheUser(t *testing.T) {
 	signUpPending(t, env, "Squatter", colleague.Email, joinerPassword)
 	enableAcmeJoin(t, env)
 
-	signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
 
 	requireDomainJoined(t, env, colleague.Email)
 }

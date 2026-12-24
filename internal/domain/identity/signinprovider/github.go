@@ -87,7 +87,8 @@ func githubProfile(ctx context.Context, x Exchange) (Profile, error) {
 }
 
 // githubTrust accepts the primary email when GitHub verified it, whatever its domain: GitHub
-// verifies every address it lists by mail, so it is authoritative for them all.
+// verifies every address it lists by mail. That was once: GitHub runs no mailbox, so the entry
+// does not set ProvesMailbox.
 func githubTrust(p Profile) signinreason.Reason {
 	if p.Email == "" || !p.EmailVerified {
 		return signinreason.EmailUnverified

@@ -40,6 +40,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		identityevents.NameUserAddressClaimed,
 		identityevents.NameUserSignedUp,
 		identityevents.NameUserEmailChanged, identityevents.NameUserPasswordChanged, identityevents.NameUserIdentityLinked,
+		identityevents.NameUserSigninConfirmationRequested,
 		identityevents.NameUserDeleted,
 		identityevents.NameUserPasskeyAdded,
 		identityevents.NameUserPasskeyRemoved,

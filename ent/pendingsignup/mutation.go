@@ -23,6 +23,7 @@ type Mutation struct {
 	subject           *string
 	email             *emailaddress.Address
 	name              *string
+	mailbox_proven    *bool
 	expires_at        *time.Time
 	clearedFields     map[string]struct{}
 	invitation        *int64
@@ -224,6 +225,25 @@ func (m *Mutation) ResetJoinLinkID() {
 	delete(m.clearedFields, FieldJoinLinkID)
 }
 
+// SetMailboxProven sets the "mailbox_proven" field.
+func (m *Mutation) SetMailboxProven(b bool) {
+	m.mailbox_proven = &b
+}
+
+// MailboxProven returns the value of the "mailbox_proven" field in the mutation.
+func (m *Mutation) MailboxProven() (r bool, exists bool) {
+	v := m.mailbox_proven
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetMailboxProven resets all changes to the "mailbox_proven" field.
+func (m *Mutation) ResetMailboxProven() {
+	m.mailbox_proven = nil
+}
+
 // SetExpiresAt sets the "expires_at" field.
 func (m *Mutation) SetExpiresAt(t time.Time) {
 	m.expires_at = &t
@@ -331,7 +351,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -355,6 +375,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.join_link != nil {
 		fields = append(fields, FieldJoinLinkID)
+	}
+	if m.mailbox_proven != nil {
+		fields = append(fields, FieldMailboxProven)
 	}
 	if m.expires_at != nil {
 		fields = append(fields, FieldExpiresAt)
@@ -383,6 +406,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.InvitationID()
 	case FieldJoinLinkID:
 		return m.JoinLinkID()
+	case FieldMailboxProven:
+		return m.MailboxProven()
 	case FieldExpiresAt:
 		return m.ExpiresAt()
 	}
@@ -456,6 +481,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetJoinLinkID(v)
+		return nil
+	case FieldMailboxProven:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMailboxProven(v)
 		return nil
 	case FieldExpiresAt:
 		v, ok := value.(time.Time)
@@ -554,6 +586,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldJoinLinkID:
 		m.ResetJoinLinkID()
+		return nil
+	case FieldMailboxProven:
+		m.ResetMailboxProven()
 		return nil
 	case FieldExpiresAt:
 		m.ResetExpiresAt()

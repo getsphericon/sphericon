@@ -18,11 +18,15 @@ type SigninFacts struct {
 	EmailHolder *EmailHolder
 	// SignupItemsInEffect: the Instance asks Sign-up items at sign-up (ADR 0062).
 	SignupItemsInEffect bool
+	// MailboxProven: the person is shown to hold the address now: the provider is authoritative
+	// for the mailbox, or a link mailed to it was followed. A provider's record that the address
+	// was verified once is not that.
+	MailboxProven bool
 	// SignupOpen: the Instance's sign-up is open (ADR 0237), or the sign-in accepts an Invitation,
 	// which never reads the switch.
 	SignupOpen bool
 	// JoinDomainAdmits: the address is on a verified Join domain whose Workspace has Domain join
-	// on, so the sign-in joins that Workspace as the provider proves the address (ADR 0051).
+	// on, so proving the address joins that Workspace (ADR 0051).
 	JoinDomainAdmits bool
 }
 
@@ -53,6 +57,11 @@ const (
 	// items are in effect; keep a pending sign-up, and create the User or take it over once the
 	// items are answered (ADR 0062).
 	SigninPending
+	// SigninConfirm: the address is one that grants something to whoever proves it (a Verified
+	// User's, or a Join domain's) and the person is not shown to hold it now: a link mailed to it
+	// comes first, and nothing is created, linked, joined or stamped as proven until it is
+	// followed (ADR 0048).
+	SigninConfirm
 )
 
 // SigninDecision is an outcome with the Reason of a refusal.
@@ -69,7 +78,9 @@ type SigninDecision struct {
 // Instance's sign-up is open or a Join domain admits the address, and is refused with
 // signinreason.SignupClosed otherwise (ADR 0237, amending ADR 0048 and 0063). The switch
 // and the Join domain weigh only on an address nobody holds: existing Users, links and take-overs
-// are the same on a closed Instance. While the Instance has Sign-up items, what would create a User
+// are the same on a closed Instance. Where the person is not shown to hold the address now
+// (MailboxProven), a Verified holder and a Join domain that would take the person in each ask for
+// the mailed link first, whether sign-up is open or closed. While the Instance has Sign-up items, what would create a User
 // or take one over is held pending instead, for the person to answer them first (ADR 0062); the
 // completion decides again on the facts it then reads, with the items answered.
 func DecideSignin(f SigninFacts) SigninDecision {
@@ -78,6 +89,8 @@ func DecideSignin(f SigninFacts) SigninDecision {
 		return SigninDecision{Outcome: SigninKnown}
 	case f.TrustFailure != "":
 		return SigninDecision{Outcome: SigninRefuse, Reason: f.TrustFailure}
+	case !f.MailboxProven && ((f.EmailHolder != nil && f.EmailHolder.Verified) || f.JoinDomainAdmits):
+		return SigninDecision{Outcome: SigninConfirm}
 	case f.EmailHolder != nil && f.EmailHolder.Verified:
 		return SigninDecision{Outcome: SigninLink}
 	case f.EmailHolder == nil && !f.SignupOpen && !f.JoinDomainAdmits:
