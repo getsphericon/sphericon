@@ -14746,7 +14746,7 @@
     "/workspaces/{workspaceId}/events": {
       "get": {
         "operationId": "SiteEvents_list",
-        "description": "List events for the site UI (most recent first)",
+        "description": "List events for the site UI, newest first by id (ADR 0342)",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteEventResourceParentKey"

@@ -9067,6 +9067,18 @@ const (
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
+	// EventLogSortFirstAction is from fixtures/events.
+	EventLogSortFirstAction = "sort_probe"
+	// EventLogSortFirstEmail is from fixtures/events.
+	EventLogSortFirstEmail = "sort@example.com"
+	// EventLogSortFirstID is from fixtures/events.
+	EventLogSortFirstID = 990
+	// EventLogSortSecondAction is from fixtures/events.
+	EventLogSortSecondAction = "sort_probe"
+	// EventLogSortSecondEmail is from fixtures/events.
+	EventLogSortSecondEmail = "sort@example.com"
+	// EventLogSortSecondID is from fixtures/events.
+	EventLogSortSecondID = 991
 	// EventOldClickAction is from fixtures/events.
 	EventOldClickAction = "message.clicked"
 	// EventOldClickEmail is from fixtures/events.
@@ -9467,18 +9479,6 @@ const (
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
 	EventTelegramErasableSentID = 20430
-	// EventTieFirstAction is from fixtures/events.
-	EventTieFirstAction = "tie_probe"
-	// EventTieFirstEmail is from fixtures/events.
-	EventTieFirstEmail = "tie@example.com"
-	// EventTieFirstID is from fixtures/events.
-	EventTieFirstID = 990
-	// EventTieSecondAction is from fixtures/events.
-	EventTieSecondAction = "tie_probe"
-	// EventTieSecondEmail is from fixtures/events.
-	EventTieSecondEmail = "tie@example.com"
-	// EventTieSecondID is from fixtures/events.
-	EventTieSecondID = 991
 	// EventUmbrellaMachineOpenTrackedAction is from fixtures/events.
 	EventUmbrellaMachineOpenTrackedAction = "email.opened"
 	// EventUmbrellaMachineOpenTrackedEmail is from fixtures/events.

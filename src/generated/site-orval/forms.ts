@@ -15840,7 +15840,7 @@ export const SiteEventSourcesAddInputResponse = SiteEventSourceKeyResponse
 
 
 /**
- * List events for the site UI (most recent first)
+ * List events for the site UI, newest first by id (ADR 0342)
  */
 export const SiteEventsListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

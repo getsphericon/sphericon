@@ -27,7 +27,7 @@ type LogFilter struct {
 	IncludeMachine bool
 }
 
-// ListLog returns one page of the Workspace's Events matching f, newest first (id breaks ties).
+// ListLog returns one page of the Workspace's Events matching f, newest first by id (ADR 0342).
 func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Params) (pagination.Page[*ent.Event], error) {
 	q := s.Event().Query()
 	if f.Action != "" {
@@ -47,7 +47,7 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 		// alone: a customer's property of that name never reaches it.
 		q = q.Where(events.HumanOnly())
 	}
-	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldCreatedAt), ent.Desc(event.FieldID)))
+	return pagination.List(ctx, p, q.Order(ent.Desc(event.FieldID)))
 }
 
 // DistinctActions returns the Workspace's distinct Event actions, sorted. The Events are the only

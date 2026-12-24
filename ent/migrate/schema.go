@@ -2550,6 +2550,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "event_workspace_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[0]},
+			},
+			{
 				Name:    "event_workspace_id_written_xid_id",
 				Unique:  false,
 				Columns: []*schema.Column{EventsColumns[30], EventsColumns[3], EventsColumns[0]},

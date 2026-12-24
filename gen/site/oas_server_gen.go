@@ -1113,7 +1113,7 @@ type Handler interface {
 	SiteEventsActions(ctx context.Context, params SiteEventsActionsParams) (*SiteEventActionsResult, error)
 	// SiteEventsList implements SiteEvents_list operation.
 	//
-	// List events for the site UI (most recent first).
+	// List events for the site UI, newest first by id (ADR 0342).
 	//
 	// GET /workspaces/{workspaceId}/events
 	SiteEventsList(ctx context.Context, params SiteEventsListParams) (*SiteEventsListOK, error)

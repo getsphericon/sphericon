@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// SiteEventsList returns the workspace's events, most recent first, each with what its row names.
+// SiteEventsList returns the workspace's events, newest first by id, each with what its row names.
 func (h *Handlers) SiteEventsList(ctx context.Context, params siteapi.SiteEventsListParams) (*siteapi.SiteEventsListOK, error) {
 	page, err := h.EventLog.List(ctx, workspaceScope(ctx), inputs.EventsLogFilter(params), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
