@@ -329,6 +329,13 @@ test('removing a Passkey asks for the password', async () => {
   const { screen } = await renderWithRouter(<Passkeys />)
 
   await screen.getByRole('button', { name: 'Remove' }).click()
+  await expect
+    .element(
+      screen
+        .getByRole('dialog', { name: 'Remove passkey' })
+        .getByText(LAPTOP.name, { exact: true }),
+    )
+    .toBeVisible()
   await screen.getByLabelText(/^Current password/).fill('secret-password')
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()

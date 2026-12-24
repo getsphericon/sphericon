@@ -64,12 +64,19 @@ export function BusinessEventDeliveries({
   })
   const confirmDiscard = useConfirmation()
   // Discard removes the normalized data and ends processing for the unfinished operations.
-  const discardEvent = (eventId: string) =>
+  const discardEvent = (event: { id: string; kind: string; receivedAt: string }) =>
     confirmDiscard({
       title: t(($) => $.settings.eventDeliveries.discardTitle),
+      // A delivery has no name: it is named by the kind and the time its row shows.
+      name: (
+        <>
+          {`${event.kind} · `}
+          <RelativeTime value={event.receivedAt} />
+        </>
+      ),
       description: t(($) => $.settings.eventDeliveries.discardDescription),
       confirmLabel: t(($) => $.settings.eventDeliveries.discard),
-      onConfirm: () => discard.mutate({ workspaceId, businessEventDeliveryId: eventId }),
+      onConfirm: () => discard.mutate({ workspaceId, businessEventDeliveryId: event.id }),
     })
   const settling = retry.isPending || discard.isPending || acknowledge.isPending
   const errorTitle = t(($) => $.settings.eventDeliveries.retryHistory)
@@ -162,7 +169,7 @@ export function BusinessEventDeliveries({
                     <Menu.Item
                       leftSection={<Icon icon={IconTrash} />}
                       disabled={settling}
-                      onClick={() => discardEvent(event.id)}
+                      onClick={() => discardEvent(event)}
                     >
                       {t(($) => $.settings.eventDeliveries.discard)}
                     </Menu.Item>

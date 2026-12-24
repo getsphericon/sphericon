@@ -472,6 +472,8 @@ export function AutomationBuilder({
                     (ADR 0065): it waits while the canvas holds changes or a write is pending, and
                     names the revision its review was read on (ADR 0205). */}
                 <DraftActions
+                  revertTitle={t(($) => $.automations.revertTitle)}
+                  name={automation.name}
                   pending={automation.live !== null && automation.draft !== null}
                   decision={automation.publicationDecision}
                   publishing={publish.isPending || publishReview.reading}

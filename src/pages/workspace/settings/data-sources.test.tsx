@@ -673,12 +673,12 @@ test('a quiet source keeps its delivery history and settings after reconnecting'
   await screen.getByRole('button', { name: 'Source actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke access' }).click()
   await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
+    .getByRole('dialog', { name: 'Revoke input access' })
     .getByRole('textbox', { name: /Type Default/ })
     .fill('Default')
   await expectAccessible()
   await screen
-    .getByRole('dialog', { name: 'Revoke access to this input?' })
+    .getByRole('dialog', { name: 'Revoke input access' })
     .getByRole('button', { name: 'Revoke access' })
     .click()
   await expect.element(settings.getByText('Not connected', { exact: true })).toBeVisible()

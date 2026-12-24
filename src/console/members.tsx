@@ -72,10 +72,9 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
   function revokePermission(permission: StaffPermission) {
     ask({
       title: t(($) => $.console.members.revokeTitle),
-      description: t(($) => $.console.members.revokeDescription, {
-        email: member.email,
-        permission: label(permission),
-      }),
+      // A permission is named with the member who holds it.
+      name: `${member.email} · ${label(permission)}`,
+      description: t(($) => $.console.members.revokeDescription),
       confirmLabel: t(($) => $.console.members.revokeAction),
       onConfirm: () => revoke.mutate({ memberId: member.id, permission }),
     })
@@ -171,7 +170,7 @@ function MemberTable() {
   function disableAccount(target: StaffMemberResource) {
     ask({
       title: t(($) => $.console.members.disableTitle),
-      description: t(($) => $.console.members.disableDescription, { email: target.email }),
+      description: t(($) => $.console.members.disableDescription),
       typedName: target.email,
       confirmLabel: t(($) => $.console.members.disable),
       onConfirm: () => disable.mutate({ memberId: target.id }),

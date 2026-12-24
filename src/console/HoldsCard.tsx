@@ -56,7 +56,8 @@ export function HoldsCard({
   function clear(key: string) {
     ask({
       title: t(($) => $.console.workspace.holds.clear),
-      description: t(($) => $.console.workspace.holds.clearDescription, { key }),
+      name: key,
+      description: t(($) => $.console.workspace.holds.clearDescription),
       confirmLabel: t(($) => $.console.workspace.holds.clear),
       onConfirm: () => clearing.mutate({ workspaceId, holdKey: key }),
     })

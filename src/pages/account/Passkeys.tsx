@@ -282,10 +282,11 @@ function PasskeyRow({ passkey, standing }: { passkey: SitePasskey; standing: Sit
     (close) => <RenamePasskeyForm passkey={passkey} onClose={close} />,
   )
   const remove = useActionModal(
-    t(($) => $.security.passkeys.removeButton),
+    t(($) => $.security.passkeys.removeTitle),
     (close) => (
       <Stack>
-        <Text>{t(($) => $.security.passkeys.removeConfirm, { name: passkey.name })}</Text>
+        <Text variant="strong">{passkey.name}</Text>
+        <Text>{t(($) => $.security.passkeys.removeConfirm)}</Text>
         <ProofGate standing={standing} hint={t(($) => $.security.passkeys.removeProviderLoginHint)}>
           {(passwordless) => (
             <RemovePasskeyForm passkey={passkey} passwordless={passwordless} onClose={close} />

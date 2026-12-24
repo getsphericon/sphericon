@@ -125,7 +125,7 @@ test('an author can read the review and Revert without the Publish permission', 
   await review.getByRole('button', { name: 'Cancel' }).click()
 
   await page.getByRole('button', { name: 'Revert', exact: true }).click()
-  const revert = page.getByRole('dialog', { name: 'Revert to the live version?' })
+  const revert = page.getByRole('dialog', { name: 'Revert form' })
   await revert.getByRole('button', { name: 'Revert', exact: true }).click()
   // The status has no unpublished changes left to open as its details.
   await expect.element(page.getByRole('button', { name: 'Active' })).not.toBeInTheDocument()

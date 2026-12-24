@@ -387,10 +387,10 @@ test('rotates the hook URL after a confirmation', async () => {
   const screen = await render()
 
   await screen.getByRole('button', { name: 'Rotate URL' }).click()
-  await expect.element(screen.getByRole('dialog', { name: 'Rotate the hook URL?' })).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: 'Rotate hook URL' })).toBeVisible()
   await expectAccessible()
   await screen
-    .getByRole('dialog', { name: 'Rotate the hook URL?' })
+    .getByRole('dialog', { name: 'Rotate hook URL' })
     .getByRole('button', { name: 'Rotate URL' })
     .click()
 
@@ -470,7 +470,7 @@ test('checks a callback endpoint before offering registration or release', async
   await expect.element(release).toBeEnabled()
   await release.click()
   await screen
-    .getByRole('dialog', { name: 'Release the callback endpoint?' })
+    .getByRole('dialog', { name: 'Release callback endpoint' })
     .getByRole('button', { name: 'Release callback' })
     .click()
   await expect.element(register).toBeEnabled()

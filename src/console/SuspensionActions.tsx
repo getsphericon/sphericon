@@ -92,7 +92,7 @@ function SuspendForm({ workspaceId, onClose }: { workspaceId: string; onClose: (
 // Suspend (reason form, then a red confirm button) or unsuspend (confirmation) one
 // Workspace's outbound sending (ADR 0007). Login, the dashboard, API reads and /collect
 // are unaffected, so the copy says only that sending stops.
-function useSuspensionAction(workspaceId: string, suspended: boolean) {
+function useSuspensionAction(workspaceId: string, name: string, suspended: boolean) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -125,6 +125,7 @@ function useSuspensionAction(workspaceId: string, suspended: boolean) {
       onClick: () =>
         ask({
           title: t(($) => $.console.workspace.unsuspend.title),
+          name,
           description: t(($) => $.console.workspace.unsuspend.description),
           confirmLabel: t(($) => $.console.workspace.unsuspend.confirm),
           onConfirm: () => unsuspend.mutate({ workspaceId }),
@@ -175,17 +176,19 @@ function ActionButton({
 
 export function SuspensionActions({
   workspaceId,
+  name,
   suspended,
 }: {
   workspaceId: string
+  name: string
   suspended: boolean
 }) {
-  return <ActionButton {...useSuspensionAction(workspaceId, suspended)} />
+  return <ActionButton {...useSuspensionAction(workspaceId, name, suspended)} />
 }
 
 // Exempt a Workspace from the abuse detector, or police it again (ADR 0026). An exempt
 // Workspace is neither warned nor frozen automatically but can still be suspended by hand.
-function useExemptionAction(workspaceId: string, exempt: boolean) {
+function useExemptionAction(workspaceId: string, name: string, exempt: boolean) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -229,6 +232,7 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
     onClick: () =>
       ask({
         title: copy.title,
+        name,
         description: copy.description,
         confirmLabel: copy.button,
         onConfirm: () => mutation.mutate({ workspaceId }),
@@ -236,8 +240,16 @@ function useExemptionAction(workspaceId: string, exempt: boolean) {
   }
 }
 
-export function ExemptionAction({ workspaceId, exempt }: { workspaceId: string; exempt: boolean }) {
-  return <ActionButton {...useExemptionAction(workspaceId, exempt)} />
+export function ExemptionAction({
+  workspaceId,
+  name,
+  exempt,
+}: {
+  workspaceId: string
+  name: string
+  exempt: boolean
+}) {
+  return <ActionButton {...useExemptionAction(workspaceId, name, exempt)} />
 }
 
 export function WorkspaceActionsMenu({
@@ -248,8 +260,8 @@ export function WorkspaceActionsMenu({
   children: ReactNode
 }) {
   const suspended = Boolean(record.suspension)
-  const suspension = useSuspensionAction(record.id, suspended)
-  const exemption = useExemptionAction(record.id, record.exempt)
+  const suspension = useSuspensionAction(record.id, record.name, suspended)
+  const exemption = useExemptionAction(record.id, record.name, record.exempt)
   const SuspensionIcon = suspended ? IconPlayerPlay : IconPlayerPause
   const ExemptionIcon = record.exempt ? IconShield : IconShieldOff
 

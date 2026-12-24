@@ -130,6 +130,8 @@ export function FormPublication({
   return (
     <Stack gap="xs">
       <DraftActions
+        revertTitle={t(($) => $.onsiteForms.revertTitle)}
+        name={form.name}
         pending={hasDraft && hasLive}
         decision={
           hasDraft || (hasLive && form.activityState === 'inactive')

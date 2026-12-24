@@ -239,11 +239,6 @@ neighboring row's menu is noticed
 A confirmation about the Workspace or the page as a whole (the Join link, the control group) has no
 record to name.
 
-**Target** (#3746) for the confirmations that name the record in the title or inside a sentence, or not at all:
-cancel and continue of a Broadcast, Erase of a Contact, cancel of an import, a tracking domain, a store
-delivery, a sender's hook URL, the access and trust of an event source input, a sign-in provider, and the
-Staff console's.
-
 How a row is removed (physically or archived) is rule 9 of
 `review-rules.md`, not a choice made here.
 

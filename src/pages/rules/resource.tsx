@@ -232,6 +232,8 @@ function RuleEdit() {
         }
       >
         <DraftActions
+          revertTitle={t(($) => $.rules.revertTitle)}
+          name={data.name}
           pending={hasLive && data.draft !== null}
           decision={data.publicationDecision}
           publishing={publish.isPending || publishReview.reading}

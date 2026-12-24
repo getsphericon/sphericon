@@ -135,6 +135,7 @@ export function InboundForm({
   const onRotate = () => {
     confirm({
       title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
+      name: data.name,
       description: texts.rotateConfirm,
       confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
       onConfirm: () => rotate.mutate(path),

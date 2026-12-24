@@ -200,7 +200,8 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
   function cancelInvitation(invitation: StaffInvitationResource) {
     ask({
       title: t(($) => $.console.invitations.cancelTitle),
-      description: t(($) => $.console.invitations.cancelDescription, { email: invitation.email }),
+      name: invitation.email,
+      description: t(($) => $.console.invitations.cancelDescription),
       confirmLabel: t(($) => $.console.invitations.cancel),
       onConfirm: () => cancel.mutate({ invitationId: invitation.id }),
     })
@@ -209,7 +210,8 @@ function InvitationTable({ onIssued }: { onIssued: (issued: StaffInvitationIssue
   function reissueInvitation(invitation: StaffInvitationResource) {
     ask({
       title: t(($) => $.console.invitations.reissueTitle),
-      description: t(($) => $.console.invitations.reissueDescription, { email: invitation.email }),
+      name: invitation.email,
+      description: t(($) => $.console.invitations.reissueDescription),
       confirmLabel: t(($) => $.console.invitations.reissue),
       onConfirm: () => reissue.mutate({ invitationId: invitation.id }),
     })

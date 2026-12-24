@@ -15,6 +15,8 @@ import { StatusIndicator } from './StatusIndicator.tsx'
 // page, the Automation builder). Revert asks first: the draft it drops cannot be got back
 // (docs/standards/ui.md, "Deleting").
 export function DraftActions({
+  revertTitle,
+  name,
   pending,
   decision,
   publishing,
@@ -24,6 +26,10 @@ export function DraftActions({
   onRevert,
   children,
 }: {
+  // The verb and the type of the record Revert acts on, and its name (docs/standards/ui.md,
+  // "Deleting").
+  revertTitle: string
+  name: string
   pending: boolean
   decision: SitePublicationDecision
   publishing: boolean
@@ -38,7 +44,8 @@ export function DraftActions({
   const unavailable = publicationUnavailable(t, decision)
   const revert = () =>
     confirm({
-      title: t(($) => $.draft.revertTitle),
+      title: revertTitle,
+      name,
       description: t(($) => $.draft.revertDescription),
       confirmLabel: t(($) => $.draft.revert),
       onConfirm: onRevert,

@@ -158,13 +158,10 @@ function SubscriptionForm({
             onClick={() =>
               confirm({
                 title: removeLabel,
+                name: topic.displayName,
                 description: topic.offered
-                  ? t(($) => $.settings.topicSubscriptions.removeDescription, {
-                      topic: topic.displayName,
-                    })
-                  : t(($) => $.settings.topicSubscriptions.removeNotOfferedDescription, {
-                      topic: topic.displayName,
-                    }),
+                  ? t(($) => $.settings.topicSubscriptions.removeDescription)
+                  : t(($) => $.settings.topicSubscriptions.removeNotOfferedDescription),
                 confirmLabel: removeLabel,
                 onConfirm: () => save.mutate({ ...path, data: { active: false, parameters: {} } }),
               })

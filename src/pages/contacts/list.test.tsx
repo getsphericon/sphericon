@@ -174,7 +174,8 @@ test('a row erases its contact after a confirmation that names it, and the list 
     .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Erase' }).click()
 
-  const dialog = screen.getByRole('dialog', { name: 'Erase alice@example.com?' })
+  const dialog = screen.getByRole('dialog', { name: 'Erase contact' })
+  await expect.element(dialog.getByText('alice@example.com', { exact: true })).toBeVisible()
   await expect.element(dialog.getByText(/cannot be undone/)).toBeInTheDocument()
   await dialog.getByRole('button', { name: 'Erase' }).click()
 

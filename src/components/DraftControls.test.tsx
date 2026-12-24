@@ -9,6 +9,8 @@ const noop = () => undefined
 test('a draft above a live version shows the pending badge, Revert and Publish', async () => {
   const screen = await renderWithProviders(
     <DraftActions
+      revertTitle="Revert rule"
+      name="Welcome"
       pending
       decision="publish"
       publishing={false}
@@ -27,6 +29,8 @@ test('Revert asks first and drops the draft only once the confirmation is accept
   const reverted: number[] = []
   const screen = await renderWithProviders(
     <DraftActions
+      revertTitle="Revert rule"
+      name="Welcome"
       pending
       decision="publish"
       publishing={false}
@@ -39,10 +43,11 @@ test('Revert asks first and drops the draft only once the confirmation is accept
   )
 
   await screen.getByRole('button', { name: 'Revert' }).click()
-  await expect.element(screen.getByRole('dialog')).toBeVisible()
+  const dialog = screen.getByRole('dialog', { name: 'Revert rule' })
+  await expect.element(dialog.getByText('Welcome', { exact: true })).toBeVisible()
   await expectAccessible()
   expect(reverted).toEqual([])
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
+  await dialog.getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([1])
 })
@@ -53,6 +58,8 @@ test('with nothing to publish, Publish says when it is available and does nothin
   const published: number[] = []
   const screen = await renderWithProviders(
     <DraftActions
+      revertTitle="Revert rule"
+      name="Welcome"
       pending={false}
       decision="nothingToPublish"
       publishing={false}

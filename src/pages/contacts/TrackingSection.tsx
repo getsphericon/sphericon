@@ -144,9 +144,7 @@ function TrackingActions({
   const onRefuse = () =>
     confirmRefusal({
       title: t(($) => $.contacts.trackingRefuseConfirmTitle),
-      description: t(($) => $.contacts.trackingRefuseConfirmDescription, {
-        destination: consent.destination,
-      }),
+      description: t(($) => $.contacts.trackingRefuseConfirmDescription),
       confirmLabel: t(($) => $.contacts.trackingRefuse),
       // Irreversible for a member and cascading (what was recorded is deleted): the typed tier.
       typedName: consent.destination,

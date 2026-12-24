@@ -89,6 +89,7 @@ export function SenderSettingsForm({
   function rotateHook() {
     confirm({
       title: t(($) => $.settings.integrations.inbound.rotateUrlConfirmTitle),
+      name: sender.name,
       description: t(($) => $.settings.integrations.inbound.rotateUrlConfirm),
       confirmLabel: t(($) => $.settings.integrations.inbound.rotateUrl),
       onConfirm: () => rotate.mutate(path),

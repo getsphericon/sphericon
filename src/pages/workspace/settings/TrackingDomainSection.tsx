@@ -200,16 +200,14 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const onRemoveCurrent = (domain: TrackingDomainResource) => {
     const retires = Boolean(domain.servedAt) && domain.servingState !== 'pending'
     const outcome = retires
-      ? t(($) => $.settings.trackingDomain.removeRetires, {
-          host: domain.host,
-          target: domain.record.target,
-        })
-      : t(($) => $.settings.trackingDomain.removeDeletes, { host: domain.host })
+      ? t(($) => $.settings.trackingDomain.removeRetires, { target: domain.record.target })
+      : t(($) => $.settings.trackingDomain.removeDeletes)
     const promotes = replacement
       ? ` ${t(($) => $.settings.trackingDomain.removePromotes, { host: replacement.host })}`
       : ''
     confirm({
       title: t(($) => $.settings.trackingDomain.removeTitle),
+      name: domain.host,
       description: outcome + promotes,
       confirmLabel: t(($) => $.settings.trackingDomain.remove),
       onConfirm: () => remove(domain.id),
@@ -218,7 +216,8 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
   const onForget = (domain: TrackingDomainResource) => {
     confirm({
       title: t(($) => $.settings.trackingDomain.forgetTitle),
-      description: t(($) => $.settings.trackingDomain.forgetDescription, { host: domain.host }),
+      name: domain.host,
+      description: t(($) => $.settings.trackingDomain.forgetDescription),
       confirmLabel: t(($) => $.settings.trackingDomain.forget),
       onConfirm: () => remove(domain.id),
     })

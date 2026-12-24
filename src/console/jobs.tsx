@@ -66,11 +66,13 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
   const cancel = useStaffJobsCancel({ mutation })
   const remove = useStaffJobsDelete({ mutation: { ...mutation, onSuccess: onClose } })
   const variables = { jobId: job.id }
+  const name = `${job.kind} · ${job.id}`
   const allowed = jobActions[job.state]
 
   function cancelJob() {
     confirm({
-      title: t(($) => $.console.jobs.cancelTitle, { id: job.id }),
+      title: t(($) => $.console.jobs.cancelTitle),
+      name,
       description: t(($) => $.console.jobs.cancelMessage),
       confirmLabel: t(($) => $.console.jobs.cancel),
       onConfirm: () => cancel.mutate(variables),
@@ -79,7 +81,8 @@ function JobActions({ job, onClose }: { job: StaffJob; onClose: () => void }) {
 
   function removeJob() {
     confirm({
-      title: t(($) => $.console.jobs.deleteTitle, { id: job.id }),
+      title: t(($) => $.console.jobs.deleteTitle),
+      name,
       description: t(($) => $.console.jobs.deleteMessage),
       confirmLabel: t(($) => $.console.jobs.delete),
       onConfirm: () => remove.mutate(variables),

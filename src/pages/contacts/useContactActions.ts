@@ -46,7 +46,8 @@ export function useContactActions(workspaceId: string, onErased?: () => Promise<
     // `name` is what the confirmation calls the Contact, since a list row is not the page of it.
     erase: (contactId: string, name: string) =>
       confirm({
-        title: t(($) => $.contacts.eraseConfirmTitle, { name }),
+        title: t(($) => $.contacts.eraseConfirmTitle),
+        name,
         description: t(($) => $.contacts.eraseConfirmDescription),
         confirmLabel: t(($) => $.contacts.erase),
         onConfirm: () => eraseMutation.mutate({ workspaceId, contactId }),

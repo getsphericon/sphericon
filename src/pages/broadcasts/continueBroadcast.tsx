@@ -29,9 +29,8 @@ export function useContinueBroadcast(workspaceId: string) {
     contentRefused: boolean
   }) =>
     confirm({
-      title: broadcast.contentRefused
-        ? t(($) => $.broadcasts.continue.contentTitle, { name: broadcast.name })
-        : t(($) => $.broadcasts.continue.title, { name: broadcast.name }),
+      title: t(($) => $.broadcasts.continue.title),
+      name: broadcast.name,
       description: broadcast.contentRefused
         ? t(($) => $.broadcasts.continue.contentDescription, { count: broadcast.left })
         : t(($) => $.broadcasts.continue.description, { count: broadcast.left }),

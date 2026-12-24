@@ -144,6 +144,8 @@ function RuleDetail() {
         {/* A deleted Rule is kept for its Firings and changes no more (ADR 0098). */}
         {rule.discardedAt ? null : (
           <DraftActions
+            revertTitle={t(($) => $.rules.revertTitle)}
+            name={rule.name}
             pending={rule.live !== null && rule.draft !== null}
             decision={rule.publicationDecision}
             publishing={publishDraft.isPending || publishReview.reading}

@@ -39,9 +39,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 
 function SuspensionCard({
   workspaceId,
+  name,
   suspension,
 }: {
   workspaceId: string
+  name: string
   suspension: StaffSuspension | null | undefined
 }) {
   const { t } = useTranslation()
@@ -72,14 +74,22 @@ function SuspensionCard({
           {t(($) => $.console.workspace.notSuspended)}
         </Text>
       )}
-      <SuspensionActions workspaceId={workspaceId} suspended={Boolean(suspension)} />
+      <SuspensionActions workspaceId={workspaceId} name={name} suspended={Boolean(suspension)} />
     </Card>
   )
 }
 
 // The Workspace's standing with the abuse detector (ADR 0026): whether it is exempt, the
 // warning it is in right now (computed live), and when the owners were last told.
-function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAbuse }) {
+function AbuseCard({
+  workspaceId,
+  name,
+  abuse,
+}: {
+  workspaceId: string
+  name: string
+  abuse: StaffAbuse
+}) {
   const { t } = useTranslation()
   const when = (at: string | null | undefined) =>
     at ? formatDateTime(at) : t(($) => $.console.workspace.abuse.never)
@@ -122,7 +132,7 @@ function AbuseCard({ workspaceId, abuse }: { workspaceId: string; abuse: StaffAb
           {when(abuse.freezeNotifiedAt)}
         </Field>
       </Stack>
-      <ExemptionAction workspaceId={workspaceId} exempt={abuse.exempt} />
+      <ExemptionAction workspaceId={workspaceId} name={name} exempt={abuse.exempt} />
     </Card>
   )
 }
@@ -181,7 +191,11 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
                 </Field>
               </Stack>
             </Card>
-            <SuspensionCard workspaceId={workspace.id} suspension={workspace.suspension} />
+            <SuspensionCard
+              workspaceId={workspace.id}
+              name={workspace.name}
+              suspension={workspace.suspension}
+            />
           </Stack>
         </Tabs.Panel>
         <Tabs.Panel value="sending" pt="md">
@@ -198,7 +212,7 @@ function WorkspaceTabs({ workspaceId }: { workspaceId: string }) {
         </Tabs.Panel>
         <Tabs.Panel value="abuse" pt="md">
           <Stack>
-            <AbuseCard workspaceId={workspace.id} abuse={workspace.abuse} />
+            <AbuseCard workspaceId={workspace.id} name={workspace.name} abuse={workspace.abuse} />
             <HoldsCard
               workspaceId={workspace.id}
               canManage={can(StaffPermission.workspace_holdswrite)}
