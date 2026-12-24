@@ -382,11 +382,20 @@ func (a *Attempts) TakeTestSend(ctx context.Context, userID, workspaceID int64) 
 // for, under both caps (ADRs 0013 and 0315), or returns the Refusal: how long until the spent cap,
 // the Workspace's or the Instance's, frees a slot.
 func (a *Attempts) TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
-	return a.takeConfirmationTx(ctx, workspaceID, destination.String())
+	tx, err := a.ent.Tx(ctx)
+	if err != nil {
+		return ratelimit.Refusal{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	refusal, err := a.takeConfirmation(ctx, tx.AuthAttempt, workspaceID, destination.String())
+	if err != nil || refusal != (ratelimit.Refusal{}) {
+		return refusal, err
+	}
+	return refusal, tx.Commit()
 }
 
 // TakeLinkConfirmation grants one confirmation email or fresh Preference page link to destination
-// that a request with a signed link of the Workspace workspaceID asks for. It is held to the
+// that a request with a signed link from a message of the Workspace workspaceID asks for. It is held to the
 // Workspace's cap alone and neither reads nor takes the Instance's, so other Workspaces cannot spend
 // what the person asks for with their own mail (ADR 0315).
 func (a *Attempts) TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error) {
@@ -394,8 +403,8 @@ func (a *Attempts) TakeLinkConfirmation(ctx context.Context, workspaceID int64, 
 }
 
 // TakeConfirmationIn reserves a Form submit's confirmation in the same transaction as the job that
-// sends it, under both caps: anyone can type an address into a form. A
-// refusal leaves that transaction usable and both counters as they were.
+// sends it, under both caps: anyone can type an address into a form. A refusal leaves that
+// transaction usable and both counters as they were.
 func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	client, err := bus.UnscopedIn(scope)
 	if err != nil {
@@ -424,20 +433,6 @@ func (a *Attempts) TakeTelegramPreference(ctx context.Context, workspaceID int64
 
 // errRefused rolls back the savepoint of a confirmation one of its two counters refused.
 var errRefused = errors.New("throttle: refused")
-
-// takeConfirmationTx is takeConfirmation in a transaction of its own, committed only when granted.
-func (a *Attempts) takeConfirmationTx(ctx context.Context, workspaceID int64, destination string) (ratelimit.Refusal, error) {
-	tx, err := a.ent.Tx(ctx)
-	if err != nil {
-		return ratelimit.Refusal{}, err
-	}
-	defer func() { _ = tx.Rollback() }()
-	refusal, err := a.takeConfirmation(ctx, tx.AuthAttempt, workspaceID, destination)
-	if err != nil || refusal != (ratelimit.Refusal{}) {
-		return refusal, err
-	}
-	return refusal, tx.Commit()
-}
 
 // takeConfirmation takes a slot of the Workspace's counter and then one of the Instance's. The
 // caller's transaction or savepoint rolls back a refusal, so a refusal from either leaves both as

@@ -41,3 +41,18 @@
   last_attempt_at: '{{now}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# SqConfirmer: ContactSqConfirmerCapped and ContactSqConfirmerCappedLeft, whose ten confirmation emails of the day from the whole Instance are spent (preference_operations_test).
+- id: 974032
+  email: 'confirmation:b66e44a70ea47fc9603da0959c92431af7d34b9ece5c4888b0fd897802544af2'
+  kind: confirmation_instance
+  failures: 10
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 974033
+  email: 'confirmation:2483ea501190d1b8d6becad716019d0800f0e3f8ef8a7781e74ca23bbaaeb685'
+  kind: confirmation_instance
+  failures: 10
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

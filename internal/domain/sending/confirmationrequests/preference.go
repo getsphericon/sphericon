@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -16,8 +17,9 @@ import (
 )
 
 // AskFromPreference asks for confirmation for an email Destination that opted out of everything.
-// The response is the same when the Destination cannot be reached.
-func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
+// The response is the same when the Destination cannot be reached. A link the external API made
+// keeps both caps, as the API's requests do (ADR 0315).
+func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
 	switch target.Channel {
 	case channels.Email:
 	case channels.SMS, channels.Telegram:
@@ -39,9 +41,13 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, target li
 	if err != nil || holder == 0 {
 		return err
 	}
-	_, err = m.AskByPerson(ctx, s, linktarget.Confirmation{
+	take := m.budget.TakeLinkConfirmation
+	if link.Narrowing() {
+		take = m.budget.TakeConfirmation
+	}
+	_, err = m.askByPerson(ctx, s, linktarget.Confirmation{
 		WorkspaceID: target.WorkspaceID, Destination: target.Destination, ContactID: holder,
-	})
+	}, take)
 	if errors.Is(err, workspaces.ErrConfirmationEmailRequired) {
 		return nil
 	}

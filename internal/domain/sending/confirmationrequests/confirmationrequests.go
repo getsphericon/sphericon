@@ -6,7 +6,8 @@
 // Workspace's request and leaves the person's. Whoever asks, a Destination gets at most
 // throttle.ConfirmationsPerDestinationDay confirmation emails from a Workspace in 24 hours. Those the
 // Workspace or a Form submit asks for are also at most throttle.ConfirmationsPerDestinationInstanceDay
-// from every Workspace of the Instance together; a request with a signed link is not (ADR 0315).
+// from every Workspace of the Instance together; a request with a signed link from a message is not
+// (ADR 0315).
 package confirmationrequests
 
 import (
@@ -68,7 +69,7 @@ var (
 // Budget counts the confirmation emails of a Destination, in a Workspace and across the Instance
 // (ADRs 0013, 0025 and 0315). Each method reserves one and returns the zero Refusal when it was
 // granted: TakeConfirmation and TakeConfirmationIn under both caps, TakeLinkConfirmation, for a
-// request with a signed link, under the Workspace's alone. *throttle.Attempts satisfies it.
+// request with a signed link from a message, under the Workspace's alone. *throttle.Attempts satisfies it.
 type Budget interface {
 	TakeConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
 	TakeLinkConfirmation(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
@@ -148,6 +149,9 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 	return Accepted, m.enqueue(ctx, s, outboundmessages.AskedByWorkspace, linktarget.Confirmation{ContactID: c.ID})
 }
 
+// takeEmail reserves one confirmation email of a Destination from the Workspace.
+type takeEmail func(ctx context.Context, workspaceID int64, destination emailaddress.Address) (ratelimit.Refusal, error)
+
 // AskByPerson is a Confirmation request the person makes from the page of an expired link (ADR
 // 0013), for the Destination and Contact the link names. Only a Suppression stops it. Its answer
 // says nothing about an address: an address over its limit, suppressed, or no longer the Contact's
@@ -155,6 +159,11 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 // An address that holds a Confirmation is Confirmed. It is refused only while the Workspace has no
 // confirmation email set up.
 func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget.Confirmation) (Status, error) {
+	return m.askByPerson(ctx, s, link, m.budget.TakeLinkConfirmation)
+}
+
+// askByPerson is AskByPerson under the caps take holds the request to.
+func (m *Module) askByPerson(ctx context.Context, s *ent.Scoped, link linktarget.Confirmation, take takeEmail) (Status, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
 	}
@@ -189,7 +198,7 @@ func (m *Module) AskByPerson(ctx context.Context, s *ent.Scoped, link linktarget
 	if !dec.Eligible {
 		return Accepted, nil
 	}
-	refusal, err := m.budget.TakeLinkConfirmation(ctx, s.WorkspaceID(), parsed)
+	refusal, err := take(ctx, s.WorkspaceID(), parsed)
 	if err != nil {
 		return "", fmt.Errorf("confirmation request: take the limit: %w", err)
 	}

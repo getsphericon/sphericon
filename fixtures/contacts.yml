@@ -4961,6 +4961,22 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 974036 # fixture: ContactSqConfirmerCapped
+  source: manual
+  revision: 1
+  email: capped@sqconfirmer.test
+  first_name: Cap
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974037 # fixture: ContactSqConfirmerCappedLeft
+  source: manual
+  revision: 1
+  email: capped.left@sqconfirmer.test
+  first_name: Cal
+  workspace_id: 974030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # JeHeld: the Contact its Automation sends to.
 - id: 913000 # fixture: ContactJeHeldHana
   source: manual

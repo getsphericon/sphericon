@@ -22,10 +22,11 @@ bot with a fake success.
   rollup of ADR 0095 counts a caught submit as `spam`, so an author sees the pressure on a form.
 - **The Confirmation cap per address also holds across the Instance.** Beside the cap per Workspace,
   one address receives a bounded number of Confirmations a day from every Workspace of the Instance
-  together, so many Workspaces cannot be used to bomb one person. The number is the implementation's,
+  together (of the requests the next bullet names), so many Workspaces cannot be used to bomb one person. The number is the implementation's,
   above one Workspace's cap.
-- **That cap holds the requests anyone can make for an address:** a Form submit, and the request of a
-  Member, the API or MCP. A request made with a signed link of the Workspace, from the page of an
+- **That cap holds the requests anyone can make for an address:** a Form submit, the request of a
+  Member, the API or MCP, and one made from a Preference page link the external API made (ADR 0278).
+  A request made with a signed link from a message of the Workspace, from the page of an
   expired confirmation link or from a Preference page (its fresh link, on email and Telegram, and its
   return from _everything_), is held to the Workspace's cap alone and neither reads nor takes the
   Instance's: the link came with the person's own mail, and other Workspaces must not be able to

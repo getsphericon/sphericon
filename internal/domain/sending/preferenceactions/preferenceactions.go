@@ -103,7 +103,7 @@ type LinkInput struct {
 // Request asks for mail or a Telegram message when the link itself cannot prove possession.
 func (m *Module) Request(ctx context.Context, s *ent.Scoped, in LinkInput, confirmation bool) error {
 	if confirmation {
-		return m.requests.AskFromPreference(ctx, s, in.Target, in.Proof)
+		return m.requests.AskFromPreference(ctx, s, in.Link, in.Target, in.Proof)
 	}
 	return m.preference.AskFromLink(ctx, s, preferencerequests.LinkInput{Link: in.Link, Target: in.Target}, in.Proof)
 }
