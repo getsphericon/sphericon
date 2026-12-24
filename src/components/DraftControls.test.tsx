@@ -47,7 +47,7 @@ test('Revert asks first and drops the draft only once the confirmation is accept
   await expect.element(dialog.getByText('Welcome', { exact: true })).toBeVisible()
   await expectAccessible()
   expect(reverted).toEqual([])
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
+  await dialog.getByRole('button', { name: 'Revert' }).click()
 
   await expect.poll(() => reverted).toEqual([1])
 })

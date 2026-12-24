@@ -435,6 +435,7 @@ test('stops the active erasure and displays its final counts', async () => {
 
   await screen.getByRole('button', { name: 'Stop erasure' }).click()
   const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText('VIP customers', { exact: true })).toBeVisible()
   await expect.element(dialog.getByText(/current batch will finish/)).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Stop erasure' }).click()

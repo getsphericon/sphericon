@@ -149,7 +149,12 @@ function SegmentDetail() {
 
       {canErase && (
         <QueryBoundary fallback={null} errorTitle={t(($) => $.segments.erasureStatusError)}>
-          <SegmentErasure path={erasurePath} opened={erasureOpened} onClose={closeErasure} />
+          <SegmentErasure
+            path={erasurePath}
+            name={segment.name}
+            opened={erasureOpened}
+            onClose={closeErasure}
+          />
         </QueryBoundary>
       )}
 

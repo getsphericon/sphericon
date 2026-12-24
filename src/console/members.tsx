@@ -72,7 +72,7 @@ function MemberPermissions({ member }: { member: StaffMemberResource }) {
   function revokePermission(permission: StaffPermission) {
     ask({
       title: t(($) => $.console.members.revokeTitle),
-      // The record is one member's permission: the row is the permission, on that member's dialog.
+      // A permission is named with the member who holds it.
       name: `${member.email} · ${label(permission)}`,
       description: t(($) => $.console.members.revokeDescription),
       confirmLabel: t(($) => $.console.members.revokeAction),

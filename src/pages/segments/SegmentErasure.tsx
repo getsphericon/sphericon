@@ -52,10 +52,12 @@ export function SegmentErasureMenuItem({
 
 export function SegmentErasure({
   path,
+  name,
   opened,
   onClose,
 }: {
   path: SegmentPath
+  name: string
   opened: boolean
   onClose: () => void
 }) {
@@ -104,6 +106,7 @@ export function SegmentErasure({
               onClick={() =>
                 confirm({
                   title: t(($) => $.segments.erasureStop),
+                  name,
                   description: t(($) => $.segments.erasureStopDescription),
                   confirmLabel: t(($) => $.segments.erasureStop),
                   onConfirm: () =>
