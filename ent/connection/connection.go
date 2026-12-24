@@ -22,6 +22,8 @@ const (
 	FieldWorkspaceID = "workspace_id"
 	// FieldDiscardedAt holds the string denoting the discarded_at field in the database.
 	FieldDiscardedAt = "discarded_at"
+	// FieldRevision holds the string denoting the revision field in the database.
+	FieldRevision = "revision"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
 	// FieldProviderID holds the string denoting the provider_id field in the database.
@@ -74,6 +76,8 @@ const (
 	EdgeTopicSubscriptions = "topic_subscriptions"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
+	// EdgeSystemState holds the string denoting the system_state edge name in mutations.
+	EdgeSystemState = "system_state"
 	// Table holds the table name of the connection in the database.
 	Table = "connections"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -132,6 +136,13 @@ const (
 	ProviderStateInverseTable = "connection_provider_state"
 	// ProviderStateColumn is the table column denoting the provider_state relation/edge.
 	ProviderStateColumn = "connection_id"
+	// SystemStateTable is the table that holds the system_state relation/edge.
+	SystemStateTable = "connection_system_state"
+	// SystemStateInverseTable is the table name for the ConnectionSystemState entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionsystemstate" package.
+	SystemStateInverseTable = "connection_system_state"
+	// SystemStateColumn is the table column denoting the system_state relation/edge.
+	SystemStateColumn = "connection_id"
 )
 
 // Columns holds all SQL columns for connection fields.
@@ -141,6 +152,7 @@ var Columns = []string{
 	FieldUpdatedAt,
 	FieldWorkspaceID,
 	FieldDiscardedAt,
+	FieldRevision,
 	FieldName,
 	FieldProviderID,
 	FieldSettingsVersion,
@@ -155,16 +167,18 @@ var Columns = []string{
 	FieldProviderAccountID,
 	FieldReceptionKey,
 	FieldReceptionVerificationEncrypted,
-	FieldLastStoreSyncAt,
 	FieldAuthorizationEncrypted,
-	FieldGrantOperation,
-	FieldGrantLeaseEndsAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
 	for i := range Columns {
 		if column == Columns[i] {
+			return true
+		}
+	}
+	for _, f := range [...]string{FieldLastStoreSyncAt, FieldGrantOperation, FieldGrantLeaseEndsAt} {
+		if column == f {
 			return true
 		}
 	}
@@ -178,6 +192,10 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultRevision holds the default value on creation for the "revision" field.
+	DefaultRevision func() int64
+	// RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	RevisionValidator func(int64) error
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
 	// ProviderIDValidator is a validator for the "provider_id" field. It is called by the builders before save.
@@ -218,6 +236,11 @@ func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 // ByDiscardedAt orders the results by the discarded_at field.
 func ByDiscardedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDiscardedAt, opts...).ToFunc()
+}
+
+// ByRevision orders the results by the revision field.
+func ByRevision(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRevision, opts...).ToFunc()
 }
 
 // ByName orders the results by the name field.
@@ -400,6 +423,13 @@ func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption
 		sqlgraph.OrderByNeighborTerms(s, newProviderStateStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// BySystemStateField orders the results by system_state field.
+func BySystemStateField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSystemStateStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -456,6 +486,13 @@ func newProviderStateStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, ProviderStateTable, ProviderStateColumn),
 	)
 }
+func newSystemStateStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SystemStateInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, SystemStateTable, SystemStateColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -489,4 +526,7 @@ const (
 	ReadsOf_HasProviderState               = "ConnectionProviderState"
 	ReadsOf_HasProviderStateWith           = "ConnectionProviderState"
 	ReadsOf_ByProviderStateField           = "ConnectionProviderState"
+	ReadsOf_HasSystemState                 = "ConnectionSystemState"
+	ReadsOf_HasSystemStateWith             = "ConnectionSystemState"
+	ReadsOf_BySystemStateField             = "ConnectionSystemState"
 )

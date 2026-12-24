@@ -5490,6 +5490,10 @@ func decodeConnectionsSenderOptionsParams(args [1]string, argsEscaped bool, r *h
 type ConnectionsUpdateParams struct {
 	// The Connection ID.
 	ConnectionID EntityID
+	// The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the write is
+	// made only if the resource is still at it. Required: `428` without it, `412` when the resource has
+	// moved since.
+	IfMatch string
 }
 
 func unpackConnectionsUpdateParams(packed middleware.Parameters) (params ConnectionsUpdateParams) {
@@ -5500,10 +5504,18 @@ func unpackConnectionsUpdateParams(packed middleware.Parameters) (params Connect
 		}
 		params.ConnectionID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "If-Match",
+			In:   "header",
+		}
+		params.IfMatch = packed[key].(string)
+	}
 	return params
 }
 
 func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Request) (params ConnectionsUpdateParams, _ error) {
+	h := uri.NewHeaderDecoder(r.Header)
 	// Decode path: connectionId.
 	if err := func() error {
 		param := args[0]
@@ -5561,6 +5573,40 @@ func decodeConnectionsUpdateParams(args [1]string, argsEscaped bool, r *http.Req
 		return params, &ogenerrors.DecodeParamError{
 			Name: "connectionId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode header: If-Match.
+	if err := func() error {
+		cfg := uri.HeaderParameterDecodingConfig{
+			Name:    "If-Match",
+			Explode: false,
+		}
+		if err := h.HasParam(cfg); err == nil {
+			if err := h.DecodeParam(cfg, func(d uri.Decoder) error {
+				val, err := d.DecodeValue()
+				if err != nil {
+					return err
+				}
+
+				c, err := conv.ToString(val)
+				if err != nil {
+					return err
+				}
+
+				params.IfMatch = c
+				return nil
+			}); err != nil {
+				return err
+			}
+		} else {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "If-Match",
+			In:   "header",
 			Err:  err,
 		}
 	}

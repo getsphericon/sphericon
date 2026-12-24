@@ -355,6 +355,9 @@ type Mutation struct {
 	connection_provider_states               map[int64]struct{}
 	removedconnection_provider_states        map[int64]struct{}
 	clearedconnection_provider_states        bool
+	connection_system_states                 map[int64]struct{}
+	removedconnection_system_states          map[int64]struct{}
+	clearedconnection_system_states          bool
 	connection_import_streams                map[int64]struct{}
 	removedconnection_import_streams         map[int64]struct{}
 	clearedconnection_import_streams         bool
@@ -6861,6 +6864,60 @@ func (m *Mutation) ResetConnectionProviderStates() {
 	m.removedconnection_provider_states = nil
 }
 
+// AddConnectionSystemStateIDs adds the "connection_system_states" edge to the ConnectionSystemState entity by ids.
+func (m *Mutation) AddConnectionSystemStateIDs(ids ...int64) {
+	if m.connection_system_states == nil {
+		m.connection_system_states = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.connection_system_states[ids[i]] = struct{}{}
+	}
+}
+
+// ClearConnectionSystemStates clears the "connection_system_states" edge to the ConnectionSystemState entity.
+func (m *Mutation) ClearConnectionSystemStates() {
+	m.clearedconnection_system_states = true
+}
+
+// ConnectionSystemStatesCleared reports if the "connection_system_states" edge to the ConnectionSystemState entity was cleared.
+func (m *Mutation) ConnectionSystemStatesCleared() bool {
+	return m.clearedconnection_system_states
+}
+
+// RemoveConnectionSystemStateIDs removes the "connection_system_states" edge to the ConnectionSystemState entity by IDs.
+func (m *Mutation) RemoveConnectionSystemStateIDs(ids ...int64) {
+	if m.removedconnection_system_states == nil {
+		m.removedconnection_system_states = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.connection_system_states, ids[i])
+		m.removedconnection_system_states[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedConnectionSystemStates returns the removed IDs of the "connection_system_states" edge to the ConnectionSystemState entity.
+func (m *Mutation) RemovedConnectionSystemStatesIDs() (ids []int64) {
+	for id := range m.removedconnection_system_states {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ConnectionSystemStatesIDs returns the "connection_system_states" edge IDs in the mutation.
+func (m *Mutation) ConnectionSystemStatesIDs() (ids []int64) {
+	for id := range m.connection_system_states {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetConnectionSystemStates resets all changes to the "connection_system_states" edge.
+func (m *Mutation) ResetConnectionSystemStates() {
+	m.connection_system_states = nil
+	m.clearedconnection_system_states = false
+	m.removedconnection_system_states = nil
+}
+
 // AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by ids.
 func (m *Mutation) AddConnectionImportStreamIDs(ids ...int64) {
 	if m.connection_import_streams == nil {
@@ -8305,7 +8362,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 105)
+	edges := make([]string, 0, 106)
 	if m.contacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -8593,6 +8650,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.connection_provider_states != nil {
 		edges = append(edges, EdgeConnectionProviderStates)
+	}
+	if m.connection_system_states != nil {
+		edges = append(edges, EdgeConnectionSystemStates)
 	}
 	if m.connection_import_streams != nil {
 		edges = append(edges, EdgeConnectionImportStreams)
@@ -9202,6 +9262,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionSystemStates:
+		ids := make([]ent.Value, 0, len(m.connection_system_states))
+		for id := range m.connection_system_states {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeConnectionImportStreams:
 		ids := make([]ent.Value, 0, len(m.connection_import_streams))
 		for id := range m.connection_import_streams {
@@ -9258,7 +9324,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 105)
+	edges := make([]string, 0, 106)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -9543,6 +9609,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedconnection_provider_states != nil {
 		edges = append(edges, EdgeConnectionProviderStates)
+	}
+	if m.removedconnection_system_states != nil {
+		edges = append(edges, EdgeConnectionSystemStates)
 	}
 	if m.removedconnection_import_streams != nil {
 		edges = append(edges, EdgeConnectionImportStreams)
@@ -10142,6 +10211,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeConnectionSystemStates:
+		ids := make([]ent.Value, 0, len(m.removedconnection_system_states))
+		for id := range m.removedconnection_system_states {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeConnectionImportStreams:
 		ids := make([]ent.Value, 0, len(m.removedconnection_import_streams))
 		for id := range m.removedconnection_import_streams {
@@ -10190,7 +10265,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 105)
+	edges := make([]string, 0, 106)
 	if m.clearedcontacts {
 		edges = append(edges, EdgeContacts)
 	}
@@ -10479,6 +10554,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedconnection_provider_states {
 		edges = append(edges, EdgeConnectionProviderStates)
 	}
+	if m.clearedconnection_system_states {
+		edges = append(edges, EdgeConnectionSystemStates)
+	}
 	if m.clearedconnection_import_streams {
 		edges = append(edges, EdgeConnectionImportStreams)
 	}
@@ -10705,6 +10783,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedintegration_provider_states
 	case EdgeConnectionProviderStates:
 		return m.clearedconnection_provider_states
+	case EdgeConnectionSystemStates:
+		return m.clearedconnection_system_states
 	case EdgeConnectionImportStreams:
 		return m.clearedconnection_import_streams
 	case EdgeConnectionSyncRuns:
@@ -11035,6 +11115,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeConnectionProviderStates:
 		m.ResetConnectionProviderStates()
+		return nil
+	case EdgeConnectionSystemStates:
+		m.ResetConnectionSystemStates()
 		return nil
 	case EdgeConnectionImportStreams:
 		m.ResetConnectionImportStreams()

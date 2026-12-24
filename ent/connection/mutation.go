@@ -20,6 +20,8 @@ type Mutation struct {
 	created_at                       *time.Time
 	updated_at                       *time.Time
 	discarded_at                     *time.Time
+	revision                         *int64
+	addrevision                      *int64
 	name                             *string
 	provider_id                      *providers.ID
 	settings_version                 *int32
@@ -63,6 +65,8 @@ type Mutation struct {
 	clearedtopic_subscriptions       bool
 	provider_state                   *int64
 	clearedprovider_state            bool
+	system_state                     *int64
+	clearedsystem_state              bool
 	predicates                       []predicate.Connection
 }
 
@@ -167,6 +171,45 @@ func (m *Mutation) DiscardedAtCleared() bool {
 func (m *Mutation) ResetDiscardedAt() {
 	m.discarded_at = nil
 	delete(m.clearedFields, FieldDiscardedAt)
+}
+
+// SetRevision sets the "revision" field.
+func (m *Mutation) SetRevision(i int64) {
+	m.revision = &i
+	m.addrevision = nil
+}
+
+// Revision returns the value of the "revision" field in the mutation.
+func (m *Mutation) Revision() (r int64, exists bool) {
+	v := m.revision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddRevision adds i to the "revision" field.
+func (m *Mutation) AddRevision(i int64) {
+	if m.addrevision != nil {
+		*m.addrevision += i
+	} else {
+		m.addrevision = &i
+	}
+}
+
+// AddedRevision returns the value that was added to the "revision" field in this mutation.
+func (m *Mutation) AddedRevision() (r int64, exists bool) {
+	v := m.addrevision
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRevision resets all changes to the "revision" field.
+func (m *Mutation) ResetRevision() {
+	m.revision = nil
+	m.addrevision = nil
 }
 
 // SetName sets the "name" field.
@@ -1065,6 +1108,45 @@ func (m *Mutation) ResetProviderState() {
 	m.clearedprovider_state = false
 }
 
+// SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by id.
+func (m *Mutation) SetSystemStateID(id int64) {
+	m.system_state = &id
+}
+
+// ClearSystemState clears the "system_state" edge to the ConnectionSystemState entity.
+func (m *Mutation) ClearSystemState() {
+	m.clearedsystem_state = true
+}
+
+// SystemStateCleared reports if the "system_state" edge to the ConnectionSystemState entity was cleared.
+func (m *Mutation) SystemStateCleared() bool {
+	return m.clearedsystem_state
+}
+
+// SystemStateID returns the "system_state" edge ID in the mutation.
+func (m *Mutation) SystemStateID() (id int64, exists bool) {
+	if m.system_state != nil {
+		return *m.system_state, true
+	}
+	return
+}
+
+// SystemStateIDs returns the "system_state" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// SystemStateID instead. It exists only for internal usage by the builders.
+func (m *Mutation) SystemStateIDs() (ids []int64) {
+	if id := m.system_state; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetSystemState resets all changes to the "system_state" edge.
+func (m *Mutation) ResetSystemState() {
+	m.system_state = nil
+	m.clearedsystem_state = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.Connection) {
 	m.predicates = append(m.predicates, ps...)
@@ -1099,7 +1181,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -1111,6 +1193,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.discarded_at != nil {
 		fields = append(fields, FieldDiscardedAt)
+	}
+	if m.revision != nil {
+		fields = append(fields, FieldRevision)
 	}
 	if m.name != nil {
 		fields = append(fields, FieldName)
@@ -1182,6 +1267,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldDiscardedAt:
 		return m.DiscardedAt()
+	case FieldRevision:
+		return m.Revision()
 	case FieldName:
 		return m.Name()
 	case FieldProviderID:
@@ -1261,6 +1348,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDiscardedAt(v)
+		return nil
+	case FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevision(v)
 		return nil
 	case FieldName:
 		v, ok := value.(string)
@@ -1396,6 +1490,9 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *Mutation) AddedFields() []string {
 	var fields []string
+	if m.addrevision != nil {
+		fields = append(fields, FieldRevision)
+	}
 	if m.addsettings_version != nil {
 		fields = append(fields, FieldSettingsVersion)
 	}
@@ -1413,6 +1510,8 @@ func (m *Mutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case FieldRevision:
+		return m.AddedRevision()
 	case FieldSettingsVersion:
 		return m.AddedSettingsVersion()
 	case FieldMaxPerSecond:
@@ -1428,6 +1527,13 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *Mutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case FieldRevision:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevision(v)
+		return nil
 	case FieldSettingsVersion:
 		v, ok := value.(int32)
 		if !ok {
@@ -1551,6 +1657,9 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldDiscardedAt:
 		m.ResetDiscardedAt()
 		return nil
+	case FieldRevision:
+		m.ResetRevision()
+		return nil
 	case FieldName:
 		m.ResetName()
 		return nil
@@ -1611,7 +1720,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1635,6 +1744,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.provider_state != nil {
 		edges = append(edges, EdgeProviderState)
+	}
+	if m.system_state != nil {
+		edges = append(edges, EdgeSystemState)
 	}
 	return edges
 }
@@ -1685,13 +1797,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.provider_state; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeSystemState:
+		if id := m.system_state; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedbusiness_event_deliveries != nil {
 		edges = append(edges, EdgeBusinessEventDeliveries)
 	}
@@ -1750,7 +1866,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1775,6 +1891,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedprovider_state {
 		edges = append(edges, EdgeProviderState)
 	}
+	if m.clearedsystem_state {
+		edges = append(edges, EdgeSystemState)
+	}
 	return edges
 }
 
@@ -1798,6 +1917,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedtopic_subscriptions
 	case EdgeProviderState:
 		return m.clearedprovider_state
+	case EdgeSystemState:
+		return m.clearedsystem_state
 	}
 	return false
 }
@@ -1814,6 +1935,9 @@ func (m *Mutation) ClearEdge(name string) error {
 		return nil
 	case EdgeProviderState:
 		m.ClearProviderState()
+		return nil
+	case EdgeSystemState:
+		m.ClearSystemState()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection unique edge %s", name)
@@ -1846,6 +1970,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeProviderState:
 		m.ResetProviderState()
+		return nil
+	case EdgeSystemState:
+		m.ResetSystemState()
 		return nil
 	}
 	return fmt.Errorf("unknown Connection edge %s", name)

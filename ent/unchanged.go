@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
@@ -36,6 +37,8 @@ func IfChanged(m Mutation) (reread func(context.Context) (Value, error), ok bool
 	case *BrandKitMutation:
 		return m.ifChanged()
 	case *BroadcastMutation:
+		return m.ifChanged()
+	case *ConnectionMutation:
 		return m.ifChanged()
 	case *ContactMutation:
 		return m.ifChanged()
@@ -179,6 +182,46 @@ func (m *BroadcastMutation) ifChanged() (func(context.Context) (Value, error), b
 	m.WhereP(differ)
 	return func(ctx context.Context) (Value, error) {
 		row, err := m.Client().Broadcast.Query().Where(broadcast.ID(id)).Where(preds...).Only(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return row, nil
+	}, true
+}
+
+// ifChanged conditions m on changing the Connection it updates, and returns the read of the row by its
+// id and m's predicates before the condition.
+func (m *ConnectionMutation) ifChanged() (func(context.Context) (Value, error), bool) {
+	id, ok := m.ID()
+	if !ok || !m.Op().Is(OpUpdateOne) {
+		return nil, false
+	}
+	// An edge that carries a column of the row is compared as that column.
+	for _, e := range slices.Concat(m.AddedEdges(), m.RemovedEdges(), m.ClearedEdges()) {
+		switch e {
+		case "workspace":
+		default:
+			return nil, false
+		}
+	}
+	if v, ok := m.AddedSettingsVersion(); ok && v != 0 {
+		return nil, false
+	}
+	if v, ok := m.AddedMaxPerSecond(); ok && v != 0 {
+		return nil, false
+	}
+	if v, ok := m.AddedMaxPerDay(); ok && v != 0 {
+		return nil, false
+	}
+	noise := []string{connection.FieldUpdatedAt, connection.FieldRevision}
+	differ, ok := differs(m, noise)
+	if !ok {
+		return nil, false
+	}
+	preds := slices.Clone(m.Predicates())
+	m.WhereP(differ)
+	return func(ctx context.Context) (Value, error) {
+		row, err := m.Client().Connection.Query().Where(connection.ID(id)).Where(preds...).Only(ctx)
 		if err != nil {
 			return nil, err
 		}

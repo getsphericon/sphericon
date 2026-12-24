@@ -15,7 +15,6 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -163,7 +162,7 @@ func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
 	failureDiff, err := json.Marshal(failures[0].Diff.Value)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"operation":{"to":"check"},"issue":{"to":"invalidCredentials"}}`, string(failureDiff))
-	changes := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.configure")
+	changes := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.update")
 	require.Equal(t, []string{string(id)}, auditTargetIDs(changes))
 	changeDiff, err := json.Marshal(changes[0].Diff.Value)
 	require.NoError(t, err)
@@ -250,9 +249,9 @@ func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: sender.ID, Name: siteapi.Name(sender.Name)})
 	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: second.ID, Name: siteapi.Name(second.Name)})
 
-	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, events.ActionConnectionAuthorizationUpdate)
+	entries := entriesNamed(t, env, fixtures.OwnerJohnEmail, workspace, "connection.update")
 	require.Equal(t, []string{string(id)}, auditTargetIDs(entries))
 	diff, err := json.Marshal(entries[0].Diff.Value)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"authorization":"changed"}`, string(diff))
+	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
 }

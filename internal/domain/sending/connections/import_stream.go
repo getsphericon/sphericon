@@ -55,7 +55,7 @@ func customerSelection(binding AccountBinding, stream *v1.ImportStream, settings
 }
 
 func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64, binding AccountBinding, streamID string, nextSettings importstream.Settings) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, _ events.Publisher) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked, pub events.Publisher) error {
 		_, saved, err := m.readImportStream(ctx, lock.Scope(), id, streamID)
 		if err != nil {
 			return err
@@ -68,14 +68,33 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 			return err
 		}
 		reader := stream.GetReader()
+		before := saved
 		saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
+			return err
+		}
+		if err := recordConnectionActivity(ctx, lock.Scope(), pub, id, events.ActionConnectionConfigure, map[string]any{
+			diffImportStream:   events.Became(streamID),
+			diffImportSettings: events.Change(auditedSettings(before.Settings), auditedSettings(nextSettings)),
+		}); err != nil {
 			return err
 		}
 		// A disabled import of customers reads nothing, its changes included.
 		disabled := nextSettings.Mode == customerimportmode.Disabled && reader == v1.ImportReader_IMPORT_READER_CUSTOMERS
 		return m.endChangedStream(ctx, lock.Scope(), ImportTarget{ConnectionID: id, StreamID: streamID}, disabled)
 	})
+}
+
+// auditedSettings is what an Audit entry holds of a stream's settings, none of which is a secret: a
+// read of the import answers them all. A stream never saved has none.
+func auditedSettings(settings importstream.Settings) any {
+	if settings.SyncMode == "" {
+		return nil
+	}
+	return map[string]any{
+		"sync_mode": settings.SyncMode, "parameters": settings.Parameters,
+		"mode": settings.Mode, "fields": settings.Fields,
+	}
 }
 
 // endChangedStream stops the import's run of a stream whose settings changed, and ends the
@@ -283,7 +302,7 @@ func (m *Module) saveStreamIn(ctx context.Context, lock *ent.WorkspaceLocked, co
 	if !change.synced {
 		return nil
 	}
-	return s.Connection().UpdateOneID(connectionID).SetLastStoreSyncAt(m.now()).Exec(ctx)
+	return m.writeStoreSync(ctx, s, connectionID)
 }
 
 func (m *Module) importWindow(ctx context.Context, s *ent.Scoped, id int64, stream *v1.ImportStream, next *importstream.State) (window *v1.ImportReadWindow, initialCutoff bool, err error) {

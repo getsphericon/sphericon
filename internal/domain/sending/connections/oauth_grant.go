@@ -11,12 +11,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
 // A change of a Connection's OAuth grant (an authorization, a refresh, a revocation) asks the
 // Provider with no transaction open: a slow one would hold a connection of the pool. A lease on the
-// Connection's row keeps the changes apart instead, since a refresh token may work only once.
+// Connection, kept in its system state, keeps the changes apart instead, since a refresh token may
+// work only once.
 
 const (
 	// grantLease outlasts the Provider's call and the record of its answer, so a change that still
@@ -33,12 +35,22 @@ const (
 
 // grantInFlight tells whether a change of the grant still waits for the Provider.
 func (m *Module) grantInFlight(row *ent.Connection) bool {
-	return row.GrantLeaseEndsAt != nil && m.now().Before(*row.GrantLeaseEndsAt)
+	state := row.Edges.SystemState
+	return state != nil && state.GrantLeaseEndsAt != nil && m.now().Before(*state.GrantLeaseEndsAt)
 }
 
-// lockConnection is readConnection holding the row to the end of the transaction of s.
+// grantOperationOf names the change of the grant of row in flight, blank when none is.
+func grantOperationOf(row *ent.Connection) string {
+	if state := row.Edges.SystemState; state != nil {
+		return state.GrantOperation
+	}
+	return ""
+}
+
+// lockConnection is readConnection with its system state, holding the row to the end of the
+// transaction of s.
 func lockConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
-	row, err := s.Connection().Query().Where(connection.ID(id)).ForUpdate().Only(ctx)
+	row, err := s.Connection().Query().Where(connection.ID(id)).WithSystemState().ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
 	}
@@ -70,8 +82,16 @@ func (m *Module) leaseGrant(ctx context.Context, s *ent.Scoped, id int64, needs 
 			if err != nil || !leased {
 				return err
 			}
-			row, err = ts.Connection().UpdateOneID(id).
-				SetGrantOperation(rand.Text()).SetGrantLeaseEndsAt(m.now().Add(grantLease)).Save(ctx)
+			operation, until := rand.Text(), m.now().Add(grantLease)
+			if err := writeSystemState(ctx, ts, id,
+				func(c *ent.ConnectionSystemStateScopedCreate) {
+					c.SetGrantOperation(operation).SetGrantLeaseEndsAt(until)
+				},
+				func(u *ent.ConnectionSystemStateScopedUpsert) { u.UpdateGrantOperation().UpdateGrantLeaseEndsAt() },
+			); err != nil {
+				return err
+			}
+			row, err = lockConnection(ctx, ts, id)
 			return err
 		})
 		if err != nil {
@@ -140,13 +160,17 @@ func (m *Module) settleGrant(ctx context.Context, s *ent.Scoped, leased *ent.Con
 		if err != nil {
 			return err
 		}
-		if current.GrantOperation != leased.GrantOperation {
+		if grantOperationOf(current) != grantOperationOf(leased) {
 			return ErrVerificationUnavailable
 		}
 		if err := record(ctx, ts, pub, current); err != nil {
 			return err
 		}
-		row, err = ts.Connection().UpdateOneID(leased.ID).ClearGrantOperation().ClearGrantLeaseEndsAt().Save(ctx)
+		if _, err := ts.ConnectionSystemState().Update().Where(connectionsystemstate.ConnectionID(leased.ID)).
+			ClearGrantOperation().ClearGrantLeaseEndsAt().Save(ctx); err != nil {
+			return err
+		}
+		row, err = lockConnection(ctx, ts, leased.ID)
 		return err
 	})
 	return row, err

@@ -49,6 +49,9 @@ model ConnectionResource {
 
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
+  revision: Revision;
 }
 
 /** A per-second Provider limit the caller may set */
@@ -531,6 +534,7 @@ const exampleConnection: ConnectionResource = #{
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
+  revision: 1,
   maxPerSecond: 10,
   maxPerDay: null,
   providerLimit: #{

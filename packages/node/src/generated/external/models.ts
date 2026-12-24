@@ -1279,7 +1279,10 @@ export const AuditAction = {
   connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
   connectionbusiness_event_delivery_discard: 'connection.business_event_delivery_discard',
   connectionbusiness_event_delivery_acknowledge: 'connection.business_event_delivery_acknowledge',
-  connectionauthorization_update: 'connection.authorization_update',
+  connectioncreate: 'connection.create',
+  connectionupdate: 'connection.update',
+  connectiondelete: 'connection.delete',
+  connectiondiscard: 'connection.discard',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
   membershipreactivate: 'membership.reactivate',
@@ -8310,6 +8313,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
+  revision: Revision;
 }
 
 /**
@@ -17543,6 +17548,15 @@ export type ConnectionsCreateHeaders = {
    * @maxLength 255
    */
   'Idempotency-Key'?: IdempotencyKeyHeaderParameter;
+};
+
+export type ConnectionsUpdateHeaders = {
+  /**
+   * The `ETag` of the resource as you last read it (its Revision in double quotes, `"3"`): the
+   * write is made only if the resource is still at it. Required: `428` without it, `412` when the
+   * resource has moved since
+   */
+  'If-Match': IfMatchParameter;
 };
 
 export type BusinessEventDeliveriesListParams = {

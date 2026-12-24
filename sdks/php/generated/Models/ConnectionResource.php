@@ -113,6 +113,7 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
             'paused' => fn(ParseNode $n) => $o->setPaused($n->getBooleanValue()),
             'providerId' => fn(ParseNode $n) => $o->setProviderId($n->getStringValue()),
             'providerLimit' => fn(ParseNode $n) => $o->setProviderLimit($n->getObjectValue([ProviderLimitStatus::class, 'createFromDiscriminatorValue'])),
+            'revision' => fn(ParseNode $n) => $o->setRevision($n->getIntegerValue()),
             'settingsVersion' => fn(ParseNode $n) => $o->setSettingsVersion($n->getIntegerValue()),
             'standing' => fn(ParseNode $n) => $o->setStanding($n->getObjectValue([ConnectionStanding::class, 'createFromDiscriminatorValue'])),
         ];
@@ -227,6 +228,18 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+     * @return int|null
+    */
+    public function getRevision(): ?int {
+        $val = $this->getBackingStore()->get('revision');
+        if (is_null($val) || is_int($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'revision'");
+    }
+
+    /**
      * Gets the settingsVersion property value. The version of the stored account settings.
      * @return int|null
     */
@@ -267,6 +280,7 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeBooleanValue('paused', $this->getPaused());
         $writer->writeStringValue('providerId', $this->getProviderId());
         $writer->writeObjectValue('providerLimit', $this->getProviderLimit());
+        $writer->writeIntegerValue('revision', $this->getRevision());
         $writer->writeIntegerValue('settingsVersion', $this->getSettingsVersion());
         $writer->writeObjectValue('standing', $this->getStanding());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -382,6 +396,14 @@ class ConnectionResource implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function setProviderLimit(?ProviderLimitStatus $value): void {
         $this->getBackingStore()->set('providerLimit', $value);
+    }
+
+    /**
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+     * @param int|null $value Value to set for the revision property.
+    */
+    public function setRevision(?int $value): void {
+        $this->getBackingStore()->set('revision', $value);
     }
 
     /**

@@ -77,7 +77,13 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "connection.business_event_delivery_acknowledge":
 		return nil
-	case "connection.authorization_update":
+	case "connection.create":
+		return nil
+	case "connection.update":
+		return nil
+	case "connection.delete":
+		return nil
+	case "connection.discard":
 		return nil
 	case "membership.update":
 		return nil

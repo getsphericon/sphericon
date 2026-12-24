@@ -92,7 +92,7 @@ var (
 	rn29AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",
 		"GET":    "Authorization",
-		"PATCH":  "Authorization,Content-Type",
+		"PATCH":  "Authorization,Content-Type,If-Match",
 	}
 	rn46AllowedHeaders = map[string]string{
 		"DELETE": "Authorization",

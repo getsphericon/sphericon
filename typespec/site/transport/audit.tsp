@@ -36,8 +36,17 @@ enum AuditAction {
   /** Acknowledged a Business event delivery in Conflict */
   connectionBusinessEventDeliveryAcknowledge: "connection.business_event_delivery_acknowledge",
 
-  /** Replaced a Connection’s authorization settings */
-  connectionAuthorizationUpdate: "connection.authorization_update",
+  /** Added a Connection */
+  connectionCreate: "connection.create",
+
+  /** Changed a Connection or replaced its authorization */
+  connectionUpdate: "connection.update",
+
+  /** Deleted a Connection */
+  connectionDelete: "connection.delete",
+
+  /** Deleted a Connection for good (it stays as history) */
+  connectionDiscard: "connection.discard",
 
   /** Changed a member's role */
   membershipUpdate: "membership.update",

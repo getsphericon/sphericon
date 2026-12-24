@@ -93,7 +93,7 @@ module Sphericon
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionResource.create_from_discriminator_value(pn) }, error_mapping)
           end
 
-          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
           # @param body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a Fiber of connection_resource
@@ -102,6 +102,8 @@ module Sphericon
 
             request_info = to_patch_request_information(body, request_configuration)
             error_mapping = {}
+            error_mapping["412"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
+            error_mapping["428"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["429"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             error_mapping["XXX"] = ->(pn) { Sphericon::Generated::Models::ProblemDetails.create_from_discriminator_value(pn) }
             @request_adapter.send_async(request_info, ->(pn) { Sphericon::Generated::Models::ConnectionResource.create_from_discriminator_value(pn) }, error_mapping)
@@ -139,7 +141,7 @@ module Sphericon
             request_info
           end
 
-          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+          # Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
           # @param body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
           # @param request_configuration Configuration for the request such as headers, query parameters, and middleware options.
           # @return a request_information

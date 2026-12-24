@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -214,6 +215,8 @@ type Client struct {
 	ConnectionProviderState *ConnectionProviderStateClient
 	// ConnectionSyncRun is the client for interacting with the ConnectionSyncRun builders.
 	ConnectionSyncRun *ConnectionSyncRunClient
+	// ConnectionSystemState is the client for interacting with the ConnectionSystemState builders.
+	ConnectionSystemState *ConnectionSystemStateClient
 	// ConnectionTopicSubscription is the client for interacting with the ConnectionTopicSubscription builders.
 	ConnectionTopicSubscription *ConnectionTopicSubscriptionClient
 	// ConsentRecord is the client for interacting with the ConsentRecord builders.
@@ -470,6 +473,7 @@ func (c *Client) init() {
 	c.ConnectionLimiter = NewConnectionLimiterClient(c.config)
 	c.ConnectionProviderState = NewConnectionProviderStateClient(c.config)
 	c.ConnectionSyncRun = NewConnectionSyncRunClient(c.config)
+	c.ConnectionSystemState = NewConnectionSystemStateClient(c.config)
 	c.ConnectionTopicSubscription = NewConnectionTopicSubscriptionClient(c.config)
 	c.ConsentRecord = NewConsentRecordClient(c.config)
 	c.ConsentStamp = NewConsentStampClient(c.config)
@@ -698,6 +702,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
 		ConnectionSyncRun:             NewConnectionSyncRunClient(cfg),
+		ConnectionSystemState:         NewConnectionSystemStateClient(cfg),
 		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
@@ -853,6 +858,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ConnectionLimiter:             NewConnectionLimiterClient(cfg),
 		ConnectionProviderState:       NewConnectionProviderStateClient(cfg),
 		ConnectionSyncRun:             NewConnectionSyncRunClient(cfg),
+		ConnectionSystemState:         NewConnectionSystemStateClient(cfg),
 		ConnectionTopicSubscription:   NewConnectionTopicSubscriptionClient(cfg),
 		ConsentRecord:                 NewConsentRecordClient(cfg),
 		ConsentStamp:                  NewConsentStampClient(cfg),
@@ -998,8 +1004,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
 		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionTopicSubscription, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1042,8 +1048,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
 		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
-		c.ConnectionSyncRun, c.ConnectionTopicSubscription, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
 		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1132,6 +1138,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ConnectionProviderState.mutate(ctx, m)
 	case *ConnectionSyncRunMutation:
 		return c.ConnectionSyncRun.mutate(ctx, m)
+	case *ConnectionSystemStateMutation:
+		return c.ConnectionSystemState.mutate(ctx, m)
 	case *ConnectionTopicSubscriptionMutation:
 		return c.ConnectionTopicSubscription.mutate(ctx, m)
 	case *ConsentRecordMutation:
@@ -5541,6 +5549,22 @@ func (c *ConnectionClient) QueryProviderState(_m *Connection) *ConnectionProvide
 	return query
 }
 
+// QuerySystemState queries the system_state edge of a Connection.
+func (c *ConnectionClient) QuerySystemState(_m *Connection) *ConnectionSystemStateQuery {
+	query := (&ConnectionSystemStateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(connectionsystemstate.Table, connectionsystemstate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.SystemStateTable, connection.SystemStateColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *ConnectionClient) Hooks() []Hook {
 	return c.hooks.Connection
@@ -6223,6 +6247,171 @@ func (c *ConnectionSyncRunClient) mutate(ctx context.Context, m *ConnectionSyncR
 		return (&ConnectionSyncRunDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ConnectionSyncRun mutation op: %q", m.Op())
+	}
+}
+
+// ConnectionSystemStateClient is a client for the ConnectionSystemState schema.
+type ConnectionSystemStateClient struct {
+	config
+}
+
+// NewConnectionSystemStateClient returns a client for the ConnectionSystemState from the given config.
+func NewConnectionSystemStateClient(c config) *ConnectionSystemStateClient {
+	return &ConnectionSystemStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `connectionsystemstate.Hooks(f(g(h())))`.
+func (c *ConnectionSystemStateClient) Use(hooks ...Hook) {
+	c.hooks.ConnectionSystemState = append(c.hooks.ConnectionSystemState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `connectionsystemstate.Intercept(f(g(h())))`.
+func (c *ConnectionSystemStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ConnectionSystemState = append(c.inters.ConnectionSystemState, interceptors...)
+}
+
+// Create returns a builder for creating a ConnectionSystemState entity.
+func (c *ConnectionSystemStateClient) Create() *ConnectionSystemStateCreate {
+	mutation := newConnectionSystemStateMutation(c.config, OpCreate)
+	return &ConnectionSystemStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ConnectionSystemState entities.
+func (c *ConnectionSystemStateClient) CreateBulk(builders ...*ConnectionSystemStateCreate) *ConnectionSystemStateCreateBulk {
+	return &ConnectionSystemStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ConnectionSystemStateClient) MapCreateBulk(slice any, setFunc func(*ConnectionSystemStateCreate, int)) *ConnectionSystemStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ConnectionSystemStateCreateBulk{err: fmt.Errorf("calling to ConnectionSystemStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ConnectionSystemStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ConnectionSystemStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ConnectionSystemState.
+func (c *ConnectionSystemStateClient) Update() *ConnectionSystemStateUpdate {
+	mutation := newConnectionSystemStateMutation(c.config, OpUpdate)
+	return &ConnectionSystemStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ConnectionSystemStateClient) UpdateOne(_m *ConnectionSystemState) *ConnectionSystemStateUpdateOne {
+	mutation := newConnectionSystemStateMutation(c.config, OpUpdateOne, withConnectionSystemState(_m))
+	return &ConnectionSystemStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ConnectionSystemStateClient) UpdateOneID(id int64) *ConnectionSystemStateUpdateOne {
+	mutation := newConnectionSystemStateMutation(c.config, OpUpdateOne, withConnectionSystemStateID(id))
+	return &ConnectionSystemStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ConnectionSystemState.
+func (c *ConnectionSystemStateClient) Delete() *ConnectionSystemStateDelete {
+	mutation := newConnectionSystemStateMutation(c.config, OpDelete)
+	return &ConnectionSystemStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ConnectionSystemStateClient) DeleteOne(_m *ConnectionSystemState) *ConnectionSystemStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ConnectionSystemStateClient) DeleteOneID(id int64) *ConnectionSystemStateDeleteOne {
+	builder := c.Delete().Where(connectionsystemstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ConnectionSystemStateDeleteOne{builder}
+}
+
+// Query returns a query builder for ConnectionSystemState.
+func (c *ConnectionSystemStateClient) Query() *ConnectionSystemStateQuery {
+	return &ConnectionSystemStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeConnectionSystemState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ConnectionSystemState entity by its id.
+func (c *ConnectionSystemStateClient) Get(ctx context.Context, id int64) (*ConnectionSystemState, error) {
+	return c.Query().Where(connectionsystemstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ConnectionSystemStateClient) GetX(ctx context.Context, id int64) *ConnectionSystemState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ConnectionSystemState.
+func (c *ConnectionSystemStateClient) QueryWorkspace(_m *ConnectionSystemState) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionsystemstate.Table, connectionsystemstate.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, connectionsystemstate.WorkspaceTable, connectionsystemstate.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a ConnectionSystemState.
+func (c *ConnectionSystemStateClient) QueryConnection(_m *ConnectionSystemState) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connectionsystemstate.Table, connectionsystemstate.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, connectionsystemstate.ConnectionTable, connectionsystemstate.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ConnectionSystemStateClient) Hooks() []Hook {
+	return c.hooks.ConnectionSystemState
+}
+
+// Interceptors returns the client interceptors.
+func (c *ConnectionSystemStateClient) Interceptors() []Interceptor {
+	return c.inters.ConnectionSystemState
+}
+
+func (c *ConnectionSystemStateClient) mutate(ctx context.Context, m *ConnectionSystemStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ConnectionSystemStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ConnectionSystemStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ConnectionSystemStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ConnectionSystemStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ConnectionSystemState mutation op: %q", m.Op())
 	}
 }
 
@@ -26139,6 +26328,22 @@ func (c *WorkspaceClient) QueryConnectionProviderStates(_m *Workspace) *Connecti
 	return query
 }
 
+// QueryConnectionSystemStates queries the connection_system_states edge of a Workspace.
+func (c *WorkspaceClient) QueryConnectionSystemStates(_m *Workspace) *ConnectionSystemStateQuery {
+	query := (&ConnectionSystemStateClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(connectionsystemstate.Table, connectionsystemstate.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionSystemStatesTable, workspace.ConnectionSystemStatesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryConnectionImportStreams queries the connection_import_streams edge of a Workspace.
 func (c *WorkspaceClient) QueryConnectionImportStreams(_m *Workspace) *ConnectionImportStreamQuery {
 	query := (&ConnectionImportStreamClient{config: c.config}).Query()
@@ -26466,10 +26671,10 @@ type (
 		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
 		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
-		Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
@@ -26498,10 +26703,10 @@ type (
 		Binding, BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor,
 		BroadcastRecipient, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
-		ConnectionSyncRun, ConnectionTopicSubscription, ConsentRecord, ConsentStamp,
-		Contact, ContactDate, ContactImport, ContactImportChunk,
-		ContactImportReportRow, ContactTag, ControlGroupPeriod, CustomField,
-		DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
+		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
+		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
+		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
+		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
 		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
 		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
 		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,

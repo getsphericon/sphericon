@@ -1532,6 +1532,9 @@ const (
 	RoleOf_ConnectionClient_QueryProviderState           = RoleRead
 	RoleOf_Connection_QueryProviderState                 = RoleRead
 	RoleOf_ConnectionQuery_QueryProviderState            = RoleRead
+	RoleOf_ConnectionClient_QuerySystemState             = RoleRead
+	RoleOf_Connection_QuerySystemState                   = RoleRead
+	RoleOf_ConnectionQuery_QuerySystemState              = RoleRead
 	RoleOf_Connection_Update                             = RoleStart
 )
 
@@ -1763,6 +1766,71 @@ const (
 	RoleOf_ConnectionSyncRun_QueryConnection       = RoleRead
 	RoleOf_ConnectionSyncRunQuery_QueryConnection  = RoleRead
 	RoleOf_ConnectionSyncRun_Update                = RoleStart
+)
+
+// The types ent generates for ConnectionSystemState.
+const (
+	TypeOf_ConnectionSystemState             = TypeEntity
+	TypeOf_ConnectionSystemStates            = TypeOther
+	TypeOf_ConnectionSystemStateEdges        = TypeOther
+	EntityOf_ConnectionSystemStateEdges      = "ConnectionSystemState"
+	TypeOf_ConnectionSystemStateMutation     = TypeOther
+	TypeOf_ConnectionSystemStateClient       = TypeClient
+	TypeOf_ConnectionSystemStateQuery        = TypeQuery
+	TypeOf_ConnectionSystemStateSelect       = TypeQuery
+	TypeOf_ConnectionSystemStateGroupBy      = TypeQuery
+	TypeOf_ConnectionSystemStateCreate       = TypeCreate
+	TypeOf_ConnectionSystemStateCreateBulk   = TypeCreate
+	TypeOf_ConnectionSystemStateUpdate       = TypeUpdate
+	TypeOf_ConnectionSystemStateUpdateOne    = TypeUpdate
+	TypeOf_ConnectionSystemStateDelete       = TypeDelete
+	TypeOf_ConnectionSystemStateDeleteOne    = TypeDelete
+	TypeOf_ConnectionSystemStateUpsert       = TypeUpsert
+	TypeOf_ConnectionSystemStateUpsertOne    = TypeUpsert
+	TypeOf_ConnectionSystemStateUpsertBulk   = TypeUpsert
+	EntityOf_ConnectionSystemStates          = "ConnectionSystemState"
+	EntityOf_ConnectionSystemState           = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateMutation   = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateClient     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateQuery      = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateSelect     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateGroupBy    = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateCreate     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateCreateBulk = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateUpdate     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateUpdateOne  = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateDelete     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateDeleteOne  = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateUpsert     = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateUpsertOne  = "ConnectionSystemState"
+	EntityOf_ConnectionSystemStateUpsertBulk = "ConnectionSystemState"
+)
+
+// The reads and the writes ent's methods for ConnectionSystemState start.
+const (
+	RoleOf_ConnectionSystemStateClient_Create                = RoleStart
+	RoleOf_ConnectionSystemStateClient_CreateBulk            = RoleStart
+	RoleOf_ConnectionSystemStateClient_MapCreateBulk         = RoleStart
+	RoleOf_ConnectionSystemStateClient_Update                = RoleStart
+	RoleOf_ConnectionSystemStateClient_UpdateOne             = RoleStart
+	RoleOf_ConnectionSystemStateClient_Delete                = RoleStart
+	RoleOf_ConnectionSystemStateClient_Query                 = RoleRead
+	RoleOf_ConnectionSystemStateClient_UpdateOneID           = RoleStart
+	RoleOf_ConnectionSystemStateClient_DeleteOne             = RoleStart
+	RoleOf_ConnectionSystemStateClient_DeleteOneID           = RoleStart
+	RoleOf_ConnectionSystemStateClient_Get                   = RoleRead
+	RoleOf_ConnectionSystemStateClient_GetX                  = RoleRead
+	RoleOf_ConnectionSystemStateClient_QueryWorkspace        = RoleRead
+	RoleOf_ConnectionSystemState_QueryWorkspace              = RoleRead
+	RoleOf_ConnectionSystemStateQuery_QueryWorkspace         = RoleRead
+	RoleOf_ConnectionSystemStateClient_QueryConnection       = RoleRead
+	RoleOf_ConnectionSystemState_QueryConnection             = RoleRead
+	RoleOf_ConnectionSystemStateQuery_QueryConnection        = RoleRead
+	RoleOf_ConnectionSystemState_Update                      = RoleStart
+	RoleOf_ConnectionSystemStateCreate_OnConflict            = RoleStart
+	RoleOf_ConnectionSystemStateCreate_OnConflictColumns     = RoleStart
+	RoleOf_ConnectionSystemStateCreateBulk_OnConflict        = RoleStart
+	RoleOf_ConnectionSystemStateCreateBulk_OnConflictColumns = RoleStart
 )
 
 // The types ent generates for ConnectionTopicSubscription.
@@ -8521,6 +8589,9 @@ const (
 	RoleOf_WorkspaceClient_QueryConnectionProviderStates       = RoleRead
 	RoleOf_Workspace_QueryConnectionProviderStates             = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionProviderStates        = RoleRead
+	RoleOf_WorkspaceClient_QueryConnectionSystemStates         = RoleRead
+	RoleOf_Workspace_QueryConnectionSystemStates               = RoleRead
+	RoleOf_WorkspaceQuery_QueryConnectionSystemStates          = RoleRead
 	RoleOf_WorkspaceClient_QueryConnectionImportStreams        = RoleRead
 	RoleOf_Workspace_QueryConnectionImportStreams              = RoleRead
 	RoleOf_WorkspaceQuery_QueryConnectionImportStreams         = RoleRead

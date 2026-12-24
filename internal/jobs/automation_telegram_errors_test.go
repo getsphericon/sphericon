@@ -184,7 +184,7 @@ func saveTelegramToken(t *testing.T, env *testhelper.TestEnv, bot testhelper.Tel
 }
 
 // saveTelegramTokenExternal saves the bot's token on its own Connection through the External API.
-func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.ConnectionResource, error) {
+func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) (*externalapi.ConnectionsGetOKHeaders, error) {
 	t.Helper()
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JtTelegramID, apitokens.ScopeIntegrationsWrite))
 	ctx := t.Context()
@@ -197,7 +197,8 @@ func saveTelegramTokenExternal(t *testing.T, env *testhelper.TestEnv, bot testhe
 	// test writes: the bot's saved token replaces the one of its own Connection, which lifts the credential hold.
 	return c.ConnectionsUpdate(ctx, &externalapi.UpdateConnectionInput{
 		Name: externalapi.Name(row.Name), Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"token": bot.Token}),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: externalapi.EntityID(cfg.ConnectionID.Value)})
+	}, externalapi.ConnectionsUpdateParams{ConnectionID: externalapi.EntityID(cfg.ConnectionID.Value),
+		IfMatch: testhelper.ETag(env.ConnectionRevision(ctx, t, testhelper.Key(cfg.ConnectionID.Value)))})
 }
 
 // A 429 is a Deferral of at least retry_after: the message is not failed, the step is asked again

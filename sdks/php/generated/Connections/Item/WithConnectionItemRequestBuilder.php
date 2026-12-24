@@ -134,7 +134,7 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param UpdateConnectionInput $body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return Promise<ConnectionResource|null>
@@ -143,6 +143,8 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     public function patch(UpdateConnectionInput $body, ?WithConnectionItemRequestBuilderPatchRequestConfiguration $requestConfiguration = null): Promise {
         $requestInfo = $this->toPatchRequestInformation($body, $requestConfiguration);
         $errorMappings = [
+                '412' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
+                '428' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 '429' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
                 'XXX' => [ProblemDetails::class, 'createFromDiscriminatorValue'],
         ];
@@ -186,7 +188,7 @@ class WithConnectionItemRequestBuilder extends BaseRequestBuilder
     }
 
     /**
-     * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+     * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
      * @param UpdateConnectionInput $body Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving.
      * @param WithConnectionItemRequestBuilderPatchRequestConfiguration|null $requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return RequestInformation

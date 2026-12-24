@@ -297,6 +297,8 @@ const (
 	EdgeIntegrationProviderStates = "integration_provider_states"
 	// EdgeConnectionProviderStates holds the string denoting the connection_provider_states edge name in mutations.
 	EdgeConnectionProviderStates = "connection_provider_states"
+	// EdgeConnectionSystemStates holds the string denoting the connection_system_states edge name in mutations.
+	EdgeConnectionSystemStates = "connection_system_states"
 	// EdgeConnectionImportStreams holds the string denoting the connection_import_streams edge name in mutations.
 	EdgeConnectionImportStreams = "connection_import_streams"
 	// EdgeConnectionSyncRuns holds the string denoting the connection_sync_runs edge name in mutations.
@@ -996,6 +998,13 @@ const (
 	ConnectionProviderStatesInverseTable = "connection_provider_state"
 	// ConnectionProviderStatesColumn is the table column denoting the connection_provider_states relation/edge.
 	ConnectionProviderStatesColumn = "workspace_id"
+	// ConnectionSystemStatesTable is the table that holds the connection_system_states relation/edge.
+	ConnectionSystemStatesTable = "connection_system_state"
+	// ConnectionSystemStatesInverseTable is the table name for the ConnectionSystemState entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionsystemstate" package.
+	ConnectionSystemStatesInverseTable = "connection_system_state"
+	// ConnectionSystemStatesColumn is the table column denoting the connection_system_states relation/edge.
+	ConnectionSystemStatesColumn = "workspace_id"
 	// ConnectionImportStreamsTable is the table that holds the connection_import_streams relation/edge.
 	ConnectionImportStreamsTable = "connection_import_streams"
 	// ConnectionImportStreamsInverseTable is the table name for the ConnectionImportStream entity.
@@ -2766,6 +2775,20 @@ func ByConnectionProviderStates(term sql.OrderTerm, terms ...sql.OrderTerm) Orde
 	}
 }
 
+// ByConnectionSystemStatesCount orders the results by connection_system_states count.
+func ByConnectionSystemStatesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionSystemStatesStep(), opts...)
+	}
+}
+
+// ByConnectionSystemStates orders the results by connection_system_states terms.
+func ByConnectionSystemStates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionSystemStatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByConnectionImportStreamsCount orders the results by connection_import_streams count.
 func ByConnectionImportStreamsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3556,6 +3579,13 @@ func newConnectionProviderStatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionProviderStatesTable, ConnectionProviderStatesColumn),
 	)
 }
+func newConnectionSystemStatesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionSystemStatesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionSystemStatesTable, ConnectionSystemStatesColumn),
+	)
+}
 func newConnectionImportStreamsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4010,6 +4040,10 @@ const (
 	ReadsOf_HasConnectionProviderStatesWith       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStatesCount       = "ConnectionProviderState"
 	ReadsOf_ByConnectionProviderStates            = "ConnectionProviderState"
+	ReadsOf_HasConnectionSystemStates             = "ConnectionSystemState"
+	ReadsOf_HasConnectionSystemStatesWith         = "ConnectionSystemState"
+	ReadsOf_ByConnectionSystemStatesCount         = "ConnectionSystemState"
+	ReadsOf_ByConnectionSystemStates              = "ConnectionSystemState"
 	ReadsOf_HasConnectionImportStreams            = "ConnectionImportStream"
 	ReadsOf_HasConnectionImportStreamsWith        = "ConnectionImportStream"
 	ReadsOf_ByConnectionImportStreamsCount        = "ConnectionImportStream"

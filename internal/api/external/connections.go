@@ -45,36 +45,44 @@ func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.Creat
 	return new(mapper.ConnectionCreated(resource)), nil
 }
 
-func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.ConnectionsGetParams) (*externalapi.ConnectionResource, error) {
+func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.ConnectionsGetParams) (*externalapi.ConnectionsGetOKHeaders, error) {
 	account, err := h.Connections.Account(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionToResource(account)), nil
+	return connectionETagged(account), nil
 }
 
-func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionResource, error) {
-	account, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
+func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.UpdateConnectionInput, params externalapi.ConnectionsUpdateParams) (*externalapi.ConnectionsGetOKHeaders, error) {
+	in, err := inputs.ConnectionUpdate(req, params.IfMatch)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionToResource(account)), nil
+	account, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), in)
+	if err != nil {
+		return nil, err
+	}
+	return connectionETagged(account), nil
 }
 
-func (h *Handlers) ConnectionsPause(ctx context.Context, params externalapi.ConnectionsPauseParams) (*externalapi.ConnectionResource, error) {
+func connectionETagged(account connections.Account) *externalapi.ConnectionsGetOKHeaders {
+	return new(mapper.ConnectionETagged(mapper.ConnectionToResource(account)))
+}
+
+func (h *Handlers) ConnectionsPause(ctx context.Context, params externalapi.ConnectionsPauseParams) (*externalapi.ConnectionsGetOKHeaders, error) {
 	return h.setPaused(ctx, params.ConnectionID, true)
 }
 
-func (h *Handlers) ConnectionsResume(ctx context.Context, params externalapi.ConnectionsResumeParams) (*externalapi.ConnectionResource, error) {
+func (h *Handlers) ConnectionsResume(ctx context.Context, params externalapi.ConnectionsResumeParams) (*externalapi.ConnectionsGetOKHeaders, error) {
 	return h.setPaused(ctx, params.ConnectionID, false)
 }
 
-func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityID, paused bool) (*externalapi.ConnectionResource, error) {
+func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityID, paused bool) (*externalapi.ConnectionsGetOKHeaders, error) {
 	account, err := h.Connections.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConnectionToResource(account)), nil
+	return connectionETagged(account), nil
 }
 
 func (h *Handlers) ConnectionsDependencies(ctx context.Context, params externalapi.ConnectionsDependenciesParams) (*externalapi.ConnectionDependencies, error) {

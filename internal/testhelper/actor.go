@@ -484,6 +484,14 @@ func (env *TestEnv) IntegrationRevision(ctx context.Context, tb testing.TB, id i
 	return revisionOr1(tb, err, func() int64 { return v.Revision })
 }
 
+// ConnectionRevision is the stored revision of the Connection id (ADR 0119): what an /api edit that
+// read it now names in If-Match.
+func (env *TestEnv) ConnectionRevision(ctx context.Context, tb testing.TB, id int64) int64 {
+	tb.Helper()
+	v, err := env.Unscoped.Connection.Get(ctx, id)
+	return revisionOr1(tb, err, func() int64 { return v.Revision })
+}
+
 // WorkspaceRevision is the stored revision of the Workspace workspaceID (ADR 0119): what a settings
 // form that read it now names in a change.
 func (env *TestEnv) WorkspaceRevision(ctx context.Context, tb testing.TB, workspaceID int64) int64 {

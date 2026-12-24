@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -621,6 +622,8 @@ func init() {
 	connectionMixin := schema.Connection{}.Mixin()
 	connectionMixinFields0 := connectionMixin[0].Fields()
 	_ = connectionMixinFields0
+	connectionMixinFields3 := connectionMixin[3].Fields()
+	_ = connectionMixinFields3
 	connectionFields := schema.Connection{}.Fields()
 	_ = connectionFields
 	// connectionDescCreatedAt is the schema descriptor for created_at field.
@@ -633,6 +636,12 @@ func init() {
 	connection.DefaultUpdatedAt = connectionDescUpdatedAt.Default.(func() time.Time)
 	// connection.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	connection.UpdateDefaultUpdatedAt = connectionDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// connectionDescRevision is the schema descriptor for revision field.
+	connectionDescRevision := connectionMixinFields3[0].Descriptor()
+	// connection.DefaultRevision holds the default value on creation for the revision field.
+	connection.DefaultRevision = connectionDescRevision.Default.(func() int64)
+	// connection.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
+	connection.RevisionValidator = connectionDescRevision.Validators[0].(func(int64) error)
 	// connectionDescName is the schema descriptor for name field.
 	connectionDescName := connectionFields[0].Descriptor()
 	// connection.NameValidator is a validator for the "name" field. It is called by the builders before save.
@@ -749,6 +758,21 @@ func init() {
 	connectionsyncrunDescProcessed := connectionsyncrunFields[8].Descriptor()
 	// connectionsyncrun.DefaultProcessed holds the default value on creation for the processed field.
 	connectionsyncrun.DefaultProcessed = connectionsyncrunDescProcessed.Default.(int64)
+	connectionsystemstateMixin := schema.ConnectionSystemState{}.Mixin()
+	connectionsystemstateMixinFields0 := connectionsystemstateMixin[0].Fields()
+	_ = connectionsystemstateMixinFields0
+	connectionsystemstateFields := schema.ConnectionSystemState{}.Fields()
+	_ = connectionsystemstateFields
+	// connectionsystemstateDescCreatedAt is the schema descriptor for created_at field.
+	connectionsystemstateDescCreatedAt := connectionsystemstateMixinFields0[0].Descriptor()
+	// connectionsystemstate.DefaultCreatedAt holds the default value on creation for the created_at field.
+	connectionsystemstate.DefaultCreatedAt = connectionsystemstateDescCreatedAt.Default.(func() time.Time)
+	// connectionsystemstateDescUpdatedAt is the schema descriptor for updated_at field.
+	connectionsystemstateDescUpdatedAt := connectionsystemstateMixinFields0[1].Descriptor()
+	// connectionsystemstate.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	connectionsystemstate.DefaultUpdatedAt = connectionsystemstateDescUpdatedAt.Default.(func() time.Time)
+	// connectionsystemstate.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	connectionsystemstate.UpdateDefaultUpdatedAt = connectionsystemstateDescUpdatedAt.UpdateDefault.(func() time.Time)
 	connectiontopicsubscriptionMixin := schema.ConnectionTopicSubscription{}.Mixin()
 	connectiontopicsubscriptionMixinFields0 := connectiontopicsubscriptionMixin[0].Fields()
 	_ = connectiontopicsubscriptionMixinFields0

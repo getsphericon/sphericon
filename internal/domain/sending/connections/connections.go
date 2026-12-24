@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
@@ -37,8 +38,11 @@ import (
 )
 
 var (
-	ErrNotFound            = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
-	errSettingsChanged     = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	ErrNotFound        = validation.NotFound("connections: connection not found", i18n.ErrorsConnectionNotFound)
+	errSettingsChanged = validation.Conflict("connections: settings changed", i18n.ErrorsConnectionSettingsChanged)
+	// ErrRevisionChanged means the edit was made on a revision the Connection has moved past (ADR
+	// 0119).
+	ErrRevisionChanged     = validation.Conflict("connections: connection changed since it was read", i18n.ErrorsConnectionRevisionChanged).Coded(validation.CodeRevisionChanged)
 	errSettingsUnusable    = validation.Conflict("connections: settings unusable", i18n.ErrorsConnectionSettingsUnusable)
 	errDifferentAccount    = validation.Conflict("connections: replacement account differs", i18n.ErrorsConnectionDifferentAccount)
 	errReplacementRejected = validation.Conflict("connections: replacement authorization rejected", i18n.ErrorsConnectionReplacementRejected)
@@ -203,6 +207,14 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connect
 var oauthMetadataFields = append(slices.Clone(metadataFields),
 	connection.FieldExternalAccount, connection.FieldAuthorizationEncrypted)
 
+func readDetails(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+	row, err := s.Connection().Query().Where(connection.ID(id)).Select(oauthMetadataFields...).WithSystemState().Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, ErrNotFound
+	}
+	return row, err
+}
+
 // Details holds a Connection and the safe metadata for its OAuth grant.
 type Details struct {
 	Account       Account
@@ -211,9 +223,9 @@ type Details struct {
 	WaitingDeliveries int64
 }
 
-// Details reads the account and the last recorded grant from the same row.
+// Details reads the account and the last recorded grant.
 func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details, error) {
-	row, err := readConnection(ctx, s, id, oauthMetadataFields)
+	row, err := readDetails(ctx, s, id)
 	if err != nil {
 		return Details{}, err
 	}
@@ -223,7 +235,7 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	}
 	metadata, err := m.oauthMetadata(row)
 	// Keep the sealed authorization inside the Connections module.
-	row.AuthorizationEncrypted = ""
+	row.AuthorizationEncrypted, row.Edges.SystemState = "", nil
 	if err != nil {
 		return Details{}, err
 	}
@@ -270,6 +282,9 @@ func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, wher
 // UpdateInput is an edit of a Connection: its name, a new authorization and its Provider limit
 // (ADR 0327). A Provider limit that keeps leaves the stored one and clears to no limit.
 type UpdateInput struct {
+	// Revision is the Connection's revision the edit was made on (ADR 0119); nil names none, and the
+	// last write wins (a console's write, ADR 0205).
+	Revision      *int64
 	Name          string
 	Authorization map[string]string
 	MaxPerSecond  patch.Field[int]
@@ -279,6 +294,7 @@ type UpdateInput struct {
 // PreparedUpdate is an edit of a Connection the Provider has answered for, ready to save.
 type PreparedUpdate struct {
 	id           int64
+	revision     *int64
 	name         string
 	maxPerSecond patch.Field[int]
 	maxPerDay    patch.Field[int]
@@ -315,10 +331,16 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	if err := checkProviderLimit(input.MaxPerSecond.Ptr(), input.MaxPerDay.Ptr()); err != nil {
 		return nil, err
 	}
+	// Refused before the Provider is asked anything about new credentials, and again by the write.
+	if input.Revision != nil {
+		if err := requireRevision(ctx, s, id, *input.Revision); err != nil {
+			return nil, err
+		}
+	}
 	changes := maps.Clone(input.Authorization)
 	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	if len(changes) == 0 {
-		return &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay}, nil
+		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
@@ -371,7 +393,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	prepared := &PreparedUpdate{id: id, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
+	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
 		target, err := m.setupTarget(ctx, setup)
 		if err != nil {
@@ -438,30 +460,48 @@ func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Set
 }
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
-// it was checked against.
+// it was checked against, and a named revision only the Connection the edit was made on.
 func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpdate) (*ent.Connection, error) {
-	update := s.Connection().UpdateOneID(p.id).Where(connection.DiscardedAtIsNil()).SetName(p.name)
+	update := s.Connection().EditAt(p.id, p.revision).Where(connection.DiscardedAtIsNil()).SetName(p.name)
 	p.maxPerSecond.Apply(update.SetMaxPerSecond, update.ClearMaxPerSecond)
 	p.maxPerDay.Apply(update.SetMaxPerDay, update.ClearMaxPerDay)
-	if !p.ReplacesAuthorization() {
-		row, err := update.Save(ctx)
-		if ent.IsNotFound(err) {
-			return nil, ErrNotFound
-		}
+	if p.ReplacesAuthorization() {
+		update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version)
+	}
+	row, err := update.Refusing(ErrNotFound, ErrRevisionChanged, refuseDeleted, p.refuseReplaced).Save(ctx)
+	if err != nil || !p.ReplacesAuthorization() {
 		return row, err
 	}
-	row, err := update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version).Save(ctx)
-	if ent.IsNotFound(err) {
-		return nil, errSettingsChanged
-	}
-	if err != nil {
-		return nil, err
-	}
 	// The account may be another one's: what the provider said of the old credentials goes with them.
-	if err := m.RenewCredentials(ctx, s, row.ID); err != nil {
-		return nil, err
+	return row, m.RenewCredentials(ctx, s, row.ID)
+}
+
+func refuseDeleted(row *ent.Connection) error {
+	if row.DiscardedAt != nil {
+		return ErrNotFound
 	}
-	return row, m.bus.RecordAuditIn(ctx, s, authorizationChanged(s, row))
+	return nil
+}
+
+// refuseReplaced refuses a new authorization checked against one that was replaced meanwhile, unless
+// the edit names a revision the Connection has moved past, which is the refusal then.
+func (p *PreparedUpdate) refuseReplaced(row *ent.Connection) error {
+	if p.ReplacesAuthorization() && row.AuthorizationEncrypted != p.previous && (p.revision == nil || *p.revision == row.Revision) {
+		return errSettingsChanged
+	}
+	return nil
+}
+
+// requireRevision refuses an edit of the Connection id made on another revision than it is at.
+func requireRevision(ctx context.Context, s *ent.Scoped, id, revision int64) error {
+	row, err := readConnection(ctx, s, id, []string{connection.FieldRevision})
+	if err != nil {
+		return err
+	}
+	if row.Revision != revision {
+		return ErrRevisionChanged
+	}
+	return nil
 }
 
 // limitLabels words the Provider limit fields for a person: a refusal of both names them so.
@@ -489,7 +529,7 @@ var metadataFields = []string{
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
 	connection.FieldCanSetPause, connection.FieldCanDelete,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
-	connection.FieldCreatedAt,
+	connection.FieldCreatedAt, connection.FieldRevision,
 }
 
 func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (Account, error) {
@@ -499,7 +539,7 @@ func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 
 func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	var row *ent.Connection
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, _ events.Publisher) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -516,12 +556,9 @@ func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused 
 			return err
 		}
 		if !paused {
-			if err := m.deliveries.QueueWaitingIn(ctx, l.Scope(), id); err != nil {
-				return err
-			}
+			return m.deliveries.QueueWaitingIn(ctx, l.Scope(), id)
 		}
-		return recordConnectionActivity(ctx, l.Scope(), pub, id, events.ActionConnectionConfigure,
-			map[string]any{connection.FieldPaused: events.Change(current.Paused, paused)})
+		return nil
 	})
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
@@ -589,7 +626,10 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 		}
 		// Archived senders retain their account reference for delivery history. Remove
 		// the credentials and discard the Connection in the same transaction.
-		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").ClearGrantOperation().ClearGrantLeaseEndsAt().Exec(ctx); err != nil {
+		if err := scope.Connection().UpdateOneID(id).SetAuthorizationEncrypted("").Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := scope.ConnectionSystemState().Delete().Where(connectionsystemstate.ConnectionID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		// Nothing runs or reads the streams of a discarded Connection, so their rows go with it.

@@ -333,6 +333,18 @@ func (f ConnectionSyncRunFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionSyncRunMutation", m)
 }
 
+// The ConnectionSystemStateFunc type is an adapter to allow the use of ordinary
+// function as ConnectionSystemState mutator.
+type ConnectionSystemStateFunc func(context.Context, *ent.ConnectionSystemStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ConnectionSystemStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.ConnectionSystemStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ConnectionSystemStateMutation", m)
+}
+
 // The ConnectionTopicSubscriptionFunc type is an adapter to allow the use of ordinary
 // function as ConnectionTopicSubscription mutator.
 type ConnectionTopicSubscriptionFunc func(context.Context, *ent.ConnectionTopicSubscriptionMutation) (ent.Value, error)

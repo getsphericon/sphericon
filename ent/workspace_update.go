@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -2346,6 +2347,21 @@ func (_u *WorkspaceUpdate) AddConnectionProviderStates(v ...*ConnectionProviderS
 	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
+// AddConnectionSystemStateIDs adds the "connection_system_states" edge to the ConnectionSystemState entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionSystemStateIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionSystemStateIDs(ids...)
+	return _u
+}
+
+// AddConnectionSystemStates adds the "connection_system_states" edges to the ConnectionSystemState entity.
+func (_u *WorkspaceUpdate) AddConnectionSystemStates(v ...*ConnectionSystemState) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSystemStateIDs(ids...)
+}
+
 // AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
 func (_u *WorkspaceUpdate) AddConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddConnectionImportStreamIDs(ids...)
@@ -4493,6 +4509,27 @@ func (_u *WorkspaceUpdate) RemoveConnectionProviderStates(v ...*ConnectionProvid
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionProviderStateIDs(ids...)
+}
+
+// ClearConnectionSystemStates clears all "connection_system_states" edges to the ConnectionSystemState entity.
+func (_u *WorkspaceUpdate) ClearConnectionSystemStates() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionSystemStates()
+	return _u
+}
+
+// RemoveConnectionSystemStateIDs removes the "connection_system_states" edge to ConnectionSystemState entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionSystemStateIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionSystemStateIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSystemStates removes "connection_system_states" edges to ConnectionSystemState entities.
+func (_u *WorkspaceUpdate) RemoveConnectionSystemStates(v ...*ConnectionSystemState) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSystemStateIDs(ids...)
 }
 
 // ClearConnectionImportStreams clears all "connection_import_streams" edges to the ConnectionImportStream entity.
@@ -9345,6 +9382,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.ConnectionSystemStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSystemStatesIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSystemStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSystemStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.ConnectionImportStreamsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -11948,6 +12030,21 @@ func (_u *WorkspaceUpdateOne) AddConnectionProviderStates(v ...*ConnectionProvid
 	return _u.AddConnectionProviderStateIDs(ids...)
 }
 
+// AddConnectionSystemStateIDs adds the "connection_system_states" edge to the ConnectionSystemState entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionSystemStateIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionSystemStateIDs(ids...)
+	return _u
+}
+
+// AddConnectionSystemStates adds the "connection_system_states" edges to the ConnectionSystemState entity.
+func (_u *WorkspaceUpdateOne) AddConnectionSystemStates(v ...*ConnectionSystemState) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSystemStateIDs(ids...)
+}
+
 // AddConnectionImportStreamIDs adds the "connection_import_streams" edge to the ConnectionImportStream entity by IDs.
 func (_u *WorkspaceUpdateOne) AddConnectionImportStreamIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddConnectionImportStreamIDs(ids...)
@@ -14095,6 +14192,27 @@ func (_u *WorkspaceUpdateOne) RemoveConnectionProviderStates(v ...*ConnectionPro
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveConnectionProviderStateIDs(ids...)
+}
+
+// ClearConnectionSystemStates clears all "connection_system_states" edges to the ConnectionSystemState entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionSystemStates() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionSystemStates()
+	return _u
+}
+
+// RemoveConnectionSystemStateIDs removes the "connection_system_states" edge to ConnectionSystemState entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSystemStateIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionSystemStateIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSystemStates removes "connection_system_states" edges to ConnectionSystemState entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSystemStates(v ...*ConnectionSystemState) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSystemStateIDs(ids...)
 }
 
 // ClearConnectionImportStreams clears all "connection_import_streams" edges to the ConnectionImportStream entity.
@@ -18970,6 +19088,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionSystemStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSystemStatesIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSystemStatesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSystemStatesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSystemStatesTable,
+			Columns: []string{workspace.ConnectionSystemStatesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

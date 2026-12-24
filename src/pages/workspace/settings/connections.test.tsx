@@ -353,6 +353,7 @@ test('shows operator management and only permits the controls granted to the wor
     canChangeAuthorization: false,
     canSetPause: false,
     canDelete: false,
+    revision: 1,
   })
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),

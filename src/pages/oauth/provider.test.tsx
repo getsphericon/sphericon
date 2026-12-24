@@ -44,6 +44,7 @@ test('a successful authorization returns the member to the Data source', async (
           canChangeAuthorization: true,
           canSetPause: true,
           canDelete: true,
+          revision: 1,
         })
       },
     ),

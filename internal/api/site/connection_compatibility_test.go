@@ -457,7 +457,7 @@ func connectionStopsAlone(t *testing.T, execution string) {
 	external, err := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).ConnectionsGet(ctx,
 		externalapi.ConnectionsGetParams{ConnectionID: externalapi.EntityID(stale)})
 	require.NoError(t, err)
-	assert.Equal(t, externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultInvalid), external.Standing.SettingsFault)
+	assert.Equal(t, externalapi.NewNilConnectionSettingsFault(externalapi.ConnectionSettingsFaultInvalid), external.Response.Standing.SettingsFault)
 
 	items := func() []siteapi.SiteAttentionItem {
 		return lo.Filter(attentionOf(t, owner, acme()), func(i siteapi.SiteAttentionItem, _ int) bool {

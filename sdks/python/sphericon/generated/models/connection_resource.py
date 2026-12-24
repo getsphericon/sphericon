@@ -45,6 +45,8 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
     provider_id: Optional[str] = None
     # The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie
     provider_limit: Optional[ProviderLimitStatus] = None
+    # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+    revision: Optional[int] = None
     # The version of the stored account settings.
     settings_version: Optional[int] = None
     # What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration.
@@ -89,6 +91,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
             "paused": lambda n : setattr(self, 'paused', n.get_bool_value()),
             "providerId": lambda n : setattr(self, 'provider_id', n.get_str_value()),
             "providerLimit": lambda n : setattr(self, 'provider_limit', n.get_object_value(ProviderLimitStatus)),
+            "revision": lambda n : setattr(self, 'revision', n.get_int_value()),
             "settingsVersion": lambda n : setattr(self, 'settings_version', n.get_int_value()),
             "standing": lambda n : setattr(self, 'standing', n.get_object_value(ConnectionStanding)),
         }
@@ -114,6 +117,7 @@ class ConnectionResource(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_bool_value("paused", self.paused)
         writer.write_str_value("providerId", self.provider_id)
         writer.write_object_value("providerLimit", self.provider_limit)
+        writer.write_int_value("revision", self.revision)
         writer.write_int_value("settingsVersion", self.settings_version)
         writer.write_object_value("standing", self.standing)
         writer.write_additional_data_value(self.additional_data)

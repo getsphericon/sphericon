@@ -2332,7 +2332,13 @@ func (s AuditAction) Validate() error {
 		return nil
 	case "connection.business_event_delivery_acknowledge":
 		return nil
-	case "connection.authorization_update":
+	case "connection.create":
+		return nil
+	case "connection.update":
+		return nil
+	case "connection.delete":
+		return nil
+	case "connection.discard":
 		return nil
 	case "membership.update":
 		return nil
@@ -11400,6 +11406,17 @@ func (s *ConnectionResource) Validate() error {
 			Error: err,
 		})
 	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
 	}
@@ -11700,6 +11717,22 @@ func (s *ConnectionsGetOKHeaders) Validate() error {
 	}
 	if len(failures) > 0 {
 		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ConnectionsUpdatePreconditionFailed) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *ConnectionsUpdatePreconditionRequired) Validate() error {
+	alias := (*ProblemDetailsHeaders)(s)
+	if err := alias.Validate(); err != nil {
+		return err
 	}
 	return nil
 }

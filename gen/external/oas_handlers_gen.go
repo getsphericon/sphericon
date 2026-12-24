@@ -7167,7 +7167,7 @@ func (s *Server) handleConnectionsGetRequest(args [1]string, argsEscaped bool, w
 
 	var rawBody []byte
 
-	var response *ConnectionResource
+	var response *ConnectionsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7189,7 +7189,7 @@ func (s *Server) handleConnectionsGetRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = struct{}
 			Params   = ConnectionsGetParams
-			Response = *ConnectionResource
+			Response = *ConnectionsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7786,7 +7786,7 @@ func (s *Server) handleConnectionsPauseRequest(args [1]string, argsEscaped bool,
 
 	var rawBody []byte
 
-	var response *ConnectionResource
+	var response *ConnectionsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -7812,7 +7812,7 @@ func (s *Server) handleConnectionsPauseRequest(args [1]string, argsEscaped bool,
 		type (
 			Request  = struct{}
 			Params   = ConnectionsPauseParams
-			Response = *ConnectionResource
+			Response = *ConnectionsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -7997,7 +7997,7 @@ func (s *Server) handleConnectionsResumeRequest(args [1]string, argsEscaped bool
 
 	var rawBody []byte
 
-	var response *ConnectionResource
+	var response *ConnectionsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8023,7 +8023,7 @@ func (s *Server) handleConnectionsResumeRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = struct{}
 			Params   = ConnectionsResumeParams
-			Response = *ConnectionResource
+			Response = *ConnectionsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -8291,7 +8291,8 @@ func (s *Server) handleConnectionsSenderOptionsRequest(args [1]string, argsEscap
 // handleConnectionsUpdateRequest handles Connections_update operation.
 //
 // Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+// `If-Match` with the `ETag` you last read.
 //
 // PATCH /connections/{connectionId}
 func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -8444,7 +8445,7 @@ func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool
 		}
 	}()
 
-	var response *ConnectionResource
+	var response *ConnectionsGetOKHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -8458,6 +8459,10 @@ func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool
 					Name: "connectionId",
 					In:   "path",
 				}: params.ConnectionID,
+				{
+					Name: "If-Match",
+					In:   "header",
+				}: params.IfMatch,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8466,7 +8471,7 @@ func (s *Server) handleConnectionsUpdateRequest(args [1]string, argsEscaped bool
 		type (
 			Request  = *UpdateConnectionInput
 			Params   = ConnectionsUpdateParams
-			Response = *ConnectionResource
+			Response = *ConnectionsGetOKHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

@@ -273,7 +273,7 @@ type Handler interface {
 	// Read a Connection's metadata.
 	//
 	// GET /connections/{connectionId}
-	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionResource, error)
+	ConnectionsGet(ctx context.Context, params ConnectionsGetParams) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsList implements Connections_list operation.
 	//
 	// List the Workspace's Connections, ordered by name, a page at a time. Credentials are write-only.
@@ -291,7 +291,7 @@ type Handler interface {
 	// Suspend every attached use of the Connection. Pausing a paused Connection changes nothing.
 	//
 	// POST /connections/{connectionId}/pause
-	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionResource, error)
+	ConnectionsPause(ctx context.Context, params ConnectionsPauseParams) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsResume implements Connections_resume operation.
 	//
 	// Let the attached uses of the Connection run again. Resuming a Connection that is not paused changes
@@ -299,7 +299,7 @@ type Handler interface {
 	// sends, so an Agent connection also needs the mcp:send scope when there are any.
 	//
 	// POST /connections/{connectionId}/resume
-	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionResource, error)
+	ConnectionsResume(ctx context.Context, params ConnectionsResumeParams) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsSenderOptions implements Connections_senderOptions operation.
 	//
 	// Read the sender choices authorized for this Connection and the selected use settings.
@@ -309,10 +309,11 @@ type Handler interface {
 	// ConnectionsUpdate implements Connections_update operation.
 	//
 	// Update a Connection. New credentials are checked with the Provider like a new account's: a rejection
-	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+	// answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires
+	// `If-Match` with the `ETag` you last read.
 	//
 	// PATCH /connections/{connectionId}
-	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionResource, error)
+	ConnectionsUpdate(ctx context.Context, req *UpdateConnectionInput, params ConnectionsUpdateParams) (*ConnectionsGetOKHeaders, error)
 	// ConnectionsUpdateTopicSubscription implements Connections_updateTopicSubscription operation.
 	//
 	// Reconcile a declared topic subscription with the Provider.

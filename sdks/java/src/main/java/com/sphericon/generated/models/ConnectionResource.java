@@ -90,7 +90,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(14);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(15);
         deserializerMap.put("canChangeAuthorization", (n) -> { this.setCanChangeAuthorization(n.getBooleanValue()); });
         deserializerMap.put("canDelete", (n) -> { this.setCanDelete(n.getBooleanValue()); });
         deserializerMap.put("canSetPause", (n) -> { this.setCanSetPause(n.getBooleanValue()); });
@@ -103,6 +103,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         deserializerMap.put("paused", (n) -> { this.setPaused(n.getBooleanValue()); });
         deserializerMap.put("providerId", (n) -> { this.setProviderId(n.getStringValue()); });
         deserializerMap.put("providerLimit", (n) -> { this.setProviderLimit(n.getObjectValue(ProviderLimitStatus::createFromDiscriminatorValue)); });
+        deserializerMap.put("revision", (n) -> { this.setRevision(n.getIntegerValue()); });
         deserializerMap.put("settingsVersion", (n) -> { this.setSettingsVersion(n.getIntegerValue()); });
         deserializerMap.put("standing", (n) -> { this.setStanding(n.getObjectValue(ConnectionStanding::createFromDiscriminatorValue)); });
         return deserializerMap;
@@ -180,6 +181,14 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         return this.backingStore.get("providerLimit");
     }
     /**
+     * Gets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+     * @return a {@link Integer}
+     */
+    @jakarta.annotation.Nullable
+    public Integer getRevision() {
+        return this.backingStore.get("revision");
+    }
+    /**
      * Gets the settingsVersion property value. The version of the stored account settings.
      * @return a {@link Integer}
      */
@@ -213,6 +222,7 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
         writer.writeBooleanValue("paused", this.getPaused());
         writer.writeStringValue("providerId", this.getProviderId());
         writer.writeObjectValue("providerLimit", this.getProviderLimit());
+        writer.writeIntegerValue("revision", this.getRevision());
         writer.writeIntegerValue("settingsVersion", this.getSettingsVersion());
         writer.writeObjectValue("standing", this.getStanding());
         writer.writeAdditionalData(this.getAdditionalData());
@@ -315,6 +325,13 @@ public class ConnectionResource implements AdditionalDataHolder, BackedModel, Pa
      */
     public void setProviderLimit(@jakarta.annotation.Nullable final ProviderLimitStatus value) {
         this.backingStore.set("providerLimit", value);
+    }
+    /**
+     * Sets the revision property value. The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+     * @param value Value to set for the revision property.
+     */
+    public void setRevision(@jakarta.annotation.Nullable final Integer value) {
+        this.backingStore.set("revision", value);
     }
     /**
      * Sets the settingsVersion property value. The version of the stored account settings.

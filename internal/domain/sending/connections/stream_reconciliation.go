@@ -198,7 +198,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 		if err := m.recordReconciliationPage(ctx, ts, read.target, read.started, applied, complete); err != nil {
 			return err
 		}
-		return ts.Connection().UpdateOneID(id).SetLastStoreSyncAt(m.now()).Exec(ctx)
+		return m.writeStoreSync(ctx, ts, id)
 	})
 	return complete, err
 }

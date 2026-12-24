@@ -86,6 +86,7 @@ export function connection(
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    revision: 1,
 
     ...noProviderLimit(),
     standing: standing(),

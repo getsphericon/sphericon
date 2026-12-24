@@ -154,6 +154,12 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("providerLimit", value); }
         }
 #endif
+        /// <summary>The revision of the state this answer shows (ADR 0119, 0222), which is also the answer&apos;s `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization</summary>
+        public int? Revision
+        {
+            get { return BackingStore?.Get<int?>("revision"); }
+            set { BackingStore?.Set("revision", value); }
+        }
         /// <summary>The version of the stored account settings.</summary>
         public int? SettingsVersion
         {
@@ -214,6 +220,7 @@ namespace Sphericon.Generated.Models
                 { "paused", n => { Paused = n.GetBoolValue(); } },
                 { "providerId", n => { ProviderId = n.GetStringValue(); } },
                 { "providerLimit", n => { ProviderLimit = n.GetObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>(global::Sphericon.Generated.Models.ProviderLimitStatus.CreateFromDiscriminatorValue); } },
+                { "revision", n => { Revision = n.GetIntValue(); } },
                 { "settingsVersion", n => { SettingsVersion = n.GetIntValue(); } },
                 { "standing", n => { Standing = n.GetObjectValue<global::Sphericon.Generated.Models.ConnectionStanding>(global::Sphericon.Generated.Models.ConnectionStanding.CreateFromDiscriminatorValue); } },
             };
@@ -237,6 +244,7 @@ namespace Sphericon.Generated.Models
             writer.WriteBoolValue("paused", Paused);
             writer.WriteStringValue("providerId", ProviderId);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ProviderLimitStatus>("providerLimit", ProviderLimit);
+            writer.WriteIntValue("revision", Revision);
             writer.WriteIntValue("settingsVersion", SettingsVersion);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.ConnectionStanding>("standing", Standing);
             writer.WriteAdditionalData(AdditionalData);

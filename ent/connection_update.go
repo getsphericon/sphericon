@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -59,6 +60,27 @@ func (_u *ConnectionUpdate) SetNillableDiscardedAt(v *time.Time) *ConnectionUpda
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *ConnectionUpdate) ClearDiscardedAt() *ConnectionUpdate {
 	_u.mutation.ClearDiscardedAt()
+	return _u
+}
+
+// SetRevision sets the "revision" field.
+func (_u *ConnectionUpdate) SetRevision(v int64) *ConnectionUpdate {
+	_u.mutation.ResetRevision()
+	_u.mutation.SetRevision(v)
+	return _u
+}
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableRevision(v *int64) *ConnectionUpdate {
+	if v != nil {
+		_u.SetRevision(*v)
+	}
+	return _u
+}
+
+// AddRevision adds value to the "revision" field.
+func (_u *ConnectionUpdate) AddRevision(v int64) *ConnectionUpdate {
+	_u.mutation.AddRevision(v)
 	return _u
 }
 
@@ -392,6 +414,25 @@ func (_u *ConnectionUpdate) SetProviderState(v *ConnectionProviderState) *Connec
 	return _u.SetProviderStateID(v.ID)
 }
 
+// SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID.
+func (_u *ConnectionUpdate) SetSystemStateID(id int64) *ConnectionUpdate {
+	_u.mutation.SetSystemStateID(id)
+	return _u
+}
+
+// SetNillableSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableSystemStateID(id *int64) *ConnectionUpdate {
+	if id != nil {
+		_u = _u.SetSystemStateID(*id)
+	}
+	return _u
+}
+
+// SetSystemState sets the "system_state" edge to the ConnectionSystemState entity.
+func (_u *ConnectionUpdate) SetSystemState(v *ConnectionSystemState) *ConnectionUpdate {
+	return _u.SetSystemStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_u *ConnectionUpdate) Mutation() *ConnectionMutation {
 	return _u.mutation
@@ -514,6 +555,12 @@ func (_u *ConnectionUpdate) ClearProviderState() *ConnectionUpdate {
 	return _u
 }
 
+// ClearSystemState clears the "system_state" edge to the ConnectionSystemState entity.
+func (_u *ConnectionUpdate) ClearSystemState() *ConnectionUpdate {
+	_u.mutation.ClearSystemState()
+	return _u
+}
+
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *ConnectionUpdate) Save(ctx context.Context) (int, error) {
 	_u.defaults()
@@ -552,6 +599,11 @@ func (_u *ConnectionUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionUpdate) check() error {
+	if v, ok := _u.mutation.Revision(); ok {
+		if err := connection.RevisionValidator(v); err != nil {
+			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Connection.revision": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := connection.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Connection.name": %w`, err)}
@@ -604,6 +656,12 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(connection.FieldDiscardedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Revision(); ok {
+		_spec.SetField(connection.FieldRevision, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedRevision(); ok {
+		_spec.AddField(connection.FieldRevision, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(connection.FieldName, field.TypeString, value)
@@ -957,6 +1015,35 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.SystemStateCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.SystemStateTable,
+			Columns: []string{connection.SystemStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SystemStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.SystemStateTable,
+			Columns: []string{connection.SystemStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1002,6 +1089,27 @@ func (_u *ConnectionUpdateOne) SetNillableDiscardedAt(v *time.Time) *ConnectionU
 // ClearDiscardedAt clears the value of the "discarded_at" field.
 func (_u *ConnectionUpdateOne) ClearDiscardedAt() *ConnectionUpdateOne {
 	_u.mutation.ClearDiscardedAt()
+	return _u
+}
+
+// SetRevision sets the "revision" field.
+func (_u *ConnectionUpdateOne) SetRevision(v int64) *ConnectionUpdateOne {
+	_u.mutation.ResetRevision()
+	_u.mutation.SetRevision(v)
+	return _u
+}
+
+// SetNillableRevision sets the "revision" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableRevision(v *int64) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetRevision(*v)
+	}
+	return _u
+}
+
+// AddRevision adds value to the "revision" field.
+func (_u *ConnectionUpdateOne) AddRevision(v int64) *ConnectionUpdateOne {
+	_u.mutation.AddRevision(v)
 	return _u
 }
 
@@ -1335,6 +1443,25 @@ func (_u *ConnectionUpdateOne) SetProviderState(v *ConnectionProviderState) *Con
 	return _u.SetProviderStateID(v.ID)
 }
 
+// SetSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID.
+func (_u *ConnectionUpdateOne) SetSystemStateID(id int64) *ConnectionUpdateOne {
+	_u.mutation.SetSystemStateID(id)
+	return _u
+}
+
+// SetNillableSystemStateID sets the "system_state" edge to the ConnectionSystemState entity by ID if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableSystemStateID(id *int64) *ConnectionUpdateOne {
+	if id != nil {
+		_u = _u.SetSystemStateID(*id)
+	}
+	return _u
+}
+
+// SetSystemState sets the "system_state" edge to the ConnectionSystemState entity.
+func (_u *ConnectionUpdateOne) SetSystemState(v *ConnectionSystemState) *ConnectionUpdateOne {
+	return _u.SetSystemStateID(v.ID)
+}
+
 // Mutation returns the ConnectionMutation object of the builder.
 func (_u *ConnectionUpdateOne) Mutation() *ConnectionMutation {
 	return _u.mutation
@@ -1457,6 +1584,12 @@ func (_u *ConnectionUpdateOne) ClearProviderState() *ConnectionUpdateOne {
 	return _u
 }
 
+// ClearSystemState clears the "system_state" edge to the ConnectionSystemState entity.
+func (_u *ConnectionUpdateOne) ClearSystemState() *ConnectionUpdateOne {
+	_u.mutation.ClearSystemState()
+	return _u
+}
+
 // Where appends a list predicates to the ConnectionUpdate builder.
 func (_u *ConnectionUpdateOne) Where(ps ...predicate.Connection) *ConnectionUpdateOne {
 	_u.mutation.Where(ps...)
@@ -1508,6 +1641,11 @@ func (_u *ConnectionUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ConnectionUpdateOne) check() error {
+	if v, ok := _u.mutation.Revision(); ok {
+		if err := connection.RevisionValidator(v); err != nil {
+			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Connection.revision": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := connection.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Connection.name": %w`, err)}
@@ -1577,6 +1715,12 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.DiscardedAtCleared() {
 		_spec.ClearField(connection.FieldDiscardedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.Revision(); ok {
+		_spec.SetField(connection.FieldRevision, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedRevision(); ok {
+		_spec.AddField(connection.FieldRevision, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(connection.FieldName, field.TypeString, value)
@@ -1923,6 +2067,35 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(connectionproviderstate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.SystemStateCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.SystemStateTable,
+			Columns: []string{connection.SystemStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.SystemStateIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.SystemStateTable,
+			Columns: []string{connection.SystemStateColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsystemstate.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

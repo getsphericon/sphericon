@@ -131,6 +131,15 @@ module Sphericon
           @backing_store.set("providerLimit", value)
         end
 
+        # The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization
+        def revision
+          @backing_store.get("revision")
+        end
+
+        def revision=(value)
+          @backing_store.set("revision", value)
+        end
+
         # The version of the stored account settings.
         def settings_version
           @backing_store.get("settingsVersion")
@@ -181,6 +190,7 @@ module Sphericon
             "paused" => ->(n) { @backing_store.set("paused", n.get_boolean_value) },
             "providerId" => ->(n) { @backing_store.set("providerId", n.get_string_value) },
             "providerLimit" => ->(n) { @backing_store.set("providerLimit", n.get_object_value(->(pn) { Sphericon::Generated::Models::ProviderLimitStatus.create_from_discriminator_value(pn) })) },
+            "revision" => ->(n) { @backing_store.set("revision", n.get_number_value) },
             "settingsVersion" => ->(n) { @backing_store.set("settingsVersion", n.get_number_value) },
             "standing" => ->(n) { @backing_store.set("standing", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionStanding.create_from_discriminator_value(pn) })) }
           }
@@ -204,6 +214,7 @@ module Sphericon
           writer.write_boolean_value("paused", @backing_store.get("paused"))
           writer.write_string_value("providerId", @backing_store.get("providerId"))
           writer.write_object_value("providerLimit", @backing_store.get("providerLimit"))
+          writer.write_number_value("revision", @backing_store.get("revision"))
           writer.write_number_value("settingsVersion", @backing_store.get("settingsVersion"))
           writer.write_object_value("standing", @backing_store.get("standing"))
           writer.write_additional_data(@backing_store.get("AdditionalData"))

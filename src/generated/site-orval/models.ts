@@ -497,7 +497,10 @@ export const AuditAction = {
   connectionbusiness_event_delivery_retry: 'connection.business_event_delivery_retry',
   connectionbusiness_event_delivery_discard: 'connection.business_event_delivery_discard',
   connectionbusiness_event_delivery_acknowledge: 'connection.business_event_delivery_acknowledge',
-  connectionauthorization_update: 'connection.authorization_update',
+  connectioncreate: 'connection.create',
+  connectionupdate: 'connection.update',
+  connectiondelete: 'connection.delete',
+  connectiondiscard: 'connection.discard',
   membershipupdate: 'membership.update',
   membershipdeactivate: 'membership.deactivate',
   membershipreactivate: 'membership.reactivate',
@@ -6764,6 +6767,8 @@ export interface ConnectionDetails {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
+  revision: Revision;
   /** Present for a Connection tied to an OAuth account. */
   oauthMetadata?: ConnectionOAuthMetadata;
   /** How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused. */
@@ -6837,6 +6842,8 @@ export interface ConnectionResource {
   standing: ConnectionStanding;
   /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
   needsAttention: boolean;
+  /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
+  revision: Revision;
 }
 
 /**
@@ -19381,6 +19388,8 @@ export interface SiteUpdateConnectionInput {
   standing?: unknown;
   /** The resource's `needsAttention` as read: taken and ignored */
   needsAttention?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
   /** The resource's `oauthMetadata` as read: taken and ignored */
   oauthMetadata?: unknown;
   /** The resource's `waitingDeliveries` as read: taken and ignored */

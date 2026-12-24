@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -29,6 +30,8 @@ type Connection struct {
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
 	// DiscardedAt holds the value of the "discarded_at" field.
 	DiscardedAt *time.Time `json:"discarded_at,omitempty"`
+	// Revision holds the value of the "revision" field.
+	Revision int64 `json:"revision,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// ProviderID holds the value of the "provider_id" field.
@@ -58,12 +61,18 @@ type Connection struct {
 	// ReceptionVerificationEncrypted holds the value of the "reception_verification_encrypted" field.
 	ReceptionVerificationEncrypted string `json:"-"`
 	// LastStoreSyncAt holds the value of the "last_store_sync_at" field.
+	//
+	// Deprecated: moved to ConnectionSystemState
 	LastStoreSyncAt *time.Time `json:"last_store_sync_at,omitempty"`
 	// AuthorizationEncrypted holds the value of the "authorization_encrypted" field.
 	AuthorizationEncrypted string `json:"-"`
 	// GrantOperation holds the value of the "grant_operation" field.
+	//
+	// Deprecated: moved to ConnectionSystemState
 	GrantOperation string `json:"-"`
 	// GrantLeaseEndsAt holds the value of the "grant_lease_ends_at" field.
+	//
+	// Deprecated: moved to ConnectionSystemState
 	GrantLeaseEndsAt *time.Time `json:"grant_lease_ends_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionQuery when eager-loading is set.
@@ -89,9 +98,11 @@ type ConnectionEdges struct {
 	TopicSubscriptions []*ConnectionTopicSubscription `json:"topic_subscriptions,omitempty"`
 	// ProviderState holds the value of the provider_state edge.
 	ProviderState *ConnectionProviderState `json:"provider_state,omitempty"`
+	// SystemState holds the value of the system_state edge.
+	SystemState *ConnectionSystemState `json:"system_state,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [8]bool
+	loadedTypes [9]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -172,6 +183,17 @@ func (e ConnectionEdges) ProviderStateOrErr() (*ConnectionProviderState, error) 
 	return nil, &NotLoadedError{edge: "provider_state"}
 }
 
+// SystemStateOrErr returns the SystemState value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e ConnectionEdges) SystemStateOrErr() (*ConnectionSystemState, error) {
+	if e.SystemState != nil {
+		return e.SystemState, nil
+	} else if e.loadedTypes[8] {
+		return nil, &NotFoundError{label: connectionsystemstate.Label}
+	}
+	return nil, &NotLoadedError{edge: "system_state"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*Connection) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -179,7 +201,7 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization, connection.FieldCanSetPause, connection.FieldCanDelete:
 			values[i] = new(sql.NullBool)
-		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
+		case connection.FieldID, connection.FieldWorkspaceID, connection.FieldRevision, connection.FieldSettingsVersion, connection.FieldMaxPerSecond, connection.FieldMaxPerDay:
 			values[i] = new(sql.NullInt64)
 		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted, connection.FieldGrantOperation:
 			values[i] = new(sql.NullString)
@@ -230,6 +252,12 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DiscardedAt = new(time.Time)
 				*_m.DiscardedAt = value.Time
+			}
+		case connection.FieldRevision:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field revision", values[i])
+			} else if value.Valid {
+				_m.Revision = value.Int64
 			}
 		case connection.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -397,6 +425,11 @@ func (_m *Connection) QueryProviderState() *ConnectionProviderStateQuery {
 	return NewConnectionClient(_m.config).QueryProviderState(_m)
 }
 
+// QuerySystemState queries the "system_state" edge of the Connection entity.
+func (_m *Connection) QuerySystemState() *ConnectionSystemStateQuery {
+	return NewConnectionClient(_m.config).QuerySystemState(_m)
+}
+
 // Update returns a builder for updating this Connection.
 // Note that you need to call Connection.Unwrap() before calling this method if this Connection
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -433,6 +466,9 @@ func (_m *Connection) String() string {
 		builder.WriteString("discarded_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("revision=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Revision))
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)

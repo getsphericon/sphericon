@@ -291,15 +291,20 @@ func (c *InputsImpl) ConnectionOptions(source *external.ConnectionOptionsInput) 
 	}
 	return connectionsSenderOptionsInput
 }
-func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput) connections.UpdateInput {
+func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput, context string) (connections.UpdateInput, error) {
 	var connectionsUpdateInput connections.UpdateInput
 	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return connectionsUpdateInput, err
+		}
+		connectionsUpdateInput.Revision = pInt64
 		connectionsUpdateInput.Name = string((*source).Name)
 		connectionsUpdateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 	}
-	return connectionsUpdateInput
+	return connectionsUpdateInput, nil
 }
 func (c *InputsImpl) ConsentChannel(source external.ConsentChannel) channels.Channel {
 	var channelsChannel channels.Channel

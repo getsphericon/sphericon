@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -29,6 +30,22 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 		Swap: func(ctx context.Context, id int64, previous, next string) (bool, error) {
 			n, err := c.Connection.Update().Where(connection.ID(id), connection.AuthorizationEncrypted(previous)).
 				SetAuthorizationEncrypted(next).Save(ctx)
+			return n > 0, err
+		},
+	}, {
+		Column: connectionsystemstate.Table + "." + connectionsystemstate.FieldRefreshedAuthorizationEncrypted,
+		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
+			rows, err := c.ConnectionSystemState.Query().
+				Where(connectionsystemstate.IDGT(after), connectionsystemstate.RefreshedAuthorizationEncryptedNotNil()).
+				Order(ent.Asc(connectionsystemstate.FieldID)).Limit(n).All(ctx)
+			return lo.Map(rows, func(row *ent.ConnectionSystemState, _ int) secrets.Stored {
+				return secrets.Stored{ID: row.ID, Value: row.RefreshedAuthorizationEncrypted}
+			}), err
+		},
+		Swap: func(ctx context.Context, id int64, previous, next string) (bool, error) {
+			n, err := c.ConnectionSystemState.Update().
+				Where(connectionsystemstate.ID(id), connectionsystemstate.RefreshedAuthorizationEncryptedEQ(previous)).
+				SetRefreshedAuthorizationEncrypted(next).Save(ctx)
 			return n > 0, err
 		},
 	}, {

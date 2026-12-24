@@ -54,7 +54,7 @@ func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testi
 	})
 	connectionAfter, err := manager.ConnectionsGet(t.Context(), connection)
 	require.NoError(t, err)
-	assert.Equal(t, connectionBefore, connectionAfter)
+	assert.Equal(t, connectionBefore.Response, connectionAfter.Response)
 	auditAfter, err := manager.AuditEntriesList(t.Context(), audit)
 	require.NoError(t, err)
 	assert.Equal(t, auditBefore.Items, auditAfter.Items)

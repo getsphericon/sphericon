@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
@@ -254,6 +255,7 @@ const (
 	TypeConnectionLimiter             = "ConnectionLimiter"
 	TypeConnectionProviderState       = "ConnectionProviderState"
 	TypeConnectionSyncRun             = "ConnectionSyncRun"
+	TypeConnectionSystemState         = "ConnectionSystemState"
 	TypeConnectionTopicSubscription   = "ConnectionTopicSubscription"
 	TypeConsentRecord                 = "ConsentRecord"
 	TypeConsentStamp                  = "ConsentStamp"
@@ -8808,6 +8810,23 @@ func (m *ConnectionMutation) OldDiscardedAt(ctx context.Context) (v *time.Time, 
 	return oldValue.DiscardedAt, nil
 }
 
+// OldRevision returns the old "revision" field's value of the Connection entity.
+// If the Connection object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionMutation) OldRevision(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
 // OldName returns the old "name" field's value of the Connection entity.
 // If the Connection object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -9127,6 +9146,8 @@ func (m *ConnectionMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldWorkspaceID(ctx)
 	case connection.FieldDiscardedAt:
 		return m.OldDiscardedAt(ctx)
+	case connection.FieldRevision:
+		return m.OldRevision(ctx)
 	case connection.FieldName:
 		return m.OldName(ctx)
 	case connection.FieldProviderID:
@@ -10595,6 +10616,278 @@ func (m *ConnectionSyncRunMutation) OldField(ctx context.Context, name string) (
 		return m.OldFinishedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown ConnectionSyncRun field %s", name)
+}
+
+// ConnectionSystemStateMutation represents an operation that mutates the ConnectionSystemState nodes in the graph.
+type ConnectionSystemStateMutation struct {
+	connectionsystemstate.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*ConnectionSystemState, error)
+}
+
+var _ ent.Mutation = (*ConnectionSystemStateMutation)(nil)
+
+// connectionsystemstateOption allows management of the mutation configuration using functional options.
+type connectionsystemstateOption func(*ConnectionSystemStateMutation)
+
+// newConnectionSystemStateMutation creates new mutation for the ConnectionSystemState entity.
+func newConnectionSystemStateMutation(c config, op Op, opts ...connectionsystemstateOption) *ConnectionSystemStateMutation {
+	m := &ConnectionSystemStateMutation{
+		Mutation: *connectionsystemstate.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ConnectionSystemState entities.
+func (m *ConnectionSystemStateMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ConnectionSystemStateMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withConnectionSystemStateID sets the ID field of the mutation.
+func withConnectionSystemStateID(id int64) connectionsystemstateOption {
+	return func(m *ConnectionSystemStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ConnectionSystemState
+		)
+		m.oldValue = func(ctx context.Context) (*ConnectionSystemState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ConnectionSystemState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withConnectionSystemState sets the old ConnectionSystemState of the mutation.
+func withConnectionSystemState(node *ConnectionSystemState) connectionsystemstateOption {
+	return func(m *ConnectionSystemStateMutation) {
+		m.oldValue = func(context.Context) (*ConnectionSystemState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ConnectionSystemStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ConnectionSystemStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ConnectionSystemStateMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().ConnectionSystemState.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldConnectionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldRefreshedAuthorizationEncrypted returns the old "refreshed_authorization_encrypted" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldRefreshedAuthorizationEncrypted(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRefreshedAuthorizationEncrypted is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRefreshedAuthorizationEncrypted requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRefreshedAuthorizationEncrypted: %w", err)
+	}
+	return oldValue.RefreshedAuthorizationEncrypted, nil
+}
+
+// OldGrantOperation returns the old "grant_operation" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldGrantOperation(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldGrantOperation is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldGrantOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantOperation: %w", err)
+	}
+	return oldValue.GrantOperation, nil
+}
+
+// OldGrantLeaseEndsAt returns the old "grant_lease_ends_at" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldGrantLeaseEndsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldGrantLeaseEndsAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldGrantLeaseEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantLeaseEndsAt: %w", err)
+	}
+	return oldValue.GrantLeaseEndsAt, nil
+}
+
+// OldLastStoreSyncAt returns the old "last_store_sync_at" field's value of the ConnectionSystemState entity.
+// If the ConnectionSystemState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSystemStateMutation) OldLastStoreSyncAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastStoreSyncAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastStoreSyncAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastStoreSyncAt: %w", err)
+	}
+	return oldValue.LastStoreSyncAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ConnectionSystemStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case connectionsystemstate.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case connectionsystemstate.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case connectionsystemstate.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case connectionsystemstate.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case connectionsystemstate.FieldRefreshedAuthorizationEncrypted:
+		return m.OldRefreshedAuthorizationEncrypted(ctx)
+	case connectionsystemstate.FieldGrantOperation:
+		return m.OldGrantOperation(ctx)
+	case connectionsystemstate.FieldGrantLeaseEndsAt:
+		return m.OldGrantLeaseEndsAt(ctx)
+	case connectionsystemstate.FieldLastStoreSyncAt:
+		return m.OldLastStoreSyncAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ConnectionSystemState field %s", name)
 }
 
 // ConnectionTopicSubscriptionMutation represents an operation that mutates the ConnectionTopicSubscription nodes in the graph.

@@ -70,6 +70,7 @@ import type {
   ConnectionsListParams,
   ConnectionsPauseHeaders,
   ConnectionsResumeHeaders,
+  ConnectionsUpdateHeaders,
   ContactConsent,
   ContactExportDocument,
   ContactMessagePage,
@@ -2220,6 +2221,16 @@ export type connectionsUpdateResponse200 = {
   status: 200
 }
 
+export type connectionsUpdateResponse412 = {
+  data: ProblemDetails
+  status: 412
+}
+
+export type connectionsUpdateResponse428 = {
+  data: ProblemDetails
+  status: 428
+}
+
 export type connectionsUpdateResponse429 = {
   data: ProblemDetails
   status: 429
@@ -2227,13 +2238,13 @@ export type connectionsUpdateResponse429 = {
 
 export type connectionsUpdateResponseDefault = {
   data: ProblemDetails
-  status: Exclude<HTTPStatusCodes, 200 | 429>
+  status: Exclude<HTTPStatusCodes, 200 | 412 | 428 | 429>
 }
 
 export type connectionsUpdateResponseSuccess = (connectionsUpdateResponse200) & {
   headers: Headers;
 };
-export type connectionsUpdateResponseError = (connectionsUpdateResponse429 | connectionsUpdateResponseDefault) & {
+export type connectionsUpdateResponseError = (connectionsUpdateResponse412 | connectionsUpdateResponse428 | connectionsUpdateResponse429 | connectionsUpdateResponseDefault) & {
   headers: Headers;
 };
 
@@ -2248,17 +2259,18 @@ export const getConnectionsUpdateUrl = (connectionId: string,) => {
 }
 
 /**
- * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.
+ * Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.
  * @summary Update a Connection
  */
 export const connectionsUpdate = async (connectionId: string,
-    updateConnectionInput: UpdateConnectionInput, options?: RequestInit): Promise<connectionsUpdateResponse> => {
+    updateConnectionInput: UpdateConnectionInput,
+    headers: ConnectionsUpdateHeaders, options?: RequestInit): Promise<connectionsUpdateResponse> => {
 
   const res = await fetch(getConnectionsUpdateUrl(connectionId),
   {
     ...options,
     method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers),
+    headers: getHeaders({ 'Content-Type': 'application/merge-patch+json' }, { 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, headers, options?.headers),
     body: JSON.stringify(updateConnectionInput)
   }
 )

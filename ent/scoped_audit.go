@@ -408,6 +408,59 @@ func auditChangeBroadcast(verb string, before, after *Broadcast) (change AuditCh
 	return change, changed
 }
 
+// auditSensitiveConnection lists the Connection fields whose values never reach the Audit log.
+var auditSensitiveConnection = map[string]bool{
+	"reception_key":                    true,
+	"reception_verification_encrypted": true,
+	"authorization_encrypted":          true,
+}
+
+// auditFields maps every audited field of the Connection to its value.
+func (e *Connection) auditFields() map[string]any {
+	return map[string]any{
+		"discarded_at":                     derefAudit(e.DiscardedAt),
+		"name":                             e.Name,
+		"provider_id":                      e.ProviderID,
+		"settings_version":                 e.SettingsVersion,
+		"paused":                           e.Paused,
+		"managed":                          e.Managed,
+		"can_change_authorization":         e.CanChangeAuthorization,
+		"can_set_pause":                    e.CanSetPause,
+		"can_delete":                       e.CanDelete,
+		"max_per_second":                   derefAudit(e.MaxPerSecond),
+		"max_per_day":                      derefAudit(e.MaxPerDay),
+		"external_account":                 derefAudit(e.ExternalAccount),
+		"provider_account_id":              e.ProviderAccountID,
+		"reception_key":                    e.ReceptionKey,
+		"reception_verification_encrypted": e.ReceptionVerificationEncrypted,
+		"authorization_encrypted":          e.AuthorizationEncrypted,
+	}
+}
+
+// auditChangeConnection describes a Connection create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeConnection(verb string, before, after *Connection) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     "connection." + verb,
+		TargetType: "connection",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveConnection),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
 // auditSensitiveContact lists the Contact fields whose values never reach the Audit log (all of them: names only).
 var auditSensitiveContact = map[string]bool{
 	"subject_id":    true,

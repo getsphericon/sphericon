@@ -31,9 +31,21 @@ namespace Sphericon.Generated.Models
         #pragma warning disable CS1591
         ConnectionBusiness_event_delivery_acknowledge,
         #pragma warning restore CS1591
-        [EnumMember(Value = "connection.authorization_update")]
+        [EnumMember(Value = "connection.create")]
         #pragma warning disable CS1591
-        ConnectionAuthorization_update,
+        ConnectionCreate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.update")]
+        #pragma warning disable CS1591
+        ConnectionUpdate,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.delete")]
+        #pragma warning disable CS1591
+        ConnectionDelete,
+        #pragma warning restore CS1591
+        [EnumMember(Value = "connection.discard")]
+        #pragma warning disable CS1591
+        ConnectionDiscard,
         #pragma warning restore CS1591
         [EnumMember(Value = "membership.update")]
         #pragma warning disable CS1591

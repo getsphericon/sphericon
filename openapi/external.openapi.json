@@ -4794,11 +4794,18 @@
         ],
         "responses": {
           "201": {
-            "description": "The answer of a create (ADR 0222): `201`, the new resource, and in `Location` where it is read.",
+            "description": "The answer of a create of a resource that has a Revision (ADR 0222): `201`, the new resource,\nwhere it is read in `Location` and its Revision in `ETag`.",
             "headers": {
               "Location": {
                 "required": true,
-                "description": "The address of the new resource: a `GET` of it reads what this answers",
+                "description": "The address of the new resource: a `GET` of it reads what this answer shows",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the new resource, in double quotes",
                 "schema": {
                   "type": "string"
                 }
@@ -4950,8 +4957,15 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
             "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -5078,16 +5092,26 @@
       "patch": {
         "operationId": "Connections_update",
         "summary": "Update a Connection",
-        "description": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked.",
+        "description": "Update a Connection. New credentials are checked with the Provider like a new account's: a rejection answers 400 with a field error at `/authorization`. A rename sends none and is not checked. Requires `If-Match` with the `ETag` you last read.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey"
+          },
+          {
+            "$ref": "#/components/parameters/IfMatch"
           }
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
             "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -5121,6 +5145,72 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConnectionResource"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "The answer of an edit whose `If-Match` is no longer the resource's Revision (ADR 0222, ADR 0344):\n`412`, nothing was written. Declared on every operation that takes `If-Match`, by `@derivedErrors`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "The answer of an edit with no `If-Match` (ADR 0222, ADR 0344): `428`, nothing was written.\nDeclared on every operation that takes `If-Match`, by `@derivedErrors`.",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -6994,8 +7084,15 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
             "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -7136,8 +7233,15 @@
         ],
         "responses": {
           "200": {
-            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "description": "The answer of a read or a write of a resource that has a Revision (ADR 0222): the resource, and\nthe Revision as its `ETag`.",
             "headers": {
+              "ETag": {
+                "required": true,
+                "description": "The Revision of the state this answer shows, in double quotes (`\"3\"`): send it as `If-Match`\nto edit what you read",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "RateLimit": {
                 "required": false,
                 "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
@@ -36388,7 +36492,10 @@
           "connection.business_event_delivery_retry",
           "connection.business_event_delivery_discard",
           "connection.business_event_delivery_acknowledge",
-          "connection.authorization_update",
+          "connection.create",
+          "connection.update",
+          "connection.delete",
+          "connection.discard",
           "membership.update",
           "membership.deactivate",
           "membership.reactivate",
@@ -42982,6 +43089,7 @@
                 "canChangeAuthorization": true,
                 "canSetPause": true,
                 "canDelete": true,
+                "revision": 1,
                 "maxPerSecond": 10,
                 "maxPerDay": null,
                 "providerLimit": {
@@ -43046,7 +43154,8 @@
           "maxPerDay",
           "providerLimit",
           "standing",
-          "needsAttention"
+          "needsAttention",
+          "revision"
         ],
         "properties": {
           "id": {
@@ -43121,6 +43230,10 @@
           "needsAttention": {
             "type": "boolean",
             "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization"
           }
         },
         "description": "A named authorization to use a Provider account in this Workspace.",
@@ -43135,6 +43248,7 @@
             "canChangeAuthorization": true,
             "canSetPause": true,
             "canDelete": true,
+            "revision": 1,
             "maxPerSecond": 10,
             "maxPerDay": null,
             "providerLimit": {

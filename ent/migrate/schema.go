@@ -1414,6 +1414,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "discarded_at", Type: field.TypeTime, Nullable: true},
+		{Name: "revision", Type: field.TypeInt64, Default: "1"},
 		{Name: "name", Type: field.TypeString},
 		{Name: "provider_id", Type: field.TypeString},
 		{Name: "settings_version", Type: field.TypeInt32},
@@ -1442,7 +1443,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[22]},
+				Columns:    []*schema.Column{ConnectionsColumns[23]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1451,12 +1452,12 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[22], ConnectionsColumns[4], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[23], ConnectionsColumns[5], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionsColumns[5], ConnectionsColumns[14]},
+				Columns: []*schema.Column{ConnectionsColumns[6], ConnectionsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
@@ -1639,6 +1640,45 @@ var (
 				Name:    "connectionsyncrun_finished_at",
 				Unique:  false,
 				Columns: []*schema.Column{ConnectionSyncRunsColumns[14]},
+			},
+		},
+	}
+	// ConnectionSystemStateColumns holds the columns for the "connection_system_state" table.
+	ConnectionSystemStateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "refreshed_authorization_encrypted", Type: field.TypeString, Nullable: true},
+		{Name: "grant_operation", Type: field.TypeString, Nullable: true},
+		{Name: "grant_lease_ends_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_store_sync_at", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionSystemStateTable holds the schema information for the "connection_system_state" table.
+	ConnectionSystemStateTable = &schema.Table{
+		Name:       "connection_system_state",
+		Columns:    ConnectionSystemStateColumns,
+		PrimaryKey: []*schema.Column{ConnectionSystemStateColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_system_state_connections_system_state",
+				Columns:    []*schema.Column{ConnectionSystemStateColumns[7]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_system_state_workspaces_connection_system_states",
+				Columns:    []*schema.Column{ConnectionSystemStateColumns[8]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionsystemstate_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSystemStateColumns[8], ConnectionSystemStateColumns[7]},
 			},
 		},
 	}
@@ -6712,6 +6752,7 @@ var (
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
 		ConnectionSyncRunsTable,
+		ConnectionSystemStateTable,
 		ConnectionTopicSubscriptionsTable,
 		ConsentRecordsTable,
 		ConsentStampsTable,
@@ -6964,6 +7005,11 @@ func init() {
 	ConnectionSyncRunsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionSyncRunsTable.Annotation = &entsql.Annotation{
 		Table: "connection_sync_runs",
+	}
+	ConnectionSystemStateTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionSystemStateTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ConnectionSystemStateTable.Annotation = &entsql.Annotation{
+		Table: "connection_system_state",
 	}
 	ConnectionTopicSubscriptionsTable.ForeignKeys[0].RefTable = ConnectionsTable
 	ConnectionTopicSubscriptionsTable.ForeignKeys[1].RefTable = WorkspacesTable
