@@ -8,6 +8,9 @@ build: none
 > **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** an opt-out, a Suppression and a tracking
 > refusal on `site` go with the Contact at its Erasure.
 
+> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
+> the site renders the opt-out of an Inbox item, the SDK that of a Display.
+
 Amends [[0296-the-browser-refreshes-tracker-consent-and-on-site-forms-together]] (Tracker consent now
 gates Site messages too), [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]]
 (a personal request needs `granted` besides the token) and

@@ -5,6 +5,9 @@ build: none
 
 # A Display shares the page with On-site forms by one priority
 
+> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
+> a Display whose message has ended leaves the page at the next read.
+
 Amends [[0092-an-on-site-form-shows-once-per-page-view-at-most-and-never-again-after-a-submit]] (the
 one overlay and the priority now span Displays),
 [[0314-an-on-site-form-shows-on-its-first-trigger-and-only-while-its-conditions-hold]] (its page

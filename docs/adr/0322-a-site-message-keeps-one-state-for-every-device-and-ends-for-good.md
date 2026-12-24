@@ -16,6 +16,9 @@ terms: [End event]
 > **Amended by [[0366-a-site-messages-content-is-deleted-when-it-ends]]:** the stored content is deleted when the
 > message ends; its title, state and times stay.
 
+> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
+> following the link of an Inbox item ends the Display too.
+
 > Revised in getsphericon/sphericon#3036: the Display until and the replacement by a newer send are
 > gone, since no product has them, and a Presentation no longer changes the other's state.
 

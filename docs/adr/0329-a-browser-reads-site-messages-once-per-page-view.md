@@ -5,6 +5,9 @@ build: none
 
 # A browser reads Site messages once per page view
 
+> **Amended by [[0367-a-site-renders-the-inbox-itself-and-an-ended-display-leaves-the-page]]:**
+> a Display whose message has ended leaves the page at the next read; the site lists the Inbox itself.
+
 Amends [[0321-a-browser-reads-a-contacts-site-messages-only-with-an-identity-token]] (a personal read
 is a plain read of everything live, never conditional).
 
