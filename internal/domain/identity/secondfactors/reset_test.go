@@ -334,7 +334,7 @@ func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 }
 
 // A regeneration spends its code with the User row locked, so it runs before a reset or after it: after
-// it, on the User as loaded before, there is no factor to issue codes for.
+// it, on the User as loaded before, the session it was checked for has ended.
 func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	r := newFactorRace(t)
 	before := r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID)
@@ -343,7 +343,7 @@ func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 
 	_, stale := r.self.RegenerateRecoveryCodes(t.Context(), before, secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
 
-	require.ErrorIs(t, stale, secondfactors.ErrNotActive)
+	require.ErrorIs(t, stale, users.ErrIdentityProofRequired)
 	f, err := r.client.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, f.SecretEncrypted)

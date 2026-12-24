@@ -377,7 +377,10 @@ func (p *Module) finishRegistration(ctx context.Context, userID int64, ceremony 
 	}
 	var row *ent.Passkey
 	err = p.bus.WithinTx(ctx, func(tx *ent.Client, pub events.Publisher) error {
-		u, err := tx.User.Get(ctx, userID)
+		// The User row is locked before the epoch is checked, as Remove locks it: a Second factor reset
+		// or a first proof of the address either commits first, and the ceremony's epoch is past, or
+		// waits for this registration and then removes its Passkey.
+		u, err := p.users.LockIn(ctx, tx, userID)
 		if err != nil {
 			return err
 		}
