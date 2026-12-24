@@ -65,7 +65,7 @@ finding.secret contains "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" ||
   `^internal/(domain/sending/)?preset/builtin/postmark\.yaml$`,
 ]) && finding.match matches `(postgres|https?)://user:(pass|password|secret)@(host|db)([:/]|$)`) ||
 
-// The default password of the database in compose.yaml, which publishes no port (ADR 0377).
+// The default password of the database in compose.yaml, which publishes no port (ADR 0380).
 (password && path == "compose.yaml" && finding.secret == "-sphericon}@postgres:5432/sphericon?sslmode=disable") ||
 
 // Local database URLs and passwords in retired development and CI configuration.
