@@ -5022,6 +5022,69 @@ func decodeSiteAuthEmailVerificationsCreateParams(args [0]string, argsEscaped bo
 	return params, nil
 }
 
+// SiteAuthPasswordUpdateParams is parameters of SiteAuth_passwordUpdate operation.
+type SiteAuthPasswordUpdateParams struct {
+	// The Sign-up browser cookie, if any.
+	SIGNUPBROWSER OptString `json:",omitempty,omitzero"`
+}
+
+func unpackSiteAuthPasswordUpdateParams(packed middleware.Parameters) (params SiteAuthPasswordUpdateParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "SIGN_UP_BROWSER",
+			In:   "cookie",
+		}
+		if v, ok := packed[key]; ok {
+			params.SIGNUPBROWSER = v.(OptString)
+		}
+	}
+	return params
+}
+
+func decodeSiteAuthPasswordUpdateParams(args [0]string, argsEscaped bool, r *http.Request) (params SiteAuthPasswordUpdateParams, _ error) {
+	c := uri.NewCookieDecoder(r)
+	// Decode cookie: SIGN_UP_BROWSER.
+	if err := func() error {
+		cfg := uri.CookieParameterDecodingConfig{
+			Name:    "SIGN_UP_BROWSER",
+			Explode: false,
+		}
+		if err := c.HasParam(cfg); err == nil {
+			if err := c.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotSIGNUPBROWSERVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotSIGNUPBROWSERVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.SIGNUPBROWSER.SetTo(paramsDotSIGNUPBROWSERVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "SIGN_UP_BROWSER",
+			In:   "cookie",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteAuthPendingSignUpGetParams is parameters of SiteAuth_pendingSignUpGet operation.
 type SiteAuthPendingSignUpGetParams struct {
 	Reference string

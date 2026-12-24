@@ -483,7 +483,7 @@
     "/email-verifications": {
       "post": {
         "operationId": "SiteAuth_emailVerificationsCreate",
-        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie, set where the stored password was entered (at Sign-up or at a\nsign-in, ADR 0358), that password stays; otherwise the request must carry a\npassword, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. A link is single use and scoped to the address it was sent to.\nRate limited by the human-endpoint limit.",
+        "description": "Complete a Sign-up from the verification link (the token is the\ncredential): stamps the Verified email, ends every earlier session, creates the\nUser's first Workspace, sends the welcome email and starts the session (the cookie\nis issued after the epoch bump, as login does, ADR 0020). When the request carries\nthe Sign-up browser cookie, set where the stored password was entered (at Sign-up or at a\nsign-in, ADR 0358), that password stays; otherwise the request must carry a\npassword, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner\nconsumes nothing); a password outside the length rule answers 400, and the link stays\nvalid too. Without the cookie the request also carries the answers to the Sign-up items in\neffect (ADR 0062); a required acceptance not ticked answers 400 under its field, and the link\nstays valid. A link is single use and scoped to the address it was sent to.\nRate limited by the human-endpoint limit.",
         "parameters": [
           {
             "name": "SIGN_UP_BROWSER",
@@ -2838,8 +2838,19 @@
     "/password": {
       "put": {
         "operationId": "SiteAuth_passwordUpdate",
-        "description": "Set a new password from a reset token. A password outside the length rule answers 400\nwith the field error; an invalid or expired token answers 400.",
-        "parameters": [],
+        "description": "Set a new password from a reset token. A password outside the length rule answers 400\nwith the field error; an invalid or expired token answers 400.\n\nFor an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then\nneeds the answers to the Sign-up items in effect: without any the answer is 428, and a\nrequired acceptance not ticked answers 400 under its field, as on Sign-up. Either way nothing\nchanges and the link stays valid. A token that does not stand says nothing of items.",
+        "parameters": [
+          {
+            "name": "SIGN_UP_BROWSER",
+            "in": "cookie",
+            "required": false,
+            "description": "The Sign-up browser cookie, if any.",
+            "schema": {
+              "type": "string"
+            },
+            "explode": false
+          }
+        ],
         "responses": {
           "200": {
             "description": "The request has succeeded."
@@ -54324,6 +54335,13 @@
           },
           "password": {
             "type": "string"
+          },
+          "signupItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSignupItemAnswer"
+            },
+            "description": "The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a\nSign-up outside the Sign-up browser. Ignored otherwise."
           }
         },
         "description": "Set a new password using a reset token",
@@ -59063,6 +59081,13 @@
           "password": {
             "type": "string",
             "description": "Needed only when the link is not opened in the Sign-up browser: it replaces\nthe password given at Sign-up. Ignored in the Sign-up browser."
+          },
+          "signupItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteSignupItemAnswer"
+            },
+            "description": "The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the\nSign-up browser: they replace the ones given at Sign-up, and an optional consent left out is\ndeclined. Ignored in the Sign-up browser."
           }
         },
         "description": "Prove an email address with the token sent to it",

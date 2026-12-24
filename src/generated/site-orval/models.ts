@@ -17734,6 +17734,11 @@ export interface SiteResendVerificationInput {
 export interface SiteResetPasswordInput {
   token: string;
   password: string;
+  /**
+     * The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a
+     * Sign-up outside the Sign-up browser. Ignored otherwise.
+     */
+  signupItems?: SiteSignupItemAnswer[];
 }
 
 /**
@@ -20073,6 +20078,12 @@ export interface SiteVerifyEmailInput {
      * the password given at Sign-up. Ignored in the Sign-up browser.
      */
   password?: string;
+  /**
+     * The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the
+     * Sign-up browser: they replace the ones given at Sign-up, and an optional consent left out is
+     * declined. Ignored in the Sign-up browser.
+     */
+  signupItems?: SiteSignupItemAnswer[];
 }
 
 /**

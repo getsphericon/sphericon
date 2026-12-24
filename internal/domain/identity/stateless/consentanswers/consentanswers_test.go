@@ -201,3 +201,22 @@ func TestATakenFormRecordsEveryRequiredAcceptanceAndNoticeOnceAtItsCurrentVersio
 		}))
 	})
 }
+
+func TestOnlyAnOptionalConsentLeftOutIsAnsweredUnticked(t *testing.T) {
+	given := []consentanswers.Answer{{Key: "terms", Version: "v2", Accepted: true}}
+
+	all := consentanswers.DeclineUnanswered(items, given)
+
+	assert.Equal(t, []consentanswers.Answer{
+		{Key: "terms", Version: "v2", Accepted: true},
+		{Key: "news", Version: "v1"},
+	}, all)
+}
+
+func TestAnAnsweredOptionalConsentIsKeptAsGiven(t *testing.T) {
+	given := []consentanswers.Answer{{Key: "news", Version: "v1", Accepted: true}}
+
+	all := consentanswers.DeclineUnanswered(items, given)
+
+	assert.Equal(t, given, all)
+}

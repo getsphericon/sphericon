@@ -5,9 +5,14 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/consentanswers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
@@ -18,11 +23,12 @@ type Verification struct {
 	links      *users.Links
 	enrollment *Enrollment
 	proof      *FirstProof
+	consents   *consentrecords.Module
 }
 
 // NewVerification builds verification and recovery from email links.
-func NewVerification(bus *events.Bus, accounts *users.Module, links *users.Links, enrollment *Enrollment, proof *FirstProof) *Verification {
-	return &Verification{bus: bus, users: accounts, links: links, enrollment: enrollment, proof: proof}
+func NewVerification(bus *events.Bus, accounts *users.Module, links *users.Links, enrollment *Enrollment, proof *FirstProof, consents *consentrecords.Module) *Verification {
+	return &Verification{bus: bus, users: accounts, links: links, enrollment: enrollment, proof: proof, consents: consents}
 }
 
 // Verified is a User a step made Verified, and the Workspace they land in next: the one joined by
@@ -35,12 +41,29 @@ type Verified struct {
 }
 
 // VerifyEmailLinkInput is a followed verification link: its token, the Sign-up browser cookie the
-// request carries, and the password a request from another browser must send.
+// request carries, and the password and the answers to the Sign-up items a request from another
+// browser must send (ADR 0062).
 type VerifyEmailLinkInput struct {
-	Token    string
-	Browser  string
-	Password string
+	Token       string
+	Browser     string
+	Password    string
+	SignupItems []consentanswers.Answer
 }
+
+// ResetPasswordLinkInput is a followed reset link: its token, the new password, the Sign-up
+// browser cookie the request carries and, for a reset that completes a Sign-up from another
+// browser, the answers to the Sign-up items.
+type ResetPasswordLinkInput struct {
+	Token       string
+	Browser     string
+	Password    string
+	SignupItems []consentanswers.Answer
+}
+
+// ErrResetItemsNeeded is a reset that would complete a Sign-up outside the Sign-up browser with
+// no answers while Sign-up items are in effect: the page shows them and sends the reset again.
+// Only a standing link gets it; nothing changes and the link stays valid.
+var ErrResetItemsNeeded = validation.Incomplete("signup: the sign-up items are needed to complete the sign-up", i18n.ErrorsResetSignupItemsNeeded)
 
 // PasswordReset is a password set from a reset link: the User, and whether it completed their
 // Sign-up.
@@ -60,17 +83,23 @@ type PasswordReset struct {
 // welcomes the User. Landing is where the User goes next: the joined Workspace, else the first one.
 // users.ErrAlreadyVerified when the User is no longer Unverified (a used link),
 // users.ErrVerifyLinkInvalid when the stored password was replaced since the link was read.
-func (m *Verification) VerifyEmail(ctx context.Context, read users.VerificationLinkRead) (*Verified, error) {
-	return m.complete(ctx, func(tx *ent.Client) (*ent.User, error) {
+// consents, the answers the follower of the link gave to the Sign-up items (none in the Sign-up
+// browser), are written in the same transaction.
+func (m *Verification) VerifyEmail(ctx context.Context, read users.VerificationLinkRead, consents consentrecords.Consents) (*Verified, error) {
+	return m.complete(ctx, consents, func(tx *ent.Client) (*ent.User, error) {
 		return m.users.VerifyByLinkIn(ctx, tx, read)
 	})
 }
 
-// complete is the completion of a Sign-up whose User mark makes Verified on its transaction.
-func (m *Verification) complete(ctx context.Context, mark func(tx *ent.Client) (*ent.User, error)) (*Verified, error) {
+// complete is the completion of a Sign-up whose User mark makes Verified on its transaction, with
+// the Consent records of consents, which become the User's current answers.
+func (m *Verification) complete(ctx context.Context, consents consentrecords.Consents, mark func(tx *ent.Client) (*ent.User, error)) (*Verified, error) {
 	verified, landing, err := m.enrollment.verified(ctx, func(tx *ent.Client, pub events.Publisher) (*ent.User, *Joined, error) {
 		usr, err := mark(tx)
 		if err != nil {
+			return nil, nil, err
+		}
+		if err := m.consents.Write(ctx, tx, usr.ID, consents); err != nil {
 			return nil, nil, err
 		}
 		return m.enrollment.provedIn(ctx, tx, usr, pub.Publish(ctx, signUpCompleted(usr)))
@@ -83,13 +112,22 @@ func (m *Verification) complete(ctx context.Context, mark func(tx *ent.Client) (
 
 // VerifyEmailLink completes a Sign-up from its verification link: the link is read first
 // (users.Links.Verification, with its refusals), then VerifyEmail, whose User and landing it
-// returns. A link that loses the race to another one is users.ErrVerifyLinkUsed.
+// returns. Outside the Sign-up browser the answers stored at Sign-up are not the follower's, so
+// in.SignupItems are checked and replace them (consentrecords.Module.CheckReplacing): a refused
+// one is the *validation.FieldsError that names it, with nothing changed. A link that loses the race
+// to another one is users.ErrVerifyLinkUsed.
 func (m *Verification) VerifyEmailLink(ctx context.Context, in VerifyEmailLinkInput) (*Verified, error) {
 	read, err := m.links.Verification(ctx, users.VerificationInput{Token: in.Token, Browser: in.Browser, Password: in.Password})
 	if err != nil {
 		return nil, err
 	}
-	verified, err := m.VerifyEmail(ctx, read)
+	var consents consentrecords.Consents
+	if !read.SignUpBrowser {
+		if consents, err = m.consents.CheckReplacing(ctx, in.SignupItems, consentdecision.VerificationLink); err != nil {
+			return nil, err
+		}
+	}
+	verified, err := m.VerifyEmail(ctx, read, consents)
 	return verified, users.LinkUsed(err)
 }
 
@@ -117,16 +155,22 @@ func (m *Verification) UndoEmailChange(ctx context.Context, token string) error 
 // Workspace, `user.email_verify`, the welcome) and reports CompletedSignUp with the User. For a
 // Verified User it is only a password change, recorded like
 // users.Module.ChangeProfile. Either way every earlier session ends.
-func (m *Verification) ResetPasswordLink(ctx context.Context, token, password string) (*PasswordReset, error) {
-	link, err := m.links.PasswordReset(ctx, token, password)
+//
+// Completing a Sign-up outside the Sign-up browser asks the Sign-up items as VerifyEmailLink does
+// (ErrResetItemsNeeded without answers). They are asked only after the link stood, so a request
+// without a standing link learns nothing of the User.
+func (m *Verification) ResetPasswordLink(ctx context.Context, in ResetPasswordLinkInput) (*PasswordReset, error) {
+	link, err := m.links.PasswordReset(ctx, users.PasswordResetInput{Token: in.Token, Password: in.Password, Browser: in.Browser})
 	if err != nil {
 		return nil, err
 	}
-	id, passwordHash := link.UserID, link.PasswordHash
 	if link.Unverified {
-		// The reset states no Join link, so the one an earlier Sign-up stored is dropped.
-		verified, err := m.complete(ctx, func(tx *ent.Client) (*ent.User, error) {
-			return m.users.MarkVerifiedIn(ctx, tx, users.MarkVerifiedInput{UserID: id, PasswordHash: &passwordHash, Proven: true})
+		consents, err := m.resetConsents(ctx, link, in.SignupItems)
+		if err != nil {
+			return nil, err
+		}
+		verified, err := m.complete(ctx, consents, func(tx *ent.Client) (*ent.User, error) {
+			return m.users.ResetByLinkIn(ctx, tx, link)
 		})
 		if err == nil {
 			return &PasswordReset{User: verified.User, CompletedSignUp: true}, nil
@@ -152,4 +196,23 @@ func (m *Verification) ResetPasswordLink(ctx context.Context, token, password st
 		return nil, err
 	}
 	return &PasswordReset{User: reset}, nil
+}
+
+// resetConsents is the answers a reset that completes a Sign-up records: none in the Sign-up
+// browser, else the ones sent with it.
+func (m *Verification) resetConsents(ctx context.Context, link users.ResetLinkRead, answers []consentanswers.Answer) (consentrecords.Consents, error) {
+	var none consentrecords.Consents
+	if link.SignUpBrowser {
+		return none, nil
+	}
+	if len(answers) == 0 {
+		asks, err := m.consents.Asks(ctx)
+		if err != nil {
+			return none, err
+		}
+		if asks {
+			return none, ErrResetItemsNeeded
+		}
+	}
+	return m.consents.CheckReplacing(ctx, answers, consentdecision.PasswordReset)
 }

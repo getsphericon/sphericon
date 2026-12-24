@@ -34,7 +34,7 @@ func resetPasswordOf(t *testing.T, env *testhelper.TestEnv, email string) error 
 	require.NoError(t, pub.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)}))
 	_, body := lastSystemEmail(t, env)
 	// test writes: following the reset link is the operation under test
-	return pub.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-password-1"})
+	return pub.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-password-1", SignupItems: testhelper.RequiredSignupAnswers()}, siteapi.SiteAuthPasswordUpdateParams{})
 }
 
 func closedWithVerification(t *testing.T) *testhelper.TestEnv {

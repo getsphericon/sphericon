@@ -93,15 +93,35 @@ type Record struct {
 // Check answers a form against the Sign-up items in effect now (see consentanswers.Decide): the Consents it
 // records, made at source, or the *validation.FieldsError that refuses it.
 func (m *Module) Check(ctx context.Context, answers []consentanswers.Answer, source consentdecision.Source) (Consents, error) {
+	return m.check(ctx, source, func([]consentanswers.Document) []consentanswers.Answer { return answers })
+}
+
+// CheckReplacing is Check for answers that replace ones the User's records already hold, given
+// by somebody else or before the address was proven: an optional consent in effect the answers
+// leave out is declined (consentanswers.DeclineUnanswered).
+func (m *Module) CheckReplacing(ctx context.Context, answers []consentanswers.Answer, source consentdecision.Source) (Consents, error) {
+	return m.check(ctx, source, func(inEffect []consentanswers.Document) []consentanswers.Answer {
+		return consentanswers.DeclineUnanswered(inEffect, answers)
+	})
+}
+
+// check decides the answers given makes of the Sign-up items in effect.
+func (m *Module) check(ctx context.Context, source consentdecision.Source, given func([]consentanswers.Document) []consentanswers.Answer) (Consents, error) {
 	inEffect, err := m.items.InEffect(ctx)
 	if err != nil {
 		return Consents{}, err
 	}
-	entries, err := consentanswers.Decide(inEffect, answers)
+	entries, err := consentanswers.Decide(inEffect, given(inEffect))
 	if err != nil {
 		return Consents{}, err
 	}
 	return Consents{Source: source, Entries: entries}, nil
+}
+
+// Asks reports whether any Sign-up item is in effect, so a form has something to ask
+// (signupitems.Module.Asked).
+func (m *Module) Asks(ctx context.Context) (bool, error) {
+	return m.items.Asked(ctx)
 }
 
 // Current is the User's current answer to each Sign-up item they decided on, in the order of the

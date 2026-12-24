@@ -8,13 +8,14 @@ import (
 )
 
 // SignUpBrowserCookie is the name of the cookie that makes a browser the Sign-up browser
-// (ADR 0030, ADR 0358): a Sign-up and the sign-in of an Unverified User set it, and the
-// verification link keeps the stored password only when it comes back with it. Its value is
+// (ADR 0030, ADR 0358): a Sign-up and the sign-in of an Unverified User set it, the
+// verification link keeps the stored password only when it comes back with it, and neither it nor
+// a password reset link asks the Sign-up items again there (ADR 0062). Its value is
 // users.Links.SignUpBrowser's.
 const SignUpBrowserCookie = "SIGN_UP_BROWSER"
 
-// signUpBrowserCookiePath is the `/site` prefix: the operations that set the cookie and the one
-// that reads it (verify) share no narrower one. The cookie is httpOnly and SameSite=Strict, so the
+// signUpBrowserCookiePath is the `/site` prefix: the operations that set the cookie and the ones
+// that read it (verify, password reset) share no narrower one. The cookie is httpOnly and SameSite=Strict, so the
 // browser still sends it to nothing else.
 const signUpBrowserCookiePath = paths.Site
 

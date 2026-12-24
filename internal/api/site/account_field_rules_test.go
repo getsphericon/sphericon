@@ -104,14 +104,14 @@ func TestResettingToAShortPasswordIsRefusedAndKeepsTheLink(t *testing.T) {
 	_, body := lastSystemEmail(t, env)
 	token := tokenFromEmail(t, body)
 
-	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "1"}, siteapi.SiteAuthPasswordUpdateParams{})
 	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, map[string]string{"password": shortPasswordMessage}, map[string]string(problem.Fields))
 	assert.Equal(t, shortPasswordMessage, testhelper.SiteMessage(problem), "a single failure is the detail the SPA shows")
 	status := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
 	assert.Equal(t, http.StatusOK, status)
 
-	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"})
+	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"}, siteapi.SiteAuthPasswordUpdateParams{})
 	assert.NoError(t, err, "the refused request spent nothing")
 }
 
@@ -127,7 +127,7 @@ func TestTheLinkInAnotherBrowserRefusesAShortPasswordAndStaysValid(t *testing.T)
 	assert.Nil(t, grace.EmailVerifiedAt)
 
 	_, err = env.SiteBrowser(t).SiteAuthEmailVerificationsCreate(t.Context(),
-		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("grace-password-2")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
+		&siteapi.SiteVerifyEmailInput{Token: token, Password: siteapi.NewOptString("grace-password-2"), SignupItems: testhelper.RequiredSignupAnswers()}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	assert.NoError(t, err)
 }
 

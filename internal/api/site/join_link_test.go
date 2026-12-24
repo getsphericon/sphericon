@@ -66,7 +66,7 @@ func verifyJoiner(t *testing.T, env *testhelper.TestEnv) signedUp {
 	_, body := lastSystemEmail(t, env)
 	// test writes: the verify link is when the Membership of a join by link is made, the operation under test
 	ok, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
-		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers(),
 	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 	require.NoError(t, err)
 	cookie, err := http.ParseSetCookie(ok.SetCookie)
@@ -280,7 +280,7 @@ func TestALinkRevokedOrReplacedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNo
 
 			// test writes: following the verify link is the operation under test
 			_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
-				Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+				Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers(),
 			}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
 			testhelper.SiteRefusal(t, err, http.StatusForbidden)
@@ -320,7 +320,7 @@ func TestALinkThatEndedBeforeTheAddressIsVerifiedLeavesAClosedInstanceNoAccountI
 
 	// test writes: following the verify link is the operation under test
 	_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), &siteapi.SiteVerifyEmailInput{
-		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword),
+		Token: tokenFromEmail(t, body), Password: siteapi.NewOptString(formPassword), SignupItems: testhelper.RequiredSignupAnswers(),
 	}, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)

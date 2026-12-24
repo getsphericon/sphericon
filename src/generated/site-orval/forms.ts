@@ -10953,7 +10953,8 @@ export type SiteResendVerificationInputOutput = zod.output<typeof SiteResendVeri
 
 export const SiteResetPasswordInput = zod.object({
   "token": zod.string(),
-  "password": zod.string()
+  "password": zod.string(),
+  "signupItems": zod.array(SiteSignupItemAnswer).exactOptional().describe('The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a\nSign-up outside the Sign-up browser. Ignored otherwise.')
 }).describe('Set a new password using a reset token');
 
 export type SiteResetPasswordInput = zod.input<typeof SiteResetPasswordInput>;
@@ -12369,7 +12370,8 @@ export type SiteVerificationRequestAcceptedOutput = zod.output<typeof SiteVerifi
 
 export const SiteVerifyEmailInput = zod.object({
   "token": zod.string(),
-  "password": zod.string().exactOptional().describe('Needed only when the link is not opened in the Sign-up browser: it replaces\nthe password given at Sign-up. Ignored in the Sign-up browser.')
+  "password": zod.string().exactOptional().describe('Needed only when the link is not opened in the Sign-up browser: it replaces\nthe password given at Sign-up. Ignored in the Sign-up browser.'),
+  "signupItems": zod.array(SiteSignupItemAnswer).exactOptional().describe('The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the\nSign-up browser: they replace the ones given at Sign-up, and an optional consent left out is\ndeclined. Ignored in the Sign-up browser.')
 }).describe('Prove an email address with the token sent to it');
 
 export type SiteVerifyEmailInput = zod.input<typeof SiteVerifyEmailInput>;
@@ -12953,7 +12955,9 @@ export const SiteAuthEmailChangeReversalsCreateResponse = zod.unknown()
  * sign-in, ADR 0358), that password stays; otherwise the request must carry a
  * password, which replaces it, and without one the answer is 428 and nothing changes, the link stays valid (a mail scanner
  * consumes nothing); a password outside the length rule answers 400, and the link stays
- * valid too. A link is single use and scoped to the address it was sent to.
+ * valid too. Without the cookie the request also carries the answers to the Sign-up items in
+ * effect (ADR 0062); a required acceptance not ticked answers 400 under its field, and the link
+ * stays valid. A link is single use and scoped to the address it was sent to.
  * Rate limited by the human-endpoint limit.
  */
 export const SiteAuthEmailVerificationsCreateBody = SiteVerifyEmailInput
@@ -13369,6 +13373,11 @@ export const SiteOAuthDenialsCreateResponse = SiteOAuthDecisionResult
 /**
  * Set a new password from a reset token. A password outside the length rule answers 400
  * with the field error; an invalid or expired token answers 400.
+ *
+ * For an Unverified User the reset completes the Sign-up. Outside the Sign-up browser it then
+ * needs the answers to the Sign-up items in effect: without any the answer is 428, and a
+ * required acceptance not ticked answers 400 under its field, as on Sign-up. Either way nothing
+ * changes and the link stays valid. A token that does not stand says nothing of items.
  */
 export const SiteAuthPasswordUpdateBody = SiteResetPasswordInput
 

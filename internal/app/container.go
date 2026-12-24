@@ -837,7 +837,8 @@ var identityPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*signup.Verification, error) {
 		return signup.NewVerification(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*users.Links](i),
-			do.MustInvoke[*signup.Enrollment](i), do.MustInvoke[*signup.FirstProof](i)), nil
+			do.MustInvoke[*signup.Enrollment](i), do.MustInvoke[*signup.FirstProof](i),
+			do.MustInvoke[*consentrecords.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*signup.OwnerCreation, error) {
 		return signup.NewOwnerCreation(do.MustInvoke[*users.Module](i), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[*signup.Enrollment](i)), nil

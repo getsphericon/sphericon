@@ -1725,6 +1725,16 @@ func (c *InputsImpl) ResendVerification(source *site.SiteResendVerificationInput
 	}
 	return usersResendInput
 }
+func (c *InputsImpl) ResetPasswordLink(source *site.SiteResetPasswordInput) signup.ResetPasswordLinkInput {
+	var signupResetPasswordLinkInput signup.ResetPasswordLinkInput
+	if source != nil {
+		signupResetPasswordLinkInput.Token = (*source).Token
+		// signupResetPasswordLinkInput.Browser: ignore
+		signupResetPasswordLinkInput.Password = (*source).Password
+		signupResetPasswordLinkInput.SignupItems = c.SignupAnswers((*source).SignupItems)
+	}
+	return signupResetPasswordLinkInput
+}
 func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput {
 	var workspacesSetRevenueSettingsInput workspaces.SetRevenueSettingsInput
 	if source != nil {
@@ -2533,6 +2543,7 @@ func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.V
 		signupVerifyEmailLinkInput.Token = (*source).Token
 		// signupVerifyEmailLinkInput.Browser: ignore
 		signupVerifyEmailLinkInput.Password = stringIn((*source).Password)
+		signupVerifyEmailLinkInput.SignupItems = c.SignupAnswers((*source).SignupItems)
 	}
 	return signupVerifyEmailLinkInput
 }

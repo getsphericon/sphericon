@@ -88412,6 +88412,9 @@ func (s *SiteResendVerificationInput) SetTurnstileToken(val OptString) {
 type SiteResetPasswordInput struct {
 	Token    string `json:"token"`
 	Password string `json:"password"`
+	// The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a
+	// Sign-up outside the Sign-up browser. Ignored otherwise.
+	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
 }
 
 // GetToken returns the value of Token.
@@ -88424,6 +88427,11 @@ func (s *SiteResetPasswordInput) GetPassword() string {
 	return s.Password
 }
 
+// GetSignupItems returns the value of SignupItems.
+func (s *SiteResetPasswordInput) GetSignupItems() []SiteSignupItemAnswer {
+	return s.SignupItems
+}
+
 // SetToken sets the value of Token.
 func (s *SiteResetPasswordInput) SetToken(val string) {
 	s.Token = val
@@ -88432,6 +88440,11 @@ func (s *SiteResetPasswordInput) SetToken(val string) {
 // SetPassword sets the value of Password.
 func (s *SiteResetPasswordInput) SetPassword(val string) {
 	s.Password = val
+}
+
+// SetSignupItems sets the value of SignupItems.
+func (s *SiteResetPasswordInput) SetSignupItems(val []SiteSignupItemAnswer) {
+	s.SignupItems = val
 }
 
 // One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders counted in
@@ -99408,6 +99421,10 @@ type SiteVerifyEmailInput struct {
 	// Needed only when the link is not opened in the Sign-up browser: it replaces the password given at
 	// Sign-up. Ignored in the Sign-up browser.
 	Password OptString `json:"password"`
+	// The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the Sign-up
+	// browser: they replace the ones given at Sign-up, and an optional consent left out is declined.
+	// Ignored in the Sign-up browser.
+	SignupItems []SiteSignupItemAnswer `json:"signupItems"`
 }
 
 // GetToken returns the value of Token.
@@ -99420,6 +99437,11 @@ func (s *SiteVerifyEmailInput) GetPassword() OptString {
 	return s.Password
 }
 
+// GetSignupItems returns the value of SignupItems.
+func (s *SiteVerifyEmailInput) GetSignupItems() []SiteSignupItemAnswer {
+	return s.SignupItems
+}
+
 // SetToken sets the value of Token.
 func (s *SiteVerifyEmailInput) SetToken(val string) {
 	s.Token = val
@@ -99428,6 +99450,11 @@ func (s *SiteVerifyEmailInput) SetToken(val string) {
 // SetPassword sets the value of Password.
 func (s *SiteVerifyEmailInput) SetPassword(val OptString) {
 	s.Password = val
+}
+
+// SetSignupItems sets the value of SignupItems.
+func (s *SiteVerifyEmailInput) SetSignupItems(val []SiteSignupItemAnswer) {
+	s.SignupItems = val
 }
 
 // Where a User who proved their address goes next.

@@ -153,6 +153,7 @@
   "errors.verify_link_invalid": "invalid or expired verification link",
   "errors.verify_link_expired": "this verification link has expired, request a new one",
   "errors.verify_link_bad": "invalid verification link",
+  "errors.reset_signup_items_needed": "review the sign-up items to finish setting up your account",
   "errors.verify_password_needed": "this link was not opened in the browser you signed up in: set a password to continue",
   "errors.verify_link_stale": "verification link no longer valid",
   "errors.confirm_link_invalid": "invalid or expired confirmation link",

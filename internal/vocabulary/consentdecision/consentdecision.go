@@ -38,14 +38,20 @@ const (
 	ProviderScreen  Source = "provider_screen"
 	Invitation      Source = "invitation"
 	AccountSettings Source = "account_settings"
+	// VerificationLink is the page of a verification link opened outside the Sign-up browser.
+	VerificationLink Source = "verification_link"
+	// PasswordReset is the reset link page that completes a Sign-up outside the Sign-up browser.
+	PasswordReset Source = "password_reset"
 )
 
 // sourceOrder is every Source, in the order of the closed list.
 var sourceOrder = closedset.Order[Source]{
-	SignUpForm:      0,
-	ProviderScreen:  1,
-	Invitation:      2,
-	AccountSettings: 3,
+	SignUpForm:       0,
+	ProviderScreen:   1,
+	Invitation:       2,
+	AccountSettings:  3,
+	VerificationLink: 4,
+	PasswordReset:    5,
 }
 
 // Values is every Source as a string, for the ent enum columns typed with it.

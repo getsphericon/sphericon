@@ -147839,11 +147839,22 @@ func (s *SiteResetPasswordInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("password")
 		e.Str(s.Password)
 	}
+	{
+		if s.SignupItems != nil {
+			e.FieldStart("signupItems")
+			e.ArrStart()
+			for _, elem := range s.SignupItems {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteResetPasswordInput = [2]string{
+var jsonFieldsNameOfSiteResetPasswordInput = [3]string{
 	0: "token",
 	1: "password",
+	2: "signupItems",
 }
 
 // Decode decodes SiteResetPasswordInput from json.
@@ -147878,6 +147889,23 @@ func (s *SiteResetPasswordInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"password\"")
+			}
+		case "signupItems":
+			if err := func() error {
+				s.SignupItems = make([]SiteSignupItemAnswer, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteSignupItemAnswer
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SignupItems = append(s.SignupItems, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"signupItems\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -170735,11 +170763,22 @@ func (s *SiteVerifyEmailInput) encodeFields(e *jx.Encoder) {
 			s.Password.Encode(e)
 		}
 	}
+	{
+		if s.SignupItems != nil {
+			e.FieldStart("signupItems")
+			e.ArrStart()
+			for _, elem := range s.SignupItems {
+				elem.Encode(e)
+			}
+			e.ArrEnd()
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteVerifyEmailInput = [2]string{
+var jsonFieldsNameOfSiteVerifyEmailInput = [3]string{
 	0: "token",
 	1: "password",
+	2: "signupItems",
 }
 
 // Decode decodes SiteVerifyEmailInput from json.
@@ -170772,6 +170811,23 @@ func (s *SiteVerifyEmailInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"password\"")
+			}
+		case "signupItems":
+			if err := func() error {
+				s.SignupItems = make([]SiteSignupItemAnswer, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteSignupItemAnswer
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.SignupItems = append(s.SignupItems, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"signupItems\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
