@@ -4,8 +4,13 @@
 // (`{% if a > b %}`, `{{ x | default: "}}" }}`) does not end it, and an unterminated tag is plain
 // text, found in one pass.
 
+// The longest tag, as MaxTagBytes of libs/liquid: a longer one is text, and no render takes it. It
+// keeps the scan of a text with many unterminated tags from reading the rest of it for each one.
+const maxTagLength = 8192
+
 // liquidEnd is where the Liquid tag or output that opens at `open` ends (the index after its closing
-// `}}` or `%}`), or -1 when no tag opens there or it is never closed. A string literal of Liquid, in
+// `}}` or `%}`), or -1 when no tag opens there, it is never closed or it is longer than
+// maxTagLength. A string literal of Liquid, in
 // single or double quotes, has no escapes and may hold the closing delimiter.
 export function liquidEnd(text: string, open: number): number {
   let close = '}}'
@@ -15,7 +20,8 @@ export function liquidEnd(text: string, open: number): number {
     return -1
   }
   let quote: string | null = null
-  for (let at = open + 2; at < text.length; at++) {
+  const last = Math.min(text.length, open + maxTagLength - 1)
+  for (let at = open + 2; at < last; at++) {
     const char = text.charAt(at)
     if (quote !== null) {
       if (char === quote) {

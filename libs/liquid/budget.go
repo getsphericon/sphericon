@@ -9,10 +9,10 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/osteele/liquid/expressions"
 	"github.com/osteele/liquid/filters"
-	"github.com/osteele/liquid/parser"
 	"github.com/osteele/liquid/render"
 	"github.com/osteele/liquid/values"
 )
@@ -32,21 +32,41 @@ const (
 	MaxItems = 1000
 	// MaxOutputBytes is how much a render may write.
 	MaxOutputBytes = 1 << 20
+	// MaxWorkBytes is how much a render may read again: the source of a loop's body on each pass, and
+	// what each filter takes and gives. It bounds what the steps leave out, a long body or a long
+	// chain of filters that writes nothing.
+	MaxWorkBytes = 16 << 20
+	// MaxTagBytes is how long one tag or output may be. A scan for the end of a tag gives up past it
+	// (End), so a text of tags never closed is read once, not once per tag.
+	MaxTagBytes = 8 << 10
+	// itemWork is what an item of an array or a map counts as in MaxWorkBytes: a filter compares or
+	// converts it, whatever text it holds.
+	itemWork = 32
 )
 
 // ErrTooMuchWork is a render that goes past a bound above: the template's own failure, the same on
 // every attempt, so a send never retries it.
 var ErrTooMuchWork = errors.New("the template does more work than a render may")
 
-// budget is one render's count of steps, carried in its bindings under budgetKey.
-type budget struct{ steps int }
+// budget is one render's count of steps and of the bytes it read again, carried in its bindings
+// under budgetKey and held by its filters.
+type budget struct{ steps, work int }
+
+// spend counts n bytes as read again by the render.
+func (b *budget) spend(n int) error {
+	b.work += n
+	if b.work > MaxWorkBytes {
+		return fmt.Errorf("%w: its loops and filters read more than %d bytes", ErrTooMuchWork, MaxWorkBytes)
+	}
+	return nil
+}
 
 // budgetKey is the binding the budget rides in: no template can name it, since a Liquid name never
 // holds a NUL.
 const budgetKey = "\x00budget"
 
-// charge spends one step of the render's budget.
-func charge(ctx render.Context) error {
+// charge spends one step of the render's budget, and the source bytes the step renders again.
+func charge(ctx render.Context, source int) error {
 	b, ok := ctx.Get(budgetKey).(*budget)
 	if !ok {
 		return nil
@@ -55,12 +75,24 @@ func charge(ctx render.Context) error {
 	if b.steps > MaxSteps {
 		return fmt.Errorf("%w: more than %d loop iterations, assigns and captures", ErrTooMuchWork, MaxSteps)
 	}
-	return nil
+	return b.spend(source)
 }
 
 // boundedEngine is a Liquid engine whose renders are bounded: osteele/liquid's own parser and renderer, with
 // the loops, assign and capture counted and every filter's input and result measured.
-type boundedEngine struct{ cfg render.Config }
+type boundedEngine struct {
+	cfg render.Config
+	// renders holds the renders that ended, for the next ones: the library hands a filter no
+	// context, so the filters are registered per render, around its budget.
+	renders sync.Pool
+}
+
+// boundedRender is what one render has to itself: its budget and the configuration whose filters
+// spend it.
+type boundedRender struct {
+	budget budget
+	cfg    render.Config
+}
 
 // newEngine is an engine with no file tags that escapes each value it writes with escaper, or writes
 // it as it is when escaper is nil.
@@ -68,11 +100,16 @@ func newEngine(escaper render.Replacer) *boundedEngine {
 	cfg := render.NewConfig()
 	cfg.TemplateStore = noFiles{}
 	addTags(&cfg)
-	guardFilters(&cfg)
-	if escaper != nil {
-		cfg.SetAutoEscapeReplacer(escaper)
-	}
-	return &boundedEngine{cfg: cfg}
+	return &boundedEngine{cfg: cfg, renders: sync.Pool{New: func() any {
+		r := &boundedRender{cfg: cfg}
+		// The copy of cfg shares its map of filters, so the render starts one of its own.
+		r.cfg.Config.Config = expressions.NewConfig()
+		guardFilters(&r.cfg, &r.budget)
+		if escaper != nil {
+			r.cfg.SetAutoEscapeReplacer(escaper)
+		}
+		return r
+	}}}
 }
 
 // ErrUnparsable is a template the library panicked on rather than refused: a syntax it did not
@@ -91,11 +128,17 @@ func (e *boundedEngine) render(source string, bindings map[string]any) (out stri
 	if err != nil {
 		return "", err
 	}
+	own, ok := e.renders.Get().(*boundedRender)
+	if !ok {
+		return "", errors.New("the pool of renders holds something else")
+	}
+	defer e.renders.Put(own)
+	own.budget = budget{}
 	vars := make(map[string]any, len(bindings)+1)
 	maps.Copy(vars, bindings)
-	vars[budgetKey] = &budget{}
+	vars[budgetKey] = &own.budget
 	var b strings.Builder
-	if rerr := render.Render(root, &cappedWriter{w: &b}, vars, e.cfg); rerr != nil {
+	if rerr := render.Render(root, &cappedWriter{w: &b, limit: MaxOutputBytes, what: "a render writes"}, vars, own.cfg); rerr != nil {
 		if overBudget(rerr) {
 			return "", tooMuchWorkError{rerr}
 		}
@@ -147,41 +190,52 @@ func overBudget(err error) bool {
 	return false
 }
 
-// cappedWriter refuses a write past MaxOutputBytes.
+// cappedWriter refuses a write past limit, and names what is written.
 type cappedWriter struct {
 	w       io.Writer
+	limit   int
+	what    string
 	written int
 }
 
 func (c *cappedWriter) Write(p []byte) (int, error) {
-	if c.written+len(p) > MaxOutputBytes {
-		return 0, fmt.Errorf("%w: more than %d bytes of output", ErrTooMuchWork, MaxOutputBytes)
+	if c.written+len(p) > c.limit {
+		return 0, fmt.Errorf("%w: %s at most %d bytes", ErrTooMuchWork, c.what, c.limit)
 	}
 	n, err := c.w.Write(p)
 	c.written += n
 	return n, err
 }
 
-// rangePattern is a Liquid range, (from..to), in a tag or an output.
-var rangePattern = regexp.MustCompile(`\(\s*([^()]*?)\s*\.\.\s*([^()]*?)\s*\)`)
+var (
+	// stringPattern is a string literal as the library's lexer reads one: a double-quoted one has
+	// backslash escapes, a single-quoted one has none.
+	stringPattern = regexp.MustCompile(`(?s)"(?:[^"\\]|\\.)*"|'[^']*'`)
+	// rangePattern is a Liquid range of two written numbers, (from..to), in a tag or an output.
+	rangePattern = regexp.MustCompile(`\(\s*(-?\d+)\s*\.\.\s*(-?\d+)\s*\)`)
+)
 
-// checkRanges refuses a range whose bounds are not whole numbers at most MaxItems apart. A range is
-// the one value a template can make as large as it likes in a few characters, and a filter given
-// one builds all of it, so its size is fixed where the template is written.
-func checkRanges(source string) error {
-	for _, tok := range parser.Scan(source, parser.SourceLoc{}, nil) {
-		if tok.Type != parser.TagTokenType && tok.Type != parser.ObjTokenType {
-			continue
+// checkTags refuses a tag longer than MaxTagBytes and a range that is not two whole numbers at most
+// MaxItems apart. A range is the one value a template can make as large as it likes in a few
+// characters, and a filter given one builds all of it, so its size is fixed where the template is
+// written: whatever else the library would take as a bound (a variable, an expression in
+// parentheses) is refused.
+func checkTags(source string) error {
+	for tok := range liveTokens(source) {
+		if len(tok.Source) > MaxTagBytes {
+			return fmt.Errorf("%w: a tag holds at most %d bytes", ErrTooMuchWork, MaxTagBytes)
 		}
-		for _, m := range rangePattern.FindAllStringSubmatch(tok.Args, -1) {
-			from, errFrom := strconv.Atoi(m[1])
-			to, errTo := strconv.Atoi(m[2])
-			if errFrom != nil || errTo != nil {
-				return fmt.Errorf("%w: a range takes two whole numbers, not (%s..%s)", ErrTooMuchWork, m[1], m[2])
+		code := stringPattern.ReplaceAllString(tok.Args, `""`)
+		for _, m := range rangePattern.FindAllStringSubmatch(code, -1) {
+			// Numbers of 32 bits, so that neither their distance nor a loop to the last one overflows.
+			from, errFrom := strconv.ParseInt(m[1], 10, 32)
+			to, errTo := strconv.ParseInt(m[2], 10, 32)
+			if errFrom != nil || errTo != nil || to-from+1 > MaxItems {
+				return fmt.Errorf("%w: a range holds at most %d numbers, not %s", ErrTooMuchWork, MaxItems, m[0])
 			}
-			if to-from+1 > MaxItems {
-				return fmt.Errorf("%w: a range holds at most %d numbers", ErrTooMuchWork, MaxItems)
-			}
+		}
+		if strings.Contains(rangePattern.ReplaceAllString(code, ""), "..") {
+			return fmt.Errorf("%w: a range takes two whole numbers, as in (1..10)", ErrTooMuchWork)
 		}
 	}
 	return nil
@@ -197,14 +251,14 @@ func assignTag(source string) (func(io.Writer, render.Context) error, error) {
 		return nil, errors.New("syntax error: dot notation in assign tag is not supported")
 	}
 	return func(_ io.Writer, ctx render.Context) error {
-		if err := charge(ctx); err != nil {
+		if err := charge(ctx, 0); err != nil {
 			return ctx.WrapError(err)
 		}
 		value, err := ctx.Evaluate(stmt.ValueFn)
 		if err != nil {
 			return err
 		}
-		if err := measured(value); err != nil {
+		if _, err := measured(value); err != nil {
 			return ctx.WrapError(err)
 		}
 		ctx.Set(stmt.Assignment.Variable, value)
@@ -219,17 +273,15 @@ func captureTag(node render.BlockNode) (func(io.Writer, render.Context) error, e
 		return nil, fmt.Errorf("syntax error: capture tag requires exactly one variable name, got %q", node.Args)
 	}
 	return func(_ io.Writer, ctx render.Context) error {
-		if err := charge(ctx); err != nil {
+		if err := charge(ctx, 0); err != nil {
 			return ctx.WrapError(err)
 		}
-		s, err := ctx.InnerString()
-		if err != nil {
+		// Bounded as it is written: a capture's own text never reaches the render's writer.
+		var b strings.Builder
+		if err := ctx.RenderChildren(&cappedWriter{w: &b, limit: MaxValueBytes, what: "a capture holds"}); err != nil {
 			return err
 		}
-		if len(s) > MaxValueBytes {
-			return ctx.WrapError(fmt.Errorf("%w: a capture holds at most %d bytes", ErrTooMuchWork, MaxValueBytes))
-		}
-		ctx.Set(name, s)
+		ctx.Set(name, b.String())
 		return nil
 	}, nil
 }
@@ -243,17 +295,17 @@ func (f filterSet) AddFilter(name string, fn any) { f[name] = fn }
 var errorType = reflect.TypeFor[error]()
 
 // guardFilters registers every standard filter so that its input, its arguments and its result are
-// measured: none may be larger than one value may be. A filter keeps its parameters, so its
-// arguments are converted as before, and returns its result with an error.
-func guardFilters(cfg *render.Config) {
+// measured: none may be larger than one value may be, and b is spent by all of them. A filter keeps
+// its parameters, so its arguments are converted as before, and returns its result with an error.
+func guardFilters(cfg *render.Config, b *budget) {
 	std := filterSet{}
 	filters.AddStandardFilters(std)
 	for name, fn := range std {
-		cfg.AddFilter(name, guarded(name, reflect.ValueOf(fn)))
+		cfg.AddFilter(name, guarded(name, reflect.ValueOf(fn), b))
 	}
 }
 
-func guarded(name string, fn reflect.Value) any {
+func guarded(name string, fn reflect.Value, b *budget) any {
 	t := fn.Type()
 	in := make([]reflect.Type, t.NumIn())
 	for i := range in {
@@ -268,7 +320,7 @@ func guarded(name string, fn reflect.Value) any {
 			if a.Kind() == reflect.Func {
 				continue
 			}
-			if err := measured(a.Interface()); err != nil {
+			if err := b.read(a.Interface()); err != nil {
 				return fail(err)
 			}
 		}
@@ -293,7 +345,7 @@ func guarded(name string, fn reflect.Value) any {
 			}
 			result = o.Interface()
 		}
-		if err := measured(result); err != nil {
+		if err := b.read(result); err != nil {
 			return fail(err)
 		}
 		return []reflect.Value{reflect.ValueOf(&result).Elem(), reflect.Zero(errorType)}
@@ -329,13 +381,22 @@ func within(n int) error {
 	return nil
 }
 
-// measured refuses a value larger than one value may be.
-func measured(v any) error {
+// read measures a value a filter takes or gives, and spends what it holds.
+func (b *budget) read(v any) error {
+	n, err := measured(v)
+	if err != nil {
+		return err
+	}
+	return b.spend(n)
+}
+
+// measured refuses a value larger than one value may be, and returns the work reading it counts as.
+func measured(v any) (int, error) {
 	bytes, items := 0, 0
 	if !measure(reflect.ValueOf(v), &bytes, &items) {
-		return fmt.Errorf("%w: a value holds at most %d bytes and %d items", ErrTooMuchWork, MaxValueBytes, MaxItems)
+		return 0, fmt.Errorf("%w: a value holds at most %d bytes and %d items", ErrTooMuchWork, MaxValueBytes, MaxItems)
 	}
-	return nil
+	return bytes + items*itemWork, nil
 }
 
 // measure adds the text and the items of v to bytes and items, and reports false as soon as either
@@ -345,7 +406,7 @@ func measure(v reflect.Value, bytes, items *int) bool {
 		return true
 	}
 	if r, ok := reflect.TypeAssert[values.Range](v); ok {
-		*items += r.Len()
+		*items += max(0, r.Len())
 		return *items <= MaxItems
 	}
 	switch v.Kind() {
