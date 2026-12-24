@@ -30,7 +30,7 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
 ## Decisions
 
 - **Delete is erasure.** One primitive, no soft variant that keeps PII. Single Contact only;
-  accepts a contact id or an email, or a `visitor_id` for an anonymous Visitor with no Contact.
+  accepts a contact id, an email or a phone number, or a `visitor_id` for an anonymous Visitor with no Contact.
   Workspace action (the Workspace is the controller): Site UI (owner/admin only, enforceable in core
   through `scopedWithRoleFor`) and External API with a new `contacts:erase` scope, separate from
   `contacts:write`; MCP inherits it (ADR 0016). This replaces the existing CRUD contact DELETE
@@ -38,8 +38,8 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   The Site UI erases from a Contact's page and from the Workspace's **Privacy requests** section
   (owner/admin), which takes an address: a lookup first shows counts only (never content; "nothing
   held" is a valid lookup result, so it answers with zeros rather than a 404), then the same erasure
-  module as the External API runs by email. Erase is offered for every email address (see the
-  last amendment below); a lookup after an Erasure shows just the kept opt-outs. The Contacts list has no
+  module as the External API runs by it. Erase is offered for every email address and phone number (see the
+  amendments below); a lookup after an Erasure shows just the kept opt-outs. The Contacts list has no
   delete action.
 - **Events: the one exception to append-only, and to ADR 0019's "evidentiary Events are kept".**
   Customer-tracked Events of the Contact are deleted. Every reserved system Event is anonymized in
@@ -192,3 +192,19 @@ found nothing included, since it records that the request was served.
   Erasure and leave by age ([[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]). A column that holds a digest is asserted
   apart, because the search cannot see it. A registry of the stores was rejected: it says what
   someone remembered to declare.
+
+## Amendment: an Erasure takes a phone number
+
+A person the Workspace knows only by a number, with no Contact, is erased by it. A Privacy request
+names the person by one `address`, read as the lookup reads it: a value with an `@` is an email
+address, any other a phone number with its country code, and one that is neither is refused. A number
+follows the amendment above: it needs nothing to be found, and `contact.erased` records it with the
+identifier kind `phone` and, as for a Contact with a phone, the number's hash.
+
+- **A Contact that holds the number is erased whole**, as by its id. A number a Contact had before
+  leaves that Contact and its Events, which lose the number.
+- **The SMS Outbound messages to the number** lose the provider's reference and their short links
+  whether they name no Contact, the erased one or another who had the number before.
+- **The lookup counts for a number what it counts for an address**: the Contact, the Events, the
+  delivery records and the unsettled Business event deliveries. A Captured message is of email alone.
+- **A Data export stays by email address**: a Contact's own page exports one known by a number.

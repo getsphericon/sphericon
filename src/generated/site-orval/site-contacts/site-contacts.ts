@@ -40,6 +40,7 @@ import type {
   SiteContactsListParams,
   SiteCreateContactInput,
   SiteError,
+  SitePrivacyErasureInput,
   SitePrivacyLookupInput,
   SitePrivacyRequestInput,
   SiteUpdateContactInput
@@ -1447,22 +1448,22 @@ export const useSitePrivacyDataExportsCreate = <TError = globalThis.Error & { in
 }
 
 /**
- * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
+ * Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
  * deleting a contact: personal data is removed, delivery records to the address
- * are anonymized and opt-outs survive. It needs no contact and succeeds also when
- * nothing holds the address. Owner or admin only.
+ * are anonymized and opt-outs survive, those of a number by its hash. It needs no contact and
+ * succeeds also when nothing holds the address. Owner or admin only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
 export const sitePrivacyErasuresCreate = async (workspaceId: string,
-    sitePrivacyRequestInput: SitePrivacyRequestInput, options?: RequestInit): Promise<void> => {
+    sitePrivacyErasureInput: SitePrivacyErasureInput, options?: RequestInit): Promise<void> => {
 
   const res = await fetch(getSitePrivacyErasuresCreateUrl(workspaceId),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(sitePrivacyRequestInput)
+    body: JSON.stringify(sitePrivacyErasureInput)
   }
 )
 
@@ -1517,20 +1518,20 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SitePrivacyErasuresCreateMutationResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyErasuresCreate>>>
-    export type SitePrivacyErasuresCreateMutationBody = SitePrivacyRequestInput
+    export type SitePrivacyErasuresCreateMutationBody = SitePrivacyErasureInput
     export type SitePrivacyErasuresCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SitePrivacyErasuresCreateMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-workspaceId: string;data: SitePrivacyRequestInput}
+workspaceId: string;data: SitePrivacyErasureInput}
 
     /**
- * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
+ * Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
  * deleting a contact: personal data is removed, delivery records to the address
- * are anonymized and opt-outs survive. It needs no contact and succeeds also when
- * nothing holds the address. Owner or admin only.
+ * are anonymized and opt-outs survive, those of a number by its hash. It needs no contact and
+ * succeeds also when nothing holds the address. Owner or admin only.
  */
 export const useSitePrivacyErasuresCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sitePrivacyErasuresCreate>>, TError,SitePrivacyErasuresCreateMutationVariables, TContext>, fetch?: RequestInit}

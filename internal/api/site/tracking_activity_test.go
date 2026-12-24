@@ -98,7 +98,7 @@ func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing
 	_, err = foreign.SiteLiveEventsList(ctx, params)
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 	// test writes: the erasure is the operation under test: rejected identifies stay until it
-	err = newShop(t, env).api.PrivacyErasuresCreate(ctx, &externalapi.PrivacyRequestInput{Email: fixtures.ContactAliceEmail}, externalapi.PrivacyErasuresCreateParams{})
+	err = newShop(t, env).api.PrivacyErasuresCreate(ctx, &externalapi.PrivacyErasureInput{Address: fixtures.ContactAliceEmail}, externalapi.PrivacyErasuresCreateParams{})
 	require.NoError(t, err)
 	result, err = member.SiteLiveEventsList(ctx, params)
 	require.NoError(t, err)

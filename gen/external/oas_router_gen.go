@@ -9201,7 +9201,7 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 							switch method {
 							case "POST":
 								r.name = PrivacyErasuresCreateOperation
-								r.summary = "Erase personal data by email address"
+								r.summary = "Erase personal data by email address or phone number"
 								r.operationID = "PrivacyErasures_create"
 								r.operationGroup = ""
 								r.pathPattern = "/privacy-erasures"

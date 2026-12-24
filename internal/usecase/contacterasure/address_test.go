@@ -37,7 +37,7 @@ func TestAnErasureByAnAddressNoContactHoldsLeavesItNowhere(t *testing.T) {
 		"events", "frequency_counts", "outbound_messages", "rule_firings", "tracking_attempts", "webhook_deliveries",
 	}, held)
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	left := testhelper.TablesHolding(t, env.SQLDB, unheldAddress)
@@ -64,7 +64,7 @@ func TestAnErasureByAnAddressAnonymizesTheSystemEventsThatNameNoContact(t *testi
 		fixtures.EventUnheldBouncedID, fixtures.EventUnheldComplainedID, fixtures.EventUnheldUnsubscribedID,
 	}
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	kept := env.Unscoped.Event.Query().Where(event.IDIn(system...), event.Anonymized(true)).Order(ent.Asc(event.FieldID)).IDsX(t.Context())
@@ -78,7 +78,7 @@ func TestAnErasureOfAFormerAddressLeavesTheContactItsEvents(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	contactKept := contactExists(t, env, fixtures.ContactUnheldMonaID)
@@ -102,7 +102,7 @@ func TestAnErasureOfAFormerAddressLeavesTheCopiesOfTheContactsEvents(t *testing.
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunUnheldMonaID)
@@ -135,11 +135,14 @@ func TestAnErasureOfAContactTakesItsNumberFromTheEventsOfWhoHadItBefore(t *testi
 func TestAnErasureByAnAddressDeletesTheWebhookDeliveriesThatNameIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	kept := env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WorkspaceID(fixtures.UnheldID)).Order(ent.Asc(webhookdelivery.FieldID)).IDsX(t.Context())
-	assert.Equal(t, []int64{fixtures.WebhookDeliveryUnheldMonaNowID, fixtures.WebhookDeliveryUnheldLongerID}, kept)
+	assert.Equal(t, []int64{
+		fixtures.WebhookDeliveryUnheldMonaNowID, fixtures.WebhookDeliveryUnheldLongerID,
+		fixtures.WebhookDeliveryUnheldTextID, fixtures.WebhookDeliveryUnheldMonaTextID,
+	}, kept)
 }
 
 // A delivery of an address that only ends as the erased one does is another person's.
@@ -150,7 +153,10 @@ func TestAnErasureOfAContactKeepsTheWebhookDeliveriesOfALongerAddress(t *testing
 	require.NoError(t, err)
 
 	kept := env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WorkspaceID(fixtures.UnheldID)).Order(ent.Asc(webhookdelivery.FieldID)).IDsX(t.Context())
-	assert.Equal(t, []int64{fixtures.WebhookDeliveryUnheldID, fixtures.WebhookDeliveryUnheldLongerID}, kept)
+	assert.Equal(t, []int64{
+		fixtures.WebhookDeliveryUnheldID, fixtures.WebhookDeliveryUnheldLongerID,
+		fixtures.WebhookDeliveryUnheldTextID,
+	}, kept)
 }
 
 // A visitor id of a platform the Workspace has no Event source of names nothing, not a Tracking
@@ -163,16 +169,16 @@ func TestAnErasureByAVisitorOfAPlatformWithoutASourceTouchesNothing(t *testing.T
 	require.NoError(t, err)
 
 	kept := env.Unscoped.TrackingAttempt.Query().Where(trackingattempt.WorkspaceID(fixtures.UnheldID)).IDsX(t.Context())
-	assert.Equal(t, []int64{fixtures.TrackingAttemptUnheldID}, kept)
+	assert.Equal(t, []int64{fixtures.TrackingAttemptUnheldID, fixtures.TrackingAttemptUnheldTextID}, kept)
 }
 
 // An Erasure by an address or a visitor id nothing in the Workspace holds succeeds, is recorded as any
 // other and leaves another Workspace's rows alone.
 func TestAnErasureThatFindsNothingSucceedsAndIsRecorded(t *testing.T) {
 	for what, id := range map[string]contacterasure.Identifier{
-		"an unknown address":                {Email: new("nobody@initech.test")},
+		"an unknown address":                {Address: new("nobody@initech.test")},
 		"an unknown visitor":                {VisitorID: new("vis-nobody")},
-		"another Workspace's address":       {Email: new(fixtures.ContactErasableEmail)},
+		"another Workspace's address":       {Address: new(fixtures.ContactErasableEmail)},
 		"another Workspace's device":        {VisitorID: new(fixtures.VisitorErasableVisitorID)},
 		"another Workspace's anonymous one": {VisitorID: new(fixtures.VisitorAnonymousVisitorID)},
 	} {

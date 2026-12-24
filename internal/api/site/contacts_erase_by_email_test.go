@@ -19,7 +19,7 @@ import (
 func eraseByEmail(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID, email string) error {
 	t.Helper()
 	// test writes: the erasure by email is the operation under test: every caller asserts what it erases, its refusal or its audit entry
-	return c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: workspaceID})
+	return c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyErasureInput{Address: email}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: workspaceID})
 }
 
 // Erase by address removes the Contact; a padded, mixed-case address finds it; a second

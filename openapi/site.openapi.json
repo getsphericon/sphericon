@@ -18523,7 +18523,7 @@
     "/workspaces/{workspaceId}/privacy-erasures": {
       "post": {
         "operationId": "SitePrivacyErasures_create",
-        "description": "Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as\ndeleting a contact: personal data is removed, delivery records to the address\nare anonymized and opt-outs survive. It needs no contact and succeeds also when\nnothing holds the address. Owner or admin only.",
+        "description": "Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as\ndeleting a contact: personal data is removed, delivery records to the address\nare anonymized and opt-outs survive, those of a number by its hash. It needs no contact and\nsucceeds also when nothing holds the address. Owner or admin only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -18571,7 +18571,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SitePrivacyRequestInput"
+                "$ref": "#/components/schemas/SitePrivacyErasureInput"
               }
             }
           }
@@ -37743,7 +37743,7 @@
       },
       "ErasureIdentifierKind": {
         "type": "string",
-        "enum": ["email", "visitor_id", "contact_id", "user_id"],
+        "enum": ["email", "visitor_id", "contact_id", "user_id", "phone"],
         "description": "What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User"
       },
       "ErasureRequesterKind": {
@@ -48293,17 +48293,17 @@
           },
           "contactHeld": {
             "type": "boolean",
-            "description": "Whether a Contact holds the address; always false on a phone number"
+            "description": "Whether a Contact holds the address or number"
           },
           "events": {
             "type": "integer",
             "format": "int32",
-            "description": "Events of the Contact holding the address, or carrying the address; 0 on a phone number"
+            "description": "Events of the Contact holding the address or number, or carrying it"
           },
           "deliveryRecords": {
             "type": "integer",
             "format": "int32",
-            "description": "Delivery records (outbound messages) to the address; 0 on a phone number"
+            "description": "Delivery records (outbound messages) to the address or number"
           },
           "unsubscribes": {
             "type": "integer",
@@ -48323,7 +48323,7 @@
           "unsettledDeliveries": {
             "type": "integer",
             "format": "int32",
-            "description": "Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number"
+            "description": "Business event deliveries that wait or have failed and name the address or number, a count, never their content"
           },
           "standingOptOuts": {
             "type": "array",
@@ -48347,7 +48347,7 @@
             "description": "The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded"
           }
         },
-        "description": "What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,\nSuppressions and tracking refusals are read, since Export and Erasure find a person by email address."
+        "description": "What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer."
       },
       "SiteContactImport": {
         "type": "object",
@@ -53601,6 +53601,20 @@
           }
         },
         "description": "A Telegram message's text rendered for a sample Contact, as it would be sent"
+      },
+      "SitePrivacyErasureInput": {
+        "type": "object",
+        "required": ["address"],
+        "properties": {
+          "address": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "description": "The email address or the phone number, as typed. The schema checks no format: the server\nreads a value with an `@` as an email address, trimmed and lowercased, and any other as a\nphone number with its country code, and refuses it (400) unless it is a single plain address\nor a valid number."
+          }
+        },
+        "description": "The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330).",
+        "additionalProperties": false
       },
       "SitePrivacyLookupInput": {
         "type": "object",

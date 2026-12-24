@@ -313,7 +313,8 @@ of the person is the minimum that keeps the refusal honored: the
 Unsubscribe rows, the active Suppression rows and the `denied` Engagement tracking consents for
 its Destinations (lifted ones refuse nothing and go); on SMS they keep only the phone number's hash, which still refuses the number, and
 nothing else of the number stays (sphericon does not delete the texts in Twilio's own log); on site all
-three go, since they are keyed by the Contact itself (ADR 0366). It
+three go, since they are keyed by the Contact itself (ADR 0366). A person with no
+Contact is erased by their email address or phone number. It
 leaves a PII-free `contact.erased`
 Event, stored without any Contact reference (its webhook delivery carries the customer's own
 subject_id so downstream copies can be erased). A person who later reappears (Identify, import) is a new Contact and

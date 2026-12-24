@@ -22,7 +22,7 @@ func day(d int) siteapi.Timestamp {
 func eraseRefuser(t *testing.T, c *siteapi.Client) {
 	t.Helper()
 	// test writes: the erasure of the Contact that refused is the operation under test: both callers assert the refusals the lookup still lists after it
-	err := c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: fixtures.ContactRefuserEmail}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
+	err := c.SitePrivacyErasuresCreate(t.Context(), &siteapi.SitePrivacyErasureInput{Address: fixtures.ContactRefuserEmail}, siteapi.SitePrivacyErasuresCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
 }
 
@@ -101,13 +101,14 @@ func TestSiteContactsLookupMatchesAnErasedNumberByItsHash(t *testing.T) {
 	assert.NotContains(t, string(encoded), "4155550302")
 }
 
-// A number a live Contact still holds is matched as it is stored. The lookup of a number reads no
-// Contact, Event or delivery record, which lead to Export and Erasure by email address.
+// A number a live Contact still holds is matched as it is stored, and the lookup shows that Contact.
 func TestSiteContactsLookupMatchesALiveNumberAsStored(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
 	got := lookup(t, c, testhelper.EID[siteapi.EntityID](fixtures.InitechID), fixtures.ContactRefuserPhone)
 
-	assert.Equal(t, refuserNumber, *got)
+	want := refuserNumber
+	want.ContactHeld = true
+	assert.Equal(t, want, *got)
 }

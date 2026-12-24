@@ -65,6 +65,7 @@ enum ErasureIdentifierKind {
   visitor_id,
   contact_id,
   user_id,
+  phone,
 }
 
 /** Who requested an Erasure */

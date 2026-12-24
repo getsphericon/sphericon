@@ -243,7 +243,7 @@ func TestAnErasureByAnAddressErasesItsContact(t *testing.T) {
 	ctx := t.Context()
 	address := " Erin@Initech.TEST "
 
-	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: &address})
+	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Address: &address})
 	require.NoError(t, err)
 
 	erasableExists := contactExists(t, env, fixtures.ContactErasableID)
@@ -267,7 +267,7 @@ func TestAnErasureByAnAddressWithoutAContactAnonymizesItsDeliveryRecords(t *test
 	ctx := t.Context()
 	address := fixtures.OutboundMessageStrangerDestination
 
-	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: &address})
+	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Address: &address})
 	require.NoError(t, err)
 
 	m := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageStrangerID)
@@ -283,7 +283,7 @@ func TestAnErasureByAnAddressHeldOnlyByACapturedMessageDeletesIt(t *testing.T) {
 	ctx := t.Context()
 	address := fixtures.CapturedMessageGlobexWelcomeRecipient
 
-	err := erase(t, env, fixtures.GlobexID, contacterasure.Identifier{Email: &address})
+	err := erase(t, env, fixtures.GlobexID, contacterasure.Identifier{Address: &address})
 	require.NoError(t, err)
 
 	assert.False(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(fixtures.CapturedMessageGlobexWelcomeID)).ExistX(ctx))
@@ -482,7 +482,7 @@ func TestAnErasureByAnAddressAloneNeverEchoesTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	address := fixtures.OutboundMessageStrangerDestination
 
-	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: &address})
+	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Address: &address})
 	require.NoError(t, err)
 
 	envelopes := env.QueuedEnvelopes(t, systemevent.ContactErased)

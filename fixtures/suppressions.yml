@@ -524,3 +524,11 @@
   workspace_id: 2786000
   created_at: '2026-01-05 00:00:00'
   updated_at: '2026-01-05 00:00:00'
+# Unheld: the number no Contact holds is suppressed.
+- id: 3374000 # fixture: SuppressionUnheldText
+  channel: sms
+  destination: '+14155553399'
+  reason: manual
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

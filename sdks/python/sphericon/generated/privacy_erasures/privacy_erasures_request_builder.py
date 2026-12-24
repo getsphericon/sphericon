@@ -14,7 +14,7 @@ from typing import Any, Optional, TYPE_CHECKING, Union
 from warnings import warn
 
 if TYPE_CHECKING:
-    from ..models.privacy_request_input import PrivacyRequestInput
+    from ..models.privacy_erasure_input import PrivacyErasureInput
     from ..models.problem_details import ProblemDetails
 
 class PrivacyErasuresRequestBuilder(BaseRequestBuilder):
@@ -30,10 +30,10 @@ class PrivacyErasuresRequestBuilder(BaseRequestBuilder):
         """
         super().__init__(request_adapter, "{+baseurl}/privacy-erasures", path_parameters)
     
-    async def post(self,body: PrivacyRequestInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
+    async def post(self,body: PrivacyErasureInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> None:
         """
-        Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-        param body: The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+        Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        param body: The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: None
         """
@@ -52,10 +52,10 @@ class PrivacyErasuresRequestBuilder(BaseRequestBuilder):
             raise Exception("Http core is null") 
         return await self.request_adapter.send_no_response_content_async(request_info, error_mapping)
     
-    def to_post_request_information(self,body: PrivacyRequestInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
+    def to_post_request_information(self,body: PrivacyErasureInput, request_configuration: Optional[RequestConfiguration[QueryParameters]] = None) -> RequestInformation:
         """
-        Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address is removed oranonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
-        param body: The email address a Privacy request names. It travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+        Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting thecontact that holds it. It needs no contact: what else carries the address or number is removed oranonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+        param body: The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
         param request_configuration: Configuration for the request such as headers, query parameters, and middleware options.
         Returns: RequestInformation
         """

@@ -1053,7 +1053,7 @@ func encodeSitePrivacyDataExportsCreateRequest(
 }
 
 func encodeSitePrivacyErasuresCreateRequest(
-	req *SitePrivacyRequestInput,
+	req *SitePrivacyErasureInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

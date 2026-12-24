@@ -80,7 +80,7 @@ func TestAnErasureRemovesTheCustomerFromTheContactsUnsettledStoreOrders(t *testi
 func TestAPrivacyRequestOfAnAddressNoContactHoldsRemovesItFromItsUnsettledStoreOrders(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Email: new(addressOnlyCustomer)})
+	err := erase(t, env, fixtures.InitechID, contacterasure.Identifier{Address: new(addressOnlyCustomer)})
 
 	require.NoError(t, err)
 	delivery, kept := storeDelivery(t, env, fixtures.BusinessEventDeliveryAddressOnlyWaitingID)

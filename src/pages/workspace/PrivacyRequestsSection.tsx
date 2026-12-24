@@ -47,9 +47,9 @@ function holdsNothing(held: SiteContactHoldings): boolean {
   )
 }
 
-// EraseAction is offered for every email address: the lookup informs, and an Erasure succeeds also
-// when it finds nothing (ADR 0021).
-function EraseAction({ workspaceId, email }: { workspaceId: string; email: string }) {
+// EraseAction is offered for every email address and phone number: the lookup informs, and an
+// Erasure succeeds also when it finds nothing (ADR 0021).
+function EraseAction({ workspaceId, address }: { workspaceId: string; address: string }) {
   const { t } = useTranslation()
   const confirm = useConfirmation()
   const actionFeedback = useMutationFeedback()
@@ -71,10 +71,10 @@ function EraseAction({ workspaceId, email }: { workspaceId: string; email: strin
       loading={erase.isPending}
       onClick={() =>
         confirm({
-          title: t(($) => $.settings.privacy.eraseConfirmTitle, { email }),
+          title: t(($) => $.settings.privacy.eraseConfirmTitle, { address }),
           description: t(($) => $.settings.privacy.eraseConfirmDescription),
           confirmLabel: t(($) => $.contacts.erase),
-          onConfirm: () => erase.mutate({ workspaceId, data: { email } }),
+          onConfirm: () => erase.mutate({ workspaceId, data: { address } }),
         })
       }
     >
@@ -83,16 +83,15 @@ function EraseAction({ workspaceId, email }: { workspaceId: string; email: strin
   )
 }
 
-// LookupResult shows what the Workspace holds for the looked-up address, as counts, and the
-// refusals that still stand for it. A phone number leads to neither Export nor Erase, since both
-// find a person by email address, so its result is the refusals alone.
+// LookupResult shows what the Workspace holds for the looked-up address or number, as counts, and
+// the refusals that still stand for it.
 function LookupResult({
   workspaceId,
-  email,
+  address,
   held,
 }: {
   workspaceId: string
-  email: string
+  address: string
   held: SiteContactHoldings
 }) {
   const { t } = useTranslation()
@@ -101,20 +100,10 @@ function LookupResult({
     return (
       <Stack gap="xs">
         <Text>{t(($) => $.settings.privacy.nothingHeld)}</Text>
-        {held.addressKind === 'email_address' && (
-          <EraseAction workspaceId={workspaceId} email={email} />
-        )}
+        <EraseAction workspaceId={workspaceId} address={address} />
       </Stack>
     )
   }
-  const byKind = {
-    email_address: <EmailHoldings workspaceId={workspaceId} email={email} held={held} />,
-    phone_number: (
-      <Text variant="description" c="dimmed" size="sm">
-        {t(($) => $.settings.privacy.phoneHint)}
-      </Text>
-    ),
-  } satisfies Record<SiteContactHoldings['addressKind'], ReactNode>
   return (
     <Stack gap="md">
       <Stack gap={4}>
@@ -122,31 +111,51 @@ function LookupResult({
         <Text>{t(($) => $.settings.privacy.unsubscribes, { n: held.unsubscribes })}</Text>
         <Text>{t(($) => $.settings.privacy.suppressions, { n: held.suppressions })}</Text>
       </Stack>
-      {byKind[held.addressKind]}
+      <PersonHoldings workspaceId={workspaceId} address={address} held={held} />
       <Stack gap="xs">
         <Title order={3}>{t(($) => $.settings.privacy.standingTitle)}</Title>
         <StandingRefusals
           held={held}
-          refreshQueryKey={privacyLookupOptions(workspaceId, email).queryKey}
+          refreshQueryKey={privacyLookupOptions(workspaceId, address).queryKey}
         />
       </Stack>
     </Stack>
   )
 }
 
-// EmailHoldings is what only an email address has: the Contact and the counts Erasure removes,
-// and the Export and Erase that find the person by the address.
-function EmailHoldings({
+// PersonHoldings is the Contact and the counts an Erasure removes, the Erase, and, for an email
+// address, the Export: Export finds a person by email address alone.
+function PersonHoldings({
   workspaceId,
-  email,
+  address,
   held,
 }: {
   workspaceId: string
-  email: string
+  address: string
   held: SiteContactHoldings
 }) {
   const { t } = useTranslation()
   const exportMutation = useContactExport(workspaceId)
+  const exportByKind = {
+    email_address: (
+      <DownloadTrigger
+        data={async () => exportMutation.mutateAsync({ email: address })}
+        onError={exportRefused}
+      >
+        {({ download, loading }) => (
+          <Button
+            variant="default"
+            disabled={!held.contactHeld}
+            loading={loading}
+            onClick={download}
+          >
+            {t(($) => $.contacts.export)}
+          </Button>
+        )}
+      </DownloadTrigger>
+    ),
+    phone_number: null,
+  } satisfies Record<SiteContactHoldings['addressKind'], ReactNode>
   return (
     <Stack gap={4}>
       <Text>
@@ -163,22 +172,8 @@ function EmailHoldings({
         })}
       </Text>
       <Group mt="xs">
-        <DownloadTrigger
-          data={async () => exportMutation.mutateAsync({ email })}
-          onError={exportRefused}
-        >
-          {({ download, loading }) => (
-            <Button
-              variant="default"
-              disabled={!held.contactHeld}
-              loading={loading}
-              onClick={download}
-            >
-              {t(($) => $.contacts.export)}
-            </Button>
-          )}
-        </DownloadTrigger>
-        <EraseAction workspaceId={workspaceId} email={email} />
+        {exportByKind[held.addressKind]}
+        <EraseAction workspaceId={workspaceId} address={address} />
       </Group>
     </Stack>
   )
@@ -219,7 +214,7 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
       ),
   })
   async function lookUp(value: LookupValues) {
-    // The address the result is about, as Export and Erase find the person by it.
+    // The address or number the result is about, as Export and Erase find the person by it.
     const looked = value.address.trim().toLowerCase()
     setAddress('')
     await lookupMutation.mutateAsync({ address: looked })
@@ -257,7 +252,7 @@ function PrivacyLookup({ workspaceId }: { workspaceId: string }) {
           <ApiErrorAlert error={lookup.error} title={t(($) => $.settings.privacy.lookupError)} />
         ) : null}
         {lookup.data ? (
-          <LookupResult workspaceId={workspaceId} email={address} held={lookup.data} />
+          <LookupResult workspaceId={workspaceId} address={address} held={lookup.data} />
         ) : null}
       </Stack>
     </Box>

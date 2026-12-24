@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import type {
   SiteWorkspaceResource,
   SitePrivacyLookupInput,
+  SitePrivacyErasureInput,
   SitePrivacyRequestInput,
 } from '../../../generated/site-orval/models.ts'
 import { getSitePrivacyLookupsCreateMockHandler } from '../../../generated/site-orval/site-contacts/site-contacts.msw.ts'
@@ -131,7 +132,39 @@ test('an address nothing holds says so, and can be erased all the same', async (
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
 })
 
-test('a phone number nothing holds offers no Erase', async () => {
+test('an owner looks a number up, erases it and sees the counts read again', async () => {
+  const erased: (string | null)[] = []
+  let current = holdings({ addressKind: 'phone_number', events: 5, deliveryRecords: 2 })
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace]),
+    http.post<{ workspaceId: string }, SitePrivacyLookupInput>(
+      getSitePrivacyLookupsCreateUrl(':workspaceId'),
+      () => Response.json(current),
+    ),
+    http.post<{ workspaceId: string }, SitePrivacyErasureInput>(
+      getSitePrivacyErasuresCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        const { address } = await request.json()
+        erased.push(address)
+        current = holdings({ addressKind: 'phone_number', unsubscribes: 1 })
+        return new Response(null, { status: 204 })
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+  await lookUp(screen, '+14155550302')
+  await expect.element(screen.getByText('Events: 5')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Export data' })).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Erase' }).click()
+  await confirmErase(screen)
+
+  await expect.element(screen.getByText('Events: 0')).toBeInTheDocument()
+  await expect.element(screen.getByText('Unsubscribes: 1')).toBeInTheDocument()
+  expect(erased).toEqual(['+14155550302'])
+})
+
+test('a phone number nothing holds can be erased all the same', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
     getSitePrivacyLookupsCreateMockHandler(holdings({ addressKind: 'phone_number' })),
@@ -141,7 +174,7 @@ test('a phone number nothing holds offers no Erase', async () => {
   await lookUp(screen, '+14155550302')
 
   await expect.element(screen.getByText('Nothing is held for this address')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
 })
 
 test('a blank address is required, and nothing is looked up', async () => {
@@ -271,11 +304,11 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
       getSitePrivacyLookupsCreateUrl(':workspaceId'),
       () => Response.json(current),
     ),
-    http.post<{ workspaceId: string }, SitePrivacyRequestInput>(
+    http.post<{ workspaceId: string }, SitePrivacyErasureInput>(
       getSitePrivacyErasuresCreateUrl(':workspaceId'),
       async ({ request }) => {
-        const { email } = await request.json()
-        erased.push(email)
+        const { address } = await request.json()
+        erased.push(address)
         current = {
           ...held,
           contactHeld: false,
@@ -300,7 +333,7 @@ test('Erase asks for a confirmation that says what is removed, anonymized and ke
   await expectAccessible()
   await confirmErase(screen)
 
-  await expect.element(screen.getByText('Address erased')).toBeInTheDocument()
+  await expect.element(screen.getByText('Erased', { exact: true })).toBeInTheDocument()
   await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
   expect(erased).toEqual(['alice@example.com'])
 })
@@ -380,7 +413,7 @@ test('the lookup lists the refusals that stand, each by what it refuses, how and
   await expectAccessible()
 })
 
-test('a phone number shows its refusals without the counts and actions of an address', async () => {
+test('a phone number shows its counts and refusals, with an Erase and no Export', async () => {
   const asked: (string | null)[] = []
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
@@ -415,8 +448,8 @@ test('a phone number shows its refusals without the counts and actions of an add
   await expect
     .poll(() => tableCells(screen))
     .toEqual([[], ['Opted out of everything', 'SMS', 'Texted STOP', expect.any(String)]])
-  await expect.element(screen.getByText(/Export and erasure find a person/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Erase' })).not.toBeInTheDocument()
-  await expect.element(screen.getByText('Contact: none')).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Contact: none')).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
+  await expect.element(screen.getByRole('button', { name: 'Export data' })).not.toBeInTheDocument()
   expect(asked).toEqual(['+1 415 555 0302'])
 })

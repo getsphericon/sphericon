@@ -360,6 +360,19 @@ model PrivacyRequestInput {
   email: EmailAddress;
 }
 
+/** The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330). */
+@example(#{ address: "ann@example.com" })
+model PrivacyErasureInput {
+  /**
+   * The email address or the phone number, as typed: a value with an `@` is read as an email
+   * address, any other as a phone number with its country code (`+1 415 555 0100`). One that is
+   * neither is refused (400).
+   */
+  @minLength(1)
+  @maxLength(320)
+  address: string;
+}
+
 /** The download of `ContactExportDownload` with the rate limit headers */
 model ContactExportAttachment {
   ...ContactExportDownload;
@@ -413,15 +426,15 @@ namespace PrivacyDataExports {
 @tag("Contacts")
 namespace PrivacyErasures {
   /**
-   * Erase by email address (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
-   * contact that holds it. It needs no contact: what else carries the address is removed or
-   * anonymized, and it succeeds also when nothing holds the address. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
+   * Erase by email address or phone number (GDPR Art. 17, a Privacy request): the same Erasure as deleting the
+   * contact that holds it. It needs no contact: what else carries the address or number is removed or
+   * anonymized, and it succeeds also when nothing holds it. The address travels in the body (ADR 0222). Requires the contacts:erase scope.
    */
-  @summary("Erase personal data by email address")
+  @summary("Erase personal data by email address or phone number")
   @post
   @requiresScopes(#[ApiTokenScope.contactsErase])
   @effect(Effect.remove)
-  op create(...IdempotencyKeyHeader, @body body: PrivacyRequestInput):
+  op create(...IdempotencyKeyHeader, @body body: PrivacyErasureInput):
     | NoContentRateLimited
     | ApiProblem;
 }

@@ -19,8 +19,8 @@ func TestAnErasureNamesExactlyOneIdentifier(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 
 	neither := erasure.Erase(t.Context(), acme, contacterasure.Identifier{}, apiRequester)
-	both := erasure.Erase(t.Context(), acme, contacterasure.Identifier{Email: new(fixtures.ContactAliceEmail), VisitorID: new("vis-1")}, apiRequester)
-	idAndEmail := erasure.Erase(t.Context(), acme, contacterasure.Identifier{ContactID: fixtures.ContactAliceID, Email: new(fixtures.ContactAliceEmail)}, apiRequester)
+	both := erasure.Erase(t.Context(), acme, contacterasure.Identifier{Address: new(fixtures.ContactAliceEmail), VisitorID: new("vis-1")}, apiRequester)
+	idAndEmail := erasure.Erase(t.Context(), acme, contacterasure.Identifier{ContactID: fixtures.ContactAliceID, Address: new(fixtures.ContactAliceEmail)}, apiRequester)
 	emptyVisitor := erasure.Erase(t.Context(), acme, contacterasure.Identifier{VisitorID: new("")}, apiRequester)
 
 	userAndID := erasure.Erase(t.Context(), acme, contacterasure.Identifier{ContactID: fixtures.ContactAliceID, UserID: fixtures.OwnerJohnID}, apiRequester)
@@ -36,9 +36,9 @@ func TestAnErasureByAnAddressThatIsNotOnePlainAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		contacterasure.Identifier{Email: new("Alice <" + fixtures.ContactAliceEmail + ">")}, apiRequester)
+		contacterasure.Identifier{Address: new("Alice <" + fixtures.ContactAliceEmail + ">")}, apiRequester)
 
-	require.ErrorIs(t, err, contacterasure.ErrInvalidEmail)
+	require.ErrorIs(t, err, contacterasure.ErrInvalidAddress)
 	_, err = env.Unscoped.Contact.Get(t.Context(), fixtures.ContactAliceID)
 	require.NoError(t, err, "nothing is erased")
 }

@@ -58,7 +58,7 @@ func TestAnErasureTakesTheContactADeliveryIsMaking(t *testing.T) {
 	processed, erased := eraseWhileRecording(t, env, fixtures.BusinessEventDeliveryUnheldIdentifyID, func(ev events.DomainEvent) bool {
 		_, created := ev.(*contactevents.ContactCreated)
 		return created
-	}, contacterasure.Identifier{Email: new(unheldAddress)})
+	}, contacterasure.Identifier{Address: new(unheldAddress)})
 
 	require.NoError(t, processed)
 	require.NoError(t, erased)

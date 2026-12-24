@@ -4626,3 +4626,19 @@
   began_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: Mona's Enrollment that began on a click of a text to her former number.
+- id: 3374001 # fixture: AutomationRunUnheldMonaText
+  automation_id: 3374000
+  version_id: 3374000
+  contact_id: 3374000
+  ordinal: 2
+  key_value: '+14155553399'
+  event_action: message.clicked
+  event_properties: '{"channel":"sms","destination":"+14155553399"}'
+  workspace_id: 3374000
+  progress_state: active
+  current_step_id: '33740000-0000-4000-8000-000000000004'
+  resume_at: '{{daysAhead 1}}'
+  began_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

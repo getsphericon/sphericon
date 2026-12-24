@@ -9,12 +9,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
-// SitePrivacyErasuresCreate is Erasure by email address (ADR 0021, a Privacy request): the one
+// SitePrivacyErasuresCreate is Erasure by email address or phone number (ADR 0021, a Privacy request): the one
 // Contact erasure use case, with the signed-in User as requester. Owner or admin only, like
-// deleting a Contact. An address nothing holds is erased like any other; an invalid address is refused (contacterasure.ErrInvalidEmail) before anything is
-// erased.
-func (h *Handlers) SitePrivacyErasuresCreate(ctx context.Context, req *siteapi.SitePrivacyRequestInput, _ siteapi.SitePrivacyErasuresCreateParams) error {
-	return h.Erasure.Erase(ctx, workspaceScope(ctx), contacterasure.Identifier{Email: &req.Email}, erasureRequester(ctx))
+// deleting a Contact. An address nothing holds is erased like any other; one that is neither is refused
+// (contacterasure.ErrInvalidAddress) before anything is erased.
+func (h *Handlers) SitePrivacyErasuresCreate(ctx context.Context, req *siteapi.SitePrivacyErasureInput, _ siteapi.SitePrivacyErasuresCreateParams) error {
+	return h.Erasure.Erase(ctx, workspaceScope(ctx), contacterasure.Identifier{Address: &req.Address}, erasureRequester(ctx))
 }
 
 // erasureRequester is the signed-in User as the requester of an Erasure.

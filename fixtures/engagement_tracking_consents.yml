@@ -469,3 +469,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: the number no Contact holds agreed to tracking, recorded through the API.
+- id: 3374001
+  channel: sms
+  destination: '+14155553399'
+  state: granted
+  provenance: manual
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

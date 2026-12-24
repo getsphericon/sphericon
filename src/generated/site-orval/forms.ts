@@ -4170,7 +4170,7 @@ export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', '
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
 
-export const ErasureIdentifierKind = zod.enum(['email', 'visitor_id', 'contact_id', 'user_id']).describe('What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User');
+export const ErasureIdentifierKind = zod.enum(['email', 'visitor_id', 'contact_id', 'user_id', 'phone']).describe('What an Erasure request named the person by; `user_id` is the Instance erasing the Internal Contact of a deleted User');
 
 export type ErasureIdentifierKind = zod.input<typeof ErasureIdentifierKind>;
 export type ErasureIdentifierKindOutput = zod.output<typeof ErasureIdentifierKind>;
@@ -8566,17 +8566,17 @@ export type SiteHeldTrackingRefusalOutput = zod.output<typeof SiteHeldTrackingRe
 
 export const SiteContactHoldings = zod.object({
   "addressKind": SiteHoldingsAddressKind.describe('How the address typed was read'),
-  "contactHeld": zod.boolean().describe('Whether a Contact holds the address; always false on a phone number'),
-  "events": zod.int().describe('Events of the Contact holding the address, or carrying the address; 0 on a phone number'),
-  "deliveryRecords": zod.int().describe('Delivery records (outbound messages) to the address; 0 on a phone number'),
+  "contactHeld": zod.boolean().describe('Whether a Contact holds the address or number'),
+  "events": zod.int().describe('Events of the Contact holding the address or number, or carrying it'),
+  "deliveryRecords": zod.int().describe('Delivery records (outbound messages) to the address or number'),
   "unsubscribes": zod.int().describe('Unsubscribes on the address or number'),
   "suppressions": zod.int().describe('Suppressions on the address or number, lifted ones included'),
   "capturedMessages": zod.int().describe('Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number'),
-  "unsettledDeliveries": zod.int().describe('Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number'),
+  "unsettledDeliveries": zod.int().describe('Business event deliveries that wait or have failed and name the address or number, a count, never their content'),
   "standingOptOuts": zod.array(SiteHeldOptOut).describe('The opt-outs that stand for the address or number, oldest first'),
   "activeSuppressions": zod.array(SiteHeldSuppression).describe('The Suppressions that stand for the address or number (not lifted), oldest first'),
   "trackingRefusals": zod.array(SiteHeldTrackingRefusal).describe('The Engagement tracking refusals (`denied`) that stand for the address or number, in the order they were first recorded')
-}).describe('What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,\nSuppressions and tracking refusals are read, since Export and Erasure find a person by email address.');
+}).describe('What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,\nand the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all\nzeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,\nthe form an Erasure keeps it in, and is never in the answer.');
 
 export type SiteContactHoldings = zod.input<typeof SiteContactHoldings>;
 export type SiteContactHoldingsOutput = zod.output<typeof SiteContactHoldings>;
@@ -10745,6 +10745,18 @@ export const SitePreviewTelegramResult = zod.object({
 
 export type SitePreviewTelegramResult = zod.input<typeof SitePreviewTelegramResult>;
 export type SitePreviewTelegramResultOutput = zod.output<typeof SitePreviewTelegramResult>;
+
+export const sitePrivacyErasureInputAddressMin = 1;
+export const sitePrivacyErasureInputAddressMax = 320;
+
+
+
+export const SitePrivacyErasureInput = zod.object({
+  "address": zod.string().min(sitePrivacyErasureInputAddressMin).max(sitePrivacyErasureInputAddressMax).describe('The email address or the phone number, as typed. The schema checks no format: the server\nreads a value with an `@` as an email address, trimmed and lowercased, and any other as a\nphone number with its country code, and refuses it (400) unless it is a single plain address\nor a valid number.')
+}).describe('The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330).');
+
+export type SitePrivacyErasureInput = zod.input<typeof SitePrivacyErasureInput>;
+export type SitePrivacyErasureInputOutput = zod.output<typeof SitePrivacyErasureInput>;
 
 export const sitePrivacyLookupInputAddressMin = 1;
 export const sitePrivacyLookupInputAddressMax = 320;
@@ -16629,16 +16641,16 @@ export const SitePrivacyDataExportsCreateResponse = ContactExportDocument
 
 
 /**
- * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
+ * Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
  * deleting a contact: personal data is removed, delivery records to the address
- * are anonymized and opt-outs survive. It needs no contact and succeeds also when
- * nothing holds the address. Owner or admin only.
+ * are anonymized and opt-outs survive, those of a number by its hash. It needs no contact and
+ * succeeds also when nothing holds the address. Owner or admin only.
  */
 export const SitePrivacyErasuresCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SitePrivacyErasuresCreateBody = SitePrivacyRequestInput
+export const SitePrivacyErasuresCreateBody = SitePrivacyErasureInput
 
 export const SitePrivacyErasuresCreateResponse = zod.void()
 

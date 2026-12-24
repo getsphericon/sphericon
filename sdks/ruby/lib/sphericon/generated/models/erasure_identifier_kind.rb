@@ -8,7 +8,8 @@ module Sphericon
         Email: "email",
         Visitor_id: "visitor_id",
         Contact_id: "contact_id",
-        User_id: "user_id"
+        User_id: "user_id",
+        Phone: "phone"
       }.freeze
     end
   end

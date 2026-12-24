@@ -231,3 +231,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: the place of the text to the number no Contact holds.
+- id: 3374001
+  outbound_message_id: 3374010
+  channel: sms
+  destination: '+14155553399'
+  counted_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

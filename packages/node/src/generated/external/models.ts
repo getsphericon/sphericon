@@ -8801,6 +8801,7 @@ export const ErasureIdentifierKind = {
   visitor_id: 'visitor_id',
   contact_id: 'contact_id',
   user_id: 'user_id',
+  phone: 'phone',
 } as const;
 
 /**
@@ -13905,6 +13906,20 @@ export interface PreviewSegmentResult {
      * on the routed Integration). The figure Schedule answers too. Absent unless a channel was given.
      */
   recipients?: number;
+}
+
+/**
+ * The person a Privacy request erases. The address travels in the body: no address is ever put in a URL (ADR 0222, ADR 0330).
+ */
+export interface PrivacyErasureInput {
+  /**
+     * The email address or the phone number, as typed: a value with an `@` is read as an email
+     * address, any other as a phone number with its country code (`+1 415 555 0100`). One that is
+     * neither is refused (400).
+     * @minLength 1
+     * @maxLength 320
+     */
+  address: string;
 }
 
 /**

@@ -44,7 +44,7 @@ func TestAnErasureDropsThePersonsOperationsFromAWaitingDelivery(t *testing.T) {
 	_, before := keptDelivery(t, env, fixtures.BusinessEventDeliveryUnheldIdentifyID)
 	require.Equal(t, "other@unheld.test", before[2].GetEmail())
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	row, after := keptDelivery(t, env, fixtures.BusinessEventDeliveryUnheldIdentifyID)
@@ -69,7 +69,7 @@ func TestAnErasureDropsThePersonsOperationsFromAWaitingDelivery(t *testing.T) {
 func TestAnErasureOfAFormerAddressLeavesTheContactItsWaitingOperations(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err := erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 
 	row, operations := keptDelivery(t, env, fixtures.BusinessEventDeliveryUnheldMonaID)
@@ -124,7 +124,7 @@ func TestTheLookupCountsTheWaitingDeliveriesThatIdentifyOrTrackTheAddress(t *tes
 
 	held, err := erasure.Lookup(t.Context(), unheld, unheldAddress)
 	require.NoError(t, err)
-	err = erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Email: new(unheldAddress)})
+	err = erase(t, env, fixtures.UnheldID, contacterasure.Identifier{Address: new(unheldAddress)})
 	require.NoError(t, err)
 	erased, err := erasure.Lookup(t.Context(), unheld, unheldAddress)
 	require.NoError(t, err)

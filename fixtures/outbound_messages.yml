@@ -10150,3 +10150,32 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Unheld: the texts to +14155553399, a number no Contact holds (internal/usecase/contacterasure number_test.go): one that
+# names no Contact and one that names Mona, who had the number before.
+- id: 3374010 # fixture: OutboundMessageUnheldText
+  kind: transactional
+  idempotency_key: 'transactional:txn-unheld-3374010'
+  channel: sms
+  destination: '+14155553399'
+  delivery_state: sent
+  tracked: true
+  provider_message_id: SMunheld3374010
+  sent_at: '2026-01-02 00:00:00'
+  claimed_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3374011 # fixture: OutboundMessageUnheldMonaText
+  kind: transactional
+  idempotency_key: 'transactional:txn-unheld-3374011'
+  channel: sms
+  destination: '+14155553399'
+  contact_id: 3374000
+  delivery_state: sent
+  tracked: true
+  provider_message_id: SMunheld3374011
+  sent_at: '2026-01-02 00:00:00'
+  claimed_at: '2026-01-02 00:00:00'
+  workspace_id: 3374000
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

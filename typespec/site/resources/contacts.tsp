@@ -122,20 +122,19 @@ enum SiteHoldingsAddressKind {
  * What a Workspace holds for one email address or phone number (a Privacy request lookup): counts,
  * and the refusals that still stand for it, which outlive an Erasure (ADR 0141). Nothing held is all
  * zeros, empty lists and `contactHeld: false`. A phone number is matched as it is and by its hash,
- * the form an Erasure keeps it in, and is never in the answer; on a phone number only the opt-outs,
- * Suppressions and tracking refusals are read, since Export and Erasure find a person by email address.
+ * the form an Erasure keeps it in, and is never in the answer.
  */
 model SiteContactHoldings {
   /** How the address typed was read */
   addressKind: SiteHoldingsAddressKind;
 
-  /** Whether a Contact holds the address; always false on a phone number */
+  /** Whether a Contact holds the address or number */
   contactHeld: boolean;
 
-  /** Events of the Contact holding the address, or carrying the address; 0 on a phone number */
+  /** Events of the Contact holding the address or number, or carrying it */
   events: int32;
 
-  /** Delivery records (outbound messages) to the address; 0 on a phone number */
+  /** Delivery records (outbound messages) to the address or number */
   deliveryRecords: int32;
 
   /** Unsubscribes on the address or number */
@@ -147,7 +146,7 @@ model SiteContactHoldings {
   /** Captured messages (Test inbox) sent to the address, a count, never their content; 0 on a phone number */
   capturedMessages: int32;
 
-  /** Business event deliveries that wait or have failed and name the address, a count, never their content; 0 on a phone number */
+  /** Business event deliveries that wait or have failed and name the address or number, a count, never their content */
   unsettledDeliveries: int32;
 
   /** The opt-outs that stand for the address or number, oldest first */
@@ -290,6 +289,11 @@ model SitePrivacyLookupInput {
   address: string;
 }
 
+/** The person a Privacy request erases. The address travels in the body, never in a URL (ADR 0330). */
+model SitePrivacyErasureInput {
+  ...SitePrivacyLookupInput;
+}
+
 @tag("Site Contacts")
 namespace SitePrivacyLookups {
   /**
@@ -311,10 +315,10 @@ namespace SitePrivacyLookups {
 @tag("Site Contacts")
 namespace SitePrivacyErasures {
   /**
-   * Erase by email address (GDPR Art. 17, a Privacy request), the same Erasure as
+   * Erase by email address or phone number (GDPR Art. 17, a Privacy request), the same Erasure as
    * deleting a contact: personal data is removed, delivery records to the address
-   * are anonymized and opt-outs survive. It needs no contact and succeeds also when
-   * nothing holds the address. Owner or admin only.
+   * are anonymized and opt-outs survive, those of a number by its hash. It needs no contact and
+   * succeeds also when nothing holds the address. Owner or admin only.
    */
   @post
   @requiresPermissions(#[Permission.contactsErase])
@@ -322,7 +326,7 @@ namespace SitePrivacyErasures {
   @autoRoute
   op create(
     ...ResourceParameters<SiteWorkspaceResource>,
-    @body body: SitePrivacyRequestInput,
+    @body body: SitePrivacyErasureInput,
   ): NoContentResponse | SiteErrorResponse;
 }
 

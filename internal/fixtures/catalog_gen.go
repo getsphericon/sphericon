@@ -2483,6 +2483,8 @@ const (
 	AutomationRunTcWaitFirstTomID = 1020004
 	// AutomationRunUnheldMonaID is from fixtures/automation_runs.
 	AutomationRunUnheldMonaID = 3374000
+	// AutomationRunUnheldMonaTextID is from fixtures/automation_runs.
+	AutomationRunUnheldMonaTextID = 3374001
 	// AutomationRunWaitsAgainFirstID is from fixtures/automation_runs.
 	AutomationRunWaitsAgainFirstID = 933526
 	// AutomationRunWaitsAgainSecondID is from fixtures/automation_runs.
@@ -9563,12 +9565,46 @@ const (
 	EventUnheldMonaTextClickedPhone = "+14155553374"
 	// EventUnheldMonaTextClickedURL is from fixtures/events.
 	EventUnheldMonaTextClickedURL = "https://unheld.test/preferences?phone=%2B14155553374"
+	// EventUnheldMonaTextCustomAction is from fixtures/events.
+	EventUnheldMonaTextCustomAction = "plan_upgraded"
+	// EventUnheldMonaTextCustomID is from fixtures/events.
+	EventUnheldMonaTextCustomID = 3374044
+	// EventUnheldMonaTextCustomPhone is from fixtures/events.
+	EventUnheldMonaTextCustomPhone = "+14155553399"
+	// EventUnheldMonaTextSentAction is from fixtures/events.
+	EventUnheldMonaTextSentAction = "message.clicked"
+	// EventUnheldMonaTextSentEmail is from fixtures/events.
+	EventUnheldMonaTextSentEmail = "mona@unheld.test"
+	// EventUnheldMonaTextSentID is from fixtures/events.
+	EventUnheldMonaTextSentID = 3374043
+	// EventUnheldMonaTextSentPhone is from fixtures/events.
+	EventUnheldMonaTextSentPhone = "+14155553399"
+	// EventUnheldMonaTextSentURL is from fixtures/events.
+	EventUnheldMonaTextSentURL = "https://unheld.test/preferences?phone=%2B14155553399"
 	// EventUnheldSentAction is from fixtures/events.
 	EventUnheldSentAction = "message.sent"
 	// EventUnheldSentEmail is from fixtures/events.
 	EventUnheldSentEmail = "left@unheld.test"
 	// EventUnheldSentID is from fixtures/events.
 	EventUnheldSentID = 3374000
+	// EventUnheldTextCustomAction is from fixtures/events.
+	EventUnheldTextCustomAction = "plan_upgraded"
+	// EventUnheldTextCustomID is from fixtures/events.
+	EventUnheldTextCustomID = 3374042
+	// EventUnheldTextCustomPhone is from fixtures/events.
+	EventUnheldTextCustomPhone = "+14155553399"
+	// EventUnheldTextReceivedAction is from fixtures/events.
+	EventUnheldTextReceivedAction = "sms.received"
+	// EventUnheldTextReceivedID is from fixtures/events.
+	EventUnheldTextReceivedID = 3374041
+	// EventUnheldTextReceivedPhone is from fixtures/events.
+	EventUnheldTextReceivedPhone = "+14155553399"
+	// EventUnheldTextSentAction is from fixtures/events.
+	EventUnheldTextSentAction = "message.sent"
+	// EventUnheldTextSentID is from fixtures/events.
+	EventUnheldTextSentID = 3374040
+	// EventUnheldTextSentPhone is from fixtures/events.
+	EventUnheldTextSentPhone = "+14155553399"
 	// EventUnheldUnsubscribedAction is from fixtures/events.
 	EventUnheldUnsubscribedAction = "email.unsubscribed"
 	// EventUnheldUnsubscribedEmail is from fixtures/events.
@@ -14099,6 +14135,14 @@ const (
 	OutboundMessageUnheldDestination = "left@unheld.test"
 	// OutboundMessageUnheldID is from fixtures/outbound_messages.
 	OutboundMessageUnheldID = 3374000
+	// OutboundMessageUnheldMonaTextDestination is from fixtures/outbound_messages.
+	OutboundMessageUnheldMonaTextDestination = "+14155553399"
+	// OutboundMessageUnheldMonaTextID is from fixtures/outbound_messages.
+	OutboundMessageUnheldMonaTextID = 3374011
+	// OutboundMessageUnheldTextDestination is from fixtures/outbound_messages.
+	OutboundMessageUnheldTextDestination = "+14155553399"
+	// OutboundMessageUnheldTextID is from fixtures/outbound_messages.
+	OutboundMessageUnheldTextID = 3374010
 	// OutboundMessageWaitingForRetryDestination is from fixtures/outbound_messages.
 	OutboundMessageWaitingForRetryDestination = "noah.js@codebasics.dev"
 	// OutboundMessageWaitingForRetryID is from fixtures/outbound_messages.
@@ -14941,6 +14985,10 @@ const (
 	RuleFiringUnheldMonaAction = "message.clicked"
 	// RuleFiringUnheldMonaID is from fixtures/rule_firings.
 	RuleFiringUnheldMonaID = 3374000
+	// RuleFiringUnheldMonaTextAction is from fixtures/rule_firings.
+	RuleFiringUnheldMonaTextAction = "message.clicked"
+	// RuleFiringUnheldMonaTextID is from fixtures/rule_firings.
+	RuleFiringUnheldMonaTextID = 3374001
 	// RuleGlobexID is from fixtures/rules.
 	RuleGlobexID = 900
 	// RuleGlobexName is from fixtures/rules.
@@ -17251,6 +17299,10 @@ const (
 	SuppressionTyrellTransactionalDestination = "txn-both@tyrell.test"
 	// SuppressionTyrellTransactionalID is from fixtures/suppressions.
 	SuppressionTyrellTransactionalID = 5507
+	// SuppressionUnheldTextDestination is from fixtures/suppressions.
+	SuppressionUnheldTextDestination = "+14155553399"
+	// SuppressionUnheldTextID is from fixtures/suppressions.
+	SuppressionUnheldTextID = 3374000
 	// SurgeCollectKey is from fixtures/workspaces.
 	SurgeCollectKey = "omck_test_surge_collect_key"
 	// SurgeID is from fixtures/workspaces.
@@ -18221,6 +18273,12 @@ const (
 	TrackingAttemptUnheldEmail = "left@unheld.test"
 	// TrackingAttemptUnheldID is from fixtures/tracking_attempts.
 	TrackingAttemptUnheldID = 3374000
+	// TrackingAttemptUnheldTextAction is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldTextAction = "Order Completed"
+	// TrackingAttemptUnheldTextID is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldTextID = 3374001
+	// TrackingAttemptUnheldTextPhone is from fixtures/tracking_attempts.
+	TrackingAttemptUnheldTextPhone = "+14155553399"
 	// TrackingDomainAcmeHost is from fixtures/tracking_domains.
 	TrackingDomainAcmeHost = "t.acme.com"
 	// TrackingDomainAcmeID is from fixtures/tracking_domains.
@@ -19115,6 +19173,10 @@ const (
 	WebhookDeliveryUnheldMonaBeforeID = 3374001
 	// WebhookDeliveryUnheldMonaNowID is from fixtures/webhook_deliveries.
 	WebhookDeliveryUnheldMonaNowID = 3374002
+	// WebhookDeliveryUnheldMonaTextID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldMonaTextID = 3374011
+	// WebhookDeliveryUnheldTextID is from fixtures/webhook_deliveries.
+	WebhookDeliveryUnheldTextID = 3374010
 	// WebhookGlobexAttentionID is from fixtures/webhook_endpoints.
 	WebhookGlobexAttentionID = 901
 	// WebhookGlobexAttentionURL is from fixtures/webhook_endpoints.

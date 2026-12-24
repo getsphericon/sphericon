@@ -11,7 +11,8 @@ public enum ErasureIdentifierKind implements ValuedEnum {
     Email("email"),
     Visitor_id("visitor_id"),
     Contact_id("contact_id"),
-    User_id("user_id");
+    User_id("user_id"),
+    Phone("phone");
     public final String value;
     ErasureIdentifierKind(final String value) {
         this.value = value;
@@ -26,6 +27,7 @@ public enum ErasureIdentifierKind implements ValuedEnum {
             case "visitor_id": return Visitor_id;
             case "contact_id": return Contact_id;
             case "user_id": return User_id;
+            case "phone": return Phone;
             default: return null;
         }
     }

@@ -469,7 +469,6 @@ var (
 	ErrorsPostalAddressUnknownCountry                     = ID{key: "errors.postal_address_unknown_country"}
 	ErrorsPreferenceFreshLinkRequired                     = ID{key: "errors.preference_fresh_link_required"}
 	ErrorsPrivacyAddressInvalid                           = ID{key: "errors.privacy_address_invalid"}
-	ErrorsPrivacyEmailInvalid                             = ID{key: "errors.privacy_email_invalid"}
 	ErrorsProviderCatalogUnavailable                      = ID{key: "errors.provider_catalog_unavailable"}
 	ErrorsProviderSettingFormat                           = ID{key: "errors.provider_setting_format"}
 	ErrorsProviderSettingInvalid                          = ID{key: "errors.provider_setting_invalid"}

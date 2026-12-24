@@ -343,8 +343,8 @@ func TestErasureReachesTheTrackingEventsOfAnAddressRecordedBeforeItsContact(t *t
 	_, err = c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(granting))}, externalapi.ContactsCreateParams{})
 	require.NoError(t, err)
 
-	require.NoError(t, c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(refusing)}, externalapi.PrivacyErasuresCreateParams{}))
-	require.NoError(t, c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyRequestInput{Email: externalapi.EmailAddress(granting)}, externalapi.PrivacyErasuresCreateParams{}))
+	require.NoError(t, c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyErasureInput{Address: refusing}, externalapi.PrivacyErasuresCreateParams{}))
+	require.NoError(t, c.PrivacyErasuresCreate(t.Context(), &externalapi.PrivacyErasureInput{Address: granting}, externalapi.PrivacyErasuresCreateParams{}))
 
 	refusalEventsAfter := eventsOfAddress(t, env, refusing)
 	assert.Empty(t, refusalEventsAfter)
