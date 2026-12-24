@@ -426,6 +426,7 @@ function toEventRule(leaf: EventCountLeaf): Omit<RuleType, 'id'> {
 
 // The value of a property rule: the property's key, typed in an input of its own, and the value
 // its test compares with. A value that does not fit is read as a blank key.
+// contractcopy-ignore-next-line -- a property's key and the value it is tested with, not the alias a Contact is looked up by
 const zPropertyValue = z.object({ key: z.string(), value: z.unknown().optional() })
 type PropertyValue = z.infer<typeof zPropertyValue>
 
