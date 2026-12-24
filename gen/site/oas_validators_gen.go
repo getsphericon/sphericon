@@ -2593,38 +2593,12 @@ func (s *AutomationReport) Validate() error {
 	return nil
 }
 
-func (s AutomationReportPeriod) Validate() error {
-	switch s {
-	case "7d":
-		return nil
-	case "14d":
-		return nil
-	case "30d":
-		return nil
-	case "90d":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
-}
-
 func (s *AutomationResults) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
 
 	var failures []validate.FieldError
-	if err := func() error {
-		if err := s.Period.Validate(); err != nil {
-			return err
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "period",
-			Error: err,
-		})
-	}
 	if err := func() error {
 		if err := s.Current.Validate(); err != nil {
 			return err

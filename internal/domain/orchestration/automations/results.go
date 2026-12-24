@@ -25,7 +25,8 @@ import (
 // yet, and two periods compare like for like.
 type Results struct {
 	Current, Previous PeriodResults
-	// Series is the current period by Report day, oldest first, a day with nothing at zero.
+	// Series is the current period by step (reportday.Window.Steps), oldest first, a step with
+	// nothing at zero.
 	Series []ResultsPoint
 }
 
@@ -92,11 +93,11 @@ func (c *SkippedCounts) add(reason automationstep.SkipReason, n int) {
 	}
 }
 
-// ResultsPoint is one Report day of Results.
+// ResultsPoint is one step of Results (reportday.Series), From its first Report day To its last.
 type ResultsPoint struct {
 	ResultCounts
 
-	Date string
+	From, To string
 }
 
 func (c *ResultCounts) add(status runstate.ProgressState, n int) {
@@ -114,12 +115,13 @@ func (c *ResultCounts) add(status runstate.ProgressState, n int) {
 	}
 }
 
-func (c *ResultCounts) plus(o ResultCounts) {
+func sumOfCounts(c, o ResultCounts) ResultCounts {
 	c.Entered += o.Entered
 	c.Completed += o.Completed
 	c.GoalReached += o.GoalReached
 	c.Exited += o.Exited
 	c.Failed += o.Failed
+	return c
 }
 
 // resultsOf reads the Results of the Automation id over cur, the current period.
@@ -137,8 +139,8 @@ func (m *Reports) resultsOf(ctx context.Context, s *ent.Scoped, id int64, cur re
 	if err != nil {
 		return Results{}, err
 	}
-	series := reportday.Fill(cur, byDay, func(day string, c ResultCounts) ResultsPoint {
-		return ResultsPoint{Date: day, ResultCounts: c}
+	series := reportday.Series(cur.Steps(), byDay, sumOfCounts, func(step reportday.Window, c ResultCounts) ResultsPoint {
+		return ResultsPoint{From: step.First(), To: step.Last(), ResultCounts: c}
 	})
 	return Results{Current: current, Previous: previous, Series: series}, nil
 }
@@ -211,10 +213,7 @@ func countsByDay(ctx context.Context, s *ent.Scoped, id int64, w reportday.Windo
 // periodResultsOf sums the days of w and reads its average duration, its revenue and its send
 // cohort's Revenue per recipient.
 func (m *Reports) periodResultsOf(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window, byDay map[string]ResultCounts) (PeriodResults, error) {
-	out := PeriodResults{From: w.First(), To: w.Last()}
-	for _, day := range w.Dates {
-		out.plus(byDay[day])
-	}
+	out := PeriodResults{From: w.First(), To: w.Last(), ResultCounts: reportday.Sum(w, byDay, sumOfCounts)}
 	var avg []struct {
 		Seconds *float64 `sql:"seconds"`
 	}

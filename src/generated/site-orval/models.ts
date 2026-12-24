@@ -5026,20 +5026,7 @@ export interface LinkClicks {
 }
 
 /**
- * The length of the period an automation's results are read over, in Report days (ADR 0057), today included
- */
-export type AutomationReportPeriod = typeof AutomationReportPeriod[keyof typeof AutomationReportPeriod];
-
-
-export const AutomationReportPeriod = {
-  '7d': '7d',
-  '14d': '14d',
-  '30d': '30d',
-  '90d': '90d',
-} as const;
-
-/**
- * One Report day of an automation's results
+ * One step of an automation's results
  */
 export interface AutomationResultsPoint {
   /** Enrollments that began: their triggering Event occurred in it */
@@ -5055,8 +5042,10 @@ export interface AutomationResultsPoint {
   exited: number;
   /** Enrollments that ended in it on a step that failed */
   failed: number;
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
 }
 
 /**
@@ -5064,13 +5053,11 @@ export interface AutomationResultsPoint {
  * period just before it to compare with
  */
 export interface AutomationResults {
-  /** The period the results are read over */
-  period: AutomationReportPeriod;
-  /** The period ending today */
+  /** The period asked for */
   current: AutomationPeriodResults;
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
-  /** The current period by Report day, oldest first, a day with nothing at zero */
+  /** The current period by step, oldest first, a step with nothing at zero */
   series: AutomationResultsPoint[];
 }
 
@@ -12459,29 +12446,33 @@ export interface SiteAnalyticsChannelFigures {
 }
 
 /**
- * One Report day of a Channel's row, zero-filled across the range
+ * One step of a Channel's row, zero-filled across the range
  */
 export interface SiteAnalyticsChannelPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
-  /** Messages of the Channel sent that day, through every surface */
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** Messages of the Channel sent in it, through every surface */
   sent: number;
-  /** Tracked messages of the Channel sent that day that were clicked */
+  /** Tracked messages of the Channel sent in it that were clicked */
   clicked: number;
 }
 
 /**
- * One Report day of a Channel's Subscribed people, zero-filled across the range
+ * One step of a Channel's Subscribed people, zero-filled across the range
  */
 export interface SiteAnalyticsSubscribedPoint {
-  /** Report day, YYYY-MM-DD in the Workspace time zone */
-  date: string;
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
   /**
-     * People who subscribed to the Channel that day: `email.confirmed` on email,
+     * People who subscribed to the Channel in it: `email.confirmed` on email,
      * `sms.confirmed` on SMS, `telegram.bound` and `telegram.resubscribed` on Telegram
      */
   subscribed: number;
-  /** People who unsubscribed from the Channel that day (`<channel>.unsubscribed`) */
+  /** People who unsubscribed from the Channel in it (`<channel>.unsubscribed`) */
   unsubscribed: number;
   /** Subscribed minus unsubscribed; negative when more people left than joined */
   net: number;
@@ -12499,7 +12490,7 @@ export interface SiteAnalyticsChannelSubscribers {
      * Suppression. On Telegram a Contact with an eligible Binding on any enabled bot counts once.
      */
   current: number;
-  /** Daily flow, oldest first, one point per Report day in the range */
+  /** The flow, oldest first, one point per step in the range */
   series: SiteAnalyticsSubscribedPoint[];
 }
 
@@ -12652,28 +12643,30 @@ export interface SiteAnalyticsEmailPeriod {
 }
 
 /**
- * One Report day of the emails sent on it, zero-filled across the range
+ * One step of the emails sent in it, zero-filled across the range
  */
 export interface SiteAnalyticsEmailPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
-  /** Emails sent that day, through every surface */
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** Emails sent in it, through every surface */
   sent: number;
-  /** Tracked emails sent that day that were opened */
+  /** Tracked emails sent in it that were opened */
   opened: OpenCount;
-  /** Tracked emails sent that day that were clicked */
+  /** Tracked emails sent in it that were clicked */
   clicked: number;
 }
 
 /**
- * The email report: the range ending today, the period just before it, and the range by Report day
+ * The email report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsEmailReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsEmailPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsEmailPeriod;
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsEmailPoint[];
 }
 
@@ -12737,16 +12730,16 @@ export interface SiteAnalyticsPeriod {
 }
 
 /**
- * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by Report day
+ * One Channel's row of the overview: its figures of the range and of the period just before it, and the range by step
  */
 export interface SiteAnalyticsOverviewChannel {
   /** The Channel */
   channel: SiteAnalyticsChannel;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsChannelFigures;
   /** As many Report days just before it */
   previous: SiteAnalyticsChannelFigures;
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsChannelPoint[];
 }
 
@@ -12768,7 +12761,7 @@ export interface SiteAnalyticsTotalFigures {
  * The totals row of the overview: the rows' counts summed
  */
 export interface SiteAnalyticsOverviewTotals {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTotalFigures;
   /** As many Report days just before it */
   previous: SiteAnalyticsTotalFigures;
@@ -12782,7 +12775,7 @@ export interface SiteAnalyticsOverviewTotals {
 export interface SiteAnalyticsOverview {
   contacts: SiteAnalyticsContacts;
   automations: SiteAnalyticsAutomations;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsPeriod;
@@ -12793,7 +12786,7 @@ export interface SiteAnalyticsOverview {
 }
 
 /**
- * Selectable window for the analytics overview
+ * A period of Report days that ends today, whichever day that is
  */
 export type SiteAnalyticsRange = typeof SiteAnalyticsRange[keyof typeof SiteAnalyticsRange];
 
@@ -12848,19 +12841,21 @@ export interface SiteAnalyticsRevenuePeriod {
 }
 
 /**
- * One Report day of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
- * counted in the Reporting currency that fell on that day in the Workspace time zone. A day
+ * One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
+ * counted in the Reporting currency that fell on its days in the Workspace time zone. A step
  * with none is there with zeros.
  */
 export interface SiteRevenuePoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
   /**
-     * The net change of revenue that day, in the minor unit of the Reporting currency (cents
+     * The net change of revenue in it, in the minor unit of the Reporting currency (cents
      * for USD, whole yen for JPY); a refund makes it negative
      */
   amount: number;
-  /** Orders completed that day */
+  /** Orders completed in it */
   orders: number;
 }
 
@@ -12878,11 +12873,11 @@ export interface SiteAnalyticsRevenue {
      * while it has sent none. A Reporting currency chosen before any Order leaves it null.
      */
   firstOrderAt: Timestamp | null;
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsRevenuePeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsRevenuePeriod;
-  /** One point per Report day of the current period, oldest first, zero-filled */
+  /** One point per step of the current period, oldest first, zero-filled */
   series: SiteRevenuePoint[];
 }
 
@@ -12928,28 +12923,30 @@ export interface SiteAnalyticsSmsPeriod {
 }
 
 /**
- * One Report day of the texts sent on it, zero-filled across the range
+ * One step of the texts sent in it, zero-filled across the range
  */
 export interface SiteAnalyticsSmsPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
-  /** Texts sent that day, through every surface */
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** Texts sent in it, through every surface */
   sent: number;
-  /** Tracked texts sent that day that were clicked */
+  /** Tracked texts sent in it that were clicked */
   clicked: number;
-  /** Texts sent that day the provider reported undelivered */
+  /** Texts sent in it the provider reported undelivered */
   undelivered: number;
 }
 
 /**
- * The SMS report: the range ending today, the period just before it, and the range by Report day
+ * The SMS report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsSmsReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsSmsPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsSmsPeriod;
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsSmsPoint[];
 }
 
@@ -12986,26 +12983,28 @@ export interface SiteAnalyticsTelegramPeriod {
 }
 
 /**
- * One Report day of the Telegram messages sent on it, zero-filled across the range
+ * One step of the Telegram messages sent in it, zero-filled across the range
  */
 export interface SiteAnalyticsTelegramPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
-  /** Telegram messages sent that day, through every surface */
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** Telegram messages sent in it, through every surface */
   sent: number;
-  /** Tracked Telegram messages sent that day that were clicked */
+  /** Tracked Telegram messages sent in it that were clicked */
   clicked: number;
 }
 
 /**
- * The Telegram report: the range ending today, the period just before it, and the range by Report day
+ * The Telegram report: the period asked for, the period just before it, and the range by step
  */
 export interface SiteAnalyticsTelegramReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTelegramPeriod;
   /** As many Report days just before it */
   previous: SiteAnalyticsTelegramPeriod;
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsTelegramPoint[];
 }
 
@@ -16392,33 +16391,35 @@ export interface SiteMembershipResource {
 }
 
 /**
- * One Report day of the New people report: the Contacts created that day by the door they
+ * One step of the New people report: the Contacts created in it by the door they
  * came through, zero-filled across the range.
  */
 export interface SiteNewPeoplePoint {
-  /** Report day, YYYY-MM-DD in the Workspace time zone */
-  date: string;
-  /** Contacts created by hand that day */
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
+  to: string;
+  /** Contacts created by hand in it */
   manual: number;
-  /** Contacts created through the API that day */
+  /** Contacts created through the API in it */
   api: number;
-  /** Contacts created by the tracker that day */
+  /** Contacts created by the tracker in it */
   tracker: number;
-  /** Contacts a customer data platform created through an Event source that day */
+  /** Contacts a customer data platform created through an Event source in it */
   eventSource: number;
-  /** Contacts created by a connected Data source that day */
+  /** Contacts created by a connected Data source in it */
   dataSource: number;
-  /** Contacts created by a CSV import that day */
+  /** Contacts created by a CSV import in it */
   import: number;
 }
 
 /**
- * New people: Contacts created in the selected range, per Report day and by Contact source
+ * New people: Contacts created in the selected range, per step and by Contact source
  */
 export interface SiteNewPeopleReport {
   /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */
   total: number;
-  /** One point per Report day in the range, oldest first */
+  /** One point per step in the range, oldest first */
   timeseries: SiteNewPeoplePoint[];
 }
 
@@ -17678,6 +17679,17 @@ export interface SiteReportPeriod {
   /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
   from: string;
   /** The period's last Report day, included */
+  to: string;
+}
+
+/**
+ * The step of a report's series a point is of (ADR 0377): a Report day, or in a period longer than
+ * 92 days a week from Monday, of which the first and the last may be cut by the period
+ */
+export interface SiteReportStep {
+  /** The step's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The step's last Report day, included: `from` itself when the step is a day */
   to: string;
 }
 
@@ -21167,6 +21179,16 @@ export type SiteContactsListFilterTelegramStateParameter = ChannelState[];
  */
 export type SiteListSearchParameter = string;
 
+/**
+ * The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.
+ */
+export type SiteReportDatesFromParameter = string;
+
+/**
+ * The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+ */
+export type SiteReportDatesToParameter = string;
+
 export type SiteRulesListFilterDirectionParameter = SortDirection;
 
 /**
@@ -21247,36 +21269,64 @@ export type SiteAuthSignInProviderCallbackParams = {
 export type SiteAnalyticsClicksByLinkParams = {
   /** Window to aggregate over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsEmailReportParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsDeliverabilityParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsOpensByHourParams = {
   /** Window to aggregate over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsEventsParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsNewPeopleParams = {
   /** Window to aggregate over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsOverviewParams = {
   /** Window to aggregate over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsRecentActivityParams = {
@@ -21286,21 +21336,37 @@ export type SiteAnalyticsRecentActivityParams = {
 export type SiteAnalyticsRevenueParams = {
   /** Window to sum over (defaults to 30d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsSmsReportParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsSubscribedPeopleParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAnalyticsTelegramReportParams = {
   /** Window to report over (defaults to 7d) */
   range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
 };
 
 export type SiteAuditListParams = {
@@ -21503,7 +21569,11 @@ export type SiteEnrollmentsList200 = {
 
 export type SiteAutomationReportsGetParams = {
   /** The period the results are read over (defaults to 30d) */
-  period?: AutomationReportPeriod;
+  range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
   /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
   version?: number;
 };

@@ -12,6 +12,7 @@ import type {
   SiteAnalyticsOpensByHour,
 } from '../../generated/site-orval/models.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
+import { useReportSteps } from '../../hooks/useReportSteps.ts'
 import { weekdayName } from '../../utils/datetime.ts'
 import { CenteredEmptyState } from '../CenteredEmptyState.tsx'
 import { ChartFigure } from '../ChartFigure.tsx'
@@ -96,11 +97,12 @@ function openedKey(confidence: FigureConfidence) {
   return `opened_${confidence}`
 }
 
-// EmailEngagementChart draws the email report's series by Report day, each opened series named with
+// EmailEngagementChart draws the email report's series by step, each opened series named with
 // the confidence of its counts.
 export function EmailEngagementChart({ points }: { points: SiteAnalyticsEmailPoint[] }) {
   const { t } = useTranslation()
-  const { formatDay, formatNumber } = useFormat()
+  const { formatNumber } = useFormat()
+  const { axis } = useReportSteps()
   const label = useOpenFigureConfidence()
   const confidences = uniq(points.map(({ opened }) => opened.confidence))
   const data = points.map(({ opened, ...point }) => ({
@@ -114,8 +116,7 @@ export function EmailEngagementChart({ points }: { points: SiteAnalyticsEmailPoi
       <LineChart
         h={260}
         data={data}
-        dataKey="date"
-        xAxisProps={{ tickFormatter: formatDay }}
+        {...axis}
         valueFormatter={formatNumber}
         withLegend
         curveType="monotone"

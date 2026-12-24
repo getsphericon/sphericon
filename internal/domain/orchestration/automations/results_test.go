@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -24,7 +25,7 @@ var gothamToday = time.Date(2026, 3, 17, 12, 0, 0, 0, time.UTC)
 
 func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p reportday.Period, now time.Time) automations.Results {
 	t.Helper()
-	m := automations.NewReports(linkclick.New(), testhelper.Module[*orders.Revenues](env), func() time.Time { return now })
+	m := automations.NewReports(linkclick.New(), testhelper.Module[*orders.Revenues](env), testhelper.Module[*events.Bus](env), func() time.Time { return now })
 	report, err := m.ReportOf(t.Context(), env.DB.Scoped(workspaceID), id, automations.ReportInput{Period: p})
 	require.NoError(t, err)
 	return report.Results
@@ -32,7 +33,7 @@ func resultsAt(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64, p r
 
 // seriesDates is the Report day of each point of the series, oldest first.
 func seriesDates(results automations.Results) []string {
-	return lo.Map(results.Series, func(p automations.ResultsPoint, _ int) string { return p.Date })
+	return lo.Map(results.Series, func(p automations.ResultsPoint, _ int) string { return p.From })
 }
 
 func usd(c orders.Credited) orders.Revenue {
@@ -60,13 +61,13 @@ func TestResultsHaveADayForEachReportDayOfThePeriod(t *testing.T) {
 	results := resultsAt(t, env, fixtures.GothamID, fixtures.AutomationGothamResultsID, reportday.Last(7), gothamToday)
 
 	assert.Equal(t, []automations.ResultsPoint{
-		{Date: "2026-03-11", Entered: 1, Failed: 1},
-		{Date: "2026-03-12", Entered: 1, Completed: 1, GoalReached: 1},
-		{Date: "2026-03-13", Entered: 1},
-		{Date: "2026-03-14", Entered: 1, Exited: 1},
-		{Date: "2026-03-15"},
-		{Date: "2026-03-16"},
-		{Date: "2026-03-17"},
+		{From: "2026-03-11", To: "2026-03-11", Entered: 1, Failed: 1},
+		{From: "2026-03-12", To: "2026-03-12", Entered: 1, Completed: 1, GoalReached: 1},
+		{From: "2026-03-13", To: "2026-03-13", Entered: 1},
+		{From: "2026-03-14", To: "2026-03-14", Entered: 1, Exited: 1},
+		{From: "2026-03-15", To: "2026-03-15"},
+		{From: "2026-03-16", To: "2026-03-16"},
+		{From: "2026-03-17", To: "2026-03-17"},
 	}, results.Series)
 }
 

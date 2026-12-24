@@ -6,13 +6,13 @@ import { DataTable } from '../../../../components/DataTable.tsx'
 import { MailboxProviderTable } from '../../../../components/MailboxProviderTable.tsx'
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import { getSiteAnalyticsDeliverabilitySuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as deliverabilityRoute } from '../../../../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { ReportBoundary } from '../ReportBoundary.tsx'
 
 // DeliverabilityPage is the Deliverability page of the email report: each Sending domain's
-// Complaint and Bounce rate over the section's window, with the counts they are made of and the
+// Complaint and Bounce rate over the section's period, with the counts they are made of and the
 // share of the deliveries the Complaint rate counts (ADR 0185). Numbers only: the core sets no limit
 // on them, so no rate is coloured as good or bad.
 export function DeliverabilityPage() {
@@ -34,9 +34,9 @@ function DeliverabilityReport() {
   const { t } = useTranslation()
   const { formatRate } = useFormat()
   const { workspaceId } = deliverabilityRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
 
-  const options = getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, { range })
+  const options = getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, period)
   const domains = useSuspenseQuery(options).data.domains
 
   return (
@@ -130,10 +130,10 @@ function DeliverabilityReport() {
 function DeliverabilityByProvider() {
   const { t } = useTranslation()
   const { workspaceId } = deliverabilityRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
 
   const rows = useSuspenseQuery(
-    getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsDeliverabilitySuspenseQueryOptions(workspaceId, period),
   ).data.mailboxProviders
 
   // With no message sent the table shows nothing, and so does its note.

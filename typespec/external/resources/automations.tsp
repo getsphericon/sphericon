@@ -13,7 +13,7 @@ model AutomationResults {
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
 
-  /** The current period by Report day, oldest first, a day with nothing at zero */
+  /** The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero */
   series: AutomationResultsPoint[];
 }
 

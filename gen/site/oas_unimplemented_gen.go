@@ -70,7 +70,7 @@ func (UnimplementedHandler) SiteAnalyticsEvents(ctx context.Context, params Site
 
 // SiteAnalyticsNewPeople implements SiteAnalytics_newPeople operation.
 //
-// New people report: Contacts created per Report day, split by Contact source.
+// New people report: Contacts created per step, split by Contact source.
 //
 // GET /workspaces/{workspaceId}/analytics/new-people
 func (UnimplementedHandler) SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (r *SiteNewPeopleReport, _ error) {
@@ -125,8 +125,8 @@ func (UnimplementedHandler) SiteAnalyticsSMSReport(ctx context.Context, params S
 
 // SiteAnalyticsSubscribedPeople implements SiteAnalytics_subscribedPeople operation.
 //
-// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
-// are subscribed now.
+// Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are
+// subscribed now.
 //
 // GET /workspaces/{workspaceId}/analytics/subscribed-people
 func (UnimplementedHandler) SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (r *SiteAnalyticsSubscribedPeople, _ error) {

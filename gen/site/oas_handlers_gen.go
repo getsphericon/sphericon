@@ -604,6 +604,14 @@ func (s *Server) handleSiteAnalyticsClicksByLinkRequest(args [1]string, argsEsca
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -814,6 +822,14 @@ func (s *Server) handleSiteAnalyticsDeliverabilityRequest(args [1]string, argsEs
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1023,6 +1039,14 @@ func (s *Server) handleSiteAnalyticsEmailReportRequest(args [1]string, argsEscap
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1232,6 +1256,14 @@ func (s *Server) handleSiteAnalyticsEventsRequest(args [1]string, argsEscaped bo
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1286,7 +1318,7 @@ func (s *Server) handleSiteAnalyticsEventsRequest(args [1]string, argsEscaped bo
 
 // handleSiteAnalyticsNewPeopleRequest handles SiteAnalytics_newPeople operation.
 //
-// New people report: Contacts created per Report day, split by Contact source.
+// New people report: Contacts created per step, split by Contact source.
 //
 // GET /workspaces/{workspaceId}/analytics/new-people
 func (s *Server) handleSiteAnalyticsNewPeopleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -1441,6 +1473,14 @@ func (s *Server) handleSiteAnalyticsNewPeopleRequest(args [1]string, argsEscaped
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1650,6 +1690,14 @@ func (s *Server) handleSiteAnalyticsOpensByHourRequest(args [1]string, argsEscap
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -1859,6 +1907,14 @@ func (s *Server) handleSiteAnalyticsOverviewRequest(args [1]string, argsEscaped 
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2278,6 +2334,14 @@ func (s *Server) handleSiteAnalyticsRevenueRequest(args [1]string, argsEscaped b
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2487,6 +2551,14 @@ func (s *Server) handleSiteAnalyticsSMSReportRequest(args [1]string, argsEscaped
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2541,8 +2613,8 @@ func (s *Server) handleSiteAnalyticsSMSReportRequest(args [1]string, argsEscaped
 
 // handleSiteAnalyticsSubscribedPeopleRequest handles SiteAnalytics_subscribedPeople operation.
 //
-// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
-// are subscribed now.
+// Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are
+// subscribed now.
 //
 // GET /workspaces/{workspaceId}/analytics/subscribed-people
 func (s *Server) handleSiteAnalyticsSubscribedPeopleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -2697,6 +2769,14 @@ func (s *Server) handleSiteAnalyticsSubscribedPeopleRequest(args [1]string, args
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -2906,6 +2986,14 @@ func (s *Server) handleSiteAnalyticsTelegramReportRequest(args [1]string, argsEs
 					Name: "range",
 					In:   "query",
 				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 			},
 			ParamsStruct: params,
 			Raw:          r,
@@ -8227,9 +8315,17 @@ func (s *Server) handleSiteAutomationReportsGetRequest(args [2]string, argsEscap
 					In:   "path",
 				}: params.AutomationID,
 				{
-					Name: "period",
+					Name: "range",
 					In:   "query",
-				}: params.Period,
+				}: params.Range,
+				{
+					Name: "from",
+					In:   "query",
+				}: params.From,
+				{
+					Name: "to",
+					In:   "query",
+				}: params.To,
 				{
 					Name: "version",
 					In:   "query",

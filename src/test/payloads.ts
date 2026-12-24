@@ -596,7 +596,6 @@ function nothingDone(from: string, to: string): AutomationPeriodResults {
 
 // A period in which an Automation's Enrollments did nothing, nor in the one before.
 export const NO_AUTOMATION_RESULTS: AutomationResults = {
-  period: '30d',
   current: nothingDone('2026-02-16', '2026-03-17'),
   previous: nothingDone('2026-01-17', '2026-02-15'),
   series: [],

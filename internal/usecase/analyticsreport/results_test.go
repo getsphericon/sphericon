@@ -44,12 +44,12 @@ func TestTheResultsHoldTheFiguresOfTheConsolesReports(t *testing.T) {
 	now := env.FixturesNow()
 	m := newReport(env, func() time.Time { return now })
 	s := env.DB.Scoped(fixtures.EmporiumID)
-	sms, err := m.SMS(t.Context(), s, analyticsreport.Window7Days)
+	sms, err := m.SMS(t.Context(), s, reportday.Last(7))
 	require.NoError(t, err)
-	telegram, err := m.Telegram(t.Context(), s, analyticsreport.Window7Days)
+	telegram, err := m.Telegram(t.Context(), s, reportday.Last(7))
 	require.NoError(t, err)
-	email := emailAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
-	overview := overviewAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
+	email := emailAt(t, env, fixtures.EmporiumID, reportday.Last(7), now)
+	overview := overviewAt(t, env, fixtures.EmporiumID, reportday.Last(7), now)
 
 	results := resultsAt(t, env, fixtures.EmporiumID, lastWeek, now)
 
@@ -72,7 +72,7 @@ func TestTheResultsHoldTheFiguresOfTheConsolesReports(t *testing.T) {
 func TestTheResultsCountSubscriptionsAsSubscribedPeopleDoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
-	people, err := newReport(env, func() time.Time { return now }).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.EmporiumID), analyticsreport.Window7Days)
+	people, err := newReport(env, func() time.Time { return now }).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.EmporiumID), reportday.Last(7))
 	require.NoError(t, err)
 	console, found := lo.Find(people.Channels, func(c analyticsreport.ChannelSubscribers) bool { return c.Channel == channels.Telegram })
 	require.True(t, found)

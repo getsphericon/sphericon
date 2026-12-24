@@ -154,24 +154,17 @@ func comparedOf[F any](span compared, figures func(reportday.Window) F) Compared
 }
 
 func (m *UseCase) revenueResults(ctx context.Context, s *ent.Scoped, span compared) (RevenueResults, error) {
-	report, err := m.revenues.WorkspaceRevenueOver(ctx, s, span.days)
+	report, err := m.revenues.WorkspaceRevenueOver(ctx, s, span.days, span.runs)
 	if err != nil {
 		return RevenueResults{}, err
 	}
 	out := RevenueResults{Currency: report.Currency}
 	out.Current, out.Previous = revenueFigures(report.Current), revenueFigures(report.Previous)
 	if span.runs != nil {
-		byDay := lo.SliceToMap(report.Series, func(d orders.RevenueDay) (string, orders.RevenueDay) { return d.Date, d })
-		out.Series = lo.Map(span.runs, func(w reportday.Window, _ int) RevenueFigures {
-			sold := RevenueFigures{From: w.First(), To: w.Last()}
-			for _, day := range w.Dates {
-				d := byDay[day]
-				sold.Total += d.Amount
-				sold.Orders += d.Orders
-				sold.Credited += d.Credited
-				sold.CreditedOrders += d.CreditedOrders
+		out.Series = lo.Map(report.Series, func(p orders.RevenuePoint, _ int) RevenueFigures {
+			return RevenueFigures{
+				From: p.From, To: p.To, Total: p.Amount, Credited: p.Credited, Orders: p.Orders, CreditedOrders: p.CreditedOrders,
 			}
-			return sold
 		})
 	}
 	return out, nil
@@ -226,9 +219,7 @@ func figuresOn(ctx context.Context, s *ent.Scoped, span compared, row *ChannelRe
 		return 0, err
 	}
 	flow := func(w reportday.Window) Flow {
-		p := over(w, subscriptions, func(a, b SubscribedPoint) SubscribedPoint {
-			return SubscribedPoint{Subscribed: a.Subscribed + b.Subscribed, Unsubscribed: a.Unsubscribed + b.Unsubscribed}
-		})
+		p := reportday.Sum(w, subscriptions, SubscribedPoint.plus)
 		return Flow{Subscribed: p.Subscribed, Unsubscribed: p.Unsubscribed}
 	}
 	switch row.Channel {
@@ -275,7 +266,7 @@ func emailOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (func(rep
 	}
 	on := rowsOn(rows)
 	return func(w reportday.Window) EmailPeriod {
-		return emailPeriod(w, on(w), over(w, hygiene, listHygiene.plus), over(w, machine, sum))
+		return emailPeriod(w, on(w), reportday.Sum(w, hygiene, listHygiene.plus), reportday.Sum(w, machine, sum))
 	}, nil
 }
 

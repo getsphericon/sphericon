@@ -49,30 +49,29 @@ model SiteAnalyticsSmsPeriod {
   received: int32;
 }
 
-/** One Report day of the texts sent on it, zero-filled across the range */
+/** One step of the texts sent in it, zero-filled across the range */
 model SiteAnalyticsSmsPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** Texts sent that day, through every surface */
+  /** Texts sent in it, through every surface */
   sent: int32;
 
-  /** Tracked texts sent that day that were clicked */
+  /** Tracked texts sent in it that were clicked */
   clicked: int32;
 
-  /** Texts sent that day the provider reported undelivered */
+  /** Texts sent in it the provider reported undelivered */
   undelivered: int32;
 }
 
-/** The SMS report: the range ending today, the period just before it, and the range by Report day */
+/** The SMS report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsSmsReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsSmsPeriod;
 
   /** As many Report days just before it */
   previous: SiteAnalyticsSmsPeriod;
 
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsSmsPoint[];
 }
 
@@ -87,5 +86,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsSmsReport | SiteErrorResponse;
 }

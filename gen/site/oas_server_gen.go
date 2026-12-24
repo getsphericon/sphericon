@@ -47,7 +47,7 @@ type Handler interface {
 	SiteAnalyticsEvents(ctx context.Context, params SiteAnalyticsEventsParams) (*SiteAnalyticsEvents, error)
 	// SiteAnalyticsNewPeople implements SiteAnalytics_newPeople operation.
 	//
-	// New people report: Contacts created per Report day, split by Contact source.
+	// New people report: Contacts created per step, split by Contact source.
 	//
 	// GET /workspaces/{workspaceId}/analytics/new-people
 	SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (*SiteNewPeopleReport, error)
@@ -84,8 +84,8 @@ type Handler interface {
 	SiteAnalyticsSMSReport(ctx context.Context, params SiteAnalyticsSMSReportParams) (*SiteAnalyticsSMSReport, error)
 	// SiteAnalyticsSubscribedPeople implements SiteAnalytics_subscribedPeople operation.
 	//
-	// Subscribed people report, per Channel: who subscribed and unsubscribed per Report day, and how many
-	// are subscribed now.
+	// Subscribed people report, per Channel: who subscribed and unsubscribed per step, and how many are
+	// subscribed now.
 	//
 	// GET /workspaces/{workspaceId}/analytics/subscribed-people
 	SiteAnalyticsSubscribedPeople(ctx context.Context, params SiteAnalyticsSubscribedPeopleParams) (*SiteAnalyticsSubscribedPeople, error)

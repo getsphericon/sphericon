@@ -254,6 +254,11 @@ type SiteAnalyticsClicksByLinkParams struct {
 	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsClicksByLinkParams(packed middleware.Parameters) (params SiteAnalyticsClicksByLinkParams) {
@@ -271,6 +276,24 @@ func unpackSiteAnalyticsClicksByLinkParams(packed middleware.Parameters) (params
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -399,6 +422,88 @@ func decodeSiteAnalyticsClicksByLinkParams(args [1]string, argsEscaped bool, r *
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -407,6 +512,11 @@ type SiteAnalyticsDeliverabilityParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsDeliverabilityParams(packed middleware.Parameters) (params SiteAnalyticsDeliverabilityParams) {
@@ -424,6 +534,24 @@ func unpackSiteAnalyticsDeliverabilityParams(packed middleware.Parameters) (para
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -552,6 +680,88 @@ func decodeSiteAnalyticsDeliverabilityParams(args [1]string, argsEscaped bool, r
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -560,6 +770,11 @@ type SiteAnalyticsEmailReportParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsEmailReportParams(packed middleware.Parameters) (params SiteAnalyticsEmailReportParams) {
@@ -577,6 +792,24 @@ func unpackSiteAnalyticsEmailReportParams(packed middleware.Parameters) (params 
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -705,6 +938,88 @@ func decodeSiteAnalyticsEmailReportParams(args [1]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -713,6 +1028,11 @@ type SiteAnalyticsEventsParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsEventsParams(packed middleware.Parameters) (params SiteAnalyticsEventsParams) {
@@ -730,6 +1050,24 @@ func unpackSiteAnalyticsEventsParams(packed middleware.Parameters) (params SiteA
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -858,6 +1196,88 @@ func decodeSiteAnalyticsEventsParams(args [1]string, argsEscaped bool, r *http.R
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -866,6 +1286,11 @@ type SiteAnalyticsNewPeopleParams struct {
 	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsNewPeopleParams(packed middleware.Parameters) (params SiteAnalyticsNewPeopleParams) {
@@ -883,6 +1308,24 @@ func unpackSiteAnalyticsNewPeopleParams(packed middleware.Parameters) (params Si
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1011,6 +1454,88 @@ func decodeSiteAnalyticsNewPeopleParams(args [1]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -1019,6 +1544,11 @@ type SiteAnalyticsOpensByHourParams struct {
 	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsOpensByHourParams(packed middleware.Parameters) (params SiteAnalyticsOpensByHourParams) {
@@ -1036,6 +1566,24 @@ func unpackSiteAnalyticsOpensByHourParams(packed middleware.Parameters) (params 
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1164,6 +1712,88 @@ func decodeSiteAnalyticsOpensByHourParams(args [1]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -1172,6 +1802,11 @@ type SiteAnalyticsOverviewParams struct {
 	WorkspaceID EntityID
 	// Window to aggregate over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsOverviewParams(packed middleware.Parameters) (params SiteAnalyticsOverviewParams) {
@@ -1189,6 +1824,24 @@ func unpackSiteAnalyticsOverviewParams(packed middleware.Parameters) (params Sit
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1313,6 +1966,88 @@ func decodeSiteAnalyticsOverviewParams(args [1]string, argsEscaped bool, r *http
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "range",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
 			In:   "query",
 			Err:  err,
 		}
@@ -1457,6 +2192,11 @@ type SiteAnalyticsRevenueParams struct {
 	WorkspaceID EntityID
 	// Window to sum over (defaults to 30d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsRevenueParams(packed middleware.Parameters) (params SiteAnalyticsRevenueParams) {
@@ -1474,6 +2214,24 @@ func unpackSiteAnalyticsRevenueParams(packed middleware.Parameters) (params Site
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1602,6 +2360,88 @@ func decodeSiteAnalyticsRevenueParams(args [1]string, argsEscaped bool, r *http.
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -1610,6 +2450,11 @@ type SiteAnalyticsSMSReportParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsSMSReportParams(packed middleware.Parameters) (params SiteAnalyticsSMSReportParams) {
@@ -1627,6 +2472,24 @@ func unpackSiteAnalyticsSMSReportParams(packed middleware.Parameters) (params Si
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1755,6 +2618,88 @@ func decodeSiteAnalyticsSMSReportParams(args [1]string, argsEscaped bool, r *htt
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -1763,6 +2708,11 @@ type SiteAnalyticsSubscribedPeopleParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsSubscribedPeopleParams(packed middleware.Parameters) (params SiteAnalyticsSubscribedPeopleParams) {
@@ -1780,6 +2730,24 @@ func unpackSiteAnalyticsSubscribedPeopleParams(packed middleware.Parameters) (pa
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -1908,6 +2876,88 @@ func decodeSiteAnalyticsSubscribedPeopleParams(args [1]string, argsEscaped bool,
 			Err:  err,
 		}
 	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
+			In:   "query",
+			Err:  err,
+		}
+	}
 	return params, nil
 }
 
@@ -1916,6 +2966,11 @@ type SiteAnalyticsTelegramReportParams struct {
 	WorkspaceID EntityID
 	// Window to report over (defaults to 7d).
 	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 }
 
 func unpackSiteAnalyticsTelegramReportParams(packed middleware.Parameters) (params SiteAnalyticsTelegramReportParams) {
@@ -1933,6 +2988,24 @@ func unpackSiteAnalyticsTelegramReportParams(packed middleware.Parameters) (para
 		}
 		if v, ok := packed[key]; ok {
 			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	return params
@@ -2057,6 +3130,88 @@ func decodeSiteAnalyticsTelegramReportParams(args [1]string, argsEscaped bool, r
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "range",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
 			In:   "query",
 			Err:  err,
 		}
@@ -5289,7 +6444,12 @@ type SiteAutomationReportsGetParams struct {
 	// Unique identifier.
 	AutomationID EntityID
 	// The period the results are read over (defaults to 30d).
-	Period OptAutomationReportPeriod `json:",omitempty,omitzero"`
+	Range OptSiteAnalyticsRange `json:",omitempty,omitzero"`
+	// The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`.
+	// With either date, `range` is not read.
+	From OptDate `json:",omitempty,omitzero"`
+	// The last Report day, included, at most 366 days from `from`. Not after today, and today without it.
+	To OptDate `json:",omitempty,omitzero"`
 	// The version whose Splits are read, by number (defaults to the live one); 404 when the automation has
 	// no such published version.
 	Version OptInt32 `json:",omitempty,omitzero"`
@@ -5312,11 +6472,29 @@ func unpackSiteAutomationReportsGetParams(packed middleware.Parameters) (params 
 	}
 	{
 		key := middleware.ParameterKey{
-			Name: "period",
+			Name: "range",
 			In:   "query",
 		}
 		if v, ok := packed[key]; ok {
-			params.Period = v.(OptAutomationReportPeriod)
+			params.Range = v.(OptSiteAnalyticsRange)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "from",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.From = v.(OptDate)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "to",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.To = v.(OptDate)
 		}
 	}
 	{
@@ -5453,22 +6631,22 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 			Err:  err,
 		}
 	}
-	// Set default value for query: period.
+	// Set default value for query: range.
 	{
-		val := AutomationReportPeriod("30d")
-		params.Period.SetTo(val)
+		val := SiteAnalyticsRange("30d")
+		params.Range.SetTo(val)
 	}
-	// Decode query: period.
+	// Decode query: range.
 	if err := func() error {
 		cfg := uri.QueryParameterDecodingConfig{
-			Name:    "period",
+			Name:    "range",
 			Style:   uri.QueryStyleForm,
 			Explode: false,
 		}
 
 		if err := q.HasParam(cfg); err == nil {
 			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
-				var paramsDotPeriodVal AutomationReportPeriod
+				var paramsDotRangeVal SiteAnalyticsRange
 				if err := func() error {
 					val, err := d.DecodeValue()
 					if err != nil {
@@ -5480,18 +6658,18 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 						return err
 					}
 
-					paramsDotPeriodVal = AutomationReportPeriod(c)
+					paramsDotRangeVal = SiteAnalyticsRange(c)
 					return nil
 				}(); err != nil {
 					return err
 				}
-				params.Period.SetTo(paramsDotPeriodVal)
+				params.Range.SetTo(paramsDotRangeVal)
 				return nil
 			}); err != nil {
 				return err
 			}
 			if err := func() error {
-				if value, ok := params.Period.Get(); ok {
+				if value, ok := params.Range.Get(); ok {
 					if err := func() error {
 						if err := value.Validate(); err != nil {
 							return err
@@ -5509,7 +6687,89 @@ func decodeSiteAutomationReportsGetParams(args [2]string, argsEscaped bool, r *h
 		return nil
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
-			Name: "period",
+			Name: "range",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: from.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "from",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotFromVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotFromVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.From.SetTo(paramsDotFromVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "from",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: to.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "to",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotToVal time.Time
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToDate(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotToVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.To.SetTo(paramsDotToVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "to",
 			In:   "query",
 			Err:  err,
 		}

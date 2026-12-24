@@ -39,7 +39,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	params := siteapi.SiteAutomationReportsGetParams{
 		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		AutomationID: idStr(fixtures.AutomationTagOnEngagementID),
-		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
+		Range:        siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	}
 	before := automationResults(t, c, params)
 
@@ -49,8 +49,7 @@ func TestTheAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *testin
 	require.True(t, exited)
 	after := automationResults(t, c, params)
 
-	assert.Equal(t, siteapi.AutomationReportPeriod7d, after.Period)
-	dates := lo.Map(after.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
+	dates := lo.Map(after.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), dates)
 	assert.Equal(t, before.Current.Exited+1, after.Current.Exited)
 	assert.Equal(t, before.Previous, after.Previous)
@@ -73,7 +72,7 @@ func TestTheAutomationReportEndsOnTheInstanceClocksDay(t *testing.T) {
 
 	require.NotEmpty(t, results.Series)
 	last := results.Series[len(results.Series)-1]
-	assert.Equal(t, today, last.Date, "the series ends on the Instance clock's day")
+	assert.Equal(t, today, last.From, "the series ends on the Instance clock's day")
 }
 
 func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
@@ -90,8 +89,7 @@ func TestTheAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 		AutomationID: idStr(fixtures.AutomationWelcomeSeriesID),
 	})
 
-	assert.Equal(t, siteapi.AutomationReportPeriod30d, results.Period)
-	dates := lo.Map(results.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.Date })
+	dates := lo.Map(results.Series, func(p siteapi.AutomationResultsPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
 

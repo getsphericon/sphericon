@@ -5994,81 +5994,16 @@ func (s *AutomationReport) SetSplits(val []AutomationSplitFigures) {
 	s.Splits = val
 }
 
-// The length of the period an automation's results are read over, in Report days (ADR 0057), today
-// included.
-// Ref: #/components/schemas/AutomationReportPeriod
-type AutomationReportPeriod string
-
-const (
-	AutomationReportPeriod7d  AutomationReportPeriod = "7d"
-	AutomationReportPeriod14d AutomationReportPeriod = "14d"
-	AutomationReportPeriod30d AutomationReportPeriod = "30d"
-	AutomationReportPeriod90d AutomationReportPeriod = "90d"
-)
-
-// AllValues returns all AutomationReportPeriod values.
-func (AutomationReportPeriod) AllValues() []AutomationReportPeriod {
-	return []AutomationReportPeriod{
-		AutomationReportPeriod7d,
-		AutomationReportPeriod14d,
-		AutomationReportPeriod30d,
-		AutomationReportPeriod90d,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s AutomationReportPeriod) MarshalText() ([]byte, error) {
-	switch s {
-	case AutomationReportPeriod7d:
-		return []byte(s), nil
-	case AutomationReportPeriod14d:
-		return []byte(s), nil
-	case AutomationReportPeriod30d:
-		return []byte(s), nil
-	case AutomationReportPeriod90d:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *AutomationReportPeriod) UnmarshalText(data []byte) error {
-	switch AutomationReportPeriod(data) {
-	case AutomationReportPeriod7d:
-		*s = AutomationReportPeriod7d
-		return nil
-	case AutomationReportPeriod14d:
-		*s = AutomationReportPeriod14d
-		return nil
-	case AutomationReportPeriod30d:
-		*s = AutomationReportPeriod30d
-		return nil
-	case AutomationReportPeriod90d:
-		*s = AutomationReportPeriod90d
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
 // An automation's results over a period of Report days, read from its enrollments, with the period
 // just before it to compare with.
 // Ref: #/components/schemas/AutomationResults
 type AutomationResults struct {
-	// The period the results are read over.
-	Period AutomationReportPeriod `json:"period"`
-	// The period ending today.
+	// The period asked for.
 	Current AutomationPeriodResults `json:"current"`
 	// As many Report days just before it.
 	Previous AutomationPeriodResults `json:"previous"`
-	// The current period by Report day, oldest first, a day with nothing at zero.
+	// The current period by step, oldest first, a step with nothing at zero.
 	Series []AutomationResultsPoint `json:"series"`
-}
-
-// GetPeriod returns the value of Period.
-func (s *AutomationResults) GetPeriod() AutomationReportPeriod {
-	return s.Period
 }
 
 // GetCurrent returns the value of Current.
@@ -6086,11 +6021,6 @@ func (s *AutomationResults) GetSeries() []AutomationResultsPoint {
 	return s.Series
 }
 
-// SetPeriod sets the value of Period.
-func (s *AutomationResults) SetPeriod(val AutomationReportPeriod) {
-	s.Period = val
-}
-
 // SetCurrent sets the value of Current.
 func (s *AutomationResults) SetCurrent(val AutomationPeriodResults) {
 	s.Current = val
@@ -6106,7 +6036,7 @@ func (s *AutomationResults) SetSeries(val []AutomationResultsPoint) {
 	s.Series = val
 }
 
-// One Report day of an automation's results.
+// One step of an automation's results.
 // Ref: #/components/schemas/AutomationResultsPoint
 type AutomationResultsPoint struct {
 	// Enrollments that began: their triggering Event occurred in it.
@@ -6120,8 +6050,10 @@ type AutomationResultsPoint struct {
 	Exited int32 `json:"exited"`
 	// Enrollments that ended in it on a step that failed.
 	Failed int32 `json:"failed"`
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
 }
 
 // GetEntered returns the value of Entered.
@@ -6149,9 +6081,14 @@ func (s *AutomationResultsPoint) GetFailed() int32 {
 	return s.Failed
 }
 
-// GetDate returns the value of Date.
-func (s *AutomationResultsPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *AutomationResultsPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *AutomationResultsPoint) GetTo() string {
+	return s.To
 }
 
 // SetEntered sets the value of Entered.
@@ -6179,9 +6116,14 @@ func (s *AutomationResultsPoint) SetFailed(val int32) {
 	s.Failed = val
 }
 
-// SetDate sets the value of Date.
-func (s *AutomationResultsPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *AutomationResultsPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *AutomationResultsPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SMS delivery and engagement for this Automation.
@@ -46105,71 +46047,6 @@ func (o OptAutomationPathInput) Ptr() *AutomationPathInput {
 	return &v
 }
 
-// NewOptAutomationReportPeriod returns new OptAutomationReportPeriod with value set to v.
-func NewOptAutomationReportPeriod(v AutomationReportPeriod) OptAutomationReportPeriod {
-	return OptAutomationReportPeriod{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptAutomationReportPeriod is optional AutomationReportPeriod.
-type OptAutomationReportPeriod struct {
-	Value AutomationReportPeriod
-	Set   bool
-}
-
-// IsSet returns true if OptAutomationReportPeriod was set.
-func (o OptAutomationReportPeriod) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptAutomationReportPeriod) Reset() {
-	var v AutomationReportPeriod
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptAutomationReportPeriod) SetTo(v AutomationReportPeriod) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptAutomationReportPeriod) Get() (v AutomationReportPeriod, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptAutomationReportPeriod) Or(d AutomationReportPeriod) AutomationReportPeriod {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptAutomationReportPeriodFromPtr returns new OptAutomationReportPeriod with value set to *v.
-//
-// A nil v is not set.
-func NewOptAutomationReportPeriodFromPtr(v *AutomationReportPeriod) OptAutomationReportPeriod {
-	if v == nil {
-		return OptAutomationReportPeriod{}
-	}
-	return NewOptAutomationReportPeriod(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptAutomationReportPeriod) Ptr() *AutomationReportPeriod {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
 // NewOptAutomationTriggerInput returns new OptAutomationTriggerInput with value set to v.
 func NewOptAutomationTriggerInput(v AutomationTriggerInput) OptAutomationTriggerInput {
 	return OptAutomationTriggerInput{
@@ -47463,6 +47340,71 @@ func NewOptCustomerImportModeFromPtr(v *CustomerImportMode) OptCustomerImportMod
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptCustomerImportMode) Ptr() *CustomerImportMode {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptDate returns new OptDate with value set to v.
+func NewOptDate(v time.Time) OptDate {
+	return OptDate{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptDate is optional time.Time.
+type OptDate struct {
+	Value time.Time
+	Set   bool
+}
+
+// IsSet returns true if OptDate was set.
+func (o OptDate) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptDate) Reset() {
+	var v time.Time
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptDate) SetTo(v time.Time) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptDate) Get() (v time.Time, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptDate) Or(d time.Time) time.Time {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptDateFromPtr returns new OptDate with value set to *v.
+//
+// A nil v is not set.
+func NewOptDateFromPtr(v *time.Time) OptDate {
+	if v == nil {
+		return OptDate{}
+	}
+	return NewOptDate(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptDate) Ptr() *time.Time {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -69428,20 +69370,27 @@ func (s *SiteAnalyticsChannelFigures) SetRevenuePerRecipient(val RevenuePerRecip
 	s.RevenuePerRecipient = val
 }
 
-// One Report day of a Channel's row, zero-filled across the range.
+// One step of a Channel's row, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsChannelPoint
 type SiteAnalyticsChannelPoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// Messages of the Channel sent that day, through every surface.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// Messages of the Channel sent in it, through every surface.
 	Sent int32 `json:"sent"`
-	// Tracked messages of the Channel sent that day that were clicked.
+	// Tracked messages of the Channel sent in it that were clicked.
 	Clicked int32 `json:"clicked"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsChannelPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsChannelPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsChannelPoint) GetTo() string {
+	return s.To
 }
 
 // GetSent returns the value of Sent.
@@ -69454,9 +69403,14 @@ func (s *SiteAnalyticsChannelPoint) GetClicked() int32 {
 	return s.Clicked
 }
 
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsChannelPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsChannelPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsChannelPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetSent sets the value of Sent.
@@ -69478,7 +69432,7 @@ type SiteAnalyticsChannelSubscribers struct {
 	// reconstructed from the flow: they have the Channel's address, consent and no stop or Suppression. On
 	// Telegram a Contact with an eligible Binding on any enabled bot counts once.
 	Current int32 `json:"current"`
-	// Daily flow, oldest first, one point per Report day in the range.
+	// The flow, oldest first, one point per step in the range.
 	Series []SiteAnalyticsSubscribedPoint `json:"series"`
 }
 
@@ -69800,22 +69754,29 @@ func (s *SiteAnalyticsEmailPeriod) SetComplained(val int32) {
 	s.Complained = val
 }
 
-// One Report day of the emails sent on it, zero-filled across the range.
+// One step of the emails sent in it, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsEmailPoint
 type SiteAnalyticsEmailPoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// Emails sent that day, through every surface.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// Emails sent in it, through every surface.
 	Sent int32 `json:"sent"`
-	// Tracked emails sent that day that were opened.
+	// Tracked emails sent in it that were opened.
 	Opened OpenCount `json:"opened"`
-	// Tracked emails sent that day that were clicked.
+	// Tracked emails sent in it that were clicked.
 	Clicked int32 `json:"clicked"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsEmailPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsEmailPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsEmailPoint) GetTo() string {
+	return s.To
 }
 
 // GetSent returns the value of Sent.
@@ -69833,9 +69794,14 @@ func (s *SiteAnalyticsEmailPoint) GetClicked() int32 {
 	return s.Clicked
 }
 
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsEmailPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsEmailPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsEmailPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetSent sets the value of Sent.
@@ -69853,14 +69819,14 @@ func (s *SiteAnalyticsEmailPoint) SetClicked(val int32) {
 	s.Clicked = val
 }
 
-// The email report: the range ending today, the period just before it, and the range by Report day.
+// The email report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsEmailReport
 type SiteAnalyticsEmailReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsEmailPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsEmailPeriod `json:"previous"`
-	// One point per Report day of the range, oldest first.
+	// One point per step of the range, oldest first.
 	Timeseries []SiteAnalyticsEmailPoint `json:"timeseries"`
 }
 
@@ -70168,7 +70134,7 @@ func (s *SiteAnalyticsOpensCell) SetOpens(val OpenCount) {
 type SiteAnalyticsOverview struct {
 	Contacts    SiteAnalyticsContacts    `json:"contacts"`
 	Automations SiteAnalyticsAutomations `json:"automations"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsPeriod `json:"previous"`
@@ -70240,16 +70206,16 @@ func (s *SiteAnalyticsOverview) SetTotals(val SiteAnalyticsOverviewTotals) {
 }
 
 // One Channel's row of the overview: its figures of the range and of the period just before it, and
-// the range by Report day.
+// the range by step.
 // Ref: #/components/schemas/SiteAnalyticsOverviewChannel
 type SiteAnalyticsOverviewChannel struct {
 	// The Channel.
 	Channel SiteAnalyticsChannel `json:"channel"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsChannelFigures `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsChannelFigures `json:"previous"`
-	// One point per Report day of the range, oldest first.
+	// One point per step of the range, oldest first.
 	Timeseries []SiteAnalyticsChannelPoint `json:"timeseries"`
 }
 
@@ -70296,7 +70262,7 @@ func (s *SiteAnalyticsOverviewChannel) SetTimeseries(val []SiteAnalyticsChannelP
 // The totals row of the overview: the rows' counts summed.
 // Ref: #/components/schemas/SiteAnalyticsOverviewTotals
 type SiteAnalyticsOverviewTotals struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsTotalFigures `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsTotalFigures `json:"previous"`
@@ -70363,7 +70329,7 @@ func (s *SiteAnalyticsPeriod) SetNewContacts(val int32) {
 	s.NewContacts = val
 }
 
-// Selectable window for the analytics overview.
+// A period of Report days that ends today, whichever day that is.
 // Ref: #/components/schemas/SiteAnalyticsRange
 type SiteAnalyticsRange string
 
@@ -70424,11 +70390,11 @@ type SiteAnalyticsRevenue struct {
 	// When the Workspace's first Order was completed, in any currency and whatever the range; null while
 	// it has sent none. A Reporting currency chosen before any Order leaves it null.
 	FirstOrderAt NilTimestamp `json:"firstOrderAt"`
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsRevenuePeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsRevenuePeriod `json:"previous"`
-	// One point per Report day of the current period, oldest first, zero-filled.
+	// One point per step of the current period, oldest first, zero-filled.
 	Series []SiteRevenuePoint `json:"series"`
 }
 
@@ -70740,22 +70706,29 @@ func (s *SiteAnalyticsSMSPeriod) SetReceived(val int32) {
 	s.Received = val
 }
 
-// One Report day of the texts sent on it, zero-filled across the range.
+// One step of the texts sent in it, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsSmsPoint
 type SiteAnalyticsSMSPoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// Texts sent that day, through every surface.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// Texts sent in it, through every surface.
 	Sent int32 `json:"sent"`
-	// Tracked texts sent that day that were clicked.
+	// Tracked texts sent in it that were clicked.
 	Clicked int32 `json:"clicked"`
-	// Texts sent that day the provider reported undelivered.
+	// Texts sent in it the provider reported undelivered.
 	Undelivered int32 `json:"undelivered"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsSMSPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsSMSPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsSMSPoint) GetTo() string {
+	return s.To
 }
 
 // GetSent returns the value of Sent.
@@ -70773,9 +70746,14 @@ func (s *SiteAnalyticsSMSPoint) GetUndelivered() int32 {
 	return s.Undelivered
 }
 
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsSMSPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsSMSPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsSMSPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetSent sets the value of Sent.
@@ -70793,14 +70771,14 @@ func (s *SiteAnalyticsSMSPoint) SetUndelivered(val int32) {
 	s.Undelivered = val
 }
 
-// The SMS report: the range ending today, the period just before it, and the range by Report day.
+// The SMS report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsSmsReport
 type SiteAnalyticsSMSReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsSMSPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsSMSPeriod `json:"previous"`
-	// One point per Report day of the range, oldest first.
+	// One point per step of the range, oldest first.
 	Timeseries []SiteAnalyticsSMSPoint `json:"timeseries"`
 }
 
@@ -70851,23 +70829,30 @@ func (s *SiteAnalyticsSubscribedPeople) SetChannels(val []SiteAnalyticsChannelSu
 	s.Channels = val
 }
 
-// One Report day of a Channel's Subscribed people, zero-filled across the range.
+// One step of a Channel's Subscribed people, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsSubscribedPoint
 type SiteAnalyticsSubscribedPoint struct {
-	// Report day, YYYY-MM-DD in the Workspace time zone.
-	Date string `json:"date"`
-	// People who subscribed to the Channel that day: `email.confirmed` on email, `sms.confirmed` on SMS,
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// People who subscribed to the Channel in it: `email.confirmed` on email, `sms.confirmed` on SMS,
 	// `telegram.bound` and `telegram.resubscribed` on Telegram.
 	Subscribed int32 `json:"subscribed"`
-	// People who unsubscribed from the Channel that day (`<channel>.unsubscribed`).
+	// People who unsubscribed from the Channel in it (`<channel>.unsubscribed`).
 	Unsubscribed int32 `json:"unsubscribed"`
 	// Subscribed minus unsubscribed; negative when more people left than joined.
 	Net int32 `json:"net"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsSubscribedPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsSubscribedPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsSubscribedPoint) GetTo() string {
+	return s.To
 }
 
 // GetSubscribed returns the value of Subscribed.
@@ -70885,9 +70870,14 @@ func (s *SiteAnalyticsSubscribedPoint) GetNet() int32 {
 	return s.Net
 }
 
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsSubscribedPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsSubscribedPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsSubscribedPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetSubscribed sets the value of Subscribed.
@@ -71050,20 +71040,27 @@ func (s *SiteAnalyticsTelegramPeriod) SetReceived(val int32) {
 	s.Received = val
 }
 
-// One Report day of the Telegram messages sent on it, zero-filled across the range.
+// One step of the Telegram messages sent in it, zero-filled across the range.
 // Ref: #/components/schemas/SiteAnalyticsTelegramPoint
 type SiteAnalyticsTelegramPoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// Telegram messages sent that day, through every surface.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// Telegram messages sent in it, through every surface.
 	Sent int32 `json:"sent"`
-	// Tracked Telegram messages sent that day that were clicked.
+	// Tracked Telegram messages sent in it that were clicked.
 	Clicked int32 `json:"clicked"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteAnalyticsTelegramPoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteAnalyticsTelegramPoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteAnalyticsTelegramPoint) GetTo() string {
+	return s.To
 }
 
 // GetSent returns the value of Sent.
@@ -71076,9 +71073,14 @@ func (s *SiteAnalyticsTelegramPoint) GetClicked() int32 {
 	return s.Clicked
 }
 
-// SetDate sets the value of Date.
-func (s *SiteAnalyticsTelegramPoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteAnalyticsTelegramPoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteAnalyticsTelegramPoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetSent sets the value of Sent.
@@ -71091,14 +71093,14 @@ func (s *SiteAnalyticsTelegramPoint) SetClicked(val int32) {
 	s.Clicked = val
 }
 
-// The Telegram report: the range ending today, the period just before it, and the range by Report day.
+// The Telegram report: the period asked for, the period just before it, and the range by step.
 // Ref: #/components/schemas/SiteAnalyticsTelegramReport
 type SiteAnalyticsTelegramReport struct {
-	// The range ending today.
+	// The period asked for.
 	Current SiteAnalyticsTelegramPeriod `json:"current"`
 	// As many Report days just before it.
 	Previous SiteAnalyticsTelegramPeriod `json:"previous"`
-	// One point per Report day of the range, oldest first.
+	// One point per step of the range, oldest first.
 	Timeseries []SiteAnalyticsTelegramPoint `json:"timeseries"`
 }
 
@@ -82658,29 +82660,36 @@ func (s *SiteMomentScheduleInputKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// One Report day of the New people report: the Contacts created that day by the door they came
-// through, zero-filled across the range.
+// One step of the New people report: the Contacts created in it by the door they came through,
+// zero-filled across the range.
 // Ref: #/components/schemas/SiteNewPeoplePoint
 type SiteNewPeoplePoint struct {
-	// Report day, YYYY-MM-DD in the Workspace time zone.
-	Date string `json:"date"`
-	// Contacts created by hand that day.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// Contacts created by hand in it.
 	Manual int32 `json:"manual"`
-	// Contacts created through the API that day.
+	// Contacts created through the API in it.
 	API int32 `json:"api"`
-	// Contacts created by the tracker that day.
+	// Contacts created by the tracker in it.
 	Tracker int32 `json:"tracker"`
-	// Contacts a customer data platform created through an Event source that day.
+	// Contacts a customer data platform created through an Event source in it.
 	EventSource int32 `json:"eventSource"`
-	// Contacts created by a connected Data source that day.
+	// Contacts created by a connected Data source in it.
 	DataSource int32 `json:"dataSource"`
-	// Contacts created by a CSV import that day.
+	// Contacts created by a CSV import in it.
 	Import int32 `json:"import"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteNewPeoplePoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteNewPeoplePoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteNewPeoplePoint) GetTo() string {
+	return s.To
 }
 
 // GetManual returns the value of Manual.
@@ -82713,9 +82722,14 @@ func (s *SiteNewPeoplePoint) GetImport() int32 {
 	return s.Import
 }
 
-// SetDate sets the value of Date.
-func (s *SiteNewPeoplePoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteNewPeoplePoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteNewPeoplePoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetManual sets the value of Manual.
@@ -82748,12 +82762,12 @@ func (s *SiteNewPeoplePoint) SetImport(val int32) {
 	s.Import = val
 }
 
-// New people: Contacts created in the selected range, per Report day and by Contact source.
+// New people: Contacts created in the selected range, per step and by Contact source.
 // Ref: #/components/schemas/SiteNewPeopleReport
 type SiteNewPeopleReport struct {
 	// Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources.
 	Total int32 `json:"total"`
-	// One point per Report day in the range, oldest first.
+	// One point per step in the range, oldest first.
 	Timeseries []SiteNewPeoplePoint `json:"timeseries"`
 }
 
@@ -88371,23 +88385,30 @@ func (s *SiteResetPasswordInput) SetPassword(val string) {
 	s.Password = val
 }
 
-// One Report day of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders counted
-// in the Reporting currency that fell on that day in the Workspace time zone. A day with none is there
+// One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders counted in
+// the Reporting currency that fell on its days in the Workspace time zone. A step with none is there
 // with zeros.
 // Ref: #/components/schemas/SiteRevenuePoint
 type SiteRevenuePoint struct {
-	// The Report day, `YYYY-MM-DD` in the Workspace time zone.
-	Date string `json:"date"`
-	// The net change of revenue that day, in the minor unit of the Reporting currency (cents for USD,
-	// whole yen for JPY); a refund makes it negative.
+	// The step's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The step's last Report day, included: `from` itself when the step is a day.
+	To string `json:"to"`
+	// The net change of revenue in it, in the minor unit of the Reporting currency (cents for USD, whole
+	// yen for JPY); a refund makes it negative.
 	Amount int64 `json:"amount"`
-	// Orders completed that day.
+	// Orders completed in it.
 	Orders int32 `json:"orders"`
 }
 
-// GetDate returns the value of Date.
-func (s *SiteRevenuePoint) GetDate() string {
-	return s.Date
+// GetFrom returns the value of From.
+func (s *SiteRevenuePoint) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteRevenuePoint) GetTo() string {
+	return s.To
 }
 
 // GetAmount returns the value of Amount.
@@ -88400,9 +88421,14 @@ func (s *SiteRevenuePoint) GetOrders() int32 {
 	return s.Orders
 }
 
-// SetDate sets the value of Date.
-func (s *SiteRevenuePoint) SetDate(val string) {
-	s.Date = val
+// SetFrom sets the value of From.
+func (s *SiteRevenuePoint) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteRevenuePoint) SetTo(val string) {
+	s.To = val
 }
 
 // SetAmount sets the value of Amount.

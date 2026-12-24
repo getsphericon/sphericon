@@ -38,9 +38,9 @@ func TestSiteAnalyticsSmsMapsTheModule(t *testing.T) {
 		UndeliveredCodes: []siteapi.SiteAnalyticsUndeliveredCode{{Code: siteapi.NewNilString("30005"), Messages: 1}},
 	}, report.Current)
 	assert.Equal(t, "2026-04-03", report.Previous.From)
-	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint) (string, siteapi.SiteAnalyticsSMSPoint) { return p.Date, p })
-	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{Date: "2026-04-14", Sent: 1}, byDay["2026-04-14"])
-	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{Date: "2026-04-15", Sent: 1, Undelivered: 1}, byDay["2026-04-15"])
+	byDay := lo.SliceToMap(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint) (string, siteapi.SiteAnalyticsSMSPoint) { return p.From, p })
+	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{From: "2026-04-14", To: "2026-04-14", Sent: 1}, byDay["2026-04-14"])
+	assert.Equal(t, siteapi.SiteAnalyticsSMSPoint{From: "2026-04-15", To: "2026-04-15", Sent: 1, Undelivered: 1}, byDay["2026-04-15"])
 }
 
 // A report is a path of its own per Channel, so a Channel the app does not know has none.

@@ -12,7 +12,6 @@ import type {
   SiteAnalyticsChannelFigures,
   SiteAnalyticsOverview,
   SiteAnalyticsOverviewChannel,
-  SiteAnalyticsRange,
   SiteAnalyticsRevenuePeriod,
   RevenuePerRecipient,
 } from '../../generated/site-orval/models.ts'
@@ -20,6 +19,8 @@ import { getSiteAnalyticsRevenueSuspenseQueryOptions } from '../../generated/sit
 import { useAnalyticsChannelNames } from '../../hooks/useAnalyticsChannelNames.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { analyticsReportRoutes } from '../../utils/analyticsReports.ts'
+import { periodDays } from '../../utils/reportPeriod.ts'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import type { PeriodChange } from './analytics/periodChange.ts'
 import { clickRateChange, usePeriodChange } from './analytics/periodChange.ts'
 
@@ -88,18 +89,18 @@ function PerRecipientFigure({
 export function ChannelTable({
   overview,
   workspaceId,
-  range,
+  period,
 }: {
   overview: SiteAnalyticsOverview
   workspaceId: string
-  range: SiteAnalyticsRange
+  period: ReportPeriod
 }) {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
   const { formatMoney } = useFormat()
   const { totals } = overview
   const revenue = useSuspenseQuery(
-    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsRevenueSuspenseQueryOptions(workspaceId, period),
   ).data
   const currency = revenue.reportingCurrency
   // A Workspace that sends no Orders has no revenue column, as it has no revenue block.
@@ -142,7 +143,7 @@ export function ChannelTable({
     linkOptions({
       to: analyticsReportRoutes[row.channel].to,
       params: { workspaceId },
-      search: { range },
+      search: period,
     })
 
   const countColumn = (
@@ -163,7 +164,7 @@ export function ChannelTable({
   return (
     <Stack gap="md">
       <Text size="xs" c="dimmed">
-        {t(($) => $.overview.channels.previous[range])}
+        {t(($) => $.overview.channels.previous, { count: periodDays(period) })}
       </Text>
       <DataTable
         data={overview.channels}

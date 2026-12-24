@@ -1483,12 +1483,11 @@ model AutomationSkippedCounts {
   sendLocked: int32;
 }
 
-/** One Report day of an automation's results */
+/** One step of an automation's results: a Report day, or in a period longer than 92 days a week from
+ * Monday, of which the first and the last may be cut by the period */
 model AutomationResultsPoint {
   ...AutomationResultCounts;
-
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...AnalyticsDays;
 }
 
 /** The counts shared by every Channel an Automation has sent on. */

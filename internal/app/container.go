@@ -1392,7 +1392,7 @@ var orchestrationPackage = do.Package(
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.Reports, error) {
-		return automations.NewReports(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
+		return automations.NewReports(do.MustInvoke[*linkclick.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The views answer with the lint of an Automation's email steps, for the surfaces whose contract
 	// shows it; they lint through the Templates' lint of a message without a save.

@@ -1,13 +1,13 @@
-import { SegmentedControl } from '@mantine/core'
 import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { ReportPeriodInput } from '../../../components/ReportPeriodInput.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../../../generated/site-orval/forms.ts'
-import type { SiteAnalyticsRange } from '../../../generated/site-orval/models.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
+import { Route as analyticsRoute } from '../../../routes/workspaces/$workspaceId/analytics/route.tsx'
+import { periodSearch } from '../../../utils/reportPeriod.ts'
 
 interface ReportBoundaryProps {
   // The failure title; every report shares one unless it names its own.
@@ -16,37 +16,33 @@ interface ReportBoundaryProps {
 }
 
 // ReportBoundary owns the load states of an analytics report: a block skeleton while its query
-// loads and the failure alert after. It starts over when the section's window changes, so a window
-// that failed does not stay on screen. Its window is its one filter and shows its own value, so it
+// loads and the failure alert after. It starts over when the section's period changes, so a period
+// that failed does not stay on screen. Its period is its one filter and shows its own value, so it
 // has no filter reset; each report table owns its Refresh.
 export function ReportBoundary({ errorTitle, children }: ReportBoundaryProps) {
   const { t } = useTranslation()
-  const range = useAnalyticsRange()
+  const { workspaceId } = analyticsRoute.useParams()
+  const period = useAnalyticsPeriod()
   const navigate = useNavigate()
   return (
     <>
-      <SegmentedControl<SiteAnalyticsRange>
-        size="xs"
-        w="fit-content"
-        value={range}
+      <ReportPeriodInput
+        workspaceId={workspaceId}
+        value={period}
         onChange={(next) =>
           // The report being viewed stays. Resolved against the section itself, the target would
           // be its index, which redirects to the first report.
-          // The window keeps the scroll too: it is the same report, not a new page.
+          // The period keeps the scroll too: it is the same report, not a new page.
           void navigate({
             to: '.',
-            search: (prev) => ({ ...prev, range: next }),
+            search: (prev) => ({ ...prev, ...periodSearch(next) }),
             resetScroll: false,
           })
         }
-        data={zSiteAnalyticsRange.options.map((r) => ({
-          value: r,
-          label: t(($) => $.analytics.range[r]),
-        }))}
       />
 
       <QueryBoundary
-        key={range}
+        key={Object.values(period).join()}
         fallback={<BlockSkeleton />}
         errorTitle={errorTitle ?? t(($) => $.analytics.loadError)}
       >

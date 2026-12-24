@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 /**
- * One Report day of an automation&apos;s results
+ * One step of an automation&apos;s results: a Report day, or in a period longer than 92 days a week fromMonday, of which the first and the last may be cut by the period
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel, Parsable {
@@ -67,14 +67,6 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("completed");
     }
     /**
-     * Gets the date property value. The Report day, `YYYY-MM-DD` in the Workspace time zone
-     * @return a {@link String}
-     */
-    @jakarta.annotation.Nullable
-    public String getDate() {
-        return this.backingStore.get("date");
-    }
-    /**
      * Gets the entered property value. Enrollments that began: their triggering Event occurred in it
      * @return a {@link Integer}
      */
@@ -104,14 +96,23 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
      */
     @jakarta.annotation.Nonnull
     public Map<String, java.util.function.Consumer<ParseNode>> getFieldDeserializers() {
-        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(6);
+        final HashMap<String, java.util.function.Consumer<ParseNode>> deserializerMap = new HashMap<String, java.util.function.Consumer<ParseNode>>(7);
         deserializerMap.put("completed", (n) -> { this.setCompleted(n.getIntegerValue()); });
-        deserializerMap.put("date", (n) -> { this.setDate(n.getStringValue()); });
         deserializerMap.put("entered", (n) -> { this.setEntered(n.getIntegerValue()); });
         deserializerMap.put("exited", (n) -> { this.setExited(n.getIntegerValue()); });
         deserializerMap.put("failed", (n) -> { this.setFailed(n.getIntegerValue()); });
+        deserializerMap.put("from", (n) -> { this.setFrom(n.getStringValue()); });
         deserializerMap.put("goalReached", (n) -> { this.setGoalReached(n.getIntegerValue()); });
+        deserializerMap.put("to", (n) -> { this.setTo(n.getStringValue()); });
         return deserializerMap;
+    }
+    /**
+     * Gets the from property value. The first Report day, `YYYY-MM-DD`
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getFrom() {
+        return this.backingStore.get("from");
     }
     /**
      * Gets the goalReached property value. Enrollments that ended in it because their goal event was recorded
@@ -122,17 +123,26 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         return this.backingStore.get("goalReached");
     }
     /**
+     * Gets the to property value. The last Report day, included
+     * @return a {@link String}
+     */
+    @jakarta.annotation.Nullable
+    public String getTo() {
+        return this.backingStore.get("to");
+    }
+    /**
      * Serializes information the current object
      * @param writer Serialization writer to use to serialize this model
      */
     public void serialize(@jakarta.annotation.Nonnull final SerializationWriter writer) {
         Objects.requireNonNull(writer);
         writer.writeIntegerValue("completed", this.getCompleted());
-        writer.writeStringValue("date", this.getDate());
         writer.writeIntegerValue("entered", this.getEntered());
         writer.writeIntegerValue("exited", this.getExited());
         writer.writeIntegerValue("failed", this.getFailed());
+        writer.writeStringValue("from", this.getFrom());
         writer.writeIntegerValue("goalReached", this.getGoalReached());
+        writer.writeStringValue("to", this.getTo());
         writer.writeAdditionalData(this.getAdditionalData());
     }
     /**
@@ -158,13 +168,6 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         this.backingStore.set("completed", value);
     }
     /**
-     * Sets the date property value. The Report day, `YYYY-MM-DD` in the Workspace time zone
-     * @param value Value to set for the date property.
-     */
-    public void setDate(@jakarta.annotation.Nullable final String value) {
-        this.backingStore.set("date", value);
-    }
-    /**
      * Sets the entered property value. Enrollments that began: their triggering Event occurred in it
      * @param value Value to set for the entered property.
      */
@@ -186,10 +189,24 @@ public class AutomationResultsPoint implements AdditionalDataHolder, BackedModel
         this.backingStore.set("failed", value);
     }
     /**
+     * Sets the from property value. The first Report day, `YYYY-MM-DD`
+     * @param value Value to set for the from property.
+     */
+    public void setFrom(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("from", value);
+    }
+    /**
      * Sets the goalReached property value. Enrollments that ended in it because their goal event was recorded
      * @param value Value to set for the goalReached property.
      */
     public void setGoalReached(@jakarta.annotation.Nullable final Integer value) {
         this.backingStore.set("goalReached", value);
+    }
+    /**
+     * Sets the to property value. The last Report day, included
+     * @param value Value to set for the to property.
+     */
+    public void setTo(@jakarta.annotation.Nullable final String value) {
+        this.backingStore.set("to", value);
     }
 }

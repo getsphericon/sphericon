@@ -19,7 +19,7 @@ import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { AnchorLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import type { SiteAnalyticsRange, SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
+import type { SiteBroadcastSummary } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsOverviewSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { getSiteBroadcastsListSuspenseQueryOptions } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
@@ -27,6 +27,7 @@ import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceI
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as newBroadcastRoute } from '../../routes/workspaces/$workspaceId/broadcasts/new.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 
 const LIMIT = 5
 
@@ -41,7 +42,7 @@ const LIMIT = 5
 // It has no Refresh, against "every server-backed grid has Refresh" (docs/standards/ui.md): it is
 // a digest of two lists and a snapshot on a landing page, not a list to manage, and each of them
 // already refreshes on its own when it goes stale. The full list, with its Refresh, is a link away.
-function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAnalyticsRange }) {
+function SendsTable({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
   const { t } = useTranslation()
   const broadcastReport = (record: SiteBroadcastSummary) =>
     linkOptions({
@@ -60,7 +61,7 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
         order: 'sentLatest',
         pageSize: LIMIT,
       }),
-      getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, { range }),
+      getSiteAnalyticsOverviewSuspenseQueryOptions(workspaceId, period),
     ],
   })
   const automations = overview.data.automations
@@ -145,15 +146,9 @@ function SendsTable({ workspaceId, range }: { workspaceId: string; range: SiteAn
 
 // SendsBlock replaces the create cards and the list of what was created last: what is going out
 // and what went out tells more than creation order, and creating is a button in its header. It
-// is live, not bound to the page's period: `range` is only the period the overview it reads its
+// is live, not bound to the page's period: `period` is only the period the overview it reads its
 // Automations from is read for.
-export function SendsBlock({
-  workspaceId,
-  range,
-}: {
-  workspaceId: string
-  range: SiteAnalyticsRange
-}) {
+export function SendsBlock({ workspaceId, period }: { workspaceId: string; period: ReportPeriod }) {
   const { t } = useTranslation()
   return (
     <Stack component="section" gap="md">
@@ -182,8 +177,12 @@ export function SendsBlock({
           </Menu.Dropdown>
         </Menu>
       </PageHeader>
-      <QueryBoundary fallback={<BlockSkeleton />} errorTitle={t(($) => $.overview.sends.loadError)}>
-        <SendsTable workspaceId={workspaceId} range={range} />
+      <QueryBoundary
+        resetKeys={[period]}
+        fallback={<BlockSkeleton />}
+        errorTitle={t(($) => $.overview.sends.loadError)}
+      >
+        <SendsTable workspaceId={workspaceId} period={period} />
       </QueryBoundary>
     </Stack>
   )

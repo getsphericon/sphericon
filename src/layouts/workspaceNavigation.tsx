@@ -40,6 +40,7 @@ import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templ
 import { Route as topicsRoute } from '../routes/workspaces/$workspaceId/topics.tsx'
 import { Route as transactionalEmailsRoute } from '../routes/workspaces/$workspaceId/transactional-emails/index.tsx'
 import { analyticsChannels, analyticsReportRoutes } from '../utils/analyticsReports.ts'
+import { reportPeriodOf } from '../utils/reportPeriod.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -58,13 +59,14 @@ export type WorkspaceNavEntry = { page: WorkspaceNavPage } | { group: WorkspaceN
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
-  // The analytics window rides along from one report to the next; outside analytics, the overview
+  // The analytics period rides along from one report to the next; outside analytics, the overview
   // included, it is the default.
-  const range = useMatch({
+  const search = useMatch({
     from: analyticsRoute.id,
     shouldThrow: false,
-    select: (match) => match.search.range,
+    select: (match) => match.search,
   })
+  const period = search && reportPeriodOf(search)
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
@@ -173,7 +175,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         label: t(($) => $.nav.analytics),
         icon: <Icon icon={IconChartBar} />,
         pages: reports,
-        search: { range },
+        ...(period ? { search: period } : {}),
       },
     },
     {

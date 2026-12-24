@@ -4,32 +4,20 @@ using TypeSpec.Rest.Resource;
 
 namespace Sphericon;
 
-/** The length of the period an automation's results are read over, in Report days (ADR 0057), today included */
-enum AutomationReportPeriod {
-  `7d`,
-  `14d`,
-  `30d`,
-  `90d`,
-}
-
 /** An automation's results over a period of Report days, read from its enrollments, with the
  * period just before it to compare with */
 model AutomationResults {
-  /** The period the results are read over */
-  period: AutomationReportPeriod;
-
-  /** The period ending today */
+  /** The period asked for */
   current: AutomationPeriodResults;
 
   /** As many Report days just before it */
   previous: AutomationPeriodResults;
 
-  /** The current period by Report day, oldest first, a day with nothing at zero */
+  /** The current period by step, oldest first, a step with nothing at zero */
   series: AutomationResultsPoint[];
 }
 
 const automationResultsExample = #{
-  period: AutomationReportPeriod.`30d`,
   current: automationPeriodResultsExample,
   previous: automationPeriodResultsExample,
   series: #[],
@@ -302,7 +290,9 @@ namespace SiteAutomationReports {
 
     /** The period the results are read over (defaults to 30d) */
     @query
-    period?: AutomationReportPeriod = AutomationReportPeriod.`30d`,
+    range?: SiteAnalyticsRange = SiteAnalyticsRange.`30d`,
+
+    ...SiteReportDates,
 
     /** The version whose Splits are read, by number (defaults to the live one); 404 when the automation has no such published version */
     @query

@@ -26,21 +26,21 @@ var channelReports = []struct {
 		if err != nil {
 			return nil, err
 		}
-		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date }), nil
+		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.From }), nil
 	}},
 	{"sms", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error) {
 		report, err := c.SiteAnalyticsSMSReport(ctx, siteapi.SiteAnalyticsSMSReportParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
-		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint, _ int) string { return p.Date }), nil
+		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsSMSPoint, _ int) string { return p.From }), nil
 	}},
 	{"telegram", func(ctx context.Context, c *siteapi.Client, workspace siteapi.EntityID) ([]string, error) {
 		report, err := c.SiteAnalyticsTelegramReport(ctx, siteapi.SiteAnalyticsTelegramReportParams{WorkspaceID: workspace})
 		if err != nil {
 			return nil, err
 		}
-		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsTelegramPoint, _ int) string { return p.Date }), nil
+		return lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsTelegramPoint, _ int) string { return p.From }), nil
 	}},
 }
 

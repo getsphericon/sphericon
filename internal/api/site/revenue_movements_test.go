@@ -72,7 +72,7 @@ func byDayOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID) (total int64,
 	days = map[string]int64{}
 	for _, p := range got.Series {
 		if p.Amount != 0 {
-			days[p.Date] = p.Amount
+			days[p.From] = p.Amount
 		}
 	}
 	return got.Current.Total, days
@@ -193,7 +193,7 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	dollars := revenueOf(t, member, yenShop, week)
 	assert.EqualValues(t, 1999, dollars.Current.Total)
 	assert.EqualValues(t, 1, dollars.Current.Orders)
-	assert.Contains(t, dollars.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly), Amount: 1999, Orders: 1})
+	assert.Contains(t, dollars.Series, siteapi.SiteRevenuePoint{From: dollarDay.Format(time.DateOnly), To: dollarDay.Format(time.DateOnly), Amount: 1999, Orders: 1})
 
 	// The late refund rebuilds the later purchase correction while the Workspace reports in USD.
 	s.at(refundDay, "Order Refunded", map[string]string{"order_id": `"yen"`, "total": "125"})
@@ -203,10 +203,10 @@ func TestReportingCurrencySelectsTheOrdersDailyMovements(t *testing.T) {
 	yen := revenueOf(t, member, yenShop, week)
 	assert.EqualValues(t, 1625, yen.Current.Total)
 	assert.EqualValues(t, 1, yen.Current.Orders)
-	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: yenDay.Format(time.DateOnly), Amount: 1500, Orders: 1})
-	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: refundDay.Format(time.DateOnly), Amount: -125})
-	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: updateDay.Format(time.DateOnly), Amount: 250})
-	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{Date: dollarDay.Format(time.DateOnly)})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{From: yenDay.Format(time.DateOnly), To: yenDay.Format(time.DateOnly), Amount: 1500, Orders: 1})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{From: refundDay.Format(time.DateOnly), To: refundDay.Format(time.DateOnly), Amount: -125})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{From: updateDay.Format(time.DateOnly), To: updateDay.Format(time.DateOnly), Amount: 250})
+	assert.Contains(t, yen.Series, siteapi.SiteRevenuePoint{From: dollarDay.Format(time.DateOnly), To: dollarDay.Format(time.DateOnly)})
 
 	// test writes: the switch to USD again, which must restore the first reading.
 	switchCurrency(t, owner, "USD")

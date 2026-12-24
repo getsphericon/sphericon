@@ -6,14 +6,12 @@ import { useTranslation } from 'react-i18next'
 
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
-import type {
-  SiteAnalyticsOverview,
-  SiteAnalyticsRange,
-} from '../../generated/site-orval/models.ts'
+import type { SiteAnalyticsOverview } from '../../generated/site-orval/models.ts'
 import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as newPeopleRoute } from '../../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
+import type { ReportPeriod } from '../../utils/reportPeriod.ts'
 import { useNewPeopleSeries } from './analytics/newPeopleSeries.ts'
 import { usePeriodComparison } from './analytics/periodChange.ts'
 
@@ -46,19 +44,19 @@ function Figure({
 // one row; the per-day chart is the report's, one link away. It is absent until the first Contact.
 export function ContactsCard({
   workspaceId,
-  range,
+  period,
   overview,
 }: {
   workspaceId: string
-  range: SiteAnalyticsRange
+  period: ReportPeriod
   overview: SiteAnalyticsOverview
 }) {
   const { t } = useTranslation()
   const { formatNumber, formatPercent } = useFormat()
-  const { comparisonOf } = usePeriodComparison(range)
+  const { comparisonOf } = usePeriodComparison(period)
   const series = useNewPeopleSeries()
   const people = useSuspenseQuery(
-    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsNewPeopleSuspenseQueryOptions(workspaceId, period),
   ).data
   const { contacts, current, previous } = overview
   if (contacts.total === 0) {
@@ -75,7 +73,7 @@ export function ContactsCard({
   return (
     <Stack component="section" gap="sm">
       <PageHeader order={2} title={t(($) => $.overview.contacts.title)}>
-        <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={{ range }} size="sm">
+        <AnchorLink to={newPeopleRoute.to} params={{ workspaceId }} search={period} size="sm">
           {t(($) => $.overview.contacts.report)}
         </AnchorLink>
       </PageHeader>

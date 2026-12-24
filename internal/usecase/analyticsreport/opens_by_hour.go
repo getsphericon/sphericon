@@ -28,17 +28,17 @@ type OpensByHour struct {
 // OpensByHour counts the human opens of the window by hour of day and day of week, both read in
 // the Workspace time zone (ADR 0057). Machine opens (ADR 0053) are in no cell. An open happened
 // when its `occurred_at` says (ADR 0044).
-func (m *UseCase) OpensByHour(ctx context.Context, s *ent.Scoped, w Window) (*OpensByHour, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) OpensByHour(ctx context.Context, s *ent.Scoped, p reportday.Period) (*OpensByHour, error) {
+	return readOver(ctx, m, s, p, opensByHourIn)
+}
+
+func opensByHourIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*OpensByHour, error) {
 	var rows []struct {
 		Weekday int `sql:"weekday"`
 		Hour    int `sql:"hour"`
 		Opens   int `sql:"opens"`
 	}
-	err = s.Event().Query().
+	err := s.Event().Query().
 		Where(
 			event.ActionEQ(systemevent.EmailOpened), events.HumanOnly(),
 			event.OccurredAtGTE(days.Since), event.OccurredAtLT(days.Until),

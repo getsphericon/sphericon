@@ -42,15 +42,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// Window is the selectable trailing window in Report days, today included.
-type Window int
-
-const (
-	Window7Days  Window = 7
-	Window30Days Window = 30
-	Window90Days Window = 90
-)
-
 // UseCase computes the Analytics reports.
 type UseCase struct {
 	clicks      *linkclick.Module
@@ -84,14 +75,29 @@ func New(m Modules, now func() time.Time) *UseCase {
 	}
 }
 
-// days is the trailing Report-day window of w days for the Workspace behind s, read in its
-// time zone; every report of the use case cuts its window here.
-func (m *UseCase) days(ctx context.Context, s *ent.Scoped, w Window) (reportday.Window, error) {
+// days is the Report days of p for the Workspace behind s, read in its time zone; every report of
+// the console cuts its window here.
+func (m *UseCase) days(ctx context.Context, s *ent.Scoped, p reportday.Period) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
 	}
-	return reportday.TrailingIn(m.now(), ws.Timezone, int(w))
+	return p.WindowIn(m.now(), ws.Timezone)
+}
+
+// readOver runs read over the Report days of p, every query of it in one snapshot: a year is read
+// several times faster there, each query planned for its own values (events.Bus.WithinSnapshotTx).
+func readOver[T any](ctx context.Context, m *UseCase, s *ent.Scoped, p reportday.Period, read func(context.Context, *ent.Scoped, reportday.Window) (T, error)) (T, error) {
+	var report T
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+		days, err := m.days(ctx, ts, p)
+		if err != nil {
+			return err
+		}
+		report, err = read(ctx, ts, days)
+		return err
+	})
+	return report, err
 }
 
 // sentIn matches the Outbound messages sent in [since, until), through every surface. The send

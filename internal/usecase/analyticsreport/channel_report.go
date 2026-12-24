@@ -2,6 +2,7 @@ package analyticsreport
 
 import (
 	"context"
+	"slices"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -24,7 +25,7 @@ import (
 // Channel's report shares, which this file reads: what the Channel sent in a period by surface, and
 // its send cohort with the click rate. A report counts the Channel's messages alone, so no figure
 // and no rate is pooled across Channels. A Channel's own figures are extra filtered counts over the
-// same rows (channelCounts' own), and its daily series is dailySeries over the same rows by day.
+// same rows (channelCounts' own), and its series is seriesOf over the same rows by day.
 
 // Surfaces is what a Channel sent in a period by the surface that asked for it.
 type Surfaces struct {
@@ -144,14 +145,9 @@ func (p pair[T]) at(s side) T {
 	return p.Current
 }
 
-// over sums the values of the Report days of w, the zero value when none has one.
-func over[V any](w reportday.Window, byDay map[string]V, plus func(a, b V) V) V {
-	return lo.Reduce(w.Dates, func(total V, day string, _ int) V { return plus(total, byDay[day]) }, *new(V))
-}
-
 // pairOf sums values read by Report day over days.WithPrevious() into the two periods.
 func pairOf[V any](days reportday.Window, byDay map[string]V, plus func(a, b V) V) pair[V] {
-	return pair[V]{Current: over(days, byDay, plus), Previous: over(days.Previous(), byDay, plus)}
+	return pair[V]{Current: reportday.Sum(days, byDay, plus), Previous: reportday.Sum(days.Previous(), byDay, plus)}
 }
 
 func sum(a, b int) int { return a + b }
@@ -205,16 +201,16 @@ func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channe
 
 // channelReport assembles a Channel's report from the rows for both periods. period builds each
 // period's figures, with at selecting the corresponding counts from other queries. point builds
-// one day of the current period's series.
+// one step of the current period's series.
 func channelReport[R sharedRow, P, T any](
 	days reportday.Window, rows []R,
 	period func(w reportday.Window, rows []R, at side) P,
-	point func(day string, rows []R) T,
+	point func(step reportday.Window, rows []R) T,
 ) (currentPeriod, previousPeriod P, series []T) {
 	split := splitByDay(days, rows, func(r R) string { return r.shared().Day })
 	cur := period(days, split.Current, current)
 	prev := period(days.Previous(), split.Previous, previous)
-	return cur, prev, dailySeries(days, split.Current, point)
+	return cur, prev, seriesOf(days, split.Current, point)
 }
 
 // sends is the shared figures of a Channel's rows: every message sent, by surface, and the cohort.
@@ -250,12 +246,12 @@ func sendsOf[R sharedRow](rows []R) sends {
 	return out
 }
 
-// dailySeries is one point per Report day of days, oldest first, from a Channel's rows by day:
-// point builds a day's from its rows, none on a day nothing was sent. The local dates make a 23- or
-// 25-hour day one bucket.
-func dailySeries[R sharedRow, P any](days reportday.Window, rows []R, point func(day string, rows []R) P) []P {
+// seriesOf is one point per step of days (reportday.Series), oldest first, from a Channel's rows by
+// day: point builds a step's from the rows of its days, none where nothing was sent. The local dates
+// make a 23- or 25-hour day one bucket.
+func seriesOf[R sharedRow, P any](days reportday.Window, rows []R, point func(step reportday.Window, rows []R) P) []P {
 	byDay := lo.GroupBy(rows, func(r R) string { return r.shared().Day })
-	return reportday.Fill(days, byDay, point)
+	return reportday.Series(days.Steps(), byDay, func(a, b []R) []R { return slices.Concat(a, b) }, point)
 }
 
 // actionDayRow is the Events of one action on one Report day.

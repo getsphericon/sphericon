@@ -4,9 +4,10 @@ import type {
   OpenCount,
   OpenRate,
   SiteAnalyticsChannelFigures,
-  SiteAnalyticsRange,
 } from '../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
+import { periodDays } from '../../../utils/reportPeriod.ts'
+import type { ReportPeriod } from '../../../utils/reportPeriod.ts'
 
 // OpenValue is an open figure (ADR 0189): only its own component (OpenFigure) reads its value and
 // shows its change, beside its confidence.
@@ -61,14 +62,14 @@ export function usePeriodChange() {
 }
 
 // usePeriodComparison is the line under a figure of a report: its value in the period before,
-// named by range, and the change since. It knows no Channel and no page, and takes the range from
+// named by its length, and the change since. It knows no Channel and no page, and takes the period from
 // its caller, since the overview reads it outside the analytics section. comparisonOf builds a
 // card's comparison of a figure; an open figure's change is left to OpenFigure, handed the figure
 // to change to.
-export function usePeriodComparison(range: SiteAnalyticsRange) {
+export function usePeriodComparison(period: ReportPeriod) {
   const { t } = useTranslation()
   const change = usePeriodChange()
-  const label = t(($) => $.overview.previous[range])
+  const label = t(($) => $.overview.previous, { count: periodDays(period) })
   return {
     comparisonOf: (figure: ComparedFigure) => {
       if (isOpen(figure)) {

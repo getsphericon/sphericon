@@ -9,13 +9,13 @@ import { PageHeader } from '../../../components/PageHeader.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { getSiteAnalyticsEventsSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
 import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { Route as activityRoute } from '../../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
-// EventsReportPage is the Events report: every action of the section's window with how often it
+// EventsReportPage is the Events report: every action of the section's period with how often it
 // happened, for how many Contacts and when it last did. An action opens the Activity feed on it.
 export function EventsReportPage() {
   const { t } = useTranslation()
@@ -33,9 +33,9 @@ function EventsReport() {
   const { t } = useTranslation()
   const { workspaceId } = eventsRoute.useParams()
   const labelOf = useEventActionLabel()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
 
-  const options = getSiteAnalyticsEventsSuspenseQueryOptions(workspaceId, { range })
+  const options = getSiteAnalyticsEventsSuspenseQueryOptions(workspaceId, period)
   const actions = useSuspenseQuery(options).data.actions
   const actionActivity = (record: (typeof actions)[number]) =>
     linkOptions({

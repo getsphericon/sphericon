@@ -88,7 +88,7 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 		})
 		require.NoError(t, err)
 		report := res
-		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
+		dates := lo.Map(report.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.From })
 		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), tc.days), dates, string(tc.r))
 		// Globex's one marketing email (a usage fixture, sent an hour ago) is in every cohort, unengaged.
 		assert.Equal(t, int32(1), report.Current.Cohort.Tracked)
@@ -101,8 +101,27 @@ func TestSiteAnalyticsRangesAndEmptyWorkspace(t *testing.T) {
 	// No range given defaults to 7 days.
 	def, err := jane.SiteAnalyticsEmailReport(ctx, siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
 	require.NoError(t, err)
-	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.Date })
+	defaultDates := lo.Map(def.Timeseries, func(p siteapi.SiteAnalyticsEmailPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 7), defaultDates)
+}
+
+func TestSiteReportsAreReadOverTheDatesARequestNames(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	november := siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+		From: siteapi.NewOptDate(time.Date(2025, 11, 1, 0, 0, 0, 0, time.UTC)), To: siteapi.NewOptDate(time.Date(2025, 11, 30, 0, 0, 0, 0, time.UTC)),
+	}
+
+	report, err := jane.SiteAnalyticsEmailReport(t.Context(), november)
+
+	require.NoError(t, err)
+	assert.Equal(t, [4]string{"2025-11-01", "2025-11-30", "2025-10-02", "2025-10-31"},
+		[4]string{report.Current.From, report.Current.To, report.Previous.From, report.Previous.To}, "the dates win over the range")
+
+	november.To = siteapi.NewOptDate(time.Now().AddDate(0, 0, 3))
+	_, err = jane.SiteAnalyticsEmailReport(t.Context(), november)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
 func TestSiteOAuthConsentErrorBranches(t *testing.T) {

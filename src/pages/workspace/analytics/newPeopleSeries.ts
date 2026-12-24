@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { SiteNewPeoplePoint } from '../../../generated/site-orval/models.ts'
 
-type Source = Exclude<keyof SiteNewPeoplePoint, 'date'>
+type Source = Exclude<keyof SiteNewPeoplePoint, 'from' | 'to'>
 
 // useNewPeopleSeries is the Contact sources of the New people series with their labels and
 // colours, so the report and the overview's Contacts card name them alike.

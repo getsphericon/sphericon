@@ -48,10 +48,12 @@ import {
   eventTrigger,
   liveAutomation,
 } from '../../test/payloads.ts'
+import { pickRange } from '../../test/pickPeriod.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { formatDateTime } from '../../utils/datetime.ts'
 import { AutomationReportPage } from './report.tsx'
@@ -612,10 +614,9 @@ test('Revert drops the draft', async () => {
   await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 
-// The 30 days to 17 March against the 30 days before: what the report answers when the page names
-// no period, the contract's default.
+// The 30 days to 17 March against the 30 days before: what the report answers for the period
+// the page opens with.
 const MONTH: AutomationResults = {
-  period: '30d',
   current: {
     entered: 4,
     completed: 1,
@@ -681,15 +682,14 @@ const MONTH: AutomationResults = {
 
 // The 7 days to 17 March against the 7 days before.
 const WEEK: AutomationResults = {
-  period: '7d',
   current: { ...MONTH.current, entered: 9, from: '2026-03-11', to: '2026-03-17' },
   previous: { ...MONTH.previous, entered: 6, from: '2026-03-04', to: '2026-03-10' },
   series: [],
 }
 
-// The results the report answers for the period a request names (none: the default).
+// The results the report answers for the range a request names.
 const RESULTS_BY_PERIOD = new Map<string | null, AutomationResults>([
-  [null, MONTH],
+  ['30d', MONTH],
   ['7d', WEEK],
 ])
 
@@ -763,13 +763,37 @@ test('shows what the enrollments did in the period against the period before', a
     .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/skipped-entries`)
 })
 
+test('a period the server refuses keeps the control that picks another', async () => {
+  worker.use(
+    getSiteAutomationsGetMockHandler(PENDING),
+    http.get<{ workspaceId: string; automationId: string }>(
+      getSiteAutomationReportsGetUrl(':workspaceId', ':automationId'),
+      ({ request }) =>
+        answerOf(
+          new Map([
+            ['30d', () => siteRefusal(400, { fields: {}, form: 'The period ends after today' })],
+            ['7d', () => HttpResponse.json({ ...NO_AUTOMATION_REPORT, results: WEEK })],
+          ]),
+          new URL(request.url).searchParams.get('range'),
+        )(),
+    ),
+    getSiteEnrollmentsListMockHandler(page([])),
+  )
+  const { screen } = await renderWithRouter(<AutomationReportPage />, MOUNT)
+  await expect.element(screen.getByRole('alert')).toBeVisible()
+
+  await pickRange('Last 7 days')
+
+  await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50% increase' })).toBeVisible()
+})
+
 test('the period picked shows the results of that period', async () => {
   worker.use(
     getSiteAutomationsGetMockHandler(PENDING),
     http.get<{ workspaceId: string; automationId: string }>(
       getSiteAutomationReportsGetUrl(':workspaceId', ':automationId'),
       ({ request }) => {
-        const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('period'))
+        const results = RESULTS_BY_PERIOD.get(new URL(request.url).searchParams.get('range'))
         return HttpResponse.json({
           ...NO_AUTOMATION_REPORT,
           results: results ?? NO_AUTOMATION_RESULTS,
@@ -783,7 +807,7 @@ test('the period picked shows the results of that period', async () => {
     .element(screen.getByRole('row', { name: 'Entered 4 3 +33.33% increase' }))
     .toBeVisible()
 
-  await screen.getByText('7 days', { exact: true }).click()
+  await pickRange('Last 7 days')
 
   await expect.element(screen.getByRole('row', { name: 'Entered 9 6 +50% increase' })).toBeVisible()
   await expect.element(screen.getByText('Previous 7 days', { exact: true })).toBeVisible()

@@ -28,27 +28,26 @@ model SiteAnalyticsTelegramPeriod {
   received: int32;
 }
 
-/** One Report day of the Telegram messages sent on it, zero-filled across the range */
+/** One step of the Telegram messages sent in it, zero-filled across the range */
 model SiteAnalyticsTelegramPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** Telegram messages sent that day, through every surface */
+  /** Telegram messages sent in it, through every surface */
   sent: int32;
 
-  /** Tracked Telegram messages sent that day that were clicked */
+  /** Tracked Telegram messages sent in it that were clicked */
   clicked: int32;
 }
 
-/** The Telegram report: the range ending today, the period just before it, and the range by Report day */
+/** The Telegram report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsTelegramReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsTelegramPeriod;
 
   /** As many Report days just before it */
   previous: SiteAnalyticsTelegramPeriod;
 
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsTelegramPoint[];
 }
 
@@ -63,5 +62,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsTelegramReport | SiteErrorResponse;
 }

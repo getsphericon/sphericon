@@ -97,7 +97,7 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the series property value. The current period by Report day, oldest first, a day with nothing at zero
+     * Gets the series property value. The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero
      * @return array<AutomationResultsPoint>|null
     */
     public function getSeries(): ?array {
@@ -154,7 +154,7 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the series property value. The current period by Report day, oldest first, a day with nothing at zero
+     * Sets the series property value. The current period by Report day, or by week when it is longer than 92 days, oldest first, a step with nothing at zero
      * @param array<AutomationResultsPoint>|null $value Value to set for the series property.
     */
     public function setSeries(?array $value): void {

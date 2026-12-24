@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -37,11 +38,11 @@ type LinkClicks struct {
 // ClicksByLink counts the human clicks of the window over the whole Workspace by link, each
 // link split by the Broadcast or Automation that carried it (ADR 0053 leaves machine clicks
 // out).
-func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, w Window) ([]LinkClicks, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, p reportday.Period) ([]LinkClicks, error) {
+	return readOver(ctx, m, s, p, m.clicksByLinkIn)
+}
+
+func (m *UseCase) clicksByLinkIn(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]LinkClicks, error) {
 	rows, err := m.clicks.ByOwner(ctx, s, linkclick.Between{Since: days.Since, Until: days.Until})
 	if err != nil {
 		return nil, err

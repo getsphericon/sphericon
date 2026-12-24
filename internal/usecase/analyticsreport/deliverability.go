@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 )
 
 // DomainRates are the Complaint and Bounce rates of one Sending domain, as the (numerator,
@@ -42,16 +43,16 @@ type DeliverabilityReport struct {
 // internal/domain/sending/reputation, the one place that counts, with its volume floor on the
 // Complaint rate; the core sets no limit on them. Beside them, the email messages sent in the window
 // are split by Mailbox provider (mailboxproviders.Split, ADR 0185), with no floor.
-func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, w Window) (*DeliverabilityReport, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
-	}
+func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, p reportday.Period) (*DeliverabilityReport, error) {
+	return readOver(ctx, m, s, p, m.deliverabilityIn)
+}
+
+func (m *UseCase) deliverabilityIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*DeliverabilityReport, error) {
 	rates, err := m.rates.Rates(ctx, s, reputation.Window{Since: days.Since, Until: days.Until})
 	if err != nil {
 		return nil, err
 	}
-	out := &DeliverabilityReport{Window: time.Duration(w) * 24 * time.Hour, Domains: make([]DomainRates, 0, len(rates))}
+	out := &DeliverabilityReport{Window: time.Duration(len(days.Dates)) * 24 * time.Hour, Domains: make([]DomainRates, 0, len(rates))}
 	for _, r := range rates {
 		// A domain with no traffic in the window is left out. A counted complaint or a bounce of
 		// mail sent before the window is traffic too: it is listed, with its rate undefined. A

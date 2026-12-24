@@ -3,6 +3,9 @@ status: accepted
 build: done
 ---
 
+> **Amended by [[0377-a-report-in-the-console-is-read-over-any-dates]]:** the console's
+> reports take any dates too.
+
 # An agent reads the Workspace's results in one overview, over dates it names
 
 Amends [[0211-workspace-analytics-are-per-channel]] (`/api` had no analytics).

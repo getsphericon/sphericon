@@ -29,7 +29,7 @@ const period: SiteAnalyticsTelegramPeriod = {
 const report: SiteAnalyticsTelegramReport = {
   current: period,
   previous: { ...period, from: '2026-10-18', to: '2026-10-24', sent: 640 },
-  timeseries: [{ date: '2026-10-31', sent: 860, clicked: 96 }],
+  timeseries: [{ from: '2026-10-31', to: '2026-10-31', sent: 860, clicked: 96 }],
 }
 
 test("shows Telegram's figures, each with the previous period, and says it reports no delivery", async () => {
@@ -40,7 +40,7 @@ test("shows Telegram's figures, each with the previous period, and says it repor
   await expect.element(sent.getByText('860', { exact: true })).toBeVisible()
   await expectAccessible()
   await expect
-    .element(screen.getByRole('figure', { name: 'Telegram messages by day' }))
+    .element(screen.getByRole('figure', { name: 'Telegram messages over time' }))
     .toBeVisible()
   await expect.element(sent.getByText(/Previous 7 days: 640/)).toBeVisible()
   await expect

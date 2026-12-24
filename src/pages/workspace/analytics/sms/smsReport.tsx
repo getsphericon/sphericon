@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '../../../../components/PageHeader.tsx'
 import type { SiteAnalyticsSmsPeriod } from '../../../../generated/site-orval/models.ts'
 import { getSiteAnalyticsSmsReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
-import { useAnalyticsRange } from '../../../../hooks/useAnalyticsRange.ts'
+import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { Route as smsRoute } from '../../../../routes/workspaces/$workspaceId/analytics/sms.tsx'
 import { PeriodStatCard } from '../PeriodStatCard.tsx'
@@ -14,8 +14,8 @@ import { ReportEmptyState } from '../ReportEmptyState.tsx'
 import { ReportSeriesChart } from '../ReportSeriesChart.tsx'
 import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 
-// SmsReportPage is the SMS report (ADR 0211): what the Workspace's texts did over the window, with
-// the period before it under every figure. SMS has no opens and no bounces, so it shows none.
+// SmsReportPage is the SMS report (ADR 0211): what the Workspace's texts did over the period, with
+// the one before it under every figure. SMS has no opens and no bounces, so it shows none.
 export function SmsReportPage() {
   const { t } = useTranslation()
   return (
@@ -33,9 +33,9 @@ export function SmsReportPage() {
 function SmsReport() {
   const { t } = useTranslation()
   const { workspaceId } = smsRoute.useParams()
-  const range = useAnalyticsRange()
+  const period = useAnalyticsPeriod()
   const report = useSuspenseQuery(
-    getSiteAnalyticsSmsReportSuspenseQueryOptions(workspaceId, { range }),
+    getSiteAnalyticsSmsReportSuspenseQueryOptions(workspaceId, period),
   ).data
   const { current, previous } = report
 

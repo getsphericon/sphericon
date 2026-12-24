@@ -57,7 +57,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -766,13 +765,6 @@ type Inputs interface {
 	// Every answer was checked against the contract's enums when the request was decoded.
 	SignupSurvey(source *siteapi.SiteSignupSurveyInput) signupsurveyresponses.Answers
 
-	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
-	// counterpart is mapped with enum:map.
-	// The contract names a window "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map SiteAnalyticsRange7d Window7Days
-	// goverter:enum:map SiteAnalyticsRange30d Window30Days
-	// goverter:enum:map SiteAnalyticsRange90d Window90Days
-	AnalyticsWindow(source siteapi.SiteAnalyticsRange) analyticsreport.Window
 	// goverter:enum:transform value
 	EntryPolicy(source siteapi.EntryPolicy) entrypolicy.Policy
 	// goverter:enum:transform value
@@ -783,7 +775,7 @@ type Inputs interface {
 	// goverter:enum:transform value
 	SuppressionChannel(source siteapi.SuppressionChannel) channels.Channel
 	// The report's period and the version whose Splits it reads, the live one when the request names none.
-	// goverter:map Period | automationReportPeriodIn
+	// goverter:map . Period | automationReportPeriodIn
 	// goverter:map Version | reportVersionIn
 	AutomationReportInput(source siteapi.SiteAutomationReportsGetParams) automations.ReportInput
 	// The contract names a send state BroadcastSendState<Member>, ent SendState<Member>: each member is mapped.
@@ -1736,24 +1728,25 @@ func requiredSendingSourceIn(c Inputs, v siteapi.SendingSourceInput) (sendingsou
 	return validation.SendingSourceOf(c.SendingSourceKindIn(v.Kind), entityIDPtrIn(v.AutomationID), entityIDPtrIn(v.TopicID))
 }
 
-// automationReportPeriodDays is the length of a period the console offers, in Report days.
-func automationReportPeriodDays(period siteapi.AutomationReportPeriod) int {
-	switch period {
-	case siteapi.AutomationReportPeriod7d:
-		return 7
-	case siteapi.AutomationReportPeriod14d:
-		return 14
-	case siteapi.AutomationReportPeriod90d:
-		return 90
-	case siteapi.AutomationReportPeriod30d:
+// ReportPeriodIn is the period a console's report is asked for: the dates when the request names
+// either, or the days up to today of its range, which the contract's default fills in.
+func ReportPeriodIn(source siteapi.OptSiteAnalyticsRange, from, to siteapi.OptDate) reportday.Period {
+	if from.Set || to.Set {
+		date := func(d time.Time) time.Time { return d }
+		return reportday.Between(convert.PtrVia(from, date), convert.PtrVia(to, date))
 	}
-	return 30
+	switch source.Value {
+	case siteapi.SiteAnalyticsRange7d:
+		return reportday.Last(7)
+	case siteapi.SiteAnalyticsRange90d:
+		return reportday.Last(90)
+	case siteapi.SiteAnalyticsRange30d:
+	}
+	return reportday.Last(30)
 }
 
-// automationReportPeriodIn is the period a console's report ends today with; the contract's default
-// fills it in when the request names none.
-func automationReportPeriodIn(source siteapi.OptAutomationReportPeriod) reportday.Period {
-	return reportday.Last(automationReportPeriodDays(source.Value))
+func automationReportPeriodIn(source siteapi.SiteAutomationReportsGetParams) reportday.Period {
+	return ReportPeriodIn(source.Range, source.From, source.To)
 }
 
 // reportVersionIn is the version number a report names, nil for the live version.

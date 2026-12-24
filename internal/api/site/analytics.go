@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -10,7 +11,7 @@ import (
 
 // SiteAnalyticsOverview maps the Analytics report use case's Overview onto the DTO.
 func (h *Handlers) SiteAnalyticsOverview(ctx context.Context, params siteapi.SiteAnalyticsOverviewParams) (*siteapi.SiteAnalyticsOverview, error) {
-	ov, err := h.Analytics.Overview(ctx, workspaceScope(ctx), inputs.AnalyticsWindow(params.Range.Value))
+	ov, err := h.Analytics.Overview(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
@@ -19,7 +20,7 @@ func (h *Handlers) SiteAnalyticsOverview(ctx context.Context, params siteapi.Sit
 
 // SiteAnalyticsEvents maps the Analytics report use case's Events report onto the DTO.
 func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteAnalyticsEventsParams) (*siteapi.SiteAnalyticsEvents, error) {
-	rows, err := h.Analytics.Events(ctx, workspaceScope(ctx), inputs.AnalyticsWindow(params.Range.Value))
+	rows, err := h.Analytics.Events(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +29,7 @@ func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteA
 
 // SiteAnalyticsSubscribedPeople maps the Subscribed people report onto the DTO.
 func (h *Handlers) SiteAnalyticsSubscribedPeople(ctx context.Context, params siteapi.SiteAnalyticsSubscribedPeopleParams) (*siteapi.SiteAnalyticsSubscribedPeople, error) {
-	report, err := h.Analytics.SubscribedPeople(ctx, workspaceScope(ctx), inputs.AnalyticsWindow(params.Range.Value))
+	report, err := h.Analytics.SubscribedPeople(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
@@ -37,7 +38,7 @@ func (h *Handlers) SiteAnalyticsSubscribedPeople(ctx context.Context, params sit
 
 // SiteAnalyticsClicksByLink maps the Analytics report use case's Clicks by link report onto the DTO.
 func (h *Handlers) SiteAnalyticsClicksByLink(ctx context.Context, params siteapi.SiteAnalyticsClicksByLinkParams) (*siteapi.SiteAnalyticsClicksByLink, error) {
-	links, err := h.Analytics.ClicksByLink(ctx, workspaceScope(ctx), inputs.AnalyticsWindow(params.Range.Value))
+	links, err := h.Analytics.ClicksByLink(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +47,7 @@ func (h *Handlers) SiteAnalyticsClicksByLink(ctx context.Context, params siteapi
 
 // SiteAnalyticsNewPeople maps the New people report onto the DTO.
 func (h *Handlers) SiteAnalyticsNewPeople(ctx context.Context, params siteapi.SiteAnalyticsNewPeopleParams) (*siteapi.SiteNewPeopleReport, error) {
-	report, err := h.Analytics.NewPeople(ctx, workspaceScope(ctx), inputs.AnalyticsWindow(params.Range.Value))
+	report, err := h.Analytics.NewPeople(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +58,7 @@ func (h *Handlers) SiteAnalyticsNewPeople(ctx context.Context, params siteapi.Si
 // operation's default range is 30 days, declared in the contract.
 func (h *Handlers) SiteAnalyticsRevenue(ctx context.Context, params siteapi.SiteAnalyticsRevenueParams) (*siteapi.SiteAnalyticsRevenue, error) {
 	s := workspaceScope(ctx)
-	report, err := h.Analytics.Revenue(ctx, s, inputs.AnalyticsWindow(params.Range.Value))
+	report, err := h.Analytics.Revenue(ctx, s, resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}

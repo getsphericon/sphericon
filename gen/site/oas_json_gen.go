@@ -9362,50 +9362,6 @@ func (s *AutomationReport) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
-// Encode encodes AutomationReportPeriod as json.
-func (s AutomationReportPeriod) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes AutomationReportPeriod from json.
-func (s *AutomationReportPeriod) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode AutomationReportPeriod to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch AutomationReportPeriod(v) {
-	case AutomationReportPeriod7d:
-		*s = AutomationReportPeriod7d
-	case AutomationReportPeriod14d:
-		*s = AutomationReportPeriod14d
-	case AutomationReportPeriod30d:
-		*s = AutomationReportPeriod30d
-	case AutomationReportPeriod90d:
-		*s = AutomationReportPeriod90d
-	default:
-		*s = AutomationReportPeriod(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s AutomationReportPeriod) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *AutomationReportPeriod) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
 // Encode implements json.Marshaler.
 func (s *AutomationResults) Encode(e *jx.Encoder) {
 	e.ObjStart()
@@ -9415,10 +9371,6 @@ func (s *AutomationResults) Encode(e *jx.Encoder) {
 
 // encodeFields encodes fields.
 func (s *AutomationResults) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("period")
-		s.Period.Encode(e)
-	}
 	{
 		e.FieldStart("current")
 		s.Current.Encode(e)
@@ -9437,11 +9389,10 @@ func (s *AutomationResults) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfAutomationResults = [4]string{
-	0: "period",
-	1: "current",
-	2: "previous",
-	3: "series",
+var jsonFieldsNameOfAutomationResults = [3]string{
+	0: "current",
+	1: "previous",
+	2: "series",
 }
 
 // Decode decodes AutomationResults from json.
@@ -9453,18 +9404,8 @@ func (s *AutomationResults) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "period":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				if err := s.Period.Decode(d); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"period\"")
-			}
 		case "current":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				if err := s.Current.Decode(d); err != nil {
 					return err
@@ -9474,7 +9415,7 @@ func (s *AutomationResults) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"current\"")
 			}
 		case "previous":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 1
 			if err := func() error {
 				if err := s.Previous.Decode(d); err != nil {
 					return err
@@ -9484,7 +9425,7 @@ func (s *AutomationResults) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"previous\"")
 			}
 		case "series":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				s.Series = make([]AutomationResultsPoint, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -9511,7 +9452,7 @@ func (s *AutomationResults) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -9587,18 +9528,23 @@ func (s *AutomationResultsPoint) encodeFields(e *jx.Encoder) {
 		e.Int32(s.Failed)
 	}
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 }
 
-var jsonFieldsNameOfAutomationResultsPoint = [6]string{
+var jsonFieldsNameOfAutomationResultsPoint = [7]string{
 	0: "entered",
 	1: "completed",
 	2: "goalReached",
 	3: "exited",
 	4: "failed",
-	5: "date",
+	5: "from",
+	6: "to",
 }
 
 // Decode decodes AutomationResultsPoint from json.
@@ -9670,17 +9616,29 @@ func (s *AutomationResultsPoint) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failed\"")
 			}
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		default:
 			return d.Skip()
@@ -9692,7 +9650,7 @@ func (s *AutomationResultsPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -105000,8 +104958,12 @@ func (s *SiteAnalyticsChannelPoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteAnalyticsChannelPoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("sent")
@@ -105013,10 +104975,11 @@ func (s *SiteAnalyticsChannelPoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsChannelPoint = [3]string{
-	0: "date",
-	1: "sent",
-	2: "clicked",
+var jsonFieldsNameOfSiteAnalyticsChannelPoint = [4]string{
+	0: "from",
+	1: "to",
+	2: "sent",
+	3: "clicked",
 }
 
 // Decode decodes SiteAnalyticsChannelPoint from json.
@@ -105028,20 +104991,32 @@ func (s *SiteAnalyticsChannelPoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "sent":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Sent = int32(v)
@@ -105053,7 +105028,7 @@ func (s *SiteAnalyticsChannelPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sent\"")
 			}
 		case "clicked":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Clicked = int32(v)
@@ -105074,7 +105049,7 @@ func (s *SiteAnalyticsChannelPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -106039,8 +106014,12 @@ func (s *SiteAnalyticsEmailPoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteAnalyticsEmailPoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("sent")
@@ -106056,11 +106035,12 @@ func (s *SiteAnalyticsEmailPoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsEmailPoint = [4]string{
-	0: "date",
-	1: "sent",
-	2: "opened",
-	3: "clicked",
+var jsonFieldsNameOfSiteAnalyticsEmailPoint = [5]string{
+	0: "from",
+	1: "to",
+	2: "sent",
+	3: "opened",
+	4: "clicked",
 }
 
 // Decode decodes SiteAnalyticsEmailPoint from json.
@@ -106072,20 +106052,32 @@ func (s *SiteAnalyticsEmailPoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "sent":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Sent = int32(v)
@@ -106097,7 +106089,7 @@ func (s *SiteAnalyticsEmailPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sent\"")
 			}
 		case "opened":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				if err := s.Opened.Decode(d); err != nil {
 					return err
@@ -106107,7 +106099,7 @@ func (s *SiteAnalyticsEmailPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"opened\"")
 			}
 		case "clicked":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.Clicked = int32(v)
@@ -106128,7 +106120,7 @@ func (s *SiteAnalyticsEmailPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -108394,8 +108386,12 @@ func (s *SiteAnalyticsSMSPoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteAnalyticsSMSPoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("sent")
@@ -108411,11 +108407,12 @@ func (s *SiteAnalyticsSMSPoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsSMSPoint = [4]string{
-	0: "date",
-	1: "sent",
-	2: "clicked",
-	3: "undelivered",
+var jsonFieldsNameOfSiteAnalyticsSMSPoint = [5]string{
+	0: "from",
+	1: "to",
+	2: "sent",
+	3: "clicked",
+	4: "undelivered",
 }
 
 // Decode decodes SiteAnalyticsSMSPoint from json.
@@ -108427,20 +108424,32 @@ func (s *SiteAnalyticsSMSPoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "sent":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Sent = int32(v)
@@ -108452,7 +108461,7 @@ func (s *SiteAnalyticsSMSPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sent\"")
 			}
 		case "clicked":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Clicked = int32(v)
@@ -108464,7 +108473,7 @@ func (s *SiteAnalyticsSMSPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"clicked\"")
 			}
 		case "undelivered":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.Undelivered = int32(v)
@@ -108485,7 +108494,7 @@ func (s *SiteAnalyticsSMSPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -108783,8 +108792,12 @@ func (s *SiteAnalyticsSubscribedPoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteAnalyticsSubscribedPoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("subscribed")
@@ -108800,11 +108813,12 @@ func (s *SiteAnalyticsSubscribedPoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsSubscribedPoint = [4]string{
-	0: "date",
-	1: "subscribed",
-	2: "unsubscribed",
-	3: "net",
+var jsonFieldsNameOfSiteAnalyticsSubscribedPoint = [5]string{
+	0: "from",
+	1: "to",
+	2: "subscribed",
+	3: "unsubscribed",
+	4: "net",
 }
 
 // Decode decodes SiteAnalyticsSubscribedPoint from json.
@@ -108816,20 +108830,32 @@ func (s *SiteAnalyticsSubscribedPoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "subscribed":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Subscribed = int32(v)
@@ -108841,7 +108867,7 @@ func (s *SiteAnalyticsSubscribedPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscribed\"")
 			}
 		case "unsubscribed":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Unsubscribed = int32(v)
@@ -108853,7 +108879,7 @@ func (s *SiteAnalyticsSubscribedPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"unsubscribed\"")
 			}
 		case "net":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.Net = int32(v)
@@ -108874,7 +108900,7 @@ func (s *SiteAnalyticsSubscribedPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -109271,8 +109297,12 @@ func (s *SiteAnalyticsTelegramPoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteAnalyticsTelegramPoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("sent")
@@ -109284,10 +109314,11 @@ func (s *SiteAnalyticsTelegramPoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsTelegramPoint = [3]string{
-	0: "date",
-	1: "sent",
-	2: "clicked",
+var jsonFieldsNameOfSiteAnalyticsTelegramPoint = [4]string{
+	0: "from",
+	1: "to",
+	2: "sent",
+	3: "clicked",
 }
 
 // Decode decodes SiteAnalyticsTelegramPoint from json.
@@ -109299,20 +109330,32 @@ func (s *SiteAnalyticsTelegramPoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "sent":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Sent = int32(v)
@@ -109324,7 +109367,7 @@ func (s *SiteAnalyticsTelegramPoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"sent\"")
 			}
 		case "clicked":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Clicked = int32(v)
@@ -109345,7 +109388,7 @@ func (s *SiteAnalyticsTelegramPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -134511,8 +134554,12 @@ func (s *SiteNewPeoplePoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteNewPeoplePoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("manual")
@@ -134540,14 +134587,15 @@ func (s *SiteNewPeoplePoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteNewPeoplePoint = [7]string{
-	0: "date",
-	1: "manual",
-	2: "api",
-	3: "tracker",
-	4: "eventSource",
-	5: "dataSource",
-	6: "import",
+var jsonFieldsNameOfSiteNewPeoplePoint = [8]string{
+	0: "from",
+	1: "to",
+	2: "manual",
+	3: "api",
+	4: "tracker",
+	5: "eventSource",
+	6: "dataSource",
+	7: "import",
 }
 
 // Decode decodes SiteNewPeoplePoint from json.
@@ -134559,20 +134607,32 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "manual":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int32()
 				s.Manual = int32(v)
@@ -134584,7 +134644,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"manual\"")
 			}
 		case "api":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.API = int32(v)
@@ -134596,7 +134656,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"api\"")
 			}
 		case "tracker":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Int32()
 				s.Tracker = int32(v)
@@ -134608,7 +134668,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"tracker\"")
 			}
 		case "eventSource":
-			requiredBitSet[0] |= 1 << 4
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Int32()
 				s.EventSource = int32(v)
@@ -134620,7 +134680,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"eventSource\"")
 			}
 		case "dataSource":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				v, err := d.Int32()
 				s.DataSource = int32(v)
@@ -134632,7 +134692,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"dataSource\"")
 			}
 		case "import":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Int32()
 				s.Import = int32(v)
@@ -134653,7 +134713,7 @@ func (s *SiteNewPeoplePoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -147848,8 +147908,12 @@ func (s *SiteRevenuePoint) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteRevenuePoint) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 	{
 		e.FieldStart("amount")
@@ -147861,10 +147925,11 @@ func (s *SiteRevenuePoint) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteRevenuePoint = [3]string{
-	0: "date",
-	1: "amount",
-	2: "orders",
+var jsonFieldsNameOfSiteRevenuePoint = [4]string{
+	0: "from",
+	1: "to",
+	2: "amount",
+	3: "orders",
 }
 
 // Decode decodes SiteRevenuePoint from json.
@@ -147876,20 +147941,32 @@ func (s *SiteRevenuePoint) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		case "amount":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				v, err := d.Int64()
 				s.Amount = int64(v)
@@ -147901,7 +147978,7 @@ func (s *SiteRevenuePoint) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"amount\"")
 			}
 		case "orders":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				v, err := d.Int32()
 				s.Orders = int32(v)
@@ -147922,7 +147999,7 @@ func (s *SiteRevenuePoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

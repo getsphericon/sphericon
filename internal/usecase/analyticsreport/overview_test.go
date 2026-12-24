@@ -11,23 +11,24 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.Overview {
+func overviewAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.Overview {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), w)
+	ov, err := m.Overview(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return ov
 }
 
 // overviewIn is the Workspace's overview over env on the clock the fixtures count from.
-func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window) *analyticsreport.Overview {
+func overviewIn(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period) *analyticsreport.Overview {
 	t.Helper()
-	return overviewAt(t, env, ws, w, env.FixturesNow())
+	return overviewAt(t, env, ws, p, env.FixturesNow())
 }
 
 // rowChannels is the Channel of each row of the overview, in order.
@@ -65,14 +66,14 @@ func rowsBefore(ov *analyticsreport.Overview) map[channels.Channel]analyticsrepo
 
 // pointDates is the Date of each point of a series, in order.
 func pointDates(series []analyticsreport.ChannelPoint) []string {
-	return lo.Map(series, func(p analyticsreport.ChannelPoint, _ int) string { return p.Date })
+	return lo.Map(series, func(p analyticsreport.ChannelPoint, _ int) string { return p.From })
 }
 
 // sentPerDay is a series' sent by Report day.
 func sentPerDay(series []analyticsreport.ChannelPoint) map[string]int {
 	days := map[string]int{}
 	for _, p := range series {
-		days[p.Date] = p.Sent
+		days[p.From] = p.Sent
 	}
 	return days
 }
@@ -80,7 +81,7 @@ func sentPerDay(series []analyticsreport.ChannelPoint) map[string]int {
 // sentOnSomeDay is a series' points that sent anything, by Report day.
 func sentOnSomeDay(series []analyticsreport.ChannelPoint) map[string]analyticsreport.ChannelPoint {
 	return lo.SliceToMap(lo.Filter(series, func(p analyticsreport.ChannelPoint, _ int) bool { return p.Sent > 0 }),
-		func(p analyticsreport.ChannelPoint) (string, analyticsreport.ChannelPoint) { return p.Date, p })
+		func(p analyticsreport.ChannelPoint) (string, analyticsreport.ChannelPoint) { return p.From, p })
 }
 
 // Fixtures (Emporium, outbound_messages.yml and events.yml), the last 7 days: seven emails (six
@@ -93,7 +94,7 @@ func sentOnSomeDay(series []analyticsreport.ChannelPoint) map[string]analyticsre
 func TestEachChannelRowCountsOnlyItsChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+	ov := overviewIn(t, env, fixtures.EmporiumID, reportday.Last(7))
 
 	order := rowChannels(ov)
 	current := rowsNow(ov)
@@ -110,7 +111,7 @@ func TestEachChannelRowCountsOnlyItsChannel(t *testing.T) {
 func TestEachChannelRowHasThePeriodJustBeforeTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+	ov := overviewIn(t, env, fixtures.EmporiumID, reportday.Last(7))
 
 	previous := rowsBefore(ov)
 	assert.Equal(t, map[channels.Channel]analyticsreport.ChannelFigures{
@@ -125,7 +126,7 @@ func TestEachChannelRowHasThePeriodJustBeforeTheWindow(t *testing.T) {
 func TestTheTotalsRowSumsTheCountsOfTheRows(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.EmporiumID, analyticsreport.Window7Days)
+	ov := overviewIn(t, env, fixtures.EmporiumID, reportday.Last(7))
 
 	assert.Equal(t, analyticsreport.Totals{
 		Current:  analyticsreport.TotalFigures{Sent: 18, Tracked: 13, Clicked: 3, Unsubscribed: 3},
@@ -138,7 +139,7 @@ func TestTheTotalsRowSumsTheCountsOfTheRows(t *testing.T) {
 func TestAChannelWithAnIntegrationAndNothingSentHasARowOfZeros(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.QuietID, analyticsreport.Window7Days)
+	ov := overviewIn(t, env, fixtures.QuietID, reportday.Last(7))
 
 	order := rowChannels(ov)
 	assert.Equal(t, []channels.Channel{channels.Email, channels.Telegram}, order)
@@ -158,7 +159,7 @@ func TestAChannelWithAnIntegrationAndNothingSentHasARowOfZeros(t *testing.T) {
 func TestAChannelThatSentOnlyInThePeriodBeforeKeepsItsRow(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 20, 12, 0, 0, 0, time.UTC))
+	ov := overviewAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 4, 20, 12, 0, 0, 0, time.UTC))
 
 	order := rowChannels(ov)
 	telegram := rowOf(t, ov, channels.Telegram)
@@ -177,7 +178,7 @@ func TestEachRowsSeriesIsOneZeroFilledPointPerDayEndingToday(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	email := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window7Days, now), channels.Email)
+	email := rowOf(t, overviewAt(t, env, fixtures.MailroomID, reportday.Last(7), now), channels.Email)
 
 	dates := pointDates(email.Series)
 	assert.Equal(t, testhelper.TrailingDays(now.UTC(), 7), dates)
@@ -188,15 +189,15 @@ func TestEachRowsSeriesIsOneZeroFilledPointPerDayEndingToday(t *testing.T) {
 	threeDaysAgo := email.Series[3]
 	assert.Equal(t, 5, threeDaysAgo.Sent)
 	assert.Equal(t, 1, threeDaysAgo.Clicked)
-	assert.Equal(t, analyticsreport.ChannelPoint{Date: email.Series[0].Date}, email.Series[0], "an empty day is all zeros")
+	assert.Equal(t, analyticsreport.ChannelPoint{From: email.Series[0].From, To: email.Series[0].To}, email.Series[0], "an empty day is all zeros")
 }
 
 func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	month := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window30Days, now), channels.Email)
-	quarter := rowOf(t, overviewAt(t, env, fixtures.MailroomID, analyticsreport.Window90Days, now), channels.Email)
+	month := rowOf(t, overviewAt(t, env, fixtures.MailroomID, reportday.Last(30), now), channels.Email)
+	quarter := rowOf(t, overviewAt(t, env, fixtures.MailroomID, reportday.Last(90), now), channels.Email)
 
 	monthDates := pointDates(month.Series)
 	quarterDates := pointDates(quarter.Series)
@@ -209,7 +210,7 @@ func TestSeriesLengthFollowsTheWindow(t *testing.T) {
 func TestContactsAreTheirTotal(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	tally := overviewIn(t, env, fixtures.TallyID, analyticsreport.Window30Days)
+	tally := overviewIn(t, env, fixtures.TallyID, reportday.Last(30))
 
 	assert.Equal(t, analyticsreport.Contacts{Total: 4}, tally.Contacts)
 }
@@ -219,8 +220,8 @@ func TestContactsAreTheirTotal(t *testing.T) {
 // every state, of which one is active and three completed.
 func TestAutomationsSnapshot(t *testing.T) {
 	env := testhelper.Setup(t)
-	quiet := overviewIn(t, env, fixtures.QuietID, analyticsreport.Window30Days)
-	gotham := overviewIn(t, env, fixtures.GothamID, analyticsreport.Window30Days)
+	quiet := overviewIn(t, env, fixtures.QuietID, reportday.Last(30))
+	gotham := overviewIn(t, env, fixtures.GothamID, reportday.Last(30))
 
 	assert.Equal(t, analyticsreport.Automations{Total: 3, Active: 1}, quiet.Automations)
 	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0, RunsActive: 1, RunsCompleted: 3}, gotham.Automations,
@@ -232,7 +233,7 @@ func TestAutomationsSnapshot(t *testing.T) {
 func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	after := overviewIn(t, env, fixtures.InQuietArchivedID, analyticsreport.Window30Days)
+	after := overviewIn(t, env, fixtures.InQuietArchivedID, reportday.Last(30))
 
 	assert.Equal(t, analyticsreport.Automations{Total: 1, Active: 0}, after.Automations)
 }
@@ -245,7 +246,7 @@ func TestArchivedAutomationsAreNotCounted(t *testing.T) {
 func TestEachPeriodFigureIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
+	ov := overviewAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, analyticsreport.Period{From: "2026-03-08", To: "2026-03-14", NewContacts: 6}, ov.Current)
 	assert.Equal(t, analyticsreport.Period{From: "2026-03-01", To: "2026-03-07", NewContacts: 1}, ov.Previous)
@@ -280,7 +281,7 @@ func TestADaylightSavingDayIsOneBucket(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 
-			email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, tc.now), channels.Email)
+			email := rowOf(t, overviewAt(t, env, fixtures.GothamID, reportday.Last(7), tc.now), channels.Email)
 
 			assert.Equal(t, tc.sent, sentPerDay(email.Series))
 			assert.Equal(t, testhelper.TrailingDays(tc.now, 7), pointDates(email.Series), "no day is skipped or doubled")
@@ -293,13 +294,13 @@ func TestADaylightSavingDayIsOneBucket(t *testing.T) {
 func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC)
-	inNewYork := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
+	inNewYork := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, reportday.Last(7), now), channels.Email).Series)
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the sends to other days
 	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
-	inUTC := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, now), channels.Email).Series)
+	inUTC := sentPerDay(rowOf(t, overviewAt(t, env, fixtures.GothamID, reportday.Last(7), now), channels.Email).Series)
 
 	assert.Equal(t, 1, inNewYork["2026-03-07"])
 	assert.Equal(t, 0, inUTC["2026-03-07"])
@@ -310,9 +311,9 @@ func TestAZoneChangeMovesTheSameSendsToOtherDays(t *testing.T) {
 func TestTodayIsTheLocalDayNotTheUTCDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	// 02:00 UTC on 9 March is still 8 March (22:00 EDT) in New York.
-	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 3, 9, 2, 0, 0, 0, time.UTC)), channels.Email)
+	email := rowOf(t, overviewAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 3, 9, 2, 0, 0, 0, time.UTC)), channels.Email)
 
-	assert.Equal(t, "2026-03-08", email.Series[6].Date)
+	assert.Equal(t, "2026-03-08", email.Series[6].From)
 	assert.Equal(t, 2, email.Series[6].Sent)
 }
 
@@ -322,19 +323,19 @@ func TestTodayIsTheLocalDayNotTheUTCDay(t *testing.T) {
 func TestEveryChannelsSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
+	ov := overviewAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
 
 	order := rowChannels(ov)
 	telegram := sentOnSomeDay(rowOf(t, ov, channels.Telegram).Series)
 	sms := sentOnSomeDay(rowOf(t, ov, channels.SMS).Series)
 	assert.Equal(t, []channels.Channel{channels.Telegram, channels.SMS}, order)
 	assert.Equal(t, map[string]analyticsreport.ChannelPoint{
-		"2026-04-12": {Date: "2026-04-12", Sent: 1},
-		"2026-04-13": {Date: "2026-04-13", Sent: 1},
+		"2026-04-12": {From: "2026-04-12", To: "2026-04-12", Sent: 1},
+		"2026-04-13": {From: "2026-04-13", To: "2026-04-13", Sent: 1},
 	}, telegram)
 	assert.Equal(t, map[string]analyticsreport.ChannelPoint{
-		"2026-04-14": {Date: "2026-04-14", Sent: 1},
-		"2026-04-15": {Date: "2026-04-15", Sent: 1},
+		"2026-04-14": {From: "2026-04-14", To: "2026-04-14", Sent: 1},
+		"2026-04-15": {From: "2026-04-15", To: "2026-04-15", Sent: 1},
 	}, sms)
 }
 
@@ -346,7 +347,7 @@ func TestEveryChannelsSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 func TestEachChannelRowHasTheRevenuePerRecipientOfItsSendCohort(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ov := overviewIn(t, env, fixtures.BrightpathID, analyticsreport.Window30Days)
+	ov := overviewIn(t, env, fixtures.BrightpathID, reportday.Last(30))
 
 	email, sms, telegram := rowOf(t, ov, channels.Email), rowOf(t, ov, channels.SMS), rowOf(t, ov, channels.Telegram)
 	assert.Equal(t, []int64{77200, 16800, 7900, 15800, 0}, []int64{
@@ -373,7 +374,7 @@ func TestEachChannelRowHasTheRevenuePerRecipientOfItsSendCohort(t *testing.T) {
 func TestARowsRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	email := rowOf(t, overviewIn(t, env, fixtures.MailroomID, analyticsreport.Window7Days), channels.Email)
+	email := rowOf(t, overviewIn(t, env, fixtures.MailroomID, reportday.Last(7)), channels.Email)
 
 	require.Positive(t, email.Current.Tracked)
 	assert.Nil(t, email.Current.RevenuePerRecipient.Currency)

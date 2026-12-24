@@ -41,30 +41,29 @@ model SiteAnalyticsEmailPeriod {
   complained: int32;
 }
 
-/** One Report day of the emails sent on it, zero-filled across the range */
+/** One step of the emails sent in it, zero-filled across the range */
 model SiteAnalyticsEmailPoint {
-  /** The Report day, `YYYY-MM-DD` in the Workspace time zone */
-  date: string;
+  ...SiteReportStep;
 
-  /** Emails sent that day, through every surface */
+  /** Emails sent in it, through every surface */
   sent: int32;
 
-  /** Tracked emails sent that day that were opened */
+  /** Tracked emails sent in it that were opened */
   opened: OpenCount;
 
-  /** Tracked emails sent that day that were clicked */
+  /** Tracked emails sent in it that were clicked */
   clicked: int32;
 }
 
-/** The email report: the range ending today, the period just before it, and the range by Report day */
+/** The email report: the period asked for, the period just before it, and the range by step */
 model SiteAnalyticsEmailReport {
-  /** The range ending today */
+  /** The period asked for */
   current: SiteAnalyticsEmailPeriod;
 
   /** As many Report days just before it */
   previous: SiteAnalyticsEmailPeriod;
 
-  /** One point per Report day of the range, oldest first */
+  /** One point per step of the range, oldest first */
   timeseries: SiteAnalyticsEmailPoint[];
 }
 
@@ -144,6 +143,8 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsEmailReport | SiteErrorResponse;
 
   /** A page of the email report: human opens by hour of day and day of week in the Workspace time zone */
@@ -156,6 +157,8 @@ namespace SiteAnalytics {
 
     /** Window to aggregate over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsOpensByHour | SiteErrorResponse;
 
   /** A page of the email report: the Complaint and Bounce rates of each Sending domain over the range, and the emails sent in it by Mailbox provider */
@@ -168,5 +171,7 @@ namespace SiteAnalytics {
 
     /** Window to report over (defaults to 7d) */
     @query range?: SiteAnalyticsRange = SiteAnalyticsRange.`7d`,
+
+    ...SiteReportDates,
   ): SiteAnalyticsDeliverabilityReport | SiteErrorResponse;
 }

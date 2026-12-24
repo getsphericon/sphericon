@@ -87,7 +87,7 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	assert.Equal(t, siteapi.SiteAnalyticsOverviewTotals{Current: siteapi.SiteAnalyticsTotalFigures{Sent: 4}}, ov.Totals)
 	smsDays := sentDays(ov.Channels[1].Timeseries)
 	assert.Equal(t, map[string]int32{"2026-04-14": 1, "2026-04-15": 1}, smsDays)
-	dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.Date })
+	dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(time.Date(2026, 4, 16, 0, 0, 0, 0, time.UTC), 7), dates, "a point per Report day")
 }
 
@@ -95,7 +95,7 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 func sentDays(series []siteapi.SiteAnalyticsChannelPoint) map[string]int32 {
 	days := map[string]int32{}
 	for _, p := range lo.Filter(series, func(p siteapi.SiteAnalyticsChannelPoint, _ int) bool { return p.Sent > 0 }) {
-		days[p.Date] = p.Sent
+		days[p.From] = p.Sent
 	}
 	return days
 }
@@ -130,7 +130,7 @@ func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
 		ov, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceID: acme()})
 		require.NoError(t, err, email)
 		rows := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsChannel { return r.Channel })
-		dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.Date })
+		dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
 		assert.Equal(t, []siteapi.SiteAnalyticsChannel{
 			siteapi.SiteAnalyticsChannelEmail, siteapi.SiteAnalyticsChannelTelegram, siteapi.SiteAnalyticsChannelSMS,
 		}, rows, email)
@@ -156,7 +156,7 @@ func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 		return lo.T2(c.Channel, c.Current)
 	})
 	dates := lo.Map(res.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) []string {
-		return lo.Map(c.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.Date })
+		return lo.Map(c.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.From })
 	})
 	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
 	assert.Equal(t, []lo.Tuple2[siteapi.SiteAnalyticsChannel, int32]{

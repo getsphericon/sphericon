@@ -16818,18 +16818,23 @@ func (s *AutomationResultsPoint) encodeFields(e *jx.Encoder) {
 		e.Int32(s.Failed)
 	}
 	{
-		e.FieldStart("date")
-		e.Str(s.Date)
+		e.FieldStart("from")
+		e.Str(s.From)
+	}
+	{
+		e.FieldStart("to")
+		e.Str(s.To)
 	}
 }
 
-var jsonFieldsNameOfAutomationResultsPoint = [6]string{
+var jsonFieldsNameOfAutomationResultsPoint = [7]string{
 	0: "entered",
 	1: "completed",
 	2: "goalReached",
 	3: "exited",
 	4: "failed",
-	5: "date",
+	5: "from",
+	6: "to",
 }
 
 // Decode decodes AutomationResultsPoint from json.
@@ -16901,17 +16906,29 @@ func (s *AutomationResultsPoint) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"failed\"")
 			}
-		case "date":
+		case "from":
 			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Str()
-				s.Date = string(v)
+				s.From = string(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"date\"")
+				return errors.Wrap(err, "decode field \"from\"")
+			}
+		case "to":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				v, err := d.Str()
+				s.To = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"to\"")
 			}
 		default:
 			return d.Skip()
@@ -16923,7 +16940,7 @@ func (s *AutomationResultsPoint) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

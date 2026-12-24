@@ -151,8 +151,8 @@ type WorkspaceRevenue struct {
 	// Current is the window; Previous is as many Report days just before it
 	// (reportday.Window.Previous, the rule of the Automation report), both in Currency.
 	Current, Previous RevenuePeriod
-	// Series is the current period by Report day.
-	Series []RevenueDay
+	// Series is the current period by the steps asked for.
+	Series []RevenuePoint
 }
 
 // RevenuePeriod is the revenue of one period of Report days.
@@ -192,36 +192,44 @@ type CurrencyOrders struct {
 	Orders   int
 }
 
-// RevenueDay is one Report day of WorkspaceRevenue, zero-filled across the window.
-type RevenueDay struct {
-	Date   string
-	Amount int64
-	Orders int
+// RevenuePoint is one step of the series of WorkspaceRevenue, From its first Report day To its last.
+type RevenuePoint struct {
+	From, To string
+	Amount   int64
+	Orders   int
 	// Credited and CreditedOrders are the part of Amount and Orders credited to a Broadcast or an
 	// Automation.
 	Credited       int64
 	CreditedOrders int
 }
 
+func (p RevenuePoint) plus(o RevenuePoint) RevenuePoint {
+	return RevenuePoint{
+		Amount: p.Amount + o.Amount, Orders: p.Orders + o.Orders,
+		Credited: p.Credited + o.Credited, CreditedOrders: p.CreditedOrders + o.CreditedOrders,
+	}
+}
+
 // WorkspaceRevenueOver reads the revenue of the Workspace behind s over the window w and the period
-// just before it. Until the Reporting currency is set it answers with the currency unset and zeros.
+// just before it, with a point of its series per step. Until the Reporting currency is set it
+// answers with the currency unset and zeros.
 // Its figures are read from one snapshot, so an Order that commits during the read is in all of
 // them or in none: the credited part never exceeds the total it is part of. s already in a
 // transaction is read in it.
-func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (*WorkspaceRevenue, error) {
+func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
 	if _, ok := s.Underlying(); ok {
-		return workspaceRevenueOver(ctx, s, w)
+		return workspaceRevenueOver(ctx, s, w, steps)
 	}
 	var report *WorkspaceRevenue
 	err := r.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
-		report, err = workspaceRevenueOver(ctx, ts, w)
+		report, err = workspaceRevenueOver(ctx, ts, w, steps)
 		return err
 	})
 	return report, err
 }
 
-func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (*WorkspaceRevenue, error) {
+func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -240,8 +248,8 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 		return nil, err
 	}
 	report := &WorkspaceRevenue{Currency: ws.ReportingCurrency, FirstOrderAt: firstOrderAt, Current: current, Previous: previous}
-	report.Series = reportday.Fill(w, byDay, func(day string, p RevenueDay) RevenueDay {
-		p.Date = day
+	report.Series = reportday.Series(steps, byDay, RevenuePoint.plus, func(step reportday.Window, p RevenuePoint) RevenuePoint {
+		p.From, p.To = step.First(), step.Last()
 		return p
 	})
 	return report, nil
@@ -249,9 +257,9 @@ func workspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window
 
 // revenuePeriodOf sums the Movements of the period w in the Reporting currency cur, and returns
 // them by Report day too. With no currency every figure is zero.
-func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenueDay, error) {
+func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportday.Window) (RevenuePeriod, map[string]RevenuePoint, error) {
 	out := RevenuePeriod{From: w.First(), To: w.Last(), CreditedByChannel: byChannel(nil)}
-	byDay := map[string]RevenueDay{}
+	byDay := map[string]RevenuePoint{}
 	if cur == nil {
 		return out, byDay, nil
 	}
@@ -272,7 +280,7 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		return RevenuePeriod{}, nil, err
 	}
 	for _, r := range days {
-		byDay[r.Day] = RevenueDay{Amount: r.Amount, Orders: r.Orders}
+		byDay[r.Day] = RevenuePoint{Amount: r.Amount, Orders: r.Orders}
 		out.Total += r.Amount
 		out.Orders += r.Orders
 	}

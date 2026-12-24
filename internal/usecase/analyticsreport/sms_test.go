@@ -9,13 +9,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 )
 
-func smsAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Window, now time.Time) *analyticsreport.SMSReport {
+func smsAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.SMSReport {
 	t.Helper()
-	report, err := newReport(env, func() time.Time { return now }).SMS(t.Context(), env.DB.Scoped(ws), w)
+	report, err := newReport(env, func() time.Time { return now }).SMS(t.Context(), env.DB.Scoped(ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -29,7 +30,7 @@ func smsAt(t *testing.T, env *testhelper.TestEnv, ws int64, w analyticsreport.Wi
 func TestTheSMSReportCountsOnlyTheWorkspacesTexts(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := smsAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, env.FixturesNow())
+	report := smsAt(t, env, fixtures.EmporiumID, reportday.Last(7), env.FixturesNow())
 
 	got := report.Current
 	got.From, got.To = "", ""
@@ -54,7 +55,7 @@ func TestTheSMSReportCountsOnlyTheWorkspacesTexts(t *testing.T) {
 func TestTheSMSReportReadsThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := smsAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, env.FixturesNow())
+	report := smsAt(t, env, fixtures.EmporiumID, reportday.Last(7), env.FixturesNow())
 
 	got := report.Previous
 	got.From, got.To = "", ""
@@ -74,7 +75,7 @@ func TestTheSMSSeriesReconcilesWithItsCards(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := env.FixturesNow()
 
-	report := smsAt(t, env, fixtures.EmporiumID, analyticsreport.Window7Days, now)
+	report := smsAt(t, env, fixtures.EmporiumID, reportday.Last(7), now)
 
 	sum := analyticsreport.SMSPoint{
 		Sent:        lo.SumBy(report.Series, func(p analyticsreport.SMSPoint) int { return p.Sent }),
@@ -82,7 +83,7 @@ func TestTheSMSSeriesReconcilesWithItsCards(t *testing.T) {
 		Undelivered: lo.SumBy(report.Series, func(p analyticsreport.SMSPoint) int { return p.Undelivered }),
 	}
 	assert.Equal(t, analyticsreport.SMSPoint{Sent: 6, Clicked: 1, Undelivered: 4}, sum)
-	dates := lo.Map(report.Series, func(p analyticsreport.SMSPoint, _ int) string { return p.Date })
+	dates := lo.Map(report.Series, func(p analyticsreport.SMSPoint, _ int) string { return p.From })
 	days := testhelper.TrailingDays(now.UTC(), 7)
 	assert.Equal(t, days, dates, "one point per Report day, zero-filled")
 }
@@ -93,16 +94,16 @@ func TestTheSMSSeriesReconcilesWithItsCards(t *testing.T) {
 func TestTheSMSSeriesIsCutInTheWorkspaceTimeZone(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report := smsAt(t, env, fixtures.GothamID, analyticsreport.Window7Days, time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
+	report := smsAt(t, env, fixtures.GothamID, reportday.Last(7), time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC))
 
 	assert.Equal(t, []analyticsreport.SMSPoint{
-		{Date: "2026-04-10"},
-		{Date: "2026-04-11"},
-		{Date: "2026-04-12"},
-		{Date: "2026-04-13"},
-		{Date: "2026-04-14", Sent: 1},
-		{Date: "2026-04-15", Sent: 1, Undelivered: 1},
-		{Date: "2026-04-16"},
+		{From: "2026-04-10", To: "2026-04-10"},
+		{From: "2026-04-11", To: "2026-04-11"},
+		{From: "2026-04-12", To: "2026-04-12"},
+		{From: "2026-04-13", To: "2026-04-13"},
+		{From: "2026-04-14", To: "2026-04-14", Sent: 1},
+		{From: "2026-04-15", To: "2026-04-15", Sent: 1, Undelivered: 1},
+		{From: "2026-04-16", To: "2026-04-16"},
 	}, report.Series)
 	assert.Equal(t, "2026-04-10", report.Current.From)
 	assert.Equal(t, "2026-04-16", report.Current.To)

@@ -20,24 +20,32 @@ type NewPeople struct {
 	Series []NewPeoplePoint
 }
 
-// NewPeoplePoint is one Report day of the New people report, zero-filled across the window.
+// NewPeoplePoint is one step of the New people report (reportday.Series), From its first Report day
+// To its last.
 type NewPeoplePoint struct {
-	Date                                                  string
+	From, To                                              string
 	Manual, API, Tracker, EventSource, DataSource, Import int
 }
 
-// NewPeople reports the Contacts of the Workspace behind s created in the window.
-func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewPeople, error) {
-	days, err := m.days(ctx, s, w)
-	if err != nil {
-		return nil, err
+func (p NewPeoplePoint) plus(o NewPeoplePoint) NewPeoplePoint {
+	return NewPeoplePoint{
+		Manual: p.Manual + o.Manual, API: p.API + o.API, Tracker: p.Tracker + o.Tracker,
+		EventSource: p.EventSource + o.EventSource, DataSource: p.DataSource + o.DataSource, Import: p.Import + o.Import,
 	}
+}
+
+// NewPeople reports the Contacts of the Workspace behind s created in the window.
+func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, p reportday.Period) (*NewPeople, error) {
+	return readOver(ctx, m, s, p, newPeopleIn)
+}
+
+func newPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*NewPeople, error) {
 	var rows []struct {
 		Day    string               `sql:"day"`
 		Source contactsource.Source `sql:"source"`
 		Count  int                  `sql:"count"`
 	}
-	err = s.Contact().Query().
+	err := s.Contact().Query().
 		Where(contact.CreatedAtGTE(days.Since), contact.CreatedAtLT(days.Until)).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(contact.FieldSource), sql.As(sql.Count("*"), "count")).
@@ -75,8 +83,8 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, w Window) (*NewP
 		}
 		byDay[r.Day] = p
 	}
-	report.Series = reportday.Fill(days, byDay, func(day string, p NewPeoplePoint) NewPeoplePoint {
-		p.Date = day
+	report.Series = reportday.Series(days.Steps(), byDay, NewPeoplePoint.plus, func(step reportday.Window, p NewPeoplePoint) NewPeoplePoint {
+		p.From, p.To = step.First(), step.Last()
 		return p
 	})
 	return report, nil

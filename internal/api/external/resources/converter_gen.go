@@ -892,7 +892,8 @@ func (c *ConverterImpl) AutomationResultsPointToResource(source automations.Resu
 	externalapiAutomationResultsPoint.GoalReached = count(source.ResultCounts.GoalReached)
 	externalapiAutomationResultsPoint.Exited = count(source.ResultCounts.Exited)
 	externalapiAutomationResultsPoint.Failed = count(source.ResultCounts.Failed)
-	externalapiAutomationResultsPoint.Date = source.Date
+	externalapiAutomationResultsPoint.From = source.From
+	externalapiAutomationResultsPoint.To = source.To
 	return externalapiAutomationResultsPoint
 }
 func (c *ConverterImpl) AutomationResultsToResource(source automations.Results) external.AutomationResults {

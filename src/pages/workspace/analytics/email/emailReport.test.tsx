@@ -1,3 +1,4 @@
+import { Stack } from '@mantine/core'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
@@ -37,7 +38,9 @@ const period: SiteAnalyticsEmailPeriod = {
 const report: SiteAnalyticsEmailReport = {
   current: period,
   previous: { ...period, from: '2026-09-02', to: '2026-10-01', bounced: 1 },
-  timeseries: [{ date: period.from, sent: 120, opened: openFigure(60), clicked: 20 }],
+  timeseries: [
+    { from: period.from, to: period.from, sent: 120, opened: openFigure(60), clicked: 20 },
+  ],
 }
 
 // Every test reads the report, unless it serves another.
@@ -49,7 +52,13 @@ beforeEach(() => {
 // opens, the low confidence of the open figures, the untracked messages beside the tracked ones (the
 // rates count tracked messages only, ADR 0120) and the links in the same window.
 test("shows email's figures, each with the previous period", async () => {
-  const { screen } = await renderWithRouter(<EmailReportPage />, mount)
+  const { screen } = await renderWithRouter(
+    // The gap of the section's layout, which keeps the links apart from the period.
+    <Stack>
+      <EmailReportPage />
+    </Stack>,
+    mount,
+  )
 
   await expect
     .element(screen.getByRole('article', { name: 'Unconfirmed' }).getByText('3', { exact: true }))
@@ -57,7 +66,9 @@ test("shows email's figures, each with the previous period", async () => {
   const bounced = screen.getByRole('article', { name: 'Bounced' })
   await expect.element(bounced.getByText('4', { exact: true })).toBeVisible()
   await expectAccessible()
-  await expect.element(screen.getByRole('figure', { name: 'Email messages by day' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('figure', { name: 'Email messages over time' }))
+    .toBeVisible()
   await expect.element(bounced.getByText(/Previous 30 days: 1/)).toBeVisible()
   await expect
     .element(screen.getByRole('article', { name: 'Complaints' }).getByText('2', { exact: true }))

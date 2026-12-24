@@ -355,6 +355,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
 | On or off, applied by the form's Save                               | `CheckboxField` (a `Checkbox`)      |
 | On or off, applied on the click or after a confirmation             | `Switch`                            |
 | Which view is shown, or which shape the form takes                  | `SegmentedControl`                  |
+| The period a report is read over                                    | `ReportPeriodInput`                 |
 
 - The options of a radio group are all in view, so the person compares them without opening
   anything: the role of an Invitation (`InvitationsSection`), the type of a Custom field

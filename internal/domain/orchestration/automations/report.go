@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -190,11 +191,12 @@ type ReportInput struct {
 type Reports struct {
 	clicks   *linkclick.Module
 	revenues *orders.Revenues
+	bus      *events.Bus
 	now      func() time.Time
 }
 
-func NewReports(clicks *linkclick.Module, revenues *orders.Revenues, now func() time.Time) *Reports {
-	return &Reports{clicks: clicks, revenues: revenues, now: now}
+func NewReports(clicks *linkclick.Module, revenues *orders.Revenues, bus *events.Bus, now func() time.Time) *Reports {
+	return &Reports{clicks: clicks, revenues: revenues, bus: bus, now: now}
 }
 
 // ReportOf counts human and machine `email.opened` Events separately and counts the human click Events
@@ -202,6 +204,16 @@ func NewReports(clicks *linkclick.Module, revenues *orders.Revenues, now func() 
 // over the period in names. Its Splits are read on the version number in names, the live one when
 // it names none.
 func (m *Reports) ReportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
+	var report Report
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+		var err error
+		report, err = m.reportOf(ctx, ts, id, in)
+		return err
+	})
+	return report, err
+}
+
+func (m *Reports) reportOf(ctx context.Context, s *ent.Scoped, id int64, in ReportInput) (Report, error) {
 	a, err := getAutomation(ctx, s, id)
 	if err != nil {
 		return Report{}, err

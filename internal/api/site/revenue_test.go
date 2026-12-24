@@ -114,7 +114,7 @@ func chooseCurrencyOf(t *testing.T, c *siteapi.Client, workspaceID int64, code s
 
 // revenueDates are the Report days of a revenue series, in its order.
 func revenueDates(series []siteapi.SiteRevenuePoint) []string {
-	return lo.Map(series, func(p siteapi.SiteRevenuePoint, _ int) string { return p.Date })
+	return lo.Map(series, func(p siteapi.SiteRevenuePoint, _ int) string { return p.From })
 }
 
 func TestACompletedOrderIsRevenueInTheMinorUnitOfTheReportingCurrency(t *testing.T) {
@@ -228,8 +228,8 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 	got = revenue(t, env.SiteActor(t, fixtures.ShopfrontMemberSamEmail), siteapi.OptSiteAnalyticsRange{})
 	assert.Zero(t, got.Current.Total)
-	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(2), Amount: -1200})
-	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{Date: reportDay(1), Amount: -800})
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(2), To: reportDay(2), Amount: -1200})
+	assert.Contains(t, got.Series, siteapi.SiteRevenuePoint{From: reportDay(1), To: reportDay(1), Amount: -800})
 	assert.EqualValues(t, 1, got.Current.Orders)
 }
 
@@ -260,7 +260,7 @@ func TestABackfilledHistoryBuildsOrdersOnTheDaysTheyHappened(t *testing.T) {
 	assert.EqualValues(t, 3000, ninety.Current.Total)
 	day, found := lo.Find(ninety.Series, func(p siteapi.SiteRevenuePoint) bool { return p.Amount != 0 })
 	require.True(t, found)
-	assert.Equal(t, time.Time(old).UTC().Format("2006-01-02"), day.Date, "UTC Workspace: the Report day is the UTC date")
+	assert.Equal(t, time.Time(old).UTC().Format("2006-01-02"), day.From, "UTC Workspace: the Report day is the UTC date")
 }
 
 func TestAResentBackfillLoadChangesNothing(t *testing.T) {

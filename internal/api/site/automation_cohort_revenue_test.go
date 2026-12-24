@@ -26,7 +26,7 @@ func cartWeeks(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.Automati
 	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
 		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.CartwheelID),
 		AutomationID: idStr(id),
-		Period:       siteapi.NewOptAutomationReportPeriod(siteapi.AutomationReportPeriod7d),
+		Range:        siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 	})
 	require.NoError(t, err)
 	return report.Results
