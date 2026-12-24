@@ -20,7 +20,8 @@ import (
 type Release struct {
 	// Version is the release number without a leading "v" ("0.2.0").
 	Version string
-	// Upgrades are the release's `Upgrade:` entries, in file order, with the marker removed.
+	// Upgrades are the release's `Upgrade:` entries, in file order, with the marker removed and
+	// without the `Upgrade: none` ones, which leave a Self-hoster nothing to do.
 	Upgrades []string
 }
 
@@ -58,8 +59,11 @@ func Parse(text string) []Release {
 		}
 		cur := &releases[len(releases)-1]
 		if m := upgradeLine.FindStringSubmatch(line); m != nil {
-			cur.Upgrades = append(cur.Upgrades, strings.TrimSpace(m[1]))
-			open = true
+			note := strings.TrimSpace(m[1])
+			open = note != "none"
+			if open {
+				cur.Upgrades = append(cur.Upgrades, note)
+			}
 			continue
 		}
 		trimmed := strings.TrimSpace(line)

@@ -30,37 +30,39 @@ func TestIsBreaking(t *testing.T) {
 }
 
 type breakingCase struct {
-	name, title, body string
-	commits           []string
+	name, title string
+	commits     []string
 }
 
-func TestCheckBreakingAcceptsWhatCarriesAnUpgradeFooter(t *testing.T) {
+func TestCheckBreakingAcceptsANoteThatReachesTheChangelog(t *testing.T) {
 	for _, tc := range []breakingCase{
-		{"nothing breaking", "feat: a", "", []string{"feat: a"}},
-		{"Upgrade inside the BREAKING CHANGE footer", "feat!: a", "", []string{"feat!: a\n\nBREAKING CHANGE: the column is gone\nUpgrade: run sphericon migrate"}},
-		{"Upgrade on the BREAKING CHANGE line", "feat!: a", "", []string{"feat!: a\n\nBREAKING CHANGE: Upgrade: run sphericon migrate"}},
-		{"in the pull request body", "feat!: a", "Notes\n\nBREAKING CHANGE: rename\nUpgrade: rename the env var", []string{"feat!: a"}},
-		{"breaking commit satisfied by another commit", "feat: a", "", []string{"feat: a\n\nBREAKING CHANGE: x", "docs: b\n\nBREAKING CHANGE: y\nUpgrade: do y"}},
+		{"nothing breaking", "feat: a", []string{"feat: a"}},
+		{"after the text of the change", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: the column is gone. Upgrade: run sphericon migrate"}},
+		{"after a wrapped text", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: the column\nis gone. Upgrade: run\nsphericon migrate"}},
+		{"on the marker", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: Upgrade: run sphericon migrate"}},
+		{"nothing to do", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: the field is renamed. Upgrade: none"}},
+		{"breaking commit satisfied by another commit", "feat: a", []string{"feat: a\n\nBREAKING CHANGE: x", "docs: b\n\nBREAKING CHANGE: y. Upgrade: do y"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := upgradecheck.CheckBreaking(tc.title, tc.body, tc.commits)
+			err := upgradecheck.CheckBreaking(tc.title, tc.commits)
 
 			require.NoError(t, err)
 		})
 	}
 }
 
-func TestCheckBreakingRefusesABreakingChangeWithoutAnUpgradeFooter(t *testing.T) {
+func TestCheckBreakingRefusesABreakingChangeWhoseNoteIsMissingOrLost(t *testing.T) {
 	for _, tc := range []breakingCase{
-		{"breaking title without a footer", "feat!: a", "", []string{"feat!: a"}},
-		{"bare Upgrade footer is not rendered by release-please", "feat!: a", "", []string{"feat!: a\n\nUpgrade: run sphericon migrate"}},
-		{"Upgrade before the BREAKING CHANGE footer does not count", "feat!: a", "Upgrade: x\n\nBREAKING CHANGE: rename", []string{"feat!: a"}},
-		{"breaking commit under a plain title", "feat: a", "", []string{"feat!: a", "fix: b"}},
-		{"empty Upgrade does not count", "feat!: a", "BREAKING CHANGE: x\nUpgrade:   ", []string{"feat!: a"}},
-		{"Upgrade must start a line", "feat!: a", "BREAKING CHANGE: x\nsee Upgrade: later", []string{"feat!: a"}},
+		{"breaking title without a footer", "feat!: a", []string{"feat!: a"}},
+		{"breaking commit under a plain title", "feat: a", []string{"feat!: a", "fix: b"}},
+		{"a note that starts a line is a footer of its own", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: x\nUpgrade: do y"}},
+		{"an indented note replaces the text of the change", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: x\n  Upgrade: do y"}},
+		{"a note outside the footer", "feat!: a", []string{"feat!: a\n\nRenamed. Upgrade: do y\n\nBREAKING CHANGE: x"}},
+		{"a note in a paragraph after the footer", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: x\n\nRenamed. Upgrade: do y"}},
+		{"empty note", "feat!: a", []string{"feat!: a\n\nBREAKING CHANGE: x. Upgrade:   "}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			err := upgradecheck.CheckBreaking(tc.title, tc.body, tc.commits)
+			err := upgradecheck.CheckBreaking(tc.title, tc.commits)
 
 			require.ErrorContains(t, err, "Upgrade:")
 		})

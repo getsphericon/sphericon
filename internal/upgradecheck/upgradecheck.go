@@ -1,6 +1,6 @@
 // Package upgradecheck enforces the Upgrade rules of ADR 0033 in CI: a destructive migration needs
 // a breaking pull request, a migration never locks a live table, a migration already on main is
-// never rewritten, and a breaking pull request or commit needs an `Upgrade:` line in its
+// never rewritten, and a breaking pull request or commit needs an `Upgrade:` note in a
 // `BREAKING CHANGE:` footer that says what a Self-hoster does. `tools/upgradecheck` runs it.
 package upgradecheck
 
@@ -17,7 +17,8 @@ import (
 var (
 	breakingSubject = regexp.MustCompile(`^[a-zA-Z]+(\([^)]*\))?!: `)
 	breakingFooter  = regexp.MustCompile(`(?m)^BREAKING[ -]CHANGE: `)
-	upgradeLine     = regexp.MustCompile(`(?m)^Upgrade:[ \t]*\S`)
+	// The note follows the marker or the text of the change on its line, in the footer's paragraph.
+	upgradeNote = regexp.MustCompile(`(?m)^BREAKING[ -]CHANGE:(?:|(?:.+\n)*.*\S)[ \t]+Upgrade:[ \t]*\S`)
 )
 
 // IsBreaking reports whether a commit message (or a pull request title) is a breaking one:
@@ -27,27 +28,22 @@ func IsBreaking(message string) bool {
 	return breakingSubject.MatchString(subject) || breakingFooter.MatchString(message)
 }
 
-// hasUpgrade reports whether a message carries an `Upgrade:` line inside its `BREAKING CHANGE:`
-// footer text: release-please renders only that text into CHANGELOG.md, never a footer of its own.
-// The line may follow the marker directly or start a later line of the footer.
-func hasUpgrade(message string) bool {
-	loc := breakingFooter.FindStringIndex(message)
-	return len(loc) == 2 && upgradeLine.MatchString(message[loc[1]:])
-}
-
-// CheckBreaking fails when the title or a commit is breaking and neither a commit message nor
-// the pull request body has an `Upgrade:` line in its `BREAKING CHANGE:` footer.
-func CheckBreaking(title, body string, commits []string) error {
+// CheckBreaking fails when the title or a commit is breaking and no commit message has an
+// `Upgrade:` note in the text of a `BREAKING CHANGE:` footer, the only text release-please renders
+// into CHANGELOG.md. A note that starts a line does not count: release-please may read it as a
+// footer of its own and drop it.
+func CheckBreaking(title string, commits []string) error {
 	breaking := IsBreaking(title) || slices.ContainsFunc(commits, IsBreaking)
 	if !breaking {
 		return nil
 	}
-	if hasUpgrade(body) || slices.ContainsFunc(commits, hasUpgrade) {
+	if slices.ContainsFunc(commits, upgradeNote.MatchString) {
 		return nil
 	}
-	return errors.New("a breaking change needs an `Upgrade:` line inside its `BREAKING CHANGE:` footer, in a commit message " +
-		"or the pull request body, that says what a Self-hoster does (release-please renders only that footer into " +
-		"CHANGELOG.md), for example `BREAKING CHANGE: the env var is renamed\nUpgrade: set SPHERICON_X before starting`")
+	return errors.New("a breaking change needs an `Upgrade:` note in the `BREAKING CHANGE:` footer of a commit message, after the " +
+		"text of the change and not at the start of a line (release-please drops it there), that says what a Self-hoster does, " +
+		"for example `BREAKING CHANGE: the env var is renamed. Upgrade: set SPHERICON_X before starting`; " +
+		"`Upgrade: none` when there is nothing to do")
 }
 
 // Class says what a Squawk finding costs a pull request.

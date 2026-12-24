@@ -42,9 +42,12 @@ neither the command, a diagnosis, nor the guard's message can say what runs wher
   checked before the first step and a missing one refuses the Upgrade, naming it.
 - **The notes travel in the binary.** `CHANGELOG.md` is embedded, so the new binary prints its own
   `Upgrade:` entries offline. A commit with `!` or `BREAKING CHANGE:` must carry an `Upgrade:`
-  line inside its `BREAKING CHANGE:` footer saying what the Self-hoster does (release-please renders
-  only that footer's text into the changelog), which `tools/upgradecheck` checks in CI; the release notes are the only
-  place for it, with no per-version table kept by hand.
+  note inside its `BREAKING CHANGE:` footer, after the text of the change on the same line, saying
+  what the Self-hoster does (release-please renders only that footer's text into the changelog, and
+  drops a note that starts a line), which `tools/upgradecheck` checks in CI. `Upgrade: none` says
+  there is nothing to do: it is never printed and never waits for `--yes`, so that a stop always
+  means something to do. The release notes are the only place for it, with no per-version table
+  kept by hand.
 - **Helm: a chart on `ghcr.io/getsphericon/charts/sphericon`**, published as an OCI artifact at every
   release with the chart version equal to the app version, so `helm upgrade sphericon
   oci://ghcr.io/getsphericon/charts/sphericon --version X --reuse-values` is the whole Upgrade. The

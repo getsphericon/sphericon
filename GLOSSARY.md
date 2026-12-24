@@ -2577,9 +2577,10 @@ running.
 _Avoid_: Update, migration (that is only the database part), deploy
 
 **Upgrade note**:
-What a Self-hoster must do for a release, written as an `Upgrade:` footer of its breaking change and
-read from that release's CHANGELOG.md, which the binary carries; `sphericon upgrade-notes` and an
-**Upgrade** show them.
+What a Self-hoster must do for a release beyond the Upgrade itself, written after `Upgrade:` in the
+`BREAKING CHANGE:` footer of the change (`none` when there is nothing to do) and read from that
+release's CHANGELOG.md, which the binary carries; `sphericon upgrade-notes` and an **Upgrade** show
+them.
 _Avoid_: Release note (all of a release's changes), migration note
 
 **Docs link**:

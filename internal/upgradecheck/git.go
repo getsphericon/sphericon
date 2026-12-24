@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// Breaking reads the commits from base to HEAD and checks the pull request title, its body and
-// the commits with CheckBreaking.
-func Breaking(ctx context.Context, title, body, base string) error {
+// Breaking reads the commits from base to HEAD and checks the pull request title and the commits
+// with CheckBreaking.
+func Breaking(ctx context.Context, title, base string) error {
 	out, err := output(ctx, "git", "log", "--no-merges", "--format=%B%x00", base+"..HEAD")
 	if err != nil {
 		return err
@@ -21,7 +21,7 @@ func Breaking(ctx context.Context, title, body, base string) error {
 			commits = append(commits, m)
 		}
 	}
-	return CheckBreaking(title, body, commits)
+	return CheckBreaking(title, commits)
 }
 
 // Migrations lints the SQL migrations the pull request adds against base and checks them with
