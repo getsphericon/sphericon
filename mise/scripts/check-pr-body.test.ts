@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkDisclosure } from './check-pr-body.ts'
+import { checkDisclosure, checkRepositories } from './check-pr-body.ts'
 
 describe('checkDisclosure', () => {
   it.each(
@@ -58,5 +58,33 @@ describe('checkDisclosure', () => {
     ],
   ])('refuses %s', (_name, body, want) => {
     expect(checkDisclosure(body)).toContain(want)
+  })
+})
+
+describe('checkRepositories', () => {
+  it.each([
+    ['no repository', 'Closes #12'],
+    ['this repository', 'Follows getsphericon/sphericon#12.'],
+    ['another public repository', 'Needs https://github.com/getsphericon/integrations/pull/3'],
+    ['the site at the end of a sentence', 'Documented in getsphericon/getsphericon.github.io.'],
+    ['a clone address', 'git clone https://github.com/getsphericon/ent.git'],
+    ['another case', 'See GetSphericon/Sphericon#12'],
+    ['a container image', 'Pull ghcr.io/getsphericon/example-image:latest'],
+    ['the site address', 'https://getsphericon.com/docs/configuration'],
+    ['a placeholder', 'gh issue view -R getsphericon/<name> 12'],
+  ])('accepts %s', (_name, body) => {
+    expect(checkRepositories(body)).toBeUndefined()
+  })
+
+  it.each([
+    ['an issue', 'Closes getsphericon/example#12', 'line 1 '],
+    ['a link', 'x\r\n\r\nhttps://github.com/getsphericon/example/issues/12', 'line 3 '],
+    ['an API path', 'gh api repos/getsphericon/example/issues', 'line 1 '],
+    ['another case', 'GetSphericon/Example', 'line 1 '],
+    ['a name that starts as a public one', 'getsphericon/sphericon-example', 'line 1 '],
+    ['a comment', '<!-- getsphericon/example -->', 'line 1 '],
+    ['one beside a public one', 'getsphericon/ent, getsphericon/example', 'line 1 '],
+  ])('refuses %s', (_name, body, want) => {
+    expect(checkRepositories(body)).toContain(want)
   })
 })

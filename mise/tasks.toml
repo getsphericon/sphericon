@@ -1009,7 +1009,7 @@ go run ./tools/upgradecheck immutable --base "$base" ${SPHERICON_PR_BODY_FILE:+-
 '''
 
 ["check:pr-body"]
-description = "What a pull request body must say: the AI assistance option is checked (SPHERICON_PR_BODY comes from the pull request)"
+description = "What a pull request body must say: the AI assistance option is checked, and every getsphericon repository it names is public (SPHERICON_PR_BODY comes from the pull request)"
 run = "node mise/scripts/check-pr-body.ts"
 
 ["check:pr-title"]

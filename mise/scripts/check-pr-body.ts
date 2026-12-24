@@ -1,7 +1,8 @@
 // What a pull request body must say beyond its code: how an AI tool was used (the "AI assistance"
-// section of the pull request template). The body is the contributor's own text, so CI runs this
-// when the body is edited, not only when code is pushed (.github/workflows/pull-request.yml). It
-// runs on node alone, in the job that checks the title, so the check costs no Go toolchain.
+// section of the pull request template), and only repositories of ours that its reader can open. The
+// body is the contributor's own text, so CI runs this when the body is edited, not only when code is
+// pushed (.github/workflows/pull-request.yml). It runs on node alone, in the job that checks the
+// title, so the check costs no Go toolchain.
 
 const disclosureHeading = '## AI assistance'
 const checkedBox = /^\s*[-*]\s*\[[xX]\]\s*\S/
@@ -40,15 +41,40 @@ export function checkDisclosure(body: string): string | undefined {
   return undefined
 }
 
+// The organisation's public repositories, in lower case as GitHub compares them. A new one is added here.
+const publicRepositories = new Set(['ent', 'getsphericon.github.io', 'integrations', 'sphericon'])
+// `getsphericon/<name>` in a reference, a link or an API path; an image of ghcr.io and an npm package
+// have the same form and name no repository.
+const repositoryReference = /(?<!ghcr\.io\/|[@\w-])getsphericon\/([\w-]+(?:\.[\w-]+)*)/gi
+
+// Undefined when every repository of the organisation that the body names is a public one, the line of
+// the first other one otherwise.
+export function checkRepositories(body: string): string | undefined {
+  for (const [index, line] of body.split(/\r?\n/).entries()) {
+    for (const [, name = ''] of line.matchAll(repositoryReference)) {
+      const repository = name.toLowerCase().replace(/\.git$/, '')
+      if (!publicRepositories.has(repository)) {
+        return (
+          `line ${index + 1} of the pull request body names a getsphericon repository that is not in the ` +
+          'list of public ones (mise/scripts/check-pr-body.ts): say what the change needs in the body itself'
+        )
+      }
+    }
+  }
+  return undefined
+}
+
 if (import.meta.main) {
   const body = process.env.SPHERICON_PR_BODY
   if (body === undefined) {
     process.stderr.write('error: set SPHERICON_PR_BODY to the pull request body\n')
     process.exit(1)
   }
-  const problem = checkDisclosure(body)
-  if (problem !== undefined) {
-    process.stderr.write(`error: ${problem}\n`)
+  const problems = [checkDisclosure(body), checkRepositories(body)].filter(
+    (problem) => problem !== undefined,
+  )
+  if (problems.length > 0) {
+    process.stderr.write(problems.map((problem) => `error: ${problem}\n`).join(''))
     process.exit(1)
   }
 }
