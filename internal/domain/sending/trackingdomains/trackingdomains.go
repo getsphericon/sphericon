@@ -514,7 +514,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 	}
 	next, err := m.check.next(ctx, row)
 	if err != nil {
-		return err
+		return m.unanswered(ctx, s, row, err)
 	}
 	moves, err := lifecycle.Decide(ctx, func(write lifecycle.Write[trackinghost.ServingState]) *stateless.StateMachine {
 		return servingTable(row, lifecycle.Storage[trackinghost.ServingState]{Write: write})
@@ -568,7 +568,7 @@ func (m *Module) checkRow(ctx context.Context, s *ent.Scoped, row *ent.TrackingD
 func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain) error {
 	ok, err := m.check.held(ctx, row)
 	if err != nil {
-		return err
+		return m.unanswered(ctx, s, row, err)
 	}
 	if ok {
 		// A not-found of this conditional write means the row moved meanwhile.
@@ -583,6 +583,15 @@ func (m *Module) checkRetired(ctx context.Context, s *ent.Scoped, row *ent.Track
 		}
 		return pub.Publish(ctx, &sendingevents.TrackingDomainRemoved{WorkspaceID: row.WorkspaceID, TrackingDomainID: row.ID, Host: row.Host})
 	})
+}
+
+// unanswered records a check the resolver failed and returns that failure. The row keeps its state,
+// and the attempt moves it to the back of Due's order, so hosts whose DNS does not answer cannot
+// hold back the recheck of the others.
+func (m *Module) unanswered(ctx context.Context, s *ent.Scoped, row *ent.TrackingDomain, failure error) error {
+	// A not-found means the row was deleted meanwhile.
+	stamp := ent.MaskNotFound(s.TrackingDomain().UpdateOneID(row.ID).SetCheckedAt(m.now()).Exec(ctx))
+	return errors.Join(failure, stamp)
 }
 
 // next is the state live DNS and the probe give a host: pending without the CNAME at Target or
