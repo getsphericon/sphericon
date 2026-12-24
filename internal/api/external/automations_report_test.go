@@ -45,7 +45,7 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	loc := acmeLocation(t, env)
 	params := externalapi.AutomationsReportParams{
 		AutomationID: entityIDString(fixtures.AutomationTagOnEngagementID),
-		Period:       externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod14d),
+		From:         externalapi.NewOptDate(env.FixturesNow().In(loc).AddDate(0, 0, -13)),
 	}
 	before := automationReport(t, c, params)
 
@@ -58,7 +58,6 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	env.RunQueuedSteps(t, stepper)
 	after := automationReport(t, c, params)
 
-	assert.Equal(t, externalapi.AutomationReportPeriod14d, after.Results.Period)
 	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 14), dates)
 	assert.Equal(t, before.Results.Current.Completed+1, after.Results.Current.Completed)
@@ -80,7 +79,6 @@ func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
 	})
 	require.True(t, ok, "missing email report figures")
 	assert.Equal(t, externalapi.FigureConfidenceLow, email.OneOf.AutomationEmailFigures.Opens.Confidence)
-	assert.Equal(t, externalapi.AutomationReportPeriod30d, report.Results.Period)
 	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.Date })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 30), dates)
 }
@@ -95,6 +93,19 @@ func TestExternalAutomationReportShowsTheSkippedEntriesByReason(t *testing.T) {
 
 	assert.Equal(t, externalapi.AutomationSkippedCounts{ActiveEnrollment: 1, Once: 1}, report.Results.Current.Skipped)
 	assert.Equal(t, externalapi.AutomationSkippedCounts{}, report.Results.Previous.Skipped)
+}
+
+func TestExternalAutomationReportRefusesAPeriodThatEndsAfterToday(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+
+	_, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{
+		AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID),
+		To:           externalapi.NewOptDate(time.Now().AddDate(0, 0, 3)),
+	})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/to")
 }
 
 func TestExternalAutomationReportNeedsTheReadScopeAndTheTokensWorkspace(t *testing.T) {

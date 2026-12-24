@@ -88,6 +88,14 @@ func TestTheCreditedRevenueOfEachPeriodIsSplitByTheChannelOfTheClick(t *testing.
 		{Channel: channels.Telegram},
 		{Channel: channels.SMS, Credited: 2000, CreditedOrders: 1},
 	}, got.Current.CreditedByChannel)
+	daysAgo := func(n int) orders.RevenueDay {
+		day := got.Series[len(got.Series)-1-n]
+		day.Date = ""
+		return day
+	}
+	twoDaysAgo, yesterday := daysAgo(2), daysAgo(1)
+	assert.Equal(t, orders.RevenueDay{Amount: 3000, Orders: 1, Credited: 3000, CreditedOrders: 1}, twoDaysAgo)
+	assert.Equal(t, orders.RevenueDay{Amount: -500, Orders: 1, Credited: -1000}, yesterday, "the refund is credited, the Order is not")
 	assert.EqualValues(t, 6000, got.Previous.Credited)
 	assert.Equal(t, 2, got.Previous.CreditedOrders)
 	assert.Equal(t, []orders.ChannelCredit{

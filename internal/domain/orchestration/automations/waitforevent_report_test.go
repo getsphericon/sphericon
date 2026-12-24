@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -18,7 +19,7 @@ import (
 // waitPaths is the Automation's report of its forks' paths.
 func (w waiting) waitPaths(t *testing.T) []automations.PathFigures {
 	t.Helper()
-	report, err := testhelper.Module[*automations.Reports](w.env).ReportOf(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](w.env).ReportOf(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID, automations.ReportInput{Period: reportday.Last(7)})
 	require.NoError(t, err)
 	return report.Paths
 }
@@ -50,7 +51,7 @@ func TestAWaitForEventPathKeepsItsFiguresWhenALaterVersionMovesTheStep(t *testin
 	moved := live.Steps.Steps[1]
 	arrivedPath := moved.Payload.(automationstep.WaitForEvent).Arrived.ID
 
-	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), fixtures.AutomationWaitsToReportMovedID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+	report, err := testhelper.Module[*automations.Reports](env).ReportOf(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), fixtures.AutomationWaitsToReportMovedID, automations.ReportInput{Period: reportday.Last(7)})
 	require.NoError(t, err)
 
 	assert.NotEqual(t, moved.ID, live.Steps.Steps[0].ID, "version 2 holds a Step before the Wait for event")

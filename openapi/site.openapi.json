@@ -26265,6 +26265,7 @@
       "ApiTokenScope": {
         "type": "string",
         "enum": [
+          "analytics:read",
           "attention:read",
           "contacts:read",
           "contacts:write",
@@ -38506,6 +38507,7 @@
       "GrantableScope": {
         "type": "string",
         "enum": [
+          "analytics:read",
           "attention:read",
           "contacts:read",
           "contacts:write",
@@ -38536,6 +38538,9 @@
         ],
         "description": "Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI's read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.",
         "x-grant-permissions": [
+          {
+            "scope": "analytics:read"
+          },
           {
             "scope": "attention:read"
           },
@@ -41794,6 +41799,7 @@
       "PersonalScope": {
         "type": "string",
         "enum": [
+          "analytics:read",
           "attention:read",
           "contacts:read",
           "contacts:write",

@@ -1732,7 +1732,7 @@ coherent ways: it suppresses (Suppression) and it is the Bounce-rate numerator.
 _Avoid_: Delivery-failure rate (that would fold in soft bounces)
 
 **Analytics report**:
-A read-only figure of a Workspace over a chosen window of **Report days**, read live from the rows
+A read-only figure of a Workspace over a chosen period of **Report days**, read live from the rows
 that hold the facts and never stored: the Overview (what every Channel has, a row per Channel:
 sent, clicked, its click rate, unsubscribed; Contacts, Automations, Revenue and the daily series),
 a report per Channel with the figures only that Channel has (email's opens, bounces, complaints,
@@ -1741,8 +1741,8 @@ opens by hour and deliverability; SMS's delivered and undelivered), and the repo
 _Avoid_: Dashboard (that is the page), metrics, Telemetry report (that is the Instance's)
 
 **Engagement rates**:
-The ratios of one Channel's messages in the analytics reports over a chosen window (7, 30 or 90
-**Report days**): the click rate on every Channel, the open and click-to-open rates on email,
+The ratios of one Channel's messages in the analytics reports over a chosen period of
+**Report days**: the click rate on every Channel, the open and click-to-open rates on email,
 the one Channel with opens, and the view and click-to-view rates on `site`. A **send cohort**: the denominator is the tracked Broadcast and
 Automation Outbound messages of that Channel sent in the window (a Transactional one is left out,
 and so is one sent untracked for want of **Engagement tracking consent** or whose tracking was

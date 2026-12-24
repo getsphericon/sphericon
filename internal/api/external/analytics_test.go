@@ -1,0 +1,119 @@
+package external_test
+
+import (
+	"net/http"
+	"testing"
+	"time"
+
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/testhelper"
+)
+
+// analyticsClient is /api as the Workspace ws with analytics:read alone, on the instant the
+// fixtures count from.
+func analyticsClient(t *testing.T, ws int64) (*testhelper.TestEnv, *externalapi.Client) {
+	t.Helper()
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow())
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, ws, apitokens.ScopeAnalyticsRead))
+	return env, client
+}
+
+// Fixtures (Emporium, outbound_messages.yml): in the last 7 days seven emails, six of them tracked and
+// one of those opened and clicked, six texts and five Telegram messages; a person left each Channel.
+func TestExternalAnalyticsOverviewHasARowPerChannelWithItsOwnFigures(t *testing.T) {
+	env, c := analyticsClient(t, fixtures.EmporiumID)
+
+	overview, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{
+		From: externalapi.NewOptDate(env.FixturesNow().UTC().AddDate(0, 0, -6)),
+	})
+
+	require.NoError(t, err)
+	rows := map[string]externalapi.AnalyticsChannelSum{}
+	for _, row := range overview.Channels {
+		rows[string(row.OneOf.Type)] = row.OneOf
+	}
+	email := rows[string(externalapi.AnalyticsEmailRowAnalyticsChannelSum)].AnalyticsEmailRow
+	assert.EqualValues(t, 7, email.Current.Sent)
+	assert.Equal(t, externalapi.AnalyticsSurfaces{Broadcast: 1, Automation: 5, Transactional: 1}, email.Current.Surfaces)
+	assert.Equal(t, externalapi.AnalyticsClickCohort{Tracked: 6, Clicked: 1, ClickRate: float32(1) / 6}, email.Current.Cohort)
+	assert.Equal(t, externalapi.OpenCount{Value: 1, Confidence: externalapi.FigureConfidenceLow}, email.Current.Opened)
+	assert.EqualValues(t, 1, email.Current.Unsubscribed)
+	assert.Nil(t, email.Series)
+	sms := rows[string(externalapi.AnalyticsSMSRowAnalyticsChannelSum)].AnalyticsSMSRow
+	assert.EqualValues(t, 6, sms.Current.Sent)
+	assert.EqualValues(t, 1, sms.Previous.Sent)
+	telegram := rows[string(externalapi.AnalyticsTelegramRowAnalyticsChannelSum)].AnalyticsTelegramRow
+	assert.EqualValues(t, 5, telegram.Current.Sent)
+	assert.EqualValues(t, 1, telegram.Current.Unsubscribed)
+}
+
+func TestExternalAnalyticsOverviewIsOfTheLastThirtyDaysByDefault(t *testing.T) {
+	env, c := analyticsClient(t, fixtures.EmporiumID)
+
+	overview, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{})
+
+	require.NoError(t, err)
+	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 60)
+	assert.Equal(t, externalapi.AnalyticsDays{From: days[30], To: days[59]}, overview.Period)
+	assert.Equal(t, externalapi.AnalyticsDays{From: days[0], To: days[29]}, overview.PreviousPeriod)
+	assert.WithinDuration(t, env.FixturesNow(), time.Time(overview.AsOf), time.Second)
+}
+
+func TestExternalAnalyticsOverviewHasASeriesByTheIntervalAsked(t *testing.T) {
+	env, c := analyticsClient(t, fixtures.EmporiumID)
+
+	overview, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{
+		From:     externalapi.NewOptDate(env.FixturesNow().UTC().AddDate(0, 0, -6)),
+		Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalDay),
+	})
+
+	require.NoError(t, err)
+	days := lo.Map(overview.Revenue.Series, func(p externalapi.AnalyticsRevenueFigures, _ int) string { return p.From })
+	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), days)
+	email, found := lo.Find(overview.Channels, func(row externalapi.AnalyticsChannel) bool { return row.OneOf.IsAnalyticsEmailRow() })
+	require.True(t, found, "no email row")
+	series := email.OneOf.AnalyticsEmailRow.Series
+	assert.EqualValues(t, 7, lo.SumBy(series, func(p externalapi.AnalyticsEmailFigures) int32 { return p.Sent }))
+}
+
+func TestExternalAnalyticsOverviewRefusesAPeriodItCannotRead(t *testing.T) {
+	env, c := analyticsClient(t, fixtures.EmporiumID)
+	today := env.FixturesNow().UTC()
+	yearAgo := externalapi.NewOptDate(today.AddDate(0, 0, -365))
+	refused := map[string]struct {
+		params externalapi.AnalyticsOverviewGetParams
+		field  string
+	}{
+		"ends after today":      {externalapi.AnalyticsOverviewGetParams{To: externalapi.NewOptDate(today.AddDate(0, 0, 1))}, "to"},
+		"begins after it ends":  {externalapi.AnalyticsOverviewGetParams{From: externalapi.NewOptDate(today), To: externalapi.NewOptDate(today.AddDate(0, 0, -1))}, "from"},
+		"longer than 366 days":  {externalapi.AnalyticsOverviewGetParams{From: externalapi.NewOptDate(today.AddDate(0, 0, -366))}, "from"},
+		"a year of single days": {externalapi.AnalyticsOverviewGetParams{From: yearAgo, Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalDay)}, "interval"},
+	}
+	for name, tc := range refused {
+		t.Run(name, func(t *testing.T) {
+			_, err := c.AnalyticsOverviewGet(t.Context(), tc.params)
+
+			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/"+tc.field)
+		})
+	}
+
+	_, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{From: yearAgo, Interval: externalapi.NewOptAnalyticsInterval(externalapi.AnalyticsIntervalMonth)})
+	require.NoError(t, err)
+}
+
+func TestExternalAnalyticsOverviewNeedsItsScope(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}

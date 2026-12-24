@@ -1,0 +1,273 @@
+using TypeSpec.Http;
+
+namespace Sphericon;
+
+/** The step of a report's series: a Report day, a week from Monday, or a calendar month */
+enum AnalyticsInterval {
+  day,
+  week,
+  month,
+}
+
+/** A run of Report days, calendar days in the Workspace time zone (ADR 0057) */
+model AnalyticsDays {
+  /** The first Report day, `YYYY-MM-DD` */
+  from: string;
+
+  /** The last Report day, included */
+  to: string;
+}
+
+/** The Contacts of the Workspace */
+model AnalyticsContacts {
+  /** All Contacts now */
+  total: int32;
+
+  /** Contacts created in the period */
+  created: int32;
+
+  /** Contacts created in the period before */
+  previousCreated: int32;
+}
+
+/** The revenue of the Orders the Workspace sent, over some Report days, in the minor unit of the
+ * Reporting currency (cents for USD). Each sale, refund and cancellation counts on the day it
+ * happened. Orders in another currency are in no figure. */
+model AnalyticsRevenueFigures {
+  ...AnalyticsDays;
+
+  /** Net revenue of every Order, whether or not a message led to it */
+  revenue: int64;
+
+  /** The part of `revenue` from Orders credited to a click of a Broadcast's or an Automation's message */
+  attributedRevenue: int64;
+
+  /** Orders completed */
+  orders: int32;
+
+  /** The part of `orders` credited to a Broadcast or an Automation */
+  attributedOrders: int32;
+}
+
+/** Revenue of the whole Workspace */
+model AnalyticsRevenue {
+  /** The Reporting currency, null until the first order or an owner or admin sets it; every figure is zero until then */
+  reportingCurrency: CurrencyCode | null;
+
+  current: AnalyticsRevenueFigures;
+  previous: AnalyticsRevenueFigures;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsRevenueFigures[];
+}
+
+/** What a Channel sent, by what asked for it */
+model AnalyticsSurfaces {
+  broadcast: int32;
+  automation: int32;
+  transactional: int32;
+}
+
+/** The messages a rate is counted over: the Broadcast and Automation messages with Engagement tracking */
+model AnalyticsClickCohort {
+  /** Tracked messages: the denominator of the click rate and, on email, of the open rate */
+  tracked: int32;
+
+  /** Tracked messages a person clicked, each once */
+  clicked: int32;
+
+  /** Broadcast and Automation messages with no tracking, in no rate */
+  untracked: int32;
+
+  /** Clicked ÷ tracked (0–1) */
+  clickRate: float32;
+}
+
+/** What every Channel has over some Report days. `sent`, `surfaces`, `unconfirmed` and `cohort` are of
+ * the messages sent on those days, whenever they were clicked, so a recent period's rates still grow;
+ * `subscribed` and `unsubscribed` are of the day they happened. */
+model AnalyticsChannelFigures {
+  ...AnalyticsDays;
+
+  /** Messages sent */
+  sent: int32;
+
+  /** `sent` by what asked for it */
+  surfaces: AnalyticsSurfaces;
+
+  /** Messages handed to the provider whose answer never came: in no other figure, never sent again */
+  unconfirmed: int32;
+
+  cohort: AnalyticsClickCohort;
+
+  /** Times a person confirmed a subscription to the Channel, or on Telegram started the bot again. A Contact added without a confirmation and a return to email are not counted here, and are in `reachable`. */
+  subscribed: int32;
+
+  /** Times a person unsubscribed on the Channel */
+  unsubscribed: int32;
+}
+
+/** Email over some Report days; every figure of its own is of the emails sent on them */
+model AnalyticsEmailFigures {
+  ...AnalyticsChannelFigures;
+
+  /** Tracked emails a person opened, each once */
+  opened: OpenCount;
+
+  /** Tracked emails a machine opened, in no rate */
+  machineOpened: OpenCount;
+
+  /** Opened ÷ tracked (0–1) */
+  openRate: OpenRate;
+
+  /** Clicked ÷ opened (0–1) */
+  clickToOpenRate: OpenRate;
+
+  /** Emails that bounced, confirmation emails included */
+  bounced: int32;
+
+  /** Emails a person marked as spam, confirmation emails included */
+  complained: int32;
+}
+
+/** SMS over some Report days */
+model AnalyticsSmsFigures {
+  ...AnalyticsChannelFigures;
+
+  /** Of the texts sent, those the provider reported delivered */
+  delivered: int32;
+
+  /** Of the texts sent, those the provider reported undelivered */
+  undelivered: int32;
+
+  /** Undelivered ÷ sent (0–1) */
+  undeliveredRate: float32;
+
+  /** Texts received from people on those days */
+  received: int32;
+}
+
+/** Telegram over some Report days. Telegram reports no delivery and no opens. */
+model AnalyticsTelegramFigures {
+  ...AnalyticsChannelFigures;
+
+  /** Messages received from people on those days */
+  received: int32;
+}
+
+/** What a Channel's row holds beside its figures */
+model AnalyticsChannelRow {
+  /** Contacts a marketing Broadcast on the Channel would reach now */
+  reachable: int32;
+
+  /** What the messages sent in the period earned, whenever the Orders were paid. It is not a part of `attributedRevenue`, which is by the day of the Order. */
+  revenuePerRecipient: RevenuePerRecipient;
+
+  /** The same of the messages sent in the period before */
+  previousRevenuePerRecipient: RevenuePerRecipient;
+}
+
+model AnalyticsEmailRow {
+  channel: "email";
+  ...AnalyticsChannelRow;
+  current: AnalyticsEmailFigures;
+  previous: AnalyticsEmailFigures;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsEmailFigures[];
+}
+
+model AnalyticsSmsRow {
+  channel: "sms";
+  ...AnalyticsChannelRow;
+  current: AnalyticsSmsFigures;
+  previous: AnalyticsSmsFigures;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsSmsFigures[];
+}
+
+model AnalyticsTelegramRow {
+  channel: "telegram";
+  ...AnalyticsChannelRow;
+  current: AnalyticsTelegramFigures;
+  previous: AnalyticsTelegramFigures;
+
+  /** The period by `interval`, oldest first; absent without `interval` */
+  series?: AnalyticsTelegramFigures[];
+}
+
+/** One Channel's results, with the figures that Channel has */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "channel" })
+union AnalyticsChannel {
+  email: AnalyticsEmailRow,
+  sms: AnalyticsSmsRow,
+  telegram: AnalyticsTelegramRow,
+}
+
+/** The results of the whole Workspace over a period and over the one before it (ADR 0370) */
+@example(#{
+  asOf: "2026-12-01T09:30:00Z",
+  period: #{ from: "2026-11-01", to: "2026-11-30" },
+  previousPeriod: #{ from: "2026-10-02", to: "2026-10-31" },
+  contacts: #{ total: 12840, created: 610, previousCreated: 540 },
+  revenue: #{
+    reportingCurrency: "USD",
+    current: #{
+      from: "2026-11-01",
+      to: "2026-11-30",
+      revenue: 4820000,
+      attributedRevenue: 1310000,
+      orders: 964,
+      attributedOrders: 262,
+    },
+    previous: #{
+      from: "2026-10-02",
+      to: "2026-10-31",
+      revenue: 4100000,
+      attributedRevenue: 980000,
+      orders: 820,
+      attributedOrders: 196,
+    },
+  },
+  channels: #[],
+})
+model AnalyticsOverviewResource {
+  /** The moment the figures are of. A period that ends today holds a day that is not over. */
+  asOf: Timestamp;
+
+  /** The period asked for */
+  period: AnalyticsDays;
+
+  /** As many Report days just before it: each `previous` */
+  previousPeriod: AnalyticsDays;
+
+  contacts: AnalyticsContacts;
+  revenue: AnalyticsRevenue;
+
+  /** A row for each Channel the Workspace can send on, or sent on in either period */
+  channels: AnalyticsChannel[];
+}
+
+@tag("Analytics")
+@route("/analytics/overview")
+interface AnalyticsOverview {
+  /** Read how the Workspace did over a period and over as many days just before it: Contacts,
+   * revenue, and for each Channel what was sent, opened, clicked, lost and earned. Without dates it
+   * is the last 30 days, today included. Never add up or average a rate of two Channels, and tell
+   * `revenue`, all the sales, from `attributedRevenue`, the ones messages led to. To compare calendar
+   * months, ask once for all of them with `interval=month`. Needs the analytics:read scope. */
+  @summary("Read the analytics overview")
+  @get
+  @requiresScopes(#[ApiTokenScope.analyticsRead])
+  get(
+    /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. */
+    @query from?: plainDate,
+
+    /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+    @query to?: plainDate,
+
+    /** Adds `series`, the same figures by day (a period of at most 92 days), week or month. The first and the last may be cut by the period. */
+    @query interval?: AnalyticsInterval,
+  ): RateLimited<AnalyticsOverviewResource> | ApiProblem;
+}

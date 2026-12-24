@@ -479,6 +479,10 @@ var (
 	ErrorsProviderSetupUnsupported                        = ID{key: "errors.provider_setup_unsupported"}
 	ErrorsRegionalFormatMalformed                         = ID{key: "errors.regional_format_malformed"}
 	ErrorsReportDayInvalid                                = ID{key: "errors.report_day_invalid"}
+	ErrorsReportIntervalTooFine                           = ID{key: "errors.report_interval_too_fine"}
+	ErrorsReportPeriodAhead                               = ID{key: "errors.report_period_ahead"}
+	ErrorsReportPeriodReversed                            = ID{key: "errors.report_period_reversed"}
+	ErrorsReportPeriodTooLong                             = ID{key: "errors.report_period_too_long"}
 	ErrorsResetLinkInvalid                                = ID{key: "errors.reset_link_invalid"}
 	ErrorsRuleActionAutomationRequired                    = ID{key: "errors.rule_action_automation_required"}
 	ErrorsRuleActionTagRequired                           = ID{key: "errors.rule_action_tag_required"}

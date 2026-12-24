@@ -60,6 +60,7 @@ type UseCase struct {
 	automations *automations.Module
 	now         func() time.Time
 	revenues    *orders.Revenues
+	bus         *events.Bus
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
@@ -72,13 +73,14 @@ type Modules struct {
 	Broadcasts  *broadcasts.Module
 	Automations *automations.Module
 	Revenues    *orders.Revenues
+	Bus         *events.Bus
 }
 
 // New builds the use case over the modules it reads and the Instance clock.
 func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
-		now: now, revenues: m.Revenues,
+		now: now, revenues: m.Revenues, bus: m.Bus,
 	}
 }
 
@@ -113,10 +115,15 @@ func handedOverIn(since, until time.Time) predicate.OutboundMessage {
 }
 
 // machineOpenedCount counts each message of email's send cohort once, however many machine opens
-// it has, for each period of days in one read over both. An open can arrive after the period in
-// which the message was sent.
+// it has, for each period of days in one read over both.
 func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Window) (pair[int], error) {
-	w := days.WithPrevious()
+	byDay, err := machineOpenedByDay(ctx, s, days.WithPrevious())
+	return pairOf(days, byDay, sum), err
+}
+
+// machineOpenedByDay counts them by the Report day the message was sent. An open can arrive after
+// the period in which the message was sent.
+func machineOpenedByDay(ctx context.Context, s *ent.Scoped, w reportday.Window) (map[string]int, error) {
 	log := sql.Table(event.Table)
 	opened := sql.SelectExpr(events.MessageIDExpr(log.C(event.FieldProperties))).From(log).Where(sql.And(
 		sql.EQ(log.C(event.FieldWorkspaceID), s.WorkspaceID()),
@@ -135,12 +142,7 @@ func machineOpenedCount(ctx context.Context, s *ent.Scoped, days reportday.Windo
 			AppendSelectExprAs(reportday.Label(sel.C(outboundmessage.FieldSentAt), w.Loc), "day").
 			GroupBy("day")
 	}).Scan(ctx, &rows)
-	if err != nil {
-		return pair[int]{}, err
-	}
-	split := splitByDay(days, rows, func(r dayRow) string { return r.Day })
-	sum := func(rows []dayRow) int { return lo.SumBy(rows, func(r dayRow) int { return r.Count }) }
-	return pair[int]{Current: sum(split.Current), Previous: sum(split.Previous)}, nil
+	return lo.SliceToMap(rows, func(r dayRow) (string, int) { return r.Day, r.Count }), err
 }
 
 func automationCounts(ctx context.Context, s *ent.Scoped) (Automations, error) {

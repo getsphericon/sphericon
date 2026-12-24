@@ -14,6 +14,7 @@ use Microsoft\Kiota\Serialization\Json\JsonSerializationWriterFactory;
 use Microsoft\Kiota\Serialization\Multipart\MultipartSerializationWriterFactory;
 use Microsoft\Kiota\Serialization\Text\TextParseNodeFactory;
 use Microsoft\Kiota\Serialization\Text\TextSerializationWriterFactory;
+use Sphericon\Generated\Analytics\AnalyticsRequestBuilder;
 use Sphericon\Generated\Attention\AttentionRequestBuilder;
 use Sphericon\Generated\AuditEntries\AuditEntriesRequestBuilder;
 use Sphericon\Generated\Automations\AutomationsRequestBuilder;
@@ -66,6 +67,13 @@ use Sphericon\Generated\Workspace\WorkspaceRequestBuilder;
 */
 class ApiClient extends BaseRequestBuilder 
 {
+    /**
+     * The analytics property
+    */
+    public function analytics(): AnalyticsRequestBuilder {
+        return new AnalyticsRequestBuilder($this->pathParameters, $this->requestAdapter);
+    }
+    
     /**
      * The attention property
     */

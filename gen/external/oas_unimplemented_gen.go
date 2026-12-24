@@ -13,6 +13,19 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AnalyticsOverviewGet implements AnalyticsOverview_get operation.
+//
+// Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,
+// and for each Channel what was sent, opened, clicked, lost and earned. Without dates it is the last
+// 30 days, today included. Never add up or average a rate of two Channels, and tell `revenue`, all the
+// sales, from `attributedRevenue`, the ones messages led to. To compare calendar months, ask once for
+// all of them with `interval=month`. Needs the analytics:read scope.
+//
+// GET /analytics/overview
+func (UnimplementedHandler) AnalyticsOverviewGet(ctx context.Context, params AnalyticsOverviewGetParams) (r *AnalyticsOverviewResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AttentionGet implements Attention_get operation.
 //
 // Read what needs attention in the Workspace, most urgent first.

@@ -60,7 +60,7 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the current property value. The period ending today
+     * Gets the current property value. The period asked for
      * @return AutomationPeriodResults|null
     */
     public function getCurrent(): ?AutomationPeriodResults {
@@ -79,22 +79,9 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
         $o = $this;
         return  [
             'current' => fn(ParseNode $n) => $o->setCurrent($n->getObjectValue([AutomationPeriodResults::class, 'createFromDiscriminatorValue'])),
-            'period' => fn(ParseNode $n) => $o->setPeriod($n->getEnumValue(AutomationReportPeriod::class)),
             'previous' => fn(ParseNode $n) => $o->setPrevious($n->getObjectValue([AutomationPeriodResults::class, 'createFromDiscriminatorValue'])),
             'series' => fn(ParseNode $n) => $o->setSeries($n->getCollectionOfObjectValues([AutomationResultsPoint::class, 'createFromDiscriminatorValue'])),
         ];
-    }
-
-    /**
-     * Gets the period property value. The period the results are read over
-     * @return AutomationReportPeriod|null
-    */
-    public function getPeriod(): ?AutomationReportPeriod {
-        $val = $this->getBackingStore()->get('period');
-        if (is_null($val) || $val instanceof AutomationReportPeriod) {
-            return $val;
-        }
-        throw new \UnexpectedValueException("Invalid type found in backing store for 'period'");
     }
 
     /**
@@ -129,7 +116,6 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
     */
     public function serialize(SerializationWriter $writer): void {
         $writer->writeObjectValue('current', $this->getCurrent());
-        $writer->writeEnumValue('period', $this->getPeriod());
         $writer->writeObjectValue('previous', $this->getPrevious());
         $writer->writeCollectionOfObjectValues('series', $this->getSeries());
         $writer->writeAdditionalData($this->getAdditionalData());
@@ -152,19 +138,11 @@ class AutomationResults implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the current property value. The period ending today
+     * Sets the current property value. The period asked for
      * @param AutomationPeriodResults|null $value Value to set for the current property.
     */
     public function setCurrent(?AutomationPeriodResults $value): void {
         $this->getBackingStore()->set('current', $value);
-    }
-
-    /**
-     * Sets the period property value. The period the results are read over
-     * @param AutomationReportPeriod|null $value Value to set for the period property.
-    */
-    public function setPeriod(?AutomationReportPeriod $value): void {
-        $this->getBackingStore()->set('period', $value);
     }
 
     /**

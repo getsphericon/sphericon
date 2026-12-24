@@ -16,6 +16,7 @@ from kiota_serialization_text.text_serialization_writer_factory import TextSeria
 from typing import Any, Optional, TYPE_CHECKING, Union
 
 if TYPE_CHECKING:
+    from .analytics.analytics_request_builder import AnalyticsRequestBuilder
     from .attention.attention_request_builder import AttentionRequestBuilder
     from .audit_entries.audit_entries_request_builder import AuditEntriesRequestBuilder
     from .automations.automations_request_builder import AutomationsRequestBuilder
@@ -88,6 +89,15 @@ class ApiClient(BaseRequestBuilder):
             self.request_adapter.base_url = "http://localhost:3000/api"
         self.path_parameters["base_url"] = self.request_adapter.base_url
         self.request_adapter.enable_backing_store(backing_store)
+    
+    @property
+    def analytics(self) -> AnalyticsRequestBuilder:
+        """
+        The analytics property
+        """
+        from .analytics.analytics_request_builder import AnalyticsRequestBuilder
+
+        return AnalyticsRequestBuilder(self.request_adapter, self.path_parameters)
     
     @property
     def attention(self) -> AttentionRequestBuilder:

@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
-var zones = []string{"UTC", "America/New_York", "Europe/Berlin", "Asia/Kolkata", "Pacific/Auckland", "Australia/Lord_Howe", "America/Sao_Paulo"}
+var zones = []string{"UTC", "America/New_York", "Europe/Berlin", "Asia/Kolkata", "Pacific/Auckland", "Australia/Lord_Howe", "America/Sao_Paulo", "America/Santiago", "America/Havana", "Atlantic/Azores", "Asia/Amman"}
 
 func TestADaylightSavingDayIsOneBucket(t *testing.T) {
 	loc, err := timezone.Load("America/New_York")
@@ -37,6 +37,24 @@ func datesEndingOn(last time.Time, days int) []string {
 	return dates
 }
 
+// Clocks go forward at midnight in Santiago, so 6 September 2026 begins at 01:00, and back at 01:00 in
+// Amman, so 29 October 2021 has two midnights and begins at the first.
+func TestADayBeginsAtItsFirstInstantWhereClocksChangeAtMidnight(t *testing.T) {
+	santiago, err := timezone.Load("America/Santiago")
+	require.NoError(t, err)
+	amman, err := timezone.Load("Asia/Amman")
+	require.NoError(t, err)
+
+	week := reportday.Trailing(time.Date(2026, 9, 12, 15, 0, 0, 0, time.UTC), santiago, 7)
+	twice := reportday.Trailing(time.Date(2021, 10, 29, 12, 0, 0, 0, time.UTC), amman, 1)
+
+	assert.Equal(t, time.Date(2026, 9, 6, 4, 0, 0, 0, time.UTC), week.Since.UTC())
+	previous := week.Previous()
+	assert.Equal(t, "2026-08-30", previous.First())
+	assert.Equal(t, "2026-09-05", previous.Last())
+	assert.Equal(t, time.Date(2021, 10, 28, 21, 0, 0, 0, time.UTC), twice.Since.UTC())
+}
+
 func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		loc, err := timezone.Load(rapid.SampledFrom(zones).Draw(t, "zone"))
@@ -52,8 +70,8 @@ func TestTrailingWindowsAreWholeConsecutiveLocalDays(t *testing.T) {
 		assert.True(t, now.Before(w.Until), "now is inside the window")
 		assert.Equal(t, w.Since.In(loc).Format(reportday.Format), w.Dates[0])
 		assert.Equal(t, now.In(loc).Format(reportday.Format), w.Dates[days-1])
-		since := w.Since.In(loc)
-		assert.Equal(t, 0, since.Hour()+since.Minute(), "the window starts at local midnight")
+		before := w.Since.Add(-time.Nanosecond).In(loc).Format(reportday.Format)
+		assert.Less(t, before, w.Dates[0], "the window starts at the first instant of its day")
 		for i := 1; i < days; i++ {
 			prev, err := time.Parse(reportday.Format, w.Dates[i-1])
 			require.NoError(t, err)
@@ -77,7 +95,8 @@ func TestThePreviousWindowIsAsManyLocalDaysEndingWhereTheWindowBegins(t *testing
 		require.Equal(t, expected, prev.Dates)
 		assert.Equal(t, w.Since, prev.Until, "the previous window ends where the window begins")
 		since := prev.Since.In(loc)
-		assert.Equal(t, 0, since.Hour()+since.Minute(), "the previous window starts at local midnight")
+		before := since.Add(-time.Nanosecond).Format(reportday.Format)
+		assert.Less(t, before, prev.Dates[0], "the previous window starts at the first instant of its day")
 		assert.Equal(t, since.Format(reportday.Format), prev.Dates[0])
 		last, err := time.Parse(reportday.Format, prev.Dates[days-1])
 		require.NoError(t, err)

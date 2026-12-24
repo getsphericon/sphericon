@@ -25,7 +25,7 @@ func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.U
 	return analyticsreport.New(analyticsreport.Modules{
 		Clicks: linkclick.New(), Rates: testhelper.Module[*reputation.Module](env), Split: testhelper.Module[*mailboxproviders.Split](env),
 		Broadcasts: testhelper.Module[*broadcasts.Module](env), Automations: testhelper.Module[*automations.Module](env),
-		Revenues: testhelper.Module[*orders.Revenues](env),
+		Revenues: testhelper.Module[*orders.Revenues](env), Bus: env.Bus,
 	}, now)
 }
 

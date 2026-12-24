@@ -62,6 +62,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentuses"
@@ -422,9 +423,11 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend broadcastStyle
 // goverter:extend openCount
 // goverter:extend automationChannelFigure
+// goverter:extend analyticsChannel
 // goverter:extend automationEmailFiguresChannel
 // goverter:extend automationSmsFiguresChannel
 // goverter:extend automationTelegramFiguresChannel
+// goverter:extend openRate
 // goverter:extend nilOpenCount
 // goverter:extend nilOpenRate
 // goverter:extend nilInt32
@@ -973,8 +976,53 @@ type Converter interface {
 	AutomationPeriodResultsToResource(source automations.PeriodResults) externalapi.AutomationPeriodResults
 	// goverter:autoMap ResultCounts
 	AutomationResultsPointToResource(source automations.ResultsPoint) externalapi.AutomationResultsPoint
-	// The period is the one the request named: the handler attaches it.
 	AutomationResultsToResource(source automations.Results) externalapi.AutomationResults
+
+	// The Overview (ADR 0370): the Results of the Workspace. Its figures are nested in the module as
+	// the console's reports hold them, and flat in the contract. A series nobody asked for stays absent.
+	// goverter:map Current Period
+	// goverter:map Previous PreviousPeriod
+	// goverter:map . Contacts
+	AnalyticsOverviewToResource(source *analyticsreport.Results) externalapi.AnalyticsOverviewResource
+	AnalyticsDaysToResource(source analyticsreport.Period) externalapi.AnalyticsDays
+	// goverter:map Contacts.Total Total
+	// goverter:map Current.NewContacts Created
+	// goverter:map Previous.NewContacts PreviousCreated
+	AnalyticsContactsToResource(source analyticsreport.Results) externalapi.AnalyticsContacts
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Currency ReportingCurrency
+	// goverter:autoMap Compared
+	AnalyticsRevenueToResource(source analyticsreport.RevenueResults) externalapi.AnalyticsRevenue
+	// goverter:map Total Revenue
+	// goverter:map Credited AttributedRevenue
+	// goverter:map CreditedOrders AttributedOrders
+	AnalyticsRevenueFiguresToResource(source analyticsreport.RevenueFigures) externalapi.AnalyticsRevenueFigures
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Channel | analyticsEmailChannel
+	// goverter:autoMap Email
+	AnalyticsEmailRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsEmailRow
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Channel | analyticsSMSChannel
+	// goverter:autoMap SMS
+	AnalyticsSMSRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsSMSRow
+	// goverter:useEmptyOnNil:slice no
+	// goverter:map Channel | analyticsTelegramChannel
+	// goverter:autoMap Telegram
+	AnalyticsTelegramRowToResource(source analyticsreport.ChannelResults) externalapi.AnalyticsTelegramRow
+	// goverter:autoMap EmailPeriod
+	// goverter:autoMap EmailPeriod.ChannelPeriod
+	// goverter:autoMap Flow
+	AnalyticsEmailFiguresToResource(source analyticsreport.EmailFigures) externalapi.AnalyticsEmailFigures
+	// goverter:autoMap SMSPeriod
+	// goverter:autoMap SMSPeriod.ChannelPeriod
+	// goverter:map Flow.Subscribed Subscribed
+	// goverter:map Flow.Unsubscribed Unsubscribed
+	AnalyticsSMSFiguresToResource(source analyticsreport.SMSFigures) externalapi.AnalyticsSMSFigures
+	// goverter:autoMap TelegramPeriod
+	// goverter:autoMap TelegramPeriod.ChannelPeriod
+	// goverter:map Flow.Subscribed Subscribed
+	// goverter:map Flow.Unsubscribed Unsubscribed
+	AnalyticsTelegramFiguresToResource(source analyticsreport.TelegramFigures) externalapi.AnalyticsTelegramFigures
 	APITokenToInfo(source *ent.APIToken) externalapi.APITokenInfo
 	APITokensToInfos(source []*ent.APIToken) []externalapi.APITokenInfo
 	APITokenPage(source pagination.Page[*ent.APIToken]) *externalapi.APITokenPage
@@ -1515,12 +1563,6 @@ type Converter interface {
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
-	// The contract names a period "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map ReportPeriod7Days AutomationReportPeriod7d
-	// goverter:enum:map ReportPeriod14Days AutomationReportPeriod14d
-	// goverter:enum:map ReportPeriod30Days AutomationReportPeriod30d
-	// goverter:enum:map ReportPeriod90Days AutomationReportPeriod90d
-	AutomationReportPeriodToResource(source automations.ReportPeriod) externalapi.AutomationReportPeriod
 	// goverter:enum:transform value
 	AutomationActivityStateToResource(source definitionstate.ActivityState) externalapi.AutomationActivityState
 	// goverter:enum:transform value

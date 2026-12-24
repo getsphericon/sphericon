@@ -180,25 +180,9 @@ func (c *InputsImpl) AutomationPath(source site.AutomationPathInput) (automation
 }
 func (c *InputsImpl) AutomationReportInput(source site.SiteAutomationReportsGetParams) automations.ReportInput {
 	var automationsReportInput automations.ReportInput
-	automationsReportInput.Period = c.AutomationReportPeriod(source.Period.Value)
+	automationsReportInput.Period = automationReportPeriodIn(source.Period)
 	automationsReportInput.Version = reportVersionIn(source.Version)
 	return automationsReportInput
-}
-func (c *InputsImpl) AutomationReportPeriod(source site.AutomationReportPeriod) automations.ReportPeriod {
-	var automationsReportPeriod automations.ReportPeriod
-	switch source {
-	case site.AutomationReportPeriod14d:
-		automationsReportPeriod = automations.ReportPeriod14Days
-	case site.AutomationReportPeriod30d:
-		automationsReportPeriod = automations.ReportPeriod30Days
-	case site.AutomationReportPeriod7d:
-		automationsReportPeriod = automations.ReportPeriod7Days
-	case site.AutomationReportPeriod90d:
-		automationsReportPeriod = automations.ReportPeriod90Days
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return automationsReportPeriod
 }
 func (c *InputsImpl) AutomationState(source site.SiteAutomationState) automations.State {
 	var automationsState automations.State
@@ -1575,6 +1559,8 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.PersonalScope {
 	var tokenscopePersonalScope tokenscope.PersonalScope
 	switch source {
+	case site.PersonalScopeAnalyticsRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeAnalyticsRead
 	case site.PersonalScopeAttentionRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeAttentionRead
 	case site.PersonalScopeAutomationsPublish:

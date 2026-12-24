@@ -11,6 +11,8 @@ import (
 
 func (s APITokenScope) Validate() error {
 	switch s {
+	case "analytics:read":
+		return nil
 	case "attention:read":
 		return nil
 	case "contacts:read":
@@ -17510,6 +17512,8 @@ func (s GenericAttachmentSettingsKind) Validate() error {
 
 func (s GrantableScope) Validate() error {
 	switch s {
+	case "analytics:read":
+		return nil
 	case "attention:read":
 		return nil
 	case "contacts:read":
@@ -22581,6 +22585,8 @@ func (s Permission) Validate() error {
 
 func (s PersonalScope) Validate() error {
 	switch s {
+	case "analytics:read":
+		return nil
 	case "attention:read":
 		return nil
 	case "contacts:read":

@@ -216,6 +216,7 @@ const (
 	IncludeMachine                                = "includeMachine"
 	InputID                                       = "inputId"
 	IntegrationID                                 = "integrationId"
+	Interval                                      = "interval"
 	Intro                                         = "intro"
 	Invitation                                    = "invitation"
 	InvitationID                                  = "invitationId"

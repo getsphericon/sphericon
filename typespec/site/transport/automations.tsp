@@ -1395,14 +1395,6 @@ model UpdateAutomationInput {
   steps?: AutomationPathInput;
 }
 
-/** The length of the period an automation's results are read over, in Report days (ADR 0057), today included */
-enum AutomationReportPeriod {
-  `7d`,
-  `14d`,
-  `30d`,
-  `90d`,
-}
-
 /** How many enrollments began, and how many ended with each outcome */
 model AutomationResultCounts {
   /** Enrollments that began: their triggering Event occurred in it */
@@ -1499,22 +1491,6 @@ model AutomationResultsPoint {
   date: string;
 }
 
-/** An automation's results over a period of Report days, read from its enrollments, with the
- * period just before it to compare with */
-model AutomationResults {
-  /** The period the results are read over */
-  period: AutomationReportPeriod;
-
-  /** The period ending today */
-  current: AutomationPeriodResults;
-
-  /** As many Report days just before it */
-  previous: AutomationPeriodResults;
-
-  /** The current period by Report day, oldest first, a day with nothing at zero */
-  series: AutomationResultsPoint[];
-}
-
 /** The counts shared by every Channel an Automation has sent on. */
 model AutomationEngagementCounts {
   /** Human click Events on this Channel, including repeated clicks. */
@@ -1598,12 +1574,7 @@ union AutomationChannelFigures {
     creditClosesAt: null,
   },
   links: #[#{ url: "https://example.com/offer", clicks: 48 }],
-  results: #{
-    period: AutomationReportPeriod.`30d`,
-    current: automationPeriodResultsExample,
-    previous: automationPeriodResultsExample,
-    series: #[],
-  },
+  results: automationResultsExample,
   steps: #[],
   versionSteps: #[],
   paths: #[],

@@ -637,7 +637,8 @@ type Converter interface {
 	AutomationPeriodResultsToResource(source automations.PeriodResults) siteapi.AutomationPeriodResults
 	// goverter:autoMap ResultCounts
 	AutomationResultsPointToResource(source automations.ResultsPoint) siteapi.AutomationResultsPoint
-	// The period is the one the request named: the handler attaches it.
+	// The series has a point per Report day, so its length is the period's.
+	// goverter:map Series Period | automationResultsPeriod
 	AutomationResultsToResource(source automations.Results) siteapi.AutomationResults
 
 	// A Broadcast of any Channel as the list and the operations every Channel shares answer it (ADR
@@ -1643,12 +1644,6 @@ type Converter interface {
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
-	// The contract names a period "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map ReportPeriod7Days AutomationReportPeriod7d
-	// goverter:enum:map ReportPeriod14Days AutomationReportPeriod14d
-	// goverter:enum:map ReportPeriod30Days AutomationReportPeriod30d
-	// goverter:enum:map ReportPeriod90Days AutomationReportPeriod90d
-	AutomationReportPeriodToResource(source automations.ReportPeriod) siteapi.AutomationReportPeriod
 	// goverter:enum:transform value
 	AbuseMetricToResource(source reputation.Metric) siteapi.AbuseMetric
 	// goverter:enum:transform value
@@ -3885,4 +3880,11 @@ func streamImportState(phase importstream.Phase) siteapi.StreamImportState {
 	case importstream.Idle:
 	}
 	return siteapi.StreamImportStateIdle
+}
+
+// automationResultsPeriod is the period of a console's report, by the points of its daily series.
+func automationResultsPeriod(series []automations.ResultsPoint) siteapi.AutomationReportPeriod {
+	return lo.FindOrElse(siteapi.AutomationReportPeriod("").AllValues(), siteapi.AutomationReportPeriod30d, func(p siteapi.AutomationReportPeriod) bool {
+		return automationReportPeriodDays(p) == len(series)
+	})
 }

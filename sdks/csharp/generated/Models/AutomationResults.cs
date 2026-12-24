@@ -22,7 +22,7 @@ namespace Sphericon.Generated.Models
         }
         /// <summary>Stores model information.</summary>
         public IBackingStore BackingStore { get; private set; }
-        /// <summary>The period ending today</summary>
+        /// <summary>The period asked for</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
         public global::Sphericon.Generated.Models.AutomationPeriodResults? Current
@@ -38,12 +38,6 @@ namespace Sphericon.Generated.Models
             set { BackingStore?.Set("current", value); }
         }
 #endif
-        /// <summary>The period the results are read over</summary>
-        public global::Sphericon.Generated.Models.AutomationReportPeriod? Period
-        {
-            get { return BackingStore?.Get<global::Sphericon.Generated.Models.AutomationReportPeriod?>("period"); }
-            set { BackingStore?.Set("period", value); }
-        }
         /// <summary>As many Report days just before it</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -103,7 +97,6 @@ namespace Sphericon.Generated.Models
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "current", n => { Current = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults>(global::Sphericon.Generated.Models.AutomationPeriodResults.CreateFromDiscriminatorValue); } },
-                { "period", n => { Period = n.GetEnumValue<global::Sphericon.Generated.Models.AutomationReportPeriod>(); } },
                 { "previous", n => { Previous = n.GetObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults>(global::Sphericon.Generated.Models.AutomationPeriodResults.CreateFromDiscriminatorValue); } },
                 { "series", n => { Series = n.GetCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationResultsPoint>(global::Sphericon.Generated.Models.AutomationResultsPoint.CreateFromDiscriminatorValue)?.AsList(); } },
             };
@@ -116,7 +109,6 @@ namespace Sphericon.Generated.Models
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults>("current", Current);
-            writer.WriteEnumValue<global::Sphericon.Generated.Models.AutomationReportPeriod>("period", Period);
             writer.WriteObjectValue<global::Sphericon.Generated.Models.AutomationPeriodResults>("previous", Previous);
             writer.WriteCollectionOfObjectValues<global::Sphericon.Generated.Models.AutomationResultsPoint>("series", Series);
             writer.WriteAdditionalData(AdditionalData);

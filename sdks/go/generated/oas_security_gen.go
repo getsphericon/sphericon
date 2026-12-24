@@ -20,6 +20,7 @@ type SecuritySource interface {
 
 // operationRolesBearerAuth is a private map storing roles per operation.
 var operationRolesBearerAuth = map[string][]string{
+	AnalyticsOverviewGetOperation:                     []string{},
 	AttentionGetOperation:                             []string{},
 	AuditEntriesListOperation:                         []string{},
 	AutomationPathPreviewsPreviewOperation:            []string{},

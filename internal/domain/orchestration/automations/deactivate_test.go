@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -108,7 +109,7 @@ func TestTheReportCountsDeactivatedEnrollmentsAsExitedToday(t *testing.T) {
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	read := func() automations.Results {
-		report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, fixtures.AutomationWelcomeSeriesID, automations.ReportInput{Period: automations.ReportPeriod7Days})
+		report, err := testhelper.Module[*automations.Reports](env).ReportOf(ctx, s, fixtures.AutomationWelcomeSeriesID, automations.ReportInput{Period: reportday.Last(7)})
 		require.NoError(t, err)
 		return report.Results
 	}

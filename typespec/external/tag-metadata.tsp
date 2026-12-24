@@ -111,6 +111,10 @@ const referenceTags = #[
     description: "The Workspace the token acts in: its settings, its sending rules and its Control group report.",
   },
   #{
+    name: "Analytics",
+    description: "How the whole Workspace did over a period: Contacts, revenue and the results of each Channel, with the period before it to compare with.",
+  },
+  #{
     name: "Attention",
     description: "What in the Workspace needs a person to act now, the most urgent first.",
   },

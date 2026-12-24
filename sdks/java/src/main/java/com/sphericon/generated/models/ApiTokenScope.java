@@ -8,6 +8,7 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public enum ApiTokenScope implements ValuedEnum {
+    AnalyticsRead("analytics:read"),
     AttentionRead("attention:read"),
     ContactsRead("contacts:read"),
     ContactsWrite("contacts:write"),
@@ -62,6 +63,7 @@ public enum ApiTokenScope implements ValuedEnum {
     public static ApiTokenScope forValue(@jakarta.annotation.Nonnull final String searchValue) {
         Objects.requireNonNull(searchValue);
         switch(searchValue) {
+            case "analytics:read": return AnalyticsRead;
             case "attention:read": return AttentionRead;
             case "contacts:read": return ContactsRead;
             case "contacts:write": return ContactsWrite;

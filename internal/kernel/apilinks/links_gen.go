@@ -7,6 +7,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// AnalyticsOverviewGet is the link of GET /api/analytics/overview (AnalyticsOverview_get).
+func AnalyticsOverviewGet() applink.Link {
+	return applink.NewEndpoint(paths.API + "/analytics/overview").Link()
+}
+
 // AttentionGet is the link of GET /api/attention (Attention_get).
 func AttentionGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/attention").Link()

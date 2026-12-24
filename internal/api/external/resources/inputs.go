@@ -32,7 +32,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -428,14 +430,14 @@ type Inputs interface {
 
 	// Enums: goverter checks each member, matched by value (tools/goverter); a member with no
 	// counterpart is mapped with enum:map.
-	// The contract names a period "7d", the module counts its days: each member is mapped.
-	// goverter:enum:map AutomationReportPeriod7d ReportPeriod7Days
-	// goverter:enum:map AutomationReportPeriod14d ReportPeriod14Days
-	// goverter:enum:map AutomationReportPeriod30d ReportPeriod30Days
-	// goverter:enum:map AutomationReportPeriod90d ReportPeriod90Days
-	AutomationReportPeriod(source externalapi.AutomationReportPeriod) automations.ReportPeriod
+	// goverter:enum:transform value
+	AnalyticsInterval(source externalapi.AnalyticsInterval) reportday.Interval
+	// The period of a report is its two dates, each of them optional (ADR 0370).
+	// goverter:map . Period | analyticsPeriodIn
+	// goverter:map Interval | analyticsIntervalIn
+	AnalyticsResultsInput(source externalapi.AnalyticsOverviewGetParams) analyticsreport.ResultsInput
 	// The report's period and the version whose Splits it reads, the live one when the request names none.
-	// goverter:map Period.Value Period
+	// goverter:map . Period | automationReportPeriodIn
 	// goverter:map Version | reportVersionIn
 	AutomationReportInput(source externalapi.AutomationsReportParams) automations.ReportInput
 	// goverter:enum:transform value
@@ -1317,6 +1319,25 @@ func reportVersionIn(o externalapi.OptInt32) *int {
 // theAPIVouches is true: goverter has no constant for a field, and a write through the API is the
 // customer's server asserting the keys (ADR 0265).
 func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
+
+func analyticsPeriodIn(source externalapi.AnalyticsOverviewGetParams) reportday.Period {
+	return reportPeriodIn(source.From, source.To)
+}
+
+func automationReportPeriodIn(source externalapi.AutomationsReportParams) reportday.Period {
+	return reportPeriodIn(source.From, source.To)
+}
+
+// reportPeriodIn is the period between two dates a request may name.
+func reportPeriodIn(from, to externalapi.OptDate) reportday.Period {
+	date := func(d time.Time) time.Time { return d }
+	return reportday.Between(convert.PtrVia(from, date), convert.PtrVia(to, date))
+}
+
+// analyticsIntervalIn is the interval of the series a request asks for, nil when it asks for none.
+func analyticsIntervalIn(c Inputs, source externalapi.OptAnalyticsInterval) *reportday.Interval {
+	return convert.PtrVia(source, c.AnalyticsInterval)
+}
 
 // PreviewAutomation translates the scoped Contact and the author's sample data.
 func PreviewAutomation(c Inputs, req *externalapi.PathPreviewInput) automations.PathPreviewInput {

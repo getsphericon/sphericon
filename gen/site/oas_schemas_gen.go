@@ -46,6 +46,7 @@ func (s *APIKeyAuth) SetRoles(val []string) {
 type APITokenScope string
 
 const (
+	APITokenScopeAnalyticsRead         APITokenScope = "analytics:read"
 	APITokenScopeAttentionRead         APITokenScope = "attention:read"
 	APITokenScopeContactsRead          APITokenScope = "contacts:read"
 	APITokenScopeContactsWrite         APITokenScope = "contacts:write"
@@ -95,6 +96,7 @@ const (
 // AllValues returns all APITokenScope values.
 func (APITokenScope) AllValues() []APITokenScope {
 	return []APITokenScope{
+		APITokenScopeAnalyticsRead,
 		APITokenScopeAttentionRead,
 		APITokenScopeContactsRead,
 		APITokenScopeContactsWrite,
@@ -145,6 +147,8 @@ func (APITokenScope) AllValues() []APITokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s APITokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case APITokenScopeAnalyticsRead:
+		return []byte(s), nil
 	case APITokenScopeAttentionRead:
 		return []byte(s), nil
 	case APITokenScopeContactsRead:
@@ -241,6 +245,9 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *APITokenScope) UnmarshalText(data []byte) error {
 	switch APITokenScope(data) {
+	case APITokenScopeAnalyticsRead:
+		*s = APITokenScopeAnalyticsRead
+		return nil
 	case APITokenScopeAttentionRead:
 		*s = APITokenScopeAttentionRead
 		return nil
@@ -32942,6 +32949,7 @@ func (s *GenericAttachmentSettingsKind) UnmarshalText(data []byte) error {
 type GrantableScope string
 
 const (
+	GrantableScopeAnalyticsRead       GrantableScope = "analytics:read"
 	GrantableScopeAttentionRead       GrantableScope = "attention:read"
 	GrantableScopeContactsRead        GrantableScope = "contacts:read"
 	GrantableScopeContactsWrite       GrantableScope = "contacts:write"
@@ -32974,6 +32982,7 @@ const (
 // AllValues returns all GrantableScope values.
 func (GrantableScope) AllValues() []GrantableScope {
 	return []GrantableScope{
+		GrantableScopeAnalyticsRead,
 		GrantableScopeAttentionRead,
 		GrantableScopeContactsRead,
 		GrantableScopeContactsWrite,
@@ -33007,6 +33016,8 @@ func (GrantableScope) AllValues() []GrantableScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s GrantableScope) MarshalText() ([]byte, error) {
 	switch s {
+	case GrantableScopeAnalyticsRead:
+		return []byte(s), nil
 	case GrantableScopeAttentionRead:
 		return []byte(s), nil
 	case GrantableScopeContactsRead:
@@ -33069,6 +33080,9 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *GrantableScope) UnmarshalText(data []byte) error {
 	switch GrantableScope(data) {
+	case GrantableScopeAnalyticsRead:
+		*s = GrantableScopeAnalyticsRead
+		return nil
 	case GrantableScopeAttentionRead:
 		*s = GrantableScopeAttentionRead
 		return nil
@@ -59136,6 +59150,7 @@ func (s *Permission) UnmarshalText(data []byte) error {
 type PersonalScope string
 
 const (
+	PersonalScopeAnalyticsRead         PersonalScope = "analytics:read"
 	PersonalScopeAttentionRead         PersonalScope = "attention:read"
 	PersonalScopeContactsRead          PersonalScope = "contacts:read"
 	PersonalScopeContactsWrite         PersonalScope = "contacts:write"
@@ -59179,6 +59194,7 @@ const (
 // AllValues returns all PersonalScope values.
 func (PersonalScope) AllValues() []PersonalScope {
 	return []PersonalScope{
+		PersonalScopeAnalyticsRead,
 		PersonalScopeAttentionRead,
 		PersonalScopeContactsRead,
 		PersonalScopeContactsWrite,
@@ -59223,6 +59239,8 @@ func (PersonalScope) AllValues() []PersonalScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s PersonalScope) MarshalText() ([]byte, error) {
 	switch s {
+	case PersonalScopeAnalyticsRead:
+		return []byte(s), nil
 	case PersonalScopeAttentionRead:
 		return []byte(s), nil
 	case PersonalScopeContactsRead:
@@ -59307,6 +59325,9 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *PersonalScope) UnmarshalText(data []byte) error {
 	switch PersonalScope(data) {
+	case PersonalScopeAnalyticsRead:
+		*s = PersonalScopeAnalyticsRead
+		return nil
 	case PersonalScopeAttentionRead:
 		*s = PersonalScopeAttentionRead
 		return nil

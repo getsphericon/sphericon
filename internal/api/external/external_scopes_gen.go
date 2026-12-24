@@ -11,6 +11,7 @@ import (
 // contract declares them (ADR 0061): an API token must carry all of them. An operation with no
 // entry is refused to every token; an entry with no scopes is open to any valid token.
 var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
+	externalapi.AnalyticsOverviewGetOperation:               {apitokens.ScopeAnalyticsRead},
 	externalapi.AttentionGetOperation:                       {apitokens.ScopeAttentionRead},
 	externalapi.AuditEntriesListOperation:                   {apitokens.ScopeAuditRead},
 	externalapi.AutomationPathPreviewsPreviewOperation:      {apitokens.ScopeAutomationsRead, apitokens.ScopeContactsRead},

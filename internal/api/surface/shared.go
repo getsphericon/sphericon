@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
+	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -118,8 +119,10 @@ type Shared struct {
 	CapturedMessages  *capturedmessages.Module
 	Automations       *automations.Module
 	AutomationReports *automations.Reports
-	Rules             *rules.Module
-	Broadcasts        *broadcasts.Module
+	// Analytics reads the Analytics reports: the console's, and the Overview an agent reads (ADR 0370).
+	Analytics  *analyticsreport.UseCase
+	Rules      *rules.Module
+	Broadcasts *broadcasts.Module
 	// BroadcastViews answers a Broadcast with its figures: the summary both surfaces share (ADR 0210).
 	BroadcastViews *broadcasts.Views
 }

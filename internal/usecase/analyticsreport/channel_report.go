@@ -144,6 +144,18 @@ func (p pair[T]) at(s side) T {
 	return p.Current
 }
 
+// over sums the values of the Report days of w, the zero value when none has one.
+func over[V any](w reportday.Window, byDay map[string]V, plus func(a, b V) V) V {
+	return lo.Reduce(w.Dates, func(total V, day string, _ int) V { return plus(total, byDay[day]) }, *new(V))
+}
+
+// pairOf sums values read by Report day over days.WithPrevious() into the two periods.
+func pairOf[V any](days reportday.Window, byDay map[string]V, plus func(a, b V) V) pair[V] {
+	return pair[V]{Current: over(days, byDay, plus), Previous: over(days.Previous(), byDay, plus)}
+}
+
+func sum(a, b int) int { return a + b }
+
 // splitByDay splits rows read over days.WithPrevious() into the periods by their Report day, which dayOf
 // names: the periods are cut from the rows, not by a second read.
 func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pair[[]R] {
@@ -257,16 +269,7 @@ type actionDayRow struct {
 // ADR 0044) in one read over both: a Channel's unsubscribes and the messages it received. An
 // action with none is absent.
 func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, actions ...string) (pair[map[string]int], error) {
-	w := days.WithPrevious()
-	var rows []actionDayRow
-	err := s.Event().Query().
-		Where(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until), event.ActionIn(actions...)).
-		Modify(func(sel *sql.Selector) {
-			sel.Select(sel.C(event.FieldAction), sql.As(sql.Count("*"), "count")).
-				AppendSelectExprAs(reportday.Label(sel.C(event.FieldOccurredAt), w.Loc), "day").
-				GroupBy(sel.C(event.FieldAction), "day")
-		}).
-		Scan(ctx, &rows)
+	rows, err := actionsByDay(ctx, s, days.WithPrevious(), actions...)
 	if err != nil {
 		return pair[map[string]int]{}, err
 	}
@@ -279,4 +282,18 @@ func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, act
 		out.Previous[r.Action] += r.Count
 	}
 	return out, nil
+}
+
+// actionsByDay counts the Events of each of actions by the Report day they occurred on.
+func actionsByDay(ctx context.Context, s *ent.Scoped, w reportday.Window, actions ...string) ([]actionDayRow, error) {
+	var rows []actionDayRow
+	err := s.Event().Query().
+		Where(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until), event.ActionIn(actions...)).
+		Modify(func(sel *sql.Selector) {
+			sel.Select(sel.C(event.FieldAction), sql.As(sql.Count("*"), "count")).
+				AppendSelectExprAs(reportday.Label(sel.C(event.FieldOccurredAt), w.Loc), "day").
+				GroupBy(sel.C(event.FieldAction), "day")
+		}).
+		Scan(ctx, &rows)
+	return rows, err
 }

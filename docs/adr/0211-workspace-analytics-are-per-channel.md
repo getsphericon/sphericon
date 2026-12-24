@@ -5,6 +5,9 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0370-an-agent-reads-the-workspaces-results-in-one-overview-over-dates-it-names]]:** `/api`
+> has the Overview, with each Channel's own figures in its row and a period of any dates.
+
 > **Amended by [[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]:**
 > `site` has a view rate and a click-to-view rate, as email has its open rates.
 

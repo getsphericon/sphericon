@@ -22,7 +22,7 @@ func TestTheAutomationReportsPeriodsCarryTheirSendCohortsRevenuePerRecipient(t *
 
 	report, err := c.AutomationsReport(t.Context(), externalapi.AutomationsReportParams{
 		AutomationID: entityIDString(fixtures.AutomationCartwheelCartLastWeekID),
-		Period:       externalapi.NewOptAutomationReportPeriod(externalapi.AutomationReportPeriod7d),
+		From:         externalapi.NewOptDate(env.FixturesNow().AddDate(0, 0, -6)),
 	})
 
 	require.NoError(t, err)

@@ -24,6 +24,8 @@ import (
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	events "github.com/getsphericon/sphericon/internal/infra/events"
+	reportday "github.com/getsphericon/sphericon/internal/kernel/reportday"
+	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -46,6 +48,26 @@ import (
 
 type InputsImpl struct{}
 
+func (c *InputsImpl) AnalyticsInterval(source external.AnalyticsInterval) reportday.Interval {
+	var reportdayInterval reportday.Interval
+	switch source {
+	case external.AnalyticsIntervalDay:
+		reportdayInterval = reportday.IntervalDay
+	case external.AnalyticsIntervalMonth:
+		reportdayInterval = reportday.IntervalMonth
+	case external.AnalyticsIntervalWeek:
+		reportdayInterval = reportday.IntervalWeek
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return reportdayInterval
+}
+func (c *InputsImpl) AnalyticsResultsInput(source external.AnalyticsOverviewGetParams) analyticsreport.ResultsInput {
+	var analyticsreportResultsInput analyticsreport.ResultsInput
+	analyticsreportResultsInput.Period = analyticsPeriodIn(source)
+	analyticsreportResultsInput.Interval = analyticsIntervalIn(c, source.Interval)
+	return analyticsreportResultsInput
+}
 func (c *InputsImpl) ApiTokenCreate(source *external.CreateAPITokenInput) apitokens.Input {
 	var apitokensInput apitokens.Input
 	if source != nil {
@@ -120,25 +142,9 @@ func (c *InputsImpl) AutomationPath(source external.AutomationPathInput) (automa
 }
 func (c *InputsImpl) AutomationReportInput(source external.AutomationsReportParams) automations.ReportInput {
 	var automationsReportInput automations.ReportInput
-	automationsReportInput.Period = c.AutomationReportPeriod(source.Period.Value)
+	automationsReportInput.Period = automationReportPeriodIn(source)
 	automationsReportInput.Version = reportVersionIn(source.Version)
 	return automationsReportInput
-}
-func (c *InputsImpl) AutomationReportPeriod(source external.AutomationReportPeriod) automations.ReportPeriod {
-	var automationsReportPeriod automations.ReportPeriod
-	switch source {
-	case external.AutomationReportPeriod14d:
-		automationsReportPeriod = automations.ReportPeriod14Days
-	case external.AutomationReportPeriod30d:
-		automationsReportPeriod = automations.ReportPeriod30Days
-	case external.AutomationReportPeriod7d:
-		automationsReportPeriod = automations.ReportPeriod7Days
-	case external.AutomationReportPeriod90d:
-		automationsReportPeriod = automations.ReportPeriod90Days
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return automationsReportPeriod
 }
 func (c *InputsImpl) AutomationUpdate(source *external.UpdateAutomationInput, context string) (automations.UpdateInput, error) {
 	var automationsUpdateInput automations.UpdateInput

@@ -57,18 +57,26 @@ func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, w Window)
 		if err != nil {
 			return nil, err
 		}
-		current, err := s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(sendingsource.Broadcasts()))).Count(ctx)
+		current, err := subscribedNow(ctx, s, dest)
 		if err != nil {
 			return nil, err
 		}
-		subscribed, unsubscribed := subscriptionActions(ch)
-		series, err := subscriptionSeries(ctx, s, days, subscribed, unsubscribed)
+		byDay, err := subscriptionsByDay(ctx, s, days, ch)
 		if err != nil {
 			return nil, err
 		}
+		series := reportday.Fill(days, byDay, func(day string, p SubscribedPoint) SubscribedPoint {
+			p.Date = day
+			return p
+		})
 		out.Channels = append(out.Channels, ChannelSubscribers{Channel: ch, Current: current, Series: series})
 	}
 	return out, nil
+}
+
+// subscribedNow counts the Contacts a marketing Broadcast to dest would reach now (ADR 0149).
+func subscribedNow(ctx context.Context, s *ent.Scoped, dest eligibility.Destination) (int, error) {
+	return s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(sendingsource.Broadcasts()))).Count(ctx)
 }
 
 // subscribersDestination is where a marketing Broadcast on ch reaches a Contact, as Subscribed
@@ -108,11 +116,12 @@ func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed
 	return subscribed, systemevent.UnsubscribedActions[ch]
 }
 
-// subscriptionSeries buckets a Channel's subscription Events by the Report day they happened on
-// (occurred_at, ADR 0044), zero-filled over the window. No Event is deleted by age (ADR 0215), so
-// the flow is as long as the window.
+// subscriptionsByDay counts a Channel's subscription Events by the Report day they happened on
+// (occurred_at, ADR 0044). No Event is deleted by age (ADR 0215), so the flow is as long as the
+// window.
 // No machine filter applies: only opens and clicks are made by software (ADR 0053).
-func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Window, subscribed []string, unsubscribed string) ([]SubscribedPoint, error) {
+func subscriptionsByDay(ctx context.Context, s *ent.Scoped, days reportday.Window, ch channels.Channel) (map[string]SubscribedPoint, error) {
+	subscribed, unsubscribed := subscriptionActions(ch)
 	var rows []struct {
 		Day          string `sql:"day"`
 		Subscribed   int    `sql:"subscribed"`
@@ -142,8 +151,5 @@ func subscriptionSeries(ctx context.Context, s *ent.Scoped, days reportday.Windo
 	for _, r := range rows {
 		byDay[r.Day] = SubscribedPoint{Subscribed: r.Subscribed, Unsubscribed: r.Unsubscribed, Net: r.Subscribed - r.Unsubscribed}
 	}
-	return reportday.Fill(days, byDay, func(day string, p SubscribedPoint) SubscribedPoint {
-		p.Date = day
-		return p
-	}), nil
+	return byDay, nil
 }

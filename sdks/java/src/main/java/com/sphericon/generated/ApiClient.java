@@ -14,6 +14,7 @@ import com.microsoft.kiota.serialization.TextParseNodeFactory;
 import com.microsoft.kiota.serialization.TextSerializationWriterFactory;
 import com.microsoft.kiota.store.BackingStoreFactory;
 import com.microsoft.kiota.store.BackingStoreFactorySingleton;
+import com.sphericon.generated.analytics.AnalyticsRequestBuilder;
 import com.sphericon.generated.attention.AttentionRequestBuilder;
 import com.sphericon.generated.auditentries.AuditEntriesRequestBuilder;
 import com.sphericon.generated.automations.AutomationsRequestBuilder;
@@ -67,6 +68,14 @@ import java.util.Objects;
  */
 @jakarta.annotation.Generated("com.microsoft.kiota")
 public class ApiClient extends BaseRequestBuilder {
+    /**
+     * The analytics property
+     * @return a {@link AnalyticsRequestBuilder}
+     */
+    @jakarta.annotation.Nonnull
+    public AnalyticsRequestBuilder analytics() {
+        return new AnalyticsRequestBuilder(pathParameters, requestAdapter);
+    }
     /**
      * The attention property
      * @return a {@link AttentionRequestBuilder}

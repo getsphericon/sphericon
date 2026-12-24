@@ -20,6 +20,8 @@ import {
 } from '../../transport.ts';
 
 import type {
+  AnalyticsOverviewGetParams,
+  AnalyticsOverviewResource,
   ApiTokenInfo,
   ApiTokenPage,
   ApplyTagInput,
@@ -333,6 +335,73 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+export type analyticsOverviewGetResponse200 = {
+  data: AnalyticsOverviewResource
+  status: 200
+}
+
+export type analyticsOverviewGetResponse429 = {
+  data: ProblemDetails
+  status: 429
+}
+
+export type analyticsOverviewGetResponseDefault = {
+  data: ProblemDetails
+  status: Exclude<HTTPStatusCodes, 200 | 429>
+}
+
+export type analyticsOverviewGetResponseSuccess = (analyticsOverviewGetResponse200) & {
+  headers: Headers;
+};
+export type analyticsOverviewGetResponseError = (analyticsOverviewGetResponse429 | analyticsOverviewGetResponseDefault) & {
+  headers: Headers;
+};
+
+export type analyticsOverviewGetResponse = (analyticsOverviewGetResponseSuccess | analyticsOverviewGetResponseError)
+
+export const getAnalyticsOverviewGetUrl = (params?: AnalyticsOverviewGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `${externalConfig.baseUrl}/analytics/overview?${stringifiedParams}` : `${externalConfig.baseUrl}/analytics/overview`
+}
+
+/**
+ * Read how the Workspace did over a period and over as many days just before it: Contacts,
+ * revenue, and for each Channel what was sent, opened, clicked, lost and earned. Without dates it
+ * is the last 30 days, today included. Never add up or average a rate of two Channels, and tell
+ * `revenue`, all the sales, from `attributedRevenue`, the ones messages led to. To compare calendar
+ * months, ask once for all of them with `interval=month`. Needs the analytics:read scope.
+ * @summary Read the analytics overview
+ */
+export const analyticsOverviewGet = async (params?: AnalyticsOverviewGetParams, options?: RequestInit): Promise<analyticsOverviewGetResponse> => {
+
+  const res = await fetch(getAnalyticsOverviewGetUrl(params),
+  {
+    ...options,
+    method: 'GET',
+    headers: getHeaders({ 'Authorization': `Bearer ${externalConfig.token}`,'Sphericon-Version': `${externalConfig.version}` }, options?.headers)
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: analyticsOverviewGetResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as analyticsOverviewGetResponse
+}
+
+
 
 export type attentionGetResponse200 = {
   data: AttentionList

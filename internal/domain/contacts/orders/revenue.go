@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
@@ -198,13 +197,21 @@ type RevenueDay struct {
 	Date   string
 	Amount int64
 	Orders int
+	// Credited and CreditedOrders are the part of Amount and Orders credited to a Broadcast or an
+	// Automation.
+	Credited       int64
+	CreditedOrders int
 }
 
 // WorkspaceRevenueOver reads the revenue of the Workspace behind s over the window w and the period
 // just before it. Until the Reporting currency is set it answers with the currency unset and zeros.
 // Its figures are read from one snapshot, so an Order that commits during the read is in all of
-// them or in none: the credited part never exceeds the total it is part of.
+// them or in none: the credited part never exceeds the total it is part of. s already in a
+// transaction is read in it.
 func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *ent.Scoped, w reportday.Window) (*WorkspaceRevenue, error) {
+	if _, ok := s.Underlying(); ok {
+		return workspaceRevenueOver(ctx, s, w)
+	}
 	var report *WorkspaceRevenue
 	err := r.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
@@ -271,7 +278,8 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 	}
 	var credited []struct {
 		Channel *channels.Channel `sql:"channel"`
-		Amount  *int64            `sql:"amount"`
+		Day     string            `sql:"day"`
+		Amount  int64             `sql:"amount"`
 		Orders  int               `sql:"orders"`
 	}
 	err = s.OrderMovement().Query().
@@ -280,20 +288,28 @@ func revenuePeriodOf(ctx context.Context, s *ent.Scoped, cur *string, w reportda
 		Modify(func(sel *sql.Selector) {
 			o := joinOrder(sel)
 			netAndCompleted(sel)
-			sel.AppendSelectAs(o.C(order.FieldCreditedChannel), "channel").GroupBy(o.C(order.FieldCreditedChannel))
+			sel.AppendSelectAs(o.C(order.FieldCreditedChannel), "channel").
+				AppendSelectExprAs(reportday.Label(sel.C(ordermovement.FieldOccurredAt), w.Loc), "day").
+				GroupBy(o.C(order.FieldCreditedChannel), "day")
 		}).Scan(ctx, &credited)
 	if err != nil {
 		return RevenuePeriod{}, nil, err
 	}
 	parts := map[channels.Channel]ChannelCredit{}
 	for _, r := range credited {
-		out.Credited += lo.FromPtr(r.Amount)
+		out.Credited += r.Amount
 		out.CreditedOrders += r.Orders
+		// A credited Movement is one of its day's, which the query above read.
+		day := byDay[r.Day]
+		day.Credited += r.Amount
+		day.CreditedOrders += r.Orders
+		byDay[r.Day] = day
 		// A credit set before the Channel was stored has none (nothing is backfilled): it counts
 		// in Credited, and in no Channel's part.
 		if r.Channel != nil {
 			ch := *r.Channel
-			parts[ch] = ChannelCredit{Channel: ch, Credited: lo.FromPtr(r.Amount), CreditedOrders: r.Orders}
+			part := parts[ch]
+			parts[ch] = ChannelCredit{Channel: ch, Credited: part.Credited + r.Amount, CreditedOrders: part.CreditedOrders + r.Orders}
 		}
 	}
 	out.CreditedByChannel = byChannel(parts)
