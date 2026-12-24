@@ -16,7 +16,8 @@
 // it is behind main, runs `gh pr merge --squash --admin` (retried while GitHub still computes the
 // mergeability) and prints the merge commit, whose CI on main ci:wait then waits for. ci:wait (the
 // same script, `ci` as its first argument) watches the first push run on main that holds a commit; a
-// run cancelled as superseded by a later push is covered by the next run that holds the commit.
+// run cancelled as superseded by a later push is covered by the next run that holds the commit,
+// which checks everything since the last successful run (ci-push-base.sh).
 //
 // `gh pr checks --watch` alone exits at once when it runs before the workflows have registered their
 // checks, which is right after a push: this waits for every check the ruleset requires of main to
@@ -420,8 +421,9 @@ const pushRunList = z.array(
 type PushRun = z.infer<typeof pushRunList>[number]
 
 // The run to follow for a commit: the oldest push run on main that holds it and was not cancelled.
-// The workflow's concurrency group replaces a run by a later push and reports it cancelled, and
-// the later run holds the commit too, so a cancelled run is covered by the next one.
+// The workflow's concurrency group replaces a run by a later push and reports it cancelled. The
+// later run holds the commit too and compares with the last successful run on main
+// (ci-push-base.sh), not with its own push alone, so it runs the checks the cancelled run owed.
 export function pickRun(runs: PushRun[], holds: (sha: string) => boolean): PushRun | undefined {
   return runs
     .toSorted((a, b) => a.databaseId - b.databaseId)

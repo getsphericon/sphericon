@@ -34,10 +34,14 @@ jobs:
   # built from their committed sources alone (the checks job proves those match the contract), so
   # the sdks job runs only for a change to them or to the tools that build them.
   #
-  # A push to main is filtered the same way against the commit before the push. Its Go suites run
-  # to save the caches every pull request reads, so a push that changes no Go side (the docs) runs
-  # none. The frontend suite keeps no cache: it runs on main only for a push that came through no
-  # pull request, the one run that tests a frontend change pushed to main directly.
+  # A push to main is filtered the same way against the head of the last successful push run on
+  # main (mise/scripts/ci-push-base.sh), not the commit before the push: the concurrency group
+  # cancels a waiting run when a later push arrives, and a red run must not turn green by a push
+  # that touches nothing of it. So until main is green, every push runs the affected jobs again;
+  # with no such run to compare with, every job a push can run runs. Its Go suites also save the
+  # caches every pull request reads. The frontend suite keeps no cache: it runs on main only when a
+  # commit since that base came through no pull request, the one run that tests a frontend change
+  # pushed to main directly.
   #
   # The release pull request (release-please, opened as a draft) changes CHANGELOG.md and the
   # manifest after every push to main, whose own run tested the same tree: as a draft it runs lint
@@ -46,13 +50,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     outputs:
-      backend: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
-      frontend: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.frontend == 'true' && (github.event_name == 'pull_request' || steps.origin.outputs.direct == 'true')) }}
-      code: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')) }}
-      sdks: ${{ steps.release.outputs.full == 'true' || (steps.release.outputs.release != 'true' && steps.sdks.outputs.sdks == 'true') }}
+      backend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
+      frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.frontend == 'true' && (github.event_name == 'pull_request' || steps.push.outputs.direct == 'true')) }}
+      code: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')) }}
+      sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.sdks.outputs.sdks == 'true') }}
       # Pull requests only: the mutation job mutates the lines a pull request changes, and a push
       # to main has none against origin/main.
       mutation: ${{ steps.mutation.outputs.mutation == 'true' }}
@@ -72,7 +77,7 @@ jobs:
             fi
           fi
 
-      # On a push the filters below read git: they compare HEAD with the commit before the push.
+      # On a push the filters below read git: they compare HEAD with an earlier commit of main.
       - name: Checkout repository
         if: github.event_name == 'push'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,19 +86,14 @@ jobs:
           filter: blob:none
           persist-credentials: false
 
-      # A squash merge is a commit of its pull request; a commit pushed to main directly has none.
-      - name: Find whether the push came through a pull request
-        id: origin
+      - name: Find what the push is compared with
+        id: push
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
-        run: |
-          merged=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null)] | length')
-          if [ "$merged" -eq 0 ]; then
-            echo "direct=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: bash mise/scripts/ci-push-base.sh
 
       - name: Find a change to the logic the mutation job covers
         id: mutation
@@ -109,8 +109,10 @@ jobs:
       # A step of its own: the filter below needs every pattern to match, this one any.
       - name: Find a change to the server SDKs
         id: sdks
+        if: steps.push.outputs.all != 'true'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          base: ${{ steps.push.outputs.base }}
           filters: |
             sdks:
               - 'sdks/**'
@@ -121,8 +123,10 @@ jobs:
 
       - name: Find the changed sides
         id: filter
+        if: steps.push.outputs.all != 'true'
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
+          base: ${{ steps.push.outputs.base }}
           predicate-quantifier: every
           filters: |
             backend:
