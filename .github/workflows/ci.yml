@@ -19,8 +19,14 @@ env:
   # overwrite them and the module cache restore is dropped.
   MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
 
+# The runs on main take turns, and GitHub keeps only the newest of those that wait. A release's commit
+# has a group of its own: its run is what says that the release was tested, and a push right after it
+# must not cancel that.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number
+    || (startsWith(github.event.head_commit.message, 'chore(main): release ') && github.sha)
+    || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -738,7 +744,8 @@ jobs:
   # drops every entry no job used, and saves the rest for the commit. The runs on main take turns
   # (concurrency), so every job restored the entry the previous run saved. A job that failed or was
   # cancelled sent no list, and its entries would be dropped: nothing is saved then, and the next run
-  # restores the entry this one did.
+  # restores the entry this one did. A release's run does not wait for its turn: when it overlaps
+  # another, the entry saved last is the one restored, and what only the other built is built again.
   go-cache:
     needs: [lint-go, arch, checks, test, test-e2e]
     if: >-
