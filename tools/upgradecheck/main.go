@@ -49,14 +49,10 @@ func newRoot() *cli.Command {
 		Commands: []*cli.Command{
 			{
 				Name:  "breaking",
-				Usage: "a breaking change needs a breaking title and an `Upgrade:` line in its footer",
-				Flags: []cli.Flag{title(), bodyFile(), base()},
+				Usage: "a breaking change needs an `Upgrade:` note in the `BREAKING CHANGE:` footer of a commit",
+				Flags: []cli.Flag{title(), base()},
 				Action: func(ctx context.Context, cmd *cli.Command) error {
-					body, err := readBody(cmd.String(flagBodyFile))
-					if err != nil {
-						return err
-					}
-					return upgradecheck.Breaking(ctx, cmd.String(flagTitle), body, cmd.String(flagBase))
+					return upgradecheck.Breaking(ctx, cmd.String(flagTitle), cmd.String(flagBase))
 				},
 			},
 			{

@@ -996,7 +996,7 @@ depends = ["check:surface-boundaries"]
 run = "heavy -- easement check --suggest"
 
 ["check:upgrade"]
-description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` line in its `BREAKING CHANGE:` footer (tools/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"
+description = "ADR 0033 in CI: a destructive migration needs a breaking PR title, a migration that locks a live table fails under any title, a breaking change needs an `Upgrade:` note in the `BREAKING CHANGE:` footer of a commit, on the line of its text (tools/upgradecheck runs Squawk over the added migrations; SPHERICON_PR_TITLE, SPHERICON_PR_BODY_FILE and SPHERICON_BASE come from the pull request, default to the last commit against origin/main)"
 run = '''
 #!/usr/bin/env bash
 set -euo pipefail
@@ -1004,7 +1004,7 @@ base="${SPHERICON_BASE:-origin/main}"
 title="${SPHERICON_PR_TITLE:-$(git log -1 --format=%s)}"
 args=(--title "$title" --base "$base")
 go run ./tools/upgradecheck migrations "${args[@]}"
-go run ./tools/upgradecheck breaking "${args[@]}" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
+go run ./tools/upgradecheck breaking "${args[@]}"
 go run ./tools/upgradecheck immutable --base "$base" ${SPHERICON_PR_BODY_FILE:+--body-file "$SPHERICON_PR_BODY_FILE"}
 '''
 

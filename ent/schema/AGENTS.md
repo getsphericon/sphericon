@@ -67,11 +67,12 @@
   a destructive finding unless the PR title is breaking (`!`), and a blocking one (an index without
   `CONCURRENTLY`, a foreign key without `NOT VALID`, `SET NOT NULL`) under any title unless the
   statement has `-- squawk-ignore <rule>` on the line before it; a breaking PR title or commit needs
-  an `Upgrade:` line inside its `BREAKING CHANGE:` footer, in a commit message or the PR body,
-  saying what a Self-hoster does (`BREAKING CHANGE: <what broke>` then a line `Upgrade: <what to do>`;
-  release-please renders only the text of that footer into CHANGELOG.md, never a footer of its own,
-  and `sphericon upgrade-notes` reads the `Upgrade:` lines from its BREAKING CHANGES section; the
-  repository squashes with the PR title and the commit messages).
+  an Upgrade note in the `BREAKING CHANGE:` footer of a commit message:
+  `BREAKING CHANGE: <what broke>. Upgrade: <what to do>`. `Upgrade:` never starts a line, where
+  release-please drops it, and the PR body does not count, since the repository squashes with the
+  commit messages. The note is what a Self-hoster does on the Instance, and `sphericon upgrade` stops
+  to show it; `Upgrade: none` when there is nothing to do. What an API client changes is told in
+  `<what broke>`, and the migration and the restart of every Upgrade need no note.
 - **A removal takes two releases (ADR 0368)**, so that the last release still runs on this branch's
   schema. `mise run check:schema:last-release` (CI's `test` job) compares the ent schema of the last
   release's tag with the migrated database and names what that release would miss.

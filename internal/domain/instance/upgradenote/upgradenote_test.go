@@ -77,6 +77,17 @@ func TestParseReadsANoteThatFollowsTheTextOfItsEntry(t *testing.T) {
 	}}, got)
 }
 
+func TestParseLeavesOutAChangeWithNothingToDo(t *testing.T) {
+	got := upgradenote.Parse("## 1.0.0 (2026-11-01)\n\n### ⚠ BREAKING CHANGES\n\n" +
+		"* **api:** a field is renamed. Upgrade: none\n" +
+		"* **config:** a variable is renamed. Upgrade: none of the old names work, set SPHERICON_FOO\n")
+
+	assert.Equal(t, []upgradenote.Release{{
+		Version:  "1.0.0",
+		Upgrades: []string{"none of the old names work, set SPHERICON_FOO"},
+	}}, got)
+}
+
 // Whatever the text of a change is, the note after it is read whole and without that text.
 func TestParseReadsTheSameNoteWhateverTextComesBeforeIt(t *testing.T) {
 	rapid.Check(t, func(rt *rapid.T) {
