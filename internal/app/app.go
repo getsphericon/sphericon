@@ -383,10 +383,18 @@ func (a *App) startJobs(ctx context.Context) error {
 	return nil
 }
 
-// prepareInstance readies the Instance before anything is served: the first start creates the
+// prepareInstance readies the Instance before anything is served. An Encryption key that is not the
+// database's refuses the start (ADR 0375), before anything is sealed under it. The first start creates the
 // Instance state row and its random Instance id (ADR 0032). The arming policy is restored from
 // Workspace history (ADR 0281) before any announcement of a newer release.
 func (a *App) prepareInstance(ctx context.Context) error {
+	key, err := do.Invoke[*instancestates.EncryptionKey](a.injector)
+	if err != nil {
+		return err
+	}
+	if err := key.Claim(ctx); err != nil {
+		return err
+	}
 	inst, err := do.Invoke[*instancestates.Settings](a.injector)
 	if err != nil {
 		return err
@@ -540,6 +548,11 @@ func (a *App) ServiceCredentials() (*servicecredentials.Module, error) {
 // SecretReencryption is the re-encryption of every stored secret from the DI container.
 func (a *App) SecretReencryption() (SecretReencryption, error) {
 	return do.Invoke[SecretReencryption](a.injector)
+}
+
+// EncryptionKey is the check of the Encryption key against the database from the DI container.
+func (a *App) EncryptionKey() (*instancestates.EncryptionKey, error) {
+	return do.Invoke[*instancestates.EncryptionKey](a.injector)
 }
 
 // Users is the product's Users module from the DI container, for harnesses that

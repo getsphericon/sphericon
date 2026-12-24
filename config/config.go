@@ -372,7 +372,9 @@ type Listener struct {
 // they need no database.
 type Keyset struct {
 	// The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
-	// links. The start is refused without it. Generate it with `sphericon genkey`.
+	// links. The start is refused without it, and with a key other than the one the database was first
+	// started with. Generate it with `sphericon genkey`, back it up, and change it only with
+	// `sphericon encryption-key rotate`.
 	EncryptionKey string `env:"SPHERICON_ENCRYPTION_KEY,required,notEmpty"`
 }
 

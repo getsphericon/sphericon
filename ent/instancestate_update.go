@@ -56,6 +56,26 @@ func (_u *InstanceStateUpdate) ClearActivityWorkspaceID() *InstanceStateUpdate {
 	return _u
 }
 
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (_u *InstanceStateUpdate) SetEncryptionKeyCheck(v string) *InstanceStateUpdate {
+	_u.mutation.SetEncryptionKeyCheck(v)
+	return _u
+}
+
+// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
+func (_u *InstanceStateUpdate) SetNillableEncryptionKeyCheck(v *string) *InstanceStateUpdate {
+	if v != nil {
+		_u.SetEncryptionKeyCheck(*v)
+	}
+	return _u
+}
+
+// ClearEncryptionKeyCheck clears the value of the "encryption_key_check" field.
+func (_u *InstanceStateUpdate) ClearEncryptionKeyCheck() *InstanceStateUpdate {
+	_u.mutation.ClearEncryptionKeyCheck()
+	return _u
+}
+
 // SetTelemetryEnabled sets the "telemetry_enabled" field.
 func (_u *InstanceStateUpdate) SetTelemetryEnabled(v bool) *InstanceStateUpdate {
 	_u.mutation.SetTelemetryEnabled(v)
@@ -220,6 +240,12 @@ func (_u *InstanceStateUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.EncryptionKeyCheck(); ok {
+		_spec.SetField(instancestate.FieldEncryptionKeyCheck, field.TypeString, value)
+	}
+	if _u.mutation.EncryptionKeyCheckCleared() {
+		_spec.ClearField(instancestate.FieldEncryptionKeyCheck, field.TypeString)
+	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)
 	}
@@ -321,6 +347,26 @@ func (_u *InstanceStateUpdateOne) SetNillableActivityWorkspaceID(v *int64) *Inst
 // ClearActivityWorkspaceID clears the value of the "activity_workspace_id" field.
 func (_u *InstanceStateUpdateOne) ClearActivityWorkspaceID() *InstanceStateUpdateOne {
 	_u.mutation.ClearActivityWorkspaceID()
+	return _u
+}
+
+// SetEncryptionKeyCheck sets the "encryption_key_check" field.
+func (_u *InstanceStateUpdateOne) SetEncryptionKeyCheck(v string) *InstanceStateUpdateOne {
+	_u.mutation.SetEncryptionKeyCheck(v)
+	return _u
+}
+
+// SetNillableEncryptionKeyCheck sets the "encryption_key_check" field if the given value is not nil.
+func (_u *InstanceStateUpdateOne) SetNillableEncryptionKeyCheck(v *string) *InstanceStateUpdateOne {
+	if v != nil {
+		_u.SetEncryptionKeyCheck(*v)
+	}
+	return _u
+}
+
+// ClearEncryptionKeyCheck clears the value of the "encryption_key_check" field.
+func (_u *InstanceStateUpdateOne) ClearEncryptionKeyCheck() *InstanceStateUpdateOne {
+	_u.mutation.ClearEncryptionKeyCheck()
 	return _u
 }
 
@@ -517,6 +563,12 @@ func (_u *InstanceStateUpdateOne) sqlSave(ctx context.Context) (_node *InstanceS
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(instancestate.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.EncryptionKeyCheck(); ok {
+		_spec.SetField(instancestate.FieldEncryptionKeyCheck, field.TypeString, value)
+	}
+	if _u.mutation.EncryptionKeyCheckCleared() {
+		_spec.ClearField(instancestate.FieldEncryptionKeyCheck, field.TypeString)
 	}
 	if value, ok := _u.mutation.TelemetryEnabled(); ok {
 		_spec.SetField(instancestate.FieldTelemetryEnabled, field.TypeBool, value)

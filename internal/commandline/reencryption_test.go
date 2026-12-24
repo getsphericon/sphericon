@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -65,6 +66,9 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []int{1, 2}, resealVersions)
 
+	// test writes: the start under the old key ties the database to it, which the rotation has to carry over
+	require.NoError(t, instancestates.NewEncryptionKey(env.Unscoped, env.Cipher).Claim(ctx))
+
 	rotatedKeyset, err := secrets.Rotate(cfg.EncryptionKey)
 	require.NoError(t, err)
 	rotated := keysetCipher(t, rotatedKeyset)
@@ -100,6 +104,7 @@ func TestRotateReencryptAndRetireLeaveEveryStoredSecretReadable(t *testing.T) {
 	retiredKeyset, err := secrets.Retire(rotatedKeyset)
 	require.NoError(t, err)
 	retired := keysetCipher(t, retiredKeyset)
+	require.NoError(t, instancestates.NewEncryptionKey(env.Unscoped, retired).Verify(ctx), "the retired keyset is still this database's")
 
 	integrationRows, err = env.Unscoped.Integration.Query().All(ctx)
 	require.NoError(t, err)

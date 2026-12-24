@@ -75,6 +75,11 @@ func InstanceID(v string) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldInstanceID, v))
 }
 
+// EncryptionKeyCheck applies equality check predicate on the "encryption_key_check" field. It's identical to EncryptionKeyCheckEQ.
+func EncryptionKeyCheck(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldEncryptionKeyCheck, v))
+}
+
 // TelemetryEnabled applies equality check predicate on the "telemetry_enabled" field. It's identical to TelemetryEnabledEQ.
 func TelemetryEnabled(v bool) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldEQ(FieldTelemetryEnabled, v))
@@ -273,6 +278,81 @@ func InstanceIDEqualFold(v string) predicate.InstanceState {
 // InstanceIDContainsFold applies the ContainsFold predicate on the "instance_id" field.
 func InstanceIDContainsFold(v string) predicate.InstanceState {
 	return predicate.InstanceState(sql.FieldContainsFold(FieldInstanceID, v))
+}
+
+// EncryptionKeyCheckEQ applies the EQ predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckEQ(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEQ(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckNEQ applies the NEQ predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckNEQ(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNEQ(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckIn applies the In predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckIn(vs ...string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIn(FieldEncryptionKeyCheck, vs...))
+}
+
+// EncryptionKeyCheckNotIn applies the NotIn predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckNotIn(vs ...string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotIn(FieldEncryptionKeyCheck, vs...))
+}
+
+// EncryptionKeyCheckGT applies the GT predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckGT(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldGT(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckGTE applies the GTE predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckGTE(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldGTE(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckLT applies the LT predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckLT(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldLT(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckLTE applies the LTE predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckLTE(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldLTE(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckContains applies the Contains predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckContains(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldContains(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckHasPrefix applies the HasPrefix predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckHasPrefix(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldHasPrefix(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckHasSuffix applies the HasSuffix predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckHasSuffix(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldHasSuffix(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckIsNil applies the IsNil predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckIsNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldIsNull(FieldEncryptionKeyCheck))
+}
+
+// EncryptionKeyCheckNotNil applies the NotNil predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckNotNil() predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldNotNull(FieldEncryptionKeyCheck))
+}
+
+// EncryptionKeyCheckEqualFold applies the EqualFold predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckEqualFold(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldEqualFold(FieldEncryptionKeyCheck, v))
+}
+
+// EncryptionKeyCheckContainsFold applies the ContainsFold predicate on the "encryption_key_check" field.
+func EncryptionKeyCheckContainsFold(v string) predicate.InstanceState {
+	return predicate.InstanceState(sql.FieldContainsFold(FieldEncryptionKeyCheck, v))
 }
 
 // TelemetryEnabledEQ applies the EQ predicate on the "telemetry_enabled" field.

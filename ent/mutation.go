@@ -20443,6 +20443,23 @@ func (m *InstanceStateMutation) OldInstanceID(ctx context.Context) (v string, er
 	return oldValue.InstanceID, nil
 }
 
+// OldEncryptionKeyCheck returns the old "encryption_key_check" field's value of the InstanceState entity.
+// If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InstanceStateMutation) OldEncryptionKeyCheck(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldEncryptionKeyCheck is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldEncryptionKeyCheck requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEncryptionKeyCheck: %w", err)
+	}
+	return oldValue.EncryptionKeyCheck, nil
+}
+
 // OldTelemetryEnabled returns the old "telemetry_enabled" field's value of the InstanceState entity.
 // If the InstanceState object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -20541,6 +20558,8 @@ func (m *InstanceStateMutation) OldField(ctx context.Context, name string) (ent.
 		return m.OldActivityWorkspaceID(ctx)
 	case instancestate.FieldInstanceID:
 		return m.OldInstanceID(ctx)
+	case instancestate.FieldEncryptionKeyCheck:
+		return m.OldEncryptionKeyCheck(ctx)
 	case instancestate.FieldTelemetryEnabled:
 		return m.OldTelemetryEnabled(ctx)
 	case instancestate.FieldNoticeAcknowledgedAt:

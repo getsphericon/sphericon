@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ee/licensekey"
 	"github.com/getsphericon/sphericon/internal/doctor"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -240,6 +241,22 @@ func TestKeysAreCheckedForPresenceAndValidity(t *testing.T) {
 	in.Config.EncryptionKey = "not-a-keyset"
 	invalidKey := find(t, doctor.Run(t.Context(), in), "encryption key")
 	assert.Contains(t, invalidKey.Detail, "not a valid keyset")
+}
+
+func TestAKeyThatIsNotTheDatabasesFails(t *testing.T) {
+	in := healthy(t)
+	other, err := secrets.GenerateKeysetBase64()
+	require.NoError(t, err)
+	cipher, err := secrets.NewCipher(other)
+	require.NoError(t, err)
+	// test writes: a start under another key is what doctor has to notice
+	require.NoError(t, instancestates.NewEncryptionKey(in.Ent, cipher).Claim(t.Context()))
+
+	c := find(t, doctor.Run(t.Context(), in), "encryption key")
+
+	assert.Equal(t, doctor.Fail, c.Status)
+	assert.Contains(t, c.Detail, "not the key of this database")
+	assert.Contains(t, c.Fix, "sphericon encryption-key adopt")
 }
 
 func TestJWTSecretMustBeLongAndGenerated(t *testing.T) {

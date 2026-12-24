@@ -263,7 +263,7 @@ func SecretSweeps(client *ent.Client, u *ent.Unscoped) []secrets.Sweep {
 	return slices.Concat(
 		connections.SecretSweeps(u), integrations.SecretSweeps(u), webhookendpoints.SecretSweeps(u), sendingdomains.SecretSweeps(u),
 		secondfactors.SecretSweeps(client), staffmembers.SecretSweeps(client), automations.SecretSweeps(u), rules.SecretSweeps(u),
-		joinlinks.SecretSweeps(u),
+		joinlinks.SecretSweeps(u), instancestates.SecretSweeps(u),
 	)
 }
 
@@ -1481,6 +1481,9 @@ var instancePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*instancestates.Settings, error) {
 		return instancestates.NewSettings(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[instancestates.Environment](i), do.MustInvoke[Clock](i),
 			do.MustInvoke[*suspension.DefaultSendCap](i), do.MustInvoke[*signupswitch.Module](i), do.MustInvoke[*instanceauditentries.Log](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*instancestates.EncryptionKey, error) {
+		return instancestates.NewEncryptionKey(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*secrets.Cipher](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*instancestates.Releases, error) {
 		source, err := releasehost.NewGitHub(do.MustInvoke[*config.Config](i).GitHubAPIURL)

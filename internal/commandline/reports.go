@@ -59,6 +59,23 @@ func changeKeyset(current string, apply func(string) (string, error), next strin
 	return KeysetChange{Keyset: keyset, Next: next}, nil
 }
 
+// ReportKeyAdoption reports `sphericon encryption-key adopt`: whether the configured key became the
+// database's, and what the Self-hoster has to enter again when it did.
+func ReportKeyAdoption(w io.Writer, adopted bool, err error) error {
+	if err != nil {
+		return err
+	}
+	if !adopted {
+		_, _ = fmt.Fprintln(w, "SPHERICON_ENCRYPTION_KEY is already the key of this database; nothing changed")
+		return nil
+	}
+	_, _ = fmt.Fprintln(w, "SPHERICON_ENCRYPTION_KEY is now the key of this database: start the server.\n"+
+		"Every secret stored under the lost key stays unreadable. Enter the credentials of the Integrations again, "+
+		"set up the Sending domains and the webhook secrets again, and reset the second factor of each User who has one "+
+		"(`sphericon user reset-second-factor`).")
+	return nil
+}
+
 // WriteReencryptionReport prints what a re-encryption did, one line per column, then the next
 // step: run it once more while it rewrote or skipped a value, retire the older keys once it found
 // every value current. A run that stopped (runErr) shows what it did before it stopped and
