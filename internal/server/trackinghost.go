@@ -75,8 +75,8 @@ func trackingHostGate(cfg *config.Config, domains *trackingdomains.Module, next,
 			next.ServeHTTP(w, r.WithContext(auth.WithHostWorkspace(r.Context(), ws)))
 		case strings.HasPrefix(r.URL.Path, paths.Media):
 			// The image route (ADR 0078): an upload's address is on the Tracking domain while it
-			// serves. A key is drawn at random, so the route serves it whatever the host.
-			next.ServeHTTP(w, r)
+			// serves. The host serves its own Workspace's pictures only.
+			next.ServeHTTP(w, r.WithContext(auth.WithHostWorkspace(r.Context(), ws)))
 		default:
 			http.NotFound(w, r)
 		}

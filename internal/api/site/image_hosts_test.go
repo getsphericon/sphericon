@@ -55,6 +55,21 @@ func TestAnUploadIsAddressedOnTheWorkspacesTrackingDomain(t *testing.T) {
 	assert.Equal(t, file, onTrackingDomain.body)
 }
 
+// A Workspace's Tracking host serves its own pictures and no other Workspace's, which the
+// Instance's own image route serves.
+func TestATrackingHostServesItsOwnWorkspacesPicturesOnly(t *testing.T) {
+	env := testhelper.Setup(t)
+	file := pngFile(t, 2, 2)
+	acme := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
+	key := keyOf(t, acme.URL)
+
+	onUmbrellaHost := fetch(t, env, "https://"+fixtures.TrackingDomainServingHost+"/media/"+key)
+	onApp := fetch(t, env, onAppRoute(env, key))
+
+	assert.Equal(t, http.StatusNotFound, onUmbrellaHost.status)
+	assert.Equal(t, file, onApp.body)
+}
+
 // mediaOrigin is the operator's media origin of the tests: a CDN or public bucket domain that
 // serves the keys at its root.
 const mediaOrigin = "https://media.example.test"

@@ -171,9 +171,22 @@ type File struct {
 	Size int64
 }
 
-// Open reads the file stored under key, for the public image route: it needs no session, since the
-// key is drawn at random and listed nowhere. A key of another shape than the module draws, or one
-// under which nothing is stored, is ErrNotFound.
+// OpenOwn is Open for a key of the scope's Workspace, for its own Tracking host: a key of another
+// Workspace's Image is ErrNotFound there.
+func (m *Module) OpenOwn(ctx context.Context, s *ent.Scoped, key string) (File, error) {
+	own, err := s.Image().Query().Where(image.Key(key)).Exist(ctx)
+	if err != nil {
+		return File{}, fmt.Errorf("find image: %w", err)
+	}
+	if !own {
+		return File{}, ErrNotFound
+	}
+	return m.Open(ctx, key)
+}
+
+// Open reads the file stored under key, for the public image route on the Instance's own origins: it
+// needs no session, since the key is drawn at random and listed nowhere. A key of another shape than
+// the module draws, or one under which nothing is stored, is ErrNotFound.
 func (m *Module) Open(ctx context.Context, key string) (File, error) {
 	if m.bucket == nil || !keyShape.MatchString(key) {
 		return File{}, ErrNotFound

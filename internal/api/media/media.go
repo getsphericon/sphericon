@@ -11,16 +11,28 @@ import (
 	"net/http"
 	"strconv"
 
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
-// New is the handler of `GET /media/{key}` (HEAD included).
-func New(library *images.Module) http.Handler {
+// New is the handler of `GET /media/{key}` (HEAD included). On a Workspace's own Tracking host
+// (auth.HostWorkspace) it serves that Workspace's pictures only.
+func New(library *images.Module, workspaceScopes *workspaces.Module) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc(paths.MediaEndpoint.Pattern(http.MethodGet), func(w http.ResponseWriter, r *http.Request) {
-		file, err := library.Open(r.Context(), r.PathValue("key"))
+		key := r.PathValue("key")
+		var (
+			file images.File
+			err  error
+		)
+		if host := auth.HostWorkspace(r.Context()); host != 0 {
+			file, err = library.OpenOwn(r.Context(), workspaceScopes.LinkScope(host), key)
+		} else {
+			file, err = library.Open(r.Context(), key)
+		}
 		if errors.Is(err, images.ErrNotFound) {
 			http.NotFound(w, r)
 			return
