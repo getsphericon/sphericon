@@ -1,9 +1,10 @@
-import { Button, Modal, Radio, Skeleton, Stack, Text, TextInput } from '@mantine/core'
+import { Button, Radio, Skeleton, Stack, Text, TextInput } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
+import { FormModal } from '../../components/FormModal.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
 import { PageSkeleton } from '../../components/Skeletons.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
@@ -33,7 +34,7 @@ type CustomFieldValues = z.input<typeof zSiteUpdateCustomFieldInput>
 export function CustomFieldEditModal({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t } = useTranslation()
   return (
-    <Modal opened={id !== null} onClose={onClose} title={t(($) => $.customFields.editTitle)}>
+    <FormModal opened={id !== null} onClose={onClose} title={t(($) => $.customFields.editTitle)}>
       {id !== null && (
         <QueryBoundary
           fallback={<PageSkeleton />}
@@ -42,7 +43,7 @@ export function CustomFieldEditModal({ id, onClose }: { id: string | null; onClo
           <CustomFieldEdit key={id} id={id} onClose={onClose} />
         </QueryBoundary>
       )}
-    </Modal>
+    </FormModal>
   )
 }
 

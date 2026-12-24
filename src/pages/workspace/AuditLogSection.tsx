@@ -53,6 +53,7 @@ import {
   getSiteAuditListQueryOptions,
   useSiteAuditSetRetention,
 } from '../../generated/site-orval/site-audit/site-audit.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useAuditActionLabel } from '../../hooks/useAuditActionLabel.ts'
 import { useAuditLogOffered } from '../../hooks/useAuditLogOffered.ts'
@@ -404,6 +405,7 @@ function RetentionForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onClose)
   const values: RetentionValues = retention
   const form = useAppForm({
     defaultValues: values,
@@ -452,7 +454,7 @@ function RetentionForm({
             )}
           </form.AppField>
           <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
+            <Button variant="default" onClick={cancel}>
               {t(($) => $.actions.cancel)}
             </Button>
             <Button type="submit" loading={mutation.isPending}>

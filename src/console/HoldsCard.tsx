@@ -1,10 +1,11 @@
-import { Button, Card, EmptyState, Menu, Modal, Stack } from '@mantine/core'
+import { Button, Card, EmptyState, Menu, Stack } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import type { QueryKey } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../components/DataTable.tsx'
+import { FormModal } from '../components/FormModal.tsx'
 import { PageHeader } from '../components/PageHeader.tsx'
 import { RowActionsMenu } from '../components/RowActionsMenu.tsx'
 import type { StaffHold } from '../generated/staffee-orval/models.ts'
@@ -120,7 +121,7 @@ export function HoldsCard({
           ]}
         />
         {canManage && (
-          <Modal
+          <FormModal
             opened={opened}
             onClose={close}
             title={
@@ -130,7 +131,7 @@ export function HoldsCard({
             }
           >
             {opened && <HoldForm workspaceId={workspaceId} hold={selected} onClose={close} />}
-          </Modal>
+          </FormModal>
         )}
       </Stack>
     </Card>

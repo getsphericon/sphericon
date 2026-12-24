@@ -10,6 +10,7 @@ import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { CreateAutomationInput as zCreateAutomationInput } from '../../generated/site-orval/forms.ts'
 import { useSiteAutomationsCreate } from '../../generated/site-orval/site-automations/site-automations.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
@@ -38,6 +39,7 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onClose)
   const navigate = useNavigate()
   const { workspaceId } = automationsRoute.useParams()
   const blank: CreateAutomationValues = { name: '' }
@@ -100,7 +102,7 @@ function AutomationCreateBody({ onClose }: { onClose: () => void }) {
           )}
         </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={pending}>

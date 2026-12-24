@@ -1,7 +1,9 @@
 import { Fieldset } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import type { ReactNode } from 'react'
 
+import { useUnsavedInModal } from '../hooks/formModalContext.ts'
 import { submitForm } from './submitForm.ts'
 
 // SaveForm is the `<form>` of a console form, written once so that every page submits and blocks
@@ -25,6 +27,10 @@ export function SaveForm({
   id?: string
   children: ReactNode
 }) {
+  // A form in a FormModal is asked about before the modal closes (ADR 0372): the same test as
+  // LeaveGuard's, where isDirty would stay once a value was typed back.
+  const changed = useSelector(form.store, (state) => !state.isDefaultValue)
+  useUnsavedInModal(changed && !pending)
   return (
     <form
       id={id}

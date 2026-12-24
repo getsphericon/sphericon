@@ -194,7 +194,7 @@ test.each([
     },
   ],
 ])(
-  '%s drops the typed domain without asking and returns to the list as it was searched',
+  '%s asks, and Leave drops the typed domain and returns to the list as it was searched',
   async (_, close) => {
     worker.use(list([domain()]))
     const { screen, router } = await renderDomains(
@@ -206,6 +206,10 @@ test.each([
     await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
 
     await close(screen)
+    await screen
+      .getByRole('dialog', { name: 'Leave without saving?' })
+      .getByRole('button', { name: 'Leave' })
+      .click()
 
     await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
     expect(router.state.location.pathname).toBe(LIST)

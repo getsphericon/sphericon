@@ -5,6 +5,9 @@ build: [3561, 3564, 3565, 3566, 3567, 3568, 3569, 3570, 3571]
 
 # Every Add has an address, and a search param never picks the screen
 
+> **Amended by [[0372-a-modal-form-with-unsaved-edits-asks-before-it-closes]]:** closing a dialog that
+> holds unsaved edits asks first.
+
 Amends [[0305-the-console-reads-business-decisions-and-submits-one-operation]] (a short choice or a
 name that creates a draft stayed in a dialog without an address),
 [[0330-every-url-follows-resource-routing]] (`data-sources/stores/new` with its Provider as a search

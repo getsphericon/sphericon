@@ -1,9 +1,10 @@
-import { ActionIcon, Box, DataList, Group, Modal } from '@mantine/core'
+import { ActionIcon, Box, DataList, Group } from '@mantine/core'
 import type { ModalProps } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
+import { FormModal } from '../../../components/FormModal.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -57,13 +58,13 @@ export function Setting({
         )}
       </Group>
       {editLabel === undefined ? null : (
-        <Modal opened={opened} onClose={close} title={title ?? label} size={size ?? 'md'}>
+        <FormModal opened={opened} onClose={close} title={title ?? label} size={size ?? 'md'}>
           {opened && (
             <QueryBoundary fallback={<BlockSkeleton />} errorTitle={errorTitle}>
               {renderForm(close)}
             </QueryBoundary>
           )}
-        </Modal>
+        </FormModal>
       )}
     </SettingItem>
   )

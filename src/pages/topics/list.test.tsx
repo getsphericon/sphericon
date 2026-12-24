@@ -152,13 +152,14 @@ test('closing a half-typed rename asks before it drops the typed name', async ()
   await expect.element(dialog).not.toBeInTheDocument()
 })
 
-test('closing a new topic drops the typed name and returns to the list as it was searched', async () => {
+test('closing a new topic asks, then returns to the list as it was searched', async () => {
   worker.use(getSiteTopicsListMockHandler(page([PROMOTIONS], 26)))
   const { screen, router } = await renderTopics(`${NEW}?search=prom&page=2`)
   const dialog = screen.getByRole('dialog', { name: 'New topic' })
   await dialog.getByLabelText(/^Name/).fill('Half typed')
 
   await userEvent.keyboard('{Escape}')
+  await screen.getByRole('button', { name: 'Leave' }).click()
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(LIST)

@@ -1,9 +1,9 @@
-import { Modal } from '@mantine/core'
 import type { ModalProps } from '@mantine/core'
 import type { ReactNode } from 'react'
 
 import { useCloseDialog } from '../hooks/useCloseDialog.ts'
 import type { FileRouteTypes } from '../routeTree.gen.ts'
+import { FormModal } from './FormModal.tsx'
 import { MissingPermission } from './MissingPermission.tsx'
 
 // The dialog with an address of its own over its list (ADR 0348). `list` is the path it closes to.
@@ -32,7 +32,7 @@ export function RoutedDialog({
 }) {
   const close = useCloseDialog(list)
   return (
-    <Modal
+    <FormModal
       opened
       size={size}
       title={title}
@@ -43,6 +43,6 @@ export function RoutedDialog({
       withCloseButton={!pending}
     >
       {allowed ? children(close) : <MissingPermission message={missingMessage} />}
-    </Modal>
+    </FormModal>
   )
 }

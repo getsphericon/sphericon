@@ -1,8 +1,9 @@
-import { Alert, Button, Code, Group, List, Modal, Stack, Text, Title } from '@mantine/core'
+import { Alert, Button, Code, Group, List, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { FormModal } from '../../../components/FormModal.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { parseSchema } from '../../../forms/schemaForm.ts'
@@ -247,9 +248,9 @@ function ImportStreamControl(props: {
       <Button variant="default" onClick={open}>
         {props.stream.displayName}
       </Button>
-      <Modal opened={opened} onClose={close} title={props.stream.displayName}>
+      <FormModal opened={opened} onClose={close} title={props.stream.displayName}>
         <StreamImport {...props} />
-      </Modal>
+      </FormModal>
     </Group>
   )
 }
@@ -323,7 +324,7 @@ function StoreSettings({
           </Button>
         )}
       </Group>
-      <Modal
+      <FormModal
         opened={editingOAuth}
         onClose={oauthEditor.close}
         title={t(($) => $.settings.connectionOAuth.reauthorize)}
@@ -340,7 +341,7 @@ function StoreSettings({
             rememberStoreOAuth(workspaceId, authorizationUrl, { providerId: store.providerId })
           }
         />
-      </Modal>
+      </FormModal>
     </Stack>
   )
 }

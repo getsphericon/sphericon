@@ -1,7 +1,7 @@
-import { Modal } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { FormModal } from '../components/FormModal.tsx'
 import { ProblemCode } from '../generated/staff-orval/models.ts'
 import { getStaffProblem } from '../utils/apiErrors.ts'
 import { StaffTOTPForm } from './StaffTOTPForm.tsx'
@@ -21,7 +21,7 @@ export function useStaffTOTPRetry() {
       return true
     },
     dialog: (
-      <Modal
+      <FormModal
         opened={retry !== undefined}
         onClose={close}
         title={t(($) => $.console.reconfirm.title)}
@@ -34,7 +34,7 @@ export function useStaffTOTPRetry() {
             }}
           />
         )}
-      </Modal>
+      </FormModal>
     ),
   }
 }

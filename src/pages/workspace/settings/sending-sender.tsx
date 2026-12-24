@@ -1,8 +1,9 @@
-import { Divider, Modal, Stack, Text } from '@mantine/core'
+import { Divider, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
+import { FormModal } from '../../../components/FormModal.tsx'
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { senderAddress } from '../../../components/sending-setup/providerGroups.ts'
@@ -25,8 +26,13 @@ export function SenderModal() {
   const { t } = useTranslation()
   const { workspaceId, providerId, accountId, senderId } = Route.useParams()
   const navigate = Route.useNavigate()
+  // Past the form's leave guard: the FormModal has asked (ADR 0372).
   const close = () =>
-    void navigate({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
+    void navigate({
+      to: accountRoute.to,
+      params: { workspaceId, providerId, accountId },
+      ignoreBlocker: true,
+    })
   return (
     <QueryBoundary
       fallback={null}
@@ -68,7 +74,7 @@ function SenderDetails({
   }
   const canManage = !sender.discardedAt && can(workspace, 'integrations:manage')
   return (
-    <Modal opened onClose={onClose} size="lg" title={sender.name}>
+    <FormModal opened onClose={onClose} size="lg" title={sender.name}>
       <QueryBoundary
         fallback={<BlockSkeleton />}
         errorTitle={t(($) => $.settings.integrations.loadError)}
@@ -85,7 +91,7 @@ function SenderDetails({
           <SenderModalSettings workspaceId={workspaceId} sender={sender} canManage={canManage} />
         </Stack>
       </QueryBoundary>
-    </Modal>
+    </FormModal>
   )
 }
 

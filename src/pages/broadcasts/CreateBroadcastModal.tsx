@@ -25,6 +25,7 @@ import {
   useSiteTelegramBroadcastsCreate,
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
@@ -64,6 +65,7 @@ export function NewBroadcastModal() {
 // take their defaults.
 function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
+  const cancel = useModalCancel(onClose)
   const navigate = useNavigate()
   const { workspaceId } = workspaceRoute.useParams()
 
@@ -171,7 +173,7 @@ function CreateBroadcastBody({ onClose }: { onClose: () => void }) {
           )}
         </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={pending}>

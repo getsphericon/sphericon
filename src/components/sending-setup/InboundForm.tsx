@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Button, Group, Modal, Stack, Text } from '@mantine/core'
+import { ActionIcon, Alert, Button, Group, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconPencil } from '@tabler/icons-react'
 import { useSelector } from '@tanstack/react-form'
@@ -23,10 +23,12 @@ import {
   useSiteIntegrationsUpdate,
   useSiteIntegrationsCreateKeyRotation,
 } from '../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useIntegrationGone } from '../../hooks/useIntegrationGone.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { FormModal } from '../FormModal.tsx'
 import { Icon } from '../Icon.tsx'
 import { ReadOnlyValue } from '../ReadOnlyValue.tsx'
 import { callbackSetupOf } from './senderSetup.ts'
@@ -222,13 +224,13 @@ export function InboundForm({
   return (
     <>
       {frame({ actions, body })}
-      <Modal
+      <FormModal
         opened={editing}
         onClose={closeEdit}
         title={t(($) => $.settings.integrations.inbound.change)}
       >
         <AdapterForm path={path} data={data} onClose={closeEdit} />
-      </Modal>
+      </FormModal>
     </>
   )
 }
@@ -250,6 +252,7 @@ function AdapterForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onClose)
   const setup = useSchemaParts()
   const saved = data.inbound
   const defaultValues: AdapterValues = {
@@ -330,7 +333,7 @@ function AdapterForm({
           </form.AppField>
         )}
         <Group justify="flex-end">
-          <Button variant="default" disabled={mutation.isPending} onClick={onClose}>
+          <Button variant="default" disabled={mutation.isPending} onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={mutation.isPending}>

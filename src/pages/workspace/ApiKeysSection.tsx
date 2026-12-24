@@ -1,10 +1,11 @@
-import { Box, EmptyState, Button, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Box, EmptyState, Button, Menu, Stack, Text } from '@mantine/core'
 import { IconBan, IconPencil } from '@tabler/icons-react'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
+import { FormModal } from '../../components/FormModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -326,7 +327,7 @@ export function ApiKeysSection({
         />
       </QueryBoundary>
 
-      <Modal
+      <FormModal
         opened={renaming !== null}
         onClose={() => setRenaming(null)}
         title={t(($) => $.settings.tokens.rename)}
@@ -339,7 +340,7 @@ export function ApiKeysSection({
             onDone={() => setRenaming(null)}
           />
         ) : null}
-      </Modal>
+      </FormModal>
     </Box>
   )
 }

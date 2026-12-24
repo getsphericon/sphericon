@@ -1,4 +1,4 @@
-import { Button, Code, Group, Modal, SimpleGrid, Stack, Switch, Text } from '@mantine/core'
+import { Button, Code, Group, SimpleGrid, Stack, Switch, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactElement } from 'react'
 import { useState } from 'react'
@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { AuthenticatorSetup } from '../../components/AuthenticatorSetup.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { FormModal } from '../../components/FormModal.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { placeRefusals, refusedBy } from '../../forms/refusals.ts'
@@ -429,7 +430,7 @@ function TwoFactor() {
           ) : null,
         ]}
       />
-      <Modal
+      <FormModal
         opened={shown !== null}
         onClose={close}
         title={shown?.title}
@@ -438,7 +439,7 @@ function TwoFactor() {
         closeOnEscape={closable}
       >
         {shown?.body}
-      </Modal>
+      </FormModal>
     </SecurityBlock>
   )
 }

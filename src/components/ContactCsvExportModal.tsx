@@ -1,4 +1,4 @@
-import { Button, Checkbox, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core'
+import { Button, Checkbox, Group, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -13,8 +13,10 @@ import type {
   SiteContactCsvExportsCreateParams,
 } from '../generated/site-orval/models.ts'
 import { useSiteContactCsvExportsCreate } from '../generated/site-orval/site-contacts/site-contacts.ts'
+import { useModalCancel } from '../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../hooks/useMutationFeedback.ts'
 import { csvExportGroups, everyCsvColumn } from '../utils/contactCsvExport.ts'
+import { FormModal } from './FormModal.tsx'
 
 type ExportValues = z.input<typeof zSiteContactCsvExportInput>
 
@@ -24,20 +26,35 @@ type ExportValues = z.input<typeof zSiteContactCsvExportInput>
 // through the page. The columns are a small form of their own (ADR 0203): its schema asks for one,
 // and a refusal of them shows under them.
 export function ContactCsvExportModal({
-  workspaceId,
-  segmentId,
-  filter,
   opened,
   onClose,
-}: {
+  ...props
+}: ContactCsvExportProps & { opened: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <FormModal
+      opened={opened}
+      onClose={onClose}
+      title={t(($) => $.contactCsvExport.title)}
+      size="lg"
+    >
+      {/* Mounted with the modal, so every opening starts from every column. */}
+      <ContactCsvExportForm {...props} onClose={onClose} />
+    </FormModal>
+  )
+}
+
+interface ContactCsvExportProps {
   workspaceId: string
   // The Segment whose Contacts are exported; every Contact of the Workspace without one.
   segmentId?: string
   // The Contacts list's filter, the list's own query: the file holds the Contacts the list shows.
   filter?: SiteContactCsvExportsCreateParams
-  opened: boolean
   onClose: () => void
-}) {
+}
+
+function ContactCsvExportForm({ workspaceId, segmentId, filter, onClose }: ContactCsvExportProps) {
+  const cancel = useModalCancel(onClose)
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
@@ -84,24 +101,22 @@ export function ContactCsvExportModal({
   }
 
   return (
-    <Modal opened={opened} onClose={onClose} title={t(($) => $.contactCsvExport.title)} size="lg">
-      <SaveForm form={form} pending={exportMutation.isPending}>
-        <Stack>
-          <Text size="sm" c="dimmed">
-            {description}
-          </Text>
-          <form.AppField name="columns">{() => <ColumnsField />}</form.AppField>
-          <Group justify="flex-end">
-            <Button variant="default" onClick={onClose}>
-              {t(($) => $.actions.cancel)}
-            </Button>
-            <Button type="submit" loading={exportMutation.isPending}>
-              {t(($) => $.contactCsvExport.submit)}
-            </Button>
-          </Group>
-        </Stack>
-      </SaveForm>
-    </Modal>
+    <SaveForm form={form} pending={exportMutation.isPending}>
+      <Stack>
+        <Text size="sm" c="dimmed">
+          {description}
+        </Text>
+        <form.AppField name="columns">{() => <ColumnsField />}</form.AppField>
+        <Group justify="flex-end">
+          <Button variant="default" onClick={cancel}>
+            {t(($) => $.actions.cancel)}
+          </Button>
+          <Button type="submit" loading={exportMutation.isPending}>
+            {t(($) => $.contactCsvExport.submit)}
+          </Button>
+        </Group>
+      </Stack>
+    </SaveForm>
   )
 }
 

@@ -31,6 +31,7 @@ import * as z from 'zod'
 
 import { ActionName, ActionOption } from '../../components/ActionName.tsx'
 import { CopyTextButton } from '../../components/CopyTextButton.tsx'
+import { FormModal } from '../../components/FormModal.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
 import { EmptyAddLink } from '../../components/PageHeader.tsx'
@@ -619,11 +620,11 @@ export function WebhookActions({
       ) : (
         <RowActionsMenu>{items}</RowActionsMenu>
       )}
-      <Modal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
+      <FormModal opened={editing} onClose={closeEdit} title={t(($) => $.settings.webhooks.edit)}>
         {editing ? (
           <WebhookForm workspaceId={workspaceId} record={record} onDone={closeEdit} />
         ) : null}
-      </Modal>
+      </FormModal>
       <Modal
         opened={rotation !== undefined}
         onClose={rotateMutation.reset}

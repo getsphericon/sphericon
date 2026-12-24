@@ -14,6 +14,7 @@ import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteOnsiteFormCreateInput as zSiteOnsiteFormCreateInput } from '../../generated/site-orval/forms.ts'
 import { getSiteBrandKitGetSuspenseQueryOptions } from '../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import { useSiteOnsiteFormsCreate } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
@@ -43,6 +44,7 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onClose)
   const navigate = useNavigate()
   const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   const blank: CreatePopupValues = { name: '' }
@@ -112,7 +114,7 @@ function CreatePopupBody({ onClose, workspaceId }: { onClose: () => void; worksp
           )}
         </form.AppField>
         <Group justify="flex-end">
-          <Button variant="default" onClick={onClose}>
+          <Button variant="default" onClick={cancel}>
             {t(($) => $.actions.cancel)}
           </Button>
           <Button type="submit" loading={pending}>

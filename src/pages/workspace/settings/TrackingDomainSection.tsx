@@ -1,10 +1,11 @@
-import { Box, Button, Card, DataList, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Box, Button, Card, DataList, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DnsRecordFields } from '../../../components/DnsRecordFields.tsx'
+import { FormModal } from '../../../components/FormModal.tsx'
 import { PageHeader } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
@@ -330,7 +331,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
         </Stack>
       ) : null}
 
-      <Modal
+      <FormModal
         opened={changeOpened}
         onClose={closeChange}
         title={t(($) => $.settings.trackingDomain.changeTitle)}
@@ -341,7 +342,7 @@ function TrackingDomains({ workspaceId, canManage }: { workspaceId: string; canM
           </Text>
           {changeOpened && <HostForm workspaceId={workspaceId} onClose={closeChange} />}
         </Stack>
-      </Modal>
+      </FormModal>
     </Stack>
   )
 }

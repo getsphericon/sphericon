@@ -7,6 +7,7 @@ import { getSiteAutomationsCreateUrl } from '../../generated/site-orval/site-aut
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
+import { WAYS_TO_CLOSE } from '../../test/closeModal.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -116,4 +117,38 @@ test('a success that arrives after the person left does not pull them back', asy
   await screen.getByRole('button', { name: 'Continue' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
   expect(router.state.location.pathname).toBe('/elsewhere')
+})
+
+test.each(WAYS_TO_CLOSE)(
+  '%s asks before it drops the name typed in the new automation',
+  async (_, close) => {
+    const { screen, router } = await renderAutomations()
+    const dialog = screen.getByRole('dialog', { name: 'New automation' })
+    const name = dialog.getByLabelText('Name', { exact: false })
+    const question = screen.getByRole('dialog', { name: 'Leave without saving?' })
+    await name.fill('Half typed')
+
+    await close(screen, dialog)
+    await question.getByRole('button', { name: 'Keep editing' }).click()
+    await expect.element(question).not.toBeInTheDocument()
+    await expect.element(name).toHaveValue('Half typed')
+
+    await close(screen, dialog)
+    await question.getByRole('button', { name: 'Leave' }).click()
+    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(LIST)
+  },
+)
+
+test.each(WAYS_TO_CLOSE)('%s closes an untouched new automation at once', async (_, close) => {
+  const { screen, router } = await renderAutomations()
+  const dialog = screen.getByRole('dialog', { name: 'New automation' })
+  const name = dialog.getByLabelText('Name', { exact: false })
+  await name.fill('Half typed')
+  await name.fill('')
+
+  await close(screen, dialog)
+
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+  expect(router.state.location.pathname).toBe(LIST)
 })

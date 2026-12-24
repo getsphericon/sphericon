@@ -13,6 +13,7 @@ import {
   SiteStartConnectionOAuthInput as zSiteStartConnectionOAuthInput,
 } from '../../../generated/site-orval/forms.ts'
 import { useSiteConnectionsCreateOAuthAttempt } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { useModalCancel } from '../../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { getSiteError } from '../../../utils/apiErrors.ts'
 
@@ -38,6 +39,7 @@ export function OAuthConnectionForm({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onCancel)
   const schema = parseSchema(accountSchema)
   const identity = z.object({ 'x-identity': z.array(z.string()).optional() }).safeParse(schema)
     .data?.['x-identity']
@@ -134,7 +136,7 @@ export function OAuthConnectionForm({
           </form.AppField>
           <Group justify="end">
             {onCancel && (
-              <Button type="button" variant="default" disabled={start.isPending} onClick={onCancel}>
+              <Button type="button" variant="default" disabled={start.isPending} onClick={cancel}>
                 {t(($) => $.actions.cancel)}
               </Button>
             )}

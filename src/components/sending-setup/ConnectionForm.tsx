@@ -12,6 +12,7 @@ import type {
   UpdateConnectionInput,
 } from '../../generated/site-orval/models.ts'
 import { useSiteConnectionsUpdate } from '../../generated/site-orval/site-connections/site-connections.ts'
+import { useModalCancel } from '../../hooks/formModalContext.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { ProviderHeader } from './ProviderHeader.tsx'
 
@@ -42,6 +43,7 @@ function EditConnection({
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
+  const cancel = useModalCancel(onCancel)
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,
@@ -110,7 +112,7 @@ function EditConnection({
           )}
           <Group justify="end">
             {onCancel && (
-              <Button variant="default" onClick={onCancel}>
+              <Button variant="default" onClick={cancel}>
                 {t(($) => $.actions.cancel)}
               </Button>
             )}

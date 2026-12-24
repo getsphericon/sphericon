@@ -1,4 +1,4 @@
-import { Menu, Modal } from '@mantine/core'
+import { Menu } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconEye,
@@ -11,6 +11,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { FormModal } from '../../../components/FormModal.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { ResourceActionsMenu } from '../../../components/ResourceActionsMenu.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
@@ -110,9 +111,9 @@ export function ConnectionActions({
         />
       )}
       {editing && canManage && (
-        <Modal opened onClose={edit.close} title={t(($) => $.settings.connections.edit)}>
+        <FormModal opened onClose={edit.close} title={t(($) => $.settings.connections.edit)}>
           <EditConnectionForm workspaceId={workspaceId} record={connection} onDone={edit.close} />
-        </Modal>
+        </FormModal>
       )}
       {checking && canManage && (
         <ConnectionCheckModal
