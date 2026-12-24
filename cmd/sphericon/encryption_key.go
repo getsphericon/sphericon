@@ -34,7 +34,7 @@ func genkeyCommand() *cli.Command {
 }
 
 // keysCommand is `sphericon keys`: the Encryption key and the JWT secret as lines of an `.env` file,
-// from the environment or from SPHERICON_KEYS_DIR. It is the way to back up the keys the Instance
+// from the environment or from SPHERICON_DATA_DIR. It is the way to back up the keys the Instance
 // made itself: the image has no shell to read their files with.
 func keysCommand() *cli.Command {
 	return &cli.Command{

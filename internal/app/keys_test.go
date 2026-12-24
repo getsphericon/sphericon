@@ -39,8 +39,9 @@ func serveOnce(t *testing.T) error {
 func TestAnInstanceMakesItsKeysOnceAndRefusesToReplaceThem(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("SPHERICON_DATABASE_URL", testhelper.EmptyDBURL(t))
-	t.Setenv("SPHERICON_DB_AUTO_MIGRATE", "true")
-	t.Setenv("SPHERICON_KEYS_DIR", dir)
+	t.Setenv("SPHERICON_DB_AUTO_MIGRATE", "")
+	t.Setenv("SPHERICON_BLOB_URL", "")
+	t.Setenv("SPHERICON_DATA_DIR", dir)
 	t.Setenv("SPHERICON_ENCRYPTION_KEY", "")
 	t.Setenv("SPHERICON_JWT_SECRET", "")
 	t.Setenv("SPHERICON_METRICS_ADDR", "")
@@ -56,9 +57,9 @@ func TestAnInstanceMakesItsKeysOnceAndRefusesToReplaceThem(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, made, kept)
 
-	require.NoError(t, os.Remove(filepath.Join(dir, "encryption-key")))
+	require.NoError(t, os.Remove(filepath.Join(dir, "keys", "encryption-key")))
 	withoutKey := serveOnce(t)
 	require.ErrorIs(t, withoutKey, app.ErrKeysGone)
 	require.ErrorContains(t, withoutKey, "SPHERICON_ENCRYPTION_KEY")
-	assert.NoFileExists(t, filepath.Join(dir, "encryption-key"), "no second key is made")
+	assert.NoFileExists(t, filepath.Join(dir, "keys", "encryption-key"), "no second key is made")
 }

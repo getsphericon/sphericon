@@ -12,18 +12,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
 
-// keysDir points the process at an empty directory of keys, with neither key in the environment.
-func keysDir(t *testing.T) string {
+// dataDir points the process at a data directory that does not exist yet, with neither key in the
+// environment, and returns the directory of its keys.
+func dataDir(t *testing.T) string {
 	t.Helper()
-	dir := t.TempDir()
-	t.Setenv("SPHERICON_KEYS_DIR", dir)
+	dir := filepath.Join(t.TempDir(), "data")
+	t.Setenv("SPHERICON_DATA_DIR", dir)
 	unset(t, "SPHERICON_ENCRYPTION_KEY")
 	t.Setenv("SPHERICON_JWT_SECRET", "") // as a compose file passes a variable nobody set
-	return dir
+	return filepath.Join(dir, "keys")
 }
 
 func TestMadeKeysAreReadByEveryLaterLoad(t *testing.T) {
-	dir := keysDir(t)
+	dir := dataDir(t)
 	missing, err := config.MissingKeys()
 	require.NoError(t, err)
 	require.Equal(t, []string{"SPHERICON_ENCRYPTION_KEY", "SPHERICON_JWT_SECRET"}, missing)
@@ -54,7 +55,7 @@ func TestMadeKeysAreReadByEveryLaterLoad(t *testing.T) {
 }
 
 func TestAKeyInTheEnvironmentWinsOverItsFile(t *testing.T) {
-	keysDir(t)
+	dataDir(t)
 	require.NoError(t, config.MakeKeys())
 	given, err := secrets.GenerateKeysetBase64()
 	require.NoError(t, err)
@@ -67,7 +68,7 @@ func TestAKeyInTheEnvironmentWinsOverItsFile(t *testing.T) {
 }
 
 func TestNoKeyIsMadeForAVariableThatIsSet(t *testing.T) {
-	dir := keysDir(t)
+	dir := dataDir(t)
 	t.Setenv("SPHERICON_JWT_SECRET", "given")
 
 	require.NoError(t, config.MakeKeys())
@@ -77,8 +78,8 @@ func TestNoKeyIsMadeForAVariableThatIsSet(t *testing.T) {
 }
 
 func TestWithoutADirectoryNoKeyIsMissing(t *testing.T) {
-	keysDir(t)
-	unset(t, "SPHERICON_KEYS_DIR")
+	dataDir(t)
+	unset(t, "SPHERICON_DATA_DIR")
 
 	missing, err := config.MissingKeys()
 
@@ -89,7 +90,8 @@ func TestWithoutADirectoryNoKeyIsMissing(t *testing.T) {
 // An empty file is what a full disk or an interrupted copy leaves: a new key in its place could be
 // the second one of a database.
 func TestAnEmptyKeyFileStopsTheStart(t *testing.T) {
-	dir := keysDir(t)
+	dir := dataDir(t)
+	require.NoError(t, os.MkdirAll(dir, 0o700))
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "encryption-key"), []byte("\n"), 0o600))
 
 	_, missingErr := config.MissingKeys()
@@ -100,7 +102,7 @@ func TestAnEmptyKeyFileStopsTheStart(t *testing.T) {
 }
 
 func TestKeysAreThoseTheProcessRunsOn(t *testing.T) {
-	keysDir(t)
+	dataDir(t)
 	_, err := config.Keys()
 	require.ErrorContains(t, err, "SPHERICON_ENCRYPTION_KEY is not set")
 	t.Setenv("SPHERICON_JWT_SECRET", "given")
@@ -116,4 +118,40 @@ func TestKeysAreThoseTheProcessRunsOn(t *testing.T) {
 		{Variable: "SPHERICON_JWT_SECRET", Value: "given"},
 	}, keys)
 	require.Contains(t, config.SecretValues(), cfg.EncryptionKey, "the doctor redacts a key of a file too")
+}
+
+func TestADataDirectoryCompletesOnlyWhatIsNotSet(t *testing.T) {
+	keys := dataDir(t)
+	require.NoError(t, config.MakeKeys())
+	unset(t, "SPHERICON_DB_AUTO_MIGRATE")
+	t.Setenv("SPHERICON_BLOB_URL", "")
+
+	completed, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.True(t, completed.AutoMigrate)
+	uploads := filepath.Join(filepath.Dir(keys), "uploads")
+	require.Equal(t, "file://"+uploads+"?create_dir=true&no_tmp_dir=true", completed.BlobURL)
+
+	t.Setenv("SPHERICON_DB_AUTO_MIGRATE", "false")
+	t.Setenv("SPHERICON_BLOB_URL", "s3://pictures")
+	given, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	require.False(t, given.AutoMigrate)
+	require.Equal(t, "s3://pictures", given.BlobURL)
+}
+
+// The working directory of a service is not the one an operator types the path in.
+func TestARelativeDataDirectoryGivesAnAbsoluteAddress(t *testing.T) {
+	t.Chdir(t.TempDir())
+	dataDir(t)
+	t.Setenv("SPHERICON_DATA_DIR", "./data")
+	t.Setenv("SPHERICON_BLOB_URL", "")
+	require.NoError(t, config.MakeKeys())
+	here, err := os.Getwd()
+	require.NoError(t, err)
+
+	cfg, err := config.Load(config.EnvTest)
+
+	require.NoError(t, err)
+	require.Equal(t, "file://"+here+"/data/uploads?create_dir=true&no_tmp_dir=true", cfg.BlobURL)
 }

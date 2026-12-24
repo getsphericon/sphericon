@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"path/filepath"
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
@@ -44,7 +45,7 @@ func Serve(ctx context.Context, env string) error {
 	slog.InfoContext(ctx, "starting sphericon", "version", build.Version, "commit", build.Commit)
 	if len(made) > 0 {
 		slog.WarnContext(ctx, "made the keys of this Instance: back them up with `sphericon keys`, the stored credentials cannot be read without them",
-			"directory", cfg.KeysDir, "keys", made)
+			"directory", filepath.Join(cfg.DataDir, "keys"), "keys", made)
 	}
 
 	// Install the global OTel providers (traces + metrics). The ogen servers and

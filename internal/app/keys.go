@@ -22,7 +22,7 @@ const servedBeforeTimeout = 30 * time.Second
 // would open none of the secrets stored there.
 var ErrKeysGone = errors.New("a server has started on this database before, and its keys are gone")
 
-// makeKeys makes the keys the environment and SPHERICON_KEYS_DIR lack, before the configuration
+// makeKeys makes the keys the environment and SPHERICON_DATA_DIR lack, before the configuration
 // that needs them loads, and returns their variables (ADR 0376). It makes them for a new database
 // only.
 func makeKeys(ctx context.Context) ([]string, error) {
@@ -39,7 +39,7 @@ func makeKeys(ctx context.Context) ([]string, error) {
 		return nil, fmt.Errorf("look whether the database is new: %w", err)
 	}
 	if served {
-		return nil, fmt.Errorf("%w: neither the environment nor SPHERICON_KEYS_DIR has %s. Put the directory back, or set the "+
+		return nil, fmt.Errorf("%w: neither the environment nor SPHERICON_DATA_DIR has %s. Put the directory back, or set the "+
 			"variables from your backup. If the encryption key is lost for good, set a new one (`sphericon genkey`) and run "+
 			"`sphericon encryption-key adopt`", ErrKeysGone, strings.Join(missing, " and "))
 	}
