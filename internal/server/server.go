@@ -511,15 +511,15 @@ func (u Uploads) of(r *http.Request) (upload, bool) {
 		return upload{}, false
 	}
 	limit := body.limit(u.limits)
-	return upload{limit: limit, timeout: uploadTimeout(limit), binary: body.binary}, true
+	return upload{limit: limit, timeout: uploadTimeout(limit)}, true
 }
 
+// requestID names every request with an id of the server's own, whatever X-Request-ID the client
+// sent: the id is stored as evidence (the Audit log) and correlates an event chain. The client's
+// value is only logged (accessLog).
 func requestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id := r.Header.Get("X-Request-ID")
-		if id == "" {
-			id = ulid.Make().String()
-		}
+		id := ulid.Make().String()
 		w.Header().Set("X-Request-ID", id)
 		// Carry the id in context so every line logged with it (slog.*Context) correlates
 		// back to this request.

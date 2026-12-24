@@ -146,14 +146,14 @@ func TestAServerFaultIsA500ThatNeverLeaksTheCause(t *testing.T) {
 	assert.JSONEq(t, `{"code":"internal_error","status":500,"title":"Internal Server Error"}`, rec.Body.String())
 }
 
-func TestRequestIDIsEchoedOrGenerated(t *testing.T) {
+func TestTheRequestIDIsTheServersOwn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	echoed := serveRequest(t, env.Server, http.MethodGet, "/healthz", map[string]string{"X-Request-ID": "abc-123"})
+	sent := serveRequest(t, env.Server, http.MethodGet, "/healthz", map[string]string{"X-Request-ID": "abc-123"}).Header().Get("X-Request-ID")
 	first := serveRequest(t, env.Server, http.MethodGet, "/healthz", nil).Header().Get("X-Request-ID")
 	second := serveRequest(t, env.Server, http.MethodGet, "/healthz", nil).Header().Get("X-Request-ID")
 
-	assert.Equal(t, "abc-123", echoed.Header().Get("X-Request-ID"))
+	assert.NotEqual(t, "abc-123", sent)
 	parsed, err := ulid.ParseStrict(first)
 	require.NoError(t, err, "a ULID")
 	assert.Equal(t, first, parsed.String(), "a ULID")

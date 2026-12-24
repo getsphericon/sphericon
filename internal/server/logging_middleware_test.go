@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/oklog/ulid/v2"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -17,5 +18,6 @@ func TestAPanicIsAnswered500WithTheRequestID(t *testing.T) {
 	assert.Equal(t, "service", rec.Header().Get("X-Test-Renderer"))
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	assert.Equal(t, "application/problem+json", rec.Header().Get("Content-Type"))
-	assert.Equal(t, "req-abc", rec.Header().Get("X-Request-ID"))
+	_, err := ulid.ParseStrict(rec.Header().Get("X-Request-ID"))
+	assert.NoError(t, err)
 }

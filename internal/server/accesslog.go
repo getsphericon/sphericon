@@ -14,9 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// maxClientRequestID is the most of a client's X-Request-ID a log line holds.
+const maxClientRequestID = 128
+
 // accessLog writes one line per finished request: method, path (logging.RedactedPath, so a credential in
-// it is redacted), status, response bytes and duration, under the request id. The query string,
-// headers, body and client address are not logged. It sits outside the timeout and the limiter,
+// it is redacted), status, response bytes and duration, under the request id, and the client's own
+// X-Request-ID, cut to maxClientRequestID bytes, when it sent one. The query string, other headers,
+// body and client address are not logged. It sits outside the timeout and the limiter,
 // so a 429, a 413 and a 504 are recorded with the status the client got.
 //
 // A 5xx is an error, unless the client hung up before the answer: its request's context is canceled
@@ -38,13 +42,17 @@ func accessLog(next http.Handler) http.Handler {
 		if status == 0 {
 			status = http.StatusOK
 		}
-		slog.Log(r.Context(), accessLevel(r.Context(), r.URL.Path, status), "request",
+		attrs := []any{
 			"method", r.Method,
 			"path", logging.RedactedPath(r.URL.Path),
 			"status", status,
 			"bytes", ww.BytesWritten(),
 			"duration_ms", time.Since(start).Milliseconds(),
-		)
+		}
+		if client := r.Header.Get("X-Request-ID"); client != "" {
+			attrs = append(attrs, "client_request_id", client[:min(len(client), maxClientRequestID)])
+		}
+		slog.Log(r.Context(), accessLevel(r.Context(), r.URL.Path, status), "request", attrs...)
 	})
 }
 
