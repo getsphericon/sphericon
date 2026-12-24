@@ -81,6 +81,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
             'enforcement' => fn(ParseNode $n) => $o->setEnforcement($n->getEnumValue(ProviderEnforcement::class)),
             'hold' => fn(ParseNode $n) => $o->setHold($n->getEnumValue(HoldReason::class)),
             'quotaCheckedAt' => fn(ParseNode $n) => $o->setQuotaCheckedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
+            'quotaNotReported' => fn(ParseNode $n) => $o->setQuotaNotReported($n->getBooleanValue()),
             'quotaUnavailableSince' => fn(ParseNode $n) => $o->setQuotaUnavailableSince($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'refusedAt' => fn(ParseNode $n) => $o->setRefusedAt($n->getObjectValue([Timestamp::class, 'createFromDiscriminatorValue'])),
             'reportedMaxPerDay' => fn(ParseNode $n) => $o->setReportedMaxPerDay($n->getObjectValue([ConnectionStanding_reportedMaxPerDay::class, 'createFromDiscriminatorValue'])),
@@ -105,7 +106,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
+     * Gets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
      * @return Timestamp|null
     */
     public function getQuotaCheckedAt(): ?Timestamp {
@@ -114,6 +115,18 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
             return $val;
         }
         throw new \UnexpectedValueException("Invalid type found in backing store for 'quotaCheckedAt'");
+    }
+
+    /**
+     * Gets the quotaNotReported property value. Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+     * @return bool|null
+    */
+    public function getQuotaNotReported(): ?bool {
+        $val = $this->getBackingStore()->get('quotaNotReported');
+        if (is_null($val) || is_bool($val)) {
+            return $val;
+        }
+        throw new \UnexpectedValueException("Invalid type found in backing store for 'quotaNotReported'");
     }
 
     /**
@@ -222,6 +235,7 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
         $writer->writeEnumValue('enforcement', $this->getEnforcement());
         $writer->writeEnumValue('hold', $this->getHold());
         $writer->writeObjectValue('quotaCheckedAt', $this->getQuotaCheckedAt());
+        $writer->writeBooleanValue('quotaNotReported', $this->getQuotaNotReported());
         $writer->writeObjectValue('quotaUnavailableSince', $this->getQuotaUnavailableSince());
         $writer->writeObjectValue('refusedAt', $this->getRefusedAt());
         $writer->writeObjectValue('reportedMaxPerDay', $this->getReportedMaxPerDay());
@@ -266,11 +280,19 @@ class ConnectionStanding implements AdditionalDataHolder, BackedModel, Parsable
     }
 
     /**
-     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
+     * Sets the quotaCheckedAt property value. When the quota was last read, successfully or not; null before the first read.
      * @param Timestamp|null $value Value to set for the quotaCheckedAt property.
     */
     public function setQuotaCheckedAt(?Timestamp $value): void {
         $this->getBackingStore()->set('quotaCheckedAt', $value);
+    }
+
+    /**
+     * Sets the quotaNotReported property value. Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+     * @param bool|null $value Value to set for the quotaNotReported property.
+    */
+    public function setQuotaNotReported(?bool $value): void {
+        $this->getBackingStore()->set('quotaNotReported', $value);
     }
 
     /**

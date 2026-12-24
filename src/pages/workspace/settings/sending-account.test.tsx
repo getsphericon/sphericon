@@ -899,7 +899,7 @@ test('a Member without the permission to manage Sending domains or the Workspace
 test('says the Provider does not report its quota and asks for the limit by hand', async () => {
   const untold: ConnectionResource = {
     ...account,
-    standing: standing({ quotaCheckedAt: '2026-02-01T00:00:00Z' }),
+    standing: standing({ quotaCheckedAt: '2026-02-01T00:00:00Z', quotaNotReported: true }),
   }
   const { screen } = await mount(
     ['integrations:manage'],

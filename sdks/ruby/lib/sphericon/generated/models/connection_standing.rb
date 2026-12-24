@@ -41,13 +41,22 @@ module Sphericon
           @backing_store.set("hold", value)
         end
 
-        # When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
+        # When the quota was last read, successfully or not; null before the first read.
         def quota_checked_at
           @backing_store.get("quotaCheckedAt")
         end
 
         def quota_checked_at=(value)
           @backing_store.set("quotaCheckedAt", value)
+        end
+
+        # Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+        def quota_not_reported
+          @backing_store.get("quotaNotReported")
+        end
+
+        def quota_not_reported=(value)
+          @backing_store.set("quotaNotReported", value)
         end
 
         # When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
@@ -145,6 +154,7 @@ module Sphericon
             "enforcement" => ->(n) { @backing_store.set("enforcement", n.get_enum_value(Sphericon::Generated::Models::ProviderEnforcement)) },
             "hold" => ->(n) { @backing_store.set("hold", n.get_enum_value(Sphericon::Generated::Models::HoldReason)) },
             "quotaCheckedAt" => ->(n) { @backing_store.set("quotaCheckedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
+            "quotaNotReported" => ->(n) { @backing_store.set("quotaNotReported", n.get_boolean_value) },
             "quotaUnavailableSince" => ->(n) { @backing_store.set("quotaUnavailableSince", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "refusedAt" => ->(n) { @backing_store.set("refusedAt", n.get_object_value(->(pn) { Sphericon::Generated::Models::Timestamp.create_from_discriminator_value(pn) })) },
             "reportedMaxPerDay" => ->(n) { @backing_store.set("reportedMaxPerDay", n.get_object_value(->(pn) { Sphericon::Generated::Models::ConnectionStandingReportedMaxPerDay.create_from_discriminator_value(pn) })) },
@@ -165,6 +175,7 @@ module Sphericon
           writer.write_enum_value("enforcement", @backing_store.get("enforcement"))
           writer.write_enum_value("hold", @backing_store.get("hold"))
           writer.write_object_value("quotaCheckedAt", @backing_store.get("quotaCheckedAt"))
+          writer.write_boolean_value("quotaNotReported", @backing_store.get("quotaNotReported"))
           writer.write_object_value("quotaUnavailableSince", @backing_store.get("quotaUnavailableSince"))
           writer.write_object_value("refusedAt", @backing_store.get("refusedAt"))
           writer.write_object_value("reportedMaxPerDay", @backing_store.get("reportedMaxPerDay"))

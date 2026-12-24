@@ -83,7 +83,9 @@ func TestRefreshQuotaFailureKeepsManualOrUnlimitedAndRecordsAWarning(t *testing.
 	assert.NotNil(t, row.Edges.Connection.Edges.ProviderState.ProviderQuotaFailedAt)
 	assert.NotNil(t, row.Edges.Connection.Edges.ProviderState.ProviderQuotaCheckedAt, "a failed lookup still counts as a check")
 	eff := providerlimit.EffectiveOf(row)
-	assert.True(t, providerlimit.StandingOfSender(row).QuotaUnavailable)
+	standing := providerlimit.StandingOfSender(row)
+	assert.True(t, standing.QuotaUnavailable)
+	assert.False(t, standing.QuotaNotReported, "a failed lookup says nothing of what the provider tells")
 	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, eff.PerDay)
 	assert.Equal(t, providerlimit.Value{}, eff.PerSecond, "no manual value and no provider value is unlimited")
 }
@@ -159,7 +161,10 @@ func TestRefreshQuotaOfAProviderThatTellsNoneEndsTheFailureAndTheKnownQuota(t *t
 	state := row.Edges.Connection.Edges.ProviderState
 	assert.Nil(t, state.ProviderQuotaFailedAt)
 	assert.NotNil(t, state.ProviderQuotaCheckedAt)
-	assert.Empty(t, providerlimit.StandingOfSender(row).Warnings())
+	standing := providerlimit.StandingOfSender(row)
+	warnings := standing.Warnings()
+	assert.Empty(t, warnings)
+	assert.True(t, standing.QuotaNotReported)
 	eff := providerlimit.EffectiveOf(row)
 	assert.Equal(t, providerlimit.Value{Limit: new(1000), Source: providerlimit.SourceManual}, eff.PerDay, "the limit set by hand")
 	assert.Equal(t, providerlimit.Value{}, eff.PerSecond, "no limit set by hand is none")

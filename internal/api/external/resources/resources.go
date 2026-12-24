@@ -1742,6 +1742,7 @@ func connectionStanding(c Converter, v connections.Account) externalapi.Connecti
 		Sandbox:               standing.Sandbox,
 		QuotaCheckedAt:        nilTimestamp(standing.QuotaCheckedAt),
 		QuotaUnavailableSince: nilTimestamp(standing.QuotaFailedAt),
+		QuotaNotReported:      standing.QuotaNotReported,
 		RefusedAt:             nilTimestamp(standing.RefusedAt),
 		Hold:                  connectionHold(c, standing.Hold()),
 		Warnings: lo.Map(standing.Warnings(), func(w providerlimit.StandingWarning, _ int) externalapi.ConnectionStandingWarning {

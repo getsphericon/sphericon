@@ -68,6 +68,9 @@ type Standing struct {
 	QuotaFailedAt *time.Time
 	// PerSecond and PerDay are the quota the provider reports, nil where it reports none.
 	PerSecond, PerDay *int
+	// QuotaNotReported is a lookup that succeeded with neither: the provider does not tell its
+	// quota, so the limit set by hand is the only one.
+	QuotaNotReported bool
 }
 
 // noState is what an Integration with no Connection reads as.
@@ -120,6 +123,8 @@ func standingOf(state *ent.ConnectionProviderState) Standing {
 		QuotaFailedAt:     state.ProviderQuotaFailedAt,
 		PerSecond:         state.ProviderMaxPerSecond,
 		PerDay:            state.ProviderMaxPerDay,
+		QuotaNotReported: state.ProviderQuotaCheckedAt != nil && state.ProviderQuotaFailedAt == nil &&
+			state.ProviderMaxPerSecond == nil && state.ProviderMaxPerDay == nil,
 	}
 }
 

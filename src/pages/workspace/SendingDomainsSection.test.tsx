@@ -555,6 +555,27 @@ test('says a custom MAIL FROM is not known for a Provider that recommends no rec
   await expect.element(screen.getByText(/Recommended MAIL FROM/)).not.toBeInTheDocument()
 })
 
+test('shows a custom MAIL FROM that has no records with its status', async () => {
+  const record = domain({
+    envelopes: [
+      envelope({
+        state: 'custom',
+        mailFrom: { domain: 'bounce.mail.acme.com', status: 'success', onMxFailure: 'reject' },
+      }),
+    ],
+  })
+  worker.use(list([record]), detail(record))
+  const { screen } = await renderDomains()
+
+  await screen.getByText('mail.acme.com').click()
+
+  await expect
+    .element(screen.getByText('Custom MAIL FROM: bounce.mail.acme.com'))
+    .toBeInTheDocument()
+  await expect.element(screen.getByText(/the provider rejects the send/)).toBeInTheDocument()
+  await expect.element(screen.getByText('MX', { exact: true })).not.toBeInTheDocument()
+})
+
 test('shows each integration’s envelope and checks the recommended MAIL FROM records', async () => {
   const record = domain({
     envelopes: [

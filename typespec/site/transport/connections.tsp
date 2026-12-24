@@ -144,11 +144,14 @@ model ConnectionStanding {
   /** Whether the provider last said the account is in its sandbox. */
   sandbox: boolean;
 
-  /** When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota. */
+  /** When the quota was last read, successfully or not; null before the first read. */
   quotaCheckedAt: Timestamp | null;
 
   /** When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop. */
   quotaUnavailableSince: Timestamp | null;
+
+  /** Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies. */
+  quotaNotReported: boolean;
 
   /** When a send found the provider refusing the Connection's credentials; null while none has. */
   refusedAt: Timestamp | null;
@@ -723,6 +726,7 @@ const exampleConnection: ConnectionResource = #{
     sandbox: false,
     quotaCheckedAt: null,
     quotaUnavailableSince: null,
+    quotaNotReported: false,
     refusedAt: null,
     settingsFault: null,
     settingsStoppedAt: null,

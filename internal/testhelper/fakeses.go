@@ -50,7 +50,7 @@ func (f *FakeSES) SetNoMailFromRecords() {
 }
 
 // SetQuotaErr makes the next GetSendQuota calls fail with err (nil clears it): a
-// missing ses:GetSendQuota permission, or an SES-compatible service without the call.
+// missing ses:GetSendQuota permission, or a timeout.
 func (f *FakeSES) SetQuotaErr(err error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

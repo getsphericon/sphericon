@@ -28,8 +28,10 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
     enforcement: Optional[ProviderEnforcement] = None
     # Why the Connection holds every Integration through it, `settings_unusable`, `provider_stopped` or `provider_refused`; null when it holds none.
     hold: Optional[HoldReason] = None
-    # When the quota was last read, successfully or not; null before the first read. A time here with `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that does not tell its quota.
+    # When the quota was last read, successfully or not; null before the first read.
     quota_checked_at: Optional[Timestamp] = None
+    # Whether the last read succeeded and carried no quota: the provider does not tell it, and only the limit set on the Connection applies.
+    quota_not_reported: Optional[bool] = None
     # When the read first failed, in the failing run it is still in; null while reads succeed. A failed read warns and never lifts an earlier stop.
     quota_unavailable_since: Optional[Timestamp] = None
     # When a send found the provider refusing the Connection's credentials; null while none has.
@@ -83,6 +85,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
             "enforcement": lambda n : setattr(self, 'enforcement', n.get_enum_value(ProviderEnforcement)),
             "hold": lambda n : setattr(self, 'hold', n.get_enum_value(HoldReason)),
             "quotaCheckedAt": lambda n : setattr(self, 'quota_checked_at', n.get_object_value(Timestamp)),
+            "quotaNotReported": lambda n : setattr(self, 'quota_not_reported', n.get_bool_value()),
             "quotaUnavailableSince": lambda n : setattr(self, 'quota_unavailable_since', n.get_object_value(Timestamp)),
             "refusedAt": lambda n : setattr(self, 'refused_at', n.get_object_value(Timestamp)),
             "reportedMaxPerDay": lambda n : setattr(self, 'reported_max_per_day', n.get_object_value(ConnectionStanding_reportedMaxPerDay)),
@@ -105,6 +108,7 @@ class ConnectionStanding(AdditionalDataHolder, BackedModel, Parsable):
         writer.write_enum_value("enforcement", self.enforcement)
         writer.write_enum_value("hold", self.hold)
         writer.write_object_value("quotaCheckedAt", self.quota_checked_at)
+        writer.write_bool_value("quotaNotReported", self.quota_not_reported)
         writer.write_object_value("quotaUnavailableSince", self.quota_unavailable_since)
         writer.write_object_value("refusedAt", self.refused_at)
         writer.write_object_value("reportedMaxPerDay", self.reported_max_per_day)

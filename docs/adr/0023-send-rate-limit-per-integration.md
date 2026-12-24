@@ -26,7 +26,7 @@ We add a **Send rate limit** to the **Integration** (GLOSSARY) and a new reversi
   belongs to one Workspace, so one Workspace's backlog cannot slow another's.
 - **Provider quota refresh.** SES `GetAccount` is read when the Integration is saved and then hourly by the
   existing periodic job, because SES quotas grow as an account matures. If the call fails (missing
-  `ses:GetAccount` permission, an SES-compatible service such as Postbox), the manual value applies, or the
+  `ses:GetAccount` permission, a timeout), the manual value applies, or the
   Integration is unlimited, with a warning; a failed call never blocks sending. A failure after an earlier success
   keeps the last known provider values (a transient blip must not lift a ceiling), and only raises the warning.
   The save enqueues the lookup as a job, so the save's own response does not carry its result: the provider ceiling

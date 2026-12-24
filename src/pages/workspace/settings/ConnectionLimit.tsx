@@ -28,22 +28,14 @@ type ConnectionValues = z.input<typeof zSiteUpdateConnectionInput>
 export function ProviderLimitValue({ connection }: { connection: ConnectionResource }) {
   const { t } = useTranslation()
   const { formatNumber } = useFormat()
-  const { reportedMaxPerSecond, reportedMaxPerDay, quotaCheckedAt, quotaUnavailableSince } =
-    connection.standing
-  // A read that succeeded with neither value: the provider does not tell its quota, so the limit
-  // set by hand is the only one.
-  const untold =
-    quotaCheckedAt !== null &&
-    quotaUnavailableSince === null &&
-    reportedMaxPerSecond === null &&
-    reportedMaxPerDay === null
+  const { reportedMaxPerSecond, reportedMaxPerDay, quotaNotReported } = connection.standing
   const reported = (value: number | null) =>
     value === null ? t(($) => $.settings.connections.limit.reportedNone) : formatNumber(value)
   return (
     <Stack gap={4}>
       <ProviderLimitStatus status={connection.providerLimit} />
       <Text size="xs" c="dimmed">
-        {untold
+        {quotaNotReported
           ? t(($) => $.settings.connections.limit.quotaNotReported)
           : t(($) => $.settings.connections.limit.reported, {
               perSecond: reported(reportedMaxPerSecond),

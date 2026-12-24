@@ -19112,13 +19112,14 @@ type ConnectionStanding struct {
 	Enforcement NilProviderEnforcement `json:"enforcement"`
 	// Whether the provider last said the account is in its sandbox.
 	Sandbox bool `json:"sandbox"`
-	// When the quota was last read, successfully or not; null before the first read. A time here with
-	// `quotaUnavailableSince`, `reportedMaxPerSecond` and `reportedMaxPerDay` all null is a provider that
-	// does not tell its quota.
+	// When the quota was last read, successfully or not; null before the first read.
 	QuotaCheckedAt NilTimestamp `json:"quotaCheckedAt"`
 	// When the read first failed, in the failing run it is still in; null while reads succeed. A failed
 	// read warns and never lifts an earlier stop.
 	QuotaUnavailableSince NilTimestamp `json:"quotaUnavailableSince"`
+	// Whether the last read succeeded and carried no quota: the provider does not tell it, and only the
+	// limit set on the Connection applies.
+	QuotaNotReported bool `json:"quotaNotReported"`
 	// When a send found the provider refusing the Connection's credentials; null while none has.
 	RefusedAt NilTimestamp `json:"refusedAt"`
 	// Why the app cannot use the stored settings, which holds every Integration through the Connection
@@ -19161,6 +19162,11 @@ func (s *ConnectionStanding) GetQuotaCheckedAt() NilTimestamp {
 // GetQuotaUnavailableSince returns the value of QuotaUnavailableSince.
 func (s *ConnectionStanding) GetQuotaUnavailableSince() NilTimestamp {
 	return s.QuotaUnavailableSince
+}
+
+// GetQuotaNotReported returns the value of QuotaNotReported.
+func (s *ConnectionStanding) GetQuotaNotReported() bool {
+	return s.QuotaNotReported
 }
 
 // GetRefusedAt returns the value of RefusedAt.
@@ -19216,6 +19222,11 @@ func (s *ConnectionStanding) SetQuotaCheckedAt(val NilTimestamp) {
 // SetQuotaUnavailableSince sets the value of QuotaUnavailableSince.
 func (s *ConnectionStanding) SetQuotaUnavailableSince(val NilTimestamp) {
 	s.QuotaUnavailableSince = val
+}
+
+// SetQuotaNotReported sets the value of QuotaNotReported.
+func (s *ConnectionStanding) SetQuotaNotReported(val bool) {
+	s.QuotaNotReported = val
 }
 
 // SetRefusedAt sets the value of RefusedAt.
