@@ -3994,11 +3994,13 @@ type SiteAuthSignInProviderAuthorizationGetParams struct {
 	ReturnTo OptString `json:",omitempty,omitzero"`
 	// The token of an Invitation link: the sign-in then accepts that Invitation when the provider's
 	// trusted email is the invited address, and an Invitation opens a closed Sign-up for that address (ADR
-	// 0042). A mismatch creates nothing.
+	// 0042). A mismatch creates nothing. A User with a Second factor accepts it on the Invitation page,
+	// after the second step.
 	Invitation OptString `json:",omitempty,omitzero"`
 	// The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a Join link
 	// opens a closed Sign-up, and an unusable link or a Deactivated member refuses the sign-in
-	// (`join_link_invalid`, `access_removed`).
+	// (`join_link_invalid`, `access_removed`). A User with a Second factor joins on the Join link page,
+	// after the second step.
 	Join OptString `json:",omitempty,omitzero"`
 }
 

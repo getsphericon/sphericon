@@ -91,6 +91,13 @@ Avoid list for this concept.
   had a `return_to`), and the login page finishes it through the same second step, so wrong
   codes feed the Login throttle exactly as after a password. The provider's own MFA does not
   count, and a Workspace's Two-factor requirement is enforced as for any session.
+- **No Membership before the second step.** For a User with a Second factor the callback of a flow
+  that began from an Invitation or a Join link accepts no Invitation, raises no Role and joins no
+  Workspace: the provider proves only what a password would, and a person's own acceptance or join
+  asks for a session. The `redirect` leads the second step to the page of that Invitation or Join
+  link, where the signed-in User accepts or joins as anyone with a session does. The login challenge
+  carries neither, and a second step left unfinished leaves the Invitation pending. An Invitation for
+  another address is still refused at the callback.
 
 - **Gates and Invitations.** A provider sign-up of a new address obeys the sign-up gate
   (the Mode's sign-up rule, ADR 0060: `signup_closed`); a Linked identity or a matching Verified
@@ -105,7 +112,8 @@ Avoid list for this concept.
   `AcceptInvitation`, the provider's proof standing in for the session it asks of a Verified
   User: the Membership gets the invited Role, beside the first Workspace a new User gets. A
   Linked identity of an account whose address is another one is refused the same way. An
-  Invitation that is not pending is `invitation_invalid`.
+  Invitation that is not pending is `invitation_invalid`. A User with a Second factor
+  accepts it after the second step (above).
 - **Linking and unlinking while signed in.** `/site/me/identities/{provider}/link` runs the same
   flow with the User's id in the signed flow cookie; the shared callback then adds the subject to
   that User (whatever email the provider reports) only when the browser still holds a current

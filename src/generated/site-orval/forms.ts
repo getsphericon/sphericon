@@ -13552,8 +13552,8 @@ export const SiteAuthSignInProviderAuthorizationGetParams = zod.object({
 
 export const SiteAuthSignInProviderAuthorizationGetQueryParams = zod.object({
   "return_to": zod.string().exactOptional().describe('A relative in-app path to land on after signing in'),
-  "invitation": zod.string().exactOptional().describe('The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider\'s trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0042). A mismatch creates nothing.'),
-  "join": zod.string().exactOptional().describe('The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a\nJoin link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the\nsign-in (`join_link_invalid`, `access_removed`).')
+  "invitation": zod.string().exactOptional().describe('The token of an Invitation link: the sign-in then accepts that Invitation when the\nprovider\'s trusted email is the invited address, and an Invitation opens a closed\nSign-up for that address (ADR 0042). A mismatch creates nothing. A User with a Second factor\naccepts it on the Invitation page, after the second step.'),
+  "join": zod.string().exactOptional().describe('The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a\nJoin link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the\nsign-in (`join_link_invalid`, `access_removed`). A User with a Second factor joins on the Join\nlink page, after the second step.')
 })
 
 export const SiteAuthSignInProviderAuthorizationGetResponse = zod.void()
@@ -13569,7 +13569,8 @@ export const SiteAuthSignInProviderAuthorizationGetResponse = zod.void()
  * `return_to`), the screen that asks the items and completes the sign-up through
  * `/pending-sign-up/accept` (ADR 0062). A User with a Second factor gets no session and no cookie: the redirect is
  * to `/sign-in/second-factor?challenge=<token>`, the challenge of `/session/second-factor` (ADR 0020), which
- * a TOTP or Recovery code finishes under the Login throttle. Every parameter is optional so that a denied consent (`error` only) or a
+ * a TOTP or Recovery code finishes under the Login throttle (plus `redirect`: the page of the
+ * flow's Invitation or Join link, else its `return_to`). Every parameter is optional so that a denied consent (`error` only) or a
  * stray visit reaches the handler and gets the same redirect as any other refusal.
  */
 export const SiteAuthSignInProviderCallbackParams = zod.object({

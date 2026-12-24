@@ -12285,8 +12285,20 @@ const (
 	InvitationGlobexEmail = "invited@globex.test"
 	// InvitationGlobexID is from fixtures/invitations.
 	InvitationGlobexID = 900
+	// InvitationGlobexSamAdminEmail is from fixtures/invitations.
+	InvitationGlobexSamAdminEmail = "sam@globex.test"
+	// InvitationGlobexSamAdminID is from fixtures/invitations.
+	InvitationGlobexSamAdminID = 7319
+	// InvitationGlobexSamAdminToken is from fixtures/invitations.
+	InvitationGlobexSamAdminToken = "inv_fixture_token_globex_sam_admin"
 	// InvitationGlobexToken is from fixtures/invitations.
 	InvitationGlobexToken = "inv_fixture_token_globex"
+	// InvitationInitechSamAdminEmail is from fixtures/invitations.
+	InvitationInitechSamAdminEmail = "sam@globex.test"
+	// InvitationInitechSamAdminID is from fixtures/invitations.
+	InvitationInitechSamAdminID = 7320
+	// InvitationInitechSamAdminToken is from fixtures/invitations.
+	InvitationInitechSamAdminToken = "inv_fixture_token_initech_sam_admin"
 	// InvitationInvitedOscarMemberEmail is from fixtures/invitations.
 	InvitationInvitedOscarMemberEmail = "vera@invited.test"
 	// InvitationInvitedOscarMemberID is from fixtures/invitations.
