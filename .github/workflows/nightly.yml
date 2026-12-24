@@ -364,20 +364,28 @@ jobs:
       - name: Build image
         run: docker build --tag ghcr.io/getsphericon/sphericon:ci .
 
-      - name: Write .env
-        run: |
-          {
-            echo "SPHERICON_VERSION=ci"
-            echo "SPHERICON_APP_URL=http://localhost:3000"
-            echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
-            echo "SPHERICON_JWT_SECRET=$(openssl rand -hex 32)"
-            echo "SPHERICON_ENCRYPTION_KEY=$(docker run --rm ghcr.io/getsphericon/sphericon:ci genkey)"
-          } > .env
-
       # --wait returns once every service is healthy (the image HEALTHCHECK hits /healthz) and
-      # fails if one exits non-zero, so a failed `migrate` fails the step.
-      - name: Start the stack and wait until healthy
-        run: docker compose up -d --wait --wait-timeout 120
+      # fails if one exits non-zero, so a failed `migrate` fails the step. Nothing is set but the tag
+      # of the image built above: the first start makes its keys.
+      - name: Start the stack with no settings and wait until healthy
+        run: |
+          echo "SPHERICON_VERSION=ci" > .env
+          docker compose up -d --wait --wait-timeout 120
+          curl -fsS http://localhost:3000/healthz
+          docker compose exec -T sphericon sphericon keys > keys.before
+
+      # Caddy signs `localhost` with a CA of its own, which it makes on its first start.
+      - name: Turn HTTPS on, and keep the keys
+        run: |
+          printf '%s\n' "SPHERICON_APP_URL=https://localhost" "COMPOSE_PROFILES=https" >> .env
+          docker compose up -d --wait --wait-timeout 120
+          for _ in $(seq 30); do
+            docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy.crt && break
+            sleep 1
+          done
+          curl -fsS --cacert caddy.crt --retry 10 --retry-delay 1 --retry-all-errors https://localhost/healthz
+          docker compose exec -T sphericon sphericon keys > keys.after
+          cmp keys.before keys.after
 
       - name: Show logs on failure
         if: failure()

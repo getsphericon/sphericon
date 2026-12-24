@@ -88,6 +88,8 @@ nfpms:
 
 checksum:
   name_template: checksums.txt
+  extra_files:
+    - glob: ./compose.yaml
 
 # dockers_v2 builds the multi-arch image and pushes the manifest in one step,
 # reusing the prebuilt binaries (Dockerfile.release just copies them in).
@@ -141,9 +143,12 @@ sboms:
   - id: archives
     artifacts: archive
 
-# release-please owns the GitHub Release + changelog; just attach artifacts.
+# release-please owns the GitHub Release + changelog; just attach artifacts. compose.yaml is one of
+# them: release-please wrote the version into it, so the file of a release runs that release.
 release:
   mode: append
+  extra_files:
+    - glob: ./compose.yaml
 
 changelog:
   disable: true

@@ -55,23 +55,25 @@ lock-in.
 One program and one database: a Go binary (or Docker image) with the web app, the tracker and
 the migrations built in, plus PostgreSQL. No Redis, no object storage, no separate worker.
 
-With Docker Compose, which runs PostgreSQL, the migrations and the app together:
+Try it on your machine with Docker Compose, which runs PostgreSQL, the migrations and the app together:
 
 ```sh
-# 1. Download the Compose file and the example environment
-curl -fsSLO https://raw.githubusercontent.com/getsphericon/sphericon/main/compose.yaml
-curl -fsSL https://raw.githubusercontent.com/getsphericon/sphericon/main/compose.env.example -o .env
-
-# 2. Fill in .env: POSTGRES_PASSWORD, SPHERICON_JWT_SECRET (openssl rand -hex 32) and
-#    SPHERICON_ENCRYPTION_KEY (docker run --rm ghcr.io/getsphericon/sphericon:latest genkey)
-
-# 3. Start it
+curl -fsSLO https://github.com/getsphericon/sphericon/releases/latest/download/compose.yaml
 docker compose up -d
 ```
 
-The app is published on `127.0.0.1:3000` only. Put a reverse proxy with HTTPS on the same host in
-front of it and open the proxy's address to create your account.
-The full guide covers HTTPS, the first run, plain Docker, the single binary and Kubernetes
+Open http://localhost:3000 and create your account. The first start makes the encryption key and the
+session secret; `docker compose exec sphericon sphericon keys` prints them for a backup.
+
+On a server, point a domain at it, open ports 80 and 443, and put two lines into a `.env` file beside
+`compose.yaml` before `docker compose up -d`. Caddy then serves the app over HTTPS:
+
+```sh
+SPHERICON_APP_URL=https://mail.example.com
+COMPOSE_PROFILES=https
+```
+
+The full guide covers a proxy of your own, the first run, plain Docker, the single binary and Kubernetes
 (Helm): [self-hosting](https://getsphericon.com/docs/self-hosting). Every environment variable is in
 [configuration](https://getsphericon.com/docs/configuration).
 
