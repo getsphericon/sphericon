@@ -58,7 +58,7 @@ COPY ee/LICENSE /usr/share/licenses/sphericon/ee/
 COPY packages/analytics/LICENSE /usr/share/licenses/sphericon/packages/analytics/
 COPY --from=rootfs /rootfs/ /
 # The directories the volumes of uploaded pictures (compose.yaml) and of the Instance's own keys
-# (SPHERICON_KEYS_DIR) mount on: a new volume takes its owner, so the unprivileged process can write
+# (SPHERICON_DATA_DIR) mount on: a new volume takes its owner, so the unprivileged process can write
 # there.
 COPY --from=rootfs --chown=10001:10001 /rootfs/var/lib/sphericon /var/lib/sphericon
 COPY --from=gobuild /sphericon /usr/local/bin/sphericon

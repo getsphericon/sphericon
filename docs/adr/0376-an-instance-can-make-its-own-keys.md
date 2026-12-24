@@ -5,6 +5,9 @@ build: done
 
 # An Instance can make its own keys, for a new database only
 
+> **Amended by [[0378-one-data-directory-and-a-database-start-an-instance]]:** the variable is `SPHERICON_DATA_DIR`, the
+> directory of all the Instance's own files, and the keys are in `keys/` inside it.
+
 Amends [[0172-the-configuration-is-the-process-environment-read-by-one-library]]: two values also come from files
 the Instance wrote itself.
 

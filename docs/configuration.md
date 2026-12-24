@@ -3,8 +3,8 @@ title: "Configuration reference"
 ---
 
 Every environment variable Sphericon reads, with its default. The process environment is the only
-source: the binary reads no `.env` file. Only the two keys it can make itself also come from files
-(`SPHERICON_KEYS_DIR`). Set the variables where the process starts: a Kubernetes
+source: the binary reads no `.env` file. Only the two keys it can make itself also come from files, in
+`SPHERICON_DATA_DIR`. Set the variables where the process starts: a Kubernetes
 `env`/`envFrom` (a Secret through `secretKeyRef` or `secretRef`), a compose `environment`/`env_file`,
 a systemd `Environment`/`EnvironmentFile`. A value that does not parse as its type, and a missing
 required variable, stop the start.
@@ -157,19 +157,20 @@ Environment is every variable the Instance reads, with its default.
 
  - `PORT` (default: `3000`) - The port the public HTTP server listens on, on every interface.
  - `SPHERICON_ENCRYPTION_KEY` (**required**, non-empty) - The base64 Tink keyset that encrypts stored credentials and seals unsubscribe and confirmation
-links. The start is refused without it, unless `SPHERICON_KEYS_DIR` holds one, and with a key
+links. The start is refused without it, unless `SPHERICON_DATA_DIR` holds one, and with a key
 other than the one the database was first started with. Generate it with `sphericon genkey`, back it up, and change it only with
 `sphericon encryption-key rotate`.
  - `SPHERICON_DATABASE_URL` (**required**, non-empty) - The PostgreSQL connection string, such as `postgres://user:pass@host:5432/db?sslmode=require`;
 `sslmode=verify-full` with `sslrootcert` also verifies the server's certificate. The job queue
 LISTENs for new jobs on a session of its own: behind PgBouncer, it must reach Postgres directly
 or a pool in session mode, never transaction mode.
- - `SPHERICON_KEYS_DIR` - The directory of the keys the Instance makes itself, such as `/var/lib/sphericon/keys` on a
-persistent volume. The first start on a new database writes there the encryption key and the JWT
-secret that `SPHERICON_ENCRYPTION_KEY` and `SPHERICON_JWT_SECRET` leave empty, and every later
-start reads them; a variable that is set wins over its file. On a database a server has already
-started on, no key is made and the start is refused. Back the keys up with `sphericon keys`. It
-serves one replica. Empty makes no keys, and both variables are then required.
+ - `SPHERICON_DATA_DIR` - The directory an Instance of one replica keeps its own files in, such as `/var/lib/sphericon`; it
+is made when it does not exist. With it, a start needs only `SPHERICON_DATABASE_URL` besides: the
+directory completes the variables below where they are empty. `SPHERICON_ENCRYPTION_KEY` and
+`SPHERICON_JWT_SECRET` are made in `keys/` by the first start on a new database and read there by
+every later one; back them up with `sphericon keys`. On a database a server has already started
+on, no key is made and the start is refused. `SPHERICON_BLOB_URL` is `uploads/`, and
+`SPHERICON_DB_AUTO_MIGRATE` is `true`. Empty completes nothing, and both keys are then required.
  - `SPHERICON_APP_URL` (default: `http://localhost:3000`) - The public origin of the Instance, `https://` in production: sessions and mailed links are built
 on it, and every other public origin defaults to it. An `https://` origin makes the session cookie
 Secure, and its host is the Passkey relying party id (ADR 0052), so changing the host
@@ -212,8 +213,9 @@ Cloud Storage: `gs://bucket`, with Application Default Credentials
 `AZURE_STORAGE_KEY` or Azure's default credential chain. `mem://` keeps the files in the
 process's memory, for tests. A file's key is part of its public address, and so of mail
 already sent: when the storage moves, copy every object under its key as it is, never renamed.
-Empty turns upload off, and the editor and the Brand kit say so; inserting a picture by its
-URL keeps working. A value that cannot be opened stops the start.
+Empty is `uploads/` in `SPHERICON_DATA_DIR`. Without that directory it turns upload off, and the
+editor and the Brand kit say so; inserting a picture by its URL keeps working. A value that
+cannot be opened stops the start.
  - `SPHERICON_MEDIA_URL` - The public origin of a domain of your own that serves the stored pictures at their keys, such
 as `https://media.example.com`: a CDN or a public bucket domain over `SPHERICON_BLOB_URL`, whose
 root answers `/<key>` with the stored file (a CDN whose origin is the Instance maps it to the
@@ -233,7 +235,7 @@ call is refused. Empty refuses every bootstrap.
 (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 surfaces answer any origin without credentials either way.
  - `SPHERICON_JWT_SECRET` (**required**, non-empty) - Signs sessions and open and click tracking links. The start is refused without it, unless
-`SPHERICON_KEYS_DIR` holds one. Generate one with `openssl rand -hex 32`.
+`SPHERICON_DATA_DIR` holds one. Generate one with `openssl rand -hex 32`.
  - `SPHERICON_JWT_SECRET_SECONDARY` - The second secret of a JWT secret rotation. It verifies sessions and tracking links signed
 before the rotation. Empty outside a rotation.
  - `SPHERICON_SESSION_TTL` (default: `24h`) - The lifetime of a site session, a Go duration such as `12h`: both the token's expiry and the
@@ -279,7 +281,8 @@ tells its Owners.
  - `SPHERICON_SUPPORT_EMAIL` - The support address shown to a Workspace's Owners with a suspension (banner and notice email),
 where they appeal, and on the root page of the `SPHERICON_LINK_URL` host, where a recipient
 reports abuse. Empty shows none.
- - `SPHERICON_DB_AUTO_MIGRATE` - Applies the embedded migrations at start, convenient for a single replica.
+ - `SPHERICON_DB_AUTO_MIGRATE` - Applies the embedded migrations at start, convenient for a single replica. Empty is `true` with
+`SPHERICON_DATA_DIR`, and `false` without it.
  - `SPHERICON_DB_MIGRATE_TIMEOUT` (default: `10m`) - With `SPHERICON_DB_AUTO_MIGRATE` on, the longest a start waits for the migration lock and
 the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has no limit.
  - The request body limits.
