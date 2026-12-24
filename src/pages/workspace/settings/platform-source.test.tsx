@@ -156,6 +156,7 @@ test('names the first connection and sees its Key only in the creation dialog', 
   const add = screen.getByRole('dialog', { name: 'Add connection' })
   await add.getByRole('textbox', { name: 'Input name' }).fill('Cancelled')
   await add.getByRole('button', { name: 'Cancel' }).click()
+  await screen.getByRole('button', { name: 'Leave' }).click()
   expect(writes).toEqual([])
 
   await screen.getByRole('link', { name: 'Add connection' }).click()

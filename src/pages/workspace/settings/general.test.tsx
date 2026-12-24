@@ -277,6 +277,7 @@ test.each(WAYS_TO_CLOSE)('%s asks before it drops the edit of a setting', async 
   await close(screen, dialog)
   await question.getByRole('button', { name: 'Leave' }).click()
   await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Edit workspace name' })).toHaveFocus()
   const reopened = await openSetting(screen, 'Edit workspace name')
   await expect.element(reopened.getByLabelText(/^Workspace name/)).toHaveValue('Acme')
 })
