@@ -17,7 +17,7 @@ import (
 // bootstrapSpendID is the id of the one row that says the bootstrap is spent.
 const bootstrapSpendID int64 = 1
 
-// Bootstrap mints the first token of an Instance by its bootstrap token, once (ADR 0372). It is a
+// Bootstrap mints the first token of an Instance by its bootstrap token, once (ADR 0373). It is a
 // type of its own: it mints in a bus transaction, for a request that names no Workspace.
 type Bootstrap struct {
 	bus        *events.Bus

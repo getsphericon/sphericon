@@ -116,7 +116,7 @@ func APITokenActor(token ActorToken) Actor {
 // actions that are not a row write. A test drives every one of them and compares with
 // ExplicitAuditActions, so adding an explicit path means listing it here.
 const (
-	// ActionAPITokenBootstrap: the Instance's bootstrap token minted its one API token (ADR 0372); the
+	// ActionAPITokenBootstrap: the Instance's bootstrap token minted its one API token (ADR 0373); the
 	// actor is the system and the diff names the scopes.
 	ActionAPITokenBootstrap                          = "api_token.bootstrap"
 	ActionConnectionConfigure                        = "connection.configure"
