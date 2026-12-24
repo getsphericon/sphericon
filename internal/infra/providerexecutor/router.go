@@ -625,8 +625,8 @@ func (r *Router) CheckConnection(ctx context.Context, request *integrationv1.Che
 func (r *Router) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	if executor, ok := r.executor(ctx, req.GetProviderId()).(providerexec.OAuthExecutor); ok {
 		operation := asking(req.GetProviderId(), req.GetAccount())
-		if req.GetBegin() != nil {
-			// The address to authorize at is built without calling the service.
+		if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
+			// The address to authorize at is built, and a callback verified, without calling the service.
 			operation.judge = nil
 		}
 		return execute(ctx, &r.guard, operation, executor.OAuth, req)

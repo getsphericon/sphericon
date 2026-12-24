@@ -2,7 +2,10 @@ package connections_test
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"net/url"
 	"testing"
 
@@ -32,8 +35,9 @@ func (e storeExecutor) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAu
 func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
+	secret := rand.Text()
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(storeExecutor{registry}), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: rand.Text()}}
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: secret}}
 	}))
 	ctx := t.Context()
 	scope := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
@@ -43,7 +47,14 @@ func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 		require.NoError(t, err)
 		target, err := url.Parse(redirect)
 		require.NoError(t, err)
-		_, err = accounts.CompleteOAuth(ctx, scope, url.Values{"state": {target.Query().Get("state")}}.Encode())
+		callback := url.Values{
+			"shop": {"fixture-store.myshopify.com"}, "code": {"fixture-code"}, "state": {target.Query().Get("state")}, "timestamp": {"1800000000"},
+		}
+		mac := hmac.New(sha256.New, []byte(secret))
+		_, err = mac.Write([]byte(callback.Encode()))
+		require.NoError(t, err)
+		callback.Set("hmac", hex.EncodeToString(mac.Sum(nil)))
+		_, err = accounts.CompleteOAuth(ctx, scope, callback.Encode())
 		return err
 	}
 	require.NoError(t, connect("First store"))
