@@ -937,6 +937,63 @@ const (
 	RoleOf_BindingCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for BootstrapSpend.
+const (
+	TypeOf_BootstrapSpend             = TypeEntity
+	TypeOf_BootstrapSpends            = TypeOther
+	TypeOf_BootstrapSpendMutation     = TypeOther
+	TypeOf_BootstrapSpendClient       = TypeClient
+	TypeOf_BootstrapSpendQuery        = TypeQuery
+	TypeOf_BootstrapSpendSelect       = TypeQuery
+	TypeOf_BootstrapSpendGroupBy      = TypeQuery
+	TypeOf_BootstrapSpendCreate       = TypeCreate
+	TypeOf_BootstrapSpendCreateBulk   = TypeCreate
+	TypeOf_BootstrapSpendUpdate       = TypeUpdate
+	TypeOf_BootstrapSpendUpdateOne    = TypeUpdate
+	TypeOf_BootstrapSpendDelete       = TypeDelete
+	TypeOf_BootstrapSpendDeleteOne    = TypeDelete
+	TypeOf_BootstrapSpendUpsert       = TypeUpsert
+	TypeOf_BootstrapSpendUpsertOne    = TypeUpsert
+	TypeOf_BootstrapSpendUpsertBulk   = TypeUpsert
+	EntityOf_BootstrapSpends          = "BootstrapSpend"
+	EntityOf_BootstrapSpend           = "BootstrapSpend"
+	EntityOf_BootstrapSpendMutation   = "BootstrapSpend"
+	EntityOf_BootstrapSpendClient     = "BootstrapSpend"
+	EntityOf_BootstrapSpendQuery      = "BootstrapSpend"
+	EntityOf_BootstrapSpendSelect     = "BootstrapSpend"
+	EntityOf_BootstrapSpendGroupBy    = "BootstrapSpend"
+	EntityOf_BootstrapSpendCreate     = "BootstrapSpend"
+	EntityOf_BootstrapSpendCreateBulk = "BootstrapSpend"
+	EntityOf_BootstrapSpendUpdate     = "BootstrapSpend"
+	EntityOf_BootstrapSpendUpdateOne  = "BootstrapSpend"
+	EntityOf_BootstrapSpendDelete     = "BootstrapSpend"
+	EntityOf_BootstrapSpendDeleteOne  = "BootstrapSpend"
+	EntityOf_BootstrapSpendUpsert     = "BootstrapSpend"
+	EntityOf_BootstrapSpendUpsertOne  = "BootstrapSpend"
+	EntityOf_BootstrapSpendUpsertBulk = "BootstrapSpend"
+)
+
+// The reads and the writes ent's methods for BootstrapSpend start.
+const (
+	RoleOf_BootstrapSpendClient_Create                = RoleStart
+	RoleOf_BootstrapSpendClient_CreateBulk            = RoleStart
+	RoleOf_BootstrapSpendClient_MapCreateBulk         = RoleStart
+	RoleOf_BootstrapSpendClient_Update                = RoleStart
+	RoleOf_BootstrapSpendClient_UpdateOne             = RoleStart
+	RoleOf_BootstrapSpendClient_Delete                = RoleStart
+	RoleOf_BootstrapSpendClient_Query                 = RoleRead
+	RoleOf_BootstrapSpendClient_UpdateOneID           = RoleStart
+	RoleOf_BootstrapSpendClient_DeleteOne             = RoleStart
+	RoleOf_BootstrapSpendClient_DeleteOneID           = RoleStart
+	RoleOf_BootstrapSpendClient_Get                   = RoleRead
+	RoleOf_BootstrapSpendClient_GetX                  = RoleRead
+	RoleOf_BootstrapSpend_Update                      = RoleStart
+	RoleOf_BootstrapSpendCreate_OnConflict            = RoleStart
+	RoleOf_BootstrapSpendCreate_OnConflictColumns     = RoleStart
+	RoleOf_BootstrapSpendCreateBulk_OnConflict        = RoleStart
+	RoleOf_BootstrapSpendCreateBulk_OnConflictColumns = RoleStart
+)
+
 // The types ent generates for BrandKit.
 const (
 	TypeOf_BrandKit             = TypeEntity

@@ -42,9 +42,9 @@ func (h *Handlers) TokensCreate(ctx context.Context, req *externalapi.CreateAPIT
 }
 
 // InitialTokensCreate mints the Instance's first token, which no caller token can mint yet: the
-// request presents the bootstrap token instead (apitokens.Module.Bootstrap).
+// request presents the bootstrap token instead (apitokens.Bootstrap).
 func (h *Handlers) InitialTokensCreate(ctx context.Context, req *externalapi.CreateAPITokenInput) (*externalapi.CreateAPITokenResponseHeaders, error) {
-	minted, err := h.Tokens.Bootstrap(ctx, BootstrapToken(ctx), inputs.ApiTokenCreate(req))
+	minted, err := h.Bootstrap.Mint(ctx, BootstrapToken(ctx), inputs.ApiTokenCreate(req))
 	if err != nil {
 		return nil, err
 	}

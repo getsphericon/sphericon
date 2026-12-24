@@ -18,6 +18,9 @@ enum AuditActorKind {
 /** What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its
  * own, or the create, update or delete of an audited object */
 enum AuditAction {
+  /** Created the first API token with the bootstrap token */
+  apiTokenBootstrap: "api_token.bootstrap",
+
   /** Changed which capabilities a Connection may use */
   connectionConfigure: "connection.configure",
 

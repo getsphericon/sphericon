@@ -252,6 +252,8 @@ func (s ProblemCode) Validate() error {
 		return nil
 	case "unverified_from":
 		return nil
+	case "bootstrap_token_spent":
+		return nil
 	case "confirmation_email_required":
 		return nil
 	case "unsubscribe_not_liftable":

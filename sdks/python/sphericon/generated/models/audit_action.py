@@ -1,6 +1,7 @@
 from enum import Enum
 
 class AuditAction(str, Enum):
+    Api_tokenBootstrap = "api_token.bootstrap",
     ConnectionConfigure = "connection.configure",
     ConnectionSetup_failed = "connection.setup_failed",
     ConnectionBusiness_event_delivery_retry = "connection.business_event_delivery_retry",

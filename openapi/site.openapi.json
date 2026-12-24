@@ -26569,6 +26569,7 @@
       "AuditAction": {
         "type": "string",
         "enum": [
+          "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
           "connection.business_event_delivery_retry",

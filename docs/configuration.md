@@ -218,7 +218,8 @@ every key. A value that is not an origin stops the start.
 storage every replica shares (`s3://`, `gs://` or `azblob://`): with `file://`, `mem://` or
 none, a picture one replica stored would be missing on the others.
  - `SPHERICON_BOOTSTRAP_TOKEN` - The token the external API's bootstrap operation takes in `X-Bootstrap-Token` to mint an API
-token of the oldest Workspace without a caller token. Empty refuses every bootstrap.
+token of the oldest Workspace without a caller token. It works once: after it has minted, every
+call is refused. Empty refuses every bootstrap.
  - `SPHERICON_CORS_ORIGINS` - Comma-separated origins allowed credentialed CORS on the cookie-authenticated surfaces
 (`/site`, `/staff`). Empty is same-origin only, which the bundled app needs; the bearer-token
 surfaces answer any origin without credentials either way.

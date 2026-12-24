@@ -42,6 +42,8 @@ type Tx struct {
 	AutomationVersion *AutomationVersionClient
 	// Binding is the client for interacting with the Binding builders.
 	Binding *BindingClient
+	// BootstrapSpend is the client for interacting with the BootstrapSpend builders.
+	BootstrapSpend *BootstrapSpendClient
 	// BrandKit is the client for interacting with the BrandKit builders.
 	BrandKit *BrandKitClient
 	// Broadcast is the client for interacting with the Broadcast builders.
@@ -441,6 +443,7 @@ func (tx *Tx) init() {
 	tx.AutomationStepRecord = NewAutomationStepRecordClient(tx.config)
 	tx.AutomationVersion = NewAutomationVersionClient(tx.config)
 	tx.Binding = NewBindingClient(tx.config)
+	tx.BootstrapSpend = NewBootstrapSpendClient(tx.config)
 	tx.BrandKit = NewBrandKitClient(tx.config)
 	tx.Broadcast = NewBroadcastClient(tx.config)
 	tx.BroadcastAuthor = NewBroadcastAuthorClient(tx.config)

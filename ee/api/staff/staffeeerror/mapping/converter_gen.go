@@ -21,6 +21,8 @@ func (c *ConverterImpl) Code(source validation.Code) staffee.ProblemCode {
 		staffeeapiProblemCode = staffee.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
 		staffeeapiProblemCode = staffee.ProblemCodeArchived
+	case validation.CodeBootstrapTokenSpent:
+		staffeeapiProblemCode = staffee.ProblemCodeBootstrapTokenSpent
 	case validation.CodeBotCheckFailed:
 		staffeeapiProblemCode = staffee.ProblemCodeBotCheckFailed
 	case validation.CodeBotCheckUnavailable:

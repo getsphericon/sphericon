@@ -987,6 +987,7 @@
           "consent_statement_required",
           "local_time_passed",
           "unverified_from",
+          "bootstrap_token_spent",
           "confirmation_email_required",
           "unsubscribe_not_liftable",
           "image_storage_not_configured",

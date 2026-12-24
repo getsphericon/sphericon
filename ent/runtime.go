@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/bootstrapspend"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
@@ -449,6 +450,21 @@ func init() {
 	bindingDescChatID := bindingFields[3].Descriptor()
 	// binding.ChatIDValidator is a validator for the "chat_id" field. It is called by the builders before save.
 	binding.ChatIDValidator = bindingDescChatID.Validators[0].(func(string) error)
+	bootstrapspendMixin := schema.BootstrapSpend{}.Mixin()
+	bootstrapspendMixinFields0 := bootstrapspendMixin[0].Fields()
+	_ = bootstrapspendMixinFields0
+	bootstrapspendFields := schema.BootstrapSpend{}.Fields()
+	_ = bootstrapspendFields
+	// bootstrapspendDescCreatedAt is the schema descriptor for created_at field.
+	bootstrapspendDescCreatedAt := bootstrapspendMixinFields0[0].Descriptor()
+	// bootstrapspend.DefaultCreatedAt holds the default value on creation for the created_at field.
+	bootstrapspend.DefaultCreatedAt = bootstrapspendDescCreatedAt.Default.(func() time.Time)
+	// bootstrapspendDescUpdatedAt is the schema descriptor for updated_at field.
+	bootstrapspendDescUpdatedAt := bootstrapspendMixinFields0[1].Descriptor()
+	// bootstrapspend.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	bootstrapspend.DefaultUpdatedAt = bootstrapspendDescUpdatedAt.Default.(func() time.Time)
+	// bootstrapspend.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	bootstrapspend.UpdateDefaultUpdatedAt = bootstrapspendDescUpdatedAt.UpdateDefault.(func() time.Time)
 	brandkitMixin := schema.BrandKit{}.Mixin()
 	brandkitMixinFields0 := brandkitMixin[0].Fields()
 	_ = brandkitMixinFields0

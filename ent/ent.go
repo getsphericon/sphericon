@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/bootstrapspend"
 	"github.com/getsphericon/sphericon/ent/brandkit"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
@@ -221,6 +222,7 @@ func checkColumn(t, c string) error {
 			automationsteprecord.Table:          automationsteprecord.ValidColumn,
 			automationversion.Table:             automationversion.ValidColumn,
 			binding.Table:                       binding.ValidColumn,
+			bootstrapspend.Table:                bootstrapspend.ValidColumn,
 			brandkit.Table:                      brandkit.ValidColumn,
 			broadcast.Table:                     broadcast.ValidColumn,
 			broadcastauthor.Table:               broadcastauthor.ValidColumn,

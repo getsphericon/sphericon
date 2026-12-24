@@ -397,6 +397,7 @@ export default interface Resources {
       "title": "Needs attention"
     },
     "auditActions": {
+      "apiTokenBootstrap": "Created the first API token with the bootstrap token",
       "apiTokenCreate": "Created an API token",
       "apiTokenDelete": "Deleted an API token",
       "apiTokenUpdate": "Changed an API token",

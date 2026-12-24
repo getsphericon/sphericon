@@ -205,6 +205,10 @@ enum ProblemCode {
    * through a Test inbox is never refused */
   unverifiedFrom: "unverified_from",
 
+  /** The bootstrap token has already minted its API token: it works once, and further tokens are
+   * created in the console by an Owner or Admin (ADR 0372) */
+  bootstrapTokenSpent: "bootstrap_token_spent",
+
   /** The Workspace has no confirmation email set up (ADR 0013): confirmed opt-in cannot be turned
    * on, and no confirmation email requested, until a person sets its From in the Workspace
    * settings */

@@ -42,6 +42,7 @@ module Sphericon
         Consent_statement_required: "consent_statement_required",
         Local_time_passed: "local_time_passed",
         Unverified_from: "unverified_from",
+        Bootstrap_token_spent: "bootstrap_token_spent",
         Confirmation_email_required: "confirmation_email_required",
         Unsubscribe_not_liftable: "unsubscribe_not_liftable",
         Image_storage_not_configured: "image_storage_not_configured",

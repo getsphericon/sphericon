@@ -21,6 +21,8 @@ func (c *ConverterImpl) Code(source validation.Code) external.ProblemCode {
 		externalapiProblemCode = external.ProblemCodeAlreadyExists
 	case validation.CodeArchived:
 		externalapiProblemCode = external.ProblemCodeArchived
+	case validation.CodeBootstrapTokenSpent:
+		externalapiProblemCode = external.ProblemCodeBootstrapTokenSpent
 	case validation.CodeBotCheckFailed:
 		externalapiProblemCode = external.ProblemCodeBotCheckFailed
 	case validation.CodeBotCheckUnavailable:

@@ -45,6 +45,7 @@ const (
 	CodeConsentStatementRequired        Code = "consent_statement_required"
 	CodeLocalTimePassed                 Code = "local_time_passed"
 	CodeUnverifiedFrom                  Code = "unverified_from"
+	CodeBootstrapTokenSpent             Code = "bootstrap_token_spent"
 	CodeConfirmationEmailRequired       Code = "confirmation_email_required"
 	CodeUnsubscribeNotLiftable          Code = "unsubscribe_not_liftable"
 	CodeImageStorageNotConfigured       Code = "image_storage_not_configured"
@@ -92,6 +93,7 @@ var Codes = []Code{
 	CodeConsentStatementRequired,
 	CodeLocalTimePassed,
 	CodeUnverifiedFrom,
+	CodeBootstrapTokenSpent,
 	CodeConfirmationEmailRequired,
 	CodeUnsubscribeNotLiftable,
 	CodeImageStorageNotConfigured,

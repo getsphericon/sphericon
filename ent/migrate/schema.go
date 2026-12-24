@@ -877,6 +877,18 @@ var (
 			},
 		},
 	}
+	// BootstrapSpendColumns holds the columns for the "bootstrap_spend" table.
+	BootstrapSpendColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+	}
+	// BootstrapSpendTable holds the schema information for the "bootstrap_spend" table.
+	BootstrapSpendTable = &schema.Table{
+		Name:       "bootstrap_spend",
+		Columns:    BootstrapSpendColumns,
+		PrimaryKey: []*schema.Column{BootstrapSpendColumns[0]},
+	}
 	// BrandKitsColumns holds the columns for the "brand_kits" table.
 	BrandKitsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -6679,6 +6691,7 @@ var (
 		AutomationStepRecordsTable,
 		AutomationVersionsTable,
 		BindingsTable,
+		BootstrapSpendTable,
 		BrandKitsTable,
 		BroadcastsTable,
 		BroadcastAuthorsTable,
@@ -6871,6 +6884,9 @@ func init() {
 	BindingsTable.ForeignKeys[3].RefTable = WorkspacesTable
 	BindingsTable.Annotation = &entsql.Annotation{
 		Table: "bindings",
+	}
+	BootstrapSpendTable.Annotation = &entsql.Annotation{
+		Table: "bootstrap_spend",
 	}
 	BrandKitsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	BrandKitsTable.Annotation = &entsql.Annotation{

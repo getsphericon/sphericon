@@ -66,10 +66,10 @@ func EraseDate(discardedAt time.Time) time.Time { return discardedAt.Add(deletio
 var ErrNotFound = errors.New("workspaces: workspace not found")
 
 // OldestLiveID is the key of the oldest live Workspace, the one the bootstrap token mints the
-// Instance's first token into (apitokens.Module.Bootstrap): no caller token exists yet to say which
-// Workspace is meant.
-func (m *Module) OldestLiveID(ctx context.Context) (int64, error) {
-	return m.client.Workspace.Query().Where(Live()).Order(ent.Asc(workspace.FieldID)).FirstID(ctx)
+// Instance's first token into (apitokens.Bootstrap): no caller token exists yet to say which
+// Workspace is meant. It reads on client, the transaction that mints.
+func (m *Module) OldestLiveID(ctx context.Context, client *ent.Client) (int64, error) {
+	return client.Workspace.Query().Where(Live()).Order(ent.Asc(workspace.FieldID)).FirstID(ctx)
 }
 
 // LinkScope is the scoped client of the Workspace a sealed unsubscribe or confirmation link

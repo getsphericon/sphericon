@@ -171,7 +171,7 @@ func TestExternalAuthTokensDeleteCannotTouchAnotherWorkspace(t *testing.T) {
 }
 
 // Bootstrap has no caller token: it is gated by the configured bootstrap token and mints into the
-// oldest Workspace (apitokens.Module.Bootstrap).
+// oldest Workspace, once (apitokens.Bootstrap).
 func TestExternalInitialTokensCreate(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
 	ctx := t.Context()
@@ -186,6 +186,13 @@ func TestExternalInitialTokensCreate(t *testing.T) {
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.AcmeID, row.WorkspaceID, "the oldest workspace")
 	assert.Equal(t, []string{"tokens:write"}, row.Scopes)
+
+	_, err = env.ExternalWithBootstrapToken(t, "bootstrap-secret").InitialTokensCreate(ctx, in)
+	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, externalapi.ProblemCodeBootstrapTokenSpent, problem.Code)
+
+	_, err = env.ExternalWithBootstrapToken(t, "nope").InitialTokensCreate(ctx, in)
+	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
 }
 
 // The test env configures no bootstrap token, so the bootstrap admits no one.

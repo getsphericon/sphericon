@@ -1459,6 +1459,7 @@ type AttributionWindowDays int32
 type AuditAction string
 
 const (
+	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
 	AuditActionConnectionBusinessEventDeliveryRetry       AuditAction = "connection.business_event_delivery_retry"
@@ -1603,6 +1604,7 @@ const (
 // AllValues returns all AuditAction values.
 func (AuditAction) AllValues() []AuditAction {
 	return []AuditAction{
+		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
 		AuditActionConnectionBusinessEventDeliveryRetry,
@@ -1748,6 +1750,8 @@ func (AuditAction) AllValues() []AuditAction {
 // MarshalText implements encoding.TextMarshaler.
 func (s AuditAction) MarshalText() ([]byte, error) {
 	switch s {
+	case AuditActionAPITokenBootstrap:
+		return []byte(s), nil
 	case AuditActionConnectionConfigure:
 		return []byte(s), nil
 	case AuditActionConnectionSetupFailed:
@@ -2034,6 +2038,9 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *AuditAction) UnmarshalText(data []byte) error {
 	switch AuditAction(data) {
+	case AuditActionAPITokenBootstrap:
+		*s = AuditActionAPITokenBootstrap
+		return nil
 	case AuditActionConnectionConfigure:
 		*s = AuditActionConnectionConfigure
 		return nil

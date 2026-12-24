@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -41,28 +40,23 @@ var (
 
 // Module mints, lists and revokes the tokens of a Workspace in the scope its caller hands it, and
 // issues the tokens whose request names no Workspace scope yet: it exchanges an authorization code
-// or a refresh token for an Agent connection (ADR 0016, ADR 0061), the token endpoint's operations, and
-// mints the first token of an Instance by its bootstrap token (Bootstrap). A code or a refresh
+// or a refresh token for an Agent connection (ADR 0016, ADR 0061), the token endpoint's operations. A code or a refresh
 // token is a secret that names its grant before any Workspace scope exists, so the module holds an
 // *ent.Unscoped (docs/architecture/workspace-scoping.md, Workspace scoping): it opens the
 // exchange's transaction and scopes the Agent connection's writes to the Workspace the claimed
 // grant names.
 type Module struct {
-	ent        *ent.Unscoped
-	workspaces *workspaces.Module
-	clients    *oauthclients.Module
-	admit      *admission.Module
-	// bootstrapToken is the Instance's bootstrap token (SPHERICON_BOOTSTRAP_TOKEN), "" for none.
-	bootstrapToken string
-	now            func() time.Time
+	ent     *ent.Unscoped
+	clients *oauthclients.Module
+	admit   *admission.Module
+	now     func() time.Time
 }
 
-// New builds the module over the ent client, which opens the transaction of an exchange, the
-// Workspaces the bootstrap mints into, the OAuth clients whose codes an exchange claims, the
-// Instance's bootstrap token ("" when it has none), the Instance clock, which a token is revoked
-// and expires and an exchange expires by, and the admission of a User's own token (Authenticate).
-func New(client *ent.Unscoped, ws *workspaces.Module, clients *oauthclients.Module, admit *admission.Module, bootstrapToken string, now func() time.Time) *Module {
-	return &Module{ent: client, workspaces: ws, clients: clients, admit: admit, bootstrapToken: bootstrapToken, now: now}
+// New builds the module over the ent client, which opens the transaction of an exchange, the OAuth clients whose codes an exchange claims, the
+// Instance clock, which a token is revoked and expires and an exchange expires by, and the
+// admission of a User's own token (Authenticate).
+func New(client *ent.Unscoped, clients *oauthclients.Module, admit *admission.Module, now func() time.Time) *Module {
+	return &Module{ent: client, clients: clients, admit: admit, now: now}
 }
 
 // Issued is what an exchange issues: the access token, the refresh token that replaces it and

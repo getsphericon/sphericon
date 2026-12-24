@@ -110,6 +110,7 @@ var owners = map[string]string{
 	"AutomationStepRecord":          automationsPath,
 	"AutomationVersion":             automationsPath,
 	"Binding":                       "internal/domain/contacts/bindings",
+	"BootstrapSpend":                "internal/domain/identity/apitokens",
 	"BrandKit":                      "internal/domain/content/brandkits",
 	"Broadcast":                     broadcastsPath,
 	"BroadcastAuthor":               broadcastsPath,

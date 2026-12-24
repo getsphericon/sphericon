@@ -37,7 +37,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
         super(requestAdapter, "{+baseurl}/initial-tokens", rawUrl);
     }
     /**
-     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+     * Create the first API token of a Workspace from the Instance&apos;s bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param body The request body
      * @return a {@link CreateApiTokenResponse}
      * @throws ProblemDetails When receiving a 429 status code
@@ -48,7 +48,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
         return post(body, null);
     }
     /**
-     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+     * Create the first API token of a Workspace from the Instance&apos;s bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link CreateApiTokenResponse}
@@ -65,7 +65,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
         return this.requestAdapter.send(requestInfo, errorMapping, CreateApiTokenResponse::createFromDiscriminatorValue);
     }
     /**
-     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+     * Create the first API token of a Workspace from the Instance&apos;s bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param body The request body
      * @return a {@link RequestInformation}
      */
@@ -74,7 +74,7 @@ public class InitialTokensRequestBuilder extends BaseRequestBuilder {
         return toPostRequestInformation(body, null);
     }
     /**
-     * Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
+     * Create the first API token of a Workspace from the Instance&apos;s bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none
      * @param body The request body
      * @param requestConfiguration Configuration for the request such as headers, query parameters, and middleware options.
      * @return a {@link RequestInformation}

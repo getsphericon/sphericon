@@ -85,6 +85,7 @@ export const ProblemCode = {
   consent_statement_required: 'consent_statement_required',
   local_time_passed: 'local_time_passed',
   unverified_from: 'unverified_from',
+  bootstrap_token_spent: 'bootstrap_token_spent',
   confirmation_email_required: 'confirmation_email_required',
   unsubscribe_not_liftable: 'unsubscribe_not_liftable',
   image_storage_not_configured: 'image_storage_not_configured',

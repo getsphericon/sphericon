@@ -108,6 +108,8 @@ forbid_symbol:
       # and its siblings: the callback's type is the client, and these packages read or write in it
       # the entities of no Workspace (Users, identities, tombstones, the Workspace row). They reach a
       # Workspace-owned entity through the bus's Unscoped (Bus.UnscopedIn) or a scope, never the client.
+      # the bootstrap's spend, an entity of no Workspace
+      - internal/domain/identity/apitokens/*.go
       - internal/domain/identity/signup/*.go
       - internal/usecase/contacterasure/*.go
       - internal/usecase/deliverabilitywarning/*.go

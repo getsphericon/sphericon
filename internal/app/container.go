@@ -942,10 +942,14 @@ var identityPackage = do.Package(
 		return oauthclients.New(do.MustInvoke[*ent.Client](i), do.MustInvoke[OAuthFetcher](i).Doer, do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).AppURL, do.MustInvoke[Clock](i)), nil
 	}),
 	// The tokens whose request names no Workspace yet: an Agent connection the token endpoint exchanges a
-	// code or a refresh token for, and the Instance's first token, minted by its bootstrap token.
+	// code or a refresh token for.
 	do.Lazy(func(i do.Injector) (*apitokens.Module, error) {
-		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*oauthclients.Module](i),
-			do.MustInvoke[*admission.Module](i), do.MustInvoke[*config.Config](i).BootstrapToken, do.MustInvoke[Clock](i)), nil
+		return apitokens.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*oauthclients.Module](i),
+			do.MustInvoke[*admission.Module](i), do.MustInvoke[Clock](i)), nil
+	}),
+	// The Instance's first token, minted by its bootstrap token (ADR 0372).
+	do.Lazy(func(i do.Injector) (*apitokens.Bootstrap, error) {
+		return apitokens.NewBootstrap(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*config.Config](i).BootstrapToken), nil
 	}),
 	// The Idempotency-Keys of the external API (ADR 0222).
 	do.Lazy(func(i do.Injector) (*idempotencykeys.Module, error) {
@@ -1923,6 +1927,7 @@ func externalDeps(i do.Injector) (apiexternal.Deps, error) {
 		Idempotency:     do.MustInvoke[*idempotencykeys.Module](i),
 		Reputation:      do.MustInvoke[*reputation.Module](i),
 		Tokens:          do.MustInvoke[*apitokens.Module](i),
+		Bootstrap:       do.MustInvoke[*apitokens.Bootstrap](i),
 		Unsubscribes:    do.MustInvoke[*unsubscribes.Module](i),
 		Destinations:    do.MustInvoke[*contactconsent.Module](i),
 		TemplateEditing: do.MustInvoke[*templateediting.UseCase](i),

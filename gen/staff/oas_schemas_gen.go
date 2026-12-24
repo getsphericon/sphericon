@@ -1304,6 +1304,7 @@ const (
 	ProblemCodeConsentStatementRequired        ProblemCode = "consent_statement_required"
 	ProblemCodeLocalTimePassed                 ProblemCode = "local_time_passed"
 	ProblemCodeUnverifiedFrom                  ProblemCode = "unverified_from"
+	ProblemCodeBootstrapTokenSpent             ProblemCode = "bootstrap_token_spent"
 	ProblemCodeConfirmationEmailRequired       ProblemCode = "confirmation_email_required"
 	ProblemCodeUnsubscribeNotLiftable          ProblemCode = "unsubscribe_not_liftable"
 	ProblemCodeImageStorageNotConfigured       ProblemCode = "image_storage_not_configured"
@@ -1352,6 +1353,7 @@ func (ProblemCode) AllValues() []ProblemCode {
 		ProblemCodeConsentStatementRequired,
 		ProblemCodeLocalTimePassed,
 		ProblemCodeUnverifiedFrom,
+		ProblemCodeBootstrapTokenSpent,
 		ProblemCodeConfirmationEmailRequired,
 		ProblemCodeUnsubscribeNotLiftable,
 		ProblemCodeImageStorageNotConfigured,
@@ -1437,6 +1439,8 @@ func (s ProblemCode) MarshalText() ([]byte, error) {
 	case ProblemCodeLocalTimePassed:
 		return []byte(s), nil
 	case ProblemCodeUnverifiedFrom:
+		return []byte(s), nil
+	case ProblemCodeBootstrapTokenSpent:
 		return []byte(s), nil
 	case ProblemCodeConfirmationEmailRequired:
 		return []byte(s), nil
@@ -1568,6 +1572,9 @@ func (s *ProblemCode) UnmarshalText(data []byte) error {
 		return nil
 	case ProblemCodeUnverifiedFrom:
 		*s = ProblemCodeUnverifiedFrom
+		return nil
+	case ProblemCodeBootstrapTokenSpent:
+		*s = ProblemCodeBootstrapTokenSpent
 		return nil
 	case ProblemCodeConfirmationEmailRequired:
 		*s = ProblemCodeConfirmationEmailRequired

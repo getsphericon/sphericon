@@ -120,7 +120,7 @@ namespace Me {
 namespace InitialTokens {
   // It takes no Idempotency-Key, on purpose: a key is kept per API token and this call has none yet,
   // since it is the call that makes the Workspace's first one (ADR 0222).
-  /** Create the first API token of a Workspace from its one-time bootstrap token, without any other credential. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
+  /** Create the first API token of a Workspace from the Instance's bootstrap token, without any other credential. The bootstrap token works once: after the call that mints, every call that presents it is refused with 409 `bootstrap_token_spent`, also once the minted token is revoked, and further tokens are created by an Owner or Admin in the console. A refused input does not spend it. It takes no `Idempotency-Key`: keys are kept per API token, and this call is made with none */
   @summary("Create the first API token")
   @post
   // The API token has no resource model, and `/initial-tokens` is called with no token at all, so there is nothing to attach it to.

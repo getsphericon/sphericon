@@ -580,6 +580,7 @@
   "errors.token_not_found": "token not found",
   "errors.token_invalid": "invalid API token",
   "errors.bootstrap_token_invalid": "invalid bootstrap token",
+  "errors.bootstrap_token_spent": "the bootstrap token has already been used: an Owner or Admin creates further API tokens in the console",
   "errors.sending_held": "the message was not sent",
   "errors.unverified_from": "a send step sends from an address on no verified sending domain: verify its domain in Domains",
   "errors.postal_address_required": "the workspace has no postal address, which every marketing email carries in its footer: set one in the workspace settings",

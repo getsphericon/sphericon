@@ -177,6 +177,18 @@ func (f BindingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BindingMutation", m)
 }
 
+// The BootstrapSpendFunc type is an adapter to allow the use of ordinary
+// function as BootstrapSpend mutator.
+type BootstrapSpendFunc func(context.Context, *ent.BootstrapSpendMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f BootstrapSpendFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.BootstrapSpendMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BootstrapSpendMutation", m)
+}
+
 // The BrandKitFunc type is an adapter to allow the use of ordinary
 // function as BrandKit mutator.
 type BrandKitFunc func(context.Context, *ent.BrandKitMutation) (ent.Value, error)

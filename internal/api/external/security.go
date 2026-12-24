@@ -51,7 +51,7 @@ var bootstrapTokenKey = bootstrapTokenKeyType{}
 
 // HandleBootstrapTokenAuth carries the bootstrap token an initial-token request presents to its
 // handler. It judges nothing: whether the token is the configured one is the apitokens module's
-// call (apitokens.Module.Bootstrap), which refuses a wrong one and one that is not configured alike.
+// call (apitokens.Bootstrap.Mint), which refuses a wrong one and one that is not configured alike.
 func (h Security) HandleBootstrapTokenAuth(ctx context.Context, _ externalapi.OperationName, t externalapi.BootstrapTokenAuth) (context.Context, error) {
 	return context.WithValue(ctx, bootstrapTokenKey, t.APIKey), nil
 }
