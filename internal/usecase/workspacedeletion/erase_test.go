@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"testing"
 	"time"
 
@@ -20,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/trackinghostchange"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -172,6 +174,56 @@ func TestEraseDueRemovesWhatAWorkspaceOwnedAndKeepsATombstone(t *testing.T) {
 	assert.Nil(t, ws.PostalPostalCode)
 
 	assert.NotEqual(t, before.CollectKey, ws.CollectKey, "the collect key no longer opens anything")
+}
+
+// Every column of a Workspace is named here as kept on the tombstone or cleared by the erasure, so
+// a new column has to be classified.
+func TestTheTombstoneClassifiesEveryColumn(t *testing.T) {
+	kept := []string{
+		workspace.FieldID, workspace.FieldCreatedAt, workspace.FieldUpdatedAt, workspace.FieldDiscardedAt, workspace.FieldRevision,
+		workspace.FieldErasedAt, workspace.FieldConsentStatedAt, workspace.FieldMarketingEmailArmedAt, workspace.FieldSendCap,
+		workspace.FieldSuspendedAt, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldClearedAt,
+		workspace.FieldAbuseExempt,
+	}
+	cleared := []string{
+		workspace.FieldName, workspace.FieldCollectKey, workspace.FieldRequireConfirmedOptIn, workspace.FieldConsentStatedBy,
+		workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject,
+		workspace.FieldConfirmationIntro, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2,
+		workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion,
+		workspace.FieldPostalPostalCode, workspace.FieldRetentionDays, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault,
+		workspace.FieldAuthoritativeOrderFeeds, workspace.FieldReportingCurrency, workspace.FieldAttributionWindowDays,
+		workspace.FieldDomainJoinEnabled, workspace.FieldDomainJoinOpenerID, workspace.FieldDomainJoinNotify,
+		workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldLinkIdentityHosts,
+		workspace.FieldSecondFactorRequiredAt, workspace.FieldSuspensionReason,
+	}
+
+	assert.ElementsMatch(t, workspace.Columns, slices.Concat(kept, cleared))
+}
+
+func TestTheTombstoneKeepsNoTextOrSettingOfTheCustomer(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	runErase(t, env, erasedAgo(t, env, testhelper.DeletionWindow+time.Hour))
+
+	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
+	require.NotNil(t, ws.ErasedAt)
+	assert.False(t, ws.RequireConfirmedOptIn)
+	assert.Nil(t, ws.ConsentStatedBy)
+	assert.NotNil(t, ws.ConsentStatedAt)
+	assert.Nil(t, ws.ConfirmationFromEmail)
+	assert.Nil(t, ws.ConfirmationFromName)
+	assert.Nil(t, ws.ConfirmationSubject)
+	assert.Nil(t, ws.ConfirmationIntro)
+	assert.Nil(t, ws.Timezone)
+	assert.Nil(t, ws.ReportingCurrency)
+	assert.False(t, ws.DomainJoinEnabled)
+	assert.False(t, ws.DomainJoinNotify)
+	assert.False(t, ws.RequireTrackerConsent)
+	assert.False(t, ws.LinkIdentityEnabled)
+	assert.Empty(t, ws.LinkIdentityHosts)
+	assert.Nil(t, ws.SecondFactorRequiredAt)
+	assert.Nil(t, ws.SuspensionReason)
+	assert.NotNil(t, ws.SuspendedAt)
 }
 
 func TestEraseDueReleasesTheTrackingHostsAndAdvancesTheFeed(t *testing.T) {

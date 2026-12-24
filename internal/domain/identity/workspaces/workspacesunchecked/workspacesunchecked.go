@@ -11,9 +11,11 @@
 package workspacesunchecked
 
 import (
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 
 	"context"
 	"errors"
@@ -248,13 +250,8 @@ func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[work
 			case was == workspaces.StatePendingDeletion && to == workspaces.StateActive:
 				u.Where(workspaces.InsideDeletionWindow(now)).ClearDiscardedAt()
 			case was == workspaces.StatePendingDeletion && to == workspaces.StateErased:
-				// The tombstone: the row stays, with nothing that identifies the Workspace
-				// and a fresh collect key.
-				key := credentials.GenerateCollectKey()
-				u.Where(workspaces.PastDeletionWindow(now)).
-					SetName("").SetCollectKey(key).ClearRetentionDays().SetErasedAt(now).
-					ClearPostalCountry().ClearPostalLine1().ClearPostalLine2().ClearPostalLine3().
-					ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode()
+				u.Where(workspaces.PastDeletionWindow(now)).SetErasedAt(now)
+				forgetCustomer(u)
 			default:
 				return false, fmt.Errorf("workspaces: no move from %s to %s", was, to)
 			}
@@ -262,6 +259,33 @@ func cycleStorage(c *ent.Client, id int64, now time.Time) lifecycle.Storage[work
 			return n == 1, err
 		},
 	}
+}
+
+// forgetCustomer makes u's row the tombstone of an erased Workspace: nothing that identifies the
+// Workspace stays, so every column that holds a customer's text or setting is cleared, or set back to
+// what a new Workspace starts with, and the collect key is a fresh one that opens nothing. The moments
+// of what happened to the Workspace and what Staff set on it stay; the reason of a suspension is text
+// that can name the customer and goes. TestTheTombstoneClassifiesEveryColumn names each column as
+// kept or cleared, so a new one is classified.
+func forgetCustomer(u *ent.WorkspaceUpdate) {
+	u.SetName("").
+		SetCollectKey(credentials.GenerateCollectKey()).
+		SetRequireConfirmedOptIn(false).
+		ClearConsentStatedBy().
+		ClearConfirmationFromEmail().ClearConfirmationFromName().ClearConfirmationSubject().ClearConfirmationIntro().
+		ClearPostalCountry().ClearPostalLine1().ClearPostalLine2().ClearPostalLine3().
+		ClearPostalSublocality().ClearPostalLocality().ClearPostalRegion().ClearPostalPostalCode().
+		ClearRetentionDays().
+		ClearTimezone().
+		SetEngagementTrackingDefault(trackingdecision.Track).
+		ClearAuthoritativeOrderFeeds().
+		ClearReportingCurrency().
+		SetAttributionWindowDays(workspacebounds.NewAttributionWindowDaysDefault).
+		SetDomainJoinEnabled(false).ClearDomainJoinOpenerID().SetDomainJoinNotify(false).
+		SetRequireTrackerConsent(false).
+		SetLinkIdentityEnabled(false).SetLinkIdentityHosts([]string{}).
+		ClearSecondFactorRequiredAt().
+		ClearSuspensionReason()
 }
 
 // DiffConfirmationsRecorded is the key of the switch of confirmed opt-in's Audit diff that holds
