@@ -143,8 +143,8 @@ CSV writer is the Audit log's.
 ### Import
 
 - **The upload is the file itself**, a `text/csv` body under its own Instance cap (50 MiB by
-  default, at most 200 columns), kept in a table of its own; a file that is not UTF-8 is refused at
-  upload. The refused rows are rows of a table too, and the report is written from them when it is
+  default, at most 200 columns), kept in a table of its own; a file that is not UTF-8, or has a row
+  of more cells than the column bound, is refused at upload. The refused rows are rows of a table too, and the report is written from them when it is
   downloaded.
 - **One import runs per Workspace at a time**; a second is refused while it runs. The job keeps its
   place after each batch of 1000 rows and, after a restart, runs at most that batch again, which the

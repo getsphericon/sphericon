@@ -37,12 +37,27 @@ func TestAFileIsRefusedWhole(t *testing.T) {
 	_, latin1 := contactimports.Inspect([]byte("email\nfran\xe7ois@example.com\n"))
 	_, empty := contactimports.Inspect([]byte("\xEF\xBB\xBF"))
 	_, wide := contactimports.Inspect([]byte(strings.Repeat("c,", contactimportbounds.ColumnsMaxItems) + "c\n"))
+	_, wideRow := contactimports.Inspect([]byte("email\n" + strings.Repeat(",", contactimportbounds.ColumnsMaxItems) + "\n"))
 	_, quotes := contactimports.Inspect([]byte("email,name\na@example.com,\"Ann\n"))
 
 	require.ErrorIs(t, latin1, contactimports.ErrNotUTF8)
 	require.ErrorIs(t, empty, contactimports.ErrNoHeader)
 	require.ErrorIs(t, wide, contactimports.ErrTooManyColumns)
+	require.ErrorIs(t, wideRow, contactimports.ErrTooManyColumns)
 	require.ErrorIs(t, quotes, contactimports.ErrUnparsable)
+}
+
+// A row is as wide as its cells: a delimiter inside quotes separates none, and a row below the bound
+// that differs from the header is the run's to refuse.
+func TestARowUpToTheColumnBoundIsRead(t *testing.T) {
+	quoted := "\"" + strings.Repeat(",", contactimportbounds.ColumnsMaxItems) + "\"\n"
+	widest := strings.Repeat(",", contactimportbounds.ColumnsMaxItems-1) + "\n"
+
+	f, err := contactimports.Inspect([]byte("email\n" + quoted + widest))
+
+	require.NoError(t, err)
+	assert.Equal(t, 2, f.Rows)
+	assert.Equal(t, 1, f.Malformed)
 }
 
 // Whatever bytes are uploaded, the file is read or refused whole, never both, and a file read has a
