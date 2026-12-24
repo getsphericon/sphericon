@@ -360,6 +360,7 @@ var (
 	ErrorsInvitationNotFound                              = ID{key: "errors.invitation_not_found"}
 	ErrorsInvitationOtherAccount                          = ID{key: "errors.invitation_other_account"}
 	ErrorsInvitationSignInRequired                        = ID{key: "errors.invitation_sign_in_required"}
+	ErrorsInvitationWorkspaceFrozen                       = ID{key: "errors.invitation_workspace_frozen"}
 	ErrorsJobCursorInvalid                                = ID{key: "errors.job_cursor_invalid"}
 	ErrorsJobNotFound                                     = ID{key: "errors.job_not_found"}
 	ErrorsJobQueueNotFound                                = ID{key: "errors.job_queue_not_found"}

@@ -38,3 +38,11 @@ Transactional requests get a 4xx. A Staff hold (ADR 0009) is a second freeze rea
 the same question, never merged with this one.
 
 See [[0026-operator-console-and-abuse-detector]] for the Staff console and the detector.
+
+## Amendment: a suspended Workspace admits nobody by Invitation either
+
+As with a Join link and a Domain join, a suspended Workspace, or one in its deletion window, takes no
+new member: it sends no Invitation (Invite and Resend are refused, and one still queued is not
+mailed), and a pending Invitation link names nothing until the suspension is lifted or the Workspace
+restored. Its mail leaves by the Instance's System sender, under the Workspace's name, so it is part
+of what the freeze stops.

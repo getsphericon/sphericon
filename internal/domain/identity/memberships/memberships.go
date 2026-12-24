@@ -206,25 +206,28 @@ var ErrResetOwnSecondFactor = validation.RefuseField(FieldMember, "memberships: 
 // that the member belongs to others, whose Owners or a Staff member reset it.
 var ErrSecondFactorResetElsewhere = validation.RefuseField(FieldMember, "memberships: the member belongs to other workspaces where the caller may not reset their second factor", i18n.ErrorsSecondFactorResetElsewhere)
 
-// SecondFactorResetTargetInput is a Second factor reset of a member: the User who resets it, their
-// Role, and the Membership whose Second factor is reset.
+// SecondFactorResetTargetInput is a Second factor reset of a member: the User who resets it and the
+// Membership whose Second factor is reset.
 type SecondFactorResetTargetInput struct {
-	CallerID   int64
-	CallerRole memberrole.Role
-	TargetID   int64
+	CallerID int64
+	TargetID int64
 }
 
 // SecondFactorResetTarget loads the Membership in.TargetID of the Workspace s as the target of a
-// Second factor reset by the User in.CallerID holding in.CallerRole there, by the rule of one
-// Workspace (resetRight): second_factor:manage, and owners:manage for an Owner's, refused as
-// Require refuses them; and nobody resets their own (ErrResetOwnSecondFactor). A target outside the
+// Second factor reset by the User in.CallerID, by the rule of one Workspace (resetRight) over the
+// Role they hold there as read now (RequireMemberIn), so s is the scope of the reset's transaction:
+// second_factor:manage, and owners:manage for an Owner's, refused as Require refuses them; and nobody resets their own (ErrResetOwnSecondFactor). A target outside the
 // Workspace is ErrMemberNotFound. The member's other Workspaces are SecondFactorResetElsewhereIn's.
 func (ms *Module) SecondFactorResetTarget(ctx context.Context, s *ent.Scoped, in SecondFactorResetTargetInput) (*ent.Membership, error) {
+	callerRole, err := RequireMemberIn(ctx, s, in.CallerID, PermSecondFactorManage)
+	if err != nil {
+		return nil, err
+	}
 	target, err := s.Membership().Get(ctx, in.TargetID)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrMemberNotFound)
 	}
-	if err := resetRight(in.CallerRole, target); err != nil {
+	if err := resetRight(callerRole, target); err != nil {
 		return nil, err
 	}
 	if target.UserID == in.CallerID {

@@ -1893,7 +1893,9 @@ still see the suspension and appeal. Enforced in the **core** send path (the app
 the only reliable choke point). It records **attribution**: the actor that set it (an
 automated abuse detector — actor `system` — or a platform Staff member) and a reason. The
 automated path only fires above a minimum send volume (a rate is noise at low volume),
-notifies the workspace owner, and is one-click reversible by a Staff member. Suspension is the
+notifies the workspace owner, and is one-click reversible by a Staff member. A suspended Workspace
+also admits no new member: it sends no Invitation, and its Invitation links, Join link and Domain join
+admit nobody while it lasts. Suspension is the
 _reputation_ freeze; a Staff hold is a separate freeze set from outside for another reason,
 on the same core send chokepoint — the two are independent reasons, never merged.
 _Avoid_: Ban, lockout, disable, quota (suspension is not an entitlement state — see Staff hold)

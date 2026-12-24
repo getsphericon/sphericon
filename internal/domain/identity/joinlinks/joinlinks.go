@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -89,7 +90,8 @@ type CreateInput struct {
 }
 
 // Create makes the Workspace's Join link, ending the one it had at once, and records
-// `join_link.create`.
+// `join_link.create`. The creator's right to invite is read again under the Workspace's lock: one who
+// may no longer invite is refused (ADR 0354).
 func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, in CreateInput) (*Link, error) {
 	// The raw token travels in the link and is sealed at rest; only its hash is looked up by.
 	token := credentials.GenerateTokenSecret()
@@ -102,6 +104,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	// the first's link, so the one link per Workspace is never a unique violation.
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked, pub events.Publisher) error {
 		ts := l.Scope()
+		if _, err := memberships.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
+			return err
+		}
 		replaced, err := ts.JoinLink().Delete().Exec(ctx)
 		if err != nil {
 			return err

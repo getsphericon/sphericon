@@ -446,6 +446,7 @@
   "errors.integration_default_conflict": "a default provider already exists for this channel",
   "errors.already_member": "already a member",
   "errors.invitation_limit": "This Workspace can invite {{.Remaining}} more addresses today (at most {{.Limit}} a day)",
+  "errors.invitation_workspace_frozen": "this Workspace takes no new members while it is suspended or being deleted",
   "errors.join_link_not_found": "join link not found or expired",
   "errors.join_link_none": "the workspace has no join link",
   "errors.join_access_removed": "Your access to this Workspace was removed. Ask an Owner or Admin.",
