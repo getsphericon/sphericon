@@ -440,14 +440,6 @@ export const StaffSignupGoalCount = zod.object({
 export type StaffSignupGoalCount = zod.input<typeof StaffSignupGoalCount>;
 export type StaffSignupGoalCountOutput = zod.output<typeof StaffSignupGoalCount>;
 
-export const StaffSignupOtherTextCount = zod.object({
-  "text": zod.string(),
-  "count": zod.int()
-}).describe('An `other` text and how many Users wrote it');
-
-export type StaffSignupOtherTextCount = zod.input<typeof StaffSignupOtherTextCount>;
-export type StaffSignupOtherTextCountOutput = zod.output<typeof StaffSignupOtherTextCount>;
-
 export const StaffSignupRoleCount = zod.object({
   "choice": SignupRole,
   "count": zod.int()
@@ -464,17 +456,26 @@ export const StaffSignupSourceCount = zod.object({
 export type StaffSignupSourceCount = zod.input<typeof StaffSignupSourceCount>;
 export type StaffSignupSourceCountOutput = zod.output<typeof StaffSignupSourceCount>;
 
+export const StaffSignupTextCount = zod.object({
+  "text": zod.string(),
+  "count": zod.int()
+}).describe('A text of the User\'s own and how many Users wrote it');
+
+export type StaffSignupTextCount = zod.input<typeof StaffSignupTextCount>;
+export type StaffSignupTextCountOutput = zod.output<typeof StaffSignupTextCount>;
+
 export const StaffSignupSurveyCounts = zod.object({
   "responses": zod.int().describe('How many Users answered the survey'),
   "role": zod.array(StaffSignupRoleCount),
-  "roleOtherTexts": zod.array(StaffSignupOtherTextCount),
+  "roleOtherTexts": zod.array(StaffSignupTextCount),
   "companySize": zod.array(StaffSignupCompanySizeCount),
-  "companySizeOtherTexts": zod.array(StaffSignupOtherTextCount),
+  "companySizeOtherTexts": zod.array(StaffSignupTextCount),
   "mainGoal": zod.array(StaffSignupGoalCount),
-  "mainGoalOtherTexts": zod.array(StaffSignupOtherTextCount),
+  "mainGoalOtherTexts": zod.array(StaffSignupTextCount),
   "heardFrom": zod.array(StaffSignupSourceCount).describe('Only the Users who answered the optional question are counted'),
-  "heardFromOtherTexts": zod.array(StaffSignupOtherTextCount)
-}).describe('The Sign-up survey answers of every User who answered, counted per question. A choice nobody\nmade is absent from its list; a question\'s `other` texts are listed with their counts, most\nfrequent first.');
+  "heardFromOtherTexts": zod.array(StaffSignupTextCount),
+  "recommendedByTexts": zod.array(StaffSignupTextCount).describe('Who recommended the product, most frequent first')
+}).describe('The Sign-up survey answers of every User who answered, counted per question. A choice nobody\nmade is absent from its list; a question\'s `other` texts, and the `recommendedBy` texts, are\nlisted with their counts, most frequent first.');
 
 export type StaffSignupSurveyCounts = zod.input<typeof StaffSignupSurveyCounts>;
 export type StaffSignupSurveyCountsOutput = zod.output<typeof StaffSignupSurveyCounts>;
@@ -489,6 +490,7 @@ export const StaffSignupSurveyResponseResource = zod.object({
   "mainGoalOtherText": zod.union([zod.string(),zod.null()]).describe('The main goal, when `mainGoal` is `other`'),
   "heardFrom": zod.union([SignupSource,zod.null()]).describe('Where the User heard about the product; null when the optional question was skipped'),
   "heardFromOtherText": zod.union([zod.string(),zod.null()]).describe('Where the User heard about the product, when `heardFrom` is `other`'),
+  "recommendedBy": zod.union([zod.string(),zod.null()]).describe('Who recommended the product, when `heardFrom` is `recommendation` and the User said'),
   "answeredAt": Timestamp.describe('When the User answered')
 }).describe('One User\'s answers to the Sign-up survey. A User who has not answered has none.');
 

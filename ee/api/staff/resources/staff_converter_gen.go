@@ -254,33 +254,37 @@ func (c *StaffConverterImpl) SignupSurveyCountsToResource(source signupsurveyres
 	for i := 0; i < len(source.Role.Choices); i++ {
 		staffeeapiStaffSignupSurveyCounts.Role[i] = c.signupsurveyresponsesChoiceCountToStaffeeapiStaffSignupRoleCount(source.Role.Choices[i])
 	}
-	staffeeapiStaffSignupSurveyCounts.RoleOtherTexts = make([]staffee.StaffSignupOtherTextCount, len(source.Role.Others))
+	staffeeapiStaffSignupSurveyCounts.RoleOtherTexts = make([]staffee.StaffSignupTextCount, len(source.Role.Others))
 	for j := 0; j < len(source.Role.Others); j++ {
-		staffeeapiStaffSignupSurveyCounts.RoleOtherTexts[j] = c.signupsurveyresponsesOtherCountToStaffeeapiStaffSignupOtherTextCount(source.Role.Others[j])
+		staffeeapiStaffSignupSurveyCounts.RoleOtherTexts[j] = c.signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source.Role.Others[j])
 	}
 	staffeeapiStaffSignupSurveyCounts.CompanySize = make([]staffee.StaffSignupCompanySizeCount, len(source.CompanySize.Choices))
 	for k := 0; k < len(source.CompanySize.Choices); k++ {
 		staffeeapiStaffSignupSurveyCounts.CompanySize[k] = c.signupsurveyresponsesChoiceCountToStaffeeapiStaffSignupCompanySizeCount(source.CompanySize.Choices[k])
 	}
-	staffeeapiStaffSignupSurveyCounts.CompanySizeOtherTexts = make([]staffee.StaffSignupOtherTextCount, len(source.CompanySize.Others))
+	staffeeapiStaffSignupSurveyCounts.CompanySizeOtherTexts = make([]staffee.StaffSignupTextCount, len(source.CompanySize.Others))
 	for l := 0; l < len(source.CompanySize.Others); l++ {
-		staffeeapiStaffSignupSurveyCounts.CompanySizeOtherTexts[l] = c.signupsurveyresponsesOtherCountToStaffeeapiStaffSignupOtherTextCount(source.CompanySize.Others[l])
+		staffeeapiStaffSignupSurveyCounts.CompanySizeOtherTexts[l] = c.signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source.CompanySize.Others[l])
 	}
 	staffeeapiStaffSignupSurveyCounts.MainGoal = make([]staffee.StaffSignupGoalCount, len(source.MainGoal.Choices))
 	for m := 0; m < len(source.MainGoal.Choices); m++ {
 		staffeeapiStaffSignupSurveyCounts.MainGoal[m] = c.signupsurveyresponsesChoiceCountToStaffeeapiStaffSignupGoalCount(source.MainGoal.Choices[m])
 	}
-	staffeeapiStaffSignupSurveyCounts.MainGoalOtherTexts = make([]staffee.StaffSignupOtherTextCount, len(source.MainGoal.Others))
+	staffeeapiStaffSignupSurveyCounts.MainGoalOtherTexts = make([]staffee.StaffSignupTextCount, len(source.MainGoal.Others))
 	for n := 0; n < len(source.MainGoal.Others); n++ {
-		staffeeapiStaffSignupSurveyCounts.MainGoalOtherTexts[n] = c.signupsurveyresponsesOtherCountToStaffeeapiStaffSignupOtherTextCount(source.MainGoal.Others[n])
+		staffeeapiStaffSignupSurveyCounts.MainGoalOtherTexts[n] = c.signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source.MainGoal.Others[n])
 	}
 	staffeeapiStaffSignupSurveyCounts.HeardFrom = make([]staffee.StaffSignupSourceCount, len(source.HeardFrom.Choices))
 	for o := 0; o < len(source.HeardFrom.Choices); o++ {
 		staffeeapiStaffSignupSurveyCounts.HeardFrom[o] = c.signupsurveyresponsesChoiceCountToStaffeeapiStaffSignupSourceCount(source.HeardFrom.Choices[o])
 	}
-	staffeeapiStaffSignupSurveyCounts.HeardFromOtherTexts = make([]staffee.StaffSignupOtherTextCount, len(source.HeardFrom.Others))
+	staffeeapiStaffSignupSurveyCounts.HeardFromOtherTexts = make([]staffee.StaffSignupTextCount, len(source.HeardFrom.Others))
 	for p := 0; p < len(source.HeardFrom.Others); p++ {
-		staffeeapiStaffSignupSurveyCounts.HeardFromOtherTexts[p] = c.signupsurveyresponsesOtherCountToStaffeeapiStaffSignupOtherTextCount(source.HeardFrom.Others[p])
+		staffeeapiStaffSignupSurveyCounts.HeardFromOtherTexts[p] = c.signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source.HeardFrom.Others[p])
+	}
+	staffeeapiStaffSignupSurveyCounts.RecommendedByTexts = make([]staffee.StaffSignupTextCount, len(source.RecommendedByTexts))
+	for q := 0; q < len(source.RecommendedByTexts); q++ {
+		staffeeapiStaffSignupSurveyCounts.RecommendedByTexts[q] = c.signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source.RecommendedByTexts[q])
 	}
 	return staffeeapiStaffSignupSurveyCounts
 }
@@ -296,6 +300,7 @@ func (c *StaffConverterImpl) SignupSurveyResponseToResource(source *ent.SignupSu
 		staffeeapiStaffSignupSurveyResponseResource.MainGoalOtherText = staffee.NewNilStringFromPtr((*source).MainGoalOtherText)
 		staffeeapiStaffSignupSurveyResponseResource.HeardFrom = nilSource(c, (*source).HeardFrom)
 		staffeeapiStaffSignupSurveyResponseResource.HeardFromOtherText = staffee.NewNilStringFromPtr((*source).HeardFromOtherText)
+		staffeeapiStaffSignupSurveyResponseResource.RecommendedBy = staffee.NewNilStringFromPtr((*source).RecommendedBy)
 		staffeeapiStaffSignupSurveyResponseResource.AnsweredAt = staffTimestamp((*source).CreatedAt)
 	}
 	return staffeeapiStaffSignupSurveyResponseResource
@@ -487,9 +492,9 @@ func (c *StaffConverterImpl) signupsurveyresponsesChoiceCountToStaffeeapiStaffSi
 	staffeeapiStaffSignupSourceCount.Count = count(source.Count)
 	return staffeeapiStaffSignupSourceCount
 }
-func (c *StaffConverterImpl) signupsurveyresponsesOtherCountToStaffeeapiStaffSignupOtherTextCount(source signupsurveyresponses.OtherCount) staffee.StaffSignupOtherTextCount {
-	var staffeeapiStaffSignupOtherTextCount staffee.StaffSignupOtherTextCount
-	staffeeapiStaffSignupOtherTextCount.Text = source.Text
-	staffeeapiStaffSignupOtherTextCount.Count = count(source.Count)
-	return staffeeapiStaffSignupOtherTextCount
+func (c *StaffConverterImpl) signupsurveyresponsesTextCountToStaffeeapiStaffSignupTextCount(source signupsurveyresponses.TextCount) staffee.StaffSignupTextCount {
+	var staffeeapiStaffSignupTextCount staffee.StaffSignupTextCount
+	staffeeapiStaffSignupTextCount.Text = source.Text
+	staffeeapiStaffSignupTextCount.Count = count(source.Count)
+	return staffeeapiStaffSignupTextCount
 }

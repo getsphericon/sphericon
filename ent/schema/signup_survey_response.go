@@ -15,7 +15,8 @@ import (
 // when the survey is submitted and removed with the User (the foreign key cascades, ADR 0050).
 // It belongs to a User, not a Workspace, so it has no scoped wrapper; only
 // internal/signupsurvey writes it. Each question has an `other` choice with a short text.
-// heard_from is optional (null when it was skipped); the other answers are required.
+// heard_from is optional (null when it was skipped); the other answers are required. Its
+// `recommendation` choice has an optional short text of its own.
 type SignupSurveyResponse struct {
 	ent.Schema
 }
@@ -68,6 +69,13 @@ func (SignupSurveyResponse) Fields() []ent.Field {
 			Nillable().
 			Immutable(),
 		field.String("heard_from_other_text").
+			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
+			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
+			Optional().
+			Nillable().
+			Immutable(),
+		// Who recommended the product: only with heard_from `recommendation`, and optional there.
+		field.String("recommended_by").
 			MaxLen(signupsurveyresponsebounds.SignupSurveyOtherMaxLength).
 			SchemaType(varchar(signupsurveyresponsebounds.SignupSurveyOtherMaxLength)).
 			Optional().

@@ -4195,33 +4195,6 @@ func (s *StaffSignupGoalCount) SetCount(val int32) {
 	s.Count = val
 }
 
-// An `other` text and how many Users wrote it.
-// Ref: #/components/schemas/StaffSignupOtherTextCount
-type StaffSignupOtherTextCount struct {
-	Text  string `json:"text"`
-	Count int32  `json:"count"`
-}
-
-// GetText returns the value of Text.
-func (s *StaffSignupOtherTextCount) GetText() string {
-	return s.Text
-}
-
-// GetCount returns the value of Count.
-func (s *StaffSignupOtherTextCount) GetCount() int32 {
-	return s.Count
-}
-
-// SetText sets the value of Text.
-func (s *StaffSignupOtherTextCount) SetText(val string) {
-	s.Text = val
-}
-
-// SetCount sets the value of Count.
-func (s *StaffSignupOtherTextCount) SetCount(val int32) {
-	s.Count = val
-}
-
 // How many Users chose a role.
 // Ref: #/components/schemas/StaffSignupRoleCount
 type StaffSignupRoleCount struct {
@@ -4277,20 +4250,23 @@ func (s *StaffSignupSourceCount) SetCount(val int32) {
 }
 
 // The Sign-up survey answers of every User who answered, counted per question. A choice nobody made is
-// absent from its list; a question's `other` texts are listed with their counts, most frequent first.
+// absent from its list; a question's `other` texts, and the `recommendedBy` texts, are listed with
+// their counts, most frequent first.
 // Ref: #/components/schemas/StaffSignupSurveyCounts
 type StaffSignupSurveyCounts struct {
 	// How many Users answered the survey.
 	Responses             int32                         `json:"responses"`
 	Role                  []StaffSignupRoleCount        `json:"role"`
-	RoleOtherTexts        []StaffSignupOtherTextCount   `json:"roleOtherTexts"`
+	RoleOtherTexts        []StaffSignupTextCount        `json:"roleOtherTexts"`
 	CompanySize           []StaffSignupCompanySizeCount `json:"companySize"`
-	CompanySizeOtherTexts []StaffSignupOtherTextCount   `json:"companySizeOtherTexts"`
+	CompanySizeOtherTexts []StaffSignupTextCount        `json:"companySizeOtherTexts"`
 	MainGoal              []StaffSignupGoalCount        `json:"mainGoal"`
-	MainGoalOtherTexts    []StaffSignupOtherTextCount   `json:"mainGoalOtherTexts"`
+	MainGoalOtherTexts    []StaffSignupTextCount        `json:"mainGoalOtherTexts"`
 	// Only the Users who answered the optional question are counted.
-	HeardFrom           []StaffSignupSourceCount    `json:"heardFrom"`
-	HeardFromOtherTexts []StaffSignupOtherTextCount `json:"heardFromOtherTexts"`
+	HeardFrom           []StaffSignupSourceCount `json:"heardFrom"`
+	HeardFromOtherTexts []StaffSignupTextCount   `json:"heardFromOtherTexts"`
+	// Who recommended the product, most frequent first.
+	RecommendedByTexts []StaffSignupTextCount `json:"recommendedByTexts"`
 }
 
 // GetResponses returns the value of Responses.
@@ -4304,7 +4280,7 @@ func (s *StaffSignupSurveyCounts) GetRole() []StaffSignupRoleCount {
 }
 
 // GetRoleOtherTexts returns the value of RoleOtherTexts.
-func (s *StaffSignupSurveyCounts) GetRoleOtherTexts() []StaffSignupOtherTextCount {
+func (s *StaffSignupSurveyCounts) GetRoleOtherTexts() []StaffSignupTextCount {
 	return s.RoleOtherTexts
 }
 
@@ -4314,7 +4290,7 @@ func (s *StaffSignupSurveyCounts) GetCompanySize() []StaffSignupCompanySizeCount
 }
 
 // GetCompanySizeOtherTexts returns the value of CompanySizeOtherTexts.
-func (s *StaffSignupSurveyCounts) GetCompanySizeOtherTexts() []StaffSignupOtherTextCount {
+func (s *StaffSignupSurveyCounts) GetCompanySizeOtherTexts() []StaffSignupTextCount {
 	return s.CompanySizeOtherTexts
 }
 
@@ -4324,7 +4300,7 @@ func (s *StaffSignupSurveyCounts) GetMainGoal() []StaffSignupGoalCount {
 }
 
 // GetMainGoalOtherTexts returns the value of MainGoalOtherTexts.
-func (s *StaffSignupSurveyCounts) GetMainGoalOtherTexts() []StaffSignupOtherTextCount {
+func (s *StaffSignupSurveyCounts) GetMainGoalOtherTexts() []StaffSignupTextCount {
 	return s.MainGoalOtherTexts
 }
 
@@ -4334,8 +4310,13 @@ func (s *StaffSignupSurveyCounts) GetHeardFrom() []StaffSignupSourceCount {
 }
 
 // GetHeardFromOtherTexts returns the value of HeardFromOtherTexts.
-func (s *StaffSignupSurveyCounts) GetHeardFromOtherTexts() []StaffSignupOtherTextCount {
+func (s *StaffSignupSurveyCounts) GetHeardFromOtherTexts() []StaffSignupTextCount {
 	return s.HeardFromOtherTexts
+}
+
+// GetRecommendedByTexts returns the value of RecommendedByTexts.
+func (s *StaffSignupSurveyCounts) GetRecommendedByTexts() []StaffSignupTextCount {
+	return s.RecommendedByTexts
 }
 
 // SetResponses sets the value of Responses.
@@ -4349,7 +4330,7 @@ func (s *StaffSignupSurveyCounts) SetRole(val []StaffSignupRoleCount) {
 }
 
 // SetRoleOtherTexts sets the value of RoleOtherTexts.
-func (s *StaffSignupSurveyCounts) SetRoleOtherTexts(val []StaffSignupOtherTextCount) {
+func (s *StaffSignupSurveyCounts) SetRoleOtherTexts(val []StaffSignupTextCount) {
 	s.RoleOtherTexts = val
 }
 
@@ -4359,7 +4340,7 @@ func (s *StaffSignupSurveyCounts) SetCompanySize(val []StaffSignupCompanySizeCou
 }
 
 // SetCompanySizeOtherTexts sets the value of CompanySizeOtherTexts.
-func (s *StaffSignupSurveyCounts) SetCompanySizeOtherTexts(val []StaffSignupOtherTextCount) {
+func (s *StaffSignupSurveyCounts) SetCompanySizeOtherTexts(val []StaffSignupTextCount) {
 	s.CompanySizeOtherTexts = val
 }
 
@@ -4369,7 +4350,7 @@ func (s *StaffSignupSurveyCounts) SetMainGoal(val []StaffSignupGoalCount) {
 }
 
 // SetMainGoalOtherTexts sets the value of MainGoalOtherTexts.
-func (s *StaffSignupSurveyCounts) SetMainGoalOtherTexts(val []StaffSignupOtherTextCount) {
+func (s *StaffSignupSurveyCounts) SetMainGoalOtherTexts(val []StaffSignupTextCount) {
 	s.MainGoalOtherTexts = val
 }
 
@@ -4379,8 +4360,13 @@ func (s *StaffSignupSurveyCounts) SetHeardFrom(val []StaffSignupSourceCount) {
 }
 
 // SetHeardFromOtherTexts sets the value of HeardFromOtherTexts.
-func (s *StaffSignupSurveyCounts) SetHeardFromOtherTexts(val []StaffSignupOtherTextCount) {
+func (s *StaffSignupSurveyCounts) SetHeardFromOtherTexts(val []StaffSignupTextCount) {
 	s.HeardFromOtherTexts = val
+}
+
+// SetRecommendedByTexts sets the value of RecommendedByTexts.
+func (s *StaffSignupSurveyCounts) SetRecommendedByTexts(val []StaffSignupTextCount) {
+	s.RecommendedByTexts = val
 }
 
 // One User's answers to the Sign-up survey. A User who has not answered has none.
@@ -4404,6 +4390,8 @@ type StaffSignupSurveyResponseResource struct {
 	HeardFrom NilSignupSource `json:"heardFrom"`
 	// Where the User heard about the product, when `heardFrom` is `other`.
 	HeardFromOtherText NilString `json:"heardFromOtherText"`
+	// Who recommended the product, when `heardFrom` is `recommendation` and the User said.
+	RecommendedBy NilString `json:"recommendedBy"`
 	// When the User answered.
 	AnsweredAt Timestamp `json:"answeredAt"`
 }
@@ -4451,6 +4439,11 @@ func (s *StaffSignupSurveyResponseResource) GetHeardFrom() NilSignupSource {
 // GetHeardFromOtherText returns the value of HeardFromOtherText.
 func (s *StaffSignupSurveyResponseResource) GetHeardFromOtherText() NilString {
 	return s.HeardFromOtherText
+}
+
+// GetRecommendedBy returns the value of RecommendedBy.
+func (s *StaffSignupSurveyResponseResource) GetRecommendedBy() NilString {
+	return s.RecommendedBy
 }
 
 // GetAnsweredAt returns the value of AnsweredAt.
@@ -4503,9 +4496,41 @@ func (s *StaffSignupSurveyResponseResource) SetHeardFromOtherText(val NilString)
 	s.HeardFromOtherText = val
 }
 
+// SetRecommendedBy sets the value of RecommendedBy.
+func (s *StaffSignupSurveyResponseResource) SetRecommendedBy(val NilString) {
+	s.RecommendedBy = val
+}
+
 // SetAnsweredAt sets the value of AnsweredAt.
 func (s *StaffSignupSurveyResponseResource) SetAnsweredAt(val Timestamp) {
 	s.AnsweredAt = val
+}
+
+// A text of the User's own and how many Users wrote it.
+// Ref: #/components/schemas/StaffSignupTextCount
+type StaffSignupTextCount struct {
+	Text  string `json:"text"`
+	Count int32  `json:"count"`
+}
+
+// GetText returns the value of Text.
+func (s *StaffSignupTextCount) GetText() string {
+	return s.Text
+}
+
+// GetCount returns the value of Count.
+func (s *StaffSignupTextCount) GetCount() int32 {
+	return s.Count
+}
+
+// SetText sets the value of Text.
+func (s *StaffSignupTextCount) SetText(val string) {
+	s.Text = val
+}
+
+// SetCount sets the value of Count.
+func (s *StaffSignupTextCount) SetCount(val int32) {
+	s.Count = val
 }
 
 // Why a Workspace is being suspended; the owner is told.

@@ -18622,7 +18622,8 @@ export interface SiteSignupItemList {
  * The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`
  * and `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each
  * `…Other` text is kept only with its question's `other` choice and ignored otherwise; it is
- * trimmed, and a blank one is none (ADR 0206).
+ * trimmed, and a blank one is none (ADR 0206). `recommendedBy` is kept the same way with
+ * `heardFrom` `recommendation`, and is never required.
  */
 export interface SiteSignupSurveyInput {
   /** What the User does */
@@ -18653,6 +18654,12 @@ export interface SiteSignupSurveyInput {
      * @maxLength 100
      */
   heardFromOther?: string;
+  /**
+     * Who recommended the product (a person, a company or a site), when `heardFrom` is
+     * `recommendation`; optional
+     * @maxLength 100
+     */
+  recommendedBy?: string;
 }
 
 /**

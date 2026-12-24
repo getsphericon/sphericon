@@ -26,24 +26,25 @@ func TestTheSignupSurveyCountsEveryAnswerIncludingOtherTexts(t *testing.T) {
 		func(c staffeeapi.StaffSignupRoleCount) (choice staffeeapi.SignupRole, count int32) {
 			return c.Choice, c.Count
 		})
-	counted(t, got.RoleOtherTexts, map[string]int32{"Consultant": 1}, otherTextCount)
+	counted(t, got.RoleOtherTexts, map[string]int32{"Consultant": 1}, textCount)
 	counted(t, got.CompanySize, map[staffeeapi.SignupCompanySize]int32{
 		staffeeapi.SignupCompanySize1150: 1, staffeeapi.SignupCompanySize210: 1, staffeeapi.SignupCompanySizeOther: 1,
 	}, func(c staffeeapi.StaffSignupCompanySizeCount) (staffeeapi.SignupCompanySize, int32) {
 		return c.Choice, c.Count
 	})
-	counted(t, got.CompanySizeOtherTexts, map[string]int32{"Just me and a cat": 1}, otherTextCount)
+	counted(t, got.CompanySizeOtherTexts, map[string]int32{"Just me and a cat": 1}, textCount)
 	counted(t, got.MainGoal, map[staffeeapi.SignupGoal]int32{
 		staffeeapi.SignupGoalContacts: 1, staffeeapi.SignupGoalExploring: 1, staffeeapi.SignupGoalOther: 1,
 	}, func(c staffeeapi.StaffSignupGoalCount) (staffeeapi.SignupGoal, int32) { return c.Choice, c.Count })
-	counted(t, got.MainGoalOtherTexts, map[string]int32{"Moving from another tool": 1}, otherTextCount)
-	// Bob skipped the optional question: only Ann and Cara answer it, both with "other", and Bob is not counted.
-	counted(t, got.HeardFrom, map[staffeeapi.SignupSource]int32{staffeeapi.SignupSourceOther: 2},
+	counted(t, got.MainGoalOtherTexts, map[string]int32{"Moving from another tool": 1}, textCount)
+	// Bob skipped the optional question and is not counted: Ann names a recommendation, Cara "other".
+	counted(t, got.HeardFrom, map[staffeeapi.SignupSource]int32{staffeeapi.SignupSourceOther: 1, staffeeapi.SignupSourceRecommendation: 1},
 		func(c staffeeapi.StaffSignupSourceCount) (staffeeapi.SignupSource, int32) { return c.Choice, c.Count })
-	counted(t, got.HeardFromOtherTexts, map[string]int32{"A newsletter": 2}, otherTextCount)
+	counted(t, got.HeardFromOtherTexts, map[string]int32{"A newsletter": 1}, textCount)
+	counted(t, got.RecommendedByTexts, map[string]int32{"A colleague": 1}, textCount)
 }
 
-func otherTextCount(c staffeeapi.StaffSignupOtherTextCount) (text string, count int32) {
+func textCount(c staffeeapi.StaffSignupTextCount) (text string, count int32) {
 	return c.Text, c.Count
 }
 
@@ -71,8 +72,9 @@ func TestAUsersSignupSurveyAnswersAreShownToAStaffMember(t *testing.T) {
 	assert.Equal(t, staffeeapi.SignupRoleDeveloper, got.Role)
 	assert.Equal(t, staffeeapi.SignupCompanySize1150, got.CompanySize)
 	assert.Equal(t, staffeeapi.SignupGoalContacts, got.MainGoal)
-	assert.Equal(t, staffeeapi.SignupSourceOther, got.HeardFrom.Value)
-	assert.Equal(t, "A newsletter", got.HeardFromOtherText.Value)
+	assert.Equal(t, staffeeapi.SignupSourceRecommendation, got.HeardFrom.Value)
+	assert.Equal(t, "A colleague", got.RecommendedBy.Value)
+	assert.True(t, got.HeardFromOtherText.IsNull())
 	assert.True(t, got.RoleOtherText.IsNull())
 }
 

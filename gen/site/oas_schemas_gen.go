@@ -92917,7 +92917,8 @@ func (s *SiteSignupItemList) SetItems(val []SiteSignupItem) {
 // The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize` and
 // `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each `…Other`
 // text is kept only with its question's `other` choice and ignored otherwise; it is trimmed, and a
-// blank one is none (ADR 0206).
+// blank one is none (ADR 0206). `recommendedBy` is kept the same way with `heardFrom`
+// `recommendation`, and is never required.
 // Ref: #/components/schemas/SiteSignupSurveyInput
 type SiteSignupSurveyInput struct {
 	// What the User does.
@@ -92936,6 +92937,9 @@ type SiteSignupSurveyInput struct {
 	HeardFrom OptNilSignupSource `json:"heardFrom"`
 	// How the User first heard about the product, when `heardFrom` is `other`.
 	HeardFromOther OptString `json:"heardFromOther"`
+	// Who recommended the product (a person, a company or a site), when `heardFrom` is `recommendation`;
+	// optional.
+	RecommendedBy OptString `json:"recommendedBy"`
 }
 
 // GetRole returns the value of Role.
@@ -92978,6 +92982,11 @@ func (s *SiteSignupSurveyInput) GetHeardFromOther() OptString {
 	return s.HeardFromOther
 }
 
+// GetRecommendedBy returns the value of RecommendedBy.
+func (s *SiteSignupSurveyInput) GetRecommendedBy() OptString {
+	return s.RecommendedBy
+}
+
 // SetRole sets the value of Role.
 func (s *SiteSignupSurveyInput) SetRole(val SignupRole) {
 	s.Role = val
@@ -93016,6 +93025,11 @@ func (s *SiteSignupSurveyInput) SetHeardFrom(val OptNilSignupSource) {
 // SetHeardFromOther sets the value of HeardFromOther.
 func (s *SiteSignupSurveyInput) SetHeardFromOther(val OptString) {
 	s.HeardFromOther = val
+}
+
+// SetRecommendedBy sets the value of RecommendedBy.
+func (s *SiteSignupSurveyInput) SetRecommendedBy(val OptString) {
+	s.RecommendedBy = val
 }
 
 // Paginated response.

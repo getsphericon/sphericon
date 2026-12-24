@@ -23,6 +23,7 @@ import { useSiteSignUpSurveyAnswersCreate } from '../../generated/site-orval/sit
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as indexRoute } from '../../routes/index.tsx'
 import { hasErrorStatus } from '../../utils/apiErrors.ts'
+import { maxLengthOf } from '../../utils/bounds.ts'
 import { blankSurvey, OTHER, screenSchema } from './signupSurveySchema.ts'
 import type { Question } from './signupSurveySchema.ts'
 
@@ -139,7 +140,13 @@ export function SignupSurveyPage() {
     // Next is the submit of its screen only (below), so the form's own revalidation on change
     // (useAppForm) has not started: a screen that showed an error clears it as it is corrected.
     listeners: {
-      onChange: ({ fieldApi }) => {
+      onChange: ({ fieldApi, formApi }) => {
+        // The recommender's field shows with its choice only: what was typed there does not
+        // leave with another.
+        // A click on the picked card is a change event too, and keeps the text.
+        if (fieldApi.name === 'heardFrom' && fieldApi.state.value !== SignupSource.recommendation) {
+          formApi.resetField('recommendedBy')
+        }
         if (fieldApi.state.meta.errors.length > 0) {
           void fieldApi.validate('submit')
         }
@@ -221,6 +228,17 @@ export function SignupSurveyPage() {
                     <field.TextField
                       label={t(($) => $.signupSurvey.otherLabel)}
                       maxLength={otherMaxLength(step.question)}
+                    />
+                  )}
+                </form.AppField>
+              )}
+              {choice === SignupSource.recommendation && (
+                <form.AppField name="recommendedBy">
+                  {(field) => (
+                    <field.TextField
+                      label={t(($) => $.signupSurvey.recommendedByLabel)}
+                      description={t(($) => $.signupSurvey.recommendedByHint)}
+                      maxLength={maxLengthOf(zSiteSignupSurveyInput.shape.recommendedBy.unwrap())}
                     />
                   )}
                 </form.AppField>

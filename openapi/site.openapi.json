@@ -2585,7 +2585,7 @@
     "/me/sign-up-survey-answers": {
       "post": {
         "operationId": "SiteSignUpSurveyAnswers_create",
-        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text over its length. Nothing is stored for\na refused request.",
+        "description": "Answer the Sign-up survey. It belongs to the User, so it takes no Workspace. The answers\nare stored and the User stops owing the survey in one transaction (204). 409 when the User\ndoes not owe the survey: it was answered already, or the User was never asked (the\nInstance has it off, or the User joined by an Invitation). 400 for a missing required\nanswer, a value outside the lists or an `…Other` text or `recommendedBy` over its length. Nothing is stored for\na refused request.",
         "parameters": [],
         "responses": {
           "204": {
@@ -56097,9 +56097,14 @@
             "type": "string",
             "maxLength": 100,
             "description": "How the User first heard about the product, when `heardFrom` is `other`"
+          },
+          "recommendedBy": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Who recommended the product (a person, a company or a site), when `heardFrom` is\n`recommendation`; optional"
           }
         },
-        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206).",
+        "description": "The answers to the Sign-up survey, sent once after its last screen. `role`, `companySize`\nand `mainGoal` are required; `heardFrom` is optional, absent or `null` when skipped. Each\n`…Other` text is kept only with its question's `other` choice and ignored otherwise; it is\ntrimmed, and a blank one is none (ADR 0206). `recommendedBy` is kept the same way with\n`heardFrom` `recommendation`, and is never required.",
         "additionalProperties": false
       },
       "SiteSkippedInvitation": {

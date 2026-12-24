@@ -120,6 +120,9 @@ func (_u *SignupSurveyResponseUpdate) sqlSave(ctx context.Context) (_node int, e
 	if _u.mutation.HeardFromOtherTextCleared() {
 		_spec.ClearField(signupsurveyresponse.FieldHeardFromOtherText, field.TypeString)
 	}
+	if _u.mutation.RecommendedByCleared() {
+		_spec.ClearField(signupsurveyresponse.FieldRecommendedBy, field.TypeString)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -262,6 +265,9 @@ func (_u *SignupSurveyResponseUpdateOne) sqlSave(ctx context.Context) (_node *Si
 	}
 	if _u.mutation.HeardFromOtherTextCleared() {
 		_spec.ClearField(signupsurveyresponse.FieldHeardFromOtherText, field.TypeString)
+	}
+	if _u.mutation.RecommendedByCleared() {
+		_spec.ClearField(signupsurveyresponse.FieldRecommendedBy, field.TypeString)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &SignupSurveyResponse{config: _u.config}

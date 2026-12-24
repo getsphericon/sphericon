@@ -2153,7 +2153,7 @@ type Invoker interface {
 	// and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 	// survey: it was answered already, or the User was never asked (the Instance has it off, or the User
 	// joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
-	// `…Other` text over its length. Nothing is stored for a refused request.
+	// `…Other` text or `recommendedBy` over its length. Nothing is stored for a refused request.
 	//
 	// POST /me/sign-up-survey-answers
 	SiteSignUpSurveyAnswersCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error
@@ -52944,7 +52944,7 @@ func (c *Client) sendSiteSetupChecklistGet(ctx context.Context, params SiteSetup
 // and the User stops owing the survey in one transaction (204). 409 when the User does not owe the
 // survey: it was answered already, or the User was never asked (the Instance has it off, or the User
 // joined by an Invitation). 400 for a missing required answer, a value outside the lists or an
-// `…Other` text over its length. Nothing is stored for a refused request.
+// `…Other` text or `recommendedBy` over its length. Nothing is stored for a refused request.
 //
 // POST /me/sign-up-survey-answers
 func (c *Client) SiteSignUpSurveyAnswersCreate(ctx context.Context, request *SiteSignupSurveyInput, options ...RequestOption) error {

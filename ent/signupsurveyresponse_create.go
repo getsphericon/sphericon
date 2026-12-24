@@ -144,6 +144,20 @@ func (_c *SignupSurveyResponseCreate) SetNillableHeardFromOtherText(v *string) *
 	return _c
 }
 
+// SetRecommendedBy sets the "recommended_by" field.
+func (_c *SignupSurveyResponseCreate) SetRecommendedBy(v string) *SignupSurveyResponseCreate {
+	_c.mutation.SetRecommendedBy(v)
+	return _c
+}
+
+// SetNillableRecommendedBy sets the "recommended_by" field if the given value is not nil.
+func (_c *SignupSurveyResponseCreate) SetNillableRecommendedBy(v *string) *SignupSurveyResponseCreate {
+	if v != nil {
+		_c.SetRecommendedBy(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *SignupSurveyResponseCreate) SetID(v int64) *SignupSurveyResponseCreate {
 	_c.mutation.SetID(v)
@@ -260,6 +274,11 @@ func (_c *SignupSurveyResponseCreate) check() error {
 			return &ValidationError{Name: "heard_from_other_text", err: fmt.Errorf(`ent: validator failed for field "SignupSurveyResponse.heard_from_other_text": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.RecommendedBy(); ok {
+		if err := signupsurveyresponse.RecommendedByValidator(v); err != nil {
+			return &ValidationError{Name: "recommended_by", err: fmt.Errorf(`ent: validator failed for field "SignupSurveyResponse.recommended_by": %w`, err)}
+		}
+	}
 	if len(_c.mutation.UserIDs()) == 0 {
 		return &ValidationError{Name: "user", err: errors.New(`ent: missing required edge "SignupSurveyResponse.user"`)}
 	}
@@ -334,6 +353,10 @@ func (_c *SignupSurveyResponseCreate) createSpec() (*SignupSurveyResponse, *sqlg
 	if value, ok := _c.mutation.HeardFromOtherText(); ok {
 		_spec.SetField(signupsurveyresponse.FieldHeardFromOtherText, field.TypeString, value)
 		_node.HeardFromOtherText = &value
+	}
+	if value, ok := _c.mutation.RecommendedBy(); ok {
+		_spec.SetField(signupsurveyresponse.FieldRecommendedBy, field.TypeString, value)
+		_node.RecommendedBy = &value
 	}
 	if nodes := _c.mutation.UserIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

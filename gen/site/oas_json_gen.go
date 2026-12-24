@@ -157944,9 +157944,15 @@ func (s *SiteSignupSurveyInput) encodeFields(e *jx.Encoder) {
 			s.HeardFromOther.Encode(e)
 		}
 	}
+	{
+		if s.RecommendedBy.Set {
+			e.FieldStart("recommendedBy")
+			s.RecommendedBy.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteSignupSurveyInput = [8]string{
+var jsonFieldsNameOfSiteSignupSurveyInput = [9]string{
 	0: "role",
 	1: "roleOther",
 	2: "companySize",
@@ -157955,6 +157961,7 @@ var jsonFieldsNameOfSiteSignupSurveyInput = [8]string{
 	5: "mainGoalOther",
 	6: "heardFrom",
 	7: "heardFromOther",
+	8: "recommendedBy",
 }
 
 // Decode decodes SiteSignupSurveyInput from json.
@@ -157962,7 +157969,7 @@ func (s *SiteSignupSurveyInput) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteSignupSurveyInput to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -158046,6 +158053,16 @@ func (s *SiteSignupSurveyInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"heardFromOther\"")
 			}
+		case "recommendedBy":
+			if err := func() error {
+				s.RecommendedBy.Reset()
+				if err := s.RecommendedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"recommendedBy\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -158055,8 +158072,9 @@ func (s *SiteSignupSurveyInput) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00010101,
+		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

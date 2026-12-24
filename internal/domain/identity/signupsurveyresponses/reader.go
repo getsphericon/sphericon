@@ -28,8 +28,8 @@ type ChoiceCount struct {
 	Count  int
 }
 
-// OtherCount is an `other` text and how many Users wrote it.
-type OtherCount struct {
+// TextCount is a text of the Users' own and how many of them wrote it.
+type TextCount struct {
 	Text  string
 	Count int
 }
@@ -38,7 +38,7 @@ type OtherCount struct {
 // in alphabetical order, and the `other` texts, most frequent first.
 type Tally struct {
 	Choices []ChoiceCount
-	Others  []OtherCount
+	Others  []TextCount
 }
 
 // Counts are the answers of every User who answered, per question. A User who has not
@@ -49,6 +49,8 @@ type Counts struct {
 	CompanySize Tally
 	MainGoal    Tally
 	HeardFrom   Tally
+	// RecommendedByTexts are who recommended the product, most frequent first.
+	RecommendedByTexts []TextCount
 }
 
 // Counts tallies every stored answer, grouped and counted by the database.
@@ -75,8 +77,13 @@ func (r *Reader) Counts(ctx context.Context) (Counts, error) {
 		if err != nil {
 			return Counts{}, err
 		}
-		*q.tally = Tally{Choices: choiceCounts(choices), Others: otherCounts(others)}
+		*q.tally = Tally{Choices: choiceCounts(choices), Others: textCounts(others)}
 	}
+	recommenders, err := r.grouped(ctx, signupsurveyresponse.FieldRecommendedBy)
+	if err != nil {
+		return Counts{}, err
+	}
+	out.RecommendedByTexts = textCounts(recommenders)
 	return out, nil
 }
 
@@ -87,7 +94,7 @@ type group struct {
 }
 
 // grouped counts the rows per value of a nullable-or-not column; a NULL (the optional question
-// skipped, an `other` text not written) is in no group.
+// skipped, a text not written) is in no group.
 func (r *Reader) grouped(ctx context.Context, column string) ([]group, error) {
 	var rows []group
 	err := r.client.SignupSurveyResponse.Query().
@@ -111,13 +118,13 @@ func choiceCounts(rows []group) []ChoiceCount {
 	return out
 }
 
-// otherCounts orders the texts by count, most frequent first, then by text.
-func otherCounts(rows []group) []OtherCount {
-	out := make([]OtherCount, 0, len(rows))
+// textCounts orders the texts by count, most frequent first, then by text.
+func textCounts(rows []group) []TextCount {
+	out := make([]TextCount, 0, len(rows))
 	for _, g := range rows {
-		out = append(out, OtherCount{Text: g.Value, Count: g.Count})
+		out = append(out, TextCount{Text: g.Value, Count: g.Count})
 	}
-	slices.SortFunc(out, func(a, b OtherCount) int {
+	slices.SortFunc(out, func(a, b TextCount) int {
 		return cmp.Or(cmp.Compare(b.Count, a.Count), cmp.Compare(a.Text, b.Text))
 	})
 	return out

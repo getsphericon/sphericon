@@ -47,8 +47,9 @@ func Enabled(requested, licensed bool, log *slog.Logger) bool {
 }
 
 // Answers are the four answers of one submit, as the form sends them (ADR 0206): every `…Other`
-// text whatever its question's choice, which Submit keeps only with the `other` choice, trimmed
-// and none when blank. HeardFrom is nil when the optional question was skipped.
+// text whatever its question's choice, which Submit keeps only with the `other` choice, and
+// RecommendedBy, which it keeps only with a recommendation. Each text is trimmed and none when
+// blank. HeardFrom is nil when the optional question was skipped.
 type Answers struct {
 	Role             signupsurvey.Role
 	RoleOther        *string
@@ -58,6 +59,7 @@ type Answers struct {
 	MainGoalOther    *string
 	HeardFrom        *signupsurvey.HeardFrom
 	HeardFromOther   *string
+	RecommendedBy    *string
 }
 
 // Module is the Sign-up survey of an Instance.
@@ -78,8 +80,8 @@ func (m *Module) Enabled() bool { return m != nil && m.enabled }
 
 // Submit stores the User's answers and clears the "survey due" marker in one transaction, so a
 // response row exists exactly when the marker is gone. ErrNotDue when the Instance no longer asks
-// the survey or the User does not owe it (the clear is a conditional write: of two racing submits one wins), and an
-// refusal on the field of an `other` text too long; nothing is stored then.
+// the survey or the User does not owe it (the clear is a conditional write: of two racing submits one wins), and a
+// refusal on the field of a text too long; nothing is stored then.
 func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 	if !m.Enabled() {
 		return ErrNotDue
@@ -105,28 +107,30 @@ func (m *Module) Submit(ctx context.Context, userID int64, a Answers) error {
 			SetMainGoal(a.MainGoal).
 			SetNillableMainGoalOtherText(a.MainGoalOther).
 			SetNillableHeardFrom(a.HeardFrom).
-			SetNillableHeardFromOtherText(a.HeardFromOther)
+			SetNillableHeardFromOtherText(a.HeardFromOther).
+			SetNillableRecommendedBy(a.RecommendedBy)
 		return create.Exec(ctx)
 	})
 }
 
-// kept is the answers as they are stored: each `…Other` text trimmed, kept only with its
-// question's `other` choice and none when blank, an `other` choice with no text included. A text
-// longer than its limit once trimmed is refused on its field.
+// kept is the answers as they are stored: each text trimmed, kept only with the choice it belongs
+// to and none when blank, a choice with no text included. A text longer than its limit once trimmed
+// is refused on its field.
 func (a Answers) kept() (Answers, error) {
-	heardOther := a.HeardFrom != nil && *a.HeardFrom == signupsurvey.OtherSource
+	heardFrom := lo.FromPtr(a.HeardFrom)
 	for _, q := range []struct {
-		field string
-		other bool
-		text  **string
+		field  string
+		chosen bool
+		text   **string
 	}{
 		{"roleOther", a.Role == signupsurvey.OtherRole, &a.RoleOther},
 		{"companySizeOther", a.CompanySize == signupsurvey.OtherSize, &a.CompanySizeOther},
 		{"mainGoalOther", a.MainGoal == signupsurvey.OtherGoal, &a.MainGoalOther},
-		{"heardFromOther", heardOther, &a.HeardFromOther},
+		{"heardFromOther", heardFrom == signupsurvey.OtherSource, &a.HeardFromOther},
+		{"recommendedBy", heardFrom == signupsurvey.Recommendation, &a.RecommendedBy},
 	} {
 		text := strings.TrimSpace(lo.FromPtr(*q.text))
-		if !q.other || text == "" {
+		if !q.chosen || text == "" {
 			*q.text = nil
 			continue
 		}

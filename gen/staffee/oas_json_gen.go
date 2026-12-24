@@ -4659,119 +4659,6 @@ func (s *StaffSignupGoalCount) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
-func (s *StaffSignupOtherTextCount) Encode(e *jx.Encoder) {
-	e.ObjStart()
-	s.encodeFields(e)
-	e.ObjEnd()
-}
-
-// encodeFields encodes fields.
-func (s *StaffSignupOtherTextCount) encodeFields(e *jx.Encoder) {
-	{
-		e.FieldStart("text")
-		e.Str(s.Text)
-	}
-	{
-		e.FieldStart("count")
-		e.Int32(s.Count)
-	}
-}
-
-var jsonFieldsNameOfStaffSignupOtherTextCount = [2]string{
-	0: "text",
-	1: "count",
-}
-
-// Decode decodes StaffSignupOtherTextCount from json.
-func (s *StaffSignupOtherTextCount) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode StaffSignupOtherTextCount to nil")
-	}
-	var requiredBitSet [1]uint8
-
-	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
-		switch string(k) {
-		case "text":
-			requiredBitSet[0] |= 1 << 0
-			if err := func() error {
-				v, err := d.Str()
-				s.Text = string(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"text\"")
-			}
-		case "count":
-			requiredBitSet[0] |= 1 << 1
-			if err := func() error {
-				v, err := d.Int32()
-				s.Count = int32(v)
-				if err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return errors.Wrap(err, "decode field \"count\"")
-			}
-		default:
-			return d.Skip()
-		}
-		return nil
-	}); err != nil {
-		return errors.Wrap(err, "decode StaffSignupOtherTextCount")
-	}
-	// Validate required fields.
-	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
-		0b00000011,
-	} {
-		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
-			// Mask only required fields and check equality to mask using XOR.
-			//
-			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
-			// Bits of fields which would be set are actually bits of missed fields.
-			missed := bits.OnesCount8(result)
-			for bitN := 0; bitN < missed; bitN++ {
-				bitIdx := bits.TrailingZeros8(result)
-				fieldIdx := i*8 + bitIdx
-				var name string
-				if fieldIdx < len(jsonFieldsNameOfStaffSignupOtherTextCount) {
-					name = jsonFieldsNameOfStaffSignupOtherTextCount[fieldIdx]
-				} else {
-					name = strconv.Itoa(fieldIdx)
-				}
-				failures = append(failures, validate.FieldError{
-					Name:  name,
-					Error: validate.ErrFieldRequired,
-				})
-				// Reset bit.
-				result &^= 1 << bitIdx
-			}
-		}
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s *StaffSignupOtherTextCount) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *StaffSignupOtherTextCount) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode implements json.Marshaler.
 func (s *StaffSignupRoleCount) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -5070,9 +4957,17 @@ func (s *StaffSignupSurveyCounts) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("recommendedByTexts")
+		e.ArrStart()
+		for _, elem := range s.RecommendedByTexts {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfStaffSignupSurveyCounts = [9]string{
+var jsonFieldsNameOfStaffSignupSurveyCounts = [10]string{
 	0: "responses",
 	1: "role",
 	2: "roleOtherTexts",
@@ -5082,6 +4977,7 @@ var jsonFieldsNameOfStaffSignupSurveyCounts = [9]string{
 	6: "mainGoalOtherTexts",
 	7: "heardFrom",
 	8: "heardFromOtherTexts",
+	9: "recommendedByTexts",
 }
 
 // Decode decodes StaffSignupSurveyCounts from json.
@@ -5126,9 +5022,9 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 		case "roleOtherTexts":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				s.RoleOtherTexts = make([]StaffSignupOtherTextCount, 0)
+				s.RoleOtherTexts = make([]StaffSignupTextCount, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem StaffSignupOtherTextCount
+					var elem StaffSignupTextCount
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5162,9 +5058,9 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 		case "companySizeOtherTexts":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
-				s.CompanySizeOtherTexts = make([]StaffSignupOtherTextCount, 0)
+				s.CompanySizeOtherTexts = make([]StaffSignupTextCount, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem StaffSignupOtherTextCount
+					var elem StaffSignupTextCount
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5198,9 +5094,9 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 		case "mainGoalOtherTexts":
 			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
-				s.MainGoalOtherTexts = make([]StaffSignupOtherTextCount, 0)
+				s.MainGoalOtherTexts = make([]StaffSignupTextCount, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem StaffSignupOtherTextCount
+					var elem StaffSignupTextCount
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5234,9 +5130,9 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 		case "heardFromOtherTexts":
 			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
-				s.HeardFromOtherTexts = make([]StaffSignupOtherTextCount, 0)
+				s.HeardFromOtherTexts = make([]StaffSignupTextCount, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem StaffSignupOtherTextCount
+					var elem StaffSignupTextCount
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -5249,6 +5145,24 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"heardFromOtherTexts\"")
 			}
+		case "recommendedByTexts":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				s.RecommendedByTexts = make([]StaffSignupTextCount, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem StaffSignupTextCount
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.RecommendedByTexts = append(s.RecommendedByTexts, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"recommendedByTexts\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -5260,7 +5174,7 @@ func (s *StaffSignupSurveyCounts) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5352,22 +5266,27 @@ func (s *StaffSignupSurveyResponseResource) encodeFields(e *jx.Encoder) {
 		s.HeardFromOtherText.Encode(e)
 	}
 	{
+		e.FieldStart("recommendedBy")
+		s.RecommendedBy.Encode(e)
+	}
+	{
 		e.FieldStart("answeredAt")
 		s.AnsweredAt.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfStaffSignupSurveyResponseResource = [10]string{
-	0: "userId",
-	1: "role",
-	2: "roleOtherText",
-	3: "companySize",
-	4: "companySizeOtherText",
-	5: "mainGoal",
-	6: "mainGoalOtherText",
-	7: "heardFrom",
-	8: "heardFromOtherText",
-	9: "answeredAt",
+var jsonFieldsNameOfStaffSignupSurveyResponseResource = [11]string{
+	0:  "userId",
+	1:  "role",
+	2:  "roleOtherText",
+	3:  "companySize",
+	4:  "companySizeOtherText",
+	5:  "mainGoal",
+	6:  "mainGoalOtherText",
+	7:  "heardFrom",
+	8:  "heardFromOtherText",
+	9:  "recommendedBy",
+	10: "answeredAt",
 }
 
 // Decode decodes StaffSignupSurveyResponseResource from json.
@@ -5469,8 +5388,18 @@ func (s *StaffSignupSurveyResponseResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"heardFromOtherText\"")
 			}
-		case "answeredAt":
+		case "recommendedBy":
 			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.RecommendedBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"recommendedBy\"")
+			}
+		case "answeredAt":
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.AnsweredAt.Decode(d); err != nil {
 					return err
@@ -5490,7 +5419,7 @@ func (s *StaffSignupSurveyResponseResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -5532,6 +5461,119 @@ func (s *StaffSignupSurveyResponseResource) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *StaffSignupSurveyResponseResource) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *StaffSignupTextCount) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *StaffSignupTextCount) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("text")
+		e.Str(s.Text)
+	}
+	{
+		e.FieldStart("count")
+		e.Int32(s.Count)
+	}
+}
+
+var jsonFieldsNameOfStaffSignupTextCount = [2]string{
+	0: "text",
+	1: "count",
+}
+
+// Decode decodes StaffSignupTextCount from json.
+func (s *StaffSignupTextCount) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode StaffSignupTextCount to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "text":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Str()
+				s.Text = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"text\"")
+			}
+		case "count":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Count = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"count\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode StaffSignupTextCount")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfStaffSignupTextCount) {
+					name = jsonFieldsNameOfStaffSignupTextCount[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *StaffSignupTextCount) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *StaffSignupTextCount) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

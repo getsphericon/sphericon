@@ -5642,6 +5642,7 @@ var (
 		{Name: "main_goal_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
 		{Name: "heard_from", Type: field.TypeEnum, Nullable: true, Enums: []string{"search", "github", "social", "recommendation", "other"}},
 		{Name: "heard_from_other_text", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
+		{Name: "recommended_by", Type: field.TypeString, Nullable: true, Size: 100, SchemaType: map[string]string{"postgres": "varchar(100)"}},
 		{Name: "user_id", Type: field.TypeInt64, Unique: true},
 	}
 	// SignupSurveyResponsesTable holds the schema information for the "signup_survey_responses" table.
@@ -5652,7 +5653,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "signup_survey_responses_users_signup_survey_response",
-				Columns:    []*schema.Column{SignupSurveyResponsesColumns[11]},
+				Columns:    []*schema.Column{SignupSurveyResponsesColumns[12]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
