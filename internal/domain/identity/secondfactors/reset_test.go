@@ -326,26 +326,17 @@ func TestLifecycleConfirmationCannotUndoAReset(t *testing.T) {
 	assert.Zero(t, status.RecoveryCodesRemaining)
 }
 
-// A regeneration spends its code with the User row locked, so a reset that meets it waits and then
-// removes the codes it issued.
-func TestLifecycleAResetThatMeetsARegenerationRemovesItsCodes(t *testing.T) {
+// A regeneration spends its code with the User row locked, so it runs before a reset or after it: after
+// it, on the User as loaded before, there is no factor to issue codes for.
+func TestLifecycleRegenerationCannotRecreateCodesAfterReset(t *testing.T) {
 	r := newFactorRace(t)
-	ready, release := r.pause(t, endsSessions)
-	result := make(chan error, 1)
-	go func() {
-		_, err := r.self.RegenerateRecoveryCodes(t.Context(), r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID), secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
-		result <- err
-	}()
-	testhelper.Receive(t, ready, "regeneration spent its code")
-	reset := make(chan error, 1)
-	go func() { reset <- r.factors.ResetByStaff(t.Context(), fixtures.SecondFactorSamEmail) }()
-	release()
+	before := r.client.User.GetX(t.Context(), fixtures.SecondFactorSamID)
+	err := r.factors.ResetByStaff(t.Context(), fixtures.SecondFactorSamEmail)
+	require.NoError(t, err)
 
-	regenerated := testhelper.Receive(t, result, "regeneration finished")
-	afterwards := testhelper.Receive(t, reset, "reset after regeneration finished")
+	_, stale := r.self.RegenerateRecoveryCodes(t.Context(), before, secondfactors.CodeInput{Proof: users.IdentityProof{Password: fixtures.SecondFactorSamPassword}, Code: fixtures.SecondFactorSamRecoveryCode})
 
-	require.NoError(t, regenerated)
-	require.NoError(t, afterwards)
+	require.ErrorIs(t, stale, secondfactors.ErrNotActive)
 	f, err := r.client.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, f.SecretEncrypted)

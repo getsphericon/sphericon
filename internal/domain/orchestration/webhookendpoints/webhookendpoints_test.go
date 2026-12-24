@@ -176,21 +176,22 @@ func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	ctx := t.Context()
 	audit := []string{events.NameAuditEntry}
+	auditReader := webhookendpoints.Authority{Audit: func() error { return nil }}
 
 	for name, lic := range map[string]webhookendpoints.Licensing{"nil": nil, "unlicensed": license(false)} {
 		m := module(env, lic)
 		// test writes: the Create under test: an Audit entry type needs a license
-		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
+		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Authority: auditReader, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
-		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
+		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Authority: auditReader, Guard: noGuard})
 		require.ErrorIs(t, err, webhookendpoints.ErrAuditNeedsLicense, name)
 	}
 
 	m := module(env, license(true))
 	// test writes: the Create under test: with a license it accepts an Audit entry type
-	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Guard: noGuard})
+	_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: "https://example.com/a", EventTypes: audit, Authority: auditReader, Guard: noGuard})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Guard: noGuard})
+	_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), EventTypes: patch.Set(audit), Authority: auditReader, Guard: noGuard})
 	require.NoError(t, err)
 }
 
@@ -203,7 +204,7 @@ func TestAKeptAuditEntryIsNotRedeliveredOnceTheFilterDropsIt(t *testing.T) {
 	rcv := newReceiver(t, "whsec_aW5pdGVjaC1hdWRpdC10ZXN0LXNpZ25pbmcta2V5", http.StatusOK)
 	m := moduleAllowing(t, env, rcv)
 	redeliver := func() error {
-		return m.Redeliver(ctx, initech, fixtures.WebhookInitechAuditID, fixtures.WebhookDeliveryInitechAuditDeliveryID)
+		return m.Redeliver(ctx, initech, fixtures.WebhookInitechAuditID, "msg_audit")
 	}
 	aimedAt := func(d delivery, _ int) string { return d.aimedAt }
 

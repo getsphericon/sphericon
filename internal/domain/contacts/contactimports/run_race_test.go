@@ -62,13 +62,14 @@ func TestAMappingSavedWhileTheImportStartsIsUsedWholeOrRefused(t *testing.T) {
 			require.NoError(t, err)
 			_, err = testhelper.UnscopedOf(tx.Client()).ContactImport.Query().Where(contactimport.ID(uploaded.Import.ID)).ForUpdate().Only(ctx)
 			require.NoError(t, err)
+			owner := runner(t, env, fixtures.AcmeOwnerMembershipID)
 			byName := map[string]testhelper.Writer{
 				"save": {Name: "save", Run: func() error {
 					_, err := imports.SaveMapping(ctx, acme, uploaded.Import.ID, mappedTo("score"))
 					return err
 				}},
 				"run": {Name: "run", Run: func() error {
-					_, err := imports.Run(ctx, acme, uploaded.Import.ID, runner(t, env, fixtures.AcmeOwnerMembershipID))
+					_, err := imports.Run(ctx, acme, uploaded.Import.ID, owner)
 					return err
 				}},
 			}

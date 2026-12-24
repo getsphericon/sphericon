@@ -35,6 +35,7 @@ func TestAResumeThatQueuesDeliveriesIsRefusedToAnAgentConnectionWithoutMcpSend(t
 	stores := testhelper.Module[*connections.Module](env)
 	s := env.DB.Scoped(fixtures.InitechID)
 
+	// test writes: the resume is the operation under test: it is refused before it queues a delivery.
 	_, refused := stores.SetPaused(events.SendLocked(t.Context()), s, fixtures.ConnectionInitechStoreID, false)
 	store, err := stores.Get(t.Context(), s, fixtures.ConnectionInitechStoreID)
 	require.NoError(t, err)

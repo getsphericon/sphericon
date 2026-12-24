@@ -59,7 +59,8 @@ func DeeperThan(doc []byte, limit int) bool {
 			quoted = !quoted
 		case quoted:
 		case c == '{' || c == '[':
-			if depth++; depth > limit {
+			depth++
+			if depth > limit {
 				return true
 			}
 		case c == '}' || c == ']':

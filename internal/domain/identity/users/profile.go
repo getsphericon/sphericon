@@ -133,19 +133,26 @@ func (a *Profile) ProveIdentity(ctx context.Context, u *ent.User, proof Identity
 	return ErrIdentityProofRequired
 }
 
-// ProveWithCode is ProveIdentity for a step that then takes a Second factor code: check verifies it,
-// and a wrong one, which is check returning wrong, counts on the account's Login throttle as a wrong
-// password does (ADR 0025). The throttle is consulted first, also for a User with no password, so a
-// code cannot be guessed past its budget.
-func (a *Profile) ProveWithCode(ctx context.Context, u *ent.User, proof IdentityProof, wrong error, check func() error) error {
+// CodeStep is a step that takes a Second factor code after the proof of identity: Check verifies the
+// code and applies the step, and returns Wrong for a wrong code.
+type CodeStep struct {
+	Proof IdentityProof
+	Wrong error
+	Check func() error
+}
+
+// ProveWithCode is ProveIdentity for a step that then takes a Second factor code: a wrong one counts
+// on the account's Login throttle as a wrong password does (ADR 0025). The throttle is consulted
+// first, also for a User with no password, so a code cannot be guessed past its budget.
+func (a *Profile) ProveWithCode(ctx context.Context, u *ent.User, in CodeStep) error {
 	if err := a.prover.CheckThrottle(ctx, u.Email.String()); err != nil {
 		return err
 	}
-	if err := a.ProveIdentity(ctx, u, proof); err != nil {
+	if err := a.ProveIdentity(ctx, u, in.Proof); err != nil {
 		return err
 	}
-	err := check()
-	if errors.Is(err, wrong) {
+	err := in.Check()
+	if errors.Is(err, in.Wrong) {
 		if cerr := a.prover.CountFailure(ctx, u.Email.String()); cerr != nil {
 			return cerr
 		}

@@ -2,6 +2,7 @@ package secondfactors_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/auditentry"
 	"github.com/getsphericon/sphericon/internal/domain/identity/login"
@@ -170,18 +172,19 @@ func TestWrongCodesOfTheUsersOwnStepsFeedTheLoginThrottle(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env, c := setup(t)
+			c := testhelper.NewClock(time.Now())
+			refusals := make([]error, 5)
+			env := testhelper.Setup(t, testhelper.WithClock(c.Now), testhelper.WithRateLimits(config.RateLimits{LoginFailures: len(refusals)}))
 			self := testhelper.Module[*secondfactors.SelfService](env)
 			sam := env.DB.User.GetX(t.Context(), fixtures.SecondFactorSamID)
 			proof := users.IdentityProof{Password: fixtures.SecondFactorSamPassword}
 
-			var refusals []error
-			for range 20 {
-				refusals = append(refusals, step(self, sam, secondfactors.CodeInput{Proof: proof, Code: "wrong-code"}))
+			for i := range refusals {
+				refusals[i] = step(self, sam, secondfactors.CodeInput{Proof: proof, Code: "wrong-code"})
 			}
 			right := step(self, sam, secondfactors.CodeInput{Proof: proof, Code: samCode(t, c)})
 
-			require.ErrorIs(t, refusals[0], secondfactors.ErrInvalidCode)
+			require.Equal(t, slices.Repeat([]error{secondfactors.ErrInvalidCode}, len(refusals)), refusals)
 			_, waits := errors.AsType[*ratelimit.WaitError](right)
 			assert.True(t, waits, "got %v", right)
 		})

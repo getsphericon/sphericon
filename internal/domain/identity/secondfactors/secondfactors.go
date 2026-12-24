@@ -273,7 +273,7 @@ func (m *SelfService) RegenerateRecoveryCodes(ctx context.Context, u *ent.User, 
 // prove their identity with in.Proof and in.Code verifies, a wrong one counted on the Login throttle
 // (users.Profile.ProveWithCode). apply gets the User and the factor as the spent code left them.
 func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, t trigger, apply func(tx *ent.Client, verified snapshot) error) error {
-	return m.profile.ProveWithCode(ctx, u, in.Proof, ErrInvalidCode, func() error {
+	return m.profile.ProveWithCode(ctx, u, users.CodeStep{Proof: in.Proof, Wrong: ErrInvalidCode, Check: func() error {
 		return m.factors.bus.WithinTx(ctx, func(tx *ent.Client, _ events.Publisher) error {
 			before, err := m.factors.lockedIn(ctx, tx, u.ID)
 			if err != nil {
@@ -288,7 +288,7 @@ func (m *SelfService) confirmed(ctx context.Context, u *ent.User, in CodeInput, 
 			}
 			return apply(tx, verified)
 		})
-	})
+	}})
 }
 
 // issueCodes applies the change c, replaces the User's Recovery codes with a fresh set and records
